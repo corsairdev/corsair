@@ -12,7 +12,7 @@ Create an API key on the forum (Admin &gt; Advanced &gt; API keys) and connect i
 - **Hosted plans.** Discourse's hosted Free plan has no API keys; self-hosted forums and the paid hosted plans do.
 - **Posting.** `posts.create` makes a topic (title + raw), a reply (topic_id + raw) or a private message (archetype `private_message` + `target_recipients`). New topics notify watchers.
 - **Rate limits.** Admin keys get 60 requests a minute by default; a 429 carries Retry-After, and core retries it.
-- **Webhooks.** Discourse signs each delivery with HMAC-SHA256 of the raw body in `X-Discourse-Event-Signature` (`sha256=<hex>`) using the webhook's secret. The plugin checks it before handling `topic`, `post`, `user`, `group`, `category`, `tag` and other events.
+- **Webhooks.** Discourse signs each delivery with HMAC-SHA256 of the raw body in `X-Discourse-Event-Signature` (`sha256=<hex>`) using the webhook's secret. The plugin checks it before handling `topic`, `post`, `user`, `group`, `category`, `tag` and other events. The signature covers only the body: the `X-Discourse-Event` header that names the event is not signed, and Discourse sends no timestamp, so a captured delivery could be replayed under another event name that takes the same record (`topics.created`, `topics.edited` and `topics.statusUpdated` all carry a topic). Treat the event name as a hint, and check the record against the forum before acting on it where the event type matters.
 
 **What you get:**
 

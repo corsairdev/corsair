@@ -266,7 +266,7 @@ export const discourseWebhookSchemas = {
 	},
 	'topics.statusUpdated': {
 		description:
-			'A topic was closed, archived, pinned, unlisted or had another status change (topic_<status>_status_updated).',
+			'A topic was closed, archived, pinned, unlisted or had another status change (`topic_<status>_status_updated`).',
 		payload: eventSchema('topic'),
 		response: eventSchema('topic'),
 	},
