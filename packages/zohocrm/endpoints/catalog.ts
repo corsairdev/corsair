@@ -2764,7 +2764,7 @@ export const zohocrmEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Update a Kiosk Execution. To execute a transition in an ongoing Kiosk execution by submitting the required transition and runtime data, and proceed to the next step of the Kiosk in your Zoho CRM. The Kiosk must be in the published status and have an active execution to update its execution state.',
+			'Update a Kiosk Execution. Submits the transition and runtime data for the current step of an ongoing kiosk execution and moves it to the next step. A normal execution needs the kiosk to be published; a test run started with kiosks.testRun can be advanced while the kiosk is still a draft. The actions run on live records (emails, record changes) and are not undone.',
 	},
 	'kiosks.get': {
 		riskLevel: 'read',
@@ -2867,7 +2867,7 @@ export const zohocrmEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Initiate a Test Run for a Kiosk. To initiate a test run for a kiosk before publishing it in your Zoho CRM organization. This operation executes all configured kiosk states and actions on live CRM data in real time. Starts a test of the kiosk and returns its first state; advance through the remaining states with kiosks.executeState. The actions run on live records (emails, record changes) and are not undone.',
+			'Initiate a Test Run for a Kiosk. Starts a test run of a kiosk before it is published and returns its first state; advance through the remaining states with kiosks.executeState until the workflow completes. The actions run on live records (emails, record changes) and are not undone.',
 	},
 	'kiosks.update': {
 		riskLevel: 'write',
