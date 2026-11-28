@@ -11,9 +11,11 @@ export type BoxdRiskLevel = 'read' | 'write' | 'destructive';
 export type BoxdOperation<
 	I extends z.ZodType = z.ZodType,
 	O extends z.ZodType = z.ZodType,
+	G extends string = string,
+	N extends string = string,
 > = {
-	readonly group: string;
-	readonly name: string;
+	readonly group: G;
+	readonly name: N;
 	readonly description: string;
 	readonly riskLevel: BoxdRiskLevel;
 	readonly irreversible?: boolean;
@@ -22,9 +24,13 @@ export type BoxdOperation<
 	readonly run: (runtime: BoxdRuntime, input: z.output<I>) => Promise<unknown>;
 };
 
-export function defineOperation<I extends z.ZodType, O extends z.ZodType>(
-	operation: BoxdOperation<I, O>,
-): BoxdOperation<I, O> {
+/** Keeps `group` and `name` as literals, so operation keys stay checked. */
+export function defineOperation<
+	I extends z.ZodType,
+	O extends z.ZodType,
+	G extends string,
+	N extends string,
+>(operation: BoxdOperation<I, O, G, N>): BoxdOperation<I, O, G, N> {
 	return operation;
 }
 
@@ -289,12 +295,26 @@ export async function readyMachine(
 	timeoutMs: number,
 	operation: string,
 ): Promise<MachineOutput> {
-	try {
-		return machineToJson(
-			await runtime.client.machines.waitUntilReady(machineId, {
-				timeout: timeoutMs,
-			}),
+	// Bound the whole wait by timeoutMs, readiness probes included. The
+	// client is closed after the operation, which cancels a probe still running.
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const deadline = new Promise<never>((_, reject) => {
+		timer = setTimeout(
+			() =>
+				reject(
+					new runtime.sdk.BoxdError(
+						`machine did not get ready within ${timeoutMs}ms`,
+					),
+				),
+			timeoutMs,
 		);
+	});
+	const wait = runtime.client.machines.waitUntilReady(machineId, {
+		timeout: timeoutMs,
+	});
+	wait.catch(() => undefined);
+	try {
+		return machineToJson(await Promise.race([wait, deadline]));
 	} catch (error) {
 		const mapped = toBoxdApiError(error, operation, runtime.sdk);
 		if (!(mapped instanceof ApiError)) throw error;
@@ -305,5 +325,7 @@ export async function readyMachine(
 			`${mapped.message}. Machine ${machineId} exists but is not ready yet: wait for it with machines.waitUntilReady, or remove it with machines.delete.`,
 			{ machineId, retryable: false },
 		);
+	} finally {
+		clearTimeout(timer);
 	}
 }

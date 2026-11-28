@@ -8,6 +8,7 @@ import {
 	boxdOperations,
 } from './endpoints';
 import { operationKey } from './endpoints/shared';
+import type { BoxdEndpointOutput, BoxdOperationKey } from './endpoints/types';
 import type { FakeSdk } from './tests/fake-sdk';
 import { createFakeSdk, fakeMachine, fakeSnapshot } from './tests/fake-sdk';
 
@@ -399,6 +400,16 @@ describe('every operation', () => {
 });
 
 describe('registration', () => {
+	it('types each operation by its own key', () => {
+		const key: BoxdOperationKey = 'machines.get';
+		// @ts-expect-error not an operation
+		const typo: BoxdOperationKey = 'machines.typo';
+		const machine = {} as BoxdEndpointOutput<'machines.get'>;
+		// @ts-expect-error a machine has no snapshot list
+		void machine.snapshots;
+		expect([key, typo]).toEqual(['machines.get', 'machines.typo']);
+	});
+
 	it('meta and schemas mirror the endpoint tree', () => {
 		const tree = Object.entries(boxdEndpointsNested).flatMap(([group, ops]) =>
 			Object.keys(ops).map((name) => `${group}.${name}`),
@@ -675,6 +686,33 @@ describe('machines.exec', () => {
 	});
 });
 
+describe('machines.exec retries', () => {
+	afterEach(() => jest.useRealTimers());
+
+	it('starts no new attempt once the deadline has passed', async () => {
+		jest.useFakeTimers();
+		fake.setResult('machines.streamExec', () => ({
+			error: new actualSdk.APIConnectionError(
+				'cannot connect to VM agent: connection refused',
+				14,
+			),
+		}));
+		const done = run('machines.exec', {
+			machineId: 'm-1',
+			command: 'make',
+			timeoutMs: 1500,
+		}).catch((e) => e);
+		await jest.advanceTimersByTimeAsync(0);
+		expect(fake.callsTo('machines.streamExec')).toHaveLength(1);
+		// The backoff timer fires late, after the command's deadline.
+		jest.setSystemTime(Date.now() + 1600);
+		await jest.advanceTimersByTimeAsync(1000);
+		const error = (await done) as ApiError;
+		expect(error.status).toBe(504);
+		expect(fake.callsTo('machines.streamExec')).toHaveLength(1);
+	});
+});
+
 describe('a machine that does not get ready', () => {
 	it('keeps the id of the machine create made, with 504', async () => {
 		fake.setResult('machines.waitUntilReady', () => {
@@ -690,6 +728,26 @@ describe('a machine that does not get ready', () => {
 		expect(error.body).toMatchObject({ machineId: 'm-new', retryable: false });
 		expect(error.message).toContain('Machine m-new exists');
 		expect(fake.callsTo('machines.create')).toHaveLength(1);
+	});
+
+	it('gives up at readyTimeoutMs even when a readiness probe hangs', async () => {
+		fake.setResult(
+			'machines.waitUntilReady',
+			() => new Promise(() => undefined),
+		);
+		const outcome = await Promise.race([
+			run('machines.create', { name: 'box-1', readyTimeoutMs: 50 }).catch(
+				(e) => e,
+			),
+			new Promise((resolve) =>
+				setTimeout(() => resolve('still waiting'), 2000),
+			),
+		]);
+		expect(outcome).toBeInstanceOf(ApiError);
+		expect(outcome).toMatchObject({
+			status: 504,
+			body: { machineId: 'm-new' },
+		});
 	});
 
 	it('keeps the id of the fork', async () => {
@@ -738,6 +796,61 @@ describe('files', () => {
 			}),
 		).rejects.toThrow(/base64/);
 		expect(fake.callsTo('fs.write')).toHaveLength(0);
+	});
+
+	it('accepts only well-formed base64', async () => {
+		for (const content of ['A', '=', 'AAAAA', 'AQ', 'A=AA', 'AQ===']) {
+			await expect(
+				run('files.upload', {
+					machineId: 'm-1',
+					path: '/a.bin',
+					content,
+					encoding: 'base64',
+				}),
+			).rejects.toThrow(/base64/);
+		}
+		expect(fake.callsTo('fs.write')).toHaveLength(0);
+		for (const content of ['AQ==', 'AAE=', 'AAEC', 'AAEC\nAQ==', '']) {
+			await run('files.upload', {
+				machineId: 'm-1',
+				path: '/a.bin',
+				content,
+				encoding: 'base64',
+			});
+		}
+		expect(fake.callsTo('fs.write')).toHaveLength(5);
+	});
+
+	it('checks a 5 MiB base64 upload', async () => {
+		const content = Buffer.alloc(5 * 1024 * 1024, 7).toString('base64');
+		await run('files.upload', {
+			machineId: 'm-1',
+			path: '/a.bin',
+			content,
+			encoding: 'base64',
+		});
+		expect(fake.callsTo('fs.write')).toHaveLength(1);
+	});
+
+	it('leaves the path out of a too-large download error', async () => {
+		const path = '/exports/alice@example.com/report.csv';
+		fake.setResult('fs.stat', () => ({ ...fakeEntryOfSize(11) }));
+		const early = (await run('files.download', {
+			machineId: 'm-1',
+			path,
+			maxBytes: 10,
+		}).catch((e) => e)) as ApiError;
+		expect(early.status).toBe(413);
+		expect(early.message).not.toContain('example.com');
+		fake.setResult('fs.stat', () => ({ ...fakeEntryOfSize(1) }));
+		fake.setResult('fs.read', () => new Uint8Array(11));
+		const late = (await run('files.download', {
+			machineId: 'm-1',
+			path,
+			maxBytes: 10,
+		}).catch((e) => e)) as ApiError;
+		expect(late.status).toBe(413);
+		expect(late.message).not.toContain('example.com');
 	});
 
 	it('returns binary content as base64', async () => {
@@ -810,7 +923,7 @@ describe('snapshots.create', () => {
 	beforeEach(() => jest.useFakeTimers());
 	afterEach(() => jest.useRealTimers());
 
-	it('waits for the version this save made, not the current one', async () => {
+	it('waits for the version this save made and describes that version', async () => {
 		// Saving over "base": version 1 is current and ready, version 2 is new.
 		fake.setResult('snapshots.create', () => ({
 			id: 'snap_1',
@@ -822,26 +935,105 @@ describe('snapshots.create', () => {
 		}));
 		const states = ['saving', 'saving', 'ready'];
 		fake.setResult('snapshots.versions', () => [
-			{ version: 2, current: false, status: states.shift() ?? 'ready' },
-			{ version: 1, current: true, status: 'ready' },
+			{
+				version: 2,
+				current: false,
+				status: states.shift() ?? 'ready',
+				staged: false,
+				storage: 'local',
+				sizeBytes: 4096,
+				createdAt: new Date('2026-11-28T12:00:00Z'),
+				vcpu: 4,
+				memoryBytes: 17179869184,
+			},
+			{
+				version: 1,
+				current: true,
+				status: 'ready',
+				staged: false,
+				storage: 'local',
+				sizeBytes: 1024,
+				createdAt: new Date('2026-11-28T10:00:01Z'),
+				vcpu: 2,
+				memoryBytes: 8589934592,
+			},
 		]);
-		fake.setResult('snapshots.get', () => fakeSnapshot({ version: 2 }));
+		// get() still describes version 1, or by now a later save: the result
+		// must not take its version, size or timestamps from it.
+		fake.setResult('snapshots.get', () =>
+			fakeSnapshot({ version: 3, sizeBytes: 9999, vcpu: 8 }),
+		);
 		const done = run('snapshots.create', { machineId: 'm-1', name: 'base' });
 		await jest.advanceTimersByTimeAsync(2000);
-		await expect(done).resolves.toMatchObject({ version: 2, status: 'ready' });
+		await expect(done).resolves.toEqual({
+			id: 'snap_1',
+			name: 'base',
+			version: 2,
+			status: 'ready',
+			storage: 'local',
+			sizeBytes: 4096,
+			vcpu: 4,
+			memoryBytes: 17179869184,
+			region: 'fra',
+			createdAt: '2026-11-28T10:00:00.000Z',
+			updatedAt: '2026-11-28T12:00:00.000Z',
+		});
 		expect(fake.callsTo('snapshots.versions')).toHaveLength(3);
-		expect(fake.callsTo('snapshots.get')).toHaveLength(1);
 	});
 
-	it('returns at once with waitUntilReady false', async () => {
-		await expect(
-			run('snapshots.create', {
-				machineId: 'm-1',
-				name: 'base',
-				waitUntilReady: false,
-			}),
-		).resolves.toMatchObject({ version: 1, status: 'pending' });
-		expect(fake.callsTo('snapshots.versions')).toHaveLength(0);
+	it('returns at once with waitUntilReady false, describing only this save', async () => {
+		fake.setResult('snapshots.versions', () => [
+			{ version: 1, current: true, status: 'ready', sizeBytes: 1024 },
+		]);
+		fake.setResult('snapshots.create', () => ({
+			id: 'snap_1',
+			name: 'base',
+			version: 2,
+			status: 'pending',
+			staged: false,
+			pausedAutomations: 0,
+		}));
+		const out = await run('snapshots.create', {
+			machineId: 'm-1',
+			name: 'base',
+			waitUntilReady: false,
+		});
+		expect(out).toMatchObject({
+			version: 2,
+			status: 'pending',
+			sizeBytes: null,
+			vcpu: null,
+			memoryBytes: null,
+			storage: null,
+			updatedAt: null,
+		});
+		expect(fake.callsTo('snapshots.versions')).toHaveLength(1);
+	});
+
+	it('leaves the snapshot name out of its errors', async () => {
+		const name = 'alice@example.com';
+		fake.setResult('snapshots.versions', () => [
+			{ version: 1, status: 'failed' },
+		]);
+		const failed = (await run('snapshots.create', {
+			machineId: 'm-1',
+			name,
+		}).catch((e) => e)) as ApiError;
+		expect(failed.status).toBe(500);
+		expect(failed.message).not.toContain('example.com');
+
+		fake.setResult('snapshots.versions', () => [
+			{ version: 1, status: 'saving' },
+		]);
+		const slow = run('snapshots.create', {
+			machineId: 'm-1',
+			name,
+			readyTimeoutMs: 1500,
+		}).catch((e) => e);
+		await jest.advanceTimersByTimeAsync(3000);
+		const timedOut = (await slow) as ApiError;
+		expect(timedOut.status).toBe(504);
+		expect(timedOut.message).not.toContain('example.com');
 	});
 
 	it('fails on "failed" and on its timeout', async () => {

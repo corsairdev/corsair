@@ -190,12 +190,20 @@ export function toBoxdApiError(
 	if (!(error instanceof Error) || !isSdkError(error, sdk)) return error;
 	const name = sdkErrorName(error, sdk);
 	const grpcCode = (error as { grpcCode?: unknown }).grpcCode;
+	const httpStatus = (error as { httpStatus?: unknown }).httpStatus;
 	const byClass = SDK_ERROR_STATUS.find(([n]) => n === name)?.[1];
+	const filesystem = name.startsWith('Machine') || name === 'FilesystemError';
 	let status =
 		typeof grpcCode === 'number' ? GRPC_TO_HTTP[grpcCode] : undefined;
 	// A filesystem error's class says more than its gRPC code.
-	if (name.startsWith('Machine') || name === 'FilesystemError') {
-		status = byClass;
+	if (filesystem) status = byClass;
+	// The API-key exchange answers over HTTP and has no gRPC code.
+	if (
+		typeof httpStatus === 'number' &&
+		httpStatus >= 400 &&
+		httpStatus <= 599
+	) {
+		status ??= httpStatus;
 	}
 	status ??= byClass;
 	// The SDK's own deadlines (exec, waitUntilReady) have no gRPC code.
@@ -205,11 +213,15 @@ export function toBoxdApiError(
 		options.readOnly === true &&
 		PLAIN_RATE_LIMIT.test(error.message) &&
 		!NOT_RETRYABLE.test(error.message);
+	// The SDK's messages for file calls quote the path, which is the
+	// caller's data: those errors keep only the operation and the class.
+	const detail =
+		filesystem || operation.startsWith('files.') ? '' : `: ${error.message}`;
 	return boxdApiError(
 		operation,
 		status,
 		name,
-		`boxd ${operation} failed (${name}): ${error.message}`,
+		`boxd ${operation} failed (${name})${detail}`,
 		{
 			...(typeof grpcCode === 'number' ? { grpcCode } : {}),
 			retryable,

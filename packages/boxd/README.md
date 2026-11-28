@@ -71,9 +71,9 @@ pnpm --filter @corsair-dev/boxd test          # mocked, no network
 BOXD_API_KEY=... pnpm --filter @corsair-dev/boxd test:live
 ```
 
-The live suite makes three isolated machines of the default size in
+The live suite makes four isolated machines of the default size in
 `BOXD_LIVE_REGION` (default `fra`): one for most steps, one restored from a
-snapshot of it and one fork. It deletes each one in its own step and deletes
-the snapshot at the end (`BOXD_LIVE_KEEP_SNAPSHOT=1` keeps it). A machine a
-failed run leaves behind is hibernated and its id printed. A run takes about
-two minutes.
+snapshot of it, one fork, and one through `createCorsair`. It deletes each
+one in its own step and deletes the snapshot at the end
+(`BOXD_LIVE_KEEP_SNAPSHOT=1` keeps it). A machine a failed run leaves behind
+is hibernated and its id printed. A run takes about two minutes.

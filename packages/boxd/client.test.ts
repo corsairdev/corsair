@@ -179,6 +179,47 @@ describe('toBoxdApiError', () => {
 		}
 	});
 
+	it('keeps the HTTP status of a failed key exchange', () => {
+		const status = (httpStatus: number) =>
+			(
+				toBoxdApiError(
+					new sdk.APIStatusError(
+						`could not exchange the API key: the exchange answered ${httpStatus}`,
+						undefined,
+						{ httpStatus },
+					),
+					'machines.list',
+					sdk,
+				) as ApiError
+			).status;
+		expect(status(400)).toBe(400);
+		expect(status(503)).toBe(503);
+		// Only an error status counts; anything else falls back to the class.
+		expect(status(200)).toBe(502);
+	});
+
+	it('leaves the path out of the message of a file call', () => {
+		const stream = toBoxdApiError(
+			new sdk.BoxdError(
+				'reading /exports/alice@example.com/a.csv stopped before the end of the file (3 bytes arrived)',
+			),
+			'files.download',
+			sdk,
+		) as ApiError;
+		expect(stream.message).toBe('boxd files.download failed (BoxdError)');
+		const missing = toBoxdApiError(
+			new sdk.MachineFileNotFoundError(
+				'ENOENT /exports/alice@example.com',
+				5,
+				'/exports/alice@example.com',
+			),
+			'files.stat',
+			sdk,
+		) as ApiError;
+		expect(missing.status).toBe(404);
+		expect(missing.message).not.toContain('example.com');
+	});
+
 	it('reports a readiness deadline as 504', () => {
 		const error = toBoxdApiError(
 			new sdk.BoxdError("machine box-1 did not reach 'running' within 90000ms"),

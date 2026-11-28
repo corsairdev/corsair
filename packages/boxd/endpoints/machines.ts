@@ -486,13 +486,15 @@ export async function runCommand(
 ) {
 	const deadline = Date.now() + request.timeoutMs;
 	for (let attempt = 0; ; attempt++) {
-		try {
-			return await execOnce(
-				runtime,
-				machineId,
-				request,
-				Math.max(1, deadline - Date.now()),
+		// A backoff timer can fire late: never start a command past the deadline.
+		const remaining = deadline - Date.now();
+		if (remaining <= 0) {
+			throw new runtime.sdk.BoxdError(
+				`exec timed out after ${request.timeoutMs}ms`,
 			);
+		}
+		try {
+			return await execOnce(runtime, machineId, request, remaining);
 		} catch (error) {
 			const backoff = AGENT_RETRY_BACKOFF_MS[attempt];
 			if (

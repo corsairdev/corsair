@@ -5,8 +5,9 @@
 // BOXD_LIVE_KEEP_SNAPSHOT=1 (keep the snapshot it saves; snapshots.delete is
 // then checked on a missing name).
 //
-// It makes three small isolated machines (the default size): one for most
-// steps, one restored from a snapshot of it and one fork. Each is deleted by
+// It makes four small isolated machines (the default size): one for most
+// steps, one restored from a snapshot of it, one fork, and one through
+// createCorsair in the second suite. Each is deleted by
 // its own step, by the id create returned. A machine a failed run leaves
 // behind is hibernated, not deleted, and its id printed. A full run takes
 // about two minutes.
@@ -36,14 +37,16 @@ const tree = boxdEndpointsNested as unknown as Record<
 const region = process.env.BOXD_LIVE_REGION || 'fra';
 const prefix = process.env.BOXD_LIVE_PREFIX || 'corsair-live-';
 const run = Date.now().toString(36);
+// The run label goes last, so BOXD_LIVE_LABELS can't replace the value the
+// list checks look for.
 const labels: Record<string, string> = {
-	'corsair-live': run,
 	...Object.fromEntries(
 		(process.env.BOXD_LIVE_LABELS ?? '')
 			.split(',')
 			.filter((pair) => pair.includes('='))
 			.map((pair) => pair.split('=', 2) as [string, string]),
 	),
+	'corsair-live': run,
 };
 
 function ctxWith(key: string | undefined) {
@@ -121,9 +124,28 @@ type Exec = {
 const created: string[] = [];
 const alive = new Map<string, string>();
 
-function track(machine: Machine) {
+function track(machine: { id: string; name: string }) {
 	created.push(`${machine.name} (${machine.id})`);
 	alive.set(machine.id, machine.name);
+}
+
+/**
+ * Track the machine a create, restore or fork made. When the call fails after
+ * the machine exists (the wait for it to be ready), the error carries its id:
+ * track that too, so afterAll hibernates it.
+ */
+async function making<T extends { id: string; name: string }>(
+	made: Promise<T>,
+): Promise<T> {
+	try {
+		const machine = await made;
+		track(machine);
+		return machine;
+	} catch (error) {
+		const id = (error as { body?: { machineId?: unknown } }).body?.machineId;
+		if (typeof id === 'string') track({ id, name: 'not ready' });
+		throw error;
+	}
 }
 let mainId = '';
 const snapshotName = `${prefix}snap-${run}`;
@@ -144,8 +166,14 @@ async function deleteAndConfirm(machineId: string) {
 afterAll(async () => {
 	if (!apiKey) return;
 	for (const [id, name] of alive) {
-		await call('machines.hibernate', { machineId: id }).catch(() => undefined);
-		console.warn(`[boxd live] left hibernated: ${name} (${id})`);
+		try {
+			await call('machines.hibernate', { machineId: id });
+			console.warn(`[boxd live] left hibernated: ${name} (${id})`);
+		} catch (error) {
+			console.warn(
+				`[boxd live] could not hibernate ${name} (${id}), clean it up by hand: ${(error as Error).message}`,
+			);
+		}
 	}
 	console.log(`[boxd live] machines made: ${created.join(', ') || 'none'}`);
 	const passed = results.filter((r) => r.ok).length;
@@ -172,13 +200,14 @@ describeLive('boxd live', () => {
 	});
 
 	it('creates an isolated machine and finds it', async () => {
-		const machine = await call<Machine>(
-			'machines.create',
-			{ name: `${prefix}m-${run}`, labels, autoSuspendTimeout: 0 },
-			'create + wait until ready',
+		const machine = await making(
+			call<Machine>(
+				'machines.create',
+				{ name: `${prefix}m-${run}`, labels, autoSuspendTimeout: 0 },
+				'create + wait until ready',
+			),
 		);
 		mainId = machine.id;
-		track(machine);
 		expect(machine).toMatchObject({ status: 'running', isolated: true });
 		expect(machine.labels).toMatchObject(labels);
 
@@ -428,12 +457,13 @@ describeLive('boxd live', () => {
 		);
 		expect(list.snapshots.map((s) => s.name)).toContain(snapshotName);
 
-		const restored = await call<Machine>(
-			'machines.create',
-			{ name: `${prefix}r-${run}`, fromSnapshot: snapshotName, labels },
-			'from snapshot + wait until ready',
+		const restored = await making(
+			call<Machine>(
+				'machines.create',
+				{ name: `${prefix}r-${run}`, fromSnapshot: snapshotName, labels },
+				'from snapshot + wait until ready',
+			),
 		);
-		track(restored);
 		expect(restored).toMatchObject({
 			status: 'running',
 			isolated: true,
@@ -447,16 +477,17 @@ describeLive('boxd live', () => {
 
 	it('forks a machine', async () => {
 		await sh(mainId, 'echo from-fork > /home/boxd/corsair-live/marker');
-		const fork = await call<Machine>(
-			'machines.fork',
-			{
-				machineId: mainId,
-				name: `${prefix}f-${run}`,
-				labels: { step: 'fork' },
-			},
-			'fork + wait until ready',
+		const fork = await making(
+			call<Machine>(
+				'machines.fork',
+				{
+					machineId: mainId,
+					name: `${prefix}f-${run}`,
+					labels: { step: 'fork' },
+				},
+				'fork + wait until ready',
+			),
 		);
-		track(fork);
 		expect(fork).toMatchObject({
 			status: 'running',
 			isolated: true,
@@ -524,12 +555,10 @@ describeLive('boxd live through createCorsair', () => {
 		const api = corsair.boxd.api;
 		let machineId = '';
 		try {
-			const machine = await api.machines.create({
-				name: `${prefix}c-${run}`,
-				labels,
-			});
+			const machine = await making(
+				api.machines.create({ name: `${prefix}c-${run}`, labels }),
+			);
 			machineId = machine.id;
-			track(machine);
 			expect(machine).toMatchObject({ status: 'running', isolated: true });
 
 			const tools = await api.machines.exec({

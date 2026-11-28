@@ -51,6 +51,13 @@ const encodingField = z
 	.default('utf8')
 	.describe('"utf8" for text, "base64" for binary content.');
 
+// Padded base64: a multiple of four characters, with = only at the end.
+// (Checked without a repeated group, which large uploads would overflow.)
+function isBase64(content: string): boolean {
+	const text = content.replace(/\s/g, '');
+	return text.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(text);
+}
+
 const FileInput = z.object({
 	machineId: machineIdField,
 	path: pathField,
@@ -66,7 +73,7 @@ export const uploadFile = defineOperation({
 	input: FileInput.extend({
 		content: z
 			.string()
-			.describe('File content: text, or base64 with encoding "base64".'),
+			.describe('File content: text, or padded base64 with encoding "base64".'),
 		encoding: encodingField,
 		mode: z
 			.number()
@@ -77,12 +84,9 @@ export const uploadFile = defineOperation({
 			.describe(
 				'Permission bits for the file, e.g. 493 (0755) for a script. A new file gets 420 (0644) by default; an existing file keeps its mode unless this is set.',
 			),
-	}).refine(
-		(input) =>
-			input.encoding !== 'base64' ||
-			/^[A-Za-z0-9+/]*={0,2}$/.test(input.content.replace(/\s/g, '')),
-		{ message: 'content is not valid base64.' },
-	),
+	}).refine((input) => input.encoding !== 'base64' || isBase64(input.content), {
+		message: 'content is not valid base64.',
+	}),
 	output: FileEntrySchema,
 	run: async (runtime, input) => {
 		const data =
@@ -131,7 +135,7 @@ export const downloadFile = defineOperation({
 				'files.download',
 				413,
 				'FileTooLarge',
-				`boxd files.download failed: ${input.path} is ${info.size} bytes, more than maxBytes (${input.maxBytes})`,
+				`boxd files.download failed: the file is ${info.size} bytes, more than maxBytes (${input.maxBytes})`,
 			);
 		}
 		// Read one byte past the limit, so a file that grew after the stat
@@ -146,7 +150,7 @@ export const downloadFile = defineOperation({
 				'files.download',
 				413,
 				'FileTooLarge',
-				`boxd files.download failed: ${input.path} is larger than maxBytes (${input.maxBytes})`,
+				`boxd files.download failed: the file is larger than maxBytes (${input.maxBytes})`,
 			);
 		}
 		return {

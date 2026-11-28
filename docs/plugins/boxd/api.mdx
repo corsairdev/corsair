@@ -231,7 +231,7 @@ echo hi
 | `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
 | `path` | `string` | Yes | Absolute path on the machine, e.g. /home/boxd/app/main.py. |
 | `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
-| `content` | `string` | Yes | File content: text, or base64 with encoding "base64". |
+| `content` | `string` | Yes | File content: text, or padded base64 with encoding "base64". |
 | `encoding` | `utf8 \| base64` | No | "utf8" for text, "base64" for binary content. Defaults to "utf8". |
 | `mode` | `number` | No | Permission bits for the file, e.g. 493 (0755) for a script. A new file gets 420 (0644) by default; an existing file keeps its mode unless this is set. |
 
@@ -1374,15 +1374,15 @@ await corsair.boxd.api.snapshots.create({ machineId: 'ci-runner', name: 'ci-base
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 | `name` | `string` | Yes | — |
-| `version` | `number \| null` | Yes | The current version; saving over a name makes a new one. |
+| `version` | `number` | Yes | The version this save made. |
 | `status` | `string` | Yes | "pending" while it is being saved, then "ready" (or "failed"). |
-| `storage` | `string` | Yes | "local" when machines can be created from it; "archived" or "unarchiving" otherwise. |
-| `sizeBytes` | `number` | Yes | — |
-| `vcpu` | `number` | Yes | — |
-| `memoryBytes` | `number` | Yes | — |
+| `storage` | `string \| null` | Yes | "local" when machines can be created from it; null while this version is not listed yet. |
+| `sizeBytes` | `number \| null` | Yes | Size of this version; null while it is not listed yet. |
+| `vcpu` | `number \| null` | Yes | — |
+| `memoryBytes` | `number \| null` | Yes | — |
 | `region` | `string \| null` | Yes | — |
 | `createdAt` | `string \| null` | Yes | — |
-| `updatedAt` | `string \| null` | Yes | — |
+| `updatedAt` | `string \| null` | Yes | When this version was saved; null while it is not listed yet. |
 
 
 

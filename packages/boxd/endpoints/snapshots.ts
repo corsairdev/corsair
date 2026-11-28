@@ -32,6 +32,29 @@ const SnapshotSchema = z.object({
 	updatedAt: z.string().nullable(),
 });
 
+// What snapshots.create returns: this save's own version. The size fields
+// come from that version's record, so they are null while boxd has not
+// listed it yet.
+const CreatedSnapshotSchema = SnapshotSchema.extend({
+	version: z.number().describe('The version this save made.'),
+	storage: z
+		.string()
+		.nullable()
+		.describe(
+			'"local" when machines can be created from it; null while this version is not listed yet.',
+		),
+	sizeBytes: z
+		.number()
+		.nullable()
+		.describe('Size of this version; null while it is not listed yet.'),
+	vcpu: z.number().nullable(),
+	memoryBytes: z.number().nullable(),
+	updatedAt: z
+		.string()
+		.nullable()
+		.describe('When this version was saved; null while it is not listed yet.'),
+});
+
 type SdkSnapshot = Awaited<
 	ReturnType<BoxdRuntime['client']['snapshots']['get']>
 >;
@@ -163,7 +186,7 @@ export const createSnapshot = defineOperation({
 			.default(300_000)
 			.describe('How long to wait for "ready", in ms (default 300000).'),
 	}),
-	output: SnapshotSchema,
+	output: CreatedSnapshotSchema,
 	run: async (runtime, input) => {
 		const created = await runtime.client.snapshots.create(
 			input.machineId,
@@ -171,29 +194,38 @@ export const createSnapshot = defineOperation({
 		);
 		const deadline = Date.now() + input.readyTimeoutMs;
 		// get() describes the snapshot's current version, which is the old one
-		// until a save over an existing name lands: follow this save's version.
+		// until a save over an existing name lands, or a later save once it
+		// has: follow this save's version and describe it from its own record.
 		for (;;) {
-			const versions = input.waitUntilReady
-				? await runtime.client.snapshots.versions(input.name, orgParam(runtime))
-				: [];
-			const status = input.waitUntilReady
-				? (versions.find((v) => v.version === created.version)?.status ??
-					'pending')
-				: 'ready';
-			if (status === 'ready') {
-				const snapshot = snapshotToJson(
-					await runtime.client.snapshots.get(input.name, orgParam(runtime)),
+			const version = (
+				await runtime.client.snapshots.versions(input.name, orgParam(runtime))
+			).find((v) => v.version === created.version);
+			const status = version?.status ?? 'pending';
+			if (status === 'ready' || !input.waitUntilReady) {
+				const snapshot = await runtime.client.snapshots.get(
+					input.name,
+					orgParam(runtime),
 				);
-				return input.waitUntilReady
-					? snapshot
-					: { ...snapshot, version: created.version, status: created.status };
+				return {
+					id: snapshot.id,
+					name: snapshot.name,
+					version: created.version,
+					status: status === 'ready' ? 'ready' : created.status,
+					storage: version?.storage ?? null,
+					sizeBytes: version?.sizeBytes ?? null,
+					vcpu: version?.vcpu ?? null,
+					memoryBytes: version?.memoryBytes ?? null,
+					region: snapshot.region ?? null,
+					createdAt: isoDate(snapshot.createdAt),
+					updatedAt: isoDate(version?.createdAt),
+				};
 			}
 			if (status === 'failed') {
 				throw boxdApiError(
 					'snapshots.create',
 					500,
 					'SnapshotFailed',
-					`boxd snapshots.create failed: version ${created.version} of snapshot ${input.name} ended "failed"`,
+					`boxd snapshots.create failed: version ${created.version} ended "failed"`,
 				);
 			}
 			if (Date.now() + POLL_MS > deadline) {
@@ -201,7 +233,7 @@ export const createSnapshot = defineOperation({
 					'snapshots.create',
 					504,
 					'SnapshotTimeout',
-					`boxd snapshots.create: version ${created.version} of snapshot ${input.name} was not ready after ${input.readyTimeoutMs} ms (status "${status}")`,
+					`boxd snapshots.create: version ${created.version} was not ready after ${input.readyTimeoutMs} ms (status "${status}")`,
 				);
 			}
 			await new Promise((resolve) => setTimeout(resolve, POLL_MS));
