@@ -72,6 +72,7 @@ export const BaseProviders = [
 	'attio',
 	'autom',
 	'ayrshare',
+	'azuredevops',
 	'backendless',
 	'bannerbear',
 	'bart',
@@ -228,6 +229,7 @@ export const BaseProviders = [
 	'digicert',
 	'digitalocean',
 	'discord',
+	'discourse',
 	'dnsfilter',
 	'dockerhub',
 	'docmosis',
@@ -308,6 +310,7 @@ export const BaseProviders = [
 	'formdesk',
 	'foursquare',
 	'freeagent',
+	'freshbooks',
 	'freshdesk',
 	'fundable',
 	'gagelist',
@@ -321,6 +324,7 @@ export const BaseProviders = [
 	'geocodio',
 	'geokeo',
 	'getprospect',
+	'ghost',
 	'giftup',
 	'gigasheet',
 	'giphy',
@@ -598,6 +602,7 @@ export const BaseProviders = [
 	'quaderno',
 	'quickbooks',
 	'radar',
+	'ragie',
 	'ragic',
 	'raisely',
 	'railway',
@@ -684,6 +689,7 @@ export const BaseProviders = [
 	'slack',
 	'slackbot',
 	'smsalert',
+	'smtp2go',
 	'snapchat',
 	'snowflake',
 	'sourcegraph',
@@ -904,6 +910,7 @@ export const ProviderDisplayNames = {
 	attio: 'Attio',
 	autom: 'Autom',
 	ayrshare: 'Ayrshare',
+	azuredevops: 'Azure DevOps',
 	backendless: 'Backendless',
 	bannerbear: 'Bannerbear',
 	bart: 'BART',
@@ -1060,6 +1067,7 @@ export const ProviderDisplayNames = {
 	digicert: 'DigiCert',
 	digitalocean: 'DigitalOcean',
 	discord: 'Discord',
+	discourse: 'Discourse',
 	dnsfilter: 'DNSFilter',
 	dockerhub: 'Docker Hub',
 	docmosis: 'Docmosis',
@@ -1140,6 +1148,7 @@ export const ProviderDisplayNames = {
 	formdesk: 'Formdesk',
 	foursquare: 'Foursquare',
 	freeagent: 'FreeAgent',
+	freshbooks: 'FreshBooks',
 	freshdesk: 'Freshdesk',
 	fundable: 'Fundable',
 	gagelist: 'Gagelist',
@@ -1153,6 +1162,7 @@ export const ProviderDisplayNames = {
 	geocodio: 'Geocodio',
 	geokeo: 'Geokeo',
 	getprospect: 'GetProspect',
+	ghost: 'Ghost',
 	giftup: 'Gift Up!',
 	gigasheet: 'Gigasheet',
 	giphy: 'Giphy',
@@ -1430,6 +1440,7 @@ export const ProviderDisplayNames = {
 	quaderno: 'Quaderno',
 	quickbooks: 'QuickBooks',
 	radar: 'Radar',
+	ragie: 'Ragie',
 	ragic: 'Ragic',
 	raisely: 'Raisely',
 	railway: 'Railway',
@@ -1516,6 +1527,7 @@ export const ProviderDisplayNames = {
 	slack: 'Slack',
 	slackbot: 'Slackbot',
 	smsalert: 'SMS Alert',
+	smtp2go: 'SMTP2GO',
 	snapchat: 'Snapchat',
 	snowflake: 'Snowflake',
 	sourcegraph: 'Sourcegraph',
@@ -1743,6 +1755,7 @@ export type AllProviders =
 	| 'attio'
 	| 'autom'
 	| 'ayrshare'
+	| 'azuredevops'
 	| 'backendless'
 	| 'bannerbear'
 	| 'bart'
@@ -1899,6 +1912,7 @@ export type AllProviders =
 	| 'digicert'
 	| 'digitalocean'
 	| 'discord'
+	| 'discourse'
 	| 'dnsfilter'
 	| 'dockerhub'
 	| 'docmosis'
@@ -1979,6 +1993,7 @@ export type AllProviders =
 	| 'formdesk'
 	| 'foursquare'
 	| 'freeagent'
+	| 'freshbooks'
 	| 'freshdesk'
 	| 'fundable'
 	| 'gagelist'
@@ -1992,6 +2007,7 @@ export type AllProviders =
 	| 'geocodio'
 	| 'geokeo'
 	| 'getprospect'
+	| 'ghost'
 	| 'giftup'
 	| 'gigasheet'
 	| 'giphy'
@@ -2269,6 +2285,7 @@ export type AllProviders =
 	| 'quaderno'
 	| 'quickbooks'
 	| 'radar'
+	| 'ragie'
 	| 'ragic'
 	| 'raisely'
 	| 'railway'
@@ -2355,6 +2372,7 @@ export type AllProviders =
 	| 'slack'
 	| 'slackbot'
 	| 'smsalert'
+	| 'smtp2go'
 	| 'snapchat'
 	| 'snowflake'
 	| 'sourcegraph'
