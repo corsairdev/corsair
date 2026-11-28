@@ -263,6 +263,17 @@ describe('requests', () => {
 		expect(calls).toHaveLength(0);
 	});
 
+	it('refuses the email action before looking up a default account id', async () => {
+		replies([500, { error: 'should not be called' }]);
+		await expect(
+			freshbooksEndpointsNested.invoices.update(ctx({}), {
+				invoiceId: 5,
+				invoice: { action_email: true },
+			}),
+		).rejects.toThrow(/use invoices.sendEmail/);
+		expect(calls).toHaveLength(0);
+	});
+
 	it('writes include[] and search[...] the way FreshBooks reads them', async () => {
 		replies([200, { response: { result: { invoices: [] } } }]);
 		await freshbooksEndpointsNested.invoices.list(ctx({ accountId: 'A1' }), {
