@@ -40,8 +40,9 @@ export type RagiePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	/**
-	 * The webhook endpoint's signing secret (shown when the endpoint is
-	 * created). Checks deliveries; falls back to the stored webhook signature.
+	 * The webhook endpoint's signing secret (in the create answer and in
+	 * reads of the endpoint). Checks deliveries; falls back to the stored
+	 * webhook signature.
 	 */
 	webhookSecret?: string;
 	hooks?: InternalRagiePlugin['hooks'];
@@ -197,7 +198,7 @@ const RESPONSE_JOB = {
 		idArg: 'response_id',
 		statusPath: 'status',
 		done: ['completed'],
-		failed: ['failed'],
+		failed: ['failed', 'cancelled'],
 	},
 } as const;
 
@@ -498,7 +499,7 @@ const ragieEndpointMeta = {
 	'webhookEndpoints.create': {
 		riskLevel: 'write',
 		description:
-			'Register a webhook endpoint. The answer carries its signing secret, which is shown only once per endpoint',
+			'Register a webhook endpoint. The answer carries its signing secret (reads of the endpoint return it too); keep it somewhere safe',
 	},
 	'webhookEndpoints.get': {
 		riskLevel: 'read',

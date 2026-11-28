@@ -61,7 +61,7 @@ pnpm add @corsair-dev/ragie
 | `responses.create` | `ragie.api.responses.create` | `destructive` | Generate a grounded answer with the deep-search model. Bills LLM usage; poll responses.get until status is completed or failed |
 | `responses.get` | `ragie.api.responses.get` | `read` | Read a generated response, including its status and the final answer |
 | `retrievals.retrieve` | `ragie.api.retrievals.retrieve` | `read` | Search ingested documents and return scored chunks, optionally reranked and filtered by metadata operators |
-| `webhookEndpoints.create` | `ragie.api.webhookEndpoints.create` | `write` | Register a webhook endpoint. The answer carries its signing secret, which is shown only once per endpoint |
+| `webhookEndpoints.create` | `ragie.api.webhookEndpoints.create` | `write` | Register a webhook endpoint. The answer carries its signing secret (reads of the endpoint return it too); keep it somewhere safe |
 | `webhookEndpoints.delete` | `ragie.api.webhookEndpoints.delete` | `destructive` | Delete a webhook endpoint registration; its signing secret stops working |
 | `webhookEndpoints.get` | `ragie.api.webhookEndpoints.get` | `read` | Read one webhook endpoint registration |
 | `webhookEndpoints.list` | `ragie.api.webhookEndpoints.list` | `read` | List the webhook endpoints registered to receive tenant events, paged by cursor. This plugin verifies and handles the deliveries (see webhooks) |

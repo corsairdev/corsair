@@ -238,6 +238,25 @@ describe('makeRagieRequest', () => {
 		);
 	});
 
+	it('keeps a metadata filter out of errors', async () => {
+		respond(unauthorized, 401);
+
+		const error = await failure(
+			makeRagieRequest(API_KEY, {
+				method: 'GET',
+				path: '/documents',
+				query: { filter: '{"email":"ada@example.com"}', page_size: 10 },
+			}),
+		);
+		expect(error.status).toBe(401);
+		expect(error.request.method).toBe('GET');
+		expect(error.request.query?.page_size).toBe(10);
+		expect(JSON.stringify(error)).not.toContain('ada@example.com');
+		expect(util.inspect(error)).not.toContain('ada@example.com');
+		const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+		expect(decodeURIComponent(url)).toContain('ada@example.com');
+	});
+
 	it('sends a Range header only when one is given', async () => {
 		fetchMock.mockResolvedValueOnce(
 			new Response('ab', {

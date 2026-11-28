@@ -4,6 +4,7 @@ import type { RagieContext } from '..';
 import type { RagieRequest } from '../client';
 import { segment } from '../client';
 import { call } from './call';
+import { MediaModeParamSchema } from './types';
 
 // The routes the first version left out: partitions, entity extraction
 // (instructions, entities, extraction logs), document elements, single
@@ -549,8 +550,15 @@ export const authenticatorsCreateConnection = op({
 			"The provider connection: provider, data and the user's OAuth credentials",
 		),
 		partition_strategy: z
-			.union([z.enum(['fast', 'hi_res']), Record])
-			.describe('fast, hi_res, or a per-media-type mode object'),
+			.union([z.enum(['hi_res', 'fast', 'agentic_ocr']), MediaModeParamSchema])
+			// CreateAuthenticatorConnection takes only the object: a bare
+			// strategy is sent as { static: <strategy> }.
+			.transform((value) =>
+				typeof value === 'string' ? { static: value } : value,
+			)
+			.describe(
+				'hi_res, fast or agentic_ocr (sent as { static: ... }), or a per-media-type mode object',
+			),
 		partition: z.string().nullish(),
 		page_limit: z.number().int().nullish(),
 		config: Record.nullish(),

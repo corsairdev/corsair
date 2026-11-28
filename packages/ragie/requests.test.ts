@@ -420,7 +420,7 @@ describe('connections requests', () => {
 				data: { bucket: 'acme-docs' },
 				credentials: { service_account_json: '{}' },
 			},
-			partition_strategy: { strategy: 'none' },
+			partition_strategy: { static: 'fast' },
 			page_limit: 1000,
 		});
 
@@ -435,7 +435,7 @@ describe('connections requests', () => {
 					data: { bucket: 'acme-docs' },
 					credentials: { service_account_json: '{}' },
 				},
-				partition_strategy: { strategy: 'none' },
+				partition_strategy: { static: 'fast' },
 				page_limit: 1000,
 			},
 		});
@@ -471,13 +471,18 @@ describe('connections requests', () => {
 		await invoke(Connections.update, {
 			connection_id: connection.id,
 			metadata: { team: 'support' },
+			partition_strategy: 'hi_res',
 			page_limit: 2000,
 		});
 
 		expect(lastRequest()).toMatchObject({
 			method: 'PUT',
 			path: `/connections/${connection.id}`,
-			body: { metadata: { team: 'support' }, page_limit: 2000 },
+			body: {
+				metadata: { team: 'support' },
+				partition_strategy: 'hi_res',
+				page_limit: 2000,
+			},
 		});
 	});
 

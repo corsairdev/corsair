@@ -314,6 +314,18 @@ describe('operations added in review', () => {
 		});
 	});
 
+	it('sends a bare authenticator connection strategy as the documented object', async () => {
+		respond({ id: 'con_1' });
+		await More.authenticatorsCreateConnection(ctx, {
+			authenticator_id: 'a1',
+			partition_strategy: 'hi_res',
+			connection: { provider: 'google_drive', data: {} },
+		});
+		expect(lastRequest().body).toMatchObject({
+			partition_strategy: { static: 'hi_res' },
+		});
+	});
+
 	it('returns a document source and chunk media as files', async () => {
 		respond(new Uint8Array([37, 80, 68, 70]), 'application/pdf');
 		const source = (await More.documentsGetSource(ctx, {

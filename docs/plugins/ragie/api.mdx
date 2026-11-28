@@ -67,13 +67,26 @@ await corsair.ragie.api.authenticators.createConnection({});
 |------|------|----------|-------------|
 | `authenticator_id` | `string` | Yes | The authenticator id |
 | `connection` | `Record<string, any>` | Yes | The provider connection: provider, data and the user's OAuth credentials |
-| `partition_strategy` | `fast \| hi_res \| Record<string, any>` | Yes | fast, hi_res, or a per-media-type mode object |
+| `partition_strategy` | `hi_res \| fast \| agentic_ocr \| object` | Yes | hi_res, fast or agentic_ocr (sent as &#123; static: ... &#125;), or a per-media-type mode object |
 | `partition` | `string \| null` | No | — |
 | `page_limit` | `number \| null` | No | — |
 | `config` | `Record<string, any> \| null` | No | — |
 | `metadata` | `Record<string, any>` | No | — |
 | `workflow` | `string \| null` | No | — |
 | `sync_filter` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="partition_strategy full type">
+
+```ts
+hi_res | fast | agentic_ocr | {
+  static?: hi_res | fast | agentic_ocr | null,
+  audio?: boolean | null,
+  video?: audio_only | video_only | audio_video | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -186,7 +199,7 @@ await corsair.ragie.api.connections.create({ connection: { provider: 'gcs', data
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `connection` | `object` | Yes | — |
-| `partition_strategy` | `Record<string, any>` | No | How ingested files land in partitions. |
+| `partition_strategy` | `object` | Yes | How files are processed, per media type (PublicCreateConnection requires it), e.g. &#123; static: "hi_res" &#125;. |
 | `page_limit` | `number \| null` | No | Monthly page cap for this connection. |
 
 The path is singular: POST /connection, while every other connection route is plural. Non-OAuth providers only.
@@ -199,6 +212,17 @@ The path is singular: POST /connection, while every other connection route is pl
   provider: string,
   data: Record<string, any>,
   credentials?: Record<string, any>
+}
+```
+</Accordion>
+
+<Accordion title="partition_strategy full type">
+
+```ts
+{
+  static?: hi_res | fast | agentic_ocr | null,
+  audio?: boolean | null,
+  video?: audio_only | video_only | audio_video | null
 }
 ```
 </Accordion>
@@ -608,10 +632,23 @@ await corsair.ragie.api.connections.update({ connection_id: 'f83f5c92-1fae-4a37-
 | `connection_id` | `string` | Yes | — |
 | `metadata` | `Record<string, string \| number \| boolean \| string[]>` | No | — |
 | `mode` | `string` | No | Sync mode; the reachable sources document no value list, so it is sent unchanged. |
-| `partition_strategy` | `Record<string, any>` | No | — |
+| `partition_strategy` | `hi_res \| fast \| agentic_ocr \| object` | Yes | hi_res, fast, agentic_ocr, or a per-media-type object (ConnectionBase requires it). |
 | `page_limit` | `number \| null` | No | — |
 
 Sends partition_strategy and page_limit flat beside metadata and mode, per the saved SDK evidence; that body arrangement is unverified until a live key confirms it.
+
+<AccordionGroup>
+<Accordion title="partition_strategy full type">
+
+```ts
+hi_res | fast | agentic_ocr | {
+  static?: hi_res | fast | agentic_ocr | null,
+  audio?: boolean | null,
+  video?: audio_only | video_only | audio_video | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2184,7 +2221,7 @@ Bills LLM usage with the deep-search model. Plan exhaustion answers 402 and is n
 | `id` | `string` | Yes | — |
 | `object` | `string \| null` | No | — |
 | `created_at` | `number` | Yes | — |
-| `status` | `in_progress \| completed \| failed` | Yes | — |
+| `status` | `in_progress \| completed \| failed \| cancelled` | Yes | — |
 | `error` | `string \| null` | No | — |
 | `incomplete_details` | `any \| null` | No | — |
 | `instructions` | `string \| null` | No | — |
@@ -2251,7 +2288,7 @@ The job status read: in_progress, completed or failed.
 | `id` | `string` | Yes | — |
 | `object` | `string \| null` | No | — |
 | `created_at` | `number` | Yes | — |
-| `status` | `in_progress \| completed \| failed` | Yes | — |
+| `status` | `in_progress \| completed \| failed \| cancelled` | Yes | — |
 | `error` | `string \| null` | No | — |
 | `incomplete_details` | `any \| null` | No | — |
 | `instructions` | `string \| null` | No | — |
@@ -2354,7 +2391,7 @@ A read, and not documented as metered. filter takes the metadata operators $eq, 
 
 `webhookEndpoints.create`
 
-Register a webhook endpoint. The answer carries its signing secret, which is shown only once per endpoint
+Register a webhook endpoint. The answer carries its signing secret (reads of the endpoint return it too); keep it somewhere safe
 
 **Risk:** `write`
 
@@ -2368,7 +2405,7 @@ await corsair.ragie.api.webhookEndpoints.create({ name: 'document status', url: 
 |------|------|----------|-------------|
 | `name` | `string` | Yes | A name for the endpoint (required by Ragie) |
 | `url` | `string` | Yes | Where Ragie POSTs tenant events. |
-| `partition_pattern` | `string` | No | Pattern choosing which partitions a delivery is for; null receives all. |
+| `partition_pattern` | `string` | No | Pattern choosing which partitions a delivery is for; leave it out to receive every partition. |
 
 The answer carries the signing secret for deliveries to this endpoint, so it is a write, never a read.
 

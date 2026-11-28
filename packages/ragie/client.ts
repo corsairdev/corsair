@@ -137,6 +137,40 @@ export async function makeRagieRequest(
 const REDACTED = '[REDACTED]';
 
 /**
+ * Query values that carry customer data: a metadata filter can hold emails,
+ * names or ids from the caller's documents.
+ */
+const CUSTOMER_QUERY_KEYS = ['filter'];
+
+// unknown: query values are whatever the endpoint sent.
+function redactQuery(
+	query: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
+	if (!query) return query;
+	const out: Record<string, unknown> = { ...query };
+	for (const key of CUSTOMER_QUERY_KEYS) {
+		if (out[key] !== undefined) out[key] = REDACTED;
+	}
+	return out;
+}
+
+function redactUrlQuery(url: string): string {
+	try {
+		const parsed = new URL(url);
+		let changed = false;
+		for (const key of CUSTOMER_QUERY_KEYS) {
+			if (parsed.searchParams.has(key)) {
+				parsed.searchParams.set(key, REDACTED);
+				changed = true;
+			}
+		}
+		return changed ? parsed.toString() : url;
+	} catch {
+		return url.split('?')[0] ?? url;
+	}
+}
+
+/**
  * Core keeps the request it sent on the ApiError. The body and form fields
  * can hold an authenticator's client_secret, connection credentials or
  * customer document text, so the error carries only that they were sent.
@@ -144,7 +178,12 @@ const REDACTED = '[REDACTED]';
  */
 export function withoutRequestBody(error: ApiError): ApiError {
 	const sent = error.request;
-	if (sent.body === undefined && sent.formData === undefined) return error;
+	const filtered = CUSTOMER_QUERY_KEYS.some(
+		(key) => sent.query?.[key] !== undefined,
+	);
+	if (sent.body === undefined && sent.formData === undefined && !filtered) {
+		return error;
+	}
 	return new ApiError(
 		{
 			...sent,
@@ -152,9 +191,10 @@ export function withoutRequestBody(error: ApiError): ApiError {
 			...(sent.formData !== undefined
 				? { formData: { redacted: REDACTED } }
 				: {}),
+			...(filtered ? { query: redactQuery(sent.query) } : {}),
 		},
 		{
-			url: error.url,
+			url: redactUrlQuery(error.url),
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,

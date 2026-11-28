@@ -52,7 +52,17 @@ export const RESPONSE_STATUSES = [
 	'in_progress',
 	'completed',
 	'failed',
+	'cancelled',
 ] as const;
+
+/** Ragie's MediaModeParam: the strategy per media type. */
+export const MediaModeParamSchema = z
+	.object({
+		static: z.enum(['hi_res', 'fast', 'agentic_ocr']).nullish(),
+		audio: z.boolean().nullish(),
+		video: z.enum(['audio_only', 'video_only', 'audio_video']).nullish(),
+	})
+	.loose();
 
 const PageParamsSchema = {
 	cursor: z
@@ -482,11 +492,9 @@ const ConnectionsCreateInputSchema = z.object({
 				.describe('Provider credentials, such as keys or tokens.'),
 		})
 		.loose(),
-	partition_strategy: z
-		// unknown: the strategy shape is provider-defined.
-		.record(z.string(), z.unknown())
-		.optional()
-		.describe('How ingested files land in partitions.'),
+	partition_strategy: MediaModeParamSchema.describe(
+		'How files are processed, per media type (PublicCreateConnection requires it), e.g. { static: "hi_res" }.',
+	),
 	page_limit: z
 		.number()
 		.int()
@@ -520,8 +528,11 @@ const ConnectionsUpdateInputSchema = z.object({
 		.describe(
 			'Sync mode; the reachable sources document no value list, so it is sent unchanged.',
 		),
-	// unknown: the strategy shape is provider-defined.
-	partition_strategy: z.record(z.string(), z.unknown()).optional(),
+	partition_strategy: z
+		.union([z.enum(['hi_res', 'fast', 'agentic_ocr']), MediaModeParamSchema])
+		.describe(
+			'hi_res, fast, agentic_ocr, or a per-media-type object (ConnectionBase requires it).',
+		),
 	page_limit: z.number().int().positive().nullish(),
 });
 
@@ -592,7 +603,7 @@ const WebhookEndpointsCreateInputSchema = z.object({
 		.string()
 		.optional()
 		.describe(
-			'Pattern choosing which partitions a delivery is for; null receives all.',
+			'Pattern choosing which partitions a delivery is for; leave it out to receive every partition.',
 		),
 });
 
