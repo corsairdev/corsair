@@ -2867,7 +2867,7 @@ export const zohocrmEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Initiate a Test Run for a Kiosk. Starts a test run of a kiosk, draft or published, and returns its first state; advance through the remaining states with kiosks.executeState until the workflow completes. The actions run on live records (emails, record changes) and are not undone.',
+			'Initiate a Test Run for a Kiosk. Starts a test run of a kiosk, draft or published, and returns its first state. The remaining states go through kiosks.executeState, which Zoho documents for published kiosks only, so a test run of a draft may not continue past its first state. The actions run on live records (emails, record changes) and are not undone.',
 	},
 	'kiosks.update': {
 		riskLevel: 'write',
