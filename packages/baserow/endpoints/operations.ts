@@ -386,8 +386,13 @@ export function chatRunEnd(text: string): {
 } {
 	let finished = false;
 	let cursor: string | undefined;
-	for (const chunk of text.split(/\r?\n/)) {
-		const line = chunk.replace(/^data:\s*/, '').trim();
+	// Records are separated by blank lines; a record may span lines.
+	for (const chunk of text.split(/\r?\n\s*\r?\n/)) {
+		const line = chunk
+			.split(/\r?\n/)
+			.map((part) => part.replace(/^data:\s*/, ''))
+			.join('\n')
+			.trim();
 		if (!line.startsWith('{')) continue;
 		try {
 			// `unknown` because a record is untrusted provider JSON, narrowed below.
@@ -404,10 +409,9 @@ export function chatRunEnd(text: string): {
 				cursor = String(fields.cursor);
 			}
 		} catch {
-			// A record split over lines or not JSON: checked by the text below.
+			// Not a JSON record: it can't be the completion record.
 		}
 	}
-	if (!finished && /"run\.finished"/.test(text)) finished = true;
 	return cursor === undefined ? { finished } : { finished, cursor };
 }
 

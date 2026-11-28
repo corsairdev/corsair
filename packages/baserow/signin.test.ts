@@ -304,6 +304,20 @@ describe('chat run streams', () => {
 	});
 });
 
+describe('chat run end detection', () => {
+	it('needs a run.finished record, not the words in a text field', async () => {
+		const { chatRunEnd } = await import('./endpoints/operations');
+		expect(
+			chatRunEnd(
+				'{"type":"run.output","text":"run.finished","cursor":"7"}\n\n',
+			),
+		).toEqual({ finished: false, cursor: '7' });
+		expect(
+			chatRunEnd('{\n"type": "run.finished",\n"cursor": "8"\n}\n\n'),
+		).toEqual({ finished: true, cursor: '8' });
+	});
+});
+
 describe('mixed-auth routes', () => {
 	it('run with only a per-call token when the account has no credential', async () => {
 		const { baserow } = await import('./index');
