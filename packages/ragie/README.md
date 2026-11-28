@@ -1,6 +1,6 @@
 # @corsair-dev/ragie
 
-Ragie RAG plugin for Corsair. Uploads documents, runs retrieval and deep-search responses, and manages connections and webhook endpoint registrations; webhook deliveries are not handled.
+Ragie RAG plugin for Corsair. Uploads documents, runs retrieval and deep-search responses, and manages connections and webhook endpoints. It also verifies and handles Ragie's signed webhook deliveries.
 
 ## Install
 
@@ -64,7 +64,7 @@ pnpm add @corsair-dev/ragie
 | `webhookEndpoints.create` | `ragie.api.webhookEndpoints.create` | `write` | Register a webhook endpoint. The answer carries its signing secret, which is shown only once per endpoint |
 | `webhookEndpoints.delete` | `ragie.api.webhookEndpoints.delete` | `destructive` | Delete a webhook endpoint registration; its signing secret stops working |
 | `webhookEndpoints.get` | `ragie.api.webhookEndpoints.get` | `read` | Read one webhook endpoint registration |
-| `webhookEndpoints.list` | `ragie.api.webhookEndpoints.list` | `read` | List the webhook endpoints registered to receive tenant events, paged by cursor. Deliveries are not handled by this plugin |
+| `webhookEndpoints.list` | `ragie.api.webhookEndpoints.list` | `read` | List the webhook endpoints registered to receive tenant events, paged by cursor. This plugin verifies and handles the deliveries (see webhooks) |
 | `webhookEndpoints.update` | `ragie.api.webhookEndpoints.update` | `write` | Update a webhook endpoint name, URL, partition pattern or active flag |
 
 ## Auth

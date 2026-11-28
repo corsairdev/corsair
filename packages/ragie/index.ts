@@ -493,7 +493,7 @@ const ragieEndpointMeta = {
 	'webhookEndpoints.list': {
 		riskLevel: 'read',
 		description:
-			'List the webhook endpoints registered to receive tenant events, paged by cursor. Deliveries are not handled by this plugin',
+			'List the webhook endpoints registered to receive tenant events, paged by cursor. This plugin verifies and handles the deliveries (see webhooks)',
 	},
 	'webhookEndpoints.create': {
 		riskLevel: 'write',

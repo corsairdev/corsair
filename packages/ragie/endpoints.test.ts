@@ -53,7 +53,7 @@ describe('output parsing', () => {
 		const result = await invoke(Documents.list, {});
 
 		expect(result.documents).toHaveLength(2);
-		expect(result.cursor).toBe('doc_cursor_2');
+		expect(result.pagination?.next_cursor).toBe('doc_cursor_2');
 	});
 
 	it('keeps fields the schema does not name on a document read', async () => {

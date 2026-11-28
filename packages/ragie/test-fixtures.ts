@@ -30,7 +30,7 @@ export const readyDocument = {
 
 export const documentsList = {
 	documents: [document, readyDocument],
-	cursor: 'doc_cursor_2',
+	pagination: { next_cursor: 'doc_cursor_2', total_count: 3 },
 };
 
 export const link = {
@@ -47,7 +47,7 @@ export const documentChunk = {
 
 export const documentChunks = {
 	chunks: [documentChunk],
-	cursor: null,
+	pagination: { next_cursor: null, total_count: 1 },
 };
 
 export const documentContent = {
@@ -93,13 +93,23 @@ export const connection = {
 
 export const connectionsList = {
 	connections: [connection],
-	cursor: 'conn_cursor_2',
+	pagination: { next_cursor: 'conn_cursor_2', total_count: 3 },
 };
 
 export const sourceTypes = {
-	source_types: [
-		{ name: 'gcs', requires_oauth: false },
-		{ name: 'google_drive', requires_oauth: true },
+	connectors: [
+		{
+			source_type: 'gcs',
+			display_name: 'Google Cloud Storage',
+			icon_url: 'https://ragie.ai/icons/gcs.svg',
+			docs_url: 'https://docs.ragie.ai/docs/gcs',
+		},
+		{
+			source_type: 'google_drive',
+			display_name: 'Google Drive',
+			icon_url: 'https://ragie.ai/icons/google-drive.svg',
+			docs_url: 'https://docs.ragie.ai/docs/google-drive',
+		},
 	],
 };
 
@@ -157,7 +167,7 @@ export const webhookEndpoint = {
 
 export const webhookEndpointsList = {
 	webhook_endpoints: [webhookEndpoint],
-	cursor: null,
+	pagination: { next_cursor: null, total_count: 1 },
 };
 
 export const tooManyRequests = { detail: 'Too many requests' };

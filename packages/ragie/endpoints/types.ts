@@ -218,6 +218,34 @@ const WebhookEndpointSchema = z
 	})
 	.loose();
 
+// Ragie's list responses page with `pagination.next_cursor` (pass it back as
+// `cursor`); `next_cursor` is null on the last page.
+const PaginationSchema = z
+	.object({
+		next_cursor: z.string().nullish(),
+		total_count: z.number().nullish(),
+	})
+	.loose();
+
+// PUT /documents/{id}/file, /raw and /url answer DocumentFileUpdate,
+// DocumentRawUpdate and DocumentUrlUpdate: only the processing status.
+const DocumentUpdateAckSchema = z.object({ status: z.string() }).loose();
+
+// PATCH /documents/{id}/metadata answers DocumentMetadataUpdate (the full
+// metadata after the patch) or AsyncDocumentMetadataUpdate (a status while a
+// large document is updated in the background).
+const DocumentMetadataPatchResponseSchema = z.union([
+	z
+		.object({
+			metadata: z.record(
+				z.string(),
+				z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]),
+			),
+		})
+		.loose(),
+	z.object({ status: z.string() }).loose(),
+]);
+
 // ── documents ──────────────────────────────────────────────────────────────
 
 const DocumentsListInputSchema = z.object({
@@ -234,7 +262,7 @@ const DocumentsListInputSchema = z.object({
 const DocumentsListResponseSchema = z
 	.object({
 		documents: z.array(DocumentSchema),
-		cursor: z.string().nullish(),
+		pagination: PaginationSchema.optional(),
 	})
 	.loose();
 
@@ -332,7 +360,7 @@ const DocumentChunksInputSchema = z.object({
 const DocumentChunksResponseSchema = z
 	.object({
 		chunks: z.array(ChunkSchema),
-		cursor: z.string().nullish(),
+		pagination: PaginationSchema.optional(),
 	})
 	.loose();
 
@@ -406,7 +434,7 @@ const ConnectionsListInputSchema = z.object(PageParamsSchema);
 const ConnectionsListResponseSchema = z
 	.object({
 		connections: z.array(ConnectionSchema),
-		cursor: z.string().nullish(),
+		pagination: PaginationSchema.optional(),
 	})
 	.loose();
 
@@ -418,11 +446,19 @@ const ConnectionsGetInputSchema = ConnectionIdInputSchema;
 
 const ConnectionsListSourceTypesInputSchema = z.object({});
 
-// unknown: each element is source-type metadata (name, OAuth flags) whose
-// fields the SDK does not spell out in the saved models.
+// GET /connections/source-type answers ListConnectorSourceTypeInfo.
 const ConnectionsListSourceTypesResponseSchema = z
 	.object({
-		source_types: z.array(z.record(z.string(), z.unknown())),
+		connectors: z.array(
+			z
+				.object({
+					source_type: z.string(),
+					display_name: z.string().nullish(),
+					icon_url: z.string().nullish(),
+					docs_url: z.string().nullish(),
+				})
+				.loose(),
+		),
 	})
 	.loose();
 
@@ -542,7 +578,7 @@ const WebhookEndpointsListInputSchema = z.object(PageParamsSchema);
 const WebhookEndpointsListResponseSchema = z
 	.object({
 		webhook_endpoints: z.array(WebhookEndpointSchema),
-		cursor: z.string().nullish(),
+		pagination: PaginationSchema.optional(),
 	})
 	.loose();
 
@@ -625,10 +661,10 @@ export type RagieEndpointOutputs = {
 	documentsCreateFromUrl: z.output<typeof DocumentSchema>;
 	documentsGet: z.output<typeof DocumentGetResponseSchema>;
 	documentsDelete: z.output<typeof ResponseOKSchema>;
-	documentsUpdateFile: z.output<typeof DocumentSchema>;
-	documentsUpdateRaw: z.output<typeof DocumentSchema>;
-	documentsUpdateFromUrl: z.output<typeof DocumentSchema>;
-	documentsPatchMetadata: z.output<typeof DocumentSchema>;
+	documentsUpdateFile: z.output<typeof DocumentUpdateAckSchema>;
+	documentsUpdateRaw: z.output<typeof DocumentUpdateAckSchema>;
+	documentsUpdateFromUrl: z.output<typeof DocumentUpdateAckSchema>;
+	documentsPatchMetadata: z.output<typeof DocumentMetadataPatchResponseSchema>;
 	documentsGetChunks: z.output<typeof DocumentChunksResponseSchema>;
 	documentsGetContent: z.output<typeof DocumentContentResponseSchema>;
 	documentsGetSummary: z.output<typeof DocumentSummaryResponseSchema>;
@@ -698,10 +734,10 @@ export const RagieEndpointOutputSchemas = {
 	documentsCreateFromUrl: DocumentSchema,
 	documentsGet: DocumentGetResponseSchema,
 	documentsDelete: ResponseOKSchema,
-	documentsUpdateFile: DocumentSchema,
-	documentsUpdateRaw: DocumentSchema,
-	documentsUpdateFromUrl: DocumentSchema,
-	documentsPatchMetadata: DocumentSchema,
+	documentsUpdateFile: DocumentUpdateAckSchema,
+	documentsUpdateRaw: DocumentUpdateAckSchema,
+	documentsUpdateFromUrl: DocumentUpdateAckSchema,
+	documentsPatchMetadata: DocumentMetadataPatchResponseSchema,
 	documentsGetChunks: DocumentChunksResponseSchema,
 	documentsGetContent: DocumentContentResponseSchema,
 	documentsGetSummary: DocumentSummaryResponseSchema,

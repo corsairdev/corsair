@@ -457,11 +457,12 @@ export const documentsGetChunkContent = op({
 			.describe('HTTP Range for audio and video, e.g. bytes=0-1023'),
 	}),
 	output: z.object({}).loose(),
-	request: ({ document_id, chunk_id, partition, media_type }) => ({
+	request: ({ document_id, chunk_id, partition, media_type, range }) => ({
 		method: 'GET',
 		path: `/documents/${segment(document_id)}/chunks/${segment(chunk_id)}/content`,
 		query: { media_type },
 		partition,
+		range,
 		responseType: 'binary',
 	}),
 	shape: (raw, { chunk_id }) => asFile(raw, chunk_id),

@@ -215,7 +215,7 @@ describe('documents requests', () => {
 	});
 
 	it('documents.updateFile PUTs the replacement file as multipart', async () => {
-		respond(readyDocument);
+		respond({ status: 'pending' });
 		const file = new Blob(['new-pdf-bytes'], { type: 'application/pdf' });
 
 		await invoke(Documents.updateFile, {
@@ -234,9 +234,9 @@ describe('documents requests', () => {
 	});
 
 	it('documents.updateRaw PUTs raw text to /raw', async () => {
-		respond(readyDocument);
+		respond({ status: 'pending' });
 
-		await invoke(Documents.updateRaw, {
+		const result = await invoke(Documents.updateRaw, {
 			document_id: readyDocument.id,
 			data: 'Updated text.',
 		});
@@ -246,10 +246,12 @@ describe('documents requests', () => {
 			path: `/documents/${readyDocument.id}/raw`,
 			body: { data: 'Updated text.' },
 		});
+		// Ragie answers DocumentRawUpdate: the processing status only.
+		expect(result).toEqual({ status: 'pending' });
 	});
 
 	it('documents.updateFromUrl PUTs the url to /url', async () => {
-		respond(readyDocument);
+		respond({ status: 'pending' });
 
 		await invoke(Documents.updateFromUrl, {
 			document_id: readyDocument.id,
@@ -264,18 +266,29 @@ describe('documents requests', () => {
 	});
 
 	it('documents.patchMetadata PATCHes metadata with a null delete', async () => {
-		respond(readyDocument);
+		respond({ metadata: { department: 'support' } });
 
-		await invoke(Documents.patchMetadata, {
+		const result = await invoke(Documents.patchMetadata, {
 			document_id: readyDocument.id,
 			metadata: { department: 'support', tags: null },
 		});
+		expect(result).toEqual({ metadata: { department: 'support' } });
 
 		expect(lastRequest()).toMatchObject({
 			method: 'PATCH',
 			path: `/documents/${readyDocument.id}/metadata`,
 			body: { metadata: { department: 'support', tags: null } },
 		});
+	});
+
+	it('documents.patchMetadata takes the background-update status answer', async () => {
+		respond({ status: 'pending' });
+
+		const result = await invoke(Documents.patchMetadata, {
+			document_id: readyDocument.id,
+			metadata: { department: 'support' },
+		});
+		expect(result).toEqual({ status: 'pending' });
 	});
 
 	it('documents.getChunks GETs /chunks with paging', async () => {
@@ -395,7 +408,7 @@ describe('connections requests', () => {
 			method: 'GET',
 			path: '/connections/source-type',
 		});
-		expect(result.source_types).toHaveLength(2);
+		expect(result.connectors).toHaveLength(2);
 	});
 
 	it('connections.create POSTs /connection with the nested connection body', async () => {

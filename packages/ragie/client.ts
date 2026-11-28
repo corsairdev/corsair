@@ -4,7 +4,7 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 export const RAGIE_API_BASE = 'https://api.ragie.ai';
 
@@ -67,6 +67,8 @@ export type RagieRequest = {
 	 * in the body instead.
 	 */
 	partition?: string;
+	/** HTTP Range for chunk audio and video content, e.g. `bytes=0-1023`. */
+	range?: string;
 	/** `binary` returns `{ bytes, contentType }` (document source, chunk media). */
 	responseType?: 'binary';
 };
@@ -91,6 +93,7 @@ export async function makeRagieRequest(
 		body,
 		formData,
 		partition,
+		range,
 		responseType,
 	}: RagieRequest,
 ): Promise<unknown> {
@@ -104,6 +107,7 @@ export async function makeRagieRequest(
 			Accept: responseType === 'binary' ? '*/*' : 'application/json',
 			Authorization: `Bearer ${apiKey}`,
 			...(partition !== undefined ? { partition } : {}),
+			...(range !== undefined ? { Range: range } : {}),
 		},
 	};
 
@@ -120,7 +124,48 @@ export async function makeRagieRequest(
 		...(responseType ? { responseType } : {}),
 	};
 
-	return await request<unknown>(config, requestOptions, {
-		rateLimitConfig: RAGIE_RATE_LIMIT_CONFIG,
-	});
+	try {
+		return await request<unknown>(config, requestOptions, {
+			rateLimitConfig: RAGIE_RATE_LIMIT_CONFIG,
+		});
+	} catch (error) {
+		if (error instanceof ApiError) throw withoutRequestBody(error);
+		throw error;
+	}
+}
+
+const REDACTED = '[REDACTED]';
+
+/**
+ * Core keeps the request it sent on the ApiError. The body and form fields
+ * can hold an authenticator's client_secret, connection credentials or
+ * customer document text, so the error carries only that they were sent.
+ * Status, response body, message and rate-limit fields stay as core set them.
+ */
+export function withoutRequestBody(error: ApiError): ApiError {
+	const sent = error.request;
+	if (sent.body === undefined && sent.formData === undefined) return error;
+	return new ApiError(
+		{
+			...sent,
+			...(sent.body !== undefined ? { body: REDACTED } : {}),
+			...(sent.formData !== undefined
+				? { formData: { redacted: REDACTED } }
+				: {}),
+		},
+		{
+			url: error.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: error.body,
+		},
+		error.message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
 }

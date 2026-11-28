@@ -183,8 +183,8 @@ export const updateFile: RagieEndpoints['documentsUpdateFile'] = async (
 		}),
 		{
 			log: (_parsed, result) => ({
-				documentId: result.id,
-				status: result.status ?? undefined,
+				documentId: parsed.document_id,
+				status: result.status,
 			}),
 		},
 	);

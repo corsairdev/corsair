@@ -216,6 +216,57 @@ describe('makeRagieRequest', () => {
 		// The key rides in a header, which no copied error field carries.
 		expect(util.inspect(error)).not.toContain(API_KEY);
 	});
+
+	it('keeps body credentials out of errors and keeps status and response', async () => {
+		respond(unauthorized, 401);
+
+		const error = await failure(
+			makeRagieRequest(API_KEY, {
+				method: 'POST',
+				path: '/authenticators',
+				body: { provider: 'google', client_secret: 'very-secret-value' },
+			}),
+		);
+		expect(error.status).toBe(401);
+		expect(error.body).toEqual(unauthorized);
+		expect(error.request.body).toBe('[REDACTED]');
+		expect(JSON.stringify(error)).not.toContain('very-secret-value');
+		expect(util.inspect(error)).not.toContain('very-secret-value');
+		const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+		expect(JSON.parse(String(init.body)).client_secret).toBe(
+			'very-secret-value',
+		);
+	});
+
+	it('sends a Range header only when one is given', async () => {
+		fetchMock.mockResolvedValueOnce(
+			new Response('ab', {
+				status: 206,
+				headers: { 'content-type': 'audio/mpeg' },
+			}),
+		);
+		fetchMock.mockResolvedValueOnce(
+			new Response('abcd', {
+				status: 200,
+				headers: { 'content-type': 'audio/mpeg' },
+			}),
+		);
+		const path = '/documents/d1/chunks/c1/content';
+		await makeRagieRequest(API_KEY, {
+			method: 'GET',
+			path,
+			range: 'bytes=0-1',
+			responseType: 'binary',
+		});
+		await makeRagieRequest(API_KEY, {
+			method: 'GET',
+			path,
+			responseType: 'binary',
+		});
+		const [first, second] = fetchMock.mock.calls as [string, RequestInit][];
+		expect(new Headers(first?.[1].headers).get('range')).toBe('bytes=0-1');
+		expect(new Headers(second?.[1].headers).has('range')).toBe(false);
+	});
 });
 
 describe('describeRagieError', () => {
