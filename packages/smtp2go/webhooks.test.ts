@@ -42,6 +42,21 @@ describe('verifySmtp2goWebhook', () => {
 		).toEqual({ valid: true });
 	});
 
+	it('takes a bare value, tabs after the scheme, and a long whitespace run quickly', () => {
+		expect(verifySmtp2goWebhook(delivery(delivered, TOKEN), TOKEN)).toEqual({
+			valid: true,
+		});
+		expect(
+			verifySmtp2goWebhook(delivery(delivered, `basic\t\t${TOKEN}`), TOKEN),
+		).toEqual({ valid: true });
+		const started = Date.now();
+		const hostile = `basic\t${'\t\t'.repeat(50_000)}x`;
+		expect(
+			verifySmtp2goWebhook(delivery(delivered, hostile), TOKEN).valid,
+		).toBe(false);
+		expect(Date.now() - started).toBeLessThan(500);
+	});
+
 	it('rejects another value, a missing header and a missing secret', () => {
 		expect(
 			verifySmtp2goWebhook(delivery(delivered, 'Bearer nope'), TOKEN).valid,

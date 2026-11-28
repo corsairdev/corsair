@@ -85,8 +85,12 @@ export function verifySmtp2goWebhook(
 	if (!header) {
 		return { valid: false, error: 'Missing Authorization header' };
 	}
-	const match = /^(bearer|basic)\s+(.+)$/i.exec(header);
-	const token = match?.[2]?.trim() ?? header;
+	// A string split, not a regex: `\s+(.+)` backtracks on long whitespace runs (CodeQL js/polynomial-redos).
+	const space = header.search(/\s/);
+	const scheme = space > 0 ? header.slice(0, space).toLowerCase() : '';
+	const rest = space > 0 ? header.slice(space).trim() : '';
+	const token =
+		(scheme === 'bearer' || scheme === 'basic') && rest ? rest : header;
 	return safeEqual(token, secret.trim())
 		? { valid: true }
 		: { valid: false, error: 'Invalid SMTP2GO webhook Authorization header' };
