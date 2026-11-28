@@ -8168,7 +8168,7 @@ export const azuredevopsEndpointMeta = {
 			'Remove the role assignment on a resource. Preview API (api-version 7.1-preview.1). Token scope: vso.security_manage. Cannot be undone.',
 	},
 	'securityRoles.roleassignments.removeRoleAssignments': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Preview API (api-version 7.1-preview.1). Token scope: vso.security_manage.',
 	},
@@ -9739,7 +9739,7 @@ export const azuredevopsEndpointMeta = {
 			'Deletes the specified work item and sends it to the Recycle Bin, so that it can be restored back, if required. Optionally, if the destroy parameter has been set to true, it destroys the work item permanently. Token scope: vso.work_write. Without destroy the work item can be restored from the Recycle Bin; with destroy: true it is gone for good.',
 	},
 	'wit.workItems.deleteWorkItems': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Deletes specified work items and sends them to the Recycle Bin, so that it can be restored back, if required. Optionally, if the destroy parameter has been set to true, it destroys the work item permanently. Token scope: vso.work_write.',
 	},
