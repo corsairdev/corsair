@@ -13,6 +13,7 @@ import type { BaserowOperationDefinition } from './manifest';
 import {
 	baserowInputFields,
 	baserowOperationFor,
+	baserowPatternInput,
 	customerMapKeys,
 	getBaserowInputSchema,
 	getBaserowOutputSchema,
@@ -384,7 +385,8 @@ export function createBaserowOperation<Id extends BaserowOperationId>(
 ): BaserowOperationEndpoint<Id> {
 	return async (ctx, input) => {
 		const operation = baserowOperationFor(id);
-		const parsedInput = getBaserowInputSchema(id).safeParse(input ?? {});
+		const { patterned, rest } = baserowPatternInput(id, input ?? {});
+		const parsedInput = getBaserowInputSchema(id).safeParse(rest);
 		if (!parsedInput.success) {
 			// Paths and messages only: zod's messages name what was expected, not the value sent.
 			throw new Error(
@@ -402,10 +404,14 @@ export function createBaserowOperation<Id extends BaserowOperationId>(
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
 		const headers: Record<string, string> = {};
+		let authorization: string | undefined;
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
+		for (const { key, field, value } of patterned) {
+			if (field.in === 'query') query[key] = queryValue(value, field.join);
+		}
 		for (const field of fields) {
-			if (field.in === 'body') continue;
+			if (field.in === 'body' || field.pattern) continue;
 			const value = valid[field.name];
 			delete valid[field.name];
 			if (value === undefined) continue;
@@ -420,6 +426,9 @@ export function createBaserowOperation<Id extends BaserowOperationId>(
 					break;
 				case 'header':
 					headers[field.header ?? field.wire] = String(value);
+					break;
+				case 'authorization':
+					authorization = `${field.scheme ?? 'JWT'} ${String(value)}`;
 					break;
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
@@ -453,6 +462,7 @@ export function createBaserowOperation<Id extends BaserowOperationId>(
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			auth: operation.auth ?? [],
+			...(authorization ? { authorization } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.

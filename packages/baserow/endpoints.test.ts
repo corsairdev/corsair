@@ -173,12 +173,21 @@ describe('every operation', () => {
 			);
 			expect(calls[0]?.method).toBe(operation.method);
 			const auth = operation.auth ?? [];
+			// A credential the call carries itself (a published-app user's token,
+			// a two-factor challenge) is sent instead of the account's.
+			const explicit = Object.entries(properties).find(
+				([name, schema]) =>
+					schema['x-corsair-in'] === 'authorization' &&
+					args[name] !== undefined,
+			);
 			expect(calls[0]?.headers.authorization).toBe(
-				auth.length === 0
-					? undefined
-					: auth.includes('database')
-						? `Token ${KEY}`
-						: `JWT ${TEST_JWT}`,
+				explicit
+					? `${explicit[1]['x-corsair-scheme']} ${String(args[explicit[0]])}`
+					: auth.length === 0 || (auth.length === 1 && auth[0] === 'userSource')
+						? undefined
+						: auth.includes('database')
+							? `Token ${KEY}`
+							: `JWT ${TEST_JWT}`,
 			);
 			if (operation.request === 'json' && !operation.bodyField) {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));

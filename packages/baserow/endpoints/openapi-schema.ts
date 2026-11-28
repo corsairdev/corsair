@@ -460,12 +460,76 @@ export function baserowOperationFor(id: string): BaserowOperationDefinition {
 }
 
 function buildInputSchema(operation: BaserowOperationDefinition): z.ZodType {
-	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	// Key patterns (`filter__{field}__{filter}`) are not keys a caller sends:
+	// the concrete keys are split off and checked by baserowPatternInput.
+	const properties = isRecord(operation.input.properties)
+		? Object.fromEntries(
+				Object.entries(operation.input.properties).filter(
+					([name]) => !name.includes('{'),
+				),
+			)
+		: operation.input.properties;
+	const schema = schemaFromOpenApi(
+		{ ...operation.input, properties },
+		'request',
+		new Map(),
+	);
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject
 		? schema.strict()
 		: schema;
+}
+
+const PatternValueSchema = z.union([
+	z.string(),
+	z.number(),
+	z.boolean(),
+	z.array(z.union([z.string(), z.number(), z.boolean()])),
+]);
+
+/**
+ * Splits the caller's keys that match one of the operation's key patterns
+ * (`filter__field_1__equal`, `table__28`) from the rest, validating their
+ * values. The rest goes through the operation's input schema.
+ */
+// `unknown` because the input is the caller's untyped object until validated.
+export function baserowPatternInput(
+	id: string,
+	input: unknown,
+): {
+	patterned: Array<{ key: string; field: BaserowInputField; value: unknown }>;
+	rest: unknown;
+} {
+	const patterns = baserowInputFields(id).filter((field) => field.pattern);
+	if (patterns.length === 0 || !isRecord(input)) {
+		return { patterned: [], rest: input };
+	}
+	const declared = new Set(baserowInputFields(id).map((field) => field.name));
+	const patterned: Array<{
+		key: string;
+		field: BaserowInputField;
+		value: unknown;
+	}> = [];
+	const rest: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(input)) {
+		const field = declared.has(key)
+			? undefined
+			: patterns.find((candidate) => candidate.pattern?.test(key));
+		if (!field) {
+			rest[key] = value;
+			continue;
+		}
+		if (value === undefined) continue;
+		const parsed = PatternValueSchema.safeParse(value);
+		if (!parsed.success) {
+			throw new Error(
+				`Invalid input for baserow ${id}: ${key} must be a string, number, boolean or a list of them`,
+			);
+		}
+		patterned.push({ key, field, value: parsed.data });
+	}
+	return { patterned, rest };
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
@@ -562,7 +626,9 @@ export type BaserowFieldLocation =
 	| 'query'
 	| 'header'
 	| 'body'
-	| 'rawBody';
+	| 'rawBody'
+	/** A credential for this call, sent as the Authorization header (`<scheme> <value>`). */
+	| 'authorization';
 
 export type BaserowInputField = {
 	name: string;
@@ -575,7 +641,20 @@ export type BaserowInputField = {
 	join?: string;
 	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
 	slashes?: boolean;
+	/** The Authorization scheme of an `authorization` field (`JWT`, `Bearer`). */
+	scheme?: string;
+	/** A key pattern (`filter__{field}__{filter}`): the caller passes concrete keys that match it. */
+	pattern?: RegExp;
 };
+
+/** `filter__{field}__{filter}` as a regex for the concrete keys. */
+function keyPattern(name: string): RegExp | undefined {
+	if (!name.includes('{')) return undefined;
+	const parts = name
+		.split(/\{[^}]*\}/)
+		.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+	return new RegExp(`^${parts.join('.+?')}$`);
+}
 
 const fieldCache = new Map<string, readonly BaserowInputField[]>();
 
@@ -607,6 +686,10 @@ export function baserowInputFields(id: string): readonly BaserowInputField[] {
 				? { join: record['x-corsair-join'] }
 				: {}),
 			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
+			...(typeof record['x-corsair-scheme'] === 'string'
+				? { scheme: record['x-corsair-scheme'] }
+				: {}),
+			...(keyPattern(name) ? { pattern: keyPattern(name) } : {}),
 		};
 	});
 	fieldCache.set(id, fields);

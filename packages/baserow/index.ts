@@ -17,6 +17,8 @@ import {
 	baserowEndpointsNested,
 	baserowEndpointMeta as generatedEndpointMeta,
 } from './endpoints/catalog';
+import { baserowOperationFor } from './endpoints/openapi-schema';
+import { BASEROW_OPERATION_IDS } from './endpoints/operation-types';
 import type {
 	BaserowEndpointInputs,
 	BaserowEndpointOutputs,
@@ -142,6 +144,15 @@ export function baserow<const T extends BaserowPluginOptions>(
 		keyBuilder: async (ctx: BaserowKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			if (options.key) return options.key;
+			// Public routes and published-app routes (a visitor's own token, or
+			// none) take no account credential.
+			const operationId = ctx.meteredOperationId?.replace(/^api\./, '');
+			if (operationId && isCredentialFreeOperation(operationId)) {
+				const optionalKey = await tryGetStoredKey(() =>
+					ctx.keys?.get_api_key(),
+				);
+				return optionalKey ?? '';
+			}
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (storedKey) return storedKey;
 			// No database token: an account that signs in with email and password
@@ -161,6 +172,13 @@ export function baserow<const T extends BaserowPluginOptions>(
 			throw new AuthMissingError('baserow', 'api_key');
 		},
 	} satisfies InternalBaserowPlugin;
+}
+
+/** Whether a route needs no account credential (public, or published-app only). */
+function isCredentialFreeOperation(id: string): boolean {
+	if (!(BASEROW_OPERATION_IDS as readonly string[]).includes(id)) return false;
+	const auth = baserowOperationFor(id).auth ?? [];
+	return auth.length === 0 || (auth.length === 1 && auth[0] === 'userSource');
 }
 
 export { authorizationFor, baserowJwt } from './client';

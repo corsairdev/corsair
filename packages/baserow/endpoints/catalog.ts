@@ -207,7 +207,6 @@ export const baserowEndpointsNested = {
 		},
 		preview: {
 			createGrant: op('builder.preview.createGrant'),
-			exchangeGrant: op('builder.preview.exchangeGrant'),
 			exchangeHandoff: op('builder.preview.exchangeHandoff'),
 		},
 		public: {
@@ -920,9 +919,6 @@ export const baserowEndpointSchemas = {
 	'builder.pages.update': baserowSchemaEntry('builder.pages.update'),
 	'builder.preview.createGrant': baserowSchemaEntry(
 		'builder.preview.createGrant',
-	),
-	'builder.preview.exchangeGrant': baserowSchemaEntry(
-		'builder.preview.exchangeGrant',
 	),
 	'builder.preview.exchangeHandoff': baserowSchemaEntry(
 		'builder.preview.exchangeHandoff',
@@ -1667,8 +1663,7 @@ export const baserowEndpointMeta = {
 	},
 	'agents.createAction': {
 		riskLevel: 'write',
-		description:
-			'Pins authenticated realtime recovery reads to the primary database. Realtime refresh markers are emitted after a primary-database snapshot. Reading their replacement data from a lagging replica could otherwise restore stale state in the client. Authentication is deliberately completed before….',
+		description: 'Create action (agents): POST /api/agent/{agent_id}/actions/.',
 	},
 	'agents.createConversation': {
 		riskLevel: 'write',
@@ -1693,7 +1688,8 @@ export const baserowEndpointMeta = {
 	'agents.deleteAction': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: ' (DELETE /api/agent/{agent_id}/actions/{action_id}/)',
+		description:
+			'Delete action (agents): DELETE /api/agent/{agent_id}/actions/{action_id}/.',
 	},
 	'agents.deleteConversation': {
 		riskLevel: 'destructive',
@@ -1714,7 +1710,8 @@ export const baserowEndpointMeta = {
 	},
 	'agents.getAction': {
 		riskLevel: 'read',
-		description: ' (GET /api/agent/{agent_id}/actions/{action_id}/)',
+		description:
+			'Get action (agents): GET /api/agent/{agent_id}/actions/{action_id}/.',
 	},
 	'agents.getConfiguration': {
 		riskLevel: 'read',
@@ -1723,8 +1720,7 @@ export const baserowEndpointMeta = {
 	},
 	'agents.listActions': {
 		riskLevel: 'read',
-		description:
-			'Pins authenticated realtime recovery reads to the primary database. Realtime refresh markers are emitted after a primary-database snapshot. Reading their replacement data from a lagging replica could otherwise restore stale state in the client. Authentication is deliberately completed before….',
+		description: 'List actions (agents): GET /api/agent/{agent_id}/actions/.',
 	},
 	'agents.listConversations': {
 		riskLevel: 'read',
@@ -1758,7 +1754,8 @@ export const baserowEndpointMeta = {
 	},
 	'agents.updateAction': {
 		riskLevel: 'write',
-		description: ' (PATCH /api/agent/{agent_id}/actions/{action_id}/)',
+		description:
+			'Update action (agents): PATCH /api/agent/{agent_id}/actions/{action_id}/.',
 	},
 	'agents.updateConfiguration': {
 		riskLevel: 'write',
@@ -1777,60 +1774,67 @@ export const baserowEndpointMeta = {
 	},
 	'aiProviders.create': {
 		riskLevel: 'write',
-		description:
-			'Pins authenticated realtime recovery reads to the primary database. Realtime refresh markers are emitted after a primary-database snapshot. Reading their replacement data from a lagging replica could otherwise restore stale state in the client. Authentication is deliberately completed before….',
+		description: 'Create (ai providers): POST /api/ai-providers/.',
 	},
 	'aiProviders.createModel': {
 		riskLevel: 'write',
-		description: ' (POST /api/ai-providers/{provider_id}/models/)',
+		description:
+			'Create model (ai providers): POST /api/ai-providers/{provider_id}/models/.',
 	},
 	'aiProviders.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: ' (DELETE /api/ai-providers/{provider_id}/)',
+		description:
+			'Delete (ai providers): DELETE /api/ai-providers/{provider_id}/.',
 	},
 	'aiProviders.deleteModel': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: ' (DELETE /api/ai-providers/models/{model_id}/)',
+		description:
+			'Delete model (ai providers): DELETE /api/ai-providers/models/{model_id}/.',
 	},
 	'aiProviders.discoverModels': {
 		riskLevel: 'read',
-		description: ' (GET /api/ai-providers/models/discover/)',
+		description:
+			'Discover models (ai providers): GET /api/ai-providers/models/discover/.',
 	},
 	'aiProviders.getModelUsage': {
 		riskLevel: 'read',
-		description: ' (GET /api/ai-providers/models/{model_id}/usage/)',
+		description:
+			'Get model usage (ai providers): GET /api/ai-providers/models/{model_id}/usage/.',
 	},
 	'aiProviders.list': {
 		riskLevel: 'read',
-		description:
-			'Pins authenticated realtime recovery reads to the primary database. Realtime refresh markers are emitted after a primary-database snapshot. Reading their replacement data from a lagging replica could otherwise restore stale state in the client. Authentication is deliberately completed before….',
+		description: 'List (ai providers): GET /api/ai-providers/.',
 	},
 	'aiProviders.listFeatureSettings': {
 		riskLevel: 'read',
 		description:
-			'Pins authenticated realtime recovery reads to the primary database. Realtime refresh markers are emitted after a primary-database snapshot. Reading their replacement data from a lagging replica could otherwise restore stale state in the client. Authentication is deliberately completed before….',
+			'List feature settings (ai providers): GET /api/ai-providers/features/.',
 	},
 	'aiProviders.listTypes': {
 		riskLevel: 'read',
-		description: ' (GET /api/ai-providers/types/)',
+		description: 'List types (ai providers): GET /api/ai-providers/types/.',
 	},
 	'aiProviders.testModels': {
 		riskLevel: 'destructive',
-		description: ' (POST /api/ai-providers/models/test/)',
+		description:
+			'Test models (ai providers): POST /api/ai-providers/models/test/.',
 	},
 	'aiProviders.update': {
 		riskLevel: 'write',
-		description: ' (PATCH /api/ai-providers/{provider_id}/)',
+		description:
+			'Update (ai providers): PATCH /api/ai-providers/{provider_id}/.',
 	},
 	'aiProviders.updateFeatureSetting': {
 		riskLevel: 'write',
-		description: ' (PUT /api/ai-providers/features/{feature_type}/)',
+		description:
+			'Update feature setting (ai providers): PUT /api/ai-providers/features/{feature_type}/.',
 	},
 	'aiProviders.updateModel': {
 		riskLevel: 'write',
-		description: ' (PATCH /api/ai-providers/models/{model_id}/)',
+		description:
+			'Update model (ai providers): PATCH /api/ai-providers/models/{model_id}/.',
 	},
 	'applications.create': {
 		riskLevel: 'write',
@@ -2246,11 +2250,6 @@ export const baserowEndpointMeta = {
 		description:
 			"Start the preview process for a logged-in editor. This is the only step that uses the editor's normal account login. It makes sure the editor may read the requested builder before issuing a temporary preview pass. The returned URL is then opened by the browser to continue with….",
 	},
-	'builder.preview.exchangeGrant': {
-		riskLevel: 'read',
-		description:
-			'Consume the preview pass, set a session cookie, and redirect the browser. Invalid or expired tokens return 404 without creating a cookie. The requested redirect is accepted only when it points to the configured preview website; otherwise a safe preview root URL is used. Cookie security flags are…. Public: no sign-in.',
-	},
 	'builder.preview.exchangeHandoff': {
 		riskLevel: 'write',
 		description:
@@ -2485,7 +2484,7 @@ export const baserowEndpointMeta = {
 	'fields.duplicate': {
 		riskLevel: 'write',
 		description:
-			"Duplicates the table with the provided table_id parameter if the authorized user has access to the database's workspace.",
+			'Duplicate a field (async). Starts a job that copies the field, and optionally its data, into the same table; poll jobs.get for the result.',
 	},
 	'fields.generateAiValue': {
 		riskLevel: 'destructive',
@@ -2745,7 +2744,8 @@ export const baserowEndpointMeta = {
 	'mcpOauthConnections.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: ' (DELETE /api/mcp/oauth/connections/{connection_id}/)',
+		description:
+			'Delete (mcp oauth connections): DELETE /api/mcp/oauth/connections/{connection_id}/.',
 	},
 	'mcpOauthConnections.get': {
 		riskLevel: 'read',
@@ -2754,7 +2754,8 @@ export const baserowEndpointMeta = {
 	},
 	'mcpOauthConnections.update': {
 		riskLevel: 'write',
-		description: ' (PATCH /api/mcp/oauth/connections/{connection_id}/)',
+		description:
+			'Update (mcp oauth connections): PATCH /api/mcp/oauth/connections/{connection_id}/.',
 	},
 	'notifications.clear': {
 		riskLevel: 'destructive',
@@ -3565,7 +3566,8 @@ export const baserowEndpointMeta = {
 	},
 	'views.grid.getGroupData': {
 		riskLevel: 'read',
-		description: ' (GET /api/database/views/grid/{view_id}/group-by-data/)',
+		description:
+			'Get group data (views, grid): GET /api/database/views/grid/{view_id}/group-by-data/.',
 	},
 	'views.grid.getPublicFieldAggregations': {
 		riskLevel: 'read',
@@ -3574,7 +3576,8 @@ export const baserowEndpointMeta = {
 	},
 	'views.grid.getPublicGroupData': {
 		riskLevel: 'read',
-		description: ' (GET /api/database/views/grid/{slug}/public/group-by-data/)',
+		description:
+			'Get public group data (views, grid): GET /api/database/views/grid/{slug}/public/group-by-data/.',
 	},
 	'views.grid.listRows': {
 		riskLevel: 'read',
@@ -3735,14 +3738,14 @@ export const baserowEndpointMeta = {
 			'Lists all webhooks of the table related to the provided table_id if the user has access to the related database workspace.',
 	},
 	'webhooks.testCall': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'This endpoint triggers a test call based on the provided data if the user has access to the workspace related to the table. The test call will be made immediately and a copy of the request, response and status will be included in the response.',
 	},
 	'webhooks.update': {
 		riskLevel: 'write',
 		description:
-			'Updates the existing view if the authorized user has access to the related database workspace.',
+			'Update a webhook. Changes the URL, method, headers, events or active flag of a table webhook, if the user has access to the related database workspace.',
 	},
 	'workspaces.create': {
 		riskLevel: 'write',

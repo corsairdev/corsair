@@ -12,7 +12,7 @@ import {
 import { BASEROW_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = baserowOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 489;
+const OPERATION_COUNT = 488;
 
 describe('baserow-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -115,6 +115,8 @@ describe('schemas', () => {
 				);
 			});
 		});
+		// A manifest change that leaves no such operation must not pass silently.
+		expect(operation).toBeDefined();
 		if (!operation) return;
 		const schema = getBaserowInputSchema(operation.id);
 		const valid = Object.fromEntries(

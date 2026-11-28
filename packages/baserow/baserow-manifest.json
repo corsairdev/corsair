@@ -4667,8 +4667,17 @@
 					},
 					"backup_code": {
 						"type": "string"
+					},
+					"challenge_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "Bearer",
+						"description": "The `token` user.tokenAuth answered with alongside two_factor_auth (the sign-in challenge)."
 					}
-				}
+				},
+				"required": [
+					"challenge_token"
+				]
 			},
 			"output": {
 				"oneOf": [
@@ -6274,7 +6283,7 @@
 			"tag": "Builder data sources",
 			"summary": "",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"auth": [
 				"jwt"
 			],
@@ -6309,6 +6318,11 @@
 				"required": [
 					"data_source_id"
 				]
+			},
+			"output": {
+				"type": "object",
+				"additionalProperties": true,
+				"description": "The dispatched service's result: rows for a list, one record for a get, or by data source id for a whole page."
 			}
 		},
 		{
@@ -6362,7 +6376,7 @@
 			"tag": "Builder data sources",
 			"summary": "",
 			"request": "none",
-			"response": "empty",
+			"response": "json",
 			"auth": [
 				"userSource"
 			],
@@ -6383,11 +6397,22 @@
 						],
 						"description": "The page we want to dispatch the data source for.",
 						"x-corsair-in": "path"
+					},
+					"user_source_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "JWT",
+						"description": "A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account)."
 					}
 				},
 				"required": [
 					"page_id"
 				]
+			},
+			"output": {
+				"type": "object",
+				"additionalProperties": true,
+				"description": "The dispatched service's result: rows for a list, one record for a get, or by data source id for a whole page."
 			}
 		},
 		{
@@ -6397,7 +6422,7 @@
 			"tag": "Builder data sources",
 			"summary": "",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"auth": [
 				"userSource"
 			],
@@ -6427,11 +6452,22 @@
 						],
 						"nullable": true,
 						"description": "Metadata of the dispatch payload. Can be either an object or a serialized string."
+					},
+					"user_source_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "JWT",
+						"description": "A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account)."
 					}
 				},
 				"required": [
 					"data_source_id"
 				]
+			},
+			"output": {
+				"type": "object",
+				"additionalProperties": true,
+				"description": "The dispatched service's result: rows for a list, one record for a get, or by data source id for a whole page."
 			}
 		},
 		{
@@ -6461,6 +6497,12 @@
 						"type": "string",
 						"description": "A comma separated list of the record ids to search for.",
 						"x-corsair-in": "query"
+					},
+					"user_source_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "JWT",
+						"description": "A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account)."
 					}
 				},
 				"required": [
@@ -6531,6 +6573,12 @@
 						],
 						"description": "Returns only the data_sources of the page related to the provided Id if the related builder is public.",
 						"x-corsair-in": "path"
+					},
+					"user_source_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "JWT",
+						"description": "A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account)."
 					}
 				},
 				"required": [
@@ -8483,6 +8531,12 @@
 						],
 						"description": "Returns the elements of the page related to the provided Id.",
 						"x-corsair-in": "path"
+					},
+					"user_source_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "JWT",
+						"description": "A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account)."
 					}
 				},
 				"required": [
@@ -9658,34 +9712,6 @@
 			}
 		},
 		{
-			"id": "builder.preview.exchangeGrant",
-			"method": "GET",
-			"path": "/api/builder/preview/exchange/{token}/",
-			"tag": "Builder preview",
-			"summary": "",
-			"request": "none",
-			"response": "empty",
-			"auth": [],
-			"input": {
-				"type": "object",
-				"properties": {
-					"redirect": {
-						"type": "string",
-						"description": "The clean frontend preview URL to redirect to.",
-						"x-corsair-in": "query"
-					},
-					"token": {
-						"type": "string",
-						"description": "The one-time builder preview token to exchange.",
-						"x-corsair-in": "path"
-					}
-				},
-				"required": [
-					"token"
-				]
-			}
-		},
-		{
 			"id": "builder.preview.exchangeHandoff",
 			"method": "POST",
 			"path": "/api/builder/preview/handoff/",
@@ -9732,6 +9758,12 @@
 						"type": "string",
 						"description": "Returns the builder published for the given domain name.",
 						"x-corsair-in": "path"
+					},
+					"user_source_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "JWT",
+						"description": "A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account)."
 					}
 				},
 				"required": [
@@ -9763,6 +9795,12 @@
 						],
 						"description": "Returns the builder related to the provided Id and its pages.",
 						"x-corsair-in": "path"
+					},
+					"user_source_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "JWT",
+						"description": "A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account)."
 					}
 				},
 				"required": [
@@ -10799,6 +10837,12 @@
 						],
 						"description": "The id of the workflow_action you want to call the dispatch for.",
 						"x-corsair-in": "path"
+					},
+					"user_source_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "JWT",
+						"description": "A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account)."
 					}
 				},
 				"required": [
@@ -10861,6 +10905,12 @@
 						],
 						"description": "Returns only the public workflow actions of the page related to the provided Id.",
 						"x-corsair-in": "path"
+					},
+					"user_source_token": {
+						"type": "string",
+						"x-corsair-in": "authorization",
+						"x-corsair-scheme": "JWT",
+						"description": "A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account)."
 					}
 				},
 				"required": [
@@ -11132,7 +11182,7 @@
 			"tag": "Dashboard data sources",
 			"summary": "",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"auth": [
 				"jwt"
 			],
@@ -11155,6 +11205,11 @@
 				"required": [
 					"data_source_id"
 				]
+			},
+			"output": {
+				"type": "object",
+				"additionalProperties": true,
+				"description": "The dispatched service's result: rows for a list, one record for a get, or by data source id for a whole page."
 			}
 		},
 		{
@@ -17457,6 +17512,9 @@
 						"x-corsair-in": "query"
 					}
 				},
+				"additionalProperties": {
+					"description": "A field value, keyed field_<id> or (with user_field_names) by the field's name."
+				},
 				"required": [
 					"table_id"
 				]
@@ -18138,6 +18196,9 @@
 						"description": "Provide if the row is updated in a view. This can result in different permission checking and default values.",
 						"x-corsair-in": "query"
 					}
+				},
+				"additionalProperties": {
+					"description": "A field value, keyed field_<id> or (with user_field_names) by the field's name."
 				},
 				"required": [
 					"row_id",
@@ -23781,6 +23842,9 @@
 						"x-corsair-in": "path"
 					}
 				},
+				"additionalProperties": {
+					"description": "A field value, keyed field_<id> or (with user_field_names) by the field's name."
+				},
 				"required": [
 					"slug"
 				]
@@ -23813,6 +23877,9 @@
 						"description": "The slug of the form view.",
 						"x-corsair-in": "path"
 					}
+				},
+				"additionalProperties": {
+					"description": "A field value, keyed field_<id> or (with user_field_names) by the field's name."
 				},
 				"required": [
 					"row_token",
@@ -25267,7 +25334,17 @@
 						"x-corsair-in": "query"
 					},
 					"select_option": {
-						"type": "string",
+						"oneOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						],
 						"description": "Accepts multiple `select_option` parameters. If not provided, the rows of all select options will be returned. If one or more `select_option` parameters are provided, then only the rows of those will be included in the response. `?select_option=1&select_option=null` will only include the rows for both select option with id `1` and `null`. `?select_option=1,10,20` will only include the rows of select option id `1` with a limit of `10` and and offset of `20`.",
 						"x-corsair-in": "query"
 					},
@@ -25338,7 +25415,17 @@
 						"x-corsair-in": "query"
 					},
 					"select_option": {
-						"type": "string",
+						"oneOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						],
 						"description": "Accepts multiple `select_option` parameters. If not provided, the rows of all select options will be returned. If one or more `select_option` parameters are provided, then only the rows of those will be included in the response. `?select_option=1&select_option=null` will only include the rows for both select option with id `1` and `null`. `?select_option=1,10,20` will only include the rows of select option id `1` with a limit of `10` and and offset of `20`.",
 						"x-corsair-in": "query"
 					},

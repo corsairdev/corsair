@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -62,6 +63,8 @@ async function stored(
 	const getter = ctx.keys?.[field];
 	if (!getter) return undefined;
 	const value = await tryGetStoredKey(() => getter.call(ctx.keys));
+	// A password is sent exactly as stored; the URL and email are trimmed.
+	if (field === 'get_password') return value || undefined;
 	return value?.trim() || undefined;
 }
 
@@ -79,8 +82,17 @@ export async function baseOf(ctx: BaserowCallContext): Promise<string> {
 }
 
 type CachedJwt = { token: string; expiresAt: number };
-/** Access tokens by server and email; Baserow's last 10 minutes. */
+/**
+ * Access tokens by server and credential (a hash of the email and the
+ * password): a changed password misses the cache and signs in again. Baserow's
+ * last 10 minutes.
+ */
 const jwtCache = new Map<string, CachedJwt>();
+/** Sign-ins in flight by the same key, so a burst of calls signs in once. */
+const jwtInFlight = new Map<string, Promise<string>>();
+
+/** How long a sign-in (request and answer) may take. */
+export const BASEROW_SIGN_IN_TIMEOUT_MS = 20_000;
 
 /** Seconds since the epoch at which a JWT expires (its `exp` claim), or 0. */
 export function jwtExpiry(token: string): number {
@@ -94,23 +106,56 @@ export function jwtExpiry(token: string): number {
 	}
 }
 
+function credentialKey(base: string, email: string, password: string): string {
+	return createHash('sha256')
+		.update(`${base}\u0000${email.toLowerCase()}\u0000${password}`)
+		.digest('hex');
+}
+
 /**
  * A user access token for the account: signed in with its email and
  * password (`POST /api/user/token-auth/`), reused until a minute before it
- * expires. The password never leaves this request.
+ * expires. The password goes only to the configured server: redirects are
+ * refused, and the request has a deadline.
  */
 export async function baserowJwt(
 	base: string,
 	email: string,
 	password: string,
 ): Promise<string> {
-	const cacheKey = `${base}|${email.toLowerCase()}`;
+	const cacheKey = credentialKey(base, email, password);
 	const cached = jwtCache.get(cacheKey);
 	if (cached && cached.expiresAt - 60 > Date.now() / 1000) return cached.token;
-	const response = await fetch(`${base}/api/user/token-auth/`, {
+	const pending = jwtInFlight.get(cacheKey);
+	if (pending) return pending;
+	const signIn = signInWithPassword(base, email, password).then((token) => {
+		jwtCache.set(cacheKey, {
+			token,
+			expiresAt: jwtExpiry(token) || Date.now() / 1000 + 300,
+		});
+		return token;
+	});
+	jwtInFlight.set(cacheKey, signIn);
+	try {
+		return await signIn;
+	} finally {
+		jwtInFlight.delete(cacheKey);
+	}
+}
+
+async function signInWithPassword(
+	base: string,
+	email: string,
+	password: string,
+): Promise<string> {
+	const url = `${base}/api/user/token-auth/`;
+	const signal = AbortSignal.timeout(BASEROW_SIGN_IN_TIMEOUT_MS);
+	const response = await fetch(url, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 		body: JSON.stringify({ email, password }),
+		redirect: 'error',
+		signal,
 	});
 	// `unknown` because the answer is untrusted JSON, narrowed below.
 	const body: unknown = await response.json().catch(() => undefined);
@@ -118,22 +163,45 @@ export async function baserowJwt(
 		typeof body === 'object' && body !== null
 			? (body as Record<string, unknown>)
 			: {};
+	// Only Baserow's error code (ERROR_INVALID_CREDENTIALS and the like) is kept.
+	const code =
+		typeof fields.error === 'string' && /^[A-Z0-9_]{1,80}$/.test(fields.error)
+			? fields.error
+			: undefined;
+	if (!response.ok) {
+		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
+		throw new ApiError(
+			{ method: 'POST', url: '/api/user/token-auth/', body: REDACTED },
+			{
+				url,
+				ok: false,
+				status: response.status,
+				statusText: response.statusText,
+				body: code ? { error: code } : undefined,
+			},
+			`Baserow refused the sign-in for this account: ${response.status}${code ? ` (${code})` : ''}`,
+			retryAfter === undefined ? undefined : { retryAfter },
+		);
+	}
+	// A two-factor account answers with a challenge (`two_factor_auth` and a
+	// short-lived `token` for auth.verifyTotp), not an access token.
+	if (fields.two_factor_auth !== undefined && fields.two_factor_auth !== null) {
+		throw new Error(
+			'This Baserow account has two-factor sign-in turned on, so the plugin cannot sign in with its password: connect a database token, or an account without two-factor sign-in',
+		);
+	}
 	const token =
 		typeof fields.access_token === 'string'
 			? fields.access_token
-			: typeof fields.token === 'string'
+			: // Older servers name the access token `token`.
+				typeof fields.token === 'string'
 				? fields.token
 				: undefined;
-	if (!response.ok || !token) {
-		const code = typeof fields.error === 'string' ? ` (${fields.error})` : '';
+	if (!token) {
 		throw new Error(
-			`Baserow refused the sign-in for this account: ${response.status}${code}`,
+			'Baserow answered the sign-in without an access token for this account',
 		);
 	}
-	jwtCache.set(cacheKey, {
-		token,
-		expiresAt: jwtExpiry(token) || Date.now() / 1000 + 300,
-	});
 	return token;
 }
 
@@ -153,10 +221,15 @@ export async function authorizationFor(
 	ctx: BaserowCallContext,
 	base: string,
 	auth: readonly BaserowAuthKind[],
+	/** A credential the caller passed for this call (a published-app user's token, a two-factor challenge). */
+	explicit?: string,
 ): Promise<string | undefined> {
+	if (explicit) return explicit;
 	if (auth.length === 0) return undefined;
 	if (auth.includes('database') && ctx.key) return `Token ${ctx.key}`;
-	if (auth.includes('jwt') || auth.includes('userSource')) {
+	// Published-app routes without a user token: an anonymous visitor.
+	if (auth.length === 1 && auth[0] === 'userSource') return undefined;
+	if (auth.includes('jwt')) {
 		const email = ctx.options.email?.trim() || (await stored(ctx, 'get_email'));
 		const password =
 			ctx.options.password || (await stored(ctx, 'get_password'));
@@ -202,6 +275,8 @@ export type BaserowRequest = {
 	rawPathValues?: Set<string>;
 	/** The credentials the route takes; empty for a public route. */
 	auth?: readonly BaserowAuthKind[];
+	/** An Authorization value the caller supplied for this call; used instead of the account's. */
+	authorization?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
@@ -235,10 +310,14 @@ export function baseUrlOf(ctx: BaserowCallContext): string {
 
 function configFor(
 	base: string,
-	authorization: string | undefined,
+	authorization: string | undefined | (() => Promise<string | undefined>),
 	timeoutMs?: number,
 	rawPathValues?: Set<string>,
 ) {
+	const headersWith = (value: string | undefined) => ({
+		Accept: 'application/json',
+		...(value ? { Authorization: value } : {}),
+	});
 	return {
 		BASE: base,
 		VERSION: '1',
@@ -247,10 +326,12 @@ function configFor(
 		ENCODE_PATH: (value: string) =>
 			rawPathValues?.has(value) ? value : encodeBaserowPathValue(value),
 		TIMEOUT: Math.ceil(timeoutMs ?? BASEROW_DEFAULT_TIMEOUT_MS),
-		HEADERS: {
-			Accept: 'application/json',
-			...(authorization ? { Authorization: authorization } : {}),
-		},
+		// A resolver is called before every attempt, so a 429 retry carries a
+		// token that is still valid.
+		HEADERS:
+			typeof authorization === 'function'
+				? async () => headersWith(await authorization())
+				: headersWith(authorization),
 	} satisfies OpenAPIConfig;
 }
 
@@ -296,10 +377,28 @@ export async function makeBaserowRequest(
 	options: BaserowRequest,
 ): Promise<unknown> {
 	const base = await baseOf(ctx);
-	const authorization = await authorizationFor(ctx, base, options.auth ?? []);
+	const auth = options.auth ?? [];
+	// Resolved up front so a missing credential fails before any request.
+	let authorization = await authorizationFor(
+		ctx,
+		base,
+		auth,
+		options.authorization,
+	);
+	let attempts = 0;
 	const config = configFor(
 		base,
-		authorization,
+		async () => {
+			if (attempts++ > 0) {
+				authorization = await authorizationFor(
+					ctx,
+					base,
+					auth,
+					options.authorization,
+				);
+			}
+			return authorization;
+		},
 		options.timeoutMs,
 		options.rawPathValues,
 	);
@@ -328,6 +427,7 @@ export async function makeBaserowRequest(
 			throw withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
 				...(ctx.options.password ? [ctx.options.password] : []),
+				...credentialOf(authorization),
 			]);
 		}
 		throw error;
@@ -335,6 +435,13 @@ export async function makeBaserowRequest(
 }
 
 const REDACTED = '[REDACTED]';
+
+/** The token inside an Authorization value, to scrub from error bodies. */
+function credentialOf(authorization: string | undefined): string[] {
+	if (!authorization) return [];
+	const token = authorization.slice(authorization.indexOf(' ') + 1);
+	return token ? [token] : [];
+}
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
@@ -713,11 +820,14 @@ export function baserowRequestUrl(
 	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
 }
 
-function retryAfterMs(value: string | null): number | undefined {
-	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
+/** Retry-After in milliseconds: delay seconds or an HTTP date. */
+export function retryAfterMs(value: string | null): number | undefined {
+	if (!value?.trim()) return undefined;
+	const text = value.trim();
 	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	if (/^\d+$/.test(text)) return Number.parseInt(text, 10) * 1000;
+	const at = Date.parse(text);
+	return Number.isNaN(at) ? undefined : Math.max(at - Date.now(), 0);
 }
 
 /**
@@ -740,9 +850,10 @@ export async function makeBaserowHeaderPagedRequest(
 		throw new Error('Baserow header paging is for GET routes only');
 	}
 	const base = await baseOf(ctx);
+	const auth = options.auth ?? [];
 	const config = configFor(
 		base,
-		await authorizationFor(ctx, base, options.auth ?? []),
+		undefined,
 		options.timeoutMs,
 		options.rawPathValues,
 	);
@@ -758,9 +869,20 @@ export async function makeBaserowHeaderPagedRequest(
 		? 0
 		: BASEROW_RATE_LIMIT_CONFIG.maxRetries;
 	for (let attempt = 1; ; attempt++) {
+		// Resolved per attempt, so a retry after Retry-After carries a valid token.
+		const authorization = await authorizationFor(
+			ctx,
+			base,
+			auth,
+			options.authorization,
+		);
 		const response = await fetch(url, {
 			method: 'GET',
-			headers: { ...config.HEADERS, ...options.headers },
+			headers: {
+				...config.HEADERS,
+				...(authorization ? { Authorization: authorization } : {}),
+				...options.headers,
+			},
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
 		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
@@ -803,7 +925,7 @@ export async function makeBaserowHeaderPagedRequest(
 				),
 				ctx.key,
 				base,
-				options.sensitive,
+				[...(options.sensitive ?? []), ...credentialOf(authorization)],
 			);
 		}
 		// `unknown` because the page body is validated by the operation's output schema.

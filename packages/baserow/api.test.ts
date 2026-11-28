@@ -131,10 +131,13 @@ describeIfKey('baserow live', () => {
 	});
 
 	afterAll(async () => {
+		// Every cleanup is tried; any failure then fails the suite.
+		const failedCleanups: string[] = [];
 		for (const cleanup of cleanups.reverse()) {
 			try {
 				await cleanup.run();
 			} catch (error) {
+				failedCleanups.push(cleanup.what);
 				steps.push({
 					id: `cleanup:${cleanup.what}`,
 					ok: false,
@@ -147,6 +150,11 @@ describeIfKey('baserow live', () => {
 		console.log(
 			`baserow live: ${steps.length} steps, ${steps.filter((s) => s.ok).length} ok, ${steps.filter((s) => s.expected).length} expected, ${steps.filter((s) => !s.ok && !s.expected).length} failed; ${new Set(steps.map((s) => s.id)).size} of ${baserowOperations.length} operations called`,
 		);
+		if (failedCleanups.length > 0) {
+			throw new Error(
+				`baserow live cleanup failed: ${failedCleanups.join(', ')}`,
+			);
+		}
 	});
 
 	it('reads the account and makes a workspace', async () => {
@@ -163,9 +171,7 @@ describeIfKey('baserow live', () => {
 			run: async () => {
 				await op('workspaces.delete')({ workspace_id: ids.workspace });
 				// Deleted workspaces go to the trash; empty it for good.
-				await op('trash.emptyContents')({ workspace_id: ids.workspace }).catch(
-					() => undefined,
-				);
+				await op('trash.emptyContents')({ workspace_id: ids.workspace });
 			},
 		});
 		await run('workspaces.update', {
@@ -594,9 +600,11 @@ describeIfKey('baserow live', () => {
 			// Admin and instance routes answer 403 to a non-staff cloud user.
 			await run(operation.id, input, {
 				note: 'sweep',
-				// fields.rules.getInvalidRows answered 500 on a table without rules (11-28).
+				// Only fields.rules.getInvalidRows answers 500, on a table without rules (11-28).
 				expect:
-					/ERROR_.*DOES_NOT_EXIST|404|400|403: You do not have permission|500: Internal Server Error/,
+					operation.id === 'fields.rules.getInvalidRows'
+						? /ERROR_.*DOES_NOT_EXIST|404|400|403: You do not have permission|500: Internal Server Error/
+						: /ERROR_.*DOES_NOT_EXIST|404|400|403: You do not have permission/,
 			});
 		}
 		expect(steps.length).toBeGreaterThan(40);

@@ -175,7 +175,6 @@ export const BASEROW_OPERATION_IDS = [
 	'builder.pages.order',
 	'builder.pages.update',
 	'builder.preview.createGrant',
-	'builder.preview.exchangeGrant',
 	'builder.preview.exchangeHandoff',
 	'builder.public.getByDomainName',
 	'builder.public.getById',
@@ -1037,6 +1036,8 @@ export type BaserowEventTypeEnumInput = "rows.created" | "rows.updated" | "rows.
 export type BaserowExampleBatchUpdateRowRequestSerializerWithUserFieldNamesInput = {
 	/** The unique identifier of the row in the table. */
 	id: number;
+	/** A field value, keyed field_<id> or (with user_field_names) by the field's name. */
+	[key: string]: unknown;
 };
 
 export type BaserowExampleRowRequestSerializerWithUserFieldNamesInput = Record<string, BaserowJsonValue>;
@@ -9338,6 +9339,8 @@ export type BaserowExampleBatchRowsRequest = {
 export type BaserowExampleBatchUpdateRowRequestSerializerWithUserFieldNames = {
 	/** The unique identifier of the row in the table. */
 	id?: number | null;
+	/** A field value, keyed field_<id> or (with user_field_names) by the field's name. */
+	[key: string]: unknown;
 };
 
 export type BaserowExampleBatchUpdateRowsRequest = {
@@ -9351,6 +9354,8 @@ export type BaserowExamplePublicRowResponseSerializerWithUserFieldNames = {
 	id?: number | null;
 	/** Indicates the position of the row, lowest first and highest last. */
 	order?: string | null;
+	/** A field value, keyed field_<id> or (with user_field_names) by the field's name. */
+	[key: string]: unknown;
 };
 
 export type BaserowExampleRowRequestSerializerWithUserFieldNames = Record<string, BaserowJsonValue>;
@@ -9362,6 +9367,8 @@ export type BaserowExampleRowResponse = {
 	order?: string | null;
 	/** Additional metadata for the row, if `include=metadata' is provided as query parameter. */
 	metadata?: BaserowRowMetadata | null;
+	/** A field value, keyed field_<id> or (with user_field_names) by the field's name. */
+	[key: string]: unknown;
 };
 
 export type BaserowExampleRowResponseSerializerWithUserFieldNames = {
@@ -9371,6 +9378,8 @@ export type BaserowExampleRowResponseSerializerWithUserFieldNames = {
 	order?: string | null;
 	/** Additional metadata for the row, if `include=metadata' is provided as query parameter. */
 	metadata?: BaserowRowMetadata | null;
+	/** A field value, keyed field_<id> or (with user_field_names) by the field's name. */
+	[key: string]: unknown;
 };
 
 export type BaserowExportApplicationsJobJob = {
@@ -21392,6 +21401,8 @@ export type BaserowOperationInputs = {
 		email?: string;
 		code?: string;
 		backup_code?: string;
+		/** The `token` user.tokenAuth answered with alongside two_factor_auth (the sign-in challenge). */
+		challenge_token: string;
 	};
 	'automations.history.cancelWorkflow': {
 		/** An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. */
@@ -21728,6 +21739,8 @@ export type BaserowOperationInputs = {
 		clientSessionId?: string;
 		/** The page we want to dispatch the data source for. */
 		page_id: (number | string);
+		/** A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). */
+		user_source_token?: string;
 	};
 	'builder.dataSources.dispatchPublic': {
 		/** An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. */
@@ -21736,12 +21749,16 @@ export type BaserowOperationInputs = {
 		data_source_id: (number | string);
 		/** Metadata of the dispatch payload. Can be either an object or a serialized string. */
 		metadata?: BaserowDynamicMetadataInput | null;
+		/** A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). */
+		user_source_token?: string;
 	};
 	'builder.dataSources.getRecordNames': {
 		/** The id of the data_source to find the record names. */
 		data_source_id: (number | string);
 		/** A comma separated list of the record ids to search for. */
 		record_ids?: string;
+		/** A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). */
+		user_source_token?: string;
 	};
 	'builder.dataSources.list': {
 		/** Returns only the data_sources of the page related to the provided Id. */
@@ -21750,6 +21767,8 @@ export type BaserowOperationInputs = {
 	'builder.dataSources.listPublic': {
 		/** Returns only the data_sources of the page related to the provided Id if the related builder is public. */
 		page_id: (number | string);
+		/** A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). */
+		user_source_token?: string;
 	};
 	'builder.dataSources.move': {
 		/** An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. */
@@ -22178,6 +22197,8 @@ export type BaserowOperationInputs = {
 	'builder.elements.listPublic': {
 		/** Returns the elements of the page related to the provided Id. */
 		page_id: (number | string);
+		/** A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). */
+		user_source_token?: string;
 	};
 	'builder.elements.move': {
 		/** An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. */
@@ -22438,12 +22459,6 @@ export type BaserowOperationInputs = {
 		builder_id: (number | string);
 		path?: string;
 	};
-	'builder.preview.exchangeGrant': {
-		/** The clean frontend preview URL to redirect to. */
-		redirect?: string;
-		/** The one-time builder preview token to exchange. */
-		token: string;
-	};
 	'builder.preview.exchangeHandoff': {
 		preview_handoff: string;
 		builder_id: number;
@@ -22451,10 +22466,14 @@ export type BaserowOperationInputs = {
 	'builder.public.getByDomainName': {
 		/** Returns the builder published for the given domain name. */
 		domain_name: string;
+		/** A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). */
+		user_source_token?: string;
 	};
 	'builder.public.getById': {
 		/** Returns the builder related to the provided Id and its pages. */
 		builder_id: (number | string);
+		/** A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). */
+		user_source_token?: string;
 	};
 	'builder.public.getCustomCss': {
 		/** The builder Id we want the custom code for. */
@@ -22716,6 +22735,8 @@ export type BaserowOperationInputs = {
 		clientSessionId?: string;
 		/** The id of the workflow_action you want to call the dispatch for. */
 		workflow_action_id: (number | string);
+		/** A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). */
+		user_source_token?: string;
 	};
 	'builder.workflowActions.list': {
 		/** Returns only the workflow actions of the page related to the provided Id. */
@@ -22724,6 +22745,8 @@ export type BaserowOperationInputs = {
 	'builder.workflowActions.listPublic': {
 		/** Returns only the public workflow actions of the page related to the provided Id. */
 		page_id: (number | string);
+		/** A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). */
+		user_source_token?: string;
 	};
 	'builder.workflowActions.order': {
 		/** An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. */
@@ -23960,6 +23983,8 @@ export type BaserowOperationInputs = {
 		user_field_names?: boolean;
 		/** Provide if the row is created in a view. This can result in different permission checking and default values. */
 		view?: number;
+		/** A field value, keyed field_<id> or (with user_field_names) by the field's name. */
+		[key: string]: unknown;
 	};
 	'rows.createComment': {
 		/** The row to create a comment for. */
@@ -24051,7 +24076,7 @@ export type BaserowOperationInputs = {
 		/** All the fields are included in the response by default. You can select a subset of fields by providing the exclude query parameter. If you for example provide the following GET parameter `exclude=field_1,field_2` then the fields with id `1` and id `2` are going to be excluded from the selection… */
 		exclude?: string;
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -24075,11 +24100,11 @@ export type BaserowOperationInputs = {
 		/** Includes all the filters and sorts of the provided view. */
 		view_id?: (number | string);
 		/** This parameter allows you to request a lookup of field values from a target table through existing link row fields. The parameter name has to be the name of an existing link row field, followed by `__join`. The value should be a list of field names for which we want to lookup additional values.… */
-		"{link_row_field}__join={target_field},{target_field2}"?: string;
+		[key: `${string}__join=${string},${string}`]: string;
 	};
 	'rows.listNames': {
 		/** A list of comma separated row ids to query from the table with id {id}. For example, if you want the name of row `42` and `43` from table `28` this parameter will be `table__28=42,43`. You can specify multiple rows for different tables but every tables must be in the same database. You need at… */
-		"table__{id}"?: string;
+		[key: `table__${string}`]: string;
 	};
 	'rows.move': {
 		/** An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. */
@@ -24114,6 +24139,8 @@ export type BaserowOperationInputs = {
 		user_field_names?: boolean;
 		/** Provide if the row is updated in a view. This can result in different permission checking and default values. */
 		view?: number;
+		/** A field value, keyed field_<id> or (with user_field_names) by the field's name. */
+		[key: string]: unknown;
 	};
 	'rows.updateComment': {
 		/** The row comment to update. */
@@ -24858,7 +24885,7 @@ export type BaserowOperationInputs = {
 	};
 	'views.calendar.listRows': {
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -24886,7 +24913,7 @@ export type BaserowOperationInputs = {
 	};
 	'views.calendar.publicListRows': {
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25167,12 +25194,16 @@ export type BaserowOperationInputs = {
 	'views.form.submit': {
 		/** The slug related to the form. */
 		slug: string;
+		/** A field value, keyed field_<id> or (with user_field_names) by the field's name. */
+		[key: string]: unknown;
 	};
 	'views.form.updateEditRow': {
 		/** The signed edit token that identifies the row to edit. */
 		row_token: string;
 		/** The slug of the form view. */
 		slug: string;
+		/** A field value, keyed field_<id> or (with user_field_names) by the field's name. */
+		[key: string]: unknown;
 	};
 	'views.form.uploadFile': {
 		/** Submits files only if the view with the provided slughas a public file field. */
@@ -25186,7 +25217,7 @@ export type BaserowOperationInputs = {
 		/** If provided, the count, previous, and next properties will be excluded from the response. This is useful for large datasets where counting the total number of results is slow. */
 		exclude_count?: boolean;
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25214,7 +25245,7 @@ export type BaserowOperationInputs = {
 		/** All the fields are included in the response by default. You can select a subset of fields by providing the exclude_fields query parameter. If you for example provide the following GET parameter `exclude_fields=field_1,field_2` then the fields with id `1` and id `2` are going to be excluded from… */
 		exclude_fields?: string;
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25282,7 +25313,7 @@ export type BaserowOperationInputs = {
 	};
 	'views.grid.getFieldAggregations': {
 		/** The aggregation can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the aggregated rows must match all the provided filters. `OR`: Indicates that the aggregated rows only have to match one of the filters. */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply for the aggregation. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25306,7 +25337,7 @@ export type BaserowOperationInputs = {
 		/** Optional total leaf-row budget for include_descendants. Defaults to the request limit and is capped by the total group budget. */
 		descendant_row_budget?: number;
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25330,7 +25361,7 @@ export type BaserowOperationInputs = {
 	};
 	'views.grid.getPublicFieldAggregations': {
 		/** The aggregation can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the aggregated rows must match all the provided filters. `OR`: Indicates that the aggregated rows only have to match one of the filters. */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply for the aggregation. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25354,7 +25385,7 @@ export type BaserowOperationInputs = {
 		/** Optional total leaf-row budget for include_descendants. Defaults to the request limit and is capped by the total group budget. */
 		descendant_row_budget?: number;
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25384,7 +25415,7 @@ export type BaserowOperationInputs = {
 		/** All the fields are included in the response by default. You can select a subset of fields by providing the exclude_fields query parameter. If you for example provide the following GET parameter `exclude_fields=field_1,field_2` then the fields with id `1` and id `2` are going to be excluded from… */
 		exclude_fields?: string;
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25422,7 +25453,7 @@ export type BaserowOperationInputs = {
 		/** All the fields are included in the response by default. You can select a subset of fields by providing the exclude_fields query parameter. If you for example provide the following GET parameter `exclude_fields=field_1,field_2` then the fields with id `1` and id `2` are going to be excluded from… */
 		exclude_fields?: string;
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25512,7 +25543,7 @@ export type BaserowOperationInputs = {
 	};
 	'views.kanban.listRows': {
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25526,13 +25557,13 @@ export type BaserowOperationInputs = {
 		/** Defines from which offset the rows should be returned.This value can be overwritten per select option. */
 		offset?: number;
 		/** Accepts multiple `select_option` parameters. If not provided, the rows of all select options will be returned. If one or more `select_option` parameters are provided, then only the rows of those will be included in the response. `?select_option=1&select_option=null` will only include the rows… */
-		select_option?: string;
+		select_option?: (string | Array<string>);
 		/** Returns only rows that belong to the related view's table. */
 		view_id: (number | string);
 	};
 	'views.kanban.publicListRows': {
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25546,7 +25577,7 @@ export type BaserowOperationInputs = {
 		/** Optionally the rows can be ordered by provided field ids separated by comma. By default a field is ordered in ascending (A-Z) order, but by prepending the field with a '-' it can be ordered descending (Z-A). */
 		order_by?: string;
 		/** Accepts multiple `select_option` parameters. If not provided, the rows of all select options will be returned. If one or more `select_option` parameters are provided, then only the rows of those will be included in the response. `?select_option=1&select_option=null` will only include the rows… */
-		select_option?: string;
+		select_option?: (string | Array<string>);
 		/** Returns only rows that belong to the related view. */
 		slug: string;
 	};
@@ -25655,7 +25686,7 @@ export type BaserowOperationInputs = {
 		/** All the fields are included in the response by default. You can select a subset of fields by providing the exclude_fields query parameter. If you for example provide the following GET parameter `exclude_fields=field_1,field_2` then the fields with id `1` and id `2` are going to be excluded from… */
 		exclude_fields?: string;
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -25689,7 +25720,7 @@ export type BaserowOperationInputs = {
 		/** All the fields are included in the response by default. You can select a subset of fields by providing the exclude_fields query parameter. If you for example provide the following GET parameter `exclude_fields=field_1,field_2` then the fields with id `1` and id `2` are going to be excluded from… */
 		exclude_fields?: string;
 		/** The rows can optionally be filtered by the same view filters available for the views. Multiple filters can be provided if they follow the same format. The field and filter variable indicate how to filter and the value indicates where to filter on. For example if you provide the following GET… */
-		"filter__{field}__{filter}"?: string;
+		[key: `filter__${string}__${string}`]: string;
 		/** `AND`: Indicates that the rows must match all the provided filters. `OR`: Indicates that the rows only have to match one of the filters. This works only if two or more filters are provided. **Please note that if the `filters` parameter is provided, this parameter will be ignored.** */
 		filter_type?: string;
 		/** A JSON serialized string containing the filter tree to apply to this view. The filter tree is a nested structure containing the filters that need to be applied. An example of a valid filter tree is the following:`{"filter_type": "AND", "filters": [{"field": 1, "type": "equal", "value":… */
@@ -26276,22 +26307,13 @@ export type BaserowOperationOutputs = {
 		/** Baserow accepted the call; it answered with no body. */
 		success: true;
 	};
-	'builder.dataSources.dispatch': {
-		/** Baserow accepted the call; it answered with no body. */
-		success: true;
-	};
+	'builder.dataSources.dispatch': Record<string, BaserowJsonValue>;
 	'builder.dataSources.dispatchAll': {
 		/** Baserow accepted the call; it answered with no body. */
 		success: true;
 	};
-	'builder.dataSources.dispatchAllPublic': {
-		/** Baserow accepted the call; it answered with no body. */
-		success: true;
-	};
-	'builder.dataSources.dispatchPublic': {
-		/** Baserow accepted the call; it answered with no body. */
-		success: true;
-	};
+	'builder.dataSources.dispatchAllPublic': Record<string, BaserowJsonValue>;
+	'builder.dataSources.dispatchPublic': Record<string, BaserowJsonValue>;
 	'builder.dataSources.getRecordNames': Record<string, string>;
 	'builder.dataSources.list': Array<BaserowIntegrationServiceDataSource>;
 	'builder.dataSources.listPublic': Array<BaserowIntegrationServicePublicDataSource>;
@@ -26339,10 +26361,6 @@ export type BaserowOperationOutputs = {
 	};
 	'builder.pages.update': BaserowPage;
 	'builder.preview.createGrant': BaserowBuilderPreviewGrantResponse;
-	'builder.preview.exchangeGrant': {
-		/** Baserow accepted the call; it answered with no body. */
-		success: true;
-	};
 	'builder.preview.exchangeHandoff': BaserowBuilderPreviewHandoffResponse;
 	'builder.public.getByDomainName': BaserowPublicApplicationApplication;
 	'builder.public.getById': BaserowPublicApplicationApplication;
@@ -26377,10 +26395,7 @@ export type BaserowOperationOutputs = {
 		/** The content type Baserow answered with. */
 		contentType: string | null;
 	};
-	'dashboards.dataSources.dispatch': {
-		/** Baserow accepted the call; it answered with no body. */
-		success: true;
-	};
+	'dashboards.dataSources.dispatch': Record<string, BaserowJsonValue>;
 	'dashboards.dataSources.list': Array<BaserowIntegrationServiceDashboardDataSource>;
 	'dashboards.dataSources.update': BaserowIntegrationServiceDashboardDataSource;
 	'dashboards.public.dispatchDataSource': {
@@ -26568,9 +26583,9 @@ export type BaserowOperationOutputs = {
 	'rows.list': BaserowPaginationSerializerExampleRowResponseSerializerWithUserFieldNames;
 	'rows.listNames': {
 		/** An object containing the row names of table `table_id`. */
-		"{table_id}*"?: {
+		[key: `${string}*`]: {
 			/** the name of the row with id `row_id` from table with id `table_id`. */
-			"{row_id}*"?: string | null;
+			[key: `${string}*`]: string | null;
 		} | null;
 	};
 	'rows.move': BaserowExampleRowResponseSerializerWithUserFieldNames;
@@ -26888,13 +26903,13 @@ export type BaserowOperationOutputs = {
 		total?: number | null;
 	};
 	'views.grid.getFieldAggregations': {
-		"field_{id}"?: (number | string | Array<BaserowJsonValue> | Record<string, BaserowJsonValue>) | null;
+		[key: `field_${string}`]: (number | string | Array<BaserowJsonValue> | Record<string, BaserowJsonValue>) | null;
 		/** The total value count. Only returned if `include=total` is specified as GET parameter. */
 		total?: number | null;
 	};
 	'views.grid.getGroupData': BaserowGridViewGroupByData;
 	'views.grid.getPublicFieldAggregations': {
-		"field_{id}"?: (number | string | Array<BaserowJsonValue> | Record<string, BaserowJsonValue>) | null;
+		[key: `field_${string}`]: (number | string | Array<BaserowJsonValue> | Record<string, BaserowJsonValue>) | null;
 		/** The total value count. Only returned if `include=total` is specified as GET parameter. */
 		total?: number | null;
 	};
