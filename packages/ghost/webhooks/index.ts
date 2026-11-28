@@ -131,7 +131,8 @@ function bodyEvent(body: unknown): string | undefined {
 /**
  * The event a Ghost-signed request carries: the body's `event` field (Ghost
  * 6.45+), else the `event` query value of the target URL the webhook was
- * created with (older releases).
+ * created with (older releases). The query value is not covered by the
+ * signature; plugin-docs.yaml tells older installs to confirm the record.
  */
 export function ghostEventName(
 	request: RawWebhookRequest,
