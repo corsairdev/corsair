@@ -5575,7 +5575,7 @@ export const azuredevopsEndpointMeta = {
 	'build.definitions.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Deletes a definition and all associated builds. Token scope: vso.build_execute. Goes to the recycle bin, restorable for 30 days.',
+			'Deletes a definition and all associated builds. Token scope: vso.build_execute. The definition can be restored afterwards with build.definitions.restoreDefinition while Azure DevOps still keeps it.',
 	},
 	'build.definitions.get': {
 		riskLevel: 'read',
@@ -9736,7 +9736,7 @@ export const azuredevopsEndpointMeta = {
 	'wit.workItems.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Deletes the specified work item and sends it to the Recycle Bin, so that it can be restored back, if required. Optionally, if the destroy parameter has been set to true, it destroys the work item permanently. Token scope: vso.work_write. Goes to the recycle bin, restorable for 30 days.',
+			'Deletes the specified work item and sends it to the Recycle Bin, so that it can be restored back, if required. Optionally, if the destroy parameter has been set to true, it destroys the work item permanently. Token scope: vso.work_write. Without destroy the work item can be restored from the Recycle Bin; with destroy: true it is gone for good.',
 	},
 	'wit.workItems.deleteWorkItems': {
 		riskLevel: 'write',
