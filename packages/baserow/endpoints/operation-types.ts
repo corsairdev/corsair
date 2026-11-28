@@ -26308,10 +26308,7 @@ export type BaserowOperationOutputs = {
 		success: true;
 	};
 	'builder.dataSources.dispatch': Record<string, BaserowJsonValue>;
-	'builder.dataSources.dispatchAll': {
-		/** Baserow accepted the call; it answered with no body. */
-		success: true;
-	};
+	'builder.dataSources.dispatchAll': Record<string, BaserowJsonValue>;
 	'builder.dataSources.dispatchAllPublic': Record<string, BaserowJsonValue>;
 	'builder.dataSources.dispatchPublic': Record<string, BaserowJsonValue>;
 	'builder.dataSources.getRecordNames': Record<string, string>;
