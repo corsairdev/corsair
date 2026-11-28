@@ -62,7 +62,7 @@ const ResourceSchema = z
 
 const ChangeSchema = z
 	.object({
-		current: ResourceSchema.or(z.object({}).passthrough()).describe(
+		current: ResourceSchema.describe(
 			'The resource after the event (empty on a delete).',
 		),
 		previous: z
