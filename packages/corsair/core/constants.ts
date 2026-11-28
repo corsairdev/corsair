@@ -98,6 +98,7 @@ export const BaseProviders = [
 	'blazemeter',
 	'blocknative',
 	'bluesky',
+	'boat',
 	'boldsign',
 	'boloforms',
 	'boltiot',
@@ -146,6 +147,7 @@ export const BaseProviders = [
 	'celigo',
 	'certifier',
 	'certspotter',
+	'chargebee',
 	'chaser',
 	'chatbotkit',
 	'chatfai',
@@ -230,10 +232,12 @@ export const BaseProviders = [
 	'dockerhub',
 	'docmosis',
 	'docparser',
+	'docraptor',
 	'docsbotai',
 	'docsumo',
 	'documenso',
 	'docupost',
+	'docuseal',
 	'docusign',
 	'dodopayments',
 	'doppler',
@@ -245,6 +249,7 @@ export const BaseProviders = [
 	'dropbox',
 	'dropboxsign',
 	'dropcontact',
+	'dub',
 	'dynapictures',
 	'e2b',
 	'echtpost',
@@ -490,6 +495,7 @@ export const BaseProviders = [
 	'moz',
 	'motion',
 	'mrscraper',
+	'n8n',
 	'nango',
 	'nanonets',
 	'nasa',
@@ -510,11 +516,13 @@ export const BaseProviders = [
 	'nextdns',
 	'northflank',
 	'notion',
+	'ntfy',
 	'nutshell',
 	'ocrspace',
 	'ocrwebservice',
 	'octen',
 	'ollama',
+	'omnisend',
 	'onedesk',
 	'onedrive',
 	'onepassword',
@@ -647,6 +655,7 @@ export const BaseProviders = [
 	'search1api',
 	'searchapi',
 	'securitytrails',
+	'segment',
 	'semanticscholar',
 	'sendbird',
 	'sendgrid',
@@ -663,6 +672,7 @@ export const BaseProviders = [
 	'shopify',
 	'shortcut',
 	'shortio',
+	'shotstack',
 	'signpath',
 	'signwell',
 	'similarweb',
@@ -785,6 +795,7 @@ export const BaseProviders = [
 	'veriphone',
 	'vestaboard',
 	'virustotal',
+	'vpndetection',
 	'waboxapp',
 	'wachete',
 	'waiverfile',
@@ -919,6 +930,7 @@ export const ProviderDisplayNames = {
 	blazemeter: 'BlazeMeter',
 	blocknative: 'Blocknative',
 	bluesky: 'Bluesky',
+	boat: 'Boat',
 	boldsign: 'Boldsign',
 	boloforms: 'Boloforms',
 	boltiot: 'Bolt IoT',
@@ -967,6 +979,7 @@ export const ProviderDisplayNames = {
 	celigo: 'Celigo',
 	certifier: 'Certifier',
 	certspotter: 'SSLMate Cert Spotter',
+	chargebee: 'Chargebee',
 	chaser: 'Chaser',
 	chatbotkit: 'ChatBotKit',
 	chatfai: 'ChatFAI',
@@ -1051,10 +1064,12 @@ export const ProviderDisplayNames = {
 	dockerhub: 'Docker Hub',
 	docmosis: 'Docmosis',
 	docparser: 'Docparser',
+	docraptor: 'DocRaptor',
 	docsbotai: 'DocsBot AI',
 	docsumo: 'Docsumo',
 	documenso: 'Documenso',
 	docupost: 'Docupost',
+	docuseal: 'DocuSeal',
 	docusign: 'DocuSign',
 	dodopayments: 'Dodo Payments',
 	doppler: 'Doppler',
@@ -1066,6 +1081,7 @@ export const ProviderDisplayNames = {
 	dropbox: 'Dropbox',
 	dropboxsign: 'Dropbox Sign',
 	dropcontact: 'Dropcontact',
+	dub: 'Dub',
 	dynapictures: 'Dynapictures',
 	e2b: 'E2B',
 	echtpost: 'Echtpost',
@@ -1311,6 +1327,7 @@ export const ProviderDisplayNames = {
 	moz: 'Moz',
 	motion: 'Motion',
 	mrscraper: 'MrScraper',
+	n8n: 'n8n',
 	nango: 'Nango',
 	nanonets: 'Nanonets',
 	nasa: 'NASA',
@@ -1331,11 +1348,13 @@ export const ProviderDisplayNames = {
 	nextdns: 'NextDNS',
 	northflank: 'Northflank',
 	notion: 'Notion',
+	ntfy: 'ntfy',
 	nutshell: 'Nutshell',
 	ocrspace: 'OCR.space',
 	ocrwebservice: 'OcrWebService',
 	octen: 'Octen',
 	ollama: 'Ollama',
+	omnisend: 'Omnisend',
 	onedesk: 'OneDesk',
 	onedrive: 'OneDrive',
 	onepassword: '1Password',
@@ -1468,6 +1487,7 @@ export const ProviderDisplayNames = {
 	search1api: 'Search1API',
 	searchapi: 'SearchAPI',
 	securitytrails: 'SecurityTrails',
+	segment: 'Segment',
 	semanticscholar: 'Semantic Scholar',
 	sendbird: 'Sendbird',
 	sendgrid: 'SendGrid',
@@ -1484,6 +1504,7 @@ export const ProviderDisplayNames = {
 	shopify: 'Shopify',
 	shortcut: 'Shortcut',
 	shortio: 'Short.io',
+	shotstack: 'Shotstack',
 	signpath: 'SignPath',
 	signwell: 'SignWell',
 	similarweb: 'Similarweb',
@@ -1606,6 +1627,7 @@ export const ProviderDisplayNames = {
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
 	virustotal: 'VirusTotal',
+	vpndetection: 'VPNDetection',
 	waboxapp: 'Waboxapp',
 	wachete: 'Wachete',
 	waiverfile: 'WaiverFile',
@@ -1747,6 +1769,7 @@ export type AllProviders =
 	| 'blazemeter'
 	| 'blocknative'
 	| 'bluesky'
+	| 'boat'
 	| 'boldsign'
 	| 'boloforms'
 	| 'boltiot'
@@ -1795,6 +1818,7 @@ export type AllProviders =
 	| 'celigo'
 	| 'certifier'
 	| 'certspotter'
+	| 'chargebee'
 	| 'chaser'
 	| 'chatbotkit'
 	| 'chatfai'
@@ -1879,10 +1903,12 @@ export type AllProviders =
 	| 'dockerhub'
 	| 'docmosis'
 	| 'docparser'
+	| 'docraptor'
 	| 'docsbotai'
 	| 'docsumo'
 	| 'documenso'
 	| 'docupost'
+	| 'docuseal'
 	| 'docusign'
 	| 'dodopayments'
 	| 'doppler'
@@ -1894,6 +1920,7 @@ export type AllProviders =
 	| 'dropbox'
 	| 'dropboxsign'
 	| 'dropcontact'
+	| 'dub'
 	| 'dynapictures'
 	| 'e2b'
 	| 'echtpost'
@@ -2139,6 +2166,7 @@ export type AllProviders =
 	| 'moz'
 	| 'motion'
 	| 'mrscraper'
+	| 'n8n'
 	| 'nango'
 	| 'nanonets'
 	| 'nasa'
@@ -2159,11 +2187,13 @@ export type AllProviders =
 	| 'nextdns'
 	| 'northflank'
 	| 'notion'
+	| 'ntfy'
 	| 'nutshell'
 	| 'ocrspace'
 	| 'ocrwebservice'
 	| 'octen'
 	| 'ollama'
+	| 'omnisend'
 	| 'onedesk'
 	| 'onedrive'
 	| 'onepassword'
@@ -2296,6 +2326,7 @@ export type AllProviders =
 	| 'search1api'
 	| 'searchapi'
 	| 'securitytrails'
+	| 'segment'
 	| 'semanticscholar'
 	| 'sendbird'
 	| 'sendgrid'
@@ -2312,6 +2343,7 @@ export type AllProviders =
 	| 'shopify'
 	| 'shortcut'
 	| 'shortio'
+	| 'shotstack'
 	| 'signpath'
 	| 'signwell'
 	| 'similarweb'
@@ -2434,6 +2466,7 @@ export type AllProviders =
 	| 'veriphone'
 	| 'vestaboard'
 	| 'virustotal'
+	| 'vpndetection'
 	| 'waboxapp'
 	| 'wachete'
 	| 'waiverfile'
