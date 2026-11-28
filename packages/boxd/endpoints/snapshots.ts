@@ -1,0 +1,229 @@
+import { z } from 'zod';
+import type { BoxdRuntime } from '../client';
+import { boxdApiError } from '../client';
+import {
+	defineOperation,
+	isoDate,
+	machineIdField,
+	orgField,
+	regionField,
+} from './shared';
+
+const SnapshotSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	version: z
+		.number()
+		.nullable()
+		.describe('The current version; saving over a name makes a new one.'),
+	status: z
+		.string()
+		.describe('"pending" while it is being saved, then "ready" (or "failed").'),
+	storage: z
+		.string()
+		.describe(
+			'"local" when machines can be created from it; "archived" or "unarchiving" otherwise.',
+		),
+	sizeBytes: z.number(),
+	vcpu: z.number(),
+	memoryBytes: z.number(),
+	region: z.string().nullable(),
+	createdAt: z.string().nullable(),
+	updatedAt: z.string().nullable(),
+});
+
+type SdkSnapshot = Awaited<
+	ReturnType<BoxdRuntime['client']['snapshots']['get']>
+>;
+
+function snapshotToJson(
+	snapshot: SdkSnapshot,
+): z.output<typeof SnapshotSchema> {
+	return {
+		id: snapshot.id,
+		name: snapshot.name,
+		version: snapshot.version ?? null,
+		status: snapshot.status,
+		storage: snapshot.storage,
+		sizeBytes: snapshot.sizeBytes,
+		vcpu: snapshot.vcpu,
+		memoryBytes: snapshot.memoryBytes,
+		region: snapshot.region ?? null,
+		createdAt: isoDate(snapshot.createdAt),
+		updatedAt: isoDate(snapshot.updatedAt),
+	};
+}
+
+const snapshotNameField = z
+	.string()
+	.min(1)
+	.describe('Snapshot name (or id), as given to snapshots.create.');
+
+function orgParam(runtime: BoxdRuntime): { org?: string } {
+	return runtime.org ? { org: runtime.org } : {};
+}
+
+export const listSnapshots = defineOperation({
+	group: 'snapshots',
+	name: 'list',
+	description: "List the org's snapshots in one region.",
+	riskLevel: 'read',
+	input: z.object({
+		org: orgField,
+		region: z
+			.string()
+			.min(1)
+			.optional()
+			.describe(
+				'Region to list ("fra", "nyc", ...), or "all" for every region. Defaults to the plugin option, else the region the API serves.',
+			),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(1000)
+			.default(100)
+			.describe('Most snapshots to return (1-1000, default 100).'),
+	}),
+	output: z.object({
+		snapshots: z.array(SnapshotSchema),
+		truncated: z.boolean(),
+		elsewhere: z
+			.array(z.object({ region: z.string(), count: z.number() }))
+			.describe("How many of the org's snapshots are in each other region."),
+		unavailable: z
+			.array(z.string())
+			.describe(
+				'Regions that could not be reached for an "all" listing; their items are missing.',
+			),
+	}),
+	run: async (runtime, input) => {
+		const list = await runtime.client.snapshots.list({
+			...orgParam(runtime),
+			...(input.region ? { region: input.region } : {}),
+		});
+		return {
+			snapshots: list.slice(0, input.limit).map(snapshotToJson),
+			truncated: list.length > input.limit,
+			elsewhere: (list.elsewhere ?? []).map((e) => ({
+				region: e.region,
+				count: e.count,
+			})),
+			unavailable: [...(list.unavailable ?? [])],
+		};
+	},
+});
+
+export const getSnapshot = defineOperation({
+	group: 'snapshots',
+	name: 'get',
+	description: 'Get one snapshot by name or id.',
+	riskLevel: 'read',
+	input: z.object({
+		name: snapshotNameField,
+		org: orgField,
+		region: regionField,
+	}),
+	output: SnapshotSchema,
+	run: async (runtime, input) =>
+		snapshotToJson(
+			await runtime.client.snapshots.get(input.name, orgParam(runtime)),
+		),
+});
+
+const POLL_MS = 1000;
+
+export const createSnapshot = defineOperation({
+	group: 'snapshots',
+	name: 'create',
+	description:
+		"Save a running machine's disk and memory as a named snapshot; the machine keeps running. Saving over an existing name makes a new version that new machines get from then on, and the org keeps only its newest versions, so an old one can be dropped. machines.create with fromSnapshot makes new machines from it.",
+	// Saving over a name changes what every later restore gets and can drop
+	// the oldest kept version.
+	riskLevel: 'destructive',
+	input: z.object({
+		machineId: machineIdField,
+		name: z
+			.string()
+			.min(1)
+			.max(63)
+			.describe('Snapshot name, unique in the org.'),
+		region: regionField,
+		waitUntilReady: z
+			.boolean()
+			.default(true)
+			.describe(
+				'Wait until the snapshot is "ready" before returning (default true).',
+			),
+		readyTimeoutMs: z
+			.number()
+			.int()
+			.positive()
+			.max(900_000)
+			.default(300_000)
+			.describe('How long to wait for "ready", in ms (default 300000).'),
+	}),
+	output: SnapshotSchema,
+	run: async (runtime, input) => {
+		const created = await runtime.client.snapshots.create(
+			input.machineId,
+			input.name,
+		);
+		const deadline = Date.now() + input.readyTimeoutMs;
+		// get() describes the snapshot's current version, which is the old one
+		// until a save over an existing name lands: follow this save's version.
+		for (;;) {
+			const versions = input.waitUntilReady
+				? await runtime.client.snapshots.versions(input.name, orgParam(runtime))
+				: [];
+			const status = input.waitUntilReady
+				? (versions.find((v) => v.version === created.version)?.status ??
+					'pending')
+				: 'ready';
+			if (status === 'ready') {
+				const snapshot = snapshotToJson(
+					await runtime.client.snapshots.get(input.name, orgParam(runtime)),
+				);
+				return input.waitUntilReady
+					? snapshot
+					: { ...snapshot, version: created.version, status: created.status };
+			}
+			if (status === 'failed') {
+				throw boxdApiError(
+					'snapshots.create',
+					500,
+					'SnapshotFailed',
+					`boxd snapshots.create failed: version ${created.version} of snapshot ${input.name} ended "failed"`,
+				);
+			}
+			if (Date.now() + POLL_MS > deadline) {
+				throw boxdApiError(
+					'snapshots.create',
+					504,
+					'SnapshotTimeout',
+					`boxd snapshots.create: version ${created.version} of snapshot ${input.name} was not ready after ${input.readyTimeoutMs} ms (status "${status}")`,
+				);
+			}
+			await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+		}
+	},
+});
+
+export const deleteSnapshot = defineOperation({
+	group: 'snapshots',
+	name: 'delete',
+	description:
+		'Delete a snapshot and every version it keeps. Machines made from it are not affected.',
+	riskLevel: 'destructive',
+	irreversible: true,
+	input: z.object({
+		name: snapshotNameField,
+		org: orgField,
+		region: regionField,
+	}),
+	output: z.object({ deleted: z.literal(true), name: z.string() }),
+	run: async (runtime, input) => {
+		await runtime.client.snapshots.delete(input.name, orgParam(runtime));
+		return { deleted: true as const, name: input.name };
+	},
+});

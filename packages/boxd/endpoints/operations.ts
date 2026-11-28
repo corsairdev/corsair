@@ -1,0 +1,58 @@
+import {
+	downloadFile,
+	listFiles,
+	makeDirectory,
+	removeFile,
+	statFile,
+	uploadFile,
+} from './files';
+import {
+	createMachine,
+	deleteMachine,
+	execMachine,
+	forkMachine,
+	getMachineOp,
+	hibernateMachine,
+	listMachines,
+	pauseMachine,
+	resumeMachine,
+	startMachine,
+	stopMachine,
+	updateMachineLabels,
+	waitUntilReadyMachine,
+	wakeMachine,
+} from './machines';
+import {
+	createSnapshot,
+	deleteSnapshot,
+	getSnapshot,
+	listSnapshots,
+} from './snapshots';
+
+/** Every operation the plugin exposes, in the order of the docs. */
+export const boxdOperations = [
+	listMachines,
+	getMachineOp,
+	createMachine,
+	deleteMachine,
+	startMachine,
+	stopMachine,
+	pauseMachine,
+	resumeMachine,
+	hibernateMachine,
+	wakeMachine,
+	forkMachine,
+	waitUntilReadyMachine,
+	updateMachineLabels,
+	execMachine,
+	uploadFile,
+	downloadFile,
+	listFiles,
+	statFile,
+	makeDirectory,
+	removeFile,
+	listSnapshots,
+	getSnapshot,
+	createSnapshot,
+	deleteSnapshot,
+] as const;
