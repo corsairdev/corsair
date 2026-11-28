@@ -128,7 +128,14 @@ describe('every operation', () => {
 			if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
 			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
+				// A chat run's stream must end with run.finished.
+				reply(
+					200,
+					id === 'chatRuns.stream'
+						? '{"type":"run.finished"}\n\n'
+						: '# profile',
+					'text/markdown',
+				);
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {

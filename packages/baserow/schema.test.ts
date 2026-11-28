@@ -147,7 +147,18 @@ describe('schemas', () => {
 			const parsed = getBaserowOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
-			if (!parsed.success) failed.push(operation.id);
+			if (
+				!parsed.success ||
+				!(
+					typeof parsed.data === 'object' &&
+					parsed.data !== null &&
+					'__added_later__' in parsed.data &&
+					JSON.stringify(
+						(parsed.data as Record<string, unknown>).__added_later__,
+					) === JSON.stringify({ nested: true })
+				)
+			)
+				failed.push(operation.id);
 		}
 		expect(failed).toEqual([]);
 	});

@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -81,15 +80,43 @@ export async function baseOf(ctx: BaserowCallContext): Promise<string> {
 	});
 }
 
-type CachedJwt = { token: string; expiresAt: number };
+type CachedJwt = { password: string; token: string; expiresAt: number };
 /**
- * Access tokens by server and credential (a hash of the email and the
- * password): a changed password misses the cache and signs in again. Baserow's
- * last 10 minutes.
+ * Access tokens by server and email, reused only for the password they were
+ * issued for: a changed password misses the cache and signs in again.
+ * Baserow's last 10 minutes; expired entries are dropped, and the cache holds
+ * at most MAX_CACHED_JWTS accounts.
  */
 const jwtCache = new Map<string, CachedJwt>();
-/** Sign-ins in flight by the same key, so a burst of calls signs in once. */
-const jwtInFlight = new Map<string, Promise<string>>();
+const MAX_CACHED_JWTS = 100;
+/** Sign-ins in flight per server, email and password, so a burst of calls signs in once. */
+const jwtInFlight = new Map<
+	string,
+	{ password: string; signIn: Promise<string> }
+>();
+
+/** Sign-in error codes Baserow documents; anything else stays out of the error. */
+const SIGN_IN_ERROR_CODES = new Set([
+	'ERROR_INVALID_CREDENTIALS',
+	'ERROR_DEACTIVATED_USER',
+	'ERROR_AUTH_PROVIDER_DISABLED',
+	'ERROR_EMAIL_VERIFICATION_REQUIRED',
+	'ERROR_REQUEST_BODY_VALIDATION',
+]);
+
+function rememberJwt(cacheKey: string, entry: CachedJwt): void {
+	const now = Date.now() / 1000;
+	for (const [key, cached] of jwtCache) {
+		if (cached.expiresAt <= now) jwtCache.delete(key);
+	}
+	jwtCache.delete(cacheKey);
+	while (jwtCache.size >= MAX_CACHED_JWTS) {
+		const oldest = jwtCache.keys().next().value;
+		if (oldest === undefined) break;
+		jwtCache.delete(oldest);
+	}
+	jwtCache.set(cacheKey, entry);
+}
 
 /** How long a sign-in (request and answer) may take. */
 export const BASEROW_SIGN_IN_TIMEOUT_MS = 20_000;
@@ -106,12 +133,6 @@ export function jwtExpiry(token: string): number {
 	}
 }
 
-function credentialKey(base: string, email: string, password: string): string {
-	return createHash('sha256')
-		.update(`${base}\u0000${email.toLowerCase()}\u0000${password}`)
-		.digest('hex');
-}
-
 /**
  * A user access token for the account: signed in with its email and
  * password (`POST /api/user/token-auth/`), reused until a minute before it
@@ -123,23 +144,31 @@ export async function baserowJwt(
 	email: string,
 	password: string,
 ): Promise<string> {
-	const cacheKey = credentialKey(base, email, password);
+	const cacheKey = `${base}\u0000${email.toLowerCase()}`;
 	const cached = jwtCache.get(cacheKey);
-	if (cached && cached.expiresAt - 60 > Date.now() / 1000) return cached.token;
+	if (
+		cached &&
+		cached.password === password &&
+		cached.expiresAt - 60 > Date.now() / 1000
+	) {
+		return cached.token;
+	}
 	const pending = jwtInFlight.get(cacheKey);
-	if (pending) return pending;
+	if (pending && pending.password === password) return pending.signIn;
 	const signIn = signInWithPassword(base, email, password).then((token) => {
-		jwtCache.set(cacheKey, {
+		rememberJwt(cacheKey, {
+			password,
 			token,
 			expiresAt: jwtExpiry(token) || Date.now() / 1000 + 300,
 		});
 		return token;
 	});
-	jwtInFlight.set(cacheKey, signIn);
+	const entry = { password, signIn };
+	jwtInFlight.set(cacheKey, entry);
 	try {
 		return await signIn;
 	} finally {
-		jwtInFlight.delete(cacheKey);
+		if (jwtInFlight.get(cacheKey) === entry) jwtInFlight.delete(cacheKey);
 	}
 }
 
@@ -163,9 +192,9 @@ async function signInWithPassword(
 		typeof body === 'object' && body !== null
 			? (body as Record<string, unknown>)
 			: {};
-	// Only Baserow's error code (ERROR_INVALID_CREDENTIALS and the like) is kept.
+	// Only a documented Baserow sign-in code is kept, never other server text.
 	const code =
-		typeof fields.error === 'string' && /^[A-Z0-9_]{1,80}$/.test(fields.error)
+		typeof fields.error === 'string' && SIGN_IN_ERROR_CODES.has(fields.error)
 			? fields.error
 			: undefined;
 	if (!response.ok) {
@@ -298,6 +327,15 @@ export function baseUrlOf(ctx: BaserowCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return BASEROW_API_BASE;
 	const url = new URL(configured);
+	// Paths are appended to the base, so a query or fragment would swallow them.
+	if (
+		url.search ||
+		url.hash ||
+		configured.includes('?') ||
+		configured.includes('#')
+	) {
+		throw new Error('Baserow baseUrl must not have a query or a fragment');
+	}
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -478,7 +516,8 @@ export function withoutRequestData(
 			formData: undefined,
 			headers: undefined,
 			path: redactedValues(error.request.path),
-			query: redactedValues(error.request.query),
+			// Query keys can be customer-defined (filter__<field>__...): left out.
+			query: undefined,
 		},
 		{
 			url: routeUrl(error.url, error.request.url, base),

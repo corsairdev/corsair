@@ -174,11 +174,16 @@ export function baserow<const T extends BaserowPluginOptions>(
 	} satisfies InternalBaserowPlugin;
 }
 
-/** Whether a route needs no account credential (public, or published-app only). */
+/**
+ * Whether a route can run without an account credential: public routes and
+ * published-app routes (which may carry a visitor's own token). Where such a
+ * route also takes the account's JWT, the client still signs in when no
+ * per-call token is given, and reports a missing credential then.
+ */
 function isCredentialFreeOperation(id: string): boolean {
 	if (!(BASEROW_OPERATION_IDS as readonly string[]).includes(id)) return false;
 	const auth = baserowOperationFor(id).auth ?? [];
-	return auth.length === 0 || (auth.length === 1 && auth[0] === 'userSource');
+	return auth.length === 0 || auth.includes('userSource');
 }
 
 export { authorizationFor, baserowJwt } from './client';

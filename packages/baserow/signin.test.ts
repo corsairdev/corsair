@@ -133,9 +133,13 @@ describe('password sign-in', () => {
 
 	it('keeps the status and Retry-After of a refused sign-in, not the provider text', async () => {
 		fakeFetch(() =>
-			json({ error: 'ERROR_TOO_MANY', detail: 'pw-signin was wrong' }, 429, {
-				'retry-after': '5',
-			}),
+			json(
+				{ error: 'ERROR_INVALID_CREDENTIALS', detail: 'pw-signin was wrong' },
+				429,
+				{
+					'retry-after': '5',
+				},
+			),
 		);
 		const error = await baserowJwt(
 			BASEROW_API_BASE,
@@ -147,7 +151,28 @@ describe('password sign-in', () => {
 		expect(apiError.status).toBe(429);
 		expect(apiError.retryAfter).toBe(5000);
 		expect(JSON.stringify(apiError)).not.toContain('pw-signin');
-		expect(apiError.message).toContain('ERROR_TOO_MANY');
+		expect(apiError.message).toContain('ERROR_INVALID_CREDENTIALS');
+	});
+
+	it('keeps an unknown error value, which could echo input, out of the error', async () => {
+		fakeFetch(() => json({ error: 'PW_SIGNIN_ECHO' }, 400));
+		const error = (await baserowJwt(BASEROW_API_BASE, freshEmail(), 'pw').catch(
+			(e: unknown) => e,
+		)) as ApiError;
+		expect(error.status).toBe(400);
+		expect(JSON.stringify(error)).not.toContain('PW_SIGNIN_ECHO');
+		expect(error.message).not.toContain('PW_SIGNIN_ECHO');
+	});
+
+	it('refuses a base URL with a query or fragment', async () => {
+		fakeFetch(() => json([]));
+		await expect(
+			endpoint('workspaces.list')(
+				ctx({ baseUrl: 'https://proxy.example.test/baserow?region=eu' }),
+				{},
+			),
+		).rejects.toThrow(/query or a fragment/);
+		expect(sent).toHaveLength(0);
 	});
 
 	it('scrubs the JWT from an error body that quotes it back', async () => {
@@ -244,6 +269,70 @@ describe('key-pattern inputs', () => {
 	});
 });
 
+describe('chat run streams', () => {
+	const stream = (text: string) =>
+		new Response(text, {
+			status: 200,
+			headers: { 'content-type': 'text/event-stream' },
+		});
+
+	it('returns a stream that ends with run.finished', async () => {
+		fakeFetch((url) =>
+			isSignIn(url)
+				? json({ access_token: jwtFor(11) })
+				: stream(
+						'{"type":"run.output","cursor":"3"}\n\n{"type":"run.finished","cursor":"4"}\n\n',
+					),
+		);
+		const result = (await endpoint('chatRuns.stream')(ctx(), {
+			run_id: 'r1',
+		})) as { text: string };
+		expect(result.text).toContain('run.finished');
+	});
+
+	it('reports a stream cut off before run.finished, with the cursor to resume', async () => {
+		fakeFetch((url) =>
+			isSignIn(url)
+				? json({ access_token: jwtFor(12) })
+				: stream(
+						'{"type":"run.output","cursor":"7"}\n\n{"type":"run.heartbeat"}\n\n',
+					),
+		);
+		await expect(
+			endpoint('chatRuns.stream')(ctx(), { run_id: 'r1' }),
+		).rejects.toThrow(/before run.finished; resume with cursor 7/);
+	});
+});
+
+describe('mixed-auth routes', () => {
+	it('run with only a per-call token when the account has no credential', async () => {
+		const { baserow } = await import('./index');
+		const plugin = baserow({});
+		// `unknown` because the test calls the keyBuilder outside a full Corsair setup.
+		const keyBuilder = plugin.keyBuilder as unknown as (
+			ctx: unknown,
+			source: string,
+		) => Promise<string>;
+		const key = await keyBuilder(
+			{
+				meteredOperationId: 'builder.dataSources.getRecordNames',
+				keys: { get_api_key: () => Promise.resolve(null) },
+			},
+			'endpoint',
+		);
+		expect(key).toBe('');
+		await expect(
+			keyBuilder(
+				{
+					meteredOperationId: 'workspaces.list',
+					keys: { get_api_key: () => Promise.resolve(null) },
+				},
+				'endpoint',
+			),
+		).rejects.toThrow();
+	});
+});
+
 describe('dispatch answers', () => {
 	it('returns the data a data source dispatch answers with', async () => {
 		fakeFetch((url) =>
@@ -255,6 +344,21 @@ describe('dispatch answers', () => {
 			data_source_id: 12,
 		});
 		expect(result).toEqual({ results: [{ id: 1 }], has_next_page: false });
+	});
+
+	it('returns every source of a page dispatch, errors included', async () => {
+		fakeFetch((url) =>
+			isSignIn(url)
+				? json({ access_token: jwtFor(13) })
+				: json({ '1': { results: [] }, '2': { _error: 'ERROR_DATA_SOURCE' } }),
+		);
+		const result = await endpoint('builder.dataSources.dispatchAll')(ctx(), {
+			page_id: 9,
+		});
+		expect(result).toEqual({
+			'1': { results: [] },
+			'2': { _error: 'ERROR_DATA_SOURCE' },
+		});
 	});
 });
 

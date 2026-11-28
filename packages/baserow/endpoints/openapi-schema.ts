@@ -523,8 +523,9 @@ export function baserowPatternInput(
 		if (value === undefined) continue;
 		const parsed = PatternValueSchema.safeParse(value);
 		if (!parsed.success) {
+			// The declared pattern, not the caller's key: it can name a customer field.
 			throw new Error(
-				`Invalid input for baserow ${id}: ${key} must be a string, number, boolean or a list of them`,
+				`Invalid input for baserow ${id}: a ${field.name} key must be a string, number, boolean or a list of them`,
 			);
 		}
 		patterned.push({ key, field, value: parsed.data });

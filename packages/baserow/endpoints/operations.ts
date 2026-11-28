@@ -376,6 +376,42 @@ export function nextCursorFrom(
 }
 
 /**
+ * A chat run's stream is JSON records separated by blank lines and ends with a
+ * `run.finished` record (Baserow's route description). Reports whether that
+ * record arrived, and the last record's `cursor` to resume from if not.
+ */
+export function chatRunEnd(text: string): {
+	finished: boolean;
+	cursor?: string;
+} {
+	let finished = false;
+	let cursor: string | undefined;
+	for (const chunk of text.split(/\r?\n/)) {
+		const line = chunk.replace(/^data:\s*/, '').trim();
+		if (!line.startsWith('{')) continue;
+		try {
+			// `unknown` because a record is untrusted provider JSON, narrowed below.
+			const record: unknown = JSON.parse(line);
+			if (typeof record !== 'object' || record === null) continue;
+			const fields = record as Record<string, unknown>;
+			if ([fields.type, fields.event, fields.kind].includes('run.finished')) {
+				finished = true;
+			}
+			if (
+				typeof fields.cursor === 'string' ||
+				typeof fields.cursor === 'number'
+			) {
+				cursor = String(fields.cursor);
+			}
+		} catch {
+			// A record split over lines or not JSON: checked by the text below.
+		}
+	}
+	if (!finished && /"run\.finished"/.test(text)) finished = true;
+	return cursor === undefined ? { finished } : { finished, cursor };
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
@@ -534,6 +570,14 @@ export function createBaserowOperation<Id extends BaserowOperationId>(
 				if (failure) {
 					throw new Error(
 						`Baserow ${id} stream ended with an error frame (${failure})`,
+					);
+				}
+			}
+			if (id === 'chatRuns.stream') {
+				const end = chatRunEnd((response as { text: string }).text);
+				if (!end.finished) {
+					throw new Error(
+						`Baserow chatRuns.stream ended before run.finished${end.cursor ? `; resume with cursor ${end.cursor}` : ''}`,
 					);
 				}
 			}
