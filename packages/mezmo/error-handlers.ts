@@ -1,24 +1,39 @@
-import { ApiError } from 'corsair/http';
 import type { CorsairErrorHandler } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
-		match: (error: Error) => {
-			if (error instanceof ApiError && error.status === 429) return true;
-			const msg = error.message.toLowerCase();
-			return msg.includes('rate_limited') || msg.includes('429');
-		},
-		// Core's request() has already retried this 429 (three times, honouring
-		// Retry-After) before it reaches a handler. Retrying the endpoint again
-		// here would multiply the attempts and the wait.
+		match: (error: Error) =>
+			error instanceof ApiError
+				? error.status === 429
+				: error.message.toLowerCase().includes('429'),
+		// corsair/http owns 429 transport retries and Retry-After parsing; avoid a second retry loop here.
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {
-		match: (error: Error) => {
-			if (error instanceof ApiError && error.status === 401) return true;
-			const msg = error.message.toLowerCase();
-			return msg.includes('unauthorized') || msg.includes('invalid_auth');
-		},
+		match: (error: Error) =>
+			error instanceof ApiError
+				? error.status === 401 || error.status === 403
+				: /unauthorized|forbidden|invalid token/i.test(error.message),
+		handler: async () => ({ maxRetries: 0 }),
+	},
+	BAD_REQUEST_ERROR: {
+		match: (error: Error) =>
+			error instanceof ApiError
+				? error.status === 400 || error.status === 422
+				: /bad request|invalid request/i.test(error.message),
+		handler: async () => ({ maxRetries: 0 }),
+	},
+	NOT_FOUND_ERROR: {
+		match: (error: Error) =>
+			error instanceof ApiError
+				? error.status === 404
+				: error.message.toLowerCase().includes('not found'),
+		handler: async () => ({ maxRetries: 0 }),
+	},
+	SERVER_ERROR: {
+		match: (error: Error) => error instanceof ApiError && error.status >= 500,
+		// Provider documentation does not specify replay or backoff behavior for 5xx responses.
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	DEFAULT: {

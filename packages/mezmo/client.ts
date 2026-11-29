@@ -1,65 +1,109 @@
-import type { ApiRequestOptions } from 'corsair/http';
-import type { OpenAPIConfig } from 'corsair/http';
+import { AuthMissingError } from 'corsair/core';
+import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { MezmoJsonValue } from './endpoints/types';
 
-export class MezmoAPIError extends Error {
-	constructor(
-		message: string,
-		public readonly code?: string,
-	) {
-		super(message);
-		this.name = 'MezmoAPIError';
-	}
+export const MEZMO_API_BASE = 'https://api.mezmo.com';
+
+type MezmoRequestOptions = {
+	method?: ApiRequestOptions['method'];
+	path?: Record<string, string>;
+	query?: Record<string, MezmoJsonValue>;
+	body?: Record<string, MezmoJsonValue>;
+	delegateAccountId?: string;
+};
+
+// `unknown` because ApiError.body is provider-controlled JSON and must be narrowed before recursion.
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-// TODO: Update with your API base URL
-const MEZMO_API_BASE = 'https://api.example.com';
+// `unknown` because API error bodies are untrusted and may echo request values; redact their string content before propagation.
+function redactErrorValue(value: unknown): unknown {
+	if (typeof value === 'string') return '[REDACTED]';
+	if (Array.isArray(value)) return value.map(redactErrorValue);
+	if (!isRecord(value)) return value;
+	const safe: Record<string, unknown> = {};
+	for (const key of Object.keys(value)) {
+		safe[key] = redactErrorValue(value[key]);
+	}
+	return safe;
+}
 
-export async function makeMezmoRequest<T>(
+function sanitizeApiError(error: ApiError): ApiError {
+	const safeRequest = {
+		...error.request,
+		url: '[REDACTED]',
+		path: undefined,
+		query: undefined,
+		headers: undefined,
+		body: error.request.body === undefined ? undefined : '[REDACTED]',
+	};
+	const safeResponse = {
+		url: `${MEZMO_API_BASE}/[REDACTED]`,
+		ok: false,
+		status: error.status,
+		statusText: 'Mezmo API request failed',
+		body: redactErrorValue(error.body),
+	};
+	return new ApiError(
+		safeRequest,
+		safeResponse,
+		`Mezmo API request failed with HTTP ${error.status}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+// Responses remain `unknown` until operation-specific Zod output schemas validate the provider JSON.
+export async function makeMezmoRequest(
 	endpoint: string,
-	apiKey: string,
-	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
-	} = {},
-): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	apiKey: string | undefined,
+	options: MezmoRequestOptions = {},
+): Promise<unknown> {
+	if (!apiKey) throw new AuthMissingError('mezmo', 'api_key');
+
+	const headers: Record<string, string> = {
+		Authorization: `Token ${apiKey}`,
+	};
+	if (options.delegateAccountId) {
+		headers['x-delegate-account-id'] = options.delegateAccountId;
+	}
 
 	const config: OpenAPIConfig = {
 		BASE: MEZMO_API_BASE,
-		VERSION: '1.0.0',
+		VERSION: '3.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
-		HEADERS: {
-			'Content-Type': 'application/json',
-			// TODO: Add authentication headers
-			// 'Authorization': \`Bearer \${apiKey}\`
-		},
+		TIMEOUT: 20_000,
+		ENCODE_PATH: encodeURIComponent,
+		HEADERS: headers,
 	};
-
+	const method = options.method ?? 'GET';
 	const requestOptions: ApiRequestOptions = {
 		method,
 		url: endpoint,
+		path: options.path,
+		query: options.query,
 		body:
 			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
+				? options.body
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
 	};
 
 	try {
-		return await request<T>(config, requestOptions);
-	} catch (error) {
-		// Rethrow core's ApiError as is: its status and retryAfter are what the
-		// error handlers match (429 retries) and what core reads to refresh an
-		// OAuth token after a 401. Wrapping it in a new error loses both.
-		if (error instanceof ApiError) throw error;
-		if (error instanceof Error) {
-			throw new MezmoAPIError(error.message);
-		}
-		throw new MezmoAPIError('Unknown error');
+		// `unknown` because the provider JSON has not been validated against an operation-specific response schema yet.
+		const response: unknown = await request<unknown>(config, requestOptions);
+		return response;
+	} catch (error: unknown) {
+		// `unknown` because request rejections have no enforced static type; narrow before propagating.
+		if (error instanceof ApiError) throw sanitizeApiError(error);
+		if (error instanceof Error) throw error;
+		throw new Error('Mezmo request failed with an untyped rejection');
 	}
 }
