@@ -1041,6 +1041,62 @@ describe('MailerLite endpoint contracts', () => {
 				},
 			}).success,
 		).toBe(false);
+
+		const fractionalDurationBody = {
+			...body,
+			settings: { ...body.settings, duration: 125 / 60 },
+		};
+		const fractionalDurationInput = {
+			shopId: 'shop-1',
+			body: fractionalDurationBody,
+		};
+		expect(product.inputSchema.safeParse(fractionalDurationInput).success).toBe(
+			true,
+		);
+		expect(product.requestBuilder(fractionalDurationInput).body).toEqual(
+			fractionalDurationBody,
+		);
+		expect(
+			product.inputSchema.safeParse({
+				...fractionalDurationInput,
+				body: {
+					...fractionalDurationBody,
+					settings: {
+						...fractionalDurationBody.settings,
+						duration: 127 / 60,
+					},
+				},
+			}).success,
+		).toBe(false);
+	});
+
+	it('accepts exact decimal category IDs in product list filters', () => {
+		const products = mailerLiteOperationRegistry['products.list'];
+		if (!products) throw new Error('Missing products.list contract');
+		const categoryId = '46919150796276752';
+		const input = {
+			shopId: 'shop-1',
+			query: { 'filter[category]': categoryId },
+		};
+
+		expect(products.inputSchema.safeParse(input).success).toBe(true);
+		expect(products.requestBuilder(input).query).toEqual({
+			'filter[category]': categoryId,
+		});
+		const safeIntegerInput = {
+			shopId: 'shop-1',
+			query: { 'filter[category]': 123 },
+		};
+		expect(products.inputSchema.safeParse(safeIntegerInput).success).toBe(true);
+		expect(products.requestBuilder(safeIntegerInput).query).toEqual({
+			'filter[category]': 123,
+		});
+		expect(
+			products.inputSchema.safeParse({
+				shopId: 'shop-1',
+				query: { 'filter[category]': '0' },
+			}).success,
+		).toBe(false);
 	});
 
 	it('accepts returned string template IDs without converting their digits', () => {

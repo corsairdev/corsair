@@ -197,16 +197,15 @@ export async function makeMailerLiteLosslessImportRequest(
 		throw new AuthMissingError('mailerlite', 'api_key');
 	}
 
-	const url = buildMailerLiteImportUrl(requestOptions);
-	const headers = new Headers({
-		Accept: 'application/json',
-		'Content-Type': 'application/json',
-		'X-Version': MAILERLITE_API_VERSION,
-		...(apiKey === undefined ? {} : { Authorization: `Bearer ${apiKey}` }),
-		...requestOptions.headers,
-	});
-
 	try {
+		const url = buildMailerLiteImportUrl(requestOptions);
+		const headers = new Headers({
+			Accept: 'application/json',
+			'Content-Type': 'application/json',
+			'X-Version': MAILERLITE_API_VERSION,
+			...(apiKey === undefined ? {} : { Authorization: `Bearer ${apiKey}` }),
+			...requestOptions.headers,
+		});
 		const response = await fetch(url, {
 			method: requestOptions.method,
 			headers,
@@ -217,6 +216,27 @@ export async function makeMailerLiteLosslessImportRequest(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(20_000),
 		});
+
+		if (!response.ok) {
+			const error = new ApiError(
+				{
+					method: requestOptions.method,
+					url: requestOptions.url,
+				},
+				{
+					url,
+					ok: false,
+					status: response.status,
+					statusText: response.statusText,
+					body: {},
+				},
+				`MailerLite API request failed (HTTP ${response.status})`,
+				{ retryAfter: parseRetryAfter(response.headers.get('retry-after')) },
+			);
+			await response.body?.cancel().catch(() => undefined);
+			throw error;
+		}
+
 		const rawBody = response.status === 204 ? '' : await response.text();
 		const body =
 			rawBody === ''
@@ -224,25 +244,6 @@ export async function makeMailerLiteLosslessImportRequest(
 				: response.headers.get('content-type')?.toLowerCase().includes('json')
 					? parseMailerLiteImportResponse(rawBody)
 					: rawBody;
-
-		if (!response.ok) {
-			throw new ApiError(
-				{
-					method: requestOptions.method,
-					url: requestOptions.url,
-					body: requestOptions.body,
-				},
-				{
-					url,
-					ok: false,
-					status: response.status,
-					statusText: response.statusText,
-					body: body ?? {},
-				},
-				`MailerLite API request failed (HTTP ${response.status})`,
-				{ retryAfter: parseRetryAfter(response.headers.get('retry-after')) },
-			);
-		}
 
 		return body;
 	} catch (error) {

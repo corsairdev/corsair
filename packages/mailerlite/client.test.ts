@@ -61,6 +61,22 @@ describe('MailerLite HTTP client', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
+	it('redacts failures while constructing import request headers', async () => {
+		const apiKey = 'private\napi-key';
+		// `unknown` because a rejected promise may carry any value; the Error
+		// check below narrows it before inspecting the sanitized message.
+		const rejected: unknown = await makeMailerLiteLosslessImportRequest(
+			{ method: 'POST', url: '/ecommerce/shops/shop-1/products/import' },
+			apiKey,
+		).catch((error: unknown) => error);
+
+		if (!(rejected instanceof Error))
+			throw new Error('Expected sanitized request construction error');
+		expect(rejected.message).toBe('MailerLite API request failed');
+		expect(rejected.message).not.toContain(apiKey);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
 	it('retains the 429 Retry-After value but never replays a write', async () => {
 		fetchMock.mockResolvedValueOnce(
 			new Response(
@@ -141,5 +157,45 @@ describe('MailerLite HTTP client', () => {
 		expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
 			`${MAILERLITE_API_BASE}/ecommerce/shops/shop-1/products/import`,
 		);
+	});
+
+	it('preserves 429 status and Retry-After when an import error body is malformed', async () => {
+		const cancelBody = jest.fn();
+		const body = new ReadableStream<Uint8Array>({
+			start(controller) {
+				controller.enqueue(new TextEncoder().encode('{ malformed JSON'));
+			},
+			cancel: cancelBody,
+		});
+		fetchMock.mockResolvedValueOnce(
+			new Response(body, {
+				status: 429,
+				statusText: 'Too Many Requests',
+				headers: {
+					'content-type': 'application/json',
+					'retry-after': '4',
+				},
+			}),
+		);
+
+		// `unknown` because a rejected promise may carry any value; the ApiError
+		// check below narrows it before inspecting HTTP retry metadata.
+		const rejected: unknown = await makeMailerLiteLosslessImportRequest(
+			{
+				method: 'POST',
+				url: '/ecommerce/shops/shop-1/products/import',
+				body: [{ name: 'Example product' }],
+			},
+			'private-api-key',
+		).catch((error: unknown) => error);
+
+		if (!(rejected instanceof ApiError))
+			throw new Error('Expected sanitized ApiError');
+		expect(rejected.status).toBe(429);
+		expect(rejected.retryAfter).toBe(4000);
+		expect(rejected.message).toBe('MailerLite API request failed (HTTP 429)');
+		expect(rejected.request.url).toBe('/api/[redacted]');
+		expect(cancelBody).toHaveBeenCalledTimes(1);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 });

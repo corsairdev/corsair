@@ -974,10 +974,13 @@ const ProductBody = ProductBaseBody.extend({
 			}
 			const durationInMinutes =
 				settings.duration * (settings.duration_unit === 'hours' ? 60 : 1);
+			const nearestFiveMinuteStep = Math.round(durationInMinutes / 5) * 5;
+			const roundingTolerance =
+				Number.EPSILON * Math.max(1, Math.abs(durationInMinutes)) * 8;
 			if (
 				durationInMinutes < 15 ||
 				durationInMinutes > 1440 ||
-				!Number.isInteger(durationInMinutes / 5)
+				Math.abs(durationInMinutes - nearestFiveMinuteStep) > roundingTolerance
 			) {
 				ctx.addIssue({
 					code: 'custom',
@@ -1017,7 +1020,12 @@ export const Products = {
 						.enum(['one-time', 'subscription', 'booking'])
 						.optional(),
 					'filter[enabled]': z.boolean().optional(),
-					'filter[category]': z.number().int().positive().optional(),
+					'filter[category]': z
+						.union([
+							z.number().int().positive().safe(),
+							z.string().regex(/^[1-9]\d*$/),
+						])
+						.optional(),
 					'filter[exclude_from_automations]': z.boolean().optional(),
 					type: z.string().optional(),
 				})
