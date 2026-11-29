@@ -29,18 +29,15 @@ export async function makeOnePasswordRequest<T>(
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
 
+	// Only called with a Connect server URL; without one the plugin uses the
+	// service account path (sdk-client.ts) instead.
 	if (!connectUrl) {
-		if (process.env.NODE_ENV === 'production') {
-			throw new OnePasswordAPIError(
-				'1Password Connect URL is not configured. Please set connectUrl in the plugin options.',
-			);
-		}
-		console.warn(
-			'1Password Connect URL is not configured. Defaulting to http://localhost:8080',
+		throw new OnePasswordAPIError(
+			'1Password Connect URL is not configured. Set connectUrl in the plugin options, or connect with a service account token (ops_…).',
 		);
 	}
 
-	const base = trimTrailingSlash(connectUrl || 'http://localhost:8080');
+	const base = trimTrailingSlash(connectUrl);
 
 	const config: OpenAPIConfig = {
 		BASE: base,

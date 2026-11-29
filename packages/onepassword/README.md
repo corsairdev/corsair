@@ -22,7 +22,7 @@ pnpm add @corsair-dev/onepassword
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: a 1Password service account token (`ops_…`), entered by your tenant on first use. A self-hosted 1Password Connect server works too: pass `connectUrl` and use its access token.
 
 ## Webhooks
 
