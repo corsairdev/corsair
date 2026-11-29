@@ -28,6 +28,12 @@ import { OnePasswordSchema } from './schema';
 
 export type OnePasswordPluginOptions = {
 	authType?: PickAuth<'api_key'>;
+	/**
+	 * A 1Password Connect server (e.g. https://connect.example.com). When set,
+	 * the key is that server's access token. When not set, the key is a
+	 * 1Password service account token (ops_…) and calls go through the
+	 * 1Password SDK.
+	 */
 	connectUrl?: string;
 	key?: string;
 	webhookSecret?: string;
