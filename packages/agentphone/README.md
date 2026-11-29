@@ -65,14 +65,14 @@ pnpm add @corsair-dev/agentphone
 | `numbers.list` | `agentphone.api.numbers.list` | `read` | List the phone numbers already assigned to the account. Use the returned id to fetch message history or calls. |
 | `numbers.listAvailable` | `agentphone.api.numbers.listAvailable` | `read` | Search purchasable phone numbers before buying one. |
 | `numbers.listMessages` | `agentphone.api.numbers.listMessages` | `read` | Read message history for a number, including inbound SMS. Use the number id from numbers.list and follow nextCursor for older or newer messages. |
-| `numbers.lookup` | `agentphone.api.numbers.lookup` | `destructive` | Look up line type, country, and RCS support. AgentPhone bills each number looked up. |
+| `numbers.lookup` | `agentphone.api.numbers.lookup` | `destructive` | Look up line type, country, and RCS support. Replace the example with the E.164 number to look up. AgentPhone bills each number looked up. |
 | `numbers.release` | `agentphone.api.numbers.release` | `destructive` | Permanently release a phone number and stop renewals. |
-| `numbers.update` | `agentphone.api.numbers.update` | `write` | Update a number. Only the fields you send are changed. |
+| `numbers.update` | `agentphone.api.numbers.update` | `write` | Update an existing number. Use an externalId unique to your account. |
 | `numbers.updateInboundCalls` | `agentphone.api.numbers.updateInboundCalls` | `write` | Turn inbound calls on or off for one number. |
 | `numbers.updateVoiceRouting` | `agentphone.api.numbers.updateVoiceRouting` | `write` | Route a number's inbound calls. |
 | `registration.getDetails` | `agentphone.api.registration.getDetails` | `read` | Retrieve the content of your submitted A2P 10DLC registration. |
 | `registration.getStatus` | `agentphone.api.registration.getStatus` | `read` | Get Registration Status. |
-| `registration.register` | `agentphone.api.registration.register` | `destructive` | Register A2P. |
+| `registration.register` | `agentphone.api.registration.register` | `destructive` | Submit an A2P registration. Adapt the sample messages, consent flow, and business details for your campaign. |
 | `registration.update` | `agentphone.api.registration.update` | `destructive` | Update an existing A2P 10DLC registration. |
 | `sipTrunks.create` | `agentphone.api.sipTrunks.create` | `write` | Create a SIP trunk for routing your numbers' calls to your own SIP infrastructure. |
 | `sipTrunks.delete` | `agentphone.api.sipTrunks.delete` | `destructive` | Delete a SIP trunk (removes upstream and soft-deletes locally). |

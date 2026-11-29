@@ -36,4 +36,45 @@ describe('plugin-docs.yaml', () => {
 		}
 		expect(failed).toEqual([]);
 	});
+	it('uses a plain E.164 number in the paid lookup example', () => {
+		expect(docs.apiExamples['numbers.lookup']?.args.phoneNumbers).toMatch(
+			/^\+[1-9]\d{7,14}$/,
+		);
+	});
+
+	it('shows fields for updating a number and routing it to a SIP trunk', () => {
+		expect(docs.apiExamples['numbers.update']?.args.externalId).toEqual(
+			expect.any(String),
+		);
+		const routing = docs.apiExamples['numbers.updateVoiceRouting']?.args;
+		expect(routing).toMatchObject({
+			method: 'sip_trunk',
+			sipTrunkId: expect.any(String),
+		});
+		expect(routing?.sipTrunkId).not.toBe(routing?.numberId);
+	});
+
+	it('shows two or more campaign texts and an opt-out instruction', () => {
+		const messages = docs.apiExamples['registration.register']?.args
+			.message_samples as string[];
+		expect(messages.length).toBeGreaterThanOrEqual(2);
+		expect(messages.length).toBeLessThanOrEqual(5);
+		expect(messages.every((text) => text.length >= 20)).toBe(true);
+		expect(messages.some((text) => /\bSTOP\b/.test(text))).toBe(true);
+	});
+
+	it('shows a supported WhatsApp category and an authored body', () => {
+		expect(docs.apiExamples['whatsapp.createTemplate']?.args).toMatchObject({
+			category: 'UTILITY',
+			components: expect.arrayContaining([
+				expect.objectContaining({ type: 'BODY', text: expect.any(String) }),
+			]),
+		});
+	});
+
+	it('shows a supported reaction', () => {
+		expect(docs.apiExamples['messages.sendReaction']?.args.reaction).toBe(
+			'like',
+		);
+	});
 });

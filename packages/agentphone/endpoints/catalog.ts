@@ -486,7 +486,7 @@ export const agentphoneEndpointMeta = {
 	'numbers.lookup': {
 		riskLevel: 'destructive',
 		description:
-			'Look up line type, country, and RCS support. AgentPhone bills each number looked up.',
+			'Look up line type, country, and RCS support. Replace the example with the E.164 number to look up. AgentPhone bills each number looked up.',
 	},
 	'numbers.release': {
 		riskLevel: 'destructive',
@@ -495,7 +495,8 @@ export const agentphoneEndpointMeta = {
 	},
 	'numbers.update': {
 		riskLevel: 'write',
-		description: 'Update a number. Only the fields you send are changed.',
+		description:
+			'Update an existing number. Use an externalId unique to your account.',
 	},
 	'numbers.updateInboundCalls': {
 		riskLevel: 'write',
@@ -516,7 +517,8 @@ export const agentphoneEndpointMeta = {
 	},
 	'registration.register': {
 		riskLevel: 'destructive',
-		description: 'Register A2P.',
+		description:
+			'Submit an A2P registration. Adapt the sample messages, consent flow, and business details for your campaign.',
 	},
 	'registration.update': {
 		riskLevel: 'destructive',
@@ -647,9 +649,9 @@ export const agentphoneEndpointMeta = {
 	},
 	'whatsapp.disconnect': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Disconnect a WABA: mark the connection disconnected and release its numbers.',
-		irreversible: true,
 	},
 	'whatsapp.getStatus': {
 		riskLevel: 'read',

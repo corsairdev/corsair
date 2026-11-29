@@ -1532,7 +1532,7 @@ export type AgentPhoneOperationInputs = {
 		subAccountId?: string;
 	};
 	'contacts.getCapabilities': {
-		/** Phone number to check (E.164 preferred; URL-encode + as %2B) */
+		/** Phone number in plain E.164 format, for example +12025550101. */
 		phone_number: string;
 		subAccountId?: string;
 	};

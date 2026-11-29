@@ -146,7 +146,11 @@ describe('schemas', () => {
 			const parsed = getAgentPhoneOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
-			if (!parsed.success) failed.push(operation.id);
+			if (!parsed.success) {
+				failed.push(operation.id);
+				continue;
+			}
+			expect(parsed.data).toMatchObject({ __added_later__: { nested: true } });
 		}
 		expect(failed).toEqual([]);
 	});

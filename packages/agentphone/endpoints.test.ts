@@ -1,7 +1,6 @@
 import { ApiError } from 'corsair/http';
 import {
 	AGENTPHONE_API_BASE,
-	agentphoneErrorMessage,
 	baseUrlOf,
 	makeAgentPhoneRequest,
 	withoutRequestData,
@@ -11,7 +10,6 @@ import {
 	agentphoneDefinitions,
 	agentphoneOperations,
 } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { AgentPhoneContext } from './index';
 
@@ -207,6 +205,16 @@ describe('every operation', () => {
 });
 
 describe('requests', () => {
+	it('encodes the plus sign in a plain E.164 phone number once', async () => {
+		reply(200, {});
+		await endpointFor('contacts.getCapabilities')(ctx(), {
+			phone_number: '+12025550101',
+		});
+		const url = new URL(String(calls[0]?.url));
+		expect(url.search).toContain('phone_number=%2B12025550101');
+		expect(url.searchParams.get('phone_number')).toBe('+12025550101');
+	});
+
 	it('keeps the sub-account in the header and message fields in the body', async () => {
 		reply(200, {});
 		const input = {
@@ -310,18 +318,40 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
-	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = agentphoneOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
-		reply(200, '<html>proxy</html>', 'text/html');
+	it.each([
+		['upstream is unavailable', 'text/plain'],
+		['"JSON-shaped text"', 'text/plain'],
+		['<html>proxy</html>', 'text/html'],
+		[new TextEncoder().encode('{"truncated":'), 'application/json'],
+	])(
+		'rejects malformed or non-JSON replies on calls.get',
+		async (body, contentType) => {
+			reply(200, body, contentType);
+			await expect(
+				endpointFor('calls.get')(ctx(), { callId: 'call_example' }),
+			).rejects.toThrow(/not JSON/);
+		},
+	);
+
+	it('preserves valid JSON strings, including text that looks like HTML', async () => {
+		reply(200, '<html>JSON string</html>');
 		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not JSON/);
+			endpointFor('calls.get')(ctx(), { callId: 'call_example' }),
+		).resolves.toBe('<html>JSON string</html>');
+	});
+
+	it('accepts an empty documented 204 response', async () => {
+		reply(204, undefined);
+		await expect(
+			endpointFor('contacts.delete')(ctx(), { contactId: 'contact_example' }),
+		).resolves.toEqual({ success: true });
+	});
+
+	it('rejects a missing body when JSON is required', async () => {
+		reply(200, undefined);
+		await expect(
+			endpointFor('calls.get')(ctx(), { callId: 'call_example' }),
+		).rejects.toThrow(/returned no JSON response/);
 	});
 
 	it('refuses an object route that answers a list', async () => {
@@ -343,80 +373,71 @@ describe('responses', () => {
 });
 
 describe('errors', () => {
-	it('keeps the status and reason and drops the request data', async () => {
-		const operation = agentphoneOperations.find((o) => o.request === 'json');
-		if (!operation) return;
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		const api = error as ApiError;
-		expect(api.status).toBe(400);
-		expect(api.message).toBe('AgentPhone 400: bad thing');
-		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
-		expect(api.request.headers).toBeUndefined();
-		expect(JSON.stringify(api.request)).not.toContain(KEY);
-	});
-
-	it('scrubs sent strings and the key from the error body', () => {
+	it('keeps HTTP diagnostics while discarding provider text and request data', () => {
 		const error = new ApiError(
 			{
 				method: 'POST',
-				url: '/things/{id}',
-				path: { id: 'thing-42' },
-				body: { content: 'my private memory about Ada' },
+				url: '/v1/numbers/{number_id}',
+				path: { number_id: 'num_private' },
+				headers: { Authorization: KEY },
 			},
 			{
-				url: `${AGENTPHONE_API_BASE}/things/thing-42`,
+				url: `${AGENTPHONE_API_BASE}/v1/numbers/num_private`,
 				ok: false,
-				status: 422,
-				statusText: 'Unprocessable',
+				status: 409,
+				statusText: 'Unknown contact +12025550102',
 				body: {
-					detail: `bad content my private memory about Ada for thing-42 with ${KEY}`,
+					error: {
+						code: 'DELIVERY_UNCONFIRMED',
+						message: 'Contact +12025550103',
+						details: { secret: KEY },
+					},
 				},
 			},
-			'x',
+			'Provider text and personal data',
+			{ retryAfter: 3000, rateLimitRemaining: 0 },
 		);
-		const clean = withoutRequestData(error, KEY);
-		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('my private memory');
-		expect(text).not.toContain('thing-42');
-		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${AGENTPHONE_API_BASE}/things/{id}`);
-		expect(clean.status).toBe(422);
+		const clean = withoutRequestData(error);
+		expect(clean).toBeInstanceOf(ApiError);
+		expect(clean.message).toBe(
+			'AgentPhone 409: Conflict (DELIVERY_UNCONFIRMED)',
+		);
+		expect(clean.statusText).toBe('Conflict');
+		expect(clean.body).toEqual({ error: { code: 'DELIVERY_UNCONFIRMED' } });
+		expect(clean.request).toEqual({
+			method: 'POST',
+			url: '/v1/numbers/{number_id}',
+		});
+		expect(clean.url).toBe(`${AGENTPHONE_API_BASE}/v1/numbers/{number_id}`);
+		expect(clean.retryAfter).toBe(3000);
+		expect(clean.rateLimitRemaining).toBe(0);
 	});
 
-	it('scrubs sub-account headers and keys the caller chose', async () => {
+	it('drops unknown provider codes and echoed metadata at any depth', async () => {
+		const privateKey = 'private_metadata_key';
+		const metadata = Array.from({ length: 15 }).reduce<object>(
+			(inner) => ({ nested: inner }),
+			{ [privateKey]: 'private value' },
+		);
 		reply(422, {
-			detail: 'Unknown sub_private_scope and preference custom_private_key',
+			code: privateKey,
+			detail: { metadata, phone: '+12025550102' },
 		});
 		const error = await endpointFor('conversations.update')(ctx(), {
 			subAccountId: 'sub_private_scope',
 			conversationId: 'conv_example',
-			metadata: { custom_private_key: 'some value' },
+			metadata,
 		}).catch((cause: unknown) => cause);
 
 		expect(error).toBeInstanceOf(ApiError);
-		expect((error as ApiError).message).not.toContain('sub_private_scope');
-		expect((error as ApiError).message).not.toContain('custom_private_key');
-	});
-
-	it('finds the keys a caller chose inside map fields', () => {
-		const schema = {
-			type: 'object',
-			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
-			},
-		};
-		expect(
-			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@example.test': 'y' },
-			}),
-		).toEqual(['carol@example.test']);
+		const api = error as ApiError;
+		expect(api.message).toMatch(/^AgentPhone 422:/);
+		expect(api.message).not.toContain(privateKey);
+		expect(api.body).toBeUndefined();
+		expect(api.request.body).toBeUndefined();
+		expect(api.request.headers).toBeUndefined();
+		expect(calls).toHaveLength(1);
+		expect(JSON.parse(String(calls[0]?.body))).toEqual({ metadata });
 	});
 
 	it('sends a single-attempt request once, even on a 429', async () => {
@@ -430,16 +451,31 @@ describe('errors', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = agentphoneOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
+	it.each(
+		agentphoneOperations.filter(
+			(operation) =>
+				operation.singleAttempt && operation.id !== 'numbers.lookup',
+		),
+	)('$id sends a single request on 429', async (operation) => {
+		reply(429, {});
+		await expect(
+			endpointFor(operation.id)(
+				ctx(),
+				docs.apiExamples[operation.id]?.args ?? {},
+			),
+		).rejects.toMatchObject({ status: 429 });
 		expect(calls).toHaveLength(1);
+	});
+
+	it('makes exactly one billed number lookup on 429', async () => {
+		reply(429, {});
+		await expect(
+			endpointFor('numbers.lookup')(ctx(), { phoneNumbers: '+12025550101' }),
+		).rejects.toMatchObject({ status: 429 });
+		expect(calls).toHaveLength(1);
+		expect(
+			new URL(String(calls[0]?.url)).searchParams.get('phoneNumbers'),
+		).toBe('+12025550101');
 	});
 
 	it('refuses an HTML page on a text route', async () => {
@@ -452,25 +488,5 @@ describe('errors', () => {
 				docs.apiExamples[operation.id]?.args ?? {},
 			),
 		).rejects.toThrow(/unexpected transcript format/);
-	});
-
-	it('reads the common error body shapes', () => {
-		expect(agentphoneErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
-			'AgentPhone 404: gone',
-		);
-		expect(agentphoneErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
-			'AgentPhone 400: nope',
-		);
-		expect(
-			agentphoneErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
-		).toBe('AgentPhone 400: nested');
-		expect(
-			agentphoneErrorMessage(422, 'Bad', {
-				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
-			}),
-		).toBe('AgentPhone 422: name: field required');
-		expect(agentphoneErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
-			'AgentPhone 502: Bad Gateway',
-		);
 	});
 });

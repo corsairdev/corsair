@@ -8,7 +8,6 @@ import type { AgentPhoneContext } from '../index';
 import {
 	agentphoneInputFields,
 	agentphoneOperationFor,
-	customerMapKeys,
 	getAgentPhoneInputSchema,
 	getAgentPhoneOutputSchema,
 	MASKED_KEY,
@@ -82,35 +81,24 @@ const AUDIO_EXTENSIONS: Record<string, string> = {
 	'audio/mp4': 'm4a',
 };
 
-/** Marks a 2xx that came back without a body. */
-const EMPTY = Symbol('empty');
-
-/**
- * The body of a route the spec documents as JSON or no body at all, read as
- * bytes: nothing (or whitespace) is a bodiless success, anything else must
- * be JSON. A body that isn't is an error, never a made-up success.
- */
-// `unknown` because the value came from core's binary transport and is parsed by the output schema next.
-export function decodeMaybeEmpty(id: string, value: unknown): unknown {
-	if (!isBinaryResponse(value)) return value;
-	const text = new TextDecoder().decode(value.bytes);
-	if (text.trim().length === 0) return EMPTY;
-	try {
-		return JSON.parse(text);
-	} catch {
-		// The body itself stays out of the message: it can hold user data.
-		throw new Error(`AgentPhone ${id} answered with a body that is not JSON`);
+function decodeJson(
+	id: string,
+	reply: BinaryResponse,
+	allowEmpty: boolean,
+): unknown {
+	if (reply.bytes.length === 0) {
+		if (allowEmpty) return { success: true };
+		throw new Error(`AgentPhone ${id} returned no JSON response`);
 	}
-}
-
-// `unknown` because the value came from core's binary transport.
-function isBinaryResponse(value: unknown): value is BinaryResponse {
-	return (
-		typeof value === 'object' &&
-		value !== null &&
-		'bytes' in value &&
-		value.bytes instanceof Uint8Array
-	);
+	const mimeType = reply.contentType?.split(';', 1)[0]?.trim().toLowerCase();
+	if (mimeType !== 'application/json' && !mimeType?.endsWith('+json')) {
+		throw new Error(`AgentPhone ${id} response is not JSON`);
+	}
+	try {
+		return JSON.parse(new TextDecoder().decode(reply.bytes));
+	} catch {
+		throw new Error(`AgentPhone ${id} response is not JSON`);
+	}
 }
 
 /**
@@ -190,15 +178,8 @@ export function createAgentPhoneOperation<Id extends AgentPhoneOperationId>(
 			pathParameters,
 			query,
 			headers,
-			// A route that may answer with no body is read as bytes: core turns
-			// both an empty body and JSON it can't decode into `undefined`, and
-			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
-				? { responseType: 'binary' as const }
-				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -214,13 +195,12 @@ export function createAgentPhoneOperation<Id extends AgentPhoneOperationId>(
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (operation.response === 'file') {
-			request.responseType = 'binary';
 			request.headers = {
 				Accept: 'audio/*, application/octet-stream',
 				...headers,
 			};
 			const binary = await makeAgentPhoneRequest(ctx, request);
-			if (!isBinaryResponse(binary) || binary.bytes.byteLength === 0) {
+			if (binary.bytes.byteLength === 0) {
 				throw new Error('AgentPhone returned an empty recording');
 			}
 			const type =
@@ -235,13 +215,9 @@ export function createAgentPhoneOperation<Id extends AgentPhoneOperationId>(
 					: 'agentphone-recording',
 			});
 		} else if (operation.response === 'text') {
-			request.responseType = 'binary';
 			request.headers = { Accept: 'text/event-stream', ...headers };
 			const binary = await makeAgentPhoneRequest(ctx, request);
-			if (
-				!isBinaryResponse(binary) ||
-				!binary.contentType?.toLowerCase().startsWith('text/event-stream')
-			) {
+			if (!binary.contentType?.toLowerCase().startsWith('text/event-stream')) {
 				throw new Error('AgentPhone returned an unexpected transcript format');
 			}
 			const text = new TextDecoder().decode(binary.bytes);
@@ -249,24 +225,14 @@ export function createAgentPhoneOperation<Id extends AgentPhoneOperationId>(
 				throw new Error('AgentPhone transcript stream reported an error');
 			}
 			response = { text, contentType: binary.contentType };
-		} else if (operation.response === 'empty') {
-			decodeMaybeEmpty(id, await makeAgentPhoneRequest(ctx, request));
-			response = { success: true };
 		} else {
-			let result = await makeAgentPhoneRequest(ctx, request);
-			if (result === undefined && !operation.emptyOk)
-				throw new Error(`AgentPhone ${id} returned no JSON response`);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a AgentPhone answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(
-					`AgentPhone ${id} answered with an HTML page, not JSON`,
-				);
-			}
-			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
-			}
-			response = result === EMPTY ? { success: true } : result;
+			const reply = await makeAgentPhoneRequest(ctx, request);
+			const body = decodeJson(
+				id,
+				reply,
+				operation.response === 'empty' || operation.emptyOk === true,
+			);
+			response = operation.response === 'empty' ? { success: true } : body;
 		}
 
 		// The output schema is built from the documented response; a body that

@@ -1469,7 +1469,7 @@ await corsair.agentphone.api.contacts.getCapabilities({ phone_number: '+12025550
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `phone_number` | `string` | Yes | Phone number to check (E.164 preferred; URL-encode + as %2B) |
+| `phone_number` | `string` | Yes | Phone number in plain E.164 format, for example +12025550101. |
 | `subAccountId` | `string` | No | — |
 
 
@@ -2290,7 +2290,7 @@ Send Reaction.
 **Risk:** `destructive`
 
 ```ts
-await corsair.agentphone.api.messages.sendReaction({ messageId: '123e4567-e89b-42d3-a456-426614174000', reaction: 'example' });
+await corsair.agentphone.api.messages.sendReaction({ messageId: '123e4567-e89b-42d3-a456-426614174000', reaction: 'like' });
 ```
 
 **Input**
@@ -2657,12 +2657,12 @@ await corsair.agentphone.api.numbers.listMessages({ numberId: '123e4567-e89b-42d
 
 `numbers.lookup`
 
-Look up line type, country, and RCS support. AgentPhone bills each number looked up.
+Look up line type, country, and RCS support. Replace the example with the E.164 number to look up. AgentPhone bills each number looked up.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.agentphone.api.numbers.lookup({ phoneNumbers: 'example' });
+await corsair.agentphone.api.numbers.lookup({ phoneNumbers: '+12025550101' });
 ```
 
 **Input**
@@ -2728,12 +2728,12 @@ await corsair.agentphone.api.numbers.release({ numberId: '123e4567-e89b-42d3-a45
 
 `numbers.update`
 
-Update a number. Only the fields you send are changed.
+Update an existing number. Use an externalId unique to your account.
 
 **Risk:** `write`
 
 ```ts
-await corsair.agentphone.api.numbers.update({ numberId: '123e4567-e89b-42d3-a456-426614174000' });
+await corsair.agentphone.api.numbers.update({ numberId: '123e4567-e89b-42d3-a456-426614174000', externalId: 'northstar-support' });
 ```
 
 **Input**
@@ -2842,7 +2842,7 @@ Route a number's inbound calls.
 **Risk:** `write`
 
 ```ts
-await corsair.agentphone.api.numbers.updateVoiceRouting({ numberId: '123e4567-e89b-42d3-a456-426614174000', method: 'sip_trunk' });
+await corsair.agentphone.api.numbers.updateVoiceRouting({ numberId: '123e4567-e89b-42d3-a456-426614174000', method: 'sip_trunk', sipTrunkId: '123e4567-e89b-42d3-a456-426614174001' });
 ```
 
 **Input**
@@ -3019,7 +3019,7 @@ await corsair.agentphone.api.registration.getStatus({});
 
 `registration.register`
 
-Register A2P.
+Submit an A2P registration. Adapt the sample messages, consent flow, and business details for your campaign.
 
 **Risk:** `destructive`
 
@@ -3034,10 +3034,10 @@ await corsair.agentphone.api.registration.register({
 	city: 'example',
 	state: 'example',
 	zip_code: 'example',
-	description: 'examplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+	description: 'Appointment reminders and schedule changes for patients who opt in to texts from Northstar Dental.',
 	use_cases: ['account_notification'],
-	message_samples: ['example'],
-	consent_flow: 'examplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+	message_samples: ['Northstar Dental: Your appointment is tomorrow at 2 PM. Reply STOP to opt out.', 'Northstar Dental: Your appointment moved to 3 PM. Call the office if you need to reschedule.'],
+	consent_flow: 'Patients opt in by checking an optional SMS consent box on the appointment booking form.',
 	opt_in_image_url: 'https://example.com/callback',
 });
 ```
@@ -4346,7 +4346,18 @@ Submit a template, authored or from Meta's Template Library.
 **Risk:** `write`
 
 ```ts
-await corsair.agentphone.api.whatsapp.createTemplate({ connectionId: '123e4567-e89b-42d3-a456-426614174000', name: 'example', category: 'example' });
+await corsair.agentphone.api.whatsapp.createTemplate({
+	connectionId: '123e4567-e89b-42d3-a456-426614174000',
+	name: 'order_status_update',
+	category: 'UTILITY',
+	components: [{
+		type: 'BODY',
+		text: 'Your order {{1}} is ready for pickup.',
+		example: {
+			body_text: [['1042']],
+		},
+	}],
+});
 ```
 
 **Input**
