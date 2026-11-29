@@ -1,5 +1,9 @@
 import { logEventFromContext } from 'corsair/core';
 import { Items, Vaults } from './endpoints';
+import {
+	ItemsCreateInputSchema,
+	ItemsUpdateInputSchema,
+} from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { resetServiceAccountClients } from './sdk-client';
 
@@ -33,6 +37,21 @@ const TOKEN = 'ops_test-token';
 
 function ctx(key = TOKEN) {
 	return { key, options: { authType: 'api_key' as const }, db: {} };
+}
+
+// Creates and updates go through the endpoint's own input schema first, as
+// they do when the plugin runs.
+function create(input: unknown) {
+	return (Items.create as AnyEndpoint)(
+		ctx(),
+		ItemsCreateInputSchema.parse(input),
+	);
+}
+function update(input: unknown) {
+	return (Items.update as AnyEndpoint)(
+		ctx(),
+		ItemsUpdateInputSchema.parse(input),
+	);
 }
 
 const storedItem = {
@@ -194,7 +213,7 @@ describe('1Password service account mode (no connectUrl)', () => {
 
 	it('creates an item from Connect-shaped input', async () => {
 		sdkClient.items.create.mockResolvedValue(storedItem);
-		await (Items.create as AnyEndpoint)(ctx(), {
+		await create({
 			vaultId: 'vault-1',
 			title: 'Stripe',
 			category: 'LOGIN',
@@ -249,7 +268,7 @@ describe('1Password service account mode (no connectUrl)', () => {
 	it('updates by laying the input over the stored item', async () => {
 		sdkClient.items.get.mockResolvedValue(storedItem);
 		sdkClient.items.put.mockImplementation(async (item: unknown) => item);
-		await (Items.update as AnyEndpoint)(ctx(), {
+		await update({
 			vaultId: 'vault-1',
 			id: 'item-1',
 			title: 'Stripe (live)',
@@ -261,7 +280,7 @@ describe('1Password service account mode (no connectUrl)', () => {
 
 	it('refuses urls on categories 1Password keeps no websites for', async () => {
 		await expect(
-			(Items.create as AnyEndpoint)(ctx(), {
+			create({
 				vaultId: 'vault-1',
 				title: 'Key',
 				category: 'API_CREDENTIAL',
@@ -274,7 +293,7 @@ describe('1Password service account mode (no connectUrl)', () => {
 	it('refuses to change an item category', async () => {
 		sdkClient.items.get.mockResolvedValue(storedItem);
 		await expect(
-			(Items.update as AnyEndpoint)(ctx(), {
+			update({
 				vaultId: 'vault-1',
 				id: 'item-1',
 				title: 'Stripe',
@@ -302,7 +321,7 @@ describe('review fixes', () => {
 			...storedItem,
 			...(params as object),
 		}));
-		const out = (await (Items.create as AnyEndpoint)(ctx(), {
+		const out = (await create({
 			vaultId: 'vault-1',
 			title: 'Card',
 			category: 'CREDIT_CARD',
@@ -320,7 +339,7 @@ describe('review fixes', () => {
 			'202501',
 		]);
 		await expect(
-			(Items.create as AnyEndpoint)(ctx(), {
+			create({
 				vaultId: 'vault-1',
 				title: 'Card',
 				category: 'CREDIT_CARD',
@@ -356,7 +375,7 @@ describe('review fixes', () => {
 	it('keeps a stored field, with its details, when an update sends it back unchanged', async () => {
 		sdkClient.items.get.mockResolvedValue(withAddress);
 		sdkClient.items.put.mockImplementation(async (item: unknown) => item);
-		await (Items.update as AnyEndpoint)(ctx(), {
+		await update({
 			vaultId: 'vault-1',
 			id: 'item-1',
 			title: 'Me',
@@ -377,7 +396,7 @@ describe('review fixes', () => {
 	it('refuses to write a new ADDRESS field without its parts', async () => {
 		sdkClient.items.get.mockResolvedValue(withAddress);
 		await expect(
-			(Items.update as AnyEndpoint)(ctx(), {
+			update({
 				vaultId: 'vault-1',
 				id: 'item-1',
 				title: 'Me',
@@ -408,7 +427,7 @@ describe('review fixes', () => {
 			],
 		});
 		sdkClient.items.put.mockImplementation(async (item: unknown) => item);
-		await (Items.update as AnyEndpoint)(ctx(), {
+		await update({
 			vaultId: 'vault-1',
 			id: 'item-1',
 			title: 'Stripe',
@@ -431,6 +450,50 @@ describe('review fixes', () => {
 				autofillBehavior: 'AnywhereOnWebsite',
 			},
 		]);
+	});
+
+	it('a generated field id never takes an id the caller gave', async () => {
+		sdkClient.items.get.mockResolvedValue(withAddress);
+		sdkClient.items.put.mockImplementation(async (item: unknown) => item);
+		await update({
+			vaultId: 'vault-1',
+			id: 'item-1',
+			title: 'Me',
+			category: 'IDENTITY',
+			fields: [
+				// Labelled "Address", so its generated id would be "address".
+				{ label: 'Address', type: 'STRING', value: 'note' },
+				{
+					id: 'address',
+					label: 'address',
+					type: 'ADDRESS',
+					value: '1 Main St, Springfield',
+				},
+			],
+		});
+		const put = sdkClient.items.put.mock.calls[0]?.[0] as typeof withAddress;
+		expect(put.fields.map((f) => f.id)).toEqual(['address_2', 'address']);
+		expect(put.fields[1]).toEqual(withAddress.fields[0]);
+	});
+
+	it('an unchanged field takes the section the request gives, or none', async () => {
+		sdkClient.items.get.mockResolvedValue(storedItem);
+		sdkClient.items.put.mockImplementation(async (item: unknown) => item);
+		await update({
+			vaultId: 'vault-1',
+			id: 'item-1',
+			title: 'Stripe',
+			category: 'API_CREDENTIAL',
+			// "env" is stored in section "meta"; this request leaves it out.
+			fields: [{ id: 'env', label: 'env', type: 'STRING', value: 'test' }],
+		});
+		const put = sdkClient.items.put.mock.calls[0]?.[0] as typeof storedItem;
+		expect(put.fields[0]).toEqual({
+			id: 'env',
+			title: 'env',
+			fieldType: 'Text',
+			value: 'test',
+		});
 	});
 
 	it('a failed sign-in does not drop a newer client for the same token', async () => {

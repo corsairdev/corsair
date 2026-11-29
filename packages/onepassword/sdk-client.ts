@@ -276,12 +276,16 @@ export function toSdkFields(
 	const sections = new Map<string, ItemSection>();
 	const used = new Set<string>();
 	let notes: string | undefined;
+	// Ids a caller gave are reserved first, so a generated id can't take one.
+	for (const field of fields ?? []) {
+		if (field.id && field.id !== NOTES_FIELD_ID) used.add(field.id);
+	}
 	(fields ?? []).forEach((field, index) => {
 		if (field.id === NOTES_FIELD_ID) {
 			notes = field.value ?? '';
 			return;
 		}
-		const id = fieldId(field, index, used);
+		const id = field.id || fieldId(field, index, used);
 		const sectionId = field.section?.id;
 		if (sectionId && !sections.has(sectionId)) {
 			sections.set(sectionId, { id: sectionId, title: '' });
@@ -296,8 +300,10 @@ export function toSdkFields(
 				old.id === id && old.fieldType === fieldType && old.value === value,
 		);
 		if (same) {
+			// The request decides the section, as for any other field.
+			const { sectionId: _storedSection, ...kept } = same;
 			out.push({
-				...same,
+				...kept,
 				title: field.label ?? same.title,
 				...(sectionId ? { sectionId } : {}),
 			});
