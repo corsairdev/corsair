@@ -84,6 +84,12 @@ export type HubConnectSessionInput = {
 	deliveryUrl?: string;
 	providerName?: string;
 	oauthMode?: HubOAuthMode;
+	/**
+	 * The Hub user the link is for. Hub's connect page then opens it only for
+	 * that person, signed in: anyone else is asked to sign in, or told the link
+	 * is another account's. Leave unset for an ordinary link anyone can open.
+	 */
+	userId?: string;
 };
 
 export type HubConnectSessionResult = {
