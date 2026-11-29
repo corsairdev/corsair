@@ -58,6 +58,19 @@ beforeEach(() => {
 	mockedLogEvent.mockReset();
 });
 
+afterEach(() => {
+	if (mockedLogEvent.mock.calls.length > 0) {
+		expect(mockedLogEvent.mock.calls).toEqual([
+			[
+				ctx,
+				expect.stringMatching(/^mezmo\./),
+				{ operation: expect.any(String) },
+				'completed',
+			],
+		]);
+	}
+});
+
 describe('accessToken.list', () => {
 	it('sends the documented request and parses its response', async () => {
 		mockedRequest.mockResolvedValue(validOutputs['accessToken.list']);
@@ -91,15 +104,31 @@ describe('accessToken.list', () => {
 describe('accessToken.create', () => {
 	it('sends the documented request and parses its response', async () => {
 		mockedRequest.mockResolvedValue(validOutputs['accessToken.create']);
-		const result = await AccessToken.create(
-			ctx,
-			validInputs['accessToken.create'],
-		);
+		const input = {
+			...validInputs['accessToken.create'],
+			body: {
+				...validInputs['accessToken.create'].body,
+				expire_at: null,
+				permissions: {
+					account: {
+						read: undefined,
+						write: false,
+					},
+				},
+			},
+		};
+		const result = await AccessToken.create(ctx, input);
 		expect(result).toEqual(validOutputs['accessToken.create']);
 		expect(mockedRequest).toHaveBeenCalledWith('/v3/auth/token', ctx.key, {
 			method: 'POST',
 			body: {
 				name: 'xxx',
+				expire_at: null,
+				permissions: {
+					account: {
+						write: false,
+					},
+				},
 			},
 			delegateAccountId: 'delegate-account-id',
 		});
@@ -977,8 +1006,8 @@ describe('export.v2', () => {
 		expect(mockedRequest).toHaveBeenCalledWith('/v2/export', ctx.key, {
 			method: 'GET',
 			query: {
-				from: 'xxx',
-				to: 'xxx',
+				from: '1704067200',
+				to: '1704070800',
 			},
 			delegateAccountId: 'delegate-account-id',
 		});

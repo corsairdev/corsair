@@ -92,8 +92,8 @@ export const validInputs: {
 	},
 	'export.v2': {
 		query: {
-			from: 'xxx',
-			to: 'xxx',
+			from: '1704067200',
+			to: '1704070800',
 		},
 	},
 	'indexRateAlert.get': {},

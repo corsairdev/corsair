@@ -22,18 +22,33 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-// `unknown` because endpoint arguments are generic JSON data until recursively narrowed here.
-function isJsonValue(value: unknown): value is MezmoJsonValue {
+// `unknown` because endpoint arguments are generic data until recursively normalized for JSON transport.
+function normalizeJsonValue(value: unknown): MezmoJsonValue | undefined {
+	if (value === undefined) return undefined;
 	if (
 		typeof value === 'string' ||
 		typeof value === 'number' ||
 		typeof value === 'boolean' ||
 		value === null
 	)
-		return true;
-	if (Array.isArray(value)) return value.every(isJsonValue);
-	if (!isRecord(value)) return false;
-	return Object.values(value).every(isJsonValue);
+		return value;
+	if (Array.isArray(value)) {
+		const result: MezmoJsonValue[] = [];
+		for (const item of value) {
+			const normalized = normalizeJsonValue(item);
+			if (normalized === undefined)
+				throw new TypeError('Expected JSON-compatible values');
+			result.push(normalized);
+		}
+		return result;
+	}
+	if (!isRecord(value)) throw new TypeError('Expected JSON-compatible values');
+	const result: Record<string, MezmoJsonValue> = {};
+	for (const [key, field] of Object.entries(value)) {
+		const normalized = normalizeJsonValue(field);
+		if (normalized !== undefined) result[key] = normalized;
+	}
+	return result;
 }
 
 // `unknown` because a parsed optional group is retrieved from a generic object and must be checked before use.
@@ -43,12 +58,9 @@ function jsonRecord(
 	if (value === undefined) return undefined;
 	if (!isRecord(value)) throw new TypeError('Expected a JSON object');
 	const result: Record<string, MezmoJsonValue> = {};
-	for (const key of Object.keys(value)) {
-		const field = value[key];
-		if (field === undefined) continue;
-		if (!isJsonValue(field))
-			throw new TypeError('Expected JSON-compatible values');
-		result[key] = field;
+	for (const [key, field] of Object.entries(value)) {
+		const normalized = normalizeJsonValue(field);
+		if (normalized !== undefined) result[key] = normalized;
 	}
 	return result;
 }

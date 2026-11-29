@@ -479,7 +479,7 @@ const mezmoEndpointMeta = {
 		description: 'List Exclusion Rules Requires the exclusion:read permission.',
 	},
 	'exclusions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create Exclusion Rule Requires the exclusion:write permission.',
 	},
@@ -488,7 +488,7 @@ const mezmoEndpointMeta = {
 		description: 'Get Exclusion Rule Requires the exclusion:read permission.',
 	},
 	'exclusions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update Exclusion Rule Requires the exclusion:write permission.',
 	},
@@ -650,7 +650,7 @@ const mezmoEndpointMeta = {
 			'Retrieve the roles assigned to a service account Requires the role:read permission.',
 	},
 	'serviceAccounts.rotateKey': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Rotate the access key of a service account Requires the service_account:write permission.',
 	},
@@ -706,7 +706,7 @@ const mezmoEndpointMeta = {
 		description: 'Retrieve a list of users Requires the user:read permission.',
 	},
 	'users.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create or join a user Requires the user:manage permission.',
 	},
 	'users.get': {

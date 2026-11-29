@@ -210,7 +210,7 @@ export const MezmoOperationDefinitions = {
 		path: '/v1/config/ingestion/exclusions',
 		summary: 'Create Exclusion Rule',
 		source: 'https://docs.mezmo.com/apis/combined-mezmo-api.yaml',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create Exclusion Rule Requires the exclusion:write permission.',
 		successStatus: '200',
@@ -229,7 +229,7 @@ export const MezmoOperationDefinitions = {
 		path: '/v1/config/ingestion/exclusions/{id}',
 		summary: 'Update Exclusion Rule',
 		source: 'https://docs.mezmo.com/apis/combined-mezmo-api.yaml',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update Exclusion Rule Requires the exclusion:write permission.',
 		successStatus: '200',
@@ -571,7 +571,7 @@ export const MezmoOperationDefinitions = {
 		path: '/v3/auth/service-account/{service_account_id}/rotate',
 		summary: 'Rotate the access key of a service account',
 		source: 'https://docs.mezmo.com/apis/combined-mezmo-api.yaml',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Rotate the access key of a service account Requires the service_account:write permission.',
 		successStatus: '200',
@@ -692,7 +692,7 @@ export const MezmoOperationDefinitions = {
 		path: '/v3/auth/user',
 		summary: 'Create or join a user',
 		source: 'https://docs.mezmo.com/apis/combined-mezmo-api.yaml',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create or join a user Requires the user:manage permission.',
 		successStatus: '201',
 	},

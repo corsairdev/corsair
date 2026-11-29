@@ -6,16 +6,29 @@ import {
 	MezmoEndpointInputSchemas,
 	MezmoEndpointOutputSchemas,
 } from './endpoints/types';
-import { mezmoEndpointSchemas } from './index';
+import { mezmo, mezmoEndpointSchemas } from './index';
 import { validInputs, validOutputs } from './test-fixtures';
 
 describe('Mezmo endpoint contracts', () => {
 	it('keeps endpoint definitions and registered schemas in sync', () => {
 		const expected = [...MEZMO_OPERATION_IDS].sort();
+		const endpointMeta = mezmo().endpointMeta;
+		if (!endpointMeta) throw new Error('Mezmo must register endpoint metadata');
 		expect(Object.keys(MezmoOperationDefinitions).sort()).toEqual(expected);
 		expect(Object.keys(MezmoEndpointInputSchemas).sort()).toEqual(expected);
 		expect(Object.keys(MezmoEndpointOutputSchemas).sort()).toEqual(expected);
 		expect(Object.keys(mezmoEndpointSchemas).sort()).toEqual(expected);
+		for (const id of MEZMO_OPERATION_IDS) {
+			expect(endpointMeta[id]?.riskLevel).toBe(
+				MezmoOperationDefinitions[id].riskLevel,
+			);
+		}
+		expect(endpointMeta['exclusions.create']?.riskLevel).toBe('destructive');
+		expect(endpointMeta['exclusions.update']?.riskLevel).toBe('destructive');
+		expect(endpointMeta['serviceAccounts.rotateKey']?.riskLevel).toBe(
+			'destructive',
+		);
+		expect(endpointMeta['users.create']?.riskLevel).toBe('destructive');
 	});
 
 	for (const id of MEZMO_OPERATION_IDS) {

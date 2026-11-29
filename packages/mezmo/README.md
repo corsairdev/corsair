@@ -5,7 +5,7 @@ Mezmo platform REST API integration for Corsair. The package wraps 76 documented
 ## Install
 
 ```bash
-pnpm add @corsair-dev/mezmo
+pnpm add @corsair-dev/mezmo corsair zod@^4.1.13
 ```
 
 ## Authentication
@@ -14,7 +14,7 @@ The platform API is served from `https://api.mezmo.com`. Configure a personal ac
 
 The platform contract is OpenAPI 3.1, info version 3.0.0. This plugin uses documented `/v3` access/enterprise APIs plus complete `/v1` Log Management and `/v2` usage/export contracts on the same host. The `/v1/enterprise/*` family is explicitly deprecated and omitted.
 
-For enterprise-token delegation, set the plugin option `delegateAccountId`; it sends `x-delegate-account-id`. Mezmo documents this header for enterprise tokens only. The option is static for this plugin instance, so use separate instances when a service needs different delegated accounts.
+For enterprise-token delegation, set the plugin option `delegateAccountId`; it sends `x-delegate-account-id`. Mezmo documents this header for enterprise tokens only. The option is static for this plugin instance. For each delegated account, create a separate `createCorsair` client with exactly one `mezmo()` registration; do not register multiple Mezmo instances in the same client.
 
 The plugin has no public/keyless operations. It never logs inputs or outputs. Errors redact request bodies, paths, query values, and echoed response strings while preserving HTTP status and rate-limit metadata.
 
