@@ -35,10 +35,15 @@ live('1Password service account (live)', () => {
 	afterAll(async () => {
 		// Never leave the test item behind, even when an assertion failed.
 		if (created) {
+			const { id, vault } = created;
 			await (Items.delete as AnyEndpoint)(ctx, {
-				vaultId: created.vault.id,
-				id: created.id,
-			}).catch(() => undefined);
+				vaultId: vault.id,
+				id,
+			}).catch(() => {
+				throw new Error(
+					`Could not delete the live test item ${id}: delete it by hand from the test vault.`,
+				);
+			});
 		}
 	});
 
@@ -84,6 +89,7 @@ live('1Password service account (live)', () => {
 					value: 'test-user',
 				},
 				{ label: 'credential', type: 'CONCEALED', value: 'not-a-real-key' },
+				{ label: 'expires', type: 'MONTH_YEAR', value: '203012' },
 				{
 					label: 'env',
 					type: 'STRING',
@@ -111,6 +117,8 @@ live('1Password service account (live)', () => {
 		expect(byLabel.credential?.value).toBe('not-a-real-key');
 		expect(byLabel.credential?.type).toBe('CONCEALED');
 		expect(byLabel.env?.value).toBe('test');
+		// Stored as MM/YYYY by 1Password, read back as Connect's YYYYMM.
+		expect(byLabel.expires?.value).toBe('203012');
 		expect(byLabel.notesPlain?.value).toBe('made by the plugin live test');
 		expect(read.urls?.[0]?.href).toBe('https://example.com');
 

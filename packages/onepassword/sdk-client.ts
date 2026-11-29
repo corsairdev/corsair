@@ -73,7 +73,10 @@ export async function getServiceAccountClient(token: string): Promise<Client> {
 	}
 	clients.set(token, created);
 	// A failed sign-in must not stay cached: the next call should try again.
-	created.catch(() => clients.delete(token));
+	created.catch(() => {
+		// Only if it is still ours: an evicted entry may have been replaced since.
+		if (clients.get(token) === created) clients.delete(token);
+	});
 	return created;
 }
 
@@ -184,12 +187,29 @@ export function toConnectItemOverview(item: ItemOverview): VaultItem {
 	};
 }
 
+// MONTH_YEAR: Connect takes YYYYMM or YYYY/MM, the SDK stores MM/YYYY. Reads
+// return YYYYMM, the first form Connect documents.
+function toSdkMonthYear(value: string): string {
+	const yearFirst = /^(\d{4})\/?(\d{2})$/.exec(value);
+	if (yearFirst) return `${yearFirst[2]}/${yearFirst[1]}`;
+	if (/^\d{2}\/\d{4}$/.test(value)) return value;
+	throw new Error('A MONTH_YEAR field takes YYYYMM, YYYY/MM or MM/YYYY.');
+}
+
+function toConnectMonthYear(value: string): string {
+	const monthFirst = /^(\d{2})\/(\d{4})$/.exec(value);
+	return monthFirst ? `${monthFirst[2]}${monthFirst[1]}` : value;
+}
+
 export function toConnectItem(item: Item): VaultItem {
 	const fields: NonNullable<VaultItem['fields']> = item.fields.map((field) => ({
 		id: field.id,
 		label: field.title,
 		type: SDK_TO_CONNECT_FIELD_TYPE[field.fieldType] ?? String(field.fieldType),
-		value: field.value,
+		value:
+			field.fieldType === 'MonthYear'
+				? toConnectMonthYear(field.value)
+				: field.value,
 		...(field.sectionId ? { section: { id: field.sectionId } } : {}),
 	}));
 	if (item.notes) {
@@ -239,8 +259,15 @@ function fieldId(
 
 type ConnectFields = ItemsCreateInput['fields'];
 
-/** Connect fields to SDK fields, sections and notes. */
-export function toSdkFields(fields: ConnectFields): {
+/**
+ * Connect fields to SDK fields, sections and notes. `stored` is the item's
+ * current fields on an update: a field sent back unchanged keeps its stored
+ * form, including details Connect can't express (address parts, OTP data).
+ */
+export function toSdkFields(
+	fields: ConnectFields,
+	stored: ItemField[] = [],
+): {
 	fields: ItemField[];
 	sections: ItemSection[];
 	notes: string | undefined;
@@ -259,12 +286,33 @@ export function toSdkFields(fields: ConnectFields): {
 		if (sectionId && !sections.has(sectionId)) {
 			sections.set(sectionId, { id: sectionId, title: '' });
 		}
+		const fieldType = (CONNECT_TO_SDK_FIELD_TYPE[field.type.toUpperCase()] ??
+			'Text') as ItemFieldType;
+		const raw = field.value ?? '';
+		const value =
+			fieldType === 'MonthYear' && raw !== '' ? toSdkMonthYear(raw) : raw;
+		const same = stored.find(
+			(old) =>
+				old.id === id && old.fieldType === fieldType && old.value === value,
+		);
+		if (same) {
+			out.push({
+				...same,
+				title: field.label ?? same.title,
+				...(sectionId ? { sectionId } : {}),
+			});
+			return;
+		}
+		if (fieldType === 'Address') {
+			throw new Error(
+				'This plugin can keep an existing ADDRESS field but not write a new one: 1Password needs the street, city, state, zip and country separately.',
+			);
+		}
 		out.push({
 			id,
 			title: field.label ?? id,
-			fieldType: (CONNECT_TO_SDK_FIELD_TYPE[field.type.toUpperCase()] ??
-				'Text') as ItemFieldType,
-			value: field.value ?? '',
+			fieldType,
+			value,
 			...(sectionId ? { sectionId } : {}),
 		});
 	});
@@ -322,7 +370,10 @@ export function mergeUpdate(existing: Item, input: ItemsUpdateInput): Item {
 	}
 	const next: Item = { ...existing, title: input.title };
 	if (input.fields) {
-		const { fields, sections, notes } = toSdkFields(input.fields);
+		const { fields, sections, notes } = toSdkFields(
+			input.fields,
+			existing.fields,
+		);
 		const known = new Set(sections.map((s) => s.id));
 		next.fields = fields;
 		next.sections = [
@@ -333,6 +384,13 @@ export function mergeUpdate(existing: Item, input: ItemsUpdateInput): Item {
 		];
 		if (notes !== undefined) next.notes = notes;
 	}
-	if (input.urls) next.websites = toSdkWebsites(input.urls, category) ?? [];
+	if (input.urls) {
+		// A URL that stays keeps its stored label and autofill setting; only new
+		// URLs take the defaults, and URLs left out are dropped.
+		const kept = new Map(existing.websites.map((site) => [site.url, site]));
+		next.websites = (toSdkWebsites(input.urls, category) ?? []).map(
+			(site) => kept.get(site.url) ?? site,
+		);
+	}
 	return next;
 }

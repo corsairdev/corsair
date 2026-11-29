@@ -296,6 +296,166 @@ describe('1Password service account mode (no connectUrl)', () => {
 	});
 });
 
+describe('review fixes', () => {
+	it('converts MONTH_YEAR between Connect and the SDK', async () => {
+		sdkClient.items.create.mockImplementation(async (params: unknown) => ({
+			...storedItem,
+			...(params as object),
+		}));
+		const out = (await (Items.create as AnyEndpoint)(ctx(), {
+			vaultId: 'vault-1',
+			title: 'Card',
+			category: 'CREDIT_CARD',
+			fields: [
+				{ label: 'expiry', type: 'MONTH_YEAR', value: '203012' },
+				{ label: 'valid from', type: 'MONTH_YEAR', value: '2025/01' },
+			],
+		})) as { fields: Array<{ label: string; value: string }> };
+		const sent = sdkClient.items.create.mock.calls[0]?.[0] as {
+			fields: Array<{ value: string }>;
+		};
+		expect(sent.fields.map((f) => f.value)).toEqual(['12/2030', '01/2025']);
+		expect(out.fields.slice(0, 2).map((f) => f.value)).toEqual([
+			'203012',
+			'202501',
+		]);
+		await expect(
+			(Items.create as AnyEndpoint)(ctx(), {
+				vaultId: 'vault-1',
+				title: 'Card',
+				category: 'CREDIT_CARD',
+				fields: [{ label: 'expiry', type: 'MONTH_YEAR', value: 'Dec 2030' }],
+			}),
+		).rejects.toThrow(/YYYYMM/);
+	});
+
+	const withAddress = {
+		...storedItem,
+		category: 'Identity',
+		websites: [],
+		fields: [
+			{
+				id: 'address',
+				title: 'address',
+				fieldType: 'Address',
+				value: '1 Main St, Springfield',
+				details: {
+					type: 'Address',
+					content: {
+						street: '1 Main St',
+						city: 'Springfield',
+						state: 'IL',
+						zip: '62701',
+						country: 'us',
+					},
+				},
+			},
+		],
+	};
+
+	it('keeps a stored field, with its details, when an update sends it back unchanged', async () => {
+		sdkClient.items.get.mockResolvedValue(withAddress);
+		sdkClient.items.put.mockImplementation(async (item: unknown) => item);
+		await (Items.update as AnyEndpoint)(ctx(), {
+			vaultId: 'vault-1',
+			id: 'item-1',
+			title: 'Me',
+			category: 'IDENTITY',
+			fields: [
+				{
+					id: 'address',
+					label: 'address',
+					type: 'ADDRESS',
+					value: '1 Main St, Springfield',
+				},
+			],
+		});
+		const put = sdkClient.items.put.mock.calls[0]?.[0] as typeof withAddress;
+		expect(put.fields[0]).toEqual(withAddress.fields[0]);
+	});
+
+	it('refuses to write a new ADDRESS field without its parts', async () => {
+		sdkClient.items.get.mockResolvedValue(withAddress);
+		await expect(
+			(Items.update as AnyEndpoint)(ctx(), {
+				vaultId: 'vault-1',
+				id: 'item-1',
+				title: 'Me',
+				category: 'IDENTITY',
+				fields: [
+					{ id: 'address', type: 'ADDRESS', value: '2 Other Rd, Shelbyville' },
+				],
+			}),
+		).rejects.toThrow(/ADDRESS/);
+		expect(sdkClient.items.put).not.toHaveBeenCalled();
+	});
+
+	it('keeps autofill settings for URLs an update keeps', async () => {
+		sdkClient.items.get.mockResolvedValue({
+			...storedItem,
+			category: 'Login',
+			websites: [
+				{
+					url: 'https://a.example',
+					label: 'sign in',
+					autofillBehavior: 'ExactDomain',
+				},
+				{
+					url: 'https://old.example',
+					label: 'website',
+					autofillBehavior: 'Never',
+				},
+			],
+		});
+		sdkClient.items.put.mockImplementation(async (item: unknown) => item);
+		await (Items.update as AnyEndpoint)(ctx(), {
+			vaultId: 'vault-1',
+			id: 'item-1',
+			title: 'Stripe',
+			category: 'LOGIN',
+			urls: [
+				{ href: 'https://a.example', primary: true },
+				{ href: 'https://new.example' },
+			],
+		});
+		const put = sdkClient.items.put.mock.calls[0]?.[0] as typeof storedItem;
+		expect(put.websites).toEqual([
+			{
+				url: 'https://a.example',
+				label: 'sign in',
+				autofillBehavior: 'ExactDomain',
+			},
+			{
+				url: 'https://new.example',
+				label: 'website',
+				autofillBehavior: 'AnywhereOnWebsite',
+			},
+		]);
+	});
+
+	it('a failed sign-in does not drop a newer client for the same token', async () => {
+		let rejectFirst: (error: Error) => void = () => undefined;
+		createClient.mockImplementationOnce(
+			() =>
+				new Promise((_, reject) => {
+					rejectFirst = reject;
+				}),
+		);
+		const first = (Vaults.list as AnyEndpoint)(ctx(), {});
+		// Sign 16 other tokens in, so the pending one is evicted from the cache.
+		sdkClient.vaults.list.mockResolvedValue([]);
+		for (let i = 0; i < 16; i++) {
+			await (Vaults.list as AnyEndpoint)(ctx(`ops_other-${i}`), {});
+		}
+		await (Vaults.list as AnyEndpoint)(ctx(), {});
+		const callsBefore = createClient.mock.calls.length;
+		rejectFirst(new Error('network'));
+		await expect(first).rejects.toThrow('network');
+		await (Vaults.list as AnyEndpoint)(ctx(), {});
+		expect(createClient.mock.calls.length).toBe(callsBefore);
+	});
+});
+
 describe('error handlers', () => {
 	class RateLimitExceededError extends Error {}
 	class AuthExpiredError extends Error {}
