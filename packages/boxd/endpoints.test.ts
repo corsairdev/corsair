@@ -924,7 +924,8 @@ describe('snapshots.create', () => {
 	afterEach(() => jest.useRealTimers());
 
 	it('waits for the version this save made and describes that version', async () => {
-		// Saving over "base": version 1 is current and ready, version 2 is new.
+		// Saving over "base": version 1 is current until version 2 is ready,
+		// then the name switches to version 2.
 		fake.setResult('snapshots.create', () => ({
 			id: 'snap_1',
 			name: 'base',
@@ -934,32 +935,36 @@ describe('snapshots.create', () => {
 			pausedAutomations: 0,
 		}));
 		const states = ['saving', 'saving', 'ready'];
-		fake.setResult('snapshots.versions', () => [
-			{
-				version: 2,
-				current: false,
-				status: states.shift() ?? 'ready',
-				staged: false,
-				storage: 'local',
-				sizeBytes: 4096,
-				createdAt: new Date('2026-11-28T12:00:00Z'),
-				vcpu: 4,
-				memoryBytes: 17179869184,
-			},
-			{
-				version: 1,
-				current: true,
-				status: 'ready',
-				staged: false,
-				storage: 'local',
-				sizeBytes: 1024,
-				createdAt: new Date('2026-11-28T10:00:01Z'),
-				vcpu: 2,
-				memoryBytes: 8589934592,
-			},
-		]);
-		// get() still describes version 1, or by now a later save: the result
-		// must not take its version, size or timestamps from it.
+		fake.setResult('snapshots.versions', () => {
+			const status = states.shift() ?? 'ready';
+			const ready = status === 'ready';
+			return [
+				{
+					version: 2,
+					current: ready,
+					status,
+					staged: false,
+					storage: 'local',
+					sizeBytes: 4096,
+					createdAt: new Date('2026-11-28T12:00:00Z'),
+					vcpu: 4,
+					memoryBytes: 17179869184,
+				},
+				{
+					version: 1,
+					current: !ready,
+					status: 'ready',
+					staged: false,
+					storage: 'local',
+					sizeBytes: 1024,
+					createdAt: new Date('2026-11-28T10:00:01Z'),
+					vcpu: 2,
+					memoryBytes: 8589934592,
+				},
+			];
+		});
+		// get() describes the current version, which by now can be a later
+		// save: the result must not take its version, size or timestamps from it.
 		fake.setResult('snapshots.get', () =>
 			fakeSnapshot({ version: 3, sizeBytes: 9999, vcpu: 8 }),
 		);
