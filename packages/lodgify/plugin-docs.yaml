@@ -216,7 +216,6 @@ apiExamples:
   availability.getLegacyAll:
     periodStart: '2026-06-01T00:00:00Z'
     periodEnd: '2026-06-10T00:00:00Z'
-    includeBookingIds: true
   availability.getLegacyProperty:
     propertyId: 101
     periodStart: '2026-06-01T00:00:00Z'
@@ -226,6 +225,7 @@ apiExamples:
     roomTypeId: 201
     periodStart: '2026-06-01T00:00:00Z'
     periodEnd: '2026-06-10T00:00:00Z'
+    includeBookingIds: true
   rates.calendar:
     houseId: 101
     roomTypeId: 201
@@ -322,7 +322,9 @@ apiNotes:
     Creates a v1 booking and returns its integer ID. Optional `from` upgrades an
     existing enquiry and is sent as a query parameter. Lodgify documents at
     least one room; each provided room requires `guest_breakdown`. A provided
-    guest object requires `guest_name`.
+    guest object requires `guest_name`. Initial messages and `ip_created` are
+    supported. If `total` is non-null, `currency_code` is required; omit `total`
+    or set it to null to let Lodgify calculate the quote.
   reservations.createEnquiry: >-
     Creates a v1 enquiry and returns its integer ID. Lodgify requires
     `guest_breakdown`; guest details are nested in the documented `guest` model.
@@ -417,14 +419,16 @@ apiNotes:
     `POST /availability/{propertyId}/{roomTypeId}/set` body.
   availability.getLegacyAll: >-
     Reads the v1 availability period list for all properties. Required dates are
-    `periodStart` and `periodEnd`; other documented filters use Lodgify's exact
-    query casing.
+    `periodStart` and `periodEnd`; `combineRoomTypes` is optional. The
+    `bookingsOnly`, `includeBookingIds`, and `modifiedSince` filters are only
+    supported by the room-type query.
   availability.getLegacyProperty: >-
-    Reads v1 availability for all room types in a property using the same
-    required date range and optional filters.
+    Reads v1 availability for all room types in a property. `combineRoomTypes`
+    is optional; room-type-only filters are not accepted here.
   availability.getLegacyRoomType: >-
-    Reads v1 availability for one room type using the same required date range
-    and optional filters.
+    Reads v1 availability for one room type using the required date range, with
+    optional `combineRoomTypes`, `bookingsOnly`, `includeBookingIds`, and
+    `modifiedSince` filters.
   rates.calendar: >-
     Requires house, room-type, start-date, and end-date query parameters; the end
     date is inclusive in Lodgify's documented contract. Price fields use the

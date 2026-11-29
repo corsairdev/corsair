@@ -42,12 +42,23 @@ export type LodgifyPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof lodgifyEndpointsNested>;
 };
 
+export const lodgifyAuthConfig = {
+	api_key: {
+		account: ['channel_api_key'] as const,
+	},
+} as const satisfies PluginAuthConfig;
+
 export type LodgifyContext = CorsairPluginContext<
 	typeof LodgifySchema,
-	LodgifyPluginOptions
+	LodgifyPluginOptions,
+	undefined,
+	typeof lodgifyAuthConfig
 >;
 
-export type LodgifyKeyBuilderContext = KeyBuilderContext<LodgifyPluginOptions>;
+export type LodgifyKeyBuilderContext = KeyBuilderContext<
+	LodgifyPluginOptions,
+	typeof lodgifyAuthConfig
+>;
 
 export type LodgifyBoundEndpoints = BindEndpoints<
 	typeof lodgifyEndpointsNested
@@ -766,17 +777,14 @@ export const lodgifyEndpointMeta = {
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof lodgifyEndpointsNested>;
 
-export const lodgifyAuthConfig = {
-	api_key: {},
-} as const satisfies PluginAuthConfig;
-
 export type BaseLodgifyPlugin<T extends LodgifyPluginOptions> = CorsairPlugin<
 	'lodgify',
 	typeof LodgifySchema,
 	typeof lodgifyEndpointsNested,
 	Record<string, never>,
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof lodgifyAuthConfig
 >;
 
 export type InternalLodgifyPlugin = BaseLodgifyPlugin<LodgifyPluginOptions>;
@@ -816,6 +824,17 @@ export function lodgify<const T extends LodgifyPluginOptions>(
 		errorHandlers: combinedErrorHandlers,
 		keyBuilder: async (ctx: LodgifyKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			if (ctx.meteredOperationId === 'channels.inventory') {
+				const channelApiKey = await ctx.keys.get_channel_api_key();
+				if (!channelApiKey) {
+					throw new AuthMissingError(
+						'lodgify',
+						'api_key',
+						'Lodgify channel API key is required for channels.inventory. Configure channel_api_key.',
+					);
+				}
+				return channelApiKey;
+			}
 			if (options.key) return options.key;
 			if (PUBLIC_ENDPOINTS.has(ctx.meteredOperationId ?? '')) return '';
 			if (!ctx.keys) throw new AuthMissingError('lodgify', 'api_key');

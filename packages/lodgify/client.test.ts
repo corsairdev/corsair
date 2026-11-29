@@ -116,15 +116,16 @@ describe('makeLodgifyRequest', () => {
 		const rawError = new ApiError(
 			{
 				method: 'POST',
-				url: '/v2/reservations/bookings',
+				url: '/v2/reservations/bookings?status=guest%40example.com',
+				query: { status: 'guest@example.com' },
 				body: { apikey: secretKey, guest: { name: 'Alice' } },
 				headers: { 'X-ApiKey': secretKey },
 			},
 			{
-				url: 'https://api.lodgify.com/v2/reservations/bookings',
+				url: 'https://api.lodgify.com/v2/reservations/bookings?status=guest%40example.com',
 				ok: false,
 				status: 429,
-				statusText: 'Too Many Requests',
+				statusText: 'Request rejected for guest@example.com',
 				body: {
 					message: `Invalid request with key ${secretKey}`,
 					secret: 'hidden-secret',
@@ -137,6 +138,7 @@ describe('makeLodgifyRequest', () => {
 		const sanitized = sanitizeApiError(rawError, secretKey);
 
 		expect(sanitized.message).toBe('Lodgify request failed (HTTP 429)');
+		expect(sanitized.statusText).toBe('Lodgify request failed');
 		expect(sanitized.stack).not.toContain(secretKey);
 		expect(sanitized.stack).not.toContain('Alice');
 		expect(sanitized.status).toBe(429);
@@ -145,12 +147,14 @@ describe('makeLodgifyRequest', () => {
 			'https://api.lodgify.com/v2/reservations/bookings',
 		);
 		expect(sanitized.request.url).toBe('/v2/reservations/bookings');
+		expect(sanitized.request.query).toBeUndefined();
 		expect(sanitized).toBe(rawError);
 		expect(sanitized.request.body).toEqual({});
 		expect(sanitized.request.headers).toEqual({});
 		expect(sanitized.body).toEqual({});
 		expect(JSON.stringify(sanitized)).not.toContain('Alice');
 		expect(JSON.stringify(sanitized)).not.toContain('guest@example.com');
+		expect(JSON.stringify(sanitized)).not.toContain('guest%40example.com');
 		expect(JSON.stringify(sanitized)).not.toContain(secretKey);
 	});
 

@@ -84,13 +84,15 @@ pnpm add @corsair-dev/lodgify
 
 ## Auth
 
-All requests are authenticated using your Lodgify account API key passed in the `X-ApiKey` header:
+Most requests use your Lodgify account API key passed in the `X-ApiKey` header:
 
 ```http
 X-ApiKey: <YOUR_LODGIFY_API_KEY>
 ```
 
-API access is available on Lodgify Pro and Enterprise plans under **Settings > Public API**. Without a configured key, calls throw `AuthMissingError` with a connect link for the caller to display. An explicit key can be set with `lodgify({ key: '...' })`.
+API access is available on Lodgify Pro and Enterprise plans under **Settings > Public API**. Without a configured key, calls throw `AuthMissingError` with a connect link for the caller to display. An explicit account key can be set with `lodgify({ key: '...' })`.
+
+`channels.inventory` is the exception: Lodgify requires a separate channel-specific API key for channel calls. Store it as the account's `channel_api_key`; the plugin resolves it only for `channels.inventory`, leaving the regular account key in use for all other operations. If it is unset, channel inventory throws `AuthMissingError` without affecting other endpoints.
 
 The plugin exposes 67 Corsair operations covering 68 documented method/path routes (the message-send operation selects either of its two documented resource routes). Guest details are embedded in booking/enquiry responses and creation bodies; Lodgify does not document a standalone guest collection. Listing operations forward provider pagination (`page`/`size` for v2 bookings; `offset`/`limit` for the v1 inbox). Availability/rate changes, booking lifecycle changes, payment requests, message sends, and access-code changes use elevated risk metadata.
 

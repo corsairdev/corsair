@@ -912,13 +912,40 @@ export const LodgifyReservationsCreateInputSchema = z
 		bookability: z
 			.enum(['InstantBooking', 'BookingRequest', 'EnquiryOnly'])
 			.optional(),
+		messages: z
+			.array(
+				z
+					.object({
+						subject: z.string().nullable().optional(),
+						message: z.string().nullable().optional(),
+						type: z.enum(['Owner', 'Comment', 'Renter']).optional(),
+						send_notification: z.boolean().optional(),
+					})
+					.strict(),
+			)
+			.nullable()
+			.optional(),
+		ip_created: z.string().nullable().optional(),
 		total: z.number().nullable().optional(),
 		currency_code: z.string().nullable().optional(),
 		origin: z.string().nullable().optional(),
 		thread_id: z.string().uuid().nullable().optional(),
 		from: z.number().int().positive().optional(),
 	})
-	.strict();
+	.strict()
+	.superRefine((booking, context) => {
+		if (
+			booking.total !== undefined &&
+			booking.total !== null &&
+			(booking.currency_code === undefined || booking.currency_code === null)
+		) {
+			context.addIssue({
+				code: 'custom',
+				path: ['currency_code'],
+				message: 'currency_code is required when total is provided',
+			});
+		}
+	});
 
 export const LodgifyReservationsCreateOutputSchema = z
 	.number()
@@ -1255,7 +1282,12 @@ export const LodgifyReservationsBatchInputSchema = z.array(
 export const LodgifyReservationsBatchOutputSchema = z.undefined();
 
 export const LodgifyReservationsCheckInOutInputSchema = z
-	.object({ id: z.number().int().positive(), time: z.string().min(1) })
+	.object({
+		id: z.number().int().positive(),
+		time: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/, {
+			message: 'time must use HH:mm:ss format',
+		}),
+	})
 	.strict();
 export const LodgifyReservationsCheckInOutOutputSchema = z.undefined();
 
@@ -1506,16 +1538,16 @@ export const LodgifyAvailabilityCalendarSchema = z
 export const LodgifyAvailabilityGetInputSchema = z
 	.object({
 		propertyId: z.number().int().positive(),
-		from: z.string().datetime(),
-		to: z.string().datetime(),
+		from: z.string().datetime({ offset: true }),
+		to: z.string().datetime({ offset: true }),
 		includeDetails: z.boolean().optional(),
 	})
 	.strict();
 
 export const LodgifyAvailabilityGetAllInputSchema = z
 	.object({
-		from: z.string().datetime(),
-		to: z.string().datetime(),
+		from: z.string().datetime({ offset: true }),
+		to: z.string().datetime({ offset: true }),
 		includeDetails: z.boolean().optional(),
 	})
 	.strict();
@@ -1524,8 +1556,8 @@ export const LodgifyAvailabilityGetRoomTypeInputSchema = z
 	.object({
 		propertyId: z.number().int().positive(),
 		roomTypeId: z.number().int().positive(),
-		from: z.string().datetime(),
-		to: z.string().datetime(),
+		from: z.string().datetime({ offset: true }),
+		to: z.string().datetime({ offset: true }),
 		includeDetails: z.boolean().optional(),
 	})
 	.strict();
@@ -1534,8 +1566,8 @@ export const LodgifyAvailabilitySetInputSchema = z
 	.object({
 		propertyId: z.number().int().positive(),
 		roomTypeId: z.number().int().positive(),
-		period_start: z.string().datetime(),
-		period_end: z.string().datetime(),
+		period_start: z.string().datetime({ offset: true }),
+		period_end: z.string().datetime({ offset: true }),
 		available: z.number().int().nonnegative(),
 	})
 	.strict();
@@ -1553,8 +1585,8 @@ const LodgifyLegacyAvailabilityPeriodSchema = z
 	.object({
 		property_id: z.number().int().optional(),
 		room_type_id: z.number().int().optional(),
-		period_start: z.string().datetime().optional(),
-		period_end: z.string().datetime().optional(),
+		period_start: z.string().datetime({ offset: true }).optional(),
+		period_end: z.string().datetime({ offset: true }).optional(),
 		available: z.number().int().optional(),
 		total_units: z.number().int().optional(),
 		total_overbooked: z.number().int().optional(),
@@ -1566,12 +1598,9 @@ const LodgifyLegacyAvailabilityPeriodSchema = z
 
 const LodgifyLegacyAvailabilityRangeInputSchema = z
 	.object({
-		periodStart: z.string().datetime(),
-		periodEnd: z.string().datetime(),
+		periodStart: z.string().datetime({ offset: true }),
+		periodEnd: z.string().datetime({ offset: true }),
 		combineRoomTypes: z.boolean().optional(),
-		bookingsOnly: z.boolean().optional(),
-		includeBookingIds: z.boolean().optional(),
-		modifiedSince: z.string().datetime().optional(),
 	})
 	.strict();
 
@@ -1585,6 +1614,9 @@ export const LodgifyAvailabilityGetLegacyRoomTypeInputSchema =
 	LodgifyLegacyAvailabilityRangeInputSchema.extend({
 		propertyId: z.number().int().positive(),
 		roomTypeId: z.number().int().positive(),
+		bookingsOnly: z.boolean().optional(),
+		includeBookingIds: z.boolean().optional(),
+		modifiedSince: z.string().datetime({ offset: true }).optional(),
 	}).strict();
 export const LodgifyAvailabilityLegacyOutputSchema = z.array(
 	LodgifyLegacyAvailabilityPeriodSchema,

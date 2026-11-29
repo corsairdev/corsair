@@ -1,4 +1,5 @@
-import { logEventFromContext } from 'corsair/core';
+import { AuthMissingError, logEventFromContext } from 'corsair/core';
+import { ZodError } from 'zod';
 import * as client from './client';
 import {
 	Availability,
@@ -10,8 +11,9 @@ import {
 	Rates,
 	Reservations,
 } from './endpoints';
-import type { LodgifyContext } from './index';
+import type { LodgifyContext, LodgifyKeyBuilderContext } from './index';
 import {
+	lodgify,
 	lodgifyEndpointMeta,
 	lodgifyEndpointSchemas,
 	lodgifyEndpointsNested,
@@ -41,6 +43,9 @@ function buildCtx(): LodgifyContext {
 			issue_new_dek: () => Promise.resolve('test-dek'),
 			get_api_key: () => Promise.resolve('test-lodgify-api-key'),
 			set_api_key: () => Promise.resolve(),
+			get_channel_api_key: () =>
+				Promise.resolve('test-lodgify-channel-api-key'),
+			set_channel_api_key: () => Promise.resolve(),
 			get_webhook_signature: () => Promise.resolve(null),
 			set_webhook_signature: () => Promise.resolve(),
 		},
@@ -69,6 +74,56 @@ describe('Lodgify endpoint registry sync', () => {
 			}
 		}
 		expect(nestedKeys.sort()).toEqual(schemaKeys);
+	});
+
+	it('uses a separate Lodgify channel key only for channel inventory', async () => {
+		const plugin = lodgify();
+		if (!plugin.keyBuilder) throw new Error('Expected Lodgify keyBuilder');
+
+		const keyBuilderContext = {
+			authType: 'api_key',
+			options: { authType: 'api_key' },
+			tenantId: 'test-tenant',
+			keys: {
+				get_dek: () => Promise.resolve('test-dek'),
+				issue_new_dek: () => Promise.resolve('test-dek'),
+				get_api_key: () => Promise.resolve('regular-account-key'),
+				set_api_key: () => Promise.resolve(),
+				get_channel_api_key: () => Promise.resolve('channel-specific-key'),
+				set_channel_api_key: () => Promise.resolve(),
+				get_webhook_signature: () => Promise.resolve(null),
+				set_webhook_signature: () => Promise.resolve(),
+			},
+		} satisfies LodgifyKeyBuilderContext;
+
+		await expect(
+			plugin.keyBuilder(
+				{ ...keyBuilderContext, meteredOperationId: 'channels.inventory' },
+				'endpoint',
+			),
+		).resolves.toBe('channel-specific-key');
+		await expect(
+			plugin.keyBuilder(
+				{ ...keyBuilderContext, meteredOperationId: 'properties.list' },
+				'endpoint',
+			),
+		).resolves.toBe('regular-account-key');
+		const missingChannelKeyContext = {
+			...keyBuilderContext,
+			keys: {
+				...keyBuilderContext.keys,
+				get_channel_api_key: () => Promise.resolve(null),
+			},
+		} satisfies LodgifyKeyBuilderContext;
+		await expect(
+			plugin.keyBuilder(
+				{
+					...missingChannelKeyContext,
+					meteredOperationId: 'channels.inventory',
+				},
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 });
 
@@ -125,12 +180,17 @@ describe('properties endpoints', () => {
 				property: [{ id: 101, room_types: { room_type: [{ id: 201 }] } }],
 			},
 		});
-		await Channels.inventory(ctx, {});
-		expect(mockedRequest).toHaveBeenCalledWith('/v1/channel/xml', ctx.key, {
-			method: 'GET',
-		});
+		const channelCtx = { ...ctx, key: 'test-lodgify-channel-api-key' };
+		await Channels.inventory(channelCtx, {});
+		expect(mockedRequest).toHaveBeenCalledWith(
+			'/v1/channel/xml',
+			channelCtx.key,
+			{
+				method: 'GET',
+			},
+		);
 		expect(mockedLogEvent).toHaveBeenCalledWith(
-			ctx,
+			channelCtx,
 			'lodgify.channels.inventory',
 			{ propertyCount: 1 },
 			'completed',
@@ -431,6 +491,10 @@ describe('reservations endpoints', () => {
 			arrival: '2026-08-01T00:00:00Z',
 			departure: '2026-08-05T00:00:00Z',
 			rooms: [{ room_type_id: 201, guest_breakdown: { adults: 2 } }],
+			messages: [{ message: 'Booking note', type: 'Comment' as const }],
+			ip_created: '203.0.113.42',
+			total: 1200,
+			currency_code: 'USD',
 			guest: {
 				guest_name: { first_name: 'John', last_name: 'Doe' },
 				email: 'john@example.com',
@@ -737,47 +801,47 @@ describe('reservations endpoints', () => {
 
 	it('sets check-in/out, reads external bookings and updates key codes', async () => {
 		mockedRequest.mockResolvedValueOnce(undefined);
-		await Reservations.checkInV1(ctx, { id: 501, time: '15:00' });
+		await Reservations.checkInV1(ctx, { id: 501, time: '15:00:00' });
 		expect(mockedRequest).toHaveBeenNthCalledWith(
 			1,
 			'/v1/reservation/booking/501/checkin',
 			ctx.key,
 			{
 				method: 'PUT',
-				body: { time: '15:00' },
+				body: { time: '15:00:00' },
 			},
 		);
 		mockedRequest.mockResolvedValueOnce(undefined);
-		await Reservations.checkOutV1(ctx, { id: 501, time: '11:00' });
+		await Reservations.checkOutV1(ctx, { id: 501, time: '11:00:00' });
 		expect(mockedRequest).toHaveBeenNthCalledWith(
 			2,
 			'/v1/reservation/booking/501/checkout',
 			ctx.key,
 			{
 				method: 'PUT',
-				body: { time: '11:00' },
+				body: { time: '11:00:00' },
 			},
 		);
 		mockedRequest.mockResolvedValueOnce(undefined);
-		await Reservations.checkIn(ctx, { id: 501, time: '15:00' });
+		await Reservations.checkIn(ctx, { id: 501, time: '15:00:00' });
 		expect(mockedRequest).toHaveBeenNthCalledWith(
 			3,
 			'/v2/reservations/bookings/501/checkin',
 			ctx.key,
 			{
 				method: 'PUT',
-				body: { time: '15:00' },
+				body: { time: '15:00:00' },
 			},
 		);
 		mockedRequest.mockResolvedValueOnce(undefined);
-		await Reservations.checkOut(ctx, { id: 501, time: '11:00' });
+		await Reservations.checkOut(ctx, { id: 501, time: '11:00:00' });
 		expect(mockedRequest).toHaveBeenNthCalledWith(
 			4,
 			'/v2/reservations/bookings/501/checkout',
 			ctx.key,
 			{
 				method: 'PUT',
-				body: { time: '11:00' },
+				body: { time: '11:00:00' },
 			},
 		);
 
@@ -932,9 +996,6 @@ describe('availability endpoints', () => {
 			periodStart: '2026-06-01T00:00:00Z',
 			periodEnd: '2026-06-10T00:00:00Z',
 			combineRoomTypes: true,
-			bookingsOnly: false,
-			includeBookingIds: true,
-			modifiedSince: '2026-05-01T00:00:00Z',
 		});
 		expect(mockedRequest).toHaveBeenNthCalledWith(
 			1,
@@ -946,9 +1007,9 @@ describe('availability endpoints', () => {
 					periodStart: '2026-06-01T00:00:00Z',
 					periodEnd: '2026-06-10T00:00:00Z',
 					CombineRoomTypes: true,
-					BookingsOnly: false,
-					IncludeBookingIds: true,
-					ModifiedSince: '2026-05-01T00:00:00Z',
+					BookingsOnly: undefined,
+					IncludeBookingIds: undefined,
+					ModifiedSince: undefined,
 				},
 			},
 		);
@@ -982,6 +1043,9 @@ describe('availability endpoints', () => {
 			roomTypeId: 201,
 			periodStart: '2026-06-01T00:00:00Z',
 			periodEnd: '2026-06-10T00:00:00Z',
+			bookingsOnly: true,
+			includeBookingIds: true,
+			modifiedSince: '2026-05-01T00:00:00Z',
 		});
 		expect(mockedRequest).toHaveBeenNthCalledWith(
 			3,
@@ -993,9 +1057,9 @@ describe('availability endpoints', () => {
 					periodStart: '2026-06-01T00:00:00Z',
 					periodEnd: '2026-06-10T00:00:00Z',
 					CombineRoomTypes: undefined,
-					BookingsOnly: undefined,
-					IncludeBookingIds: undefined,
-					ModifiedSince: undefined,
+					BookingsOnly: true,
+					IncludeBookingIds: true,
+					ModifiedSince: '2026-05-01T00:00:00Z',
 				},
 			},
 		);
@@ -1238,28 +1302,46 @@ describe('messages endpoints', () => {
 			'completed',
 		);
 	});
+
+	it('messages.send routes enquiry messages to the enquiry endpoint', async () => {
+		mockedRequest.mockResolvedValue(undefined);
+
+		await Messages.send(ctx, {
+			inboxType: 'enquiry',
+			id: 502,
+			message: 'Thanks for your enquiry.',
+			type: 'Owner',
+		});
+
+		expect(mockedRequest).toHaveBeenCalledWith(
+			'/v1/reservation/enquiry/502/messages',
+			ctx.key,
+			{
+				method: 'POST',
+				body: [{ message: 'Thanks for your enquiry.', type: 'Owner' }],
+			},
+		);
+	});
 });
 
 describe('input validation failure prevents network requests', () => {
 	it('rejects invalid property ID before calling network', async () => {
-		// `unknown` because catch receives untrusted rejection type
-		const error: unknown = await Reflect.apply(Properties.get, undefined, [
-			ctx,
-			{ id: 'not-a-valid-number' },
-		]).catch((e: unknown) => e);
-
-		expect(error).toBeDefined();
+		await expect(
+			Reflect.apply(Properties.get, undefined, [
+				ctx,
+				{ id: 'not-a-valid-number' },
+			]),
+		).rejects.toBeInstanceOf(ZodError);
 		expect(mockedRequest).not.toHaveBeenCalled();
 	});
 
 	it('rejects invalid reservation create input before calling network', async () => {
-		// `unknown` because catch receives untrusted rejection type
-		const error: unknown = await Reflect.apply(Reservations.create, undefined, [
-			ctx,
-			{ property_id: 101, arrival: '2026-06-01T00:00:00Z' },
-		]).catch((e: unknown) => e);
-
-		expect(error).toBeDefined();
+		await expect(
+			Reflect.apply(Reservations.create, undefined, [
+				ctx,
+				{ property_id: 101, arrival: '2026-06-01T00:00:00Z' },
+			]),
+		).rejects.toBeInstanceOf(ZodError);
 		expect(mockedRequest).not.toHaveBeenCalled();
 	});
 });

@@ -3,7 +3,6 @@ title: "Lodgify API reference"
 sidebarTitle: "API"
 description: "API reference for the Lodgify plugin in Corsair: every `lodgify.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
@@ -134,7 +133,7 @@ Read legacy v1 availability for all properties and room types
 **Risk:** `read`
 
 ```ts
-await corsair.lodgify.api.availability.getLegacyAll({ periodStart: '2026-06-01T00:00:00Z', periodEnd: '2026-06-10T00:00:00Z', includeBookingIds: true });
+await corsair.lodgify.api.availability.getLegacyAll({ periodStart: '2026-06-01T00:00:00Z', periodEnd: '2026-06-10T00:00:00Z' });
 ```
 
 **Input**
@@ -144,11 +143,8 @@ await corsair.lodgify.api.availability.getLegacyAll({ periodStart: '2026-06-01T0
 | `periodStart` | `string` | Yes | — |
 | `periodEnd` | `string` | Yes | — |
 | `combineRoomTypes` | `boolean` | No | — |
-| `bookingsOnly` | `boolean` | No | — |
-| `includeBookingIds` | `boolean` | No | — |
-| `modifiedSince` | `string` | No | — |
 
-Reads the v1 availability period list for all properties. Required dates are `periodStart` and `periodEnd`; other documented filters use Lodgify's exact query casing.
+Reads the v1 availability period list for all properties. Required dates are `periodStart` and `periodEnd`; `combineRoomTypes` is optional. The `bookingsOnly`, `includeBookingIds`, and `modifiedSince` filters are only supported by the room-type query.
 
 
 
@@ -196,12 +192,9 @@ await corsair.lodgify.api.availability.getLegacyProperty({ propertyId: 101, peri
 | `periodStart` | `string` | Yes | — |
 | `periodEnd` | `string` | Yes | — |
 | `combineRoomTypes` | `boolean` | No | — |
-| `bookingsOnly` | `boolean` | No | — |
-| `includeBookingIds` | `boolean` | No | — |
-| `modifiedSince` | `string` | No | — |
 | `propertyId` | `number` | Yes | — |
 
-Reads v1 availability for all room types in a property using the same required date range and optional filters.
+Reads v1 availability for all room types in a property. `combineRoomTypes` is optional; room-type-only filters are not accepted here.
 
 
 
@@ -244,6 +237,7 @@ await corsair.lodgify.api.availability.getLegacyRoomType({
 	roomTypeId: 201,
 	periodStart: '2026-06-01T00:00:00Z',
 	periodEnd: '2026-06-10T00:00:00Z',
+	includeBookingIds: true,
 });
 ```
 
@@ -254,13 +248,13 @@ await corsair.lodgify.api.availability.getLegacyRoomType({
 | `periodStart` | `string` | Yes | — |
 | `periodEnd` | `string` | Yes | — |
 | `combineRoomTypes` | `boolean` | No | — |
+| `propertyId` | `number` | Yes | — |
+| `roomTypeId` | `number` | Yes | — |
 | `bookingsOnly` | `boolean` | No | — |
 | `includeBookingIds` | `boolean` | No | — |
 | `modifiedSince` | `string` | No | — |
-| `propertyId` | `number` | Yes | — |
-| `roomTypeId` | `number` | Yes | — |
 
-Reads v1 availability for one room type using the same required date range and optional filters.
+Reads v1 availability for one room type using the required date range, with optional `combineRoomTypes`, `bookingsOnly`, `includeBookingIds`, and `modifiedSince` filters.
 
 
 
@@ -2160,13 +2154,15 @@ await corsair.lodgify.api.reservations.create({
 | `payment_address` | `string \| null` | No | — |
 | `payment_website_id` | `number \| null` | No | — |
 | `bookability` | `InstantBooking \| BookingRequest \| EnquiryOnly` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `ip_created` | `string \| null` | No | — |
 | `total` | `number \| null` | No | — |
 | `currency_code` | `string \| null` | No | — |
 | `origin` | `string \| null` | No | — |
 | `thread_id` | `string \| null` | No | — |
 | `from` | `number` | No | — |
 
-Creates a v1 booking and returns its integer ID. Optional `from` upgrades an existing enquiry and is sent as a query parameter. Lodgify documents at least one room; each provided room requires `guest_breakdown`. A provided guest object requires `guest_name`.
+Creates a v1 booking and returns its integer ID. Optional `from` upgrades an existing enquiry and is sent as a query parameter. Lodgify documents at least one room; each provided room requires `guest_breakdown`. A provided guest object requires `guest_name`. Initial messages and `ip_created` are supported. If `total` is non-null, `currency_code` is required; omit `total` or set it to null to let Lodgify calculate the quote.
 
 <AccordionGroup>
 <Accordion title="rooms full type">
@@ -2208,6 +2204,18 @@ Creates a v1 booking and returns its integer ID. Optional `from` upgrades an exi
   postal_code?: string | null,
   state?: string | null
 }
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```ts
+{
+  subject?: string | null,
+  message?: string | null,
+  type?: Owner | Comment | Renter,
+  send_notification?: boolean
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>

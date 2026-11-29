@@ -605,6 +605,9 @@ describe('Lodgify remaining documented REST schemas', () => {
 			periodStart: '2026-06-01T00:00:00Z',
 			periodEnd: '2026-06-10T00:00:00Z',
 			combineRoomTypes: true,
+		};
+		const roomTypeRange = {
+			...range,
 			bookingsOnly: false,
 			includeBookingIds: true,
 			modifiedSince: '2026-05-01T00:00:00Z',
@@ -613,14 +616,24 @@ describe('Lodgify remaining documented REST schemas', () => {
 			LodgifyAvailabilityGetLegacyAllInputSchema.safeParse(range).success,
 		).toBe(true);
 		expect(
+			LodgifyAvailabilityGetLegacyAllInputSchema.safeParse(roomTypeRange)
+				.success,
+		).toBe(false);
+		expect(
 			LodgifyAvailabilityGetLegacyPropertyInputSchema.safeParse({
 				...range,
 				propertyId: 101,
 			}).success,
 		).toBe(true);
 		expect(
+			LodgifyAvailabilityGetLegacyPropertyInputSchema.safeParse({
+				...roomTypeRange,
+				propertyId: 101,
+			}).success,
+		).toBe(false);
+		expect(
 			LodgifyAvailabilityGetLegacyRoomTypeInputSchema.safeParse({
-				...range,
+				...roomTypeRange,
 				propertyId: 101,
 				roomTypeId: 201,
 			}).success,
@@ -643,6 +656,65 @@ describe('Lodgify remaining documented REST schemas', () => {
 				periodStart: '2026-06-01T00:00:00Z',
 			}).success,
 		).toBe(false);
+	});
+
+	it('accepts explicit timezone offsets across availability inputs and records', () => {
+		const from = '2026-12-01T00:00:00-05:00';
+		const to = '2026-12-10T00:00:00-05:00';
+		const legacyRange = {
+			periodStart: from,
+			periodEnd: to,
+			combineRoomTypes: true,
+		};
+		expect(
+			LodgifyAvailabilityGetInputSchema.safeParse({
+				propertyId: 101,
+				from,
+				to,
+			}).success,
+		).toBe(true);
+		expect(
+			LodgifyAvailabilityGetAllInputSchema.safeParse({ from, to }).success,
+		).toBe(true);
+		expect(
+			LodgifyAvailabilityGetRoomTypeInputSchema.safeParse({
+				propertyId: 101,
+				roomTypeId: 201,
+				from,
+				to,
+			}).success,
+		).toBe(true);
+		expect(
+			LodgifyAvailabilitySetInputSchema.safeParse({
+				propertyId: 101,
+				roomTypeId: 201,
+				period_start: from,
+				period_end: to,
+				available: 1,
+			}).success,
+		).toBe(true);
+		expect(
+			LodgifyAvailabilityGetLegacyAllInputSchema.safeParse(legacyRange).success,
+		).toBe(true);
+		expect(
+			LodgifyAvailabilityGetLegacyPropertyInputSchema.safeParse({
+				...legacyRange,
+				propertyId: 101,
+			}).success,
+		).toBe(true);
+		expect(
+			LodgifyAvailabilityGetLegacyRoomTypeInputSchema.safeParse({
+				...legacyRange,
+				propertyId: 101,
+				roomTypeId: 201,
+				modifiedSince: from,
+			}).success,
+		).toBe(true);
+		expect(
+			LodgifyAvailabilityLegacyOutputSchema.safeParse([
+				{ period_start: from, period_end: to },
+			]).success,
+		).toBe(true);
 	});
 
 	it('validates reservation lifecycle, payment-link read, and check-in/out contracts', () => {
@@ -733,9 +805,15 @@ describe('Lodgify remaining documented REST schemas', () => {
 		expect(
 			LodgifyReservationsCheckInOutInputSchema.safeParse({
 				id: 501,
-				time: '15:00',
+				time: '15:00:00',
 			}).success,
 		).toBe(true);
+		expect(
+			LodgifyReservationsCheckInOutInputSchema.safeParse({
+				id: 501,
+				time: '15:00',
+			}).success,
+		).toBe(false);
 		expect(
 			LodgifyReservationsCheckInOutOutputSchema.safeParse(undefined).success,
 		).toBe(true);
@@ -795,6 +873,39 @@ describe('Lodgify remaining documented REST schemas', () => {
 					total: 900,
 				},
 			]).success,
+		).toBe(true);
+	});
+
+	it('validates booking messages, source IP, and required price currency', () => {
+		const booking = {
+			property_id: 101,
+			arrival: '2026-06-01T00:00:00Z',
+			departure: '2026-06-05T00:00:00Z',
+			rooms: [{ room_type_id: 201, guest_breakdown: { adults: 2 } }],
+			messages: [{ message: 'Booking note', type: 'Comment' as const }],
+			ip_created: '203.0.113.42',
+		};
+		expect(
+			LodgifyReservationsCreateInputSchema.safeParse(booking).success,
+		).toBe(true);
+		expect(
+			LodgifyReservationsCreateInputSchema.safeParse({
+				...booking,
+				total: 0,
+			}).success,
+		).toBe(false);
+		expect(
+			LodgifyReservationsCreateInputSchema.safeParse({
+				...booking,
+				total: 0,
+				currency_code: 'USD',
+			}).success,
+		).toBe(true);
+		expect(
+			LodgifyReservationsCreateInputSchema.safeParse({
+				...booking,
+				total: null,
+			}).success,
 		).toBe(true);
 	});
 });

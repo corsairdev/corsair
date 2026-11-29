@@ -35,6 +35,18 @@ function clearObject(value: object): void {
 	}
 }
 
+function stripQuery(url: string): string {
+	try {
+		const absolute = /^[a-z][a-z\d+.-]*:\/\//i.test(url);
+		const parsed = new URL(url, LODGIFY_API_BASE);
+		parsed.search = '';
+		parsed.hash = '';
+		return absolute ? `${parsed.origin}${parsed.pathname}` : parsed.pathname;
+	} catch {
+		return url.split(/[?#]/, 1)[0] ?? '';
+	}
+}
+
 // `unknown` because the provider's error body is untrusted and may contain guest data.
 export function sanitizeApiError<T>(error: T, _apiKey?: string): T {
 	if (!(error instanceof ApiError)) return error;
@@ -43,7 +55,11 @@ export function sanitizeApiError<T>(error: T, _apiKey?: string): T {
 	// payloads can echo guest PII, so remove payload fields and replace free text.
 	error.message = `Lodgify request failed (HTTP ${error.status})`;
 	error.stack = `${error.name}: Lodgify request failed (HTTP ${error.status})`;
+	Reflect.set(error, 'statusText', 'Lodgify request failed');
+	Reflect.set(error, 'url', stripQuery(error.url));
 	if (error.request) {
+		Reflect.set(error.request, 'url', stripQuery(error.request.url));
+		Reflect.deleteProperty(error.request, 'query');
 		if (error.request.headers) clearObject(error.request.headers);
 		if (error.request.body && typeof error.request.body === 'object') {
 			clearObject(error.request.body);
