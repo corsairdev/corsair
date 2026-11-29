@@ -34,6 +34,8 @@ export async function postHubConnectSession(
 		tenantId: string;
 		plugins: ConnectPluginManifestEntry[];
 		deliveryUrl?: string;
+		/** Binds the link to this Hub user (see {@link HubConnectSessionInput.userId}). */
+		userId?: string;
 	},
 ): Promise<HubConnectSessionResult> {
 	const environmentSlug = inferHubEnvironmentSlug(hub.projectApiKey);
@@ -45,6 +47,10 @@ export async function postHubConnectSession(
 
 	if (hub.redirectURL) {
 		body.redirectUri = hub.redirectURL;
+	}
+
+	if (input.userId) {
+		body.userId = input.userId;
 	}
 
 	if (environmentSlug === 'development') {
@@ -77,6 +83,8 @@ export type CreateHubConnectSessionForPluginInput = {
 	plugins: readonly CorsairPlugin[];
 	deliveryUrl?: string;
 	multiTenancy?: boolean;
+	/** Binds the link to this Hub user (see {@link HubConnectSessionInput.userId}). */
+	userId?: string;
 };
 
 /**
@@ -119,6 +127,7 @@ export async function createHubConnectSessionForPlugin(
 		tenantId: input.tenantId,
 		plugins,
 		deliveryUrl: input.deliveryUrl,
+		userId: input.userId,
 	});
 }
 
@@ -181,5 +190,6 @@ export async function createHubConnectSession(
 		tenantId: input.tenantId,
 		plugins,
 		deliveryUrl: input.deliveryUrl,
+		userId: input.userId,
 	});
 }
