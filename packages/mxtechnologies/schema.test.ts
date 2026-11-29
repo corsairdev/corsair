@@ -63,9 +63,15 @@ describe('MX Technologies endpoint schema registry', () => {
 				irreversible: true,
 			});
 		}
-		expect(
-			mxtechnologiesEndpointMeta['investmentHoldings.deactivateUser'].riskLevel,
-		).toBe('write');
+		for (const path of [
+			'investmentHoldings.listHoldingsByMember',
+			'investmentHoldings.listHoldings',
+			'investmentHoldings.readHolding',
+			'investmentHoldings.listHoldingsByAccount',
+			'investmentHoldings.deactivateUser',
+		] as const) {
+			expect(mxtechnologiesEndpointMeta[path].riskLevel).toBe('write');
+		}
 		expect(
 			mxtechnologiesEndpointMeta['microdeposits.readUserMicrodeposit']
 				.riskLevel,

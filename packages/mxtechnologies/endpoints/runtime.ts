@@ -21,6 +21,14 @@ type MXOperationDefinition<K extends keyof MXTechnologiesEndpointInputs> = {
 	) => MXOperationRequestOptions;
 };
 
+function includesArrayQuery<T extends { includes?: string[] }>(
+	query: T | undefined,
+) {
+	if (!query?.includes?.length) return query;
+	const { includes, ...rest } = query;
+	return { ...rest, 'includes[]': includes };
+}
+
 export const MXTechnologiesOperationDefinitions = {
 	achReturnsReadACHReturn: {
 		method: 'GET',
@@ -166,7 +174,7 @@ export const MXTechnologiesOperationDefinitions = {
 		route: '/institutions',
 		requestOptions: (
 			input: MXTechnologiesEndpointInputs['institutionsListInstitutions'],
-		) => ({ query: input.query }),
+		) => ({ query: includesArrayQuery(input.query) }),
 	},
 	institutionsListFavoriteInstitutions: {
 		method: 'GET',
@@ -180,7 +188,7 @@ export const MXTechnologiesOperationDefinitions = {
 		route: '/institutions/{institution_identifier}',
 		requestOptions: (
 			input: MXTechnologiesEndpointInputs['institutionsReadInstitution'],
-		) => ({ path: input.path, query: input.query }),
+		) => ({ path: input.path, query: includesArrayQuery(input.query) }),
 	},
 	institutionsListInstitutionCredentials: {
 		method: 'GET',
@@ -345,14 +353,14 @@ export const MXTechnologiesOperationDefinitions = {
 		route: '/users/{user_identifier}/transactions',
 		requestOptions: (
 			input: MXTechnologiesEndpointInputs['transactionsListTransactions'],
-		) => ({ path: input.path, query: input.query }),
+		) => ({ path: input.path, query: includesArrayQuery(input.query) }),
 	},
 	transactionsListTransactionsByAccount: {
 		method: 'GET',
 		route: '/users/{user_identifier}/accounts/{account_guid}/transactions',
 		requestOptions: (
 			input: MXTechnologiesEndpointInputs['transactionsListTransactionsByAccount'],
-		) => ({ path: input.path, query: input.query }),
+		) => ({ path: input.path, query: includesArrayQuery(input.query) }),
 	},
 	transactionsCreateManualTransaction: {
 		method: 'POST',
@@ -367,7 +375,7 @@ export const MXTechnologiesOperationDefinitions = {
 			'/users/{user_identifier}/members/{member_identifier}/accounts/{account_identifier}/transactions',
 		requestOptions: (
 			input: MXTechnologiesEndpointInputs['transactionsListTransactionsByAccountPerMember'],
-		) => ({ path: input.path, query: input.query }),
+		) => ({ path: input.path, query: includesArrayQuery(input.query) }),
 	},
 	categoriesListCategories: {
 		method: 'GET',
@@ -678,7 +686,7 @@ export const MXTechnologiesOperationDefinitions = {
 		route: '/users/{user_identifier}/members/{member_identifier}/transactions',
 		requestOptions: (
 			input: MXTechnologiesEndpointInputs['transactionsListTransactionsByMember'],
-		) => ({ path: input.path, query: input.query }),
+		) => ({ path: input.path, query: includesArrayQuery(input.query) }),
 	},
 	membersAggregateTransactions: {
 		method: 'POST',
@@ -888,7 +896,7 @@ export const MXTechnologiesOperationDefinitions = {
 		route: '/users/{user_identifier}/tags/{tag_guid}/transactions',
 		requestOptions: (
 			input: MXTechnologiesEndpointInputs['transactionsListTransactionsByTag'],
-		) => ({ path: input.path, query: input.query }),
+		) => ({ path: input.path, query: includesArrayQuery(input.query) }),
 	},
 	transactionRulesListTransactionRules: {
 		method: 'GET',
@@ -930,7 +938,7 @@ export const MXTechnologiesOperationDefinitions = {
 		route: '/users/{user_guid}/transactions/{transaction_guid}',
 		requestOptions: (
 			input: MXTechnologiesEndpointInputs['transactionsReadTransaction'],
-		) => ({ path: input.path, query: input.query }),
+		) => ({ path: input.path, query: includesArrayQuery(input.query) }),
 	},
 	transactionsUpdateTransaction: {
 		method: 'PUT',
@@ -952,7 +960,7 @@ export const MXTechnologiesOperationDefinitions = {
 			'/users/{user_identifier}/members/{member_identifier}/accounts/{account_identifier}/transactions/{transaction_identifier}',
 		requestOptions: (
 			input: MXTechnologiesEndpointInputs['transactionsReadTransactionByAccount'],
-		) => ({ path: input.path, query: input.query }),
+		) => ({ path: input.path, query: includesArrayQuery(input.query) }),
 	},
 	transactionsUpdateTransactionByAccount: {
 		method: 'PUT',

@@ -6,6 +6,7 @@ import {
 	MX_TECHNOLOGIES_API_VERSION,
 	makeMXTechnologiesRequest,
 } from './client';
+import { MXTechnologiesOperationDefinitions } from './endpoints/runtime';
 
 const credentials = JSON.stringify({
 	clientId: 'mx-client-test',
@@ -65,6 +66,215 @@ describe('MX Platform API client', () => {
 		);
 		expect(new Headers(init?.headers).get('MX-Skip-Webhook')).toBe('true');
 		expect(init?.body).toBe(JSON.stringify(privateBody));
+	});
+
+	test('serializes institution and transaction includes[] opt-ins at the fetch boundary', async () => {
+		const fetchMock = jest.spyOn(global, 'fetch').mockImplementation(
+			async () =>
+				new Response('{}', {
+					headers: { 'Content-Type': 'application/json' },
+				}),
+		);
+		const cases: { expectedUrl: string; run: () => Promise<unknown> }[] = [
+			{
+				expectedUrl:
+					'https://int-api.mx.com/institutions?includes%5B%5D=logos&includes%5B%5D=urls',
+				run: () => {
+					const definition =
+						MXTechnologiesOperationDefinitions.institutionsListInstitutions;
+					return makeMXTechnologiesRequest(definition.route, credentials, {
+						method: definition.method,
+						environment: 'integration',
+						...definition.requestOptions({
+							query: { includes: ['logos', 'urls'] },
+						}),
+					});
+				},
+			},
+			{
+				expectedUrl:
+					'https://int-api.mx.com/institutions/mxbank?includes%5B%5D=logos&includes%5B%5D=urls',
+				run: () => {
+					const definition =
+						MXTechnologiesOperationDefinitions.institutionsReadInstitution;
+					return makeMXTechnologiesRequest(definition.route, credentials, {
+						method: definition.method,
+						environment: 'integration',
+						...definition.requestOptions({
+							path: { institution_identifier: 'mxbank' },
+							query: { includes: ['logos', 'urls'] },
+						}),
+					});
+				},
+			},
+			{
+				expectedUrl:
+					'https://int-api.mx.com/users/USR-test/transactions?includes%5B%5D=merchant&includes%5B%5D=counterparties',
+				run: () => {
+					const definition =
+						MXTechnologiesOperationDefinitions.transactionsListTransactions;
+					return makeMXTechnologiesRequest(definition.route, credentials, {
+						method: definition.method,
+						environment: 'integration',
+						...definition.requestOptions({
+							path: { user_identifier: 'USR-test' },
+							query: { includes: ['merchant', 'counterparties'] },
+						}),
+					});
+				},
+			},
+			{
+				expectedUrl:
+					'https://int-api.mx.com/users/USR-test/accounts/ACT-test/transactions?includes%5B%5D=category&includes%5B%5D=feed',
+				run: () => {
+					const definition =
+						MXTechnologiesOperationDefinitions.transactionsListTransactionsByAccount;
+					return makeMXTechnologiesRequest(definition.route, credentials, {
+						method: definition.method,
+						environment: 'integration',
+						...definition.requestOptions({
+							path: { user_identifier: 'USR-test', account_guid: 'ACT-test' },
+							query: { includes: ['category', 'feed'] },
+						}),
+					});
+				},
+			},
+			{
+				expectedUrl:
+					'https://int-api.mx.com/users/USR-test/members/MBR-test/accounts/ACT-test/transactions?includes%5B%5D=merchant&includes%5B%5D=set_by',
+				run: () => {
+					const definition =
+						MXTechnologiesOperationDefinitions.transactionsListTransactionsByAccountPerMember;
+					return makeMXTechnologiesRequest(definition.route, credentials, {
+						method: definition.method,
+						environment: 'integration',
+						...definition.requestOptions({
+							path: {
+								user_identifier: 'USR-test',
+								member_identifier: 'MBR-test',
+								account_identifier: 'ACT-test',
+							},
+							query: { includes: ['merchant', 'set_by'] },
+						}),
+					});
+				},
+			},
+			{
+				expectedUrl:
+					'https://int-api.mx.com/users/USR-test/members/MBR-test/transactions?includes%5B%5D=counterparties&includes%5B%5D=merchant',
+				run: () => {
+					const definition =
+						MXTechnologiesOperationDefinitions.transactionsListTransactionsByMember;
+					return makeMXTechnologiesRequest(definition.route, credentials, {
+						method: definition.method,
+						environment: 'integration',
+						...definition.requestOptions({
+							path: {
+								user_identifier: 'USR-test',
+								member_identifier: 'MBR-test',
+							},
+							query: { includes: ['counterparties', 'merchant'] },
+						}),
+					});
+				},
+			},
+			{
+				expectedUrl:
+					'https://int-api.mx.com/users/USR-test/tags/TAG-test/transactions?includes%5B%5D=feed&includes%5B%5D=set_by',
+				run: () => {
+					const definition =
+						MXTechnologiesOperationDefinitions.transactionsListTransactionsByTag;
+					return makeMXTechnologiesRequest(definition.route, credentials, {
+						method: definition.method,
+						environment: 'integration',
+						...definition.requestOptions({
+							path: { user_identifier: 'USR-test', tag_guid: 'TAG-test' },
+							query: { includes: ['feed', 'set_by'] },
+						}),
+					});
+				},
+			},
+			{
+				expectedUrl:
+					'https://int-api.mx.com/users/USR-test/transactions/TRN-test?includes%5B%5D=category&includes%5B%5D=merchant',
+				run: () => {
+					const definition =
+						MXTechnologiesOperationDefinitions.transactionsReadTransaction;
+					return makeMXTechnologiesRequest(definition.route, credentials, {
+						method: definition.method,
+						environment: 'integration',
+						...definition.requestOptions({
+							path: { user_guid: 'USR-test', transaction_guid: 'TRN-test' },
+							query: { includes: ['category', 'merchant'] },
+						}),
+					});
+				},
+			},
+			{
+				expectedUrl:
+					'https://int-api.mx.com/users/USR-test/members/MBR-test/accounts/ACT-test/transactions/TRN-test?includes%5B%5D=counterparties&includes%5B%5D=feed',
+				run: () => {
+					const definition =
+						MXTechnologiesOperationDefinitions.transactionsReadTransactionByAccount;
+					return makeMXTechnologiesRequest(definition.route, credentials, {
+						method: definition.method,
+						environment: 'integration',
+						...definition.requestOptions({
+							path: {
+								user_identifier: 'USR-test',
+								member_identifier: 'MBR-test',
+								account_identifier: 'ACT-test',
+								transaction_identifier: 'TRN-test',
+							},
+							query: { includes: ['counterparties', 'feed'] },
+						}),
+					});
+				},
+			},
+		];
+
+		for (const testCase of cases) {
+			fetchMock.mockClear();
+			await testCase.run();
+			const [url] = fetchMock.mock.calls[0] ?? [];
+			expect(String(url)).toBe(testCase.expectedUrl);
+		}
+	});
+
+	test('leaves queries without include opt-ins unchanged', async () => {
+		const fetchMock = jest.spyOn(global, 'fetch').mockImplementation(
+			async () =>
+				new Response('{}', {
+					headers: { 'Content-Type': 'application/json' },
+				}),
+		);
+		const institutions =
+			MXTechnologiesOperationDefinitions.institutionsListInstitutions;
+		await makeMXTechnologiesRequest(institutions.route, credentials, {
+			method: institutions.method,
+			environment: 'integration',
+			...institutions.requestOptions({ query: { page: 2 } }),
+		});
+		const [institutionUrl] = fetchMock.mock.calls[0] ?? [];
+		expect(String(institutionUrl)).toBe(
+			'https://int-api.mx.com/institutions?page=2',
+		);
+
+		fetchMock.mockClear();
+		const transactions =
+			MXTechnologiesOperationDefinitions.transactionsListTransactions;
+		await makeMXTechnologiesRequest(transactions.route, credentials, {
+			method: transactions.method,
+			environment: 'integration',
+			...transactions.requestOptions({
+				path: { user_identifier: 'USR-test' },
+				query: { page: 3, records_per_page: 10 },
+			}),
+		});
+		const [transactionUrl] = fetchMock.mock.calls[0] ?? [];
+		expect(String(transactionUrl)).toBe(
+			'https://int-api.mx.com/users/USR-test/transactions?page=3&records_per_page=10',
+		);
 	});
 
 	test('fails before network access when either credential is missing or malformed', async () => {

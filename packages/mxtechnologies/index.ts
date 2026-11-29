@@ -1655,22 +1655,22 @@ export const mxtechnologiesEndpointMeta = {
 			'List member credentials: GET /users/{user_identifier}/members/{member_identifier}/credentials',
 	},
 	'investmentHoldings.listHoldingsByMember': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'List holdings by member: GET /users/{user_guid}/members/{member_guid}/investment_holdings',
 	},
 	'investmentHoldings.listHoldings': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'List holdings by user: GET /users/{user_guid}/investment_holdings',
 	},
 	'investmentHoldings.readHolding': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Read holding: GET /users/{user_guid}/investment_holdings/{holding_guid}',
 	},
 	'investmentHoldings.listHoldingsByAccount': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'List holdings by account: GET /users/{user_guid}/accounts/{account_guid}/investment_holdings',
 	},
