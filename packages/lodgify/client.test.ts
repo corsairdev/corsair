@@ -73,12 +73,17 @@ describe('makeLodgifyRequest', () => {
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
-	it('keeps Retry-After on the ApiError from the real transport', async () => {
+	it('redacts caller paths and keeps Retry-After on transport errors', async () => {
 		const actualRequest =
 			jest.requireActual<typeof import('corsair/http')>('corsair/http').request;
-		mockRequest.mockImplementation((config, options, requestOptions) =>
-			actualRequest(config, options, requestOptions),
-		);
+		let requestedEndpoint: string | undefined;
+		mockRequest.mockImplementation((config, options, requestOptions) => {
+			requestedEndpoint = options.url;
+			return actualRequest(config, options, requestOptions);
+		});
+		const guestEmail = 'guest@example.com';
+		const encodedGuestEmail = encodeURIComponent(guestEmail);
+		const endpoint = `/v1/countries/${encodedGuestEmail}`;
 		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 			new Response(JSON.stringify({ message: 'Too Many Requests' }), {
 				status: 429,
@@ -92,7 +97,7 @@ describe('makeLodgifyRequest', () => {
 
 		// `unknown` because catch receives untrusted rejection type
 		const error: unknown = await makeLodgifyRequest(
-			'/v2/properties',
+			endpoint,
 			'unit-test-key',
 		).catch((caught: unknown) => caught);
 
@@ -101,8 +106,15 @@ describe('makeLodgifyRequest', () => {
 			throw new Error('Expected the transport to throw ApiError');
 		}
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(error.status).toBe(429);
 		expect(error.retryAfter).toBe(4000);
 		expect(error.isRateLimitError()).toBe(true);
+		expect(error.url).toBe(`${LODGIFY_API_BASE}/[REDACTED]`);
+		expect(error.request.url).toBe('/[REDACTED]');
+		expect(requestedEndpoint).toBe(endpoint);
+		const serializedError = JSON.stringify(error);
+		expect(serializedError).not.toContain(guestEmail);
+		expect(serializedError).not.toContain(encodedGuestEmail);
 
 		await expect(
 			errorHandlers.RATE_LIMIT_ERROR.handler(error),
@@ -143,10 +155,8 @@ describe('makeLodgifyRequest', () => {
 		expect(sanitized.stack).not.toContain('Alice');
 		expect(sanitized.status).toBe(429);
 		expect(sanitized.retryAfter).toBe(3500);
-		expect(sanitized.url).toBe(
-			'https://api.lodgify.com/v2/reservations/bookings',
-		);
-		expect(sanitized.request.url).toBe('/v2/reservations/bookings');
+		expect(sanitized.url).toBe('https://api.lodgify.com/[REDACTED]');
+		expect(sanitized.request.url).toBe('/[REDACTED]');
 		expect(sanitized.request.query).toBeUndefined();
 		expect(sanitized).toBe(rawError);
 		expect(sanitized.request.body).toEqual({});

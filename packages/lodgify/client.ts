@@ -35,16 +35,9 @@ function clearObject(value: object): void {
 	}
 }
 
-function stripQuery(url: string): string {
-	try {
-		const absolute = /^[a-z][a-z\d+.-]*:\/\//i.test(url);
-		const parsed = new URL(url, LODGIFY_API_BASE);
-		parsed.search = '';
-		parsed.hash = '';
-		return absolute ? `${parsed.origin}${parsed.pathname}` : parsed.pathname;
-	} catch {
-		return url.split(/[?#]/, 1)[0] ?? '';
-	}
+function sanitizeErrorUrl(url: string): string {
+	const isAbsolute = /^[a-z][a-z\d+.-]*:\/\//i.test(url);
+	return isAbsolute ? `${LODGIFY_API_BASE}/[REDACTED]` : '/[REDACTED]';
 }
 
 // `unknown` because the provider's error body is untrusted and may contain guest data.
@@ -56,9 +49,9 @@ export function sanitizeApiError<T>(error: T, _apiKey?: string): T {
 	error.message = `Lodgify request failed (HTTP ${error.status})`;
 	error.stack = `${error.name}: Lodgify request failed (HTTP ${error.status})`;
 	Reflect.set(error, 'statusText', 'Lodgify request failed');
-	Reflect.set(error, 'url', stripQuery(error.url));
+	Reflect.set(error, 'url', sanitizeErrorUrl(error.url));
 	if (error.request) {
-		Reflect.set(error.request, 'url', stripQuery(error.request.url));
+		Reflect.set(error.request, 'url', sanitizeErrorUrl(error.request.url));
 		Reflect.deleteProperty(error.request, 'query');
 		if (error.request.headers) clearObject(error.request.headers);
 		if (error.request.body && typeof error.request.body === 'object') {
