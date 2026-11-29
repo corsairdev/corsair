@@ -69,7 +69,39 @@ export type MailerLiteBoundEndpoints = BindEndpoints<
 	typeof mailerLiteEndpointsNested
 >;
 
-const mailerLiteEndpointsNested = {
+type MailerLiteEndpointGroups = {
+	subscribers: typeof Subscribers;
+	groups: typeof Groups;
+	fields: typeof Fields;
+	segments: typeof Segments;
+	campaigns: typeof Campaigns;
+	automations: typeof Automations;
+	automationSteps: typeof AutomationSteps;
+	automationTriggers: typeof AutomationTriggers;
+	automationTemplates: typeof AutomationTemplates;
+	automationReports: typeof AutomationReports;
+	automationEmails: typeof AutomationEmails;
+	emails: typeof Emails;
+	forms: typeof Forms;
+	brandStyles: typeof BrandStyles;
+	files: typeof Files;
+	timezones: typeof Timezones;
+	campaignLanguages: typeof CampaignLanguages;
+	webhooks: typeof Webhooks;
+	shops: typeof Shops;
+	ecommerceSettings: typeof EcommerceSettings;
+	carts: typeof Carts;
+	cartItems: typeof CartItems;
+	categories: typeof Categories;
+	categoryProducts: typeof CategoryProducts;
+	customers: typeof Customers;
+	orders: typeof Orders;
+	products: typeof Products;
+	productVariants: typeof ProductVariants;
+	ecommerceImports: typeof EcommerceImports;
+};
+
+const mailerLiteEndpointsNested: MailerLiteEndpointGroups = {
 	subscribers: {
 		list: Subscribers.list,
 		create: Subscribers.create,
@@ -284,7 +316,7 @@ const mailerLiteEndpointsNested = {
 		products: EcommerceImports.products,
 		orders: EcommerceImports.orders,
 	},
-} as const;
+};
 
 type EndpointMap = typeof mailerLiteEndpointsNested;
 type MailerLiteOperationMetadata = {

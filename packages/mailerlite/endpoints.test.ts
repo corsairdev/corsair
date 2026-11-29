@@ -13,10 +13,17 @@ jest.mock('corsair/core', () => {
 
 jest.mock('./client', () => {
 	const actual = jest.requireActual('./client');
-	return { ...actual, makeMailerLiteRequest: jest.fn() };
+	return {
+		...actual,
+		makeMailerLiteRequest: jest.fn(),
+		makeMailerLiteLosslessImportRequest: jest.fn(),
+	};
 });
 
 const mockedRequest = jest.mocked(client.makeMailerLiteRequest);
+const mockedLosslessRequest = jest.mocked(
+	client.makeMailerLiteLosslessImportRequest,
+);
 const mockedLog = jest.mocked(logEventFromContext);
 
 function buildContext(): MailerLiteContext {
@@ -212,6 +219,14 @@ const operationInputOverrides: Record<string, SampleValue> = {
 		emailId: '1',
 		body: { type: 'divider', etag: '42', editor_content: {} },
 	},
+	'emails.validateBlock': {
+		body: {
+			type: 'paragraph',
+			editor_content: {
+				content: [{ type: 'text', text: 'Check this block' }],
+			},
+		},
+	},
 	'groups.create': { body: { name: 'Newsletter subscribers' } },
 	'groups.update': { groupId: '1', body: { name: 'Newsletter subscribers' } },
 	'fields.create': { body: { name: 'Customer score', type: 'number' } },
@@ -263,6 +278,21 @@ const operationResponseFixtures: Record<string, SampleValue> = {
 			opted_in_at: null,
 			optin_ip: null,
 		},
+	},
+	'subscribers.ecommerceOrders': {
+		data: [
+			{
+				subscriber: { id: 'subscriber-1', email: 'buyer@mailerlite.test' },
+				total: 20,
+				updated_at: '2026-11-20 09:00:00',
+				order: '2 x T-shirt, 1 x Mug',
+				email: {
+					id: 'email-1',
+					emailable_type: 'campaigns',
+					subject: 'Summer sale',
+				},
+			},
+		],
 	},
 	'orders.get': {
 		data: {
@@ -356,6 +386,55 @@ const operationResponseFixtures: Record<string, SampleValue> = {
 			],
 		},
 	},
+	'ecommerceImports.orders': {
+		data: [
+			{
+				id: '46920756608631854',
+				customer: {
+					id: '46920756260504617',
+					email: 'buyer@mailerlite.test',
+					accepts_marketing: true,
+					total_spent: null,
+					orders_count: null,
+					subscriber: {
+						id: '46920756366410794',
+						email: 'buyer@mailerlite.test',
+						status: 'active',
+					},
+				},
+				cart: {
+					id: '46920756586611756',
+					resource_id: null,
+					checkout_url: null,
+					cart_total: '0',
+					items: [
+						{
+							id: '46920756598146093',
+							product: {
+								id: '46920297804203043',
+								name: 'Imported product',
+								price: '123.4',
+								url: null,
+								image: null,
+								exclude_from_automations: false,
+								enabled: true,
+								categories: [{ id: '46919150796276752', name: 'Accessories' }],
+							},
+							variant: 'Blue',
+							quantity: 1,
+							price: '123.4',
+						},
+					],
+				},
+				total: 123.4,
+				status: 'pending',
+				attribution: null,
+				created_at: '2026-11-20T09:00:00.000000Z',
+				updated_at: '2026-11-20T09:00:00.000000Z',
+				completed_at: null,
+			},
+		],
+	},
 	'emails.get': {
 		data: {
 			id: 'email-1',
@@ -379,6 +458,7 @@ const operationResponseFixtures: Record<string, SampleValue> = {
 							label: 'Website',
 							link_id: 1001,
 						},
+						{ type: 'legacy_missing_url_and_label' },
 					],
 				},
 			},
@@ -640,6 +720,44 @@ const operationResponseFixtures: Record<string, SampleValue> = {
 	},
 };
 
+for (const operation of ['automationSteps.copy', 'automationSteps.reorder']) {
+	const automationFixture = operationResponseFixtures['automations.get'];
+	if (automationFixture !== undefined)
+		operationResponseFixtures[operation] = automationFixture;
+}
+operationResponseFixtures['automationTemplates.createFromTemplate'] = {
+	data: {
+		id: 'automation-template-copy',
+		name: 'Simple welcome email',
+		enabled: false,
+		building_in_progress: true,
+		trigger_data: { building_in_progress: true },
+		steps: [],
+		triggers: [],
+	},
+};
+operationResponseFixtures['automationTriggers.update'] = {
+	data: {
+		trigger: {
+			id: 'trigger-1',
+			type: 'subscriber_joins_group',
+			group_ids: ['group-1'],
+			exclude_group_ids: [],
+			broken: false,
+			complete: true,
+		},
+		trigger_data: { valid: true, track_ecommerce: false },
+		qualified_subscribers_count: 10,
+	},
+};
+operationResponseFixtures['productVariants.create'] =
+	operationResponseFixtures['products.get'] ?? {};
+operationResponseFixtures['productVariants.update'] =
+	operationResponseFixtures['products.get'] ?? {};
+operationResponseFixtures['productVariants.delete'] =
+	operationResponseFixtures['products.get'] ?? {};
+operationResponseFixtures['emails.restoreVersion'] =
+	operationResponseFixtures['emails.get'] ?? {};
 function expectedMethod(operation: string): string {
 	const action = operation.split('.').at(-1);
 	if (operation.startsWith('automationReports.orders')) return 'GET';
@@ -733,6 +851,7 @@ function expectedPathPrefix(operation: string): string {
 
 beforeEach(() => {
 	mockedRequest.mockReset();
+	mockedLosslessRequest.mockReset();
 	mockedLog.mockReset();
 });
 
@@ -756,9 +875,19 @@ describe('MailerLite endpoint contracts', () => {
 				operationResponseFixtures[operation] ??
 				makeSchemaSample(contract.outputSchema);
 			expect(contract.outputSchema.safeParse(response).success).toBe(true);
-			mockedRequest.mockResolvedValue(response);
+			if (contract.preservesUnsafeIntegerIds) {
+				mockedLosslessRequest.mockResolvedValue(response);
+			} else {
+				mockedRequest.mockResolvedValue(response);
+			}
 			await expect(contract.invoke(ctx, input)).resolves.toEqual(response);
-			expect(mockedRequest).toHaveBeenCalledWith(request, ctx.key);
+			if (contract.preservesUnsafeIntegerIds) {
+				expect(mockedLosslessRequest).toHaveBeenCalledWith(request, ctx.key);
+				expect(mockedRequest).not.toHaveBeenCalled();
+			} else {
+				expect(mockedRequest).toHaveBeenCalledWith(request, ctx.key);
+				expect(mockedLosslessRequest).not.toHaveBeenCalled();
+			}
 		},
 	);
 
@@ -776,6 +905,167 @@ describe('MailerLite endpoint contracts', () => {
 		expect(
 			mailerLiteOperationRegistry['ecommerceImports.orders']?.riskLevel,
 		).toBe('destructive');
+	});
+
+	it('validates purchase-frequency caps for trigger creation and updates', () => {
+		const create = mailerLiteOperationRegistry['automationTriggers.create'];
+		const update = mailerLiteOperationRegistry['automationTriggers.update'];
+		const automationUpdate = mailerLiteOperationRegistry['automations.update'];
+		if (!create || !update || !automationUpdate)
+			throw new Error('Missing automation trigger contract');
+		const data = {
+			ecommerce_shop_id: 'shop-1',
+			interval: 2,
+			value: 30,
+			unit: 'days',
+			order_cap: 2,
+		};
+
+		expect(
+			create.inputSchema.safeParse({
+				automationId: 'automation-1',
+				body: { type: 'purchase_frequency', data },
+			}).success,
+		).toBe(true);
+		expect(
+			create.inputSchema.safeParse({
+				automationId: 'automation-1',
+				body: {
+					type: 'purchase_frequency',
+					data: { ...data, order_cap: 1 },
+				},
+			}).success,
+		).toBe(false);
+		expect(
+			create.inputSchema.safeParse({
+				automationId: 'automation-1',
+				body: {
+					type: 'purchase_frequency',
+					data: {
+						ecommerce_shop_id: 'shop-1',
+						interval: 2,
+						value: 30,
+						unit: 'days',
+					},
+				},
+			}).success,
+		).toBe(false);
+		expect(
+			update.inputSchema.safeParse({
+				automationId: 'automation-1',
+				triggerId: 'trigger-1',
+				body: { data },
+			}).success,
+		).toBe(true);
+		expect(
+			update.inputSchema.safeParse({
+				automationId: 'automation-1',
+				triggerId: 'trigger-1',
+				body: { data: { ...data, order_cap: 1 } },
+			}).success,
+		).toBe(false);
+		expect(
+			update.inputSchema.safeParse({
+				automationId: 'automation-1',
+				triggerId: 'trigger-1',
+				body: {
+					data: {
+						ecommerce_shop_id: 'shop-1',
+						interval: 2,
+						value: 30,
+						unit: 'days',
+					},
+				},
+			}).success,
+		).toBe(false);
+		expect(
+			automationUpdate.inputSchema.safeParse({
+				automationId: 'automation-1',
+				body: { triggers: [{ type: 'purchase_frequency', data }] },
+			}).success,
+		).toBe(true);
+		expect(
+			automationUpdate.inputSchema.safeParse({
+				automationId: 'automation-1',
+				body: {
+					triggers: [
+						{
+							type: 'purchase_frequency',
+							data: { ...data, order_cap: 1 },
+						},
+					],
+				},
+			}).success,
+		).toBe(false);
+	});
+
+	it('uses lossless decoding for every E-commerce import response', () => {
+		for (const operation of [
+			'ecommerceImports.categories',
+			'ecommerceImports.customers',
+			'ecommerceImports.products',
+			'ecommerceImports.orders',
+		]) {
+			expect(
+				mailerLiteOperationRegistry[operation]?.preservesUnsafeIntegerIds,
+			).toBe(true);
+		}
+	});
+
+	it('validates booking durations in minutes without rewriting caller values', () => {
+		const product = mailerLiteOperationRegistry['products.create'];
+		if (!product) throw new Error('Missing products.create contract');
+		const body = {
+			name: 'Booking',
+			settings: {
+				action: 'move_to_group',
+				group_id: 'group-1',
+				duration: 2,
+				duration_unit: 'hours',
+			},
+		};
+		const input = { shopId: 'shop-1', body };
+		expect(product.inputSchema.safeParse(input).success).toBe(true);
+		expect(product.requestBuilder(input).body).toEqual(body);
+		expect(
+			product.inputSchema.safeParse({
+				shopId: 'shop-1',
+				body: {
+					...body,
+					settings: { ...body.settings, duration_unit: 'minutes' },
+				},
+			}).success,
+		).toBe(false);
+	});
+
+	it('accepts returned string template IDs without converting their digits', () => {
+		const create = mailerLiteOperationRegistry['campaigns.create'];
+		const update = mailerLiteOperationRegistry['campaigns.update'];
+		if (!create || !update) throw new Error('Missing campaign contracts');
+		const templateId = '900719925474099312345';
+		const email = {
+			subject: 'Welcome',
+			from_name: 'Team',
+			from: 'team@mailerlite.test',
+			editor: 'simple',
+			template_id: templateId,
+		};
+		const createInput = {
+			body: { name: 'Welcome', type: 'regular', emails: [email] },
+		};
+		const updateInput = {
+			campaignId: 'campaign-1',
+			body: { name: 'Welcome', emails: [email] },
+		};
+
+		expect(create.inputSchema.safeParse(createInput).success).toBe(true);
+		expect(update.inputSchema.safeParse(updateInput).success).toBe(true);
+		expect(create.requestBuilder(createInput).body).toMatchObject({
+			emails: [{ template_id: templateId }],
+		});
+		expect(update.requestBuilder(updateInput).body).toMatchObject({
+			emails: [{ template_id: templateId }],
+		});
 	});
 
 	it('fetches a subscriber by an encoded identifier and never logs subscriber PII', async () => {

@@ -1,7 +1,17 @@
 import { z } from 'zod';
 import {
+	AutomationSteps,
+	AutomationTemplates,
+	AutomationTriggers,
+	Emails,
+	ProductVariants,
+} from './endpoints';
+import {
+	MailerLiteAutomationResponseSchema,
+	MailerLiteAutomationTriggerUpdateResponseSchema,
 	MailerLiteEndpointInputSchemas,
 	MailerLiteEndpointOutputSchemas,
+	MailerLiteProductResponseSchema,
 } from './endpoints/types';
 import { mailerLiteEndpointSchemas } from './index';
 import { MailerLiteSchema } from './schema';
@@ -27,6 +37,58 @@ describe('MailerLite endpoint schema registry', () => {
 			expect(schema.input).toBeInstanceOf(z.ZodType);
 			expect(schema.output).toBeInstanceOf(z.ZodType);
 		}
+	});
+
+	it('uses complete schemas for compound automation, product, and email responses', () => {
+		expect(AutomationSteps.copy.outputSchema).toBe(
+			MailerLiteAutomationResponseSchema,
+		);
+		expect(AutomationSteps.reorder.outputSchema).toBe(
+			MailerLiteAutomationResponseSchema,
+		);
+		expect(AutomationTemplates.createFromTemplate.outputSchema).toBe(
+			MailerLiteAutomationResponseSchema,
+		);
+		expect(AutomationTriggers.get.outputSchema).not.toBe(
+			MailerLiteAutomationTriggerUpdateResponseSchema,
+		);
+		expect(AutomationTriggers.create.outputSchema).not.toBe(
+			MailerLiteAutomationTriggerUpdateResponseSchema,
+		);
+		expect(AutomationTriggers.update.outputSchema).toBe(
+			MailerLiteAutomationTriggerUpdateResponseSchema,
+		);
+		expect(
+			MailerLiteAutomationTriggerUpdateResponseSchema.safeParse({
+				data: {
+					trigger: {
+						id: 'trigger-1',
+						type: 'subscriber_joins_group',
+						group_ids: ['group-1'],
+					},
+					trigger_data: { valid: true },
+					qualified_subscribers_count: 10,
+				},
+			}).success,
+		).toBe(true);
+		expect(
+			AutomationTriggers.get.outputSchema.safeParse({
+				data: { trigger: { id: 'trigger-1' } },
+			}).success,
+		).toBe(false);
+		for (const endpoint of [
+			ProductVariants.create,
+			ProductVariants.update,
+			ProductVariants.delete,
+		]) {
+			expect(endpoint.outputSchema).toBe(MailerLiteProductResponseSchema);
+		}
+		expect(Emails.restoreVersion.outputSchema).toBe(Emails.get.outputSchema);
+		expect(
+			MailerLiteAutomationResponseSchema.parse({
+				data: { id: 'automation-1', building_in_progress: true },
+			}).data.building_in_progress,
+		).toBe(true);
 	});
 
 	it('rejects unknown subscriber create and update keys', () => {
@@ -111,6 +173,7 @@ describe('MailerLite endpoint schema registry', () => {
 
 	it('bounds the documented email idempotency key and validates editor block data', () => {
 		const schema = mailerLiteEndpointSchemas['emails.insertBlock']?.input;
+		const updateSchema = mailerLiteEndpointSchemas['emails.updateBlock']?.input;
 		const body = {
 			emailId: 'email-1',
 			idempotencyKey: 'request-1',
@@ -128,6 +191,138 @@ describe('MailerLite endpoint schema registry', () => {
 			schema?.safeParse({ ...body, body: { ...body.body, undocumented: true } })
 				.success,
 		).toBe(false);
+		expect(
+			schema?.safeParse({
+				...body,
+				body: {
+					type: 'social_icon',
+					etag: '42',
+					editor_content: {
+						attrs: {
+							items: [
+								{
+									uuid: 'icon-1',
+									type: 'instagram',
+									url: 'https://instagram.com/example',
+									label: 'Instagram',
+									linkId: 1001,
+								},
+							],
+							shape: 'round',
+							color: 'black',
+							size: 24,
+							alignment: 'center',
+							targetBlank: true,
+						},
+					},
+				},
+			}).success,
+		).toBe(true);
+		expect(
+			updateSchema?.safeParse({
+				emailId: 'email-1',
+				blockId: 'block-1',
+				body: {
+					etag: '42',
+					editor_content: {
+						attrs: {
+							items: [
+								{
+									uuid: 'icon-1',
+									type: 'instagram',
+									url: 'https://instagram.com/example',
+								},
+							],
+							color: 'black',
+						},
+					},
+				},
+			}).success,
+		).toBe(true);
+		expect(
+			schema?.safeParse({
+				...body,
+				body: {
+					...body.body,
+					type: 'social_icon',
+					editor_content: { attrs: { color: [{ type: 'not-an-item' }] } },
+				},
+			}).success,
+		).toBe(false);
+	});
+
+	it('lets validateBlock report invalid provider-supported content', () => {
+		const validate = mailerLiteEndpointSchemas['emails.validateBlock']?.input;
+		const insert = mailerLiteEndpointSchemas['emails.insertBlock']?.input;
+		const output = mailerLiteEndpointSchemas['emails.validateBlock']?.output;
+		const unknownType = { body: { type: 'future_block', editor_content: {} } };
+		const listContent = { body: { type: 'paragraph', editor_content: [] } };
+		const malformedObject = {
+			body: { type: 'future_block', editor_content: { attrs: { size: [] } } },
+		};
+		const primitiveContent = {
+			body: { type: 'paragraph', editor_content: 'not-an-object-or-list' },
+		};
+
+		expect(validate?.safeParse(unknownType).success).toBe(true);
+		expect(validate?.safeParse(listContent).success).toBe(true);
+		expect(validate?.safeParse(malformedObject).success).toBe(true);
+		expect(validate?.safeParse(primitiveContent).success).toBe(false);
+		expect(insert?.safeParse(unknownType).success).toBe(false);
+		expect(insert?.safeParse(listContent).success).toBe(false);
+		expect(
+			output?.safeParse({
+				valid: false,
+				errors: { 'editor_content.attrs.textAlign': ['Invalid alignment'] },
+				schema: { version: '2.73.2', hash: 'provider-hash' },
+			}).success,
+		).toBe(true);
+	});
+
+	it('reads incomplete legacy social links but still requires complete write links', () => {
+		const legacyEmail = {
+			data: {
+				id: 'email-1',
+				type: 'builder_inline_email',
+				emailable_type: 'campaigns',
+				emailable_id: 'campaign-1',
+				settings: {
+					footer: { social_links: [{ type: 'website' }] },
+				},
+				blocks: [],
+			},
+			etag: '42',
+		};
+		expect(Emails.get.outputSchema.safeParse(legacyEmail).success).toBe(true);
+		expect(
+			Emails.updateSettings.inputSchema.safeParse({
+				emailId: 'email-1',
+				body: { etag: '42', footer: { social_links: [{ type: 'website' }] } },
+			}).success,
+		).toBe(false);
+	});
+
+	it('accepts numeric and decimal-string prices in imported order responses', () => {
+		const output = mailerLiteEndpointSchemas['ecommerceImports.orders']?.output;
+		const responseWithPrice = (price: number | string) => ({
+			data: [
+				{
+					id: 'order-1',
+					total: price,
+					cart: {
+						items: [
+							{
+								price,
+								product: { id: 'product-1', price },
+							},
+						],
+					},
+				},
+			],
+		});
+
+		expect(output?.safeParse(responseWithPrice(123.4)).success).toBe(true);
+		expect(output?.safeParse(responseWithPrice('123.4')).success).toBe(true);
 	});
 
 	it('models 204 results as undefined and rejects malformed documented entities', () => {

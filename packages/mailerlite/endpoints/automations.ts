@@ -6,9 +6,9 @@ import {
 	MailerLiteAutomationStepListResponseSchema,
 	MailerLiteAutomationStepResponseSchema,
 	MailerLiteAutomationTemplateListResponseSchema,
-	MailerLiteAutomationTemplateResponseSchema,
 	MailerLiteAutomationTriggerListResponseSchema,
 	MailerLiteAutomationTriggerResponseSchema,
+	MailerLiteAutomationTriggerUpdateResponseSchema,
 	MailerLiteEmailResponseSchema,
 	MailerLiteEmailSchema,
 	MailerLiteIdSchema,
@@ -322,9 +322,18 @@ const TriggerData = z.union([
 			interval: z.number().int().min(1),
 			value: z.number().int().min(1),
 			unit: z.string(),
-			order_cap: z.number().int().min(1).optional(),
+			order_cap: z.number().int().min(1),
 		})
-		.strict(),
+		.strict()
+		.superRefine((data, ctx) => {
+			if (data.order_cap < data.interval) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['order_cap'],
+					message: 'order_cap must be at least interval.',
+				});
+			}
+		}),
 ]);
 
 const TriggerType = z.enum([
@@ -1140,7 +1149,7 @@ export const AutomationSteps = {
 					.optional(),
 			})
 			.strict(),
-		output: MailerLiteAutomationStepResponseSchema,
+		output: MailerLiteAutomationResponseSchema,
 		request: (input) => ({
 			method: 'POST',
 			url: `/automations/${encodeURIComponent(input.automationId)}/steps/${encodeURIComponent(input.stepId)}/copy`,
@@ -1171,7 +1180,7 @@ export const AutomationSteps = {
 					),
 			})
 			.strict(),
-		output: MailerLiteAutomationStepResponseSchema,
+		output: MailerLiteAutomationResponseSchema,
 		request: (input) => ({
 			method: 'POST',
 			url: `/automations/${encodeURIComponent(input.automationId)}/steps/reorder`,
@@ -1236,7 +1245,7 @@ export const AutomationTriggers = {
 				body: z.object({ data: TriggerData.optional() }).strict(),
 			})
 			.strict(),
-		output: MailerLiteAutomationTriggerResponseSchema,
+		output: MailerLiteAutomationTriggerUpdateResponseSchema,
 		request: (input) => ({
 			method: 'PUT',
 			url: `/automations/${encodeURIComponent(input.automationId)}/triggers/${encodeURIComponent(input.triggerId)}`,
@@ -1289,7 +1298,7 @@ export const AutomationTemplates = {
 	createFromTemplate: defineMailerLiteOperation({
 		operation: 'automationTemplates.createFromTemplate',
 		input: z.object({ templateId: Id }).strict(),
-		output: MailerLiteAutomationTemplateResponseSchema,
+		output: MailerLiteAutomationResponseSchema,
 		request: (input) => ({
 			method: 'POST',
 			url: `/automations/select-template/${encodeURIComponent(input.templateId)}`,

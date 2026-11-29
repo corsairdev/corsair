@@ -18,7 +18,6 @@ import {
 	MailerLiteProductResponseSchema,
 	MailerLiteProductSchema,
 	MailerLiteProductVariantListResponseSchema,
-	MailerLiteProductVariantResponseSchema,
 	MailerLiteShopListResponseSchema,
 	MailerLiteShopResponseSchema,
 } from './types';
@@ -924,7 +923,7 @@ const ProductBody = ProductBaseBody.extend({
 			field_value: z.string().optional(),
 			free: z.boolean().optional(),
 			booking_type: z.enum(['one-on-one', 'group']).optional(),
-			duration: z.number().min(15).max(1440).optional(),
+			duration: z.number().positive().optional(),
 			duration_unit: z.enum(['minutes', 'hours']).optional(),
 			calendar_integration_type: z
 				.enum(['google', 'outlook', 'external'])
@@ -963,6 +962,31 @@ const ProductBody = ProductBaseBody.extend({
 				.optional(),
 		})
 		.strict()
+		.superRefine((settings, ctx) => {
+			if (settings.duration === undefined) return;
+			if (settings.duration_unit === undefined) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['duration_unit'],
+					message: 'duration_unit is required when duration is set.',
+				});
+				return;
+			}
+			const durationInMinutes =
+				settings.duration * (settings.duration_unit === 'hours' ? 60 : 1);
+			if (
+				durationInMinutes < 15 ||
+				durationInMinutes > 1440 ||
+				!Number.isInteger(durationInMinutes / 5)
+			) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['duration'],
+					message:
+						'duration must be 15 minutes to 24 hours in five-minute increments.',
+				});
+			}
+		})
 		.optional(),
 	discounts: z
 		.array(
@@ -1136,7 +1160,7 @@ export const ProductVariants = {
 				body: z.array(ProductVariant).min(1),
 			})
 			.strict(),
-		output: MailerLiteProductVariantResponseSchema,
+		output: MailerLiteProductResponseSchema,
 		request: (input) => ({
 			method: 'POST',
 			url: `/ecommerce/shops/${encodeURIComponent(input.shopId)}/products/${encodeURIComponent(input.productId)}/variants`,
@@ -1155,7 +1179,7 @@ export const ProductVariants = {
 				body: ProductVariant,
 			})
 			.strict(),
-		output: MailerLiteProductVariantResponseSchema,
+		output: MailerLiteProductResponseSchema,
 		request: (input) => ({
 			method: 'PUT',
 			url: `/ecommerce/shops/${encodeURIComponent(input.shopId)}/products/${encodeURIComponent(input.productId)}/variants/${encodeURIComponent(input.variantId)}`,
@@ -1173,7 +1197,7 @@ export const ProductVariants = {
 				query: ResourceLookupQuery.optional(),
 			})
 			.strict(),
-		output: MailerLiteProductVariantResponseSchema,
+		output: MailerLiteProductResponseSchema,
 		request: (input) => ({
 			method: 'DELETE',
 			url: `/ecommerce/shops/${encodeURIComponent(input.shopId)}/products/${encodeURIComponent(input.productId)}/variants/${encodeURIComponent(input.variantId)}`,
@@ -1222,6 +1246,7 @@ const ImportOrder = z
 export const EcommerceImports = {
 	categories: defineMailerLiteOperation({
 		operation: 'ecommerceImports.categories',
+		preservesUnsafeIntegerIds: true,
 		input: z
 			.object({
 				shopId: Identifier,
@@ -1250,6 +1275,7 @@ export const EcommerceImports = {
 	}),
 	customers: defineMailerLiteOperation({
 		operation: 'ecommerceImports.customers',
+		preservesUnsafeIntegerIds: true,
 		input: z
 			.object({ shopId: Identifier, body: z.array(ImportCustomer).min(1) })
 			.strict(),
@@ -1275,6 +1301,7 @@ export const EcommerceImports = {
 	}),
 	products: defineMailerLiteOperation({
 		operation: 'ecommerceImports.products',
+		preservesUnsafeIntegerIds: true,
 		input: z
 			.object({
 				shopId: Identifier,
@@ -1303,6 +1330,7 @@ export const EcommerceImports = {
 	}),
 	orders: defineMailerLiteOperation({
 		operation: 'ecommerceImports.orders',
+		preservesUnsafeIntegerIds: true,
 		input: z
 			.object({
 				shopId: Identifier,

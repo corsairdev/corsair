@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import {
 	MAILERLITE_API_BASE,
 	MAILERLITE_API_VERSION,
+	makeMailerLiteLosslessImportRequest,
 	makeMailerLiteRequest,
 } from './client';
 import { errorHandlers } from './error-handlers';
@@ -98,5 +99,47 @@ describe('MailerLite HTTP client', () => {
 		await expect(errorHandlers.RATE_LIMIT_ERROR.handler()).resolves.toEqual({
 			maxRetries: 0,
 		});
+	});
+
+	it('preserves unquoted unsafe IDs from raw E-commerce import JSON', async () => {
+		const rawBody =
+			'{"data":[{"id":46920297804203043,"categories":[{"id":46919150796276752}]}],"orders":[{"customer_id":46920756260504617,"cart":{"items":[{"ecommerce_product_id":46920297804203043}]}}],"note":"literal \\\"id\\\":46920297804203043"}';
+		fetchMock.mockResolvedValueOnce(
+			new Response(rawBody, {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
+
+		await expect(
+			makeMailerLiteLosslessImportRequest(
+				{
+					method: 'POST',
+					url: '/ecommerce/shops/shop-1/products/import',
+					body: [{ name: 'Example product' }],
+				},
+				'private-api-key',
+			),
+		).resolves.toEqual({
+			data: [
+				{
+					id: '46920297804203043',
+					categories: [{ id: '46919150796276752' }],
+				},
+			],
+			orders: [
+				{
+					customer_id: '46920756260504617',
+					cart: {
+						items: [{ ecommerce_product_id: '46920297804203043' }],
+					},
+				},
+			],
+			note: 'literal "id":46920297804203043',
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+			`${MAILERLITE_API_BASE}/ecommerce/shops/shop-1/products/import`,
+		);
 	});
 });

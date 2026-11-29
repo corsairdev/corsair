@@ -2,7 +2,10 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { z } from 'zod';
 import type { MailerLiteRequestOptions } from '../client';
-import { makeMailerLiteRequest } from '../client';
+import {
+	makeMailerLiteLosslessImportRequest,
+	makeMailerLiteRequest,
+} from '../client';
 import type { MailerLiteContext } from '../index';
 import { registerMailerLiteEndpointSchemas } from './types';
 
@@ -14,6 +17,7 @@ export type MailerLiteOperationContract = {
 	// `unknown` because tests invoke the heterogeneous registry; the endpoint
 	// parses it with this operation's input schema before making a request.
 	readonly invoke: (ctx: MailerLiteContext, input: unknown) => Promise<unknown>;
+	readonly preservesUnsafeIntegerIds: boolean;
 	readonly riskLevel: 'read' | 'write' | 'destructive';
 	readonly description: string;
 };
@@ -33,6 +37,7 @@ export function defineMailerLiteOperation<
 	input: InputSchema;
 	output: OutputSchema;
 	riskLevel?: 'read' | 'write' | 'destructive';
+	preservesUnsafeIntegerIds?: boolean;
 	description?: string;
 	request: (input: z.infer<InputSchema>) => MailerLiteRequestOptions;
 }): CorsairEndpoint<
@@ -122,10 +127,13 @@ export function defineMailerLiteOperation<
 		spec.request(spec.input.parse(input));
 	const invoke = async (ctx: MailerLiteContext, input: unknown) => {
 		const parsedInput = spec.input.parse(input);
-		const response = await makeMailerLiteRequest<z.infer<OutputSchema>>(
-			spec.request(parsedInput),
-			ctx.key,
-		);
+		const requestOptions = spec.request(parsedInput);
+		const response = spec.preservesUnsafeIntegerIds
+			? await makeMailerLiteLosslessImportRequest(requestOptions, ctx.key)
+			: await makeMailerLiteRequest<z.infer<OutputSchema>>(
+					requestOptions,
+					ctx.key,
+				);
 		const parsedOutput = spec.output.parse(response);
 		await logEventFromContext(
 			ctx,
@@ -140,6 +148,7 @@ export function defineMailerLiteOperation<
 		outputSchema: spec.output,
 		requestBuilder,
 		invoke,
+		preservesUnsafeIntegerIds: spec.preservesUnsafeIntegerIds ?? false,
 		riskLevel,
 		description,
 	};

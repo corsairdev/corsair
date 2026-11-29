@@ -4,6 +4,7 @@ import {
 	MailerLiteCampaignListResponseSchema,
 	MailerLiteCampaignResponseSchema,
 	MailerLiteCountResponseSchema,
+	MailerLiteEmailSchema,
 	MailerLiteEntitySchema,
 	MailerLiteFieldListResponseSchema,
 	MailerLiteFieldResponseSchema,
@@ -20,7 +21,6 @@ import {
 	MailerLiteJsonObjectSchema,
 	MailerLiteListResponseSchema,
 	MailerLiteNoContentSchema,
-	MailerLiteOrderListResponseSchema,
 	MailerLiteSegmentListResponseSchema,
 	MailerLiteSegmentResponseSchema,
 	MailerLiteSubscriberListResponseSchema,
@@ -133,6 +133,23 @@ const CampaignSubscriberActivityListResponseSchema =
 					opens_count: z.number().optional(),
 					clicks_count: z.number().optional(),
 					subscriber: MailerLiteSubscriberSchema.optional(),
+				})
+				.passthrough(),
+		),
+	});
+
+const SubscriberAttributedOrderListResponseSchema =
+	MailerLiteListResponseSchema.extend({
+		data: z.array(
+			z
+				.object({
+					subscriber: z
+						.object({ id: MailerLiteIdSchema, email: z.string().email() })
+						.passthrough(),
+					total: z.number(),
+					updated_at: z.string(),
+					order: z.string(),
+					email: MailerLiteEmailSchema,
 				})
 				.passthrough(),
 		),
@@ -292,7 +309,7 @@ export const Subscribers = {
 					.strict(),
 			})
 			.strict(),
-		output: MailerLiteOrderListResponseSchema,
+		output: SubscriberAttributedOrderListResponseSchema,
 		request: (input) => ({
 			method: 'GET',
 			url: `/subscribers/${encodeURIComponent(input.id)}/reports/ecommerce/orders`,
@@ -612,7 +629,10 @@ const CampaignEmailSchema = z
 		reply_to: z.string().email().optional(),
 		content: z.string().optional(),
 		editor: z.literal('simple').optional(),
-		template_id: z.number().int().positive().optional(),
+		// MailerLite returns saved template IDs as strings; preserve the digits.
+		template_id: z
+			.union([z.number().int().positive(), z.string().regex(/^\d+$/)])
+			.optional(),
 	})
 	.strict()
 	.superRefine((email, ctx) => {
@@ -621,6 +641,13 @@ const CampaignEmailSchema = z
 				code: 'custom',
 				path: ['content'],
 				message: 'content cannot be sent with editor: simple.',
+			});
+		}
+		if (email.template_id !== undefined && email.editor !== 'simple') {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['template_id'],
+				message: 'template_id is only valid for simple-editor emails.',
 			});
 		}
 	});

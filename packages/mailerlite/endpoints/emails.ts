@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { defineMailerLiteOperation } from './operation';
+import type { MailerLiteJsonValue } from './types';
 import {
 	MailerLiteEmailBlockResponseSchema,
 	MailerLiteEmailVersionListResponseSchema,
 	MailerLiteEmailVersionResponseSchema,
 	MailerLiteIdSchema,
+	MailerLiteJsonArraySchema,
 	MailerLiteJsonObjectSchema,
 } from './types';
 
@@ -34,6 +36,39 @@ const MarkType = z.enum([
 	'superscript',
 ]);
 const Scalar = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+type SocialIconItemData = {
+	uuid?: string;
+	type: string;
+	url?: string;
+	label?: string;
+	linkId?: number;
+};
+const SocialIconItem: z.ZodType<SocialIconItemData> = z
+	.object({
+		uuid: z.string().optional(),
+		type: z.string().min(1),
+		url: z.string().optional(),
+		label: z.string().optional(),
+		linkId: z.number().int().optional(),
+	})
+	.strict();
+type EditorAttributesData = Record<
+	string,
+	z.infer<typeof Scalar> | SocialIconItemData[]
+>;
+const EditorAttributes: z.ZodType<EditorAttributesData> = z
+	.record(z.string(), z.union([Scalar, z.array(SocialIconItem)]))
+	.superRefine((attrs, ctx) => {
+		for (const [key, value] of Object.entries(attrs)) {
+			if (Array.isArray(value) && key !== 'items') {
+				ctx.addIssue({
+					code: 'custom',
+					path: [key],
+					message: 'Only social-icon items may use an array attribute.',
+				});
+			}
+		}
+	});
 
 export type EditorNode = {
 	type: string;
@@ -76,7 +111,7 @@ const EditorNodeSchema: z.ZodType<EditorNode> = z.lazy(() =>
 
 const EditorContent = z
 	.object({
-		attrs: z.record(z.string(), Scalar).optional(),
+		attrs: EditorAttributes.optional(),
 		content: z.array(EditorNodeSchema).optional(),
 	})
 	.strict();
@@ -219,7 +254,49 @@ const ValidationResult = z
 	})
 	.strict();
 
-const SimpleEmailResponseSchema = z
+type SimpleEmailResponse = {
+	data: {
+		id: string | number;
+		type: 'builder_inline_email';
+		emailable_type: 'campaigns' | 'automations';
+		emailable_id: string | number;
+		settings: {
+			brand?: {
+				mode?: 'account' | 'template' | 'custom';
+				font_family?: string;
+				background_color?: string;
+				text_color?: string;
+				border_color?: string;
+			};
+			layout?: { width_mode?: string; alignment?: string };
+			typography?: Record<string, MailerLiteJsonValue>;
+			button?: Record<string, MailerLiteJsonValue>;
+			footer?: {
+				show_preferences?: boolean;
+				unsubscribe_text?: string;
+				preferences_text?: string;
+				company_name?: { editor_content: Record<string, MailerLiteJsonValue> };
+				address?: { editor_content: Record<string, MailerLiteJsonValue> };
+				info_text?: { editor_content: Record<string, MailerLiteJsonValue> };
+				social_links?: Array<{
+					url?: string;
+					type?: string;
+					label?: string;
+					link_id?: number;
+				}>;
+			};
+		};
+		blocks: Array<{
+			id: string | number;
+			type: string;
+			editor_content: Record<string, MailerLiteJsonValue>;
+			children?: Array<Record<string, MailerLiteJsonValue>>;
+		}>;
+	};
+	etag: string;
+};
+
+const SimpleEmailResponseSchema: z.ZodType<SimpleEmailResponse> = z
 	.object({
 		data: z
 			.object({
@@ -269,9 +346,9 @@ const SimpleEmailResponseSchema = z
 									.array(
 										z
 											.object({
-												url: z.string(),
-												type: z.string(),
-												label: z.string(),
+												url: z.string().optional(),
+												type: z.string().optional(),
+												label: z.string().optional(),
 												link_id: z.number().optional(),
 											})
 											.passthrough(),
@@ -360,8 +437,11 @@ export const Emails = {
 			.object({
 				body: z
 					.object({
-						type: BlockType,
-						editor_content: EditorContent,
+						type: z.string(),
+						editor_content: z.union([
+							MailerLiteJsonObjectSchema,
+							MailerLiteJsonArraySchema,
+						]),
 						placement: Placement.optional(),
 					})
 					.strict(),
@@ -526,7 +606,7 @@ export const Emails = {
 	restoreVersion: defineMailerLiteOperation({
 		operation: 'emails.restoreVersion',
 		input: CommonMutation.extend({ versionId: Id }).strict(),
-		output: MailerLiteEmailVersionResponseSchema,
+		output: SimpleEmailResponseSchema,
 		request: (input) => ({
 			method: 'POST',
 			url: `/emails/${encodeURIComponent(input.emailId)}/versions/${encodeURIComponent(input.versionId)}/restore`,

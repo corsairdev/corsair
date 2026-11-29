@@ -13,6 +13,130 @@ export type MailerLiteRequestOptions = {
 	headers?: Record<string, string>;
 };
 
+function sanitizeMailerLiteError(error: unknown): Error {
+	// `unknown` because transport and fetch failures can reject with any value.
+	if (error instanceof ApiError) {
+		return new ApiError(
+			{ method: error.request.method, url: '/api/[redacted]' },
+			{
+				url: `${MAILERLITE_API_BASE}/[redacted]`,
+				ok: false,
+				status: error.status,
+				statusText: 'MailerLite API request failed',
+				body: {},
+			},
+			`MailerLite API request failed (HTTP ${error.status})`,
+			{
+				retryAfter: error.retryAfter,
+				rateLimitReset: error.rateLimitReset,
+				rateLimitRemaining: error.rateLimitRemaining,
+				rateLimitLimit: error.rateLimitLimit,
+			},
+		);
+	}
+	return new Error('MailerLite API request failed');
+}
+
+function isUnsafeIntegerToken(value: string): boolean {
+	const digits = value.replace(/^-/, '').replace(/^0+(?=\d)/, '');
+	return (
+		digits.length > 16 || (digits.length === 16 && digits > '9007199254740991')
+	);
+}
+
+export function parseMailerLiteImportResponse(rawBody: string): unknown {
+	// `unknown` because this raw JSON is untrusted until the operation output
+	// schema parses it. This scanner skips JSON strings and quotes only unsafe
+	// integer tokens used by ID keys, before JSON.parse can round their digits.
+	let cursor = 0;
+	let copyFrom = 0;
+	let losslessIdJson = '';
+	while (cursor < rawBody.length) {
+		if (rawBody[cursor] !== '"') {
+			cursor += 1;
+			continue;
+		}
+		const stringEnd = findJsonStringEnd(rawBody, cursor);
+		if (stringEnd === -1) break;
+		const parsedKey: unknown = JSON.parse(rawBody.slice(cursor, stringEnd + 1));
+		let colon = stringEnd + 1;
+		while (/\s/.test(rawBody[colon] ?? '')) colon += 1;
+		if (
+			parsedKey !== 'id' &&
+			(typeof parsedKey !== 'string' || !parsedKey.endsWith('_id'))
+		) {
+			cursor = stringEnd + 1;
+			continue;
+		}
+		if (rawBody[colon] !== ':') {
+			cursor = stringEnd + 1;
+			continue;
+		}
+		let valueStart = colon + 1;
+		while (/\s/.test(rawBody[valueStart] ?? '')) valueStart += 1;
+		const numberToken = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(
+			rawBody.slice(valueStart),
+		)?.[0];
+		if (
+			numberToken === undefined ||
+			/[.eE]/.test(numberToken) ||
+			!isUnsafeIntegerToken(numberToken)
+		) {
+			cursor = stringEnd + 1;
+			continue;
+		}
+		const valueEnd = valueStart + numberToken.length;
+		let tokenEnd = valueEnd;
+		while (/\s/.test(rawBody[tokenEnd] ?? '')) tokenEnd += 1;
+		const delimiter = rawBody[tokenEnd];
+		if (delimiter === undefined || !',}]'.includes(delimiter)) {
+			cursor = stringEnd + 1;
+			continue;
+		}
+		losslessIdJson +=
+			rawBody.slice(copyFrom, valueStart) + JSON.stringify(numberToken);
+		copyFrom = valueEnd;
+		cursor = valueEnd;
+	}
+	const parsed: unknown = JSON.parse(losslessIdJson + rawBody.slice(copyFrom));
+	return parsed;
+}
+
+function findJsonStringEnd(source: string, start: number): number {
+	for (let cursor = start + 1; cursor < source.length; cursor += 1) {
+		if (source[cursor] === '\\') {
+			cursor += 1;
+		} else if (source[cursor] === '"') {
+			return cursor;
+		}
+	}
+	return -1;
+}
+
+function buildMailerLiteImportUrl(
+	requestOptions: MailerLiteRequestOptions,
+): string {
+	const path = requestOptions.url.startsWith('/')
+		? requestOptions.url
+		: `/${requestOptions.url}`;
+	const query = Object.entries(requestOptions.query ?? {})
+		.filter(([, value]) => value !== undefined)
+		.map(
+			([key, value]) =>
+				`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
+		)
+		.join('&');
+	return `${MAILERLITE_API_BASE}${path}${query === '' ? '' : `?${query}`}`;
+}
+
+function parseRetryAfter(value: string | null): number | undefined {
+	if (value === null || value.trim() === '') return undefined;
+	const seconds = Number(value);
+	if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+	const retryAt = Date.parse(value);
+	return Number.isNaN(retryAt) ? undefined : Math.max(0, retryAt - Date.now());
+}
+
 const WRITE_RATE_LIMIT_CONFIG = {
 	enabled: true,
 	maxRetries: 0,
@@ -59,29 +183,69 @@ export async function makeMailerLiteRequest<T>(
 				: { rateLimitConfig: WRITE_RATE_LIMIT_CONFIG },
 		);
 	} catch (error) {
-		// `unknown` because transport failures are not guaranteed to be Error
-		// instances; narrowing below preserves status/retryAfter without leaking
-		// MailerLite request bodies, subscriber PII, or resource IDs.
-		const caught: unknown = error;
-		if (caught instanceof ApiError) {
+		throw sanitizeMailerLiteError(error);
+	}
+}
+
+export async function makeMailerLiteLosslessImportRequest(
+	requestOptions: MailerLiteRequestOptions,
+	apiKey?: string,
+): Promise<unknown> {
+	// `unknown` because the lossless JSON is narrowed by each import operation's
+	// response schema before it is returned to a caller.
+	if (apiKey !== undefined && apiKey.length === 0) {
+		throw new AuthMissingError('mailerlite', 'api_key');
+	}
+
+	const url = buildMailerLiteImportUrl(requestOptions);
+	const headers = new Headers({
+		Accept: 'application/json',
+		'Content-Type': 'application/json',
+		'X-Version': MAILERLITE_API_VERSION,
+		...(apiKey === undefined ? {} : { Authorization: `Bearer ${apiKey}` }),
+		...requestOptions.headers,
+	});
+
+	try {
+		const response = await fetch(url, {
+			method: requestOptions.method,
+			headers,
+			body:
+				requestOptions.body === undefined
+					? undefined
+					: JSON.stringify(requestOptions.body),
+			credentials: 'omit',
+			signal: AbortSignal.timeout(20_000),
+		});
+		const rawBody = response.status === 204 ? '' : await response.text();
+		const body =
+			rawBody === ''
+				? undefined
+				: response.headers.get('content-type')?.toLowerCase().includes('json')
+					? parseMailerLiteImportResponse(rawBody)
+					: rawBody;
+
+		if (!response.ok) {
 			throw new ApiError(
-				{ method: caught.request.method, url: '/api/[redacted]' },
 				{
-					url: `${MAILERLITE_API_BASE}/[redacted]`,
+					method: requestOptions.method,
+					url: requestOptions.url,
+					body: requestOptions.body,
+				},
+				{
+					url,
 					ok: false,
-					status: caught.status,
-					statusText: 'MailerLite API request failed',
-					body: {},
+					status: response.status,
+					statusText: response.statusText,
+					body: body ?? {},
 				},
-				`MailerLite API request failed (HTTP ${caught.status})`,
-				{
-					retryAfter: caught.retryAfter,
-					rateLimitReset: caught.rateLimitReset,
-					rateLimitRemaining: caught.rateLimitRemaining,
-					rateLimitLimit: caught.rateLimitLimit,
-				},
+				`MailerLite API request failed (HTTP ${response.status})`,
+				{ retryAfter: parseRetryAfter(response.headers.get('retry-after')) },
 			);
 		}
-		throw new Error('MailerLite API request failed');
+
+		return body;
+	} catch (error) {
+		throw sanitizeMailerLiteError(error);
 	}
 }

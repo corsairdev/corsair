@@ -88,6 +88,7 @@ export const MailerLiteListResponseSchema = z
 
 const OptionalString = z.string().nullable().optional();
 const OptionalNumber = z.number().nullable().optional();
+const OptionalAmount = z.union([z.number(), z.string()]).nullable().optional();
 const OptionalBoolean = z.boolean().nullable().optional();
 const OptionalDateTime = z.string().nullable().optional();
 const MetricSchema = z
@@ -447,7 +448,7 @@ export const MailerLiteShopListResponseSchema =
 export const MailerLiteCartSchema = MailerLiteEntitySchema.extend({
 	resource_id: OptionalString,
 	checkout_url: OptionalString,
-	cart_total: OptionalNumber,
+	cart_total: OptionalAmount,
 	ecommerce_customer_id: MailerLiteIdSchema.nullable().optional(),
 	items: z
 		.array(
@@ -463,14 +464,14 @@ export const MailerLiteCartSchema = MailerLiteEntitySchema.extend({
 						.object({
 							id: MailerLiteIdSchema,
 							name: OptionalString,
-							price: OptionalNumber,
+							price: OptionalAmount,
 							url: OptionalString,
 							image: OptionalString,
 						})
 						.passthrough()
 						.optional(),
 					quantity: OptionalNumber,
-					price: OptionalNumber,
+					price: OptionalAmount,
 				})
 				.passthrough(),
 		)
@@ -492,7 +493,7 @@ export const MailerLiteCartItemSchema = MailerLiteEntitySchema.extend({
 		.object({
 			id: MailerLiteIdSchema,
 			name: OptionalString,
-			price: OptionalNumber,
+			price: OptionalAmount,
 			url: OptionalString,
 			image: OptionalString,
 			exclude_from_automations: OptionalBoolean,
@@ -517,7 +518,7 @@ export const MailerLiteCartItemSchema = MailerLiteEntitySchema.extend({
 		.optional(),
 	variant: OptionalString,
 	quantity: OptionalNumber,
-	price: OptionalNumber,
+	price: OptionalAmount,
 }).passthrough();
 export const MailerLiteCartItemResponseSchema = entityResponseSchema(
 	MailerLiteCartItemSchema,
@@ -561,8 +562,8 @@ export const MailerLiteCustomerListResponseSchema = entityListResponseSchema(
 
 export const MailerLiteOrderSchema = MailerLiteEntitySchema.extend({
 	status: z.enum(['pending', 'complete']).nullable().optional(),
-	total: OptionalNumber,
-	total_price: OptionalNumber,
+	total: OptionalAmount,
+	total_price: OptionalAmount,
 	shop: MailerLiteShopSchema.nullable().optional(),
 	customer: MailerLiteCustomerSchema.nullable().optional(),
 	cart: z
@@ -579,7 +580,7 @@ export const MailerLiteOrderSchema = MailerLiteEntitySchema.extend({
 								.object({
 									id: MailerLiteIdSchema,
 									name: OptionalString,
-									price: OptionalNumber,
+									price: OptionalAmount,
 									url: OptionalString,
 									image: OptionalString,
 									exclude_from_automations: OptionalBoolean,
@@ -594,7 +595,7 @@ export const MailerLiteOrderSchema = MailerLiteEntitySchema.extend({
 								.optional(),
 							variant: OptionalString,
 							quantity: OptionalNumber,
-							price: OptionalNumber,
+							price: OptionalAmount,
 						})
 						.passthrough(),
 				)
@@ -620,7 +621,7 @@ export const MailerLiteOrderListResponseSchema = entityListResponseSchema(
 
 export const MailerLiteProductSchema = MailerLiteEntitySchema.extend({
 	name: OptionalString,
-	price: OptionalNumber,
+	price: OptionalAmount,
 	currency: OptionalString,
 	exclude_from_automations: OptionalBoolean,
 	enabled: OptionalBoolean,
@@ -680,6 +681,9 @@ export const MailerLiteAutomationSchema = MailerLiteEntitySchema.extend({
 	name: OptionalString,
 	enabled: OptionalBoolean,
 	status: OptionalString,
+	building_in_progress: OptionalBoolean,
+	automation_template_id: MailerLiteIdSchema.nullable().optional(),
+	automation_template_name: OptionalString,
 	complete: OptionalBoolean,
 	broken: OptionalBoolean,
 	warnings: z.array(z.string()).nullable().optional(),
@@ -811,6 +815,17 @@ export const MailerLiteAutomationTriggerResponseSchema = entityResponseSchema(
 );
 export const MailerLiteAutomationTriggerListResponseSchema =
 	entityListResponseSchema(MailerLiteAutomationTriggerSchema);
+export const MailerLiteAutomationTriggerUpdateResponseSchema = z
+	.object({
+		data: z
+			.object({
+				trigger: MailerLiteAutomationTriggerSchema,
+				trigger_data: MailerLiteJsonObjectSchema.optional(),
+				qualified_subscribers_count: z.number().optional(),
+			})
+			.passthrough(),
+	})
+	.passthrough();
 
 export const MailerLiteAutomationTemplateSchema = MailerLiteEntitySchema.extend(
 	{
