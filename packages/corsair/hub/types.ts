@@ -85,9 +85,11 @@ export type HubConnectSessionInput = {
 	providerName?: string;
 	oauthMode?: HubOAuthMode;
 	/**
-	 * The Hub user the link is for. Hub's connect page then opens it only for
-	 * that person, signed in: anyone else is asked to sign in, or told the link
-	 * is another account's. Leave unset for an ordinary link anyone can open.
+	 * The Hub user the link is for. This asks Hub to bind the link; a Hub that
+	 * enforces it (corsairdev/hub#1007 onward) opens the link only for that
+	 * person, signed in, and asks anyone else to sign in or says the link is
+	 * another account's. An older Hub ignores the field and the link stays open
+	 * to anyone holding it. Leave unset for an ordinary link anyone can open.
 	 */
 	userId?: string;
 };
