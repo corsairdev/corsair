@@ -219,6 +219,11 @@ const operationInputOverrides: Record<string, SampleValue> = {
 		emailId: '1',
 		body: { type: 'divider', etag: '42', editor_content: {} },
 	},
+	'emails.restoreVersion': {
+		emailId: '1',
+		versionId: '1',
+		body: { etag: '42' },
+	},
 	'emails.validateBlock': {
 		body: {
 			type: 'paragraph',

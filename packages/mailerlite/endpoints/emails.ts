@@ -605,11 +605,15 @@ export const Emails = {
 	}),
 	restoreVersion: defineMailerLiteOperation({
 		operation: 'emails.restoreVersion',
-		input: CommonMutation.extend({ versionId: Id }).strict(),
+		input: CommonMutation.extend({
+			versionId: Id,
+			body: z.object({ etag: z.string() }).strict(),
+		}).strict(),
 		output: SimpleEmailResponseSchema,
 		request: (input) => ({
 			method: 'POST',
 			url: `/emails/${encodeURIComponent(input.emailId)}/versions/${encodeURIComponent(input.versionId)}/restore`,
+			body: input.body,
 			headers:
 				input.idempotencyKey === undefined
 					? undefined

@@ -152,6 +152,27 @@ describe('MailerLite endpoint schema registry', () => {
 		).toBe(true);
 	});
 
+	it('requires the current email etag when restoring a version', () => {
+		const schema = mailerLiteEndpointSchemas['emails.restoreVersion']?.input;
+		expect(
+			schema?.safeParse({
+				emailId: 'email-1',
+				versionId: 'version-1',
+				body: { etag: '42' },
+			}).success,
+		).toBe(true);
+		expect(
+			schema?.safeParse({ emailId: 'email-1', versionId: 'version-1' }).success,
+		).toBe(false);
+		expect(
+			schema?.safeParse({
+				emailId: 'email-1',
+				versionId: 'version-1',
+				body: { etag: '42', undocumented: true },
+			}).success,
+		).toBe(false);
+	});
+
 	it('validates automation step data by documented step shape', () => {
 		const schema = mailerLiteEndpointSchemas['automationSteps.create']?.input;
 		expect(
