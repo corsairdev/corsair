@@ -181,6 +181,21 @@ struct CorsairCloudTests {
 		#expect(fake.last.url == "\(billingBase)/permissions/perm_1")
 	}
 
+	@Test func connectionStatusPreservesPlusInTenantId() async throws {
+		let fake = FakeCloud()
+		let tenantId = "alex+work@example.com"
+		fake.instance = { req in
+			let query = URLComponents(url: req.url!, resolvingAgainstBaseURL: false)?.percentEncodedQuery
+			let decoded = query?.replacingOccurrences(of: "+", with: " ").removingPercentEncoding
+			let status = decoded == "tenantId=\(tenantId)" ? "connected" : "not_connected"
+			return (200, #"{"notion":"\#(status)"}"#, [:])
+		}
+
+		let status = try await makeClient(fake).instance("billing").connectionStatus(tenantId: tenantId)
+		#expect(status["notion"] == "connected")
+		#expect(fake.last.url.contains("tenantId=alex%2Bwork"))
+	}
+
 	@Test func accountsBindOnePluginToAnAccount() async throws {
 		let fake = FakeCloud()
 		let tenant = makeClient(fake).instance("billing").tenant("acme", accounts: ["slack": "work"])
