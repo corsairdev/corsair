@@ -522,7 +522,7 @@ export type OutlineUserRoleOutput = z.infer<typeof OutlineUserRoleOutputSchema>;
 export type OutlineUserOutput = {
 	id?: string | undefined;
 	name?: string | undefined;
-	avatarUrl?: string | undefined;
+	avatarUrl?: string | null | undefined;
 	color?: string | undefined;
 	email?: string | undefined;
 	role?: OutlineUserRoleOutput | undefined;
@@ -541,7 +541,7 @@ export const OutlineUserOutputSchema: z.ZodType<
 	z.object({
 		id: z.uuid().optional(),
 		name: z.string().optional(),
-		avatarUrl: z.url().optional(),
+		avatarUrl: z.url().nullable().optional(),
 		color: z.string().optional(),
 		email: z.email().optional(),
 		role: OutlineUserRoleOutputSchema.optional(),
@@ -592,7 +592,7 @@ export const OutlineAttachmentOutputSchema = z.object({
 	contentType: z.string().optional(),
 	size: z.string().optional(),
 	name: z.string().optional(),
-	url: z.url().optional(),
+	url: z.union([z.url(), z.string().startsWith('/')]).optional(),
 	documentId: z.uuid().nullable().optional(),
 	userId: z.uuid().optional(),
 });
@@ -724,23 +724,7 @@ export const OutlineCommentOutputSchema = z.object({
 	createdById: z.uuid().optional(),
 	updatedAt: z.iso.datetime({ offset: true }).optional(),
 	resolvedAt: z.iso.datetime({ offset: true }).nullable().optional(),
-	resolvedBy: z
-		.object({
-			id: z.uuid().optional(),
-			name: z.string().optional(),
-			avatarUrl: z.url().optional(),
-			color: z.string().optional(),
-			email: z.email().optional(),
-			role: OutlineUserRoleOutputSchema.optional(),
-			isSuspended: z.boolean().optional(),
-			lastActiveAt: z.iso.datetime({ offset: true }).nullable().optional(),
-			timezone: z.string().nullable().optional(),
-			createdAt: z.iso.datetime({ offset: true }).optional(),
-			updatedAt: z.iso.datetime({ offset: true }).optional(),
-			deletedAt: z.iso.datetime({ offset: true }).nullable().optional(),
-			invitedBy: OutlineUserOutputSchema.nullable().optional(),
-		})
-		.optional(),
+	resolvedBy: OutlineUserOutputSchema.nullable().optional(),
 	resolvedById: z.uuid().nullable().optional(),
 	reactions: z.array(z.record(z.string(), z.json())).optional(),
 	anchorText: z.string().optional(),
@@ -865,7 +849,7 @@ export const OutlineEventOutputSchema = z.object({
 	actorId: z.uuid().optional(),
 	authType: z.enum(['api', 'app', 'mcp', 'oauth']).nullable().optional(),
 	actorIpAddress: z.string().optional(),
-	collectionId: z.uuid().optional(),
+	collectionId: z.uuid().nullable().optional(),
 	documentId: z.uuid().optional(),
 	createdAt: z.iso.datetime({ offset: true }).optional(),
 	data: z.record(z.string(), z.json()).optional(),
@@ -927,6 +911,17 @@ export const OutlineGroupMembershipOutputSchema = z.object({
 export type OutlineGroupMembershipOutput = z.infer<
 	typeof OutlineGroupMembershipOutputSchema
 >;
+
+export const OutlineGroupUserMembershipOutputSchema = z.object({
+	id: z.string().optional(),
+	groupId: z.uuid().optional(),
+	userId: z.uuid().optional(),
+	permission: z.enum(['member', 'admin']).optional(),
+	createdById: z.uuid().nullable().optional(),
+	createdBy: OutlineUserOutputSchema.optional(),
+	createdAt: z.iso.datetime({ offset: true }).optional(),
+	user: OutlineUserOutputSchema.optional(),
+});
 
 export const OutlineInviteOutputSchema = z.object({
 	name: z.string().optional(),
@@ -1333,7 +1328,6 @@ export const OutlineEndpointInputSchemas = {
 		.strict(),
 	authInfo: z.object({}).strict(),
 	authConfig: z.object({}).strict(),
-	authDelete: z.object({}).strict(),
 	collectionsInfo: z
 		.object({
 			id: z.uuid(),
@@ -1607,7 +1601,6 @@ export const OutlineEndpointInputSchemas = {
 			id: z.string(),
 			paperSize: z.string().optional(),
 			signedUrls: z.number().optional(),
-			includeChildDocuments: z.boolean().optional(),
 		})
 		.strict(),
 	documentsList: z
@@ -1864,6 +1857,8 @@ export const OutlineEndpointInputSchemas = {
 	documentsUsers: z
 		.object({
 			id: z.string(),
+			offset: z.number().optional(),
+			limit: z.number().optional(),
 			query: z.string().optional(),
 			userId: z.uuid().optional(),
 		})
@@ -1871,6 +1866,8 @@ export const OutlineEndpointInputSchemas = {
 	documentsMemberships: z
 		.object({
 			id: z.string(),
+			offset: z.number().optional(),
+			limit: z.number().optional(),
 			query: z.string().optional(),
 			permission: OutlinePermissionInputSchema.optional(),
 		})
@@ -2074,12 +2071,6 @@ export const OutlineEndpointInputSchemas = {
 		})
 		.strict(),
 	oauthAuthenticationsList: OutlinePaginationInputSchema,
-	oauthAuthenticationsDelete: z
-		.object({
-			oauthClientId: z.uuid(),
-			scope: z.array(z.string()).optional(),
-		})
-		.strict(),
 	oauthClientsInfo: z
 		.object({
 			id: z.uuid().optional(),
@@ -2609,9 +2600,6 @@ export const OutlineEndpointOutputSchemas = {
 			})
 			.optional(),
 	}),
-	authDelete: z.object({
-		success: z.boolean().optional(),
-	}),
 	collectionsInfo: z.object({
 		data: OutlineCollectionOutputSchema.optional(),
 		policies: z.array(OutlinePolicyOutputSchema).optional(),
@@ -2966,7 +2954,7 @@ export const OutlineEndpointOutputSchemas = {
 			.object({
 				groups: z.array(OutlineGroupOutputSchema).optional(),
 				groupMemberships: z
-					.array(OutlineGroupMembershipOutputSchema)
+					.array(OutlineGroupUserMembershipOutputSchema)
 					.optional(),
 			})
 			.optional(),
@@ -2989,7 +2977,7 @@ export const OutlineEndpointOutputSchemas = {
 			.object({
 				users: z.array(OutlineUserOutputSchema).optional(),
 				groupMemberships: z
-					.array(OutlineGroupMembershipOutputSchema)
+					.array(OutlineGroupUserMembershipOutputSchema)
 					.optional(),
 			})
 			.optional(),
@@ -3001,7 +2989,7 @@ export const OutlineEndpointOutputSchemas = {
 				users: z.array(OutlineUserOutputSchema).optional(),
 				groups: z.array(OutlineGroupOutputSchema).optional(),
 				groupMemberships: z
-					.array(OutlineGroupMembershipOutputSchema)
+					.array(OutlineGroupUserMembershipOutputSchema)
 					.optional(),
 			})
 			.optional(),
@@ -3019,7 +3007,7 @@ export const OutlineEndpointOutputSchemas = {
 				users: z.array(OutlineUserOutputSchema).optional(),
 				groups: z.array(OutlineGroupOutputSchema).optional(),
 				groupMemberships: z
-					.array(OutlineGroupMembershipOutputSchema)
+					.array(OutlineGroupUserMembershipOutputSchema)
 					.optional(),
 			})
 			.optional(),
@@ -3040,9 +3028,6 @@ export const OutlineEndpointOutputSchemas = {
 		data: z.array(OutlineOAuthAuthenticationOutputSchema).optional(),
 		policies: z.array(OutlinePolicyOutputSchema).optional(),
 		pagination: OutlinePaginationOutputSchema.optional(),
-	}),
-	oauthAuthenticationsDelete: z.object({
-		success: z.boolean().optional(),
 	}),
 	oauthClientsInfo: z.object({
 		data: OutlineOAuthClientOutputSchema.optional(),
@@ -3304,7 +3289,6 @@ export type OutlineEndpointInputs = {
 	>;
 	authInfo: z.infer<typeof OutlineEndpointInputSchemas.authInfo>;
 	authConfig: z.infer<typeof OutlineEndpointInputSchemas.authConfig>;
-	authDelete: z.infer<typeof OutlineEndpointInputSchemas.authDelete>;
 	collectionsInfo: z.infer<typeof OutlineEndpointInputSchemas.collectionsInfo>;
 	collectionsDocuments: z.infer<
 		typeof OutlineEndpointInputSchemas.collectionsDocuments
@@ -3492,9 +3476,6 @@ export type OutlineEndpointInputs = {
 	oauthAuthenticationsList: z.infer<
 		typeof OutlineEndpointInputSchemas.oauthAuthenticationsList
 	>;
-	oauthAuthenticationsDelete: z.infer<
-		typeof OutlineEndpointInputSchemas.oauthAuthenticationsDelete
-	>;
 	oauthClientsInfo: z.infer<
 		typeof OutlineEndpointInputSchemas.oauthClientsInfo
 	>;
@@ -3622,7 +3603,6 @@ export type OutlineEndpointOutputs = {
 	>;
 	authInfo: z.infer<typeof OutlineEndpointOutputSchemas.authInfo>;
 	authConfig: z.infer<typeof OutlineEndpointOutputSchemas.authConfig>;
-	authDelete: z.infer<typeof OutlineEndpointOutputSchemas.authDelete>;
 	collectionsInfo: z.infer<typeof OutlineEndpointOutputSchemas.collectionsInfo>;
 	collectionsDocuments: z.infer<
 		typeof OutlineEndpointOutputSchemas.collectionsDocuments
@@ -3809,9 +3789,6 @@ export type OutlineEndpointOutputs = {
 	>;
 	oauthAuthenticationsList: z.infer<
 		typeof OutlineEndpointOutputSchemas.oauthAuthenticationsList
-	>;
-	oauthAuthenticationsDelete: z.infer<
-		typeof OutlineEndpointOutputSchemas.oauthAuthenticationsDelete
 	>;
 	oauthClientsInfo: z.infer<
 		typeof OutlineEndpointOutputSchemas.oauthClientsInfo

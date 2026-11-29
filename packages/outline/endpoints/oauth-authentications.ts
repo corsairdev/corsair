@@ -12,11 +12,4 @@ export const oauthAuthentications = {
 		outputSchema: OutlineEndpointOutputSchemas.oauthAuthenticationsList,
 		hasRequestBody: true,
 	}),
-	delete: createOutlineEndpoint({
-		key: 'oauthAuthentications.delete',
-		path: '/oauthAuthentications.delete',
-		inputSchema: OutlineEndpointInputSchemas.oauthAuthenticationsDelete,
-		outputSchema: OutlineEndpointOutputSchemas.oauthAuthenticationsDelete,
-		hasRequestBody: true,
-	}),
 } as const;

@@ -17,7 +17,6 @@ const inputExamples = {
 	attachmentsCreateFromUrl: { url: 'https://example.com/resource' },
 	authInfo: {},
 	authConfig: {},
-	authDelete: {},
 	collectionsInfo: { id: '00000000-0000-4000-8000-000000000001' },
 	collectionsDocuments: { id: '00000000-0000-4000-8000-000000000001' },
 	collectionsList: {},
@@ -104,8 +103,8 @@ const inputExamples = {
 	documentsArchive: { id: 'example' },
 	documentsRestore: { id: 'example' },
 	documentsDelete: { id: 'example' },
-	documentsUsers: { id: 'example' },
-	documentsMemberships: { id: 'example' },
+	documentsUsers: { id: 'example', limit: 25, offset: 25 },
+	documentsMemberships: { id: 'example', limit: 25, offset: 25 },
 	documentsAddUser: {
 		id: 'example',
 		userId: '00000000-0000-4000-8000-000000000001',
@@ -155,9 +154,6 @@ const inputExamples = {
 	notificationsUpdate: { id: '00000000-0000-4000-8000-000000000001' },
 	notificationsUpdateAll: {},
 	oauthAuthenticationsList: {},
-	oauthAuthenticationsDelete: {
-		oauthClientId: '00000000-0000-4000-8000-000000000001',
-	},
 	oauthClientsInfo: {},
 	oauthClientsList: {},
 	oauthClientsCreate: { name: 'example', redirectUris: ['example'] },
@@ -244,6 +240,17 @@ const inputExamples = {
 	},
 	webhookSubscriptionsDelete: { id: '00000000-0000-4000-8000-000000000001' },
 } as const;
+const groupUserMembershipOutput = {
+	id: '00000000-0000-4000-8000-000000000001-00000000-0000-4000-8000-000000000002',
+	groupId: '00000000-0000-4000-8000-000000000002',
+	userId: '00000000-0000-4000-8000-000000000001',
+	permission: 'member',
+	user: { id: '00000000-0000-4000-8000-000000000001', role: 'member' },
+} as const;
+const groupAdminMembershipOutput = {
+	...groupUserMembershipOutput,
+	permission: 'admin',
+} as const;
 const outputExamples = {
 	accessRequestsCreate: {
 		data: { id: '00000000-0000-4000-8000-000000000001' },
@@ -258,13 +265,21 @@ const outputExamples = {
 	apiKeysCreate: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	apiKeysList: { data: [{ id: '00000000-0000-4000-8000-000000000001' }] },
 	apiKeysDelete: { success: false },
-	attachmentsCreate: { data: { maxUploadSize: 1 } },
+	attachmentsCreate: {
+		data: {
+			maxUploadSize: 1,
+			attachment: {
+				url: '/api/attachments.redirect?id=00000000-0000-4000-8000-000000000001',
+			},
+		},
+	},
 	attachmentsDelete: { success: false },
 	attachmentsList: { data: [{ contentType: 'example' }] },
-	attachmentsCreateFromUrl: { data: { contentType: 'example' } },
+	attachmentsCreateFromUrl: {
+		data: { contentType: 'example', url: 'https://example.com/resource' },
+	},
 	authInfo: { data: { user: { id: '00000000-0000-4000-8000-000000000001' } } },
 	authConfig: { data: { name: 'example' } },
-	authDelete: { success: false },
 	collectionsInfo: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	collectionsDocuments: {
 		data: [{ id: '00000000-0000-4000-8000-000000000001' }],
@@ -302,7 +317,12 @@ const outputExamples = {
 	collectionsImport: {
 		data: { fileOperation: { id: '00000000-0000-4000-8000-000000000001' } },
 	},
-	commentsCreate: { data: { id: '00000000-0000-4000-8000-000000000001' } },
+	commentsCreate: {
+		data: {
+			id: '00000000-0000-4000-8000-000000000001',
+			resolvedBy: null,
+		},
+	},
 	commentsInfo: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	commentsUpdate: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	commentsDelete: { success: false },
@@ -366,31 +386,56 @@ const outputExamples = {
 		data: { groups: [{ id: '00000000-0000-4000-8000-000000000001' }] },
 	},
 	documentsEmptyTrash: { success: false },
-	eventsList: { data: [{ id: '00000000-0000-4000-8000-000000000001' }] },
+	eventsList: {
+		data: [
+			{
+				id: '00000000-0000-4000-8000-000000000001',
+				collectionId: '00000000-0000-4000-8000-000000000002',
+			},
+			{
+				id: '00000000-0000-4000-8000-000000000003',
+				collectionId: null,
+			},
+		],
+	},
 	fileOperationsInfo: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	fileOperationsDelete: { success: false },
 	fileOperationsList: {
 		data: [{ id: '00000000-0000-4000-8000-000000000001' }],
 	},
-	groupMembershipsList: { data: { groupMemberships: [{ id: 'example' }] } },
+	groupMembershipsList: {
+		data: { groupMemberships: [{ id: 'example', permission: 'read_write' }] },
+	},
 	groupsInfo: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	groupsList: {
-		data: { groups: [{ id: '00000000-0000-4000-8000-000000000001' }] },
+		data: {
+			groups: [{ id: '00000000-0000-4000-8000-000000000001' }],
+			groupMemberships: [groupAdminMembershipOutput],
+		},
 	},
 	groupsCreate: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	groupsUpdate: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	groupsDelete: { success: false },
 	groupsMemberships: {
-		data: { users: [{ id: '00000000-0000-4000-8000-000000000001' }] },
+		data: {
+			users: [{ id: '00000000-0000-4000-8000-000000000001' }],
+			groupMemberships: [groupUserMembershipOutput],
+		},
 	},
 	groupsAddUser: {
-		data: { users: [{ id: '00000000-0000-4000-8000-000000000001' }] },
+		data: {
+			users: [{ id: '00000000-0000-4000-8000-000000000001' }],
+			groupMemberships: [groupUserMembershipOutput],
+		},
 	},
 	groupsRemoveUser: {
 		data: { groups: [{ id: '00000000-0000-4000-8000-000000000001' }] },
 	},
 	groupsUpdateUser: {
-		data: { users: [{ id: '00000000-0000-4000-8000-000000000001' }] },
+		data: {
+			users: [{ id: '00000000-0000-4000-8000-000000000001' }],
+			groupMemberships: [groupAdminMembershipOutput],
+		},
 	},
 	notificationsList: { data: [{ id: '00000000-0000-4000-8000-000000000001' }] },
 	notificationsUpdate: { data: { id: '00000000-0000-4000-8000-000000000001' } },
@@ -398,7 +443,6 @@ const outputExamples = {
 	oauthAuthenticationsList: {
 		data: [{ id: '00000000-0000-4000-8000-000000000001' }],
 	},
-	oauthAuthenticationsDelete: { success: false },
 	oauthClientsInfo: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	oauthClientsList: { data: [{ id: '00000000-0000-4000-8000-000000000001' }] },
 	oauthClientsCreate: { data: { id: '00000000-0000-4000-8000-000000000001' } },
@@ -445,7 +489,12 @@ const outputExamples = {
 	userMembershipsList: { data: { memberships: [{ id: 'example' }] } },
 	userMembershipsUpdate: { data: { id: 'example' } },
 	usersInvite: { data: { sent: [{ name: 'example' }] } },
-	usersInfo: { data: { id: '00000000-0000-4000-8000-000000000001' } },
+	usersInfo: {
+		data: {
+			id: '00000000-0000-4000-8000-000000000001',
+			avatarUrl: null,
+		},
+	},
 	usersList: { data: [{ id: '00000000-0000-4000-8000-000000000001' }] },
 	usersUpdate: { data: { id: '00000000-0000-4000-8000-000000000001' } },
 	usersUpdateRole: { data: { id: '00000000-0000-4000-8000-000000000001' } },
@@ -485,7 +534,6 @@ const invalidOutputExamples = {
 	attachmentsCreateFromUrl: { data: { contentType: 17 } },
 	authInfo: { data: { user: { id: 17 } } },
 	authConfig: { data: { name: 17 } },
-	authDelete: { success: 'not-a-boolean' },
 	collectionsInfo: { data: { id: 17 } },
 	collectionsDocuments: { data: [{ id: 17 }] },
 	collectionsList: { data: [{ id: 17 }] },
@@ -505,7 +553,7 @@ const invalidOutputExamples = {
 	collectionsRestore: { data: { id: 17 } },
 	collectionsMove: { success: 'not-a-boolean' },
 	collectionsImport: { data: { fileOperation: { id: 17 } } },
-	commentsCreate: { data: { id: 17 } },
+	commentsCreate: { data: { resolvedBy: { id: 17 } } },
 	commentsInfo: { data: { id: 17 } },
 	commentsUpdate: { data: { id: 17 } },
 	commentsDelete: { success: 'not-a-boolean' },
@@ -567,7 +615,6 @@ const invalidOutputExamples = {
 	notificationsUpdate: { data: { id: 17 } },
 	notificationsUpdateAll: { success: 'not-a-boolean' },
 	oauthAuthenticationsList: { data: [{ id: 17 }] },
-	oauthAuthenticationsDelete: { success: 'not-a-boolean' },
 	oauthClientsInfo: { data: { id: 17 } },
 	oauthClientsList: { data: [{ id: 17 }] },
 	oauthClientsCreate: { data: { id: 17 } },
@@ -955,31 +1002,6 @@ describe('Outline request and response schemas', () => {
 			if (invalid !== null)
 				expect(
 					OutlineEndpointOutputSchemas.authConfig.safeParse(invalid).success,
-				).toBe(false);
-		});
-	});
-	describe('auth.delete', () => {
-		it('validates the documented input and rejects unknown top-level fields', () => {
-			const input = inputExamples.authDelete;
-			expect(OutlineEndpointInputSchemas.authDelete.parse(input)).toEqual(
-				input,
-			);
-			expect(
-				OutlineEndpointInputSchemas.authDelete.safeParse({
-					...input,
-					undocumentedField: true,
-				}).success,
-			).toBe(false);
-		});
-		it('validates the success response and rejects malformed documented fields', () => {
-			const output = outputExamples.authDelete;
-			expect(OutlineEndpointOutputSchemas.authDelete.parse(output)).toEqual(
-				output,
-			);
-			const invalid = invalidOutputExamples.authDelete;
-			if (invalid !== null)
-				expect(
-					OutlineEndpointOutputSchemas.authDelete.safeParse(invalid).success,
 				).toBe(false);
 		});
 	});
@@ -1927,6 +1949,12 @@ describe('Outline request and response schemas', () => {
 				OutlineEndpointInputSchemas.documentsExport.safeParse({
 					...input,
 					undocumentedField: true,
+				}).success,
+			).toBe(false);
+			expect(
+				OutlineEndpointInputSchemas.documentsExport.safeParse({
+					...input,
+					includeChildDocuments: true,
 				}).success,
 			).toBe(false);
 		});
@@ -3076,33 +3104,6 @@ describe('Outline request and response schemas', () => {
 			if (invalid !== null)
 				expect(
 					OutlineEndpointOutputSchemas.oauthAuthenticationsList.safeParse(
-						invalid,
-					).success,
-				).toBe(false);
-		});
-	});
-	describe('oauthAuthentications.delete', () => {
-		it('validates the documented input and rejects unknown top-level fields', () => {
-			const input = inputExamples.oauthAuthenticationsDelete;
-			expect(
-				OutlineEndpointInputSchemas.oauthAuthenticationsDelete.parse(input),
-			).toEqual(input);
-			expect(
-				OutlineEndpointInputSchemas.oauthAuthenticationsDelete.safeParse({
-					...input,
-					undocumentedField: true,
-				}).success,
-			).toBe(false);
-		});
-		it('validates the success response and rejects malformed documented fields', () => {
-			const output = outputExamples.oauthAuthenticationsDelete;
-			expect(
-				OutlineEndpointOutputSchemas.oauthAuthenticationsDelete.parse(output),
-			).toEqual(output);
-			const invalid = invalidOutputExamples.oauthAuthenticationsDelete;
-			if (invalid !== null)
-				expect(
-					OutlineEndpointOutputSchemas.oauthAuthenticationsDelete.safeParse(
 						invalid,
 					).success,
 				).toBe(false);

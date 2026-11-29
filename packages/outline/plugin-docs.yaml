@@ -4,9 +4,9 @@ domain: getoutline.com
 recommendedAuth: api_key
 overviewNote: |
   Authenticate with an Outline API key using `Authorization: Bearer <token>`. Hosted base: `https://app.getoutline.com/api`; self-hosted instances set `baseUrl` to their HTTPS API base ending in `/api`.
-  Outline uses POST RPC routes with JSON envelopes. Paginated list routes expose documented `limit` and `offset` fields; `documents.users` and `documents.memberships` do not declare pagination inputs. HTTP 429 responses include `Retry-After`, honored by the shared Corsair transport. Keys can be scoped to read/write, resource namespaces or individual operations; this plugin uses API-key auth only.
+  Outline uses POST RPC routes with JSON envelopes. Paginated list routes accept `limit` and `offset`; the server also supports them for `documents.users` and `documents.memberships`, although the OpenAPI request schemas omit those fields. HTTP 429 responses include `Retry-After`, honored by the shared Corsair transport. Keys can be scoped to read/write, resource namespaces or individual operations; this plugin uses API-key auth only.
   Structured collection, document, deleted-document and user filters follow their documented nested AND/OR shape. Field-specific operator restrictions apply; omit `value` for `isNull` and `isNotNull`.
-  Document routes that accept either a UUID or Outline URL ID use string inputs, matching the API docs. Document imports accept a public URL, base64 descriptor or Blob/File. Specify a collectionId (including `personal`) or parentDocumentId. Inbound webhook delivery is not implemented. `auth.config` is the documented keyless route.
+  Document routes that accept either a UUID or Outline URL ID use string inputs, matching the API docs. Document imports accept a public URL, base64 descriptor or Blob/File. Specify a collectionId (including `personal`) or parentDocumentId. Inbound webhook delivery is not implemented. `auth.config` is the documented keyless route. `auth.delete` and `oauthAuthentications.delete` require an Outline app session and are not exposed by this API-key-only plugin.
 references:
   - title: Outline API developer reference
     url: https://getoutline.com/developers
@@ -46,7 +46,7 @@ apiNotes:
   collections.import: |
     Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
   documents.export: |
-    Returns Markdown document content directly; it does not create a FileOperation.
+    Returns Markdown document content directly; it does not create a FileOperation. Nested exports via `includeChildDocuments` are unsupported because the shared transport cannot set the required export-format Accept header.
   revisions.export: |
     Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
   shares.create: |
@@ -89,8 +89,6 @@ apiExamples:
   auth.info:
     args: {}
   auth.config:
-    args: {}
-  auth.delete:
     args: {}
   collections.info:
     args: {"id":"00000000-0000-4000-8000-000000000001"}
@@ -254,8 +252,6 @@ apiExamples:
     args: {}
   oauthAuthentications.list:
     args: {}
-  oauthAuthentications.delete:
-    args: {"oauthClientId":"00000000-0000-4000-8000-000000000001"}
   oauthClients.info:
     args: {}
   oauthClients.list:

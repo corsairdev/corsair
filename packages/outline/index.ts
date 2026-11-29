@@ -89,10 +89,6 @@ const outlineEndpointSchemas = {
 		input: OutlineEndpointInputSchemas.authConfig,
 		output: OutlineEndpointOutputSchemas.authConfig,
 	},
-	'auth.delete': {
-		input: OutlineEndpointInputSchemas.authDelete,
-		output: OutlineEndpointOutputSchemas.authDelete,
-	},
 	'collections.info': {
 		input: OutlineEndpointInputSchemas.collectionsInfo,
 		output: OutlineEndpointOutputSchemas.collectionsInfo,
@@ -417,10 +413,6 @@ const outlineEndpointSchemas = {
 		input: OutlineEndpointInputSchemas.oauthAuthenticationsList,
 		output: OutlineEndpointOutputSchemas.oauthAuthenticationsList,
 	},
-	'oauthAuthentications.delete': {
-		input: OutlineEndpointInputSchemas.oauthAuthenticationsDelete,
-		output: OutlineEndpointOutputSchemas.oauthAuthenticationsDelete,
-	},
 	'oauthClients.info': {
 		input: OutlineEndpointInputSchemas.oauthClientsInfo,
 		output: OutlineEndpointOutputSchemas.oauthClientsInfo,
@@ -685,7 +677,6 @@ const outlineEndpointMeta = {
 	},
 	'auth.info': { riskLevel: 'read', description: 'Retrieve auth' },
 	'auth.config': { riskLevel: 'read', description: 'Retrieve auth config' },
-	'auth.delete': { riskLevel: 'destructive', description: 'Sign out' },
 	'collections.info': {
 		riskLevel: 'read',
 		description: 'Retrieve a collection',
@@ -950,10 +941,6 @@ const outlineEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List accessible OAuth authentications',
 	},
-	'oauthAuthentications.delete': {
-		riskLevel: 'write',
-		description: 'Delete an OAuth authentiation',
-	},
 	'oauthClients.info': {
 		riskLevel: 'read',
 		description: 'Retrieve an OAuth client',
@@ -971,7 +958,7 @@ const outlineEndpointMeta = {
 		description: 'Update an OAuth client',
 	},
 	'oauthClients.rotate_secret': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Rotate the secret for an OAuth client',
 	},
 	'oauthClients.delete': {

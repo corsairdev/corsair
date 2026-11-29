@@ -1,6 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import * as client from './client';
 import { outlineEndpointsNested } from './endpoints';
+import { outline } from './index';
 
 type EndpointContext = Parameters<
 	typeof outlineEndpointsNested.accessRequests.create
@@ -38,6 +39,23 @@ const ctx = buildContext();
 beforeEach(() => {
 	mockedRequest.mockReset();
 	mockedLogEvent.mockReset();
+});
+
+describe('API-key-incompatible auth routes', () => {
+	it('does not expose app-session-only sign-out or OAuth revocation', () => {
+		const plugin = outline();
+		expect(outlineEndpointsNested.auth).not.toHaveProperty('delete');
+		expect(outlineEndpointsNested.oauthAuthentications).not.toHaveProperty(
+			'delete',
+		);
+		expect(plugin.endpointMeta).not.toHaveProperty('auth.delete');
+		expect(plugin.endpointMeta).not.toHaveProperty(
+			'oauthAuthentications.delete',
+		);
+		expect(plugin.endpointMeta?.['oauthClients.rotate_secret']?.riskLevel).toBe(
+			'destructive',
+		);
+	});
 });
 
 describe('accessRequests.create', () => {
@@ -604,46 +622,6 @@ describe('auth.config', () => {
 		});
 		await expect(
 			outlineEndpointsNested.auth.config(ctx, input),
-		).rejects.toThrow();
-		expect(mockedRequest).not.toHaveBeenCalled();
-		expect(mockedLogEvent).not.toHaveBeenCalled();
-	});
-});
-
-describe('auth.delete', () => {
-	it('calls POST /auth.delete and returns schema-checked data without logging payloads', async () => {
-		const input: Parameters<typeof outlineEndpointsNested.auth.delete>[1] = {};
-		const output = {};
-		mockedRequest.mockResolvedValue(output);
-		const result = await outlineEndpointsNested.auth.delete(ctx, input);
-		expect(result).toEqual(output);
-		expect(mockedRequest).toHaveBeenCalledWith(
-			'/auth.delete',
-			API_KEY,
-			expect.objectContaining({
-				baseUrl: BASE_URL,
-				body: input,
-				formData: undefined,
-			}),
-		);
-		expect(mockedLogEvent).toHaveBeenCalledWith(
-			ctx,
-			'outline.auth.delete',
-			{ status: 'success' },
-			'completed',
-		);
-		expect(JSON.stringify(mockedLogEvent.mock.calls[0]?.[2])).not.toContain(
-			API_KEY,
-		);
-	});
-	it('rejects undocumented request properties before network I/O', async () => {
-		const input: Parameters<typeof outlineEndpointsNested.auth.delete>[1] = {};
-		Object.defineProperty(input, 'undocumentedField', {
-			value: true,
-			enumerable: true,
-		});
-		await expect(
-			outlineEndpointsNested.auth.delete(ctx, input),
 		).rejects.toThrow();
 		expect(mockedRequest).not.toHaveBeenCalled();
 		expect(mockedLogEvent).not.toHaveBeenCalled();
@@ -2996,7 +2974,7 @@ describe('documents.delete', () => {
 describe('documents.users', () => {
 	it('calls POST /documents.users and returns schema-checked data without logging payloads', async () => {
 		const input: Parameters<typeof outlineEndpointsNested.documents.users>[1] =
-			{ id: 'example' };
+			{ id: 'example', limit: 25, offset: 25 };
 		const output = {};
 		mockedRequest.mockResolvedValue(output);
 		const result = await outlineEndpointsNested.documents.users(ctx, input);
@@ -3039,7 +3017,7 @@ describe('documents.memberships', () => {
 	it('calls POST /documents.memberships and returns schema-checked data without logging payloads', async () => {
 		const input: Parameters<
 			typeof outlineEndpointsNested.documents.memberships
-		>[1] = { id: 'example' };
+		>[1] = { id: 'example', limit: 25, offset: 25 };
 		const output = {};
 		mockedRequest.mockResolvedValue(output);
 		const result = await outlineEndpointsNested.documents.memberships(
@@ -4303,53 +4281,6 @@ describe('oauthAuthentications.list', () => {
 		});
 		await expect(
 			outlineEndpointsNested.oauthAuthentications.list(ctx, input),
-		).rejects.toThrow();
-		expect(mockedRequest).not.toHaveBeenCalled();
-		expect(mockedLogEvent).not.toHaveBeenCalled();
-	});
-});
-
-describe('oauthAuthentications.delete', () => {
-	it('calls POST /oauthAuthentications.delete and returns schema-checked data without logging payloads', async () => {
-		const input: Parameters<
-			typeof outlineEndpointsNested.oauthAuthentications.delete
-		>[1] = { oauthClientId: '00000000-0000-4000-8000-000000000001' };
-		const output = {};
-		mockedRequest.mockResolvedValue(output);
-		const result = await outlineEndpointsNested.oauthAuthentications.delete(
-			ctx,
-			input,
-		);
-		expect(result).toEqual(output);
-		expect(mockedRequest).toHaveBeenCalledWith(
-			'/oauthAuthentications.delete',
-			API_KEY,
-			expect.objectContaining({
-				baseUrl: BASE_URL,
-				body: input,
-				formData: undefined,
-			}),
-		);
-		expect(mockedLogEvent).toHaveBeenCalledWith(
-			ctx,
-			'outline.oauthAuthentications.delete',
-			{ status: 'success' },
-			'completed',
-		);
-		expect(JSON.stringify(mockedLogEvent.mock.calls[0]?.[2])).not.toContain(
-			API_KEY,
-		);
-	});
-	it('rejects undocumented request properties before network I/O', async () => {
-		const input: Parameters<
-			typeof outlineEndpointsNested.oauthAuthentications.delete
-		>[1] = { oauthClientId: '00000000-0000-4000-8000-000000000001' };
-		Object.defineProperty(input, 'undocumentedField', {
-			value: true,
-			enumerable: true,
-		});
-		await expect(
-			outlineEndpointsNested.oauthAuthentications.delete(ctx, input),
 		).rejects.toThrow();
 		expect(mockedRequest).not.toHaveBeenCalled();
 		expect(mockedLogEvent).not.toHaveBeenCalled();

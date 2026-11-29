@@ -20,11 +20,4 @@ export const auth = {
 		hasRequestBody: false,
 		public: true,
 	}),
-	delete: createOutlineEndpoint({
-		key: 'auth.delete',
-		path: '/auth.delete',
-		inputSchema: OutlineEndpointInputSchemas.authDelete,
-		outputSchema: OutlineEndpointOutputSchemas.authDelete,
-		hasRequestBody: true,
-	}),
 } as const;

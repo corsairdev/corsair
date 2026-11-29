@@ -1,6 +1,6 @@
 # @corsair-dev/outline
 
-Outline plugin for Corsair with 151 documented operations over Outline's POST API: JSON RPC requests except for multipart `documents.import`. Every operation validates its documented request and response with Zod.
+Outline plugin for Corsair with 149 documented operations over Outline's POST API: JSON RPC requests except for multipart `documents.import`. Every operation validates its documented request and response with Zod.
 
 ## Install and setup
 
@@ -12,7 +12,11 @@ Configure an API key from **Settings > API & Apps**. The plugin sends it as `Aut
 
 ## Pagination and rate limits
 
-For list routes declaring pagination, pass `limit` and `offset` in the JSON body; responses return their documented pagination metadata and optional `nextPath`. `documents.users` and `documents.memberships` do not declare pagination inputs. Outline returns 429 with `Retry-After`; Corsair's shared transport owns those retries. Other writes are not replayed after failures.
+Pass `limit` and `offset` in the JSON body for paginated list routes. The Outline server also accepts these fields for `documents.users` and `documents.memberships`, although they are omitted from those request schemas in the OpenAPI specification. Responses return pagination metadata and optional `nextPath`. Outline returns 429 with `Retry-After`; Corsair's shared transport owns those retries. Other writes are not replayed after failures.
+
+## API-key compatibility
+
+`auth.delete` and `oauthAuthentications.delete` require an Outline app session, not an API key, so the API-key-only plugin does not expose them. Use Outline's session-authenticated interface for those actions.
 
 Structured collection, document, deleted-document and user filters accept the documented nested `AND`/`OR` form. The plugin enforces the field-specific operator subsets and requires null-check operators to omit `value`; filter objects cannot be combined with the deprecated fields named in the provider docs.
 
@@ -20,7 +24,7 @@ Outline error responses use `{ "ok": false, "error": "..." }`. The plugin strips
 
 ## Background file operations
 
-Collection exports/imports and revision exports return a `FileOperation` result. Poll it with `fileOperations.info` or `fileOperations.list`. Document export returns Markdown content directly. Collection duplication also copies its published documents asynchronously; the returned collection can appear before that copy has finished.
+Collection exports/imports and revision exports return a `FileOperation` result. Poll it with `fileOperations.info` or `fileOperations.list`. Document export returns Markdown content directly; nested exports with `includeChildDocuments` are unsupported because they require a non-JSON `Accept` format. Collection duplication also copies its published documents asynchronously; the returned collection can appear before that copy has finished.
 
 ## Operations
 
@@ -39,7 +43,6 @@ Collection exports/imports and revision exports return a `FileOperation` result.
 | `attachments.createFromUrl` | `POST /attachments.createFromUrl` | [reference](https://getoutline.com/developers#tag/attachments/POST/attachments.createFromUrl) |
 | `auth.info` | `POST /auth.info` | [reference](https://getoutline.com/developers#tag/auth/POST/auth.info) |
 | `auth.config` | `POST /auth.config` | [reference](https://getoutline.com/developers#tag/auth/POST/auth.config) |
-| `auth.delete` | `POST /auth.delete` | [reference](https://getoutline.com/developers#tag/auth/POST/auth.delete) |
 | `collections.info` | `POST /collections.info` | [reference](https://getoutline.com/developers#tag/collections/POST/collections.info) |
 | `collections.documents` | `POST /collections.documents` | [reference](https://getoutline.com/developers#tag/collections/POST/collections.documents) |
 | `collections.list` | `POST /collections.list` | [reference](https://getoutline.com/developers#tag/collections/POST/collections.list) |
@@ -121,7 +124,6 @@ Collection exports/imports and revision exports return a `FileOperation` result.
 | `notifications.update` | `POST /notifications.update` | [reference](https://getoutline.com/developers#tag/notifications/POST/notifications.update) |
 | `notifications.update_all` | `POST /notifications.update_all` | [reference](https://getoutline.com/developers#tag/notifications/POST/notifications.update_all) |
 | `oauthAuthentications.list` | `POST /oauthAuthentications.list` | [reference](https://getoutline.com/developers#tag/oauthauthentications/POST/oauthAuthentications.list) |
-| `oauthAuthentications.delete` | `POST /oauthAuthentications.delete` | [reference](https://getoutline.com/developers#tag/oauthauthentications/POST/oauthAuthentications.delete) |
 | `oauthClients.info` | `POST /oauthClients.info` | [reference](https://getoutline.com/developers#tag/oauthclients/POST/oauthClients.info) |
 | `oauthClients.list` | `POST /oauthClients.list` | [reference](https://getoutline.com/developers#tag/oauthclients/POST/oauthClients.list) |
 | `oauthClients.create` | `POST /oauthClients.create` | [reference](https://getoutline.com/developers#tag/oauthclients/POST/oauthClients.create) |
