@@ -520,6 +520,7 @@ export const BaseProviders = [
 	'nextdns',
 	'northflank',
 	'notion',
+	'nozbeteams',
 	'ntfy',
 	'nutshell',
 	'ocrspace',
@@ -1359,6 +1360,7 @@ export const ProviderDisplayNames = {
 	nextdns: 'NextDNS',
 	northflank: 'Northflank',
 	notion: 'Notion',
+	nozbeteams: 'Nozbe Teams',
 	ntfy: 'ntfy',
 	nutshell: 'Nutshell',
 	ocrspace: 'OCR.space',
@@ -2205,6 +2207,7 @@ export type AllProviders =
 	| 'nextdns'
 	| 'northflank'
 	| 'notion'
+	| 'nozbeteams'
 	| 'ntfy'
 	| 'nutshell'
 	| 'ocrspace'
