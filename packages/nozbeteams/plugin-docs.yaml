@@ -26,7 +26,24 @@ apiNotes:
   teamMembers.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
   users.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
   businessMembers.update.put: The OpenAPI document defines only an unrestricted JSON object for this body and documents no writable field names.
-  csv.import.post: The provider documents optional `tasks` and `projects` CSV file fields. The plugin does not invent an exactly-one-field constraint that is absent from the schema.
+  tasks.list.get: |
+    The Nozbe API PDF's GET /tasks example uses the literal filters `ended_at=null` and `priority_position[ne]=null`; keep the bracketed query key unchanged. The OpenAPI `project_id` schema permits `task_me` as a query selector; path IDs remain 16-character IDs.
+  csv.import.post: |
+    The provider documents optional `tasks` and `projects` CSV file fields. The plugin does not invent an exactly-one-field constraint that is absent from the schema, and Nozbe publishes no CSV size limit. Corsair applies a local 25 MiB safety cap to URL, base64, data-URL, and Blob inputs. In the task example, replace the sample project ID with the target project's ID before importing.
+examples:
+  read:
+    path: attachments.getById.get
+    title: Get attachment metadata
+    args:
+      commentId: '0123456789ABCDEF'
+      fileId: 'FEDCBA9876543210'
+  write:
+    path: attachments.create.post
+    title: Create attachment metadata
+    args:
+      commentId: '0123456789ABCDEF'
+      body:
+        name: agenda.pdf
 apiExamples:
   teams.list.get:
     call: "{ query: { limit: 25, offset: 0 } }"
@@ -173,7 +190,7 @@ apiExamples:
   users.update.put:
     call: "{ id: '0123456789ABCDEF', body: {} }"
   csv.import.post:
-    call: "{ tasks: { base64: 'bmFtZSxwcm9qZWN0X2lk' } }"
+    call: "{ tasks: { base64: 'bmFtZSxwcm9qZWN0X2lkClByZXBhcmUgYWdlbmRhLDAxMjM0NTY3ODlBQkNERUYK' } }"
   businesses.list.get:
     call: "{ query: { limit: 25 } }"
   businesses.getById.get:

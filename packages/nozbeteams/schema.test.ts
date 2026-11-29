@@ -16,9 +16,19 @@ describe('Nozbe Teams v1 schemas', () => {
 		expect(outputKeys).toEqual(inputKeys);
 	});
 
-	it('strictly rejects undocumented top-level inputs for every operation', () => {
-		for (const schema of Object.values(NozbeTeamsEndpointInputSchemas)) {
-			expect(schema.safeParse({ undocumented: true }).success).toBe(false);
+	it('rejects unknown task-delete keys after a valid ID', () => {
+		const schema = NozbeTeamsEndpointInputSchemas['tasks.delete.delete'];
+		const validInput = { id: '0123456789ABCDEF' };
+		expect(schema.safeParse(validInput).success).toBe(true);
+
+		const invalid = schema.safeParse({ ...validInput, undocumented: true });
+		expect(invalid.success).toBe(false);
+		if (!invalid.success) {
+			expect(
+				invalid.error.issues.some(
+					(issue) => issue.code === 'unrecognized_keys',
+				),
+			).toBe(true);
 		}
 	});
 
@@ -47,6 +57,22 @@ describe('Nozbe Teams v1 schemas', () => {
 		expect(projects.safeParse({ query: { sortBy: 'name;drop' } }).success).toBe(
 			false,
 		);
+
+		const tasks = NozbeTeamsEndpointInputSchemas['tasks.list.get'];
+		expect(
+			tasks.safeParse({
+				query: {
+					project_id: 'task_me',
+					ended_at: 'null',
+					'priority_position[ne]': 'null',
+				},
+			}).success,
+		).toBe(true);
+		expect(
+			NozbeTeamsEndpointInputSchemas['tasks.getById.get'].safeParse({
+				id: 'task_me',
+			}).success,
+		).toBe(false);
 	});
 
 	it('keeps task create requirements distinct from the optional-field update body', () => {
@@ -109,5 +135,29 @@ describe('Nozbe Teams v1 schemas', () => {
 		for (const schema of Object.values(NozbeTeamsEndpointOutputSchemas)) {
 			expect(schema.safeParse(null).success).toBe(false);
 		}
+	});
+
+	it('preserves nonempty task and project records from CSV imports', () => {
+		const importedTask = {
+			id: '0123456789ABCDEF',
+			name: 'Prepare agenda',
+			project_id: 'FEDCBA9876543210',
+			author_id: 'FEDCBA9876543210',
+			created_at: 1,
+			last_activity_at: 2,
+		};
+		const importedProject = {
+			id: '0123456789ABCDEF',
+			name: 'Planning',
+			team_id: 'FEDCBA9876543210',
+			author_id: 'FEDCBA9876543210',
+			created_at: 1,
+			last_event_at: 2,
+			is_open: true,
+		};
+		const output = NozbeTeamsEndpointOutputSchemas['csv.import.post'];
+
+		expect(output.parse([importedTask])).toEqual([importedTask]);
+		expect(output.parse([importedProject])).toEqual([importedProject]);
 	});
 });

@@ -722,7 +722,7 @@ Import task or project records from CSV multipart files
 **Risk:** `write`
 
 ```ts
-await corsair.nozbeteams.api.csv.import.post({ tasks: { base64: 'bmFtZSxwcm9qZWN0X2lk' } });
+await corsair.nozbeteams.api.csv.import.post({ tasks: { base64: 'bmFtZSxwcm9qZWN0X2lkClByZXBhcmUgYWdlbmRhLDAxMjM0NTY3ODlBQkNERUYK' } });
 ```
 
 **Input**
@@ -732,7 +732,7 @@ await corsair.nozbeteams.api.csv.import.post({ tasks: { base64: 'bmFtZSxwcm9qZWN
 | `tasks` | `string \| object \| custom` | No | — |
 | `projects` | `string \| object \| custom` | No | — |
 
-The provider documents optional `tasks` and `projects` CSV file fields. The plugin does not invent an exactly-one-field constraint that is absent from the schema.
+The provider documents optional `tasks` and `projects` CSV file fields. The plugin does not invent an exactly-one-field constraint that is absent from the schema, and Nozbe publishes no CSV size limit. Corsair applies a local 25 MiB safety cap to URL, base64, data-URL, and Blob inputs. In the task example, replace the sample project ID with the target project's ID before importing.
 
 <AccordionGroup>
 <Accordion title="tasks full type">
@@ -776,6 +776,26 @@ string | {
 ```ts
 {
   id?: string,
+  name: string,
+  team_id: string,
+  author_id: string,
+  created_at: number,
+  ended_at?: number | null,
+  last_event_at: number,
+  last_seen_event_at?: number | null,
+  is_open: boolean,
+  is_favorite?: boolean,
+  is_single_actions?: boolean,
+  is_template?: boolean,
+  color?: elwis | felus | fluffy | luna | maja | pedro | rufus | toto | aquamarine | aubergine | blue | brown | burntsienna | darkgreen | deeppurple | dustpink | green | heather | indigo | karmin | lightblue | lightpink | mauve | midnight | navy | ocean | ocher | olive | orange | pink | purple | red | sand | stone | taupe | teal | ultramarine | yellow | amber | coral | plum | rosewood | sage | steel | null,
+  team_color?: elwis | felus | fluffy | luna | maja | pedro | rufus | toto | aquamarine | aubergine | blue | brown | burntsienna | darkgreen | deeppurple | dustpink | green | heather | indigo | karmin | lightblue | lightpink | mauve | midnight | navy | ocean | ocher | olive | orange | pink | purple | red | sand | stone | taupe | teal | ultramarine | yellow | amber | coral | plum | rosewood | sage | steel | null,
+  description?: string | null,
+  extra?: string | null,
+  preferences?: string | null,
+  sidebar_position?: number | null,
+  shared_team_id?: string | null
+}[] | {
+  id?: string,
   name?: string,
   project_id?: string,
   project_section_id?: string | null,
@@ -801,26 +821,6 @@ string | {
   time_spent?: number | null,
   type?: thread | null,
   extra?: string | null
-}[] | {
-  id?: string,
-  name: string,
-  team_id: string,
-  author_id: string,
-  created_at: number,
-  ended_at?: number | null,
-  last_event_at: number,
-  last_seen_event_at?: number | null,
-  is_open: boolean,
-  is_favorite?: boolean,
-  is_single_actions?: boolean,
-  is_template?: boolean,
-  color?: elwis | felus | fluffy | luna | maja | pedro | rufus | toto | aquamarine | aubergine | blue | brown | burntsienna | darkgreen | deeppurple | dustpink | green | heather | indigo | karmin | lightblue | lightpink | mauve | midnight | navy | ocean | ocher | olive | orange | pink | purple | red | sand | stone | taupe | teal | ultramarine | yellow | amber | coral | plum | rosewood | sage | steel | null,
-  team_color?: elwis | felus | fluffy | luna | maja | pedro | rufus | toto | aquamarine | aubergine | blue | brown | burntsienna | darkgreen | deeppurple | dustpink | green | heather | indigo | karmin | lightblue | lightpink | mauve | midnight | navy | ocean | ocher | olive | orange | pink | purple | red | sand | stone | taupe | teal | ultramarine | yellow | amber | coral | plum | rosewood | sage | steel | null,
-  description?: string | null,
-  extra?: string | null,
-  preferences?: string | null,
-  sidebar_position?: number | null,
-  shared_team_id?: string | null
 }[]
 ```
 </Accordion>
@@ -3056,6 +3056,8 @@ await corsair.nozbeteams.api.tasks.list.get({ query: { limit: 25, offset: 0, pro
 |------|------|----------|-------------|
 | `query` | `object` | No | — |
 
+The Nozbe API PDF's GET /tasks example uses the literal filters `ended_at=null` and `priority_position[ne]=null`; keep the bracketed query key unchanged. The OpenAPI `project_id` schema permits `task_me` as a query selector; path IDs remain 16-character IDs.
+
 <AccordionGroup>
 <Accordion title="query full type">
 
@@ -3065,7 +3067,11 @@ await corsair.nozbeteams.api.tasks.list.get({ query: { limit: 25, offset: 0, pro
   offset?: number,
   sortBy?: string,
   fields?: string,
-  project_id?: string
+  project_id?: string,
+  ended_at?: null,
+  priority_position[
+    ne
+  ]?: null
 }
 ```
 </Accordion>
@@ -4000,3 +4006,4 @@ The OpenAPI document defines only an unrestricted JSON object for this body and 
 
 
 ---
+

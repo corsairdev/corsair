@@ -11,6 +11,10 @@ type CsvFileInput = NonNullable<
 	NozbeTeamsEndpointInputs['csv.import.post']['tasks']
 >;
 
+// Nozbe publishes no CSV size limit; match Corsair's default public-file cap so
+// inline inputs cannot bypass the bound applied to URL-backed files.
+const CSV_MAX_BYTES = 25 * 1024 * 1024;
+
 // Multipart fields are generic transport values; FileInput resolution and the
 // endpoint input schema constrain their shape before this map is sent.
 async function toCsvFile(
@@ -19,9 +23,15 @@ async function toCsvFile(
 ): Promise<File | undefined> {
 	if (input === undefined) return undefined;
 	if (input instanceof Blob) {
+		if (input.size > CSV_MAX_BYTES) {
+			throw new Error('CSV file exceeds Corsair’s 25 MiB upload safety limit.');
+		}
 		return new File([input], filename, { type: 'text/csv' });
 	}
-	const resolved = await resolveFileInput(input, { fallbackName: filename });
+	const resolved = await resolveFileInput(input, {
+		fallbackName: filename,
+		maxBytes: CSV_MAX_BYTES,
+	});
 	return new File([resolved.bytes], resolved.filename || filename, {
 		type: 'text/csv',
 	});

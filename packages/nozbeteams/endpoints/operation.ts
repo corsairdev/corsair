@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { makeNozbeTeamsRequest } from '../client';
 import type { NozbeTeamsContext } from '../index';
 
@@ -13,6 +13,37 @@ type BuiltRequest = {
 	body?: Record<string, unknown>;
 	formData?: Record<string, unknown>;
 };
+
+// Operations have different input schemas; this reads `fields` only after they parse.
+function requestedFields(input: unknown): string | undefined {
+	if (typeof input !== 'object' || input === null || !('query' in input)) {
+		return undefined;
+	}
+	const query = input.query;
+	if (
+		typeof query !== 'object' ||
+		query === null ||
+		!('fields' in query) ||
+		typeof query.fields !== 'string'
+	) {
+		return undefined;
+	}
+	return query.fields;
+}
+
+function outputSchemaForFields(schema: z.ZodType, fields: string): z.ZodType {
+	if (schema instanceof z.ZodArray) {
+		return z.array(outputSchemaForFields(schema.element, fields));
+	}
+	if (schema instanceof z.ZodObject) {
+		const selected: Record<string, true> = {};
+		for (const field of fields.split(',')) {
+			if (Object.hasOwn(schema.shape, field)) selected[field] = true;
+		}
+		return schema.pick(selected);
+	}
+	return schema;
+}
 
 // Core accepts generic JSON objects and multipart field maps; the operation's
 // Zod input schema validates the concrete fields before building these records.
@@ -82,14 +113,20 @@ export function defineOperation<I extends z.ZodType, O extends z.ZodType>(
 			body: requestConfig.body,
 			formData: requestConfig.formData,
 		});
-		const parsedOutput = config.output.parse(response);
+		const fields = requestedFields(parsedInput);
+		const parsedOutput =
+			fields === undefined
+				? config.output.parse(response)
+				: outputSchemaForFields(config.output, fields).parse(response);
 		await logEventFromContext(
 			ctx,
 			`nozbeteams.${config.name}`,
 			{},
 			'completed',
 		);
-		return parsedOutput;
+		// A runtime `fields` selection can be partial; the public output type cannot
+		// express which comma-separated fields the caller selected.
+		return parsedOutput as z.output<O>;
 	};
 	// `unknown` is narrowed by the route-specific schema before dispatch.
 	const invoke = async (ctx: NozbeTeamsContext, input: unknown) =>

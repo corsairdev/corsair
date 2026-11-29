@@ -661,6 +661,9 @@ const TaskListInputSchema = z
 	.object({
 		query: PaginationQuerySchema.extend({
 			project_id: ProjectIdSchema.optional(),
+			// Nozbe's API PDF documents these LHS-bracket filters for GET /tasks.
+			ended_at: z.literal('null').optional(),
+			'priority_position[ne]': z.literal('null').optional(),
 		})
 			.strict()
 			.optional(),
@@ -953,7 +956,7 @@ export const NozbeTeamsEndpointOutputSchemas = {
 	'users.create.post': UserSchema,
 	'users.getById.get': UserSchema,
 	'users.update.put': UserSchema,
-	'csv.import.post': z.union([TaskArraySchema, ProjectArraySchema]),
+	'csv.import.post': z.union([ProjectArraySchema, TaskArraySchema]),
 	'businesses.list.get': BusinessArraySchema,
 	'businesses.getById.get': BusinessSchema,
 	'businessMembers.list.get': BusinessMemberArraySchema,

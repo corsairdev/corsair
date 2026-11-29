@@ -23,6 +23,7 @@ const mockedLog = jest.mocked(logEventFromContext);
 const ID = '0123456789ABCDEF';
 const OTHER_ID = 'FEDCBA9876543210';
 const API_KEY = 'test-nozbe-key';
+const CSV_MAX_BYTES = 25 * 1024 * 1024;
 
 type Context = Parameters<typeof nozbeTeamsEndpoints.teams.list.get>[0];
 
@@ -143,7 +144,7 @@ function inputFor(name: string): unknown {
 		return { commentId: ID, body: { name: 'agenda.pdf' } };
 	}
 	if (name.endsWith('.list')) return { query: { limit: 25, offset: 0 } };
-	if (name.endsWith('.getById')) return { id: ID, query: { fields: 'name' } };
+	if (name.endsWith('.getById')) return { id: ID };
 	if (name.endsWith('.delete')) return { id: ID };
 	if (name.endsWith('.update')) return { id: ID, body: {} };
 	if (name === 'projects.fromTemplate') return { id: ID, body: {} };
@@ -189,6 +190,41 @@ function inputFor(name: string): unknown {
 	const body = bodies[name];
 	if (body === undefined) throw new Error(`Missing input fixture for ${name}`);
 	return { body };
+}
+
+function expectedPathParams(name: string): Record<string, string> | undefined {
+	if (name === 'attachments.getById' || name === 'attachments.delete') {
+		return { comment_id: ID, file_id: OTHER_ID };
+	}
+	if (name === 'attachments.list' || name === 'attachments.create') {
+		return { comment_id: ID };
+	}
+	if (
+		name === 'projects.fromTemplate' ||
+		name.endsWith('.getById') ||
+		name.endsWith('.update') ||
+		name.endsWith('.delete')
+	) {
+		return { id: ID };
+	}
+	return undefined;
+}
+
+function expectedRequestFor(name: string, input: unknown) {
+	// Operation inputs are objects; their query and body values are the contract fixtures.
+	if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+		throw new Error(`Missing object input fixture for ${name}`);
+	}
+	const fixture = input as Record<string, unknown>;
+	const [method, path] = (expectedRoutes[name] ?? '').split(' ');
+	if (!method || !path) throw new Error(`Missing route fixture for ${name}`);
+	return {
+		method,
+		path,
+		pathParams: expectedPathParams(name),
+		query: fixture.query,
+		body: fixture.body,
+	};
 }
 
 // These response fixtures are provider-shaped values parsed by each operation output schema.
@@ -316,7 +352,7 @@ function responseFor(name: string): unknown {
 	if (name.startsWith('teamMembers.')) return teamMember;
 	if (name === 'users.list') return [user];
 	if (name.startsWith('users.')) return user;
-	if (name === 'csv.import') return [];
+	if (name === 'csv.import') return [task];
 	if (name === 'businesses.list') return [business];
 	if (name.startsWith('businesses.')) return business;
 	if (name === 'businessMembers.list') return [businessMember];
@@ -348,7 +384,7 @@ describe('Nozbe Teams endpoint registry', () => {
 			expect(route).toBe(`${operation.method} ${operation.path}`);
 
 			const input = inputFor(operation.name);
-			const expectedRequest = await operation.requestFromUnknown(input);
+			const expectedRequest = expectedRequestFor(operation.name, input);
 			const expectedResponse = responseFor(operation.name);
 			mockedRequest.mockResolvedValue(expectedResponse);
 
@@ -359,7 +395,7 @@ describe('Nozbe Teams endpoint registry', () => {
 			if (!lastCall) throw new Error('Expected an API request');
 			const requestOptions = lastCall[2];
 			if (!requestOptions) throw new Error('Expected request options');
-			expect(lastCall[0]).toBe(operation.path);
+			expect(lastCall[0]).toBe(expectedRequest.path);
 			expect(lastCall[1]).toBe(API_KEY);
 			expect(requestOptions).toMatchObject({
 				method: expectedRequest.method,
@@ -384,9 +420,95 @@ describe('Nozbe Teams endpoint registry', () => {
 
 	it('rejects undocumented input properties before network I/O on every operation', async () => {
 		for (const operation of Object.values(nozbeTeamsOperations)) {
+			const validInput = inputFor(operation.name);
+			expect(operation.input.safeParse(validInput).success).toBe(true);
+			if (
+				typeof validInput !== 'object' ||
+				validInput === null ||
+				Array.isArray(validInput)
+			) {
+				throw new Error(`Missing object input fixture for ${operation.name}`);
+			}
+			const inputWithUnknownKey = {
+				...validInput,
+				undocumented: true,
+			};
+			const parsed = operation.input.safeParse(inputWithUnknownKey);
+			expect(parsed.success).toBe(false);
+			if (!parsed.success) {
+				expect(
+					parsed.error.issues.some(
+						(issue) => issue.code === 'unrecognized_keys',
+					),
+				).toBe(true);
+			}
 			await expect(
-				operation.invoke(ctx, { undocumented: true }),
+				operation.invoke(ctx, inputWithUnknownKey),
 			).rejects.toThrow();
+		}
+		expect(mockedRequest).not.toHaveBeenCalled();
+	});
+
+	it('validates projected response fields and keeps full validation without a projection', async () => {
+		mockedRequest.mockResolvedValue([
+			{ id: ID, name: 'Projected task', author_id: 123 },
+		]);
+		await expect(
+			nozbeTeamsEndpoints.tasks.list.get(ctx, {
+				query: { fields: 'id,name' },
+			}),
+		).resolves.toEqual([{ id: ID, name: 'Projected task' }]);
+
+		mockedRequest.mockResolvedValue([{ id: ID, name: 'Projected task' }]);
+		await expect(nozbeTeamsEndpoints.tasks.list.get(ctx, {})).rejects.toThrow();
+
+		mockedRequest.mockResolvedValue({ name: 'Team' });
+		await expect(
+			nozbeTeamsEndpoints.teams.getById.get(ctx, {
+				id: ID,
+				query: { fields: 'name' },
+			}),
+		).resolves.toEqual({ name: 'Team' });
+
+		mockedRequest.mockResolvedValue({ name: 'Team' });
+		await expect(
+			nozbeTeamsEndpoints.teams.getById.get(ctx, { id: ID }),
+		).rejects.toThrow();
+	});
+
+	it('forwards the documented task filters including the bracketed key unchanged', async () => {
+		mockedRequest.mockResolvedValue([
+			{
+				id: ID,
+				name: 'Priority task',
+				author_id: OTHER_ID,
+				created_at: 1,
+				last_activity_at: 2,
+			},
+		]);
+		const query = {
+			project_id: 'task_me',
+			ended_at: 'null',
+			'priority_position[ne]': 'null',
+		};
+
+		await nozbeTeamsEndpoints.tasks.list.get(ctx, { query });
+
+		expect(mockedRequest.mock.calls[0]?.[2]?.query).toEqual(query);
+	});
+
+	it('bounds CSV Blob, base64, and data-URL inputs before network I/O', async () => {
+		const oversizedBase64 = 'A'.repeat(Math.ceil((CSV_MAX_BYTES + 1) / 3) * 4);
+		const inputs = [
+			{ tasks: new Blob([new Uint8Array(CSV_MAX_BYTES + 1)]) },
+			{ tasks: { base64: oversizedBase64 } },
+			{ tasks: { url: `data:text/csv;base64,${oversizedBase64}` } },
+		];
+
+		for (const input of inputs) {
+			await expect(
+				nozbeTeamsEndpoints.csv.import.post(ctx, input),
+			).rejects.toThrow(/limit/i);
 		}
 		expect(mockedRequest).not.toHaveBeenCalled();
 	});

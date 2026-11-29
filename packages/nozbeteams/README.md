@@ -105,7 +105,7 @@ All operations use the v1 API. The provider reference is the [interactive API re
 
 ## Pagination, errors, and data handling
 
-Collection routes that publish pagination accept `query.limit` (1–10,000; provider default 100), `query.offset` (0 or greater; provider default 0), `query.sortBy`, and `query.fields`. The plugin only exposes query filters documented on the specific route. IDs are validated as 16-character alphanumeric strings and URL-encoded as path parameters.
+Collection routes that publish pagination accept `query.limit` (1–10,000; provider default 100), `query.offset` (0 or greater; provider default 0), `query.sortBy`, and `query.fields`. The plugin only exposes query filters documented on the specific route. Path IDs are validated as 16-character alphanumeric strings and URL-encoded as path parameters. For `tasks.list.get`, `query.project_id` also accepts Nozbe's documented `task_me` selector; it is not a path ID.
 
 The OpenAPI document does not publish rate limits or a structured error-body contract. HTTP 429 responses retain `Retry-After` information from Corsair's shared transport; this plugin does not add a second retry loop. Error messages omit provider bodies and original request payloads to avoid exposing task, comment, or user data. Successful calls log only the operation name and an empty, non-sensitive event payload.
 
