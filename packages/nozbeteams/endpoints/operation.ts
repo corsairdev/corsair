@@ -31,7 +31,10 @@ function requestedFields(input: unknown): string | undefined {
 	return query.fields;
 }
 
-function outputSchemaForFields(schema: z.ZodType, fields: string): z.ZodType {
+function outputSchemaForFields(
+	schema: z.core.$ZodType,
+	fields: string,
+): z.core.$ZodType {
 	if (schema instanceof z.ZodArray) {
 		return z.array(outputSchemaForFields(schema.element, fields));
 	}
@@ -117,7 +120,7 @@ export function defineOperation<I extends z.ZodType, O extends z.ZodType>(
 		const parsedOutput =
 			fields === undefined
 				? config.output.parse(response)
-				: outputSchemaForFields(config.output, fields).parse(response);
+				: z.parse(outputSchemaForFields(config.output, fields), response);
 		await logEventFromContext(
 			ctx,
 			`nozbeteams.${config.name}`,

@@ -412,7 +412,7 @@ describe('Nozbe Teams endpoint registry', () => {
 				expect(uploadedFile.name).toBe('tasks.csv');
 				expect(await uploadedFile.text()).toContain('name,project_id');
 			} else {
-				expect(requestOptions.formData).toEqual(expectedRequest.formData);
+				expect(requestOptions.formData).toBeUndefined();
 			}
 		}
 		expect(mockedRequest).toHaveBeenCalledTimes(78);
@@ -490,7 +490,7 @@ describe('Nozbe Teams endpoint registry', () => {
 			project_id: 'task_me',
 			ended_at: 'null',
 			'priority_position[ne]': 'null',
-		};
+		} as const;
 
 		await nozbeTeamsEndpoints.tasks.list.get(ctx, { query });
 
