@@ -1,180 +1,264 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import * as backlinks from './schemas/backlinks';
+import * as common from './schemas/common';
+import * as domainAnalytics from './schemas/domain-analytics';
+import * as keywords from './schemas/keywords';
+import * as organicSearch from './schemas/organic-search';
+import * as paidSearch from './schemas/paid-search';
+import * as projects from './schemas/projects';
+import * as shoppingAds from './schemas/shopping-ads';
 
-const FORBIDDEN_PROJECT_NAME_CHARS_RE = /[~`!#%'^&*=[\]\\/{}|":<>?]/;
-
-export const ProjectIdSchema = z.union([
-	z.number().int().positive(),
-	z.string().regex(/^[1-9]\d*$/, 'project_id must be a positive integer'),
-]);
-
-export type ProjectId = z.infer<typeof ProjectIdSchema>;
-
-export const ProjectScopeSchema = z.enum(['OWN', 'ALL', 'SHARED', 'CORPORATE']);
-
-export type ProjectScope = z.infer<typeof ProjectScopeSchema>;
-
-const ProjectNameSchema = z
-	.string()
-	.trim()
-	.min(1, 'project_name must not be empty')
-	.refine(
-		(name) => !FORBIDDEN_PROJECT_NAME_CHARS_RE.test(name),
-		'project_name cannot contain ~, `, !, #, %, \', ^, &, *, =, [, ], \\, /, {, }, |, ", :, <, >, or ?',
-	);
-
-const ProjectDomainSchema = z
-	.string()
-	.trim()
-	.min(1, 'domain must not be empty')
-	.refine(
-		(domain) => !/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(domain),
-		'domain must be provided without a protocol (e.g. example.com)',
-	);
-
-export const SemrushProjectPermissionsSchema = z.looseObject({
-	read: z.boolean(),
-	edit: z.boolean(),
-	delete: z.boolean(),
-	share: z.boolean(),
-	downgraded: z.boolean(),
-});
-
-export type SemrushProjectPermissions = z.infer<
-	typeof SemrushProjectPermissionsSchema
->;
-
-export const SemrushProjectToolSchema = z.looseObject({
-	name: z.string(),
-});
-
-export type SemrushProjectTool = z.infer<typeof SemrushProjectToolSchema>;
-
-export const SemrushProjectSchema = z.looseObject({
-	project_id: z.number().int(),
-	project_name: z.string(),
-	domain: z.string(),
-	domain_unicode: z.string(),
-	owner_id: z.number().int(),
-	permissions: SemrushProjectPermissionsSchema,
-	tools: z.array(SemrushProjectToolSchema),
-});
-
-export type SemrushProject = z.infer<typeof SemrushProjectSchema>;
-
-export const SemrushResponseMetaSchema = z.looseObject({
-	request_id: z.string(),
-	status_code: z.number().int(),
-	success: z.boolean(),
-});
-
-export type SemrushResponseMeta = z.infer<typeof SemrushResponseMetaSchema>;
-
-export const SemrushProjectsListMetaSchema = SemrushResponseMetaSchema.extend({
-	scope: ProjectScopeSchema,
-	limit: z.number().int(),
-	offset: z.number().int(),
-	total_count: z.number().int(),
-});
-
-export type SemrushProjectsListMeta = z.infer<
-	typeof SemrushProjectsListMetaSchema
->;
-
-export const ProjectsListInputSchema = z.object({
-	scope: ProjectScopeSchema.optional(),
-	limit: z.number().int().min(1).max(1000).optional(),
-	offset: z.number().int().min(0).optional(),
-});
-
-export type ProjectsListInput = z.infer<typeof ProjectsListInputSchema>;
-
-export const ProjectsListOutputSchema = z.looseObject({
-	meta: SemrushProjectsListMetaSchema,
-	data: z.array(SemrushProjectSchema),
-});
-
-export type ProjectsListOutput = z.infer<typeof ProjectsListOutputSchema>;
-
-export const ProjectsGetInputSchema = z.object({
-	project_id: ProjectIdSchema,
-});
-
-export type ProjectsGetInput = z.infer<typeof ProjectsGetInputSchema>;
-
-export const ProjectsGetOutputSchema = z.looseObject({
-	meta: SemrushResponseMetaSchema,
-	data: SemrushProjectSchema,
-});
-
-export type ProjectsGetOutput = z.infer<typeof ProjectsGetOutputSchema>;
-
-export const ProjectsCreateInputSchema = z.object({
-	domain: ProjectDomainSchema,
-	project_name: ProjectNameSchema,
-});
-
-export type ProjectsCreateInput = z.infer<typeof ProjectsCreateInputSchema>;
-
-export const ProjectsCreateOutputSchema = z.looseObject({
-	meta: SemrushResponseMetaSchema,
-	data: SemrushProjectSchema,
-});
-
-export type ProjectsCreateOutput = z.infer<typeof ProjectsCreateOutputSchema>;
-
-export const ProjectsUpdateInputSchema = z.object({
-	project_id: ProjectIdSchema,
-	project_name: ProjectNameSchema.optional(),
-});
-
-export type ProjectsUpdateInput = z.infer<typeof ProjectsUpdateInputSchema>;
-
-export const ProjectsUpdateOutputSchema = z.looseObject({
-	meta: SemrushResponseMetaSchema,
-	data: SemrushProjectSchema,
-});
-
-export type ProjectsUpdateOutput = z.infer<typeof ProjectsUpdateOutputSchema>;
-
-export const ProjectsDeleteInputSchema = z.object({
-	project_id: ProjectIdSchema,
-});
-
-export type ProjectsDeleteInput = z.infer<typeof ProjectsDeleteInputSchema>;
-
-export const ProjectsDeleteOutputSchema = z.looseObject({
-	meta: SemrushResponseMetaSchema,
-	data: z.looseObject({
-		project_id: z.number().int(),
-	}),
-});
-
-export type ProjectsDeleteOutput = z.infer<typeof ProjectsDeleteOutputSchema>;
+export * from './schemas/backlinks';
+export * from './schemas/common';
+export * from './schemas/domain-analytics';
+export * from './schemas/domain-analytics-shared';
+export * from './schemas/keywords';
+export * from './schemas/organic-search';
+export * from './schemas/paid-search';
+export * from './schemas/projects';
+export * from './schemas/shopping-ads';
 
 export const SemrushEndpointInputSchemas = {
-	projectsList: ProjectsListInputSchema,
-	projectsGet: ProjectsGetInputSchema,
-	projectsCreate: ProjectsCreateInputSchema,
-	projectsUpdate: ProjectsUpdateInputSchema,
-	projectsDelete: ProjectsDeleteInputSchema,
+	// Projects (5)
+	projectsList: projects.ProjectsListInputSchema,
+	projectsGet: projects.ProjectsGetInputSchema,
+	projectsCreate: projects.ProjectsCreateInputSchema,
+	projectsUpdate: projects.ProjectsUpdateInputSchema,
+	projectsDelete: projects.ProjectsDeleteInputSchema,
+
+	// Keyword Reports (3)
+	keywordsMetrics: keywords.KeywordsMetricsInputSchema,
+	keywordsBroadMatch: keywords.KeywordsBroadMatchInputSchema,
+	keywordsRelated: keywords.KeywordsRelatedInputSchema,
+
+	// Backlinks (11)
+	backlinksOverview: backlinks.BacklinksOverviewInputSchema,
+	backlinksSummary: backlinks.BacklinksSummaryInputSchema,
+	backlinksLinks: backlinks.BacklinksLinksInputSchema,
+	backlinksRefDomains: backlinks.BacklinksRefDomainsInputSchema,
+	backlinksRefIps: backlinks.BacklinksRefIpsInputSchema,
+	backlinksPages: backlinks.BacklinksPagesInputSchema,
+	backlinksAnchors: backlinks.BacklinksAnchorsInputSchema,
+	backlinksScoreProfile: backlinks.BacklinksScoreProfileInputSchema,
+	backlinksCompetitors: backlinks.BacklinksCompetitorsInputSchema,
+	backlinksComparison: backlinks.BacklinksComparisonInputSchema,
+	backlinksMatrix: backlinks.BacklinksMatrixInputSchema,
+
+	// Domain Analytics Overview & Rankings (5)
+	domainAnalyticsSupportedCountries:
+		domainAnalytics.DomainAnalyticsSupportedCountriesInputSchema,
+	domainAnalyticsDomainRankingsMonthly:
+		domainAnalytics.DomainRankingsMonthlyInputSchema,
+	domainAnalyticsDomainRankingsMonthlyTotal:
+		domainAnalytics.DomainRankingsMonthlyTotalInputSchema,
+	domainAnalyticsDomainSummariesMonthly:
+		domainAnalytics.DomainSummariesMonthlyInputSchema,
+	domainAnalyticsDomainSummariesTrendMonthly:
+		domainAnalytics.DomainSummariesTrendMonthlyInputSchema,
+
+	// Organic Search (14)
+	organicSearchKeywordsMonthly: organicSearch.OrganicKeywordsMonthlyInputSchema,
+	organicSearchKeywordsMonthlyTotal:
+		organicSearch.OrganicKeywordsMonthlyTotalInputSchema,
+	organicSearchKeywordsChangesMonthly:
+		organicSearch.OrganicKeywordsChangesMonthlyInputSchema,
+	organicSearchKeywordsChangesMonthlyTotal:
+		organicSearch.OrganicKeywordsChangesMonthlyTotalInputSchema,
+	organicSearchPagesMonthly: organicSearch.OrganicPagesMonthlyInputSchema,
+	organicSearchPagesMonthlyTotal:
+		organicSearch.OrganicPagesMonthlyTotalInputSchema,
+	organicSearchPagesChangesMonthly:
+		organicSearch.OrganicPagesChangesMonthlyInputSchema,
+	organicSearchPagesChangesMonthlyTotal:
+		organicSearch.OrganicPagesChangesMonthlyTotalInputSchema,
+	organicSearchCompetitorsMonthly:
+		organicSearch.OrganicCompetitorsMonthlyInputSchema,
+	organicSearchCompetitorsMonthlyTotal:
+		organicSearch.OrganicCompetitorsMonthlyTotalInputSchema,
+	organicSearchSubdomainsMonthly:
+		organicSearch.OrganicSubdomainsMonthlyInputSchema,
+	organicSearchSubdomainsMonthlyTotal:
+		organicSearch.OrganicSubdomainsMonthlyTotalInputSchema,
+	organicSearchRankingsTrendMonthly:
+		organicSearch.OrganicRankingsTrendMonthlyInputSchema,
+	organicSearchSerpResultsMonthly:
+		organicSearch.OrganicSerpResultsMonthlyInputSchema,
+
+	// Keyword Gap (3)
+	keywordGapMonthly: domainAnalytics.KeywordGapMonthlyInputSchema,
+	keywordGapMonthlyCounts: domainAnalytics.KeywordGapMonthlyCountsInputSchema,
+	keywordGapOverlapsMonthly:
+		domainAnalytics.KeywordGapOverlapsMonthlyInputSchema,
+
+	// Paid Search (19)
+	paidSearchAdvertisementsMonthly:
+		paidSearch.PaidSearchAdvertisementsMonthlyInputSchema,
+	paidSearchAdvertisementsMonthlyTotal:
+		paidSearch.PaidSearchAdvertisementsMonthlyTotalInputSchema,
+	paidSearchKeywordsMonthly: paidSearch.PaidSearchKeywordsMonthlyInputSchema,
+	paidSearchKeywordsMonthlyTotal:
+		paidSearch.PaidSearchKeywordsMonthlyTotalInputSchema,
+	paidSearchKeywordsChangesMonthly:
+		paidSearch.PaidSearchKeywordsChangesMonthlyInputSchema,
+	paidSearchKeywordsChangesMonthlyTotal:
+		paidSearch.PaidSearchKeywordsChangesMonthlyTotalInputSchema,
+	paidSearchPagesMonthly: paidSearch.PaidSearchPagesMonthlyInputSchema,
+	paidSearchPagesMonthlyTotal:
+		paidSearch.PaidSearchPagesMonthlyTotalInputSchema,
+	paidSearchCompetitorsMonthly:
+		paidSearch.PaidSearchCompetitorsMonthlyInputSchema,
+	paidSearchCompetitorsMonthlyTotal:
+		paidSearch.PaidSearchCompetitorsMonthlyTotalInputSchema,
+	paidSearchSubdomainsMonthly:
+		paidSearch.PaidSearchSubdomainsMonthlyInputSchema,
+	paidSearchSubdomainsMonthlyTotal:
+		paidSearch.PaidSearchSubdomainsMonthlyTotalInputSchema,
+	paidSearchCoverage12Month: paidSearch.PaidSearchCoverage12MonthInputSchema,
+	paidSearchCoverage12MonthTotal:
+		paidSearch.PaidSearchCoverage12MonthTotalInputSchema,
+	paidSearchRankingsTrendMonthly:
+		paidSearch.PaidSearchRankingsTrendMonthlyInputSchema,
+	paidSearchKeywordAdvertisementsMonthly:
+		paidSearch.PaidSearchKeywordAdvertisementsMonthlyInputSchema,
+	paidSearchKeywordAdvertisementsMonthlyTotal:
+		paidSearch.PaidSearchKeywordAdvertisementsMonthlyTotalInputSchema,
+	paidSearchKeywordAdvertisersMonthly:
+		paidSearch.PaidSearchKeywordAdvertisersMonthlyInputSchema,
+	paidSearchKeywordAdvertisersMonthlyTotal:
+		paidSearch.PaidSearchKeywordAdvertisersMonthlyTotalInputSchema,
+
+	// Shopping Ads (9)
+	shoppingAdsMonthly: shoppingAds.ShoppingAdsMonthlyInputSchema,
+	shoppingAdsMonthlyTotal: shoppingAds.ShoppingAdsMonthlyTotalInputSchema,
+	shoppingAdsCompetitorsMonthly:
+		shoppingAds.ShoppingAdsCompetitorsMonthlyInputSchema,
+	shoppingAdsCompetitorsMonthlyTotal:
+		shoppingAds.ShoppingAdsCompetitorsMonthlyTotalInputSchema,
+	shoppingAdsKeywordsMonthly: shoppingAds.ShoppingAdsKeywordsMonthlyInputSchema,
+	shoppingAdsKeywordsMonthlyTotal:
+		shoppingAds.ShoppingAdsKeywordsMonthlyTotalInputSchema,
+	shoppingAdsOverviewTrendMonthly:
+		shoppingAds.ShoppingAdsOverviewTrendMonthlyInputSchema,
+	shoppingAdsKeywordMonthly: shoppingAds.ShoppingAdsKeywordMonthlyInputSchema,
+	shoppingAdsKeywordMonthlyTotal:
+		shoppingAds.ShoppingAdsKeywordMonthlyTotalInputSchema,
 } as const;
 
 export const SemrushEndpointOutputSchemas = {
-	projectsList: ProjectsListOutputSchema,
-	projectsGet: ProjectsGetOutputSchema,
-	projectsCreate: ProjectsCreateOutputSchema,
-	projectsUpdate: ProjectsUpdateOutputSchema,
-	projectsDelete: ProjectsDeleteOutputSchema,
+	// Projects (5)
+	projectsList: projects.ProjectsListOutputSchema,
+	projectsGet: projects.ProjectsGetOutputSchema,
+	projectsCreate: projects.ProjectsCreateOutputSchema,
+	projectsUpdate: projects.ProjectsUpdateOutputSchema,
+	projectsDelete: projects.ProjectsDeleteOutputSchema,
+
+	// Keyword Reports (3)
+	keywordsMetrics: keywords.KeywordsMetricsOutputSchema,
+	keywordsBroadMatch: keywords.KeywordsBroadMatchOutputSchema,
+	keywordsRelated: keywords.KeywordsRelatedOutputSchema,
+
+	// Backlinks (11)
+	backlinksOverview: backlinks.BacklinksOverviewOutputSchema,
+	backlinksSummary: backlinks.BacklinksSummaryOutputSchema,
+	backlinksLinks: backlinks.BacklinksLinksOutputSchema,
+	backlinksRefDomains: backlinks.BacklinksRefDomainsOutputSchema,
+	backlinksRefIps: backlinks.BacklinksRefIpsOutputSchema,
+	backlinksPages: backlinks.BacklinksPagesOutputSchema,
+	backlinksAnchors: backlinks.BacklinksAnchorsOutputSchema,
+	backlinksScoreProfile: backlinks.BacklinksScoreProfileOutputSchema,
+	backlinksCompetitors: backlinks.BacklinksCompetitorsOutputSchema,
+	backlinksComparison: backlinks.BacklinksComparisonOutputSchema,
+	backlinksMatrix: backlinks.BacklinksMatrixOutputSchema,
+
+	// Domain Analytics Overview & Rankings (5)
+	domainAnalyticsSupportedCountries:
+		domainAnalytics.DomainAnalyticsSupportedCountriesOutputSchema,
+	domainAnalyticsDomainRankingsMonthly:
+		domainAnalytics.DomainRankingsMonthlyOutputSchema,
+	domainAnalyticsDomainRankingsMonthlyTotal: common.SemrushTotalOutputSchema,
+	domainAnalyticsDomainSummariesMonthly:
+		domainAnalytics.DomainSummariesMonthlyOutputSchema,
+	domainAnalyticsDomainSummariesTrendMonthly:
+		domainAnalytics.DomainSummariesTrendMonthlyOutputSchema,
+
+	// Organic Search (14)
+	organicSearchKeywordsMonthly:
+		organicSearch.OrganicKeywordsMonthlyOutputSchema,
+	organicSearchKeywordsMonthlyTotal: common.SemrushTotalOutputSchema,
+	organicSearchKeywordsChangesMonthly:
+		organicSearch.OrganicKeywordsChangesMonthlyOutputSchema,
+	organicSearchKeywordsChangesMonthlyTotal: common.SemrushTotalOutputSchema,
+	organicSearchPagesMonthly: organicSearch.OrganicPagesMonthlyOutputSchema,
+	organicSearchPagesMonthlyTotal: common.SemrushTotalOutputSchema,
+	organicSearchPagesChangesMonthly:
+		organicSearch.OrganicPagesChangesMonthlyOutputSchema,
+	organicSearchPagesChangesMonthlyTotal: common.SemrushTotalOutputSchema,
+	organicSearchCompetitorsMonthly:
+		organicSearch.OrganicCompetitorsMonthlyOutputSchema,
+	organicSearchCompetitorsMonthlyTotal: common.SemrushTotalOutputSchema,
+	organicSearchSubdomainsMonthly:
+		organicSearch.OrganicSubdomainsMonthlyOutputSchema,
+	organicSearchSubdomainsMonthlyTotal: common.SemrushTotalOutputSchema,
+	organicSearchRankingsTrendMonthly:
+		organicSearch.OrganicRankingsTrendMonthlyOutputSchema,
+	organicSearchSerpResultsMonthly:
+		organicSearch.OrganicSerpResultsMonthlyOutputSchema,
+
+	// Keyword Gap (3)
+	keywordGapMonthly: domainAnalytics.KeywordGapMonthlyOutputSchema,
+	keywordGapMonthlyCounts: domainAnalytics.KeywordGapMonthlyCountsOutputSchema,
+	keywordGapOverlapsMonthly:
+		domainAnalytics.KeywordGapOverlapsMonthlyOutputSchema,
+
+	// Paid Search (19)
+	paidSearchAdvertisementsMonthly:
+		paidSearch.PaidSearchAdvertisementsMonthlyOutputSchema,
+	paidSearchAdvertisementsMonthlyTotal: common.SemrushTotalOutputSchema,
+	paidSearchKeywordsMonthly: paidSearch.PaidSearchKeywordsMonthlyOutputSchema,
+	paidSearchKeywordsMonthlyTotal: common.SemrushTotalOutputSchema,
+	paidSearchKeywordsChangesMonthly:
+		paidSearch.PaidSearchKeywordsChangesMonthlyOutputSchema,
+	paidSearchKeywordsChangesMonthlyTotal: common.SemrushTotalOutputSchema,
+	paidSearchPagesMonthly: paidSearch.PaidSearchPagesMonthlyOutputSchema,
+	paidSearchPagesMonthlyTotal: common.SemrushTotalOutputSchema,
+	paidSearchCompetitorsMonthly:
+		paidSearch.PaidSearchCompetitorsMonthlyOutputSchema,
+	paidSearchCompetitorsMonthlyTotal: common.SemrushTotalOutputSchema,
+	paidSearchSubdomainsMonthly:
+		paidSearch.PaidSearchSubdomainsMonthlyOutputSchema,
+	paidSearchSubdomainsMonthlyTotal: common.SemrushTotalOutputSchema,
+	paidSearchCoverage12Month: paidSearch.PaidSearchCoverage12MonthOutputSchema,
+	paidSearchCoverage12MonthTotal: common.SemrushTotalOutputSchema,
+	paidSearchRankingsTrendMonthly:
+		paidSearch.PaidSearchRankingsTrendMonthlyOutputSchema,
+	paidSearchKeywordAdvertisementsMonthly:
+		paidSearch.PaidSearchKeywordAdvertisementsMonthlyOutputSchema,
+	paidSearchKeywordAdvertisementsMonthlyTotal: common.SemrushTotalOutputSchema,
+	paidSearchKeywordAdvertisersMonthly:
+		paidSearch.PaidSearchKeywordAdvertisersMonthlyOutputSchema,
+	paidSearchKeywordAdvertisersMonthlyTotal: common.SemrushTotalOutputSchema,
+
+	// Shopping Ads (9)
+	shoppingAdsMonthly: shoppingAds.ShoppingAdsMonthlyOutputSchema,
+	shoppingAdsMonthlyTotal: common.SemrushTotalOutputSchema,
+	shoppingAdsCompetitorsMonthly:
+		shoppingAds.ShoppingAdsCompetitorsMonthlyOutputSchema,
+	shoppingAdsCompetitorsMonthlyTotal: common.SemrushTotalOutputSchema,
+	shoppingAdsKeywordsMonthly:
+		shoppingAds.ShoppingAdsKeywordsMonthlyOutputSchema,
+	shoppingAdsKeywordsMonthlyTotal: common.SemrushTotalOutputSchema,
+	shoppingAdsOverviewTrendMonthly:
+		shoppingAds.ShoppingAdsOverviewTrendMonthlyOutputSchema,
+	shoppingAdsKeywordMonthly: shoppingAds.ShoppingAdsKeywordMonthlyOutputSchema,
+	shoppingAdsKeywordMonthlyTotal: common.SemrushTotalOutputSchema,
 } as const;
 
+export type SemrushEndpointKey = keyof typeof SemrushEndpointInputSchemas;
+
 export type SemrushEndpointInputs = {
-	[K in keyof typeof SemrushEndpointInputSchemas]: z.infer<
-		(typeof SemrushEndpointInputSchemas)[K]
-	>;
+	[K in SemrushEndpointKey]: z.infer<(typeof SemrushEndpointInputSchemas)[K]>;
 };
 
 export type SemrushEndpointOutputs = {
-	[K in keyof typeof SemrushEndpointOutputSchemas]: z.infer<
-		(typeof SemrushEndpointOutputSchemas)[K]
-	>;
+	[K in SemrushEndpointKey]: z.infer<(typeof SemrushEndpointOutputSchemas)[K]>;
 };
