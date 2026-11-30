@@ -2462,6 +2462,7 @@ export type AllProviders =
 	| 'turbotpipes'
 	| 'turso'
 	| 'twelvedata'
+	| 'twentyfirst'
 	| 'twentyonerisk'
 	| 'twilio'
 	| 'twitter'
