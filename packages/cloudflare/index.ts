@@ -1,5 +1,4 @@
 import type {
-	AuthTypes,
 	BindEndpoints,
 	CorsairEndpoint,
 	CorsairErrorHandler,
@@ -11,296 +10,83 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
+import type { CloudflareAuthOptions } from './auth';
+import { cloudflareAccountFields } from './auth';
+import { tryGetStoredKey } from './client';
 import {
-	DNSEndpoints,
-	RulesetsEndpoints,
-	WorkerRoutesEndpoints,
-	WorkersEndpoints,
-	ZonesEndpoints,
-} from './endpoints';
+	cloudflareEndpointSchemas,
+	cloudflareEndpointsNested,
+	cloudflareEndpointMeta as generatedEndpointMeta,
+} from './endpoints/catalog';
 import type {
 	CloudflareEndpointInputs,
 	CloudflareEndpointOutputs,
-} from './endpoints/types';
-import {
-	CloudflareEndpointInputSchemas,
-	CloudflareEndpointOutputSchemas,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { CloudflareSchema } from './schema';
 import { matchCloudflareTenantWebhook } from './webhooks/tenant-matcher';
 
-export type CloudflarePluginOptions = {
+export type CloudflarePluginOptions = CloudflareAuthOptions & {
 	authType?: PickAuth<'api_key'>;
+	/**
+	 * A Cloudflare API token (My Profile or Manage Account > API Tokens), or an
+	 * OAuth access token. Its permissions decide which operations work.
+	 */
 	key?: string;
 	hooks?: InternalCloudflarePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof cloudflareEndpointsNested>;
 };
 
+/**
+ * One API token per connected account, with the account id beside it: routes
+ * under `/accounts/{account_id}` use it when a call leaves `account_id` out
+ * (auth.ts reads it).
+ *
+ * An OAuth connection would add `oauth_2: { account: cloudflareAccountFields }`
+ * here: the access token goes out as the same bearer token, so only the
+ * keyBuilder (read `get_access_token`) and the OAuth app config change.
+ */
+export const cloudflareAuthConfig = {
+	api_key: {
+		account: cloudflareAccountFields,
+	},
+} as const satisfies PluginAuthConfig;
+
 export type CloudflareContext = CorsairPluginContext<
 	typeof CloudflareSchema,
-	CloudflarePluginOptions
+	CloudflarePluginOptions,
+	undefined,
+	typeof cloudflareAuthConfig
 >;
 
-export type CloudflareKeyBuilderContext =
-	KeyBuilderContext<CloudflarePluginOptions>;
+export type CloudflareKeyBuilderContext = KeyBuilderContext<
+	CloudflarePluginOptions,
+	typeof cloudflareAuthConfig
+>;
 
 export type CloudflareBoundEndpoints = BindEndpoints<
 	typeof cloudflareEndpointsNested
 >;
 
-type CloudflareEndpoint<K extends keyof CloudflareEndpointOutputs> =
-	CorsairEndpoint<
-		CloudflareContext,
-		CloudflareEndpointInputs[K],
-		CloudflareEndpointOutputs[K]
-	>;
-
 export type CloudflareEndpoints = {
-	zonesList: CloudflareEndpoint<'zonesList'>;
-	zonesGet: CloudflareEndpoint<'zonesGet'>;
-	zonesCreate: CloudflareEndpoint<'zonesCreate'>;
-	zonesEdit: CloudflareEndpoint<'zonesEdit'>;
-	zonesDelete: CloudflareEndpoint<'zonesDelete'>;
-	dnsList: CloudflareEndpoint<'dnsList'>;
-	dnsGet: CloudflareEndpoint<'dnsGet'>;
-	dnsCreate: CloudflareEndpoint<'dnsCreate'>;
-	dnsEdit: CloudflareEndpoint<'dnsEdit'>;
-	dnsDelete: CloudflareEndpoint<'dnsDelete'>;
-	workersList: CloudflareEndpoint<'workersList'>;
-	workersGet: CloudflareEndpoint<'workersGet'>;
-	workersUpload: CloudflareEndpoint<'workersUpload'>;
-	workersDelete: CloudflareEndpoint<'workersDelete'>;
-	workerRoutesList: CloudflareEndpoint<'workerRoutesList'>;
-	workerRoutesGet: CloudflareEndpoint<'workerRoutesGet'>;
-	workerRoutesCreate: CloudflareEndpoint<'workerRoutesCreate'>;
-	workerRoutesEdit: CloudflareEndpoint<'workerRoutesEdit'>;
-	workerRoutesDelete: CloudflareEndpoint<'workerRoutesDelete'>;
-	rulesetsList: CloudflareEndpoint<'rulesetsList'>;
-	rulesetsGet: CloudflareEndpoint<'rulesetsGet'>;
-	rulesetsCreate: CloudflareEndpoint<'rulesetsCreate'>;
-	rulesetsUpdate: CloudflareEndpoint<'rulesetsUpdate'>;
-	rulesetsDelete: CloudflareEndpoint<'rulesetsDelete'>;
+	[Id in keyof CloudflareEndpointOutputs]: CorsairEndpoint<
+		CloudflareContext,
+		CloudflareEndpointInputs[Id],
+		CloudflareEndpointOutputs[Id]
+	>;
 };
 
-const cloudflareEndpointsNested = {
-	zones: ZonesEndpoints,
-	dns: DNSEndpoints,
-	workers: {
-		scripts: WorkersEndpoints,
-		routes: WorkerRoutesEndpoints,
-	},
-	rulesets: RulesetsEndpoints,
-} as const;
+export { cloudflareEndpointSchemas };
 
-export const cloudflareEndpointSchemas = {
-	'zones.list': {
-		input: CloudflareEndpointInputSchemas.zonesList,
-		output: CloudflareEndpointOutputSchemas.zonesList,
-	},
-	'zones.get': {
-		input: CloudflareEndpointInputSchemas.zonesGet,
-		output: CloudflareEndpointOutputSchemas.zonesGet,
-	},
-	'zones.create': {
-		input: CloudflareEndpointInputSchemas.zonesCreate,
-		output: CloudflareEndpointOutputSchemas.zonesCreate,
-	},
-	'zones.edit': {
-		input: CloudflareEndpointInputSchemas.zonesEdit,
-		output: CloudflareEndpointOutputSchemas.zonesEdit,
-	},
-	'zones.delete': {
-		input: CloudflareEndpointInputSchemas.zonesDelete,
-		output: CloudflareEndpointOutputSchemas.zonesDelete,
-	},
-	'dns.list': {
-		input: CloudflareEndpointInputSchemas.dnsList,
-		output: CloudflareEndpointOutputSchemas.dnsList,
-	},
-	'dns.get': {
-		input: CloudflareEndpointInputSchemas.dnsGet,
-		output: CloudflareEndpointOutputSchemas.dnsGet,
-	},
-	'dns.create': {
-		input: CloudflareEndpointInputSchemas.dnsCreate,
-		output: CloudflareEndpointOutputSchemas.dnsCreate,
-	},
-	'dns.edit': {
-		input: CloudflareEndpointInputSchemas.dnsEdit,
-		output: CloudflareEndpointOutputSchemas.dnsEdit,
-	},
-	'dns.delete': {
-		input: CloudflareEndpointInputSchemas.dnsDelete,
-		output: CloudflareEndpointOutputSchemas.dnsDelete,
-	},
-	'workers.scripts.list': {
-		input: CloudflareEndpointInputSchemas.workersList,
-		output: CloudflareEndpointOutputSchemas.workersList,
-	},
-	'workers.scripts.get': {
-		input: CloudflareEndpointInputSchemas.workersGet,
-		output: CloudflareEndpointOutputSchemas.workersGet,
-	},
-	'workers.scripts.upload': {
-		input: CloudflareEndpointInputSchemas.workersUpload,
-		output: CloudflareEndpointOutputSchemas.workersUpload,
-	},
-	'workers.scripts.delete': {
-		input: CloudflareEndpointInputSchemas.workersDelete,
-		output: CloudflareEndpointOutputSchemas.workersDelete,
-	},
-	'workers.routes.list': {
-		input: CloudflareEndpointInputSchemas.workerRoutesList,
-		output: CloudflareEndpointOutputSchemas.workerRoutesList,
-	},
-	'workers.routes.get': {
-		input: CloudflareEndpointInputSchemas.workerRoutesGet,
-		output: CloudflareEndpointOutputSchemas.workerRoutesGet,
-	},
-	'workers.routes.create': {
-		input: CloudflareEndpointInputSchemas.workerRoutesCreate,
-		output: CloudflareEndpointOutputSchemas.workerRoutesCreate,
-	},
-	'workers.routes.edit': {
-		input: CloudflareEndpointInputSchemas.workerRoutesEdit,
-		output: CloudflareEndpointOutputSchemas.workerRoutesEdit,
-	},
-	'workers.routes.delete': {
-		input: CloudflareEndpointInputSchemas.workerRoutesDelete,
-		output: CloudflareEndpointOutputSchemas.workerRoutesDelete,
-	},
-	'rulesets.list': {
-		input: CloudflareEndpointInputSchemas.rulesetsList,
-		output: CloudflareEndpointOutputSchemas.rulesetsList,
-	},
-	'rulesets.get': {
-		input: CloudflareEndpointInputSchemas.rulesetsGet,
-		output: CloudflareEndpointOutputSchemas.rulesetsGet,
-	},
-	'rulesets.create': {
-		input: CloudflareEndpointInputSchemas.rulesetsCreate,
-		output: CloudflareEndpointOutputSchemas.rulesetsCreate,
-	},
-	'rulesets.update': {
-		input: CloudflareEndpointInputSchemas.rulesetsUpdate,
-		output: CloudflareEndpointOutputSchemas.rulesetsUpdate,
-	},
-	'rulesets.delete': {
-		input: CloudflareEndpointInputSchemas.rulesetsDelete,
-		output: CloudflareEndpointOutputSchemas.rulesetsDelete,
-	},
-} as const;
+// One entry per operation, generated with the catalog (endpoints/catalog.ts).
+const cloudflareEndpointMeta =
+	generatedEndpointMeta satisfies RequiredPluginEndpointMeta<
+		typeof cloudflareEndpointsNested
+	>;
 
-const defaultAuthType: AuthTypes = 'api_key' as const;
-
-const cloudflareEndpointMeta = {
-	'zones.list': {
-		riskLevel: 'read',
-		description: 'List Cloudflare zones',
-	},
-	'zones.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a Cloudflare zone by ID',
-	},
-	'zones.create': {
-		riskLevel: 'write',
-		description: 'Create a new Cloudflare zone',
-	},
-	'zones.edit': {
-		riskLevel: 'write',
-		description: 'Update a Cloudflare zone',
-	},
-	'zones.delete': {
-		riskLevel: 'destructive',
-		description: 'Delete a Cloudflare zone',
-	},
-	'dns.list': {
-		riskLevel: 'read',
-		description: 'List DNS records for a zone',
-	},
-	'dns.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a DNS record by ID',
-	},
-	'dns.create': {
-		riskLevel: 'write',
-		description: 'Create a DNS record in a zone',
-	},
-	'dns.edit': {
-		riskLevel: 'write',
-		description: 'Update a DNS record',
-	},
-	'dns.delete': {
-		riskLevel: 'destructive',
-		description: 'Delete a DNS record',
-	},
-	'workers.scripts.list': {
-		riskLevel: 'read',
-		description: 'List Workers scripts for an account',
-	},
-	'workers.scripts.get': {
-		riskLevel: 'read',
-		description: 'Download Workers script source code by name',
-	},
-	'workers.scripts.upload': {
-		riskLevel: 'write',
-		description: 'Upload or overwrite a Workers script',
-	},
-	'workers.scripts.delete': {
-		riskLevel: 'destructive',
-		description: 'Delete a Workers script',
-	},
-	'workers.routes.list': {
-		riskLevel: 'read',
-		description: 'List Workers routes for a zone',
-	},
-	'workers.routes.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a Workers route by ID',
-	},
-	'workers.routes.create': {
-		riskLevel: 'write',
-		description: 'Create a Workers route',
-	},
-	'workers.routes.edit': {
-		riskLevel: 'write',
-		description: 'Update a Workers route',
-	},
-	'workers.routes.delete': {
-		riskLevel: 'destructive',
-		description: 'Delete a Workers route',
-	},
-	'rulesets.list': {
-		riskLevel: 'read',
-		description: 'List rulesets for a zone',
-	},
-	'rulesets.get': {
-		riskLevel: 'read',
-		description: 'Retrieve a ruleset by ID',
-	},
-	'rulesets.create': {
-		riskLevel: 'write',
-		description: 'Create a ruleset in a zone',
-	},
-	'rulesets.update': {
-		riskLevel: 'write',
-		description: 'Update a ruleset',
-	},
-	'rulesets.delete': {
-		riskLevel: 'destructive',
-		description: 'Delete a ruleset',
-	},
-} as const satisfies RequiredPluginEndpointMeta<
-	typeof cloudflareEndpointsNested
->;
-
-export const cloudflareAuthConfig = {
-	api_key: {
-		account: ['account_id'] as const,
-	},
-} as const satisfies PluginAuthConfig;
+const defaultAuthType = 'api_key' as const;
 
 export type BaseCloudflarePlugin<T extends CloudflarePluginOptions> =
 	CorsairPlugin<
@@ -309,7 +95,8 @@ export type BaseCloudflarePlugin<T extends CloudflarePluginOptions> =
 		typeof cloudflareEndpointsNested,
 		{},
 		T,
-		typeof defaultAuthType
+		typeof defaultAuthType,
+		typeof cloudflareAuthConfig
 	>;
 
 export type InternalCloudflarePlugin =
@@ -319,6 +106,7 @@ export type ExternalCloudflarePlugin<T extends CloudflarePluginOptions> =
 	BaseCloudflarePlugin<T>;
 
 export function cloudflare<const T extends CloudflarePluginOptions>(
+	// Safe: every CloudflarePluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: CloudflarePluginOptions & T = {} as CloudflarePluginOptions &
 		T,
 ): ExternalCloudflarePlugin<T> {
@@ -328,84 +116,60 @@ export function cloudflare<const T extends CloudflarePluginOptions>(
 	};
 	return {
 		id: 'cloudflare',
-		authConfig: cloudflareAuthConfig,
 		schema: CloudflareSchema,
 		options: options,
 		hooks: options.hooks,
 		endpoints: cloudflareEndpointsNested,
 		webhooks: {},
+		authConfig: cloudflareAuthConfig,
 		endpointMeta: cloudflareEndpointMeta,
 		endpointSchemas: cloudflareEndpointSchemas,
 		pluginWebhookMatcher: () => false,
 		pluginTenantWebhookMatcher: matchCloudflareTenantWebhook,
-		errorHandlers: {
-			...errorHandlers,
-			...options.errorHandlers,
-		},
+		errorHandlers: (() => {
+			// Core uses the first handler whose matcher accepts the error, and
+			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
+			// it would shadow a handler a caller adds through options.
+			const { DEFAULT: builtInDefault, ...specificDefaults } = errorHandlers;
+			const { DEFAULT: callerDefault, ...callerHandlers } =
+				options.errorHandlers || {};
+			return {
+				...specificDefaults,
+				...callerHandlers,
+				DEFAULT: callerDefault || builtInDefault,
+			};
+		})(),
 		keyBuilder: async (ctx: CloudflareKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
-				return options.key;
-			}
-
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
-				const res = await ctx.keys.get_api_key();
-				return res ?? '';
-			}
-
-			return '';
+			if (source !== 'endpoint') return '';
+			if (options.key) return options.key;
+			// No key configured: AuthMissingError makes core ask the tenant to connect.
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			if (!storedKey) throw new AuthMissingError('cloudflare', 'api_key');
+			return storedKey;
 		},
 	} satisfies InternalCloudflarePlugin;
 }
 
+export { CLOUDFLARE_API_BASE } from './auth';
+export {
+	cloudflareEnvelopeError,
+	cloudflareErrorMessage,
+	isCloudflareFailure,
+} from './client';
+export {
+	CLOUDFLARE_OPERATION_IDS,
+	createCloudflareOperation,
+	getCloudflareInputSchema,
+	getCloudflareOutputSchema,
+} from './endpoints';
 export type {
 	CloudflareEndpointInputs,
 	CloudflareEndpointOutputs,
-	DnsCreateInput,
-	DnsCreateResponse,
-	DnsDeleteInput,
-	DnsDeleteResponse,
-	DnsEditInput,
-	DnsEditResponse,
-	DnsGetInput,
-	DnsGetResponse,
-	DnsListInput,
-	DnsListResponse,
-	RulesetsCreateInput,
-	RulesetsCreateResponse,
-	RulesetsDeleteInput,
-	RulesetsDeleteResponse,
-	RulesetsGetInput,
-	RulesetsGetResponse,
-	RulesetsListInput,
-	RulesetsListResponse,
-	RulesetsUpdateInput,
-	RulesetsUpdateResponse,
-	WorkerRoutesCreateInput,
-	WorkerRoutesCreateResponse,
-	WorkerRoutesDeleteInput,
-	WorkerRoutesDeleteResponse,
-	WorkerRoutesEditInput,
-	WorkerRoutesEditResponse,
-	WorkerRoutesGetInput,
-	WorkerRoutesGetResponse,
-	WorkerRoutesListInput,
-	WorkerRoutesListResponse,
-	WorkersDeleteInput,
-	WorkersDeleteResponse,
-	WorkersGetInput,
-	WorkersGetResponse,
-	WorkersListInput,
-	WorkersListResponse,
-	WorkersUploadInput,
-	WorkersUploadResponse,
-	ZonesCreateInput,
-	ZonesCreateResponse,
-	ZonesDeleteInput,
-	ZonesDeleteResponse,
-	ZonesEditInput,
-	ZonesEditResponse,
-	ZonesGetInput,
-	ZonesGetResponse,
-	ZonesListInput,
-	ZonesListResponse,
+	CloudflareJsonValue,
+	CloudflareOperationId,
 } from './endpoints/types';
+export {
+	CloudflareEndpointInputSchemas,
+	CloudflareEndpointOutputSchemas,
+} from './endpoints/types';
+export { CLOUDFLARE_PERSISTED_OPERATIONS } from './legacy';
