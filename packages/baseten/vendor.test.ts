@@ -211,6 +211,16 @@ describe('deployed calls', () => {
 		expect(calls[1]?.body).toEqual({ model_input: { names: ['Ada'] } });
 	});
 
+	it('accepts a regional host label of exactly 63 characters', async () => {
+		reply(202, undefined);
+		await expect(
+			deployedEndpoints.wake(ctx(), {
+				modelId: 'abcd1234',
+				regionalEnvironment: 'r'.repeat(48),
+			}),
+		).resolves.toEqual({ accepted: true });
+	});
+
 	it('reads and cancels an async request on the model or chain host', async () => {
 		reply(200, {
 			request_id: 'req123',
@@ -290,6 +300,35 @@ describe('deployed calls', () => {
 		await expect(
 			deployedEndpoints.getAsyncRequest(ctx(), { requestId: 'req1' }),
 		).rejects.toThrow('modelId or chainId');
+		// A misspelt target is refused, not dropped (which would call production).
+		await expect(
+			deployedEndpoints.asyncPredict(ctx(), {
+				modelId: 'abcd1234',
+				// @ts-expect-error misspelt on purpose
+				deploymentID: 'wxyz5678',
+				input: {},
+			}),
+		).rejects.toThrow('Invalid input');
+		await expect(
+			deployedEndpoints.asyncPredict(ctx(), {
+				modelId: 'abcd1234',
+				input: {},
+				webhookEndpoint: 'http://example.com/hook',
+			}),
+		).rejects.toThrow('Invalid input');
+		await expect(
+			deployedEndpoints.runRemote(ctx(), {
+				chainId: 'chn12345',
+				// @ts-expect-error a chain takes its run_remote arguments as an object
+				input: 'Ada',
+			}),
+		).rejects.toThrow('Invalid input');
+		await expect(
+			deployedEndpoints.wake(ctx(), {
+				modelId: 'abcd1234',
+				regionalEnvironment: 'r'.repeat(49),
+			}),
+		).rejects.toThrow('too long for a host name');
 		expect(calls).toHaveLength(0);
 	});
 
@@ -350,7 +389,40 @@ describe('Model APIs inference', () => {
 				stream: true,
 			}),
 		).rejects.toThrow('unknown field');
+		await expect(
+			basetenEndpointsNested.inference.responses(ctx(), {
+				model: 'm',
+				input: 'Hi',
+				// @ts-expect-error streaming is not part of the input
+				stream: true,
+			}),
+		).rejects.toThrow('unknown field');
 		expect(calls).toHaveLength(1);
+	});
+
+	it('replays an assistant tool call with null content', async () => {
+		reply(200, { id: 'c2', model: 'm', choices: [] });
+		await basetenEndpointsNested.inference.chatCompletions(ctx(), {
+			model: 'm',
+			messages: [
+				{ role: 'user', content: 'Weather in Paris?' },
+				{
+					role: 'assistant',
+					content: null,
+					tool_calls: [
+						{
+							id: 'call_1',
+							type: 'function',
+							function: { name: 'weather', arguments: '{"city":"Paris"}' },
+						},
+					],
+				},
+				{ role: 'tool', tool_call_id: 'call_1', content: '18C' },
+			],
+		});
+		expect(calls[0]?.body).toMatchObject({
+			messages: [{}, { role: 'assistant', content: null }, { role: 'tool' }],
+		});
 	});
 
 	it('marks every inference call that runs a model as destructive', () => {
@@ -371,5 +443,6 @@ describe('Model APIs inference', () => {
 		expect(meta['deployments.deactivate']?.riskLevel).toBe('destructive');
 		expect(meta['models.delete']?.riskLevel).toBe('destructive');
 		expect(meta['secrets.list']?.riskLevel).toBe('read');
+		expect(meta['serviceAccounts.update']?.riskLevel).toBe('destructive');
 	});
 });

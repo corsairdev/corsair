@@ -2243,7 +2243,7 @@ export const basetenEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Upserts a secret. Creates or updates a secret by name. Scoped to the caller's primary team; use the team-scoped variant to target a specific team. Replaces the value of an existing secret with the same name.",
+			"Upserts a secret. Creates or updates a secret by name. Scoped to the caller's primary team; use the team-scoped variant to target a specific team. Replaces the value of an existing secret with the same name: try it with a new name or on a test team.",
 	},
 	'serviceAccounts.create': {
 		riskLevel: 'write',
@@ -2272,7 +2272,8 @@ export const basetenEndpointMeta = {
 			"Lists service accounts. Lists the service accounts you administer: every account for an organization admin, and your teams' accounts for a team admin. Workload identity federation tokens act as service accounts.",
 	},
 	'serviceAccounts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			"Updates a service account. Updates the fields you send. Set disabled to true to stop the account being used, and back to false to restore it. preset_permissions replaces the account's access as a whole. The owning team can't change.",
 	},

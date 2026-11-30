@@ -10647,7 +10647,7 @@ Creates a connection. Creates a connection from the team to an upstream provider
 
 ```ts
 await corsair.baseten.api.grid.connections.create({
-	config: { provider: 'ANTHROPIC', secret_name: 'hf_access_token' },
+	config: { provider: 'ANTHROPIC', secret_name: 'corsair_example_secret' },
 });
 ```
 
@@ -10967,7 +10967,7 @@ Updates a connection. Updates the connection's fields. The provider and owning t
 ```ts
 await corsair.baseten.api.grid.connections.update({
 	connection_id: 'example',
-	config: { provider: 'ANTHROPIC', secret_name: 'hf_access_token' },
+	config: { provider: 'ANTHROPIC', secret_name: 'corsair_example_secret' },
 });
 ```
 
@@ -13755,7 +13755,7 @@ await corsair.baseten.api.inference.chatCompletions({
         format: wav | mp3
       }
     }
-  )[],
+  )[] | null,
   name?: string,
   tool_calls?: {
     id: string,
@@ -14491,7 +14491,7 @@ await corsair.baseten.api.inference.runRemote({
 | `deploymentId` | `string` | No | Call this deployment by ID instead of an environment. |
 | `development` | `true` | No | Call the development deployment instead of an environment. |
 | `regionalEnvironment` | `string` | No | A regional environment (such as `prod-us`): sent to its own host, model-&lt;id&gt;-&lt;env&gt;.api.baseten.co. |
-| `input` | `string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>` | Yes | The chain's input, matching its run_remote signature. |
+| `input` | `Record<string, JsonValue>` | Yes | The chain's input, matching its run_remote signature. |
 
 
 
@@ -21304,7 +21304,7 @@ Deletes a secret by name. Deletes a secret by name in the specified team, or in 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.baseten.api.secrets.delete({ secret_name: 'hf_access_token' });
+await corsair.baseten.api.secrets.delete({ secret_name: 'corsair_example_secret' });
 ```
 
 **Input**
@@ -21368,12 +21368,12 @@ await corsair.baseten.api.secrets.list({});
 
 `secrets.upsert`
 
-Upserts a secret. Creates or updates a secret by name. Scoped to the caller's primary team; use the team-scoped variant to target a specific team. Replaces the value of an existing secret with the same name.
+Upserts a secret. Creates or updates a secret by name. Scoped to the caller's primary team; use the team-scoped variant to target a specific team. Replaces the value of an existing secret with the same name: try it with a new name or on a test team.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.baseten.api.secrets.upsert({ name: 'hf_access_token', value: 'hf_example_value' });
+await corsair.baseten.api.secrets.upsert({ name: 'corsair_example_secret', value: 'example-value' });
 ```
 
 **Input**
@@ -21710,7 +21710,7 @@ await corsair.baseten.api.serviceAccounts.list({});
 
 Updates a service account. Updates the fields you send. Set disabled to true to stop the account being used, and back to false to restore it. preset_permissions replaces the account's access as a whole. The owning team can't change.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.baseten.api.serviceAccounts.update({ service_account_id: 'example' });
@@ -23010,7 +23010,7 @@ Deletes a secret by name. Deletes a secret by name in the specified team, or in 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.baseten.api.teams.secrets.delete({ team_id: 'team1234', secret_name: 'hf_access_token' });
+await corsair.baseten.api.teams.secrets.delete({ team_id: 'team1234', secret_name: 'corsair_example_secret' });
 ```
 
 **Input**

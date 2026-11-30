@@ -65,7 +65,10 @@ type Target = {
 	regionalEnvironment?: string;
 };
 
-function oneTarget(value: Target, ctx: z.RefinementCtx) {
+function oneTarget(
+	value: Target & { modelId?: string; chainId?: string },
+	ctx: z.RefinementCtx,
+) {
 	const picked = [
 		value.environment !== undefined,
 		value.deploymentId !== undefined,
@@ -77,6 +80,18 @@ function oneTarget(value: Target, ctx: z.RefinementCtx) {
 			code: 'custom',
 			message:
 				'Pick one of environment, deploymentId, development or regionalEnvironment.',
+		});
+	}
+	// A regional host is one DNS label, `model-<id>-<env>` (at most 63 characters).
+	const id = value.modelId ?? value.chainId ?? '';
+	if (
+		value.regionalEnvironment !== undefined &&
+		id.length + value.regionalEnvironment.length > 56
+	) {
+		ctx.addIssue({
+			code: 'custom',
+			message:
+				'The id and regionalEnvironment together are too long for a host name.',
 		});
 	}
 }
@@ -122,7 +137,7 @@ const jsonValue = z.json();
 
 const asyncOptions = {
 	webhookEndpoint: z
-		.url()
+		.url({ protocol: /^https$/ })
 		.optional()
 		.describe(
 			'HTTPS URL that receives the result. Without it the model must save its outputs itself.',
@@ -153,7 +168,7 @@ const asyncOptions = {
 
 export const deployedInputSchemas = {
 	predict: z
-		.object({
+		.strictObject({
 			modelId: resourceId,
 			...targetFields,
 			input: jsonValue.describe(
@@ -162,7 +177,7 @@ export const deployedInputSchemas = {
 		})
 		.superRefine(oneTarget),
 	asyncPredict: z
-		.object({
+		.strictObject({
 			modelId: resourceId,
 			...targetFields,
 			input: z
@@ -172,16 +187,16 @@ export const deployedInputSchemas = {
 		})
 		.superRefine(oneTarget),
 	runRemote: z
-		.object({
+		.strictObject({
 			chainId: resourceId,
 			...targetFields,
-			input: jsonValue.describe(
-				"The chain's input, matching its run_remote signature.",
-			),
+			input: z
+				.record(z.string(), jsonValue)
+				.describe("The chain's input, matching its run_remote signature."),
 		})
 		.superRefine(oneTarget),
 	asyncRunRemote: z
-		.object({
+		.strictObject({
 			chainId: resourceId,
 			...targetFields,
 			input: z
@@ -191,7 +206,7 @@ export const deployedInputSchemas = {
 		})
 		.superRefine(oneTarget),
 	getAsyncRequest: z
-		.object({
+		.strictObject({
 			modelId: resourceId.optional(),
 			chainId: resourceId.optional(),
 			requestId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
@@ -201,7 +216,7 @@ export const deployedInputSchemas = {
 			'Pass modelId or chainId (one of them).',
 		),
 	cancelAsyncRequest: z
-		.object({
+		.strictObject({
 			modelId: resourceId.optional(),
 			chainId: resourceId.optional(),
 			requestId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
@@ -211,10 +226,10 @@ export const deployedInputSchemas = {
 			'Pass modelId or chainId (one of them).',
 		),
 	getAsyncQueueStatus: z
-		.object({ modelId: resourceId, ...targetFields })
+		.strictObject({ modelId: resourceId, ...targetFields })
 		.superRefine(oneTarget),
 	wake: z
-		.object({ modelId: resourceId, ...targetFields })
+		.strictObject({ modelId: resourceId, ...targetFields })
 		.superRefine(oneTarget),
 } as const;
 
