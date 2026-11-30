@@ -18,12 +18,12 @@ pnpm add @corsair-dev/semrush
 | `backlinks.links` | `semrush.api.backlinks.links` | `read` | List individual inbound backlinks pointing to a target URL with anchor text and link attributes |
 | `backlinks.matrix` | `semrush.api.backlinks.matrix` | `read` | Compare overlapping referring domains across up to 6 target URLs in a link matrix |
 | `backlinks.overview` | `semrush.api.backlinks.overview` | `read` | Get a high-level backlink profile summary (authority score, referring domains, follow/nofollow counts) for a target |
-| `backlinks.pages` | `semrush.api.backlinks.pages` | `read` | List referring source pages linking to a target URL with external and internal link counts |
+| `backlinks.pages` | `semrush.api.backlinks.pages` | `read` | List indexed pages for the target URL with backlinks, referring domains, and HTTP status metadata |
 | `backlinks.refDomains` | `semrush.api.backlinks.refDomains` | `read` | List referring domains linking to a target URL with authority score and backlink counts |
 | `backlinks.refIps` | `semrush.api.backlinks.refIps` | `read` | List referring IP addresses and Class C subnets linking to a target URL |
 | `backlinks.scoreProfile` | `semrush.api.backlinks.scoreProfile` | `read` | Get the Authority Score distribution across referring domains for a target URL |
 | `backlinks.summary` | `semrush.api.backlinks.summary` | `read` | Get historical monthly backlink metrics across a date range for a domain, subdomain, or page |
-| `domainAnalytics.domainRankingsMonthly` | `semrush.api.domainAnalytics.domainRankingsMonthly` | `read` | Get monthly global/country domain rankings with organic and paid traffic estimates |
+| `domainAnalytics.domainRankingsMonthly` | `semrush.api.domainAnalytics.domainRankingsMonthly` | `read` | Get monthly domain rankings for the selected country and device type with organic and paid traffic estimates |
 | `domainAnalytics.domainRankingsMonthlyTotal` | `semrush.api.domainAnalytics.domainRankingsMonthlyTotal` | `read` | Get the total count of ranked domains matching Domain Rankings filter criteria |
 | `domainAnalytics.domainSummariesMonthly` | `semrush.api.domainAnalytics.domainSummariesMonthly` | `read` | Get monthly domain summary rank and organic/paid traffic metrics for a target |
 | `domainAnalytics.domainSummariesTrendMonthly` | `semrush.api.domainAnalytics.domainSummariesTrendMonthly` | `read` | Get historical monthly rank, organic traffic, and keyword count trends for a target |

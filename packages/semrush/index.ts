@@ -537,7 +537,7 @@ const semrushEndpointMeta = {
 	'backlinks.pages': {
 		riskLevel: 'read',
 		description:
-			'List referring source pages linking to a target URL with external and internal link counts',
+			'List indexed pages for the target URL with backlinks, referring domains, and HTTP status metadata',
 	},
 	'backlinks.anchors': {
 		riskLevel: 'read',
@@ -574,7 +574,7 @@ const semrushEndpointMeta = {
 	'domainAnalytics.domainRankingsMonthly': {
 		riskLevel: 'read',
 		description:
-			'Get monthly global/country domain rankings with organic and paid traffic estimates',
+			'Get monthly domain rankings for the selected country and device type with organic and paid traffic estimates',
 	},
 	'domainAnalytics.domainRankingsMonthlyTotal': {
 		riskLevel: 'read',
@@ -823,7 +823,7 @@ const semrushEndpointMeta = {
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof semrushEndpointsNested>;
 
-const defaultAuthType: AuthTypes = 'api_key';
+const defaultAuthType = 'api_key' satisfies AuthTypes;
 
 export const semrushAuthConfig = {
 	api_key: {},
@@ -843,11 +843,13 @@ export type InternalSemrushPlugin = BaseSemrushPlugin<SemrushPluginOptions>;
 export type ExternalSemrushPlugin<T extends SemrushPluginOptions> =
 	BaseSemrushPlugin<T>;
 
+export function semrush(): ExternalSemrushPlugin<SemrushPluginOptions>;
 export function semrush<const T extends SemrushPluginOptions>(
-	// Safe: all properties of SemrushPluginOptions are optional, so `{}` is
-	// valid at runtime while preserving literal option inference for callers.
-	incomingOptions: SemrushPluginOptions & T = {} as SemrushPluginOptions & T,
-): ExternalSemrushPlugin<T> {
+	incomingOptions: T,
+): ExternalSemrushPlugin<T>;
+export function semrush(
+	incomingOptions: SemrushPluginOptions = {},
+): InternalSemrushPlugin {
 	const options = {
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,

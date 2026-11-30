@@ -450,7 +450,8 @@ describe('Semrush error handlers and transport error sanitization', () => {
 		}
 	});
 
-	it('strips query parameters and request body from rethrown ApiError', async () => {
+	it('strips query parameters and request body from rethrown ApiError while preserving status, body, message, and retryAfter', async () => {
+		const providerBody = { error: { code: 400, message: 'Bad Request' } };
 		mockRequest.mockRejectedValue(
 			new ApiError(
 				{
@@ -464,9 +465,10 @@ describe('Semrush error handlers and transport error sanitization', () => {
 					ok: false,
 					status: 400,
 					statusText: 'Bad Request',
-					body: { error: { code: 400, message: 'Bad Request' } },
+					body: providerBody,
 				},
 				'Bad Request',
+				{ retryAfter: 2500 },
 			),
 		);
 
@@ -478,6 +480,9 @@ describe('Semrush error handlers and transport error sanitization', () => {
 		expect(caught).toBeInstanceOf(ApiError);
 		if (!(caught instanceof ApiError)) throw caught;
 		expect(caught.status).toBe(400);
+		expect(caught.message).toBe('Bad Request');
+		expect(caught.body).toEqual(providerBody);
+		expect(caught.retryAfter).toBe(2500);
 		expect(caught.url).toBe(`${SEMRUSH_PROJECTS_API_BASE}/projects`);
 		expect(caught.request.body).toBeUndefined();
 		expect(caught.request.query).toBeUndefined();
@@ -533,7 +538,7 @@ type GetContractCase = {
 	call: (
 		endpoints: NonNullable<ReturnType<typeof semrush>['endpoints']>,
 	) => Promise<unknown>;
-	expectedQuery?: Record<string, string | number | boolean>;
+	expectedQuery: Record<string, string | number | boolean> | undefined;
 	response: unknown;
 };
 
@@ -1078,7 +1083,17 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				scope: 'ROOT_DOMAIN',
 				country: 'US',
 				device_type: 'DESKTOP',
+				limit: 20,
+				offset: 20,
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+			limit: 20,
+			offset: 20,
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1102,6 +1117,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1117,6 +1138,14 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			base_month: '2024-06',
+			comparison_month: '2024-07',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1141,6 +1170,14 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			base_month: '2024-06',
+			comparison_month: '2024-07',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1153,6 +1190,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			domain: 'example.com',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1174,6 +1216,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			domain: 'example.com',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1186,6 +1233,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			domain: 'example.com',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ subdomain: 'blog.example.com', organic_positions: 90 }],
@@ -1201,6 +1253,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			domain: 'example.com',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1216,6 +1273,14 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			date_from: '2024-01',
+			date_to: '2024-03',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1237,6 +1302,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			keyword: 'python tutorial',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1266,6 +1336,16 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				device_type: 'DESKTOP',
 				intersection_type: 'MISSING',
 			}),
+		expectedQuery: {
+			channel: 'ORGANIC',
+			target_url: 'example.com',
+			target_scope: 'ROOT_DOMAIN',
+			competitor_url: 'competitor.com',
+			competitor_scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+			intersection_type: 'MISSING',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1293,6 +1373,15 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			channel: 'ORGANIC',
+			target_url: 'example.com',
+			target_scope: 'ROOT_DOMAIN',
+			competitor_url: 'competitor.com',
+			competitor_scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1321,6 +1410,15 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			channel: 'ORGANIC',
+			target_url: 'example.com',
+			target_scope: 'ROOT_DOMAIN',
+			competitor_url: 'competitor.com',
+			competitor_scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ target_indexes: [0, 1], common_keywords: 120 }],
@@ -1339,6 +1437,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ url: 'https://example.com/pricing', title: 'Try Example' }],
@@ -1355,6 +1459,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1368,6 +1478,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ keyword: 'crm software', position: 1, cpc: sampleMoney }],
@@ -1384,6 +1500,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1421,6 +1543,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1434,6 +1562,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ url: 'https://example.com/lp', positions: 15, traffic: 500 }],
@@ -1450,6 +1584,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1463,6 +1603,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1485,6 +1631,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1497,6 +1649,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			domain: 'example.com',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ subdomain: 'shop.example.com', positions: 25 }],
@@ -1512,6 +1669,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			domain: 'example.com',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1525,6 +1687,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1548,6 +1716,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1563,6 +1737,14 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			date_from: '2024-01',
+			date_to: '2024-12',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ month: '2024-12', positions: 100, traffic_cost: sampleMoney }],
@@ -1578,6 +1760,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			keyword: 'seo tools',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ domain: 'example.com', title: 'Best SEO Tools', positions: 3 }],
@@ -1593,6 +1780,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			keyword: 'seo tools',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1605,6 +1797,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			keyword: 'seo tools',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ domain: 'example.com', position: 1, traffic_cost: sampleMoney }],
@@ -1620,6 +1817,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			keyword: 'seo tools',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 
@@ -1635,6 +1837,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1657,6 +1865,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1669,6 +1883,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			domain: 'example.com',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ domain: 'shop-competitor.com', pla_positions: 24 }],
@@ -1684,6 +1903,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			domain: 'example.com',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1697,6 +1921,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1720,6 +1950,12 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 	{
@@ -1735,6 +1971,14 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			url: 'example.com',
+			scope: 'ROOT_DOMAIN',
+			date_from: '2024-01',
+			date_to: '2024-12',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [{ month: '2024-12', positions: 50, ads: 12 }],
@@ -1750,6 +1994,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			keyword: 'running shoes',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: {
 			meta: baseMeta,
 			data: [
@@ -1771,6 +2020,11 @@ const SEMRUSH_V4_GET_CASES: readonly GetContractCase[] = [
 				country: 'US',
 				device_type: 'DESKTOP',
 			}),
+		expectedQuery: {
+			keyword: 'running shoes',
+			country: 'US',
+			device_type: 'DESKTOP',
+		},
 		response: sampleTotalResponse,
 	},
 ];
@@ -1803,9 +2057,7 @@ describe('Semrush v4 Keyword, Backlinks, and Domain Analytics endpoints', () => 
 			});
 			expect(reqOpts.method).toBe('GET');
 			expect(reqOpts.url).toBe(tc.path);
-			if (tc.expectedQuery !== undefined) {
-				expect(reqOpts.query).toEqual(tc.expectedQuery);
-			}
+			expect(reqOpts.query).toEqual(tc.expectedQuery);
 			expect(extra.rateLimitConfig.maxRetries).toBe(3);
 			expect(mockLogEvent).toHaveBeenCalledWith(
 				mockCtx,
@@ -1892,10 +2144,49 @@ describe('Semrush v4 Keyword, Backlinks, and Domain Analytics endpoints', () => 
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
-	it('rejects malformed v4 responses with SemrushValidationError', async () => {
-		mockRequest.mockResolvedValueOnce({ meta: { success: true }, data: {} });
+	it('rejects malformed v4 responses with kind=output while accepting documented empty keyword arrays and sparse fields', async () => {
+		mockRequest.mockResolvedValueOnce({ meta: baseMeta, data: {} });
+		const caught = await endpoints.keywords
+			.metrics(mockCtx, { keyword: 'seo', country: 'US' })
+			.catch((e: unknown) => e);
+		expect(caught).toBeInstanceOf(SemrushValidationError);
+		if (!(caught instanceof SemrushValidationError)) throw caught;
+		expect(caught.kind).toBe('output');
+
+		const noData = {
+			meta: baseMeta,
+			data: { intents: [], trends: [], serp_features: [] },
+		};
+		mockRequest.mockResolvedValueOnce(noData);
 		await expect(
-			endpoints.keywords.metrics(mockCtx, { keyword: 'seo', country: 'US' }),
-		).rejects.toBeInstanceOf(SemrushValidationError);
+			endpoints.keywords.metrics(mockCtx, {
+				keyword: 'obscure-kw',
+				country: 'US',
+			}),
+		).resolves.toEqual(noData);
+
+		const sparseProjected = {
+			meta: baseMeta,
+			data: [{ domain: 'example.com' }],
+		};
+		mockRequest.mockResolvedValueOnce(sparseProjected);
+		await expect(
+			endpoints.organicSearch.keywordsMonthly(mockCtx, {
+				url: 'example.com',
+				scope: 'ROOT_DOMAIN',
+				country: 'US',
+				device_type: 'DESKTOP',
+				fields: ['domain'],
+			}),
+		).resolves.toEqual(sparseProjected);
+	});
+
+	it('preserves literal option inference on semrush() overloads', () => {
+		const defaultPlugin = semrush();
+		expect(defaultPlugin.options?.key).toBeUndefined();
+
+		const configuredKey = 'literal-api-key';
+		const configuredPlugin = semrush({ key: configuredKey });
+		expect(configuredPlugin.options?.key).toBe(configuredKey);
 	});
 });
