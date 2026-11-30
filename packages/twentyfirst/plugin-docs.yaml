@@ -1,0 +1,26 @@
+displayName: 21st
+domain: 21st.dev
+description: Search, publish, and manage 21st components, libraries, templates, themes, profiles, and Studio drafts.
+overviewNote: |
+  Create a 21st API key at [21st.dev/mcp](https://21st.dev/mcp). Search with scope public to browse the public registry, team for your team library or mine for your own components. Installing someone else's component (components.getInstallPackage) needs a paid 21st plan; your own components install on any plan.
+  Publishing sends the component source as componentCode, demos as demoFiles (metadata.demos[].file_index points into them) and optional covers as previewImages. Give source files as { filename, content } and images as { filename, base64, contentType }. The draft flow is drafts.create (21st starts the cover capture itself; drafts.requestReview with action ensure_media queues it again), then drafts.getReview until media.<demo>.cover.state is ready, then drafts.publish with the same source. A published component can't be deleted: components.unpublish makes it private. Team invite links need a team API key.
+examples:
+  read:
+    path: components.search
+    title: Search the public registry
+    args: {q: date picker, scope: public, limit: 5}
+apiExamples:
+  account.get:
+    args: {}
+  components.search:
+    args: {q: date picker, scope: public, limit: 5}
+  components.getInstallPackage:
+    args: {username: example-author, slug: date-picker}
+  libraries.create:
+    args: {"body": {"name": "Design system", "slug": "design-system"}}
+  components.publish:
+    args: {"body": {"metadata": {"name": "Calendar", "slug": "calendar", "description": "A date picker", "runtime": "react", "registry": "ui", "visibility": "private", "demos": [{"name": "Default", "slug": "default", "file_index": 0}]}, "componentCode": {"filename": "calendar.tsx", "content": "export function Calendar() { return <div>Calendar</div>; }"}, "demoFiles": [{"filename": "default.tsx", "content": "import { Calendar } from \"@/components/ui/calendar\";\nexport default function Default() { return <Calendar />; }"}]}}
+  drafts.get:
+    args: {"draftId": "3f9b6c1e-2d4a-4b8e-9c71-5a0e2f6d8b13"}
+  drafts.listWorkspaces:
+    args: {"status": "draft", "limit": 10}
