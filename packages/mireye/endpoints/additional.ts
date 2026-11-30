@@ -737,7 +737,7 @@ const permitsByParcel = operation(
 		idempotencyKey: z.union([z.string(), z.null()]).optional(),
 	}),
 	z.looseObject({
-		parcels: z.array(z.looseObject({})).nullish(),
+		rows: z.array(z.looseObject({})).nullish().describe('One row per parcel.'),
 		next_cursor: z.string().nullish(),
 		billing: outputPaidBilling.nullish(),
 	}),
