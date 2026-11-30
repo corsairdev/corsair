@@ -754,6 +754,7 @@ export const BaseProviders = [
 	'telegram',
 	'textit',
 	'textrazor',
+	'theoddsapi',
 	'thinkific',
 	'ticketmaster',
 	'ticktick',
@@ -1599,6 +1600,7 @@ export const ProviderDisplayNames = {
 	teamwork: 'Teamwork',
 	telegram: 'Telegram',
 	textit: 'TextIt',
+	theoddsapi: 'The Odds API',
 	textrazor: 'TextRazor',
 	thinkific: 'Thinkific',
 	ticketmaster: 'Ticketmaster',
@@ -2453,6 +2455,7 @@ export type AllProviders =
 	| 'telegram'
 	| 'textit'
 	| 'textrazor'
+	| 'theoddsapi'
 	| 'thinkific'
 	| 'ticketmaster'
 	| 'ticktick'
