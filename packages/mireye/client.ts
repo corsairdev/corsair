@@ -6,6 +6,7 @@ export async function requestMireye<Output>(
 	key: string,
 	options: ApiRequestOptions,
 	output: z.ZodType<Output>,
+	timeout = 30_000,
 ): Promise<Output> {
 	let response: unknown;
 	try {
@@ -15,7 +16,8 @@ export async function requestMireye<Output>(
 				VERSION: '1',
 				WITH_CREDENTIALS: false,
 				CREDENTIALS: 'omit',
-				TIMEOUT: 30_000,
+				ENCODE_PATH: encodeURIComponent,
+				TIMEOUT: timeout,
 				HEADERS: {
 					Accept: 'application/json',
 					...(key ? { 'x-api-key': key } : {}),

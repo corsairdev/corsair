@@ -1,8 +1,9 @@
 displayName: Mireye
 domain: mireye.com
-description: Geocode US street addresses and retrieve source-cited property data from Mireye.
+description: Geocode, look up and enrich properties, search parcels and permits, and submit geospatial jobs.
 overviewNote: |
   Create an API key in your Mireye account. Use fields.list to discover field and preset names. Pass a US street address or a latitude and longitude to locations.fetch. Check partial_failures and each field's status before using the values. When you pass an address, check the geocode match quality before relying on property-level details.
+  Pass an Idempotency-Key for retried search, enrichment, and batch requests. Parcel search returns next_cursor. Search, enrichment, and jobs can consume provider usage.
 examples:
   read:
     path: locations.fetch
@@ -15,3 +16,9 @@ apiExamples:
     args: {address: "1 Market St, San Francisco, CA"}
   locations.fetch:
     args: {lat: 37.6342, lng: -122.4216, fields: [nfhl_flood_zone]}
+  locations.fetchBatch:
+    args: {"body": {"locations": [{"lat": 29.3, "lng": -94.8}], "fields": ["elevation"]}}
+  parcels.search:
+    args: {"body": {"filters": [{"field": "state2", "op": "eq", "value": "TX"}], "limit": 10, "max_cost_usd": "0.20"}}
+  runs.get:
+    args: {"runId": "run_example"}

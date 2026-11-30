@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair';
-import { mireye } from '.';
+import { mireye } from './index';
 
 const key = 'test-key';
 

@@ -8,6 +8,127 @@ description: "API reference for the Mireye plugin in Corsair: every `mireye.api.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Field Requests
+
+### create
+
+`fieldRequests.create`
+
+Create Field Request
+
+**Risk:** `write`
+
+```ts
+await corsair.mireye.api.fieldRequests.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  description: string,
+  example_locations: {
+    address?: string | null,
+    lat?: number | null,
+    lng?: number | null,
+    polygon?: {
+    } | null,
+    claimed_value?: string | null,
+    note?: string | null
+  }[],
+  use_case?: string | null,
+  decision_threshold?: string | null,
+  area_of_interest?: {
+    level?: city | county | state | region | national | null,
+    names?: string[]
+  } | null,
+  expected_volume?: {
+    locations?: number | null,
+    geography?: string | null,
+    cadence?: one_off | recurring | null
+  } | null,
+  freshness?: {
+    max_staleness?: string | null,
+    changes_how_often?: string | null
+  } | null,
+  constraints?: {
+    must_not_be?: string[],
+    already_have?: string[],
+    acceptable_substitutes?: string[]
+  } | null,
+  known_sources?: {
+    suggested?: {
+      name?: string | null,
+      url?: string | null,
+      note?: string | null,
+      why?: string | null
+    }[],
+    excluded?: {
+      name?: string | null,
+      url?: string | null,
+      note?: string | null,
+      why?: string | null
+    }[]
+  } | null,
+  deadline?: string | null,
+  output_preference?: {
+    value_kind?: boolean | category | number | distance | geometry | null,
+    units?: string | null,
+    buckets_ok?: boolean | null
+  } | null,
+  requested_fields?: {
+    ask: string
+  }[],
+  idempotency_key?: string | null,
+  callback?: {
+    webhook_url?: string | null,
+    email?: string | null
+  } | null,
+  context_blob?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`fieldRequests.get`
+
+Get Field Request
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.fieldRequests.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
 ## Fields
 
 ### list
@@ -82,7 +203,311 @@ await corsair.mireye.api.fields.list({});
 
 ---
 
+### listEnrich
+
+`fields.listEnrich`
+
+List Enrich fields and presets
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.fields.listEnrich({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | — |
+| `pricing` | `object` | Yes | — |
+| `presets` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```ts
+{
+  currency: USD,
+  unit: string,
+  price_usd: string,
+  plan_prices_usd: Record<string, string>,
+  charged_when: string
+}
+```
+</Accordion>
+
+<Accordion title="presets full type">
+
+```ts
+{
+  name: string,
+  description: string,
+  fields: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```ts
+{
+  name: string,
+  type: string,
+  unit: string | null,
+  description: string | null,
+  interpretation_hints: string | null,
+  null_meaning: string | null,
+  nullable: boolean,
+  source: string | null,
+  label: string | null,
+  priority: number | null,
+  source_short_name: string | null,
+  presets: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listSearch
+
+`fields.listSearch`
+
+List Search filters and output fields
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.fields.listSearch({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | — |
+| `pricing` | `object` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```ts
+{
+  currency: USD,
+  unit: string,
+  price_usd: string,
+  plan_prices_usd: Record<string, string>,
+  charged_when: string
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```ts
+{
+  name: string,
+  type: string,
+  unit: string | null,
+  description: string | null,
+  interpretation_hints: string | null,
+  null_meaning: string | null,
+  nullable: boolean,
+  source: string | null,
+  label: string | null,
+  priority: number | null,
+  source_short_name: string | null,
+  filter_ops: string[],
+  returnable: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Locations
+
+### enrich
+
+`locations.enrich`
+
+Enrich a parcel
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.locations.enrich({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  lat?: number | null,
+  lng?: number | null,
+  address?: string | null,
+  max_cost_usd?: string | null,
+  fields?: string[] | null,
+  preset?: (parcel | zoning | buildings | valuation | legal | power | access | water | terrain | environment | climate | hazards | market | constraints)[] | null,
+  permits?: {
+  } | null,
+  permits_limit?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lat` | `number` | Yes | — |
+| `lng` | `number` | Yes | — |
+| `billing` | `object \| null` | No | — |
+| `resolved_location` | `object` | Yes | — |
+| `geocode` | `object \| null` | No | — |
+| `analysis_point` | `object \| null` | No | — |
+| `parcel_match` | `object` | Yes | — |
+| `fields` | `object` | Yes | — |
+| `permit_fields_unavailable` | `object[] \| null` | No | — |
+| `permits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```ts
+{
+  operation_id: string,
+  currency: USD,
+  charged_usd: string,
+  pricing_version: string,
+  replayed: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="resolved_location full type">
+
+```ts
+{
+  lat: number,
+  lng: number,
+  source: string
+}
+```
+</Accordion>
+
+<Accordion title="geocode full type">
+
+```ts
+{
+  accuracy: number | null,
+  accuracy_type: string | null,
+  match_type: string | null,
+  normalized_address: string | null,
+  provider: string | null,
+  source: string | null,
+  parcel_grade: boolean,
+  precision_note: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analysis_point full type">
+
+```ts
+{
+  lat: number,
+  lng: number,
+  method: string,
+  source: string
+} | null
+```
+</Accordion>
+
+<Accordion title="parcel_match full type">
+
+```ts
+{
+  status: string,
+  parcel?: {
+    parcelnumb?: string | null,
+    address?: string | null,
+    source: string,
+    match_type?: string | null,
+    match_distance_m?: number | null
+  } | null,
+  candidates?: {
+    parcelnumb?: string | null,
+    address?: string | null,
+    source: string,
+    match_type?: string | null,
+    match_distance_m?: number | null
+  }[],
+  reason?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```ts
+Record<string, {
+  value: JsonValue,
+  source: string,
+  confidence: string,
+  interpretation_hints: string,
+  unit?: string | null,
+  flags?: string[] | null
+}>
+```
+</Accordion>
+
+<Accordion title="permit_fields_unavailable full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permits full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ### fetch
 
@@ -169,6 +594,104 @@ Record<string, {
 
 ---
 
+### fetchBatch
+
+`locations.fetchBatch`
+
+Fetch fields for up to 25 locations in one request
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.locations.fetchBatch({
+	body: {
+		locations: [{ lat: 29.3, lng: -94.8 }],
+		fields: ['elevation'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  fields?: string[] | null,
+  preset?: terrain | flood_risk | wildfire_underwrite | land_cover | site_selection | building_lookup | points_of_interest | utilities | boundaries | solar_siting | wind_siting | storage_siting | data_center_siting | grid_interconnect | natural_hazard | null,
+  locations: {
+    lat?: number | null,
+    lng?: number | null,
+    address?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetched_at` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+| `replayed` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+(
+  {
+    lat: number,
+    lng: number,
+    fields: Record<string, {
+      value: JsonValue,
+      source?: string | null,
+      source_url?: string | null,
+      fetched_at?: string | null,
+      status?: string
+    }>,
+    partial_failures: JsonValue[],
+    geocode?: {
+      accuracy?: number | null,
+      accuracy_type?: string | null,
+      match_type?: string | null,
+      normalized_address?: string | null,
+      provider?: string | null,
+      source?: string | null,
+      parcel_grade?: boolean,
+      precision_note?: string | null
+    } | null,
+    resolved_location?: {
+      lat: number,
+      lng: number,
+      source: address | coordinate
+    } | null,
+    index: number,
+    ok: true
+  } | {
+    index: number,
+    ok: false,
+    error: JsonValue
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### geocode
 
 `locations.geocode`
@@ -204,6 +727,590 @@ await corsair.mireye.api.locations.geocode({ address: '1 Market St, San Francisc
 | `lat` | `number` | Yes | — |
 | `lng` | `number` | Yes | — |
 
+
+
+---
+
+### proximity
+
+`locations.proximity`
+
+Compute Endpoint
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.locations.proximity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  op: distance,
+  origins: string[],
+  destinations: string[],
+  mode?: driving | straightline,
+  units?: miles | km,
+  max_cost_usd?: string | null
+} | {
+  op: nearest,
+  origin: string,
+  set: string,
+  n?: number,
+  filters?: Record<string, number | string | string[]> | null,
+  mode?: driving | straightline,
+  max_cost_usd?: string | null,
+  radius_m?: number | null,
+  return?: candidates | count
+} | {
+  op: screen,
+  origins: string[],
+  anchors: string[],
+  max_minutes: number,
+  min_minutes?: number | null,
+  max_cost_usd?: string | null
+} | {
+  op: labor_shed,
+  origin: string,
+  minutes: number,
+  max_cost_usd?: string | null,
+  estimate?: boolean,
+  include?: demographics[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## Operations
+
+### get
+
+`operations.get`
+
+Read Operation
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.operations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Parcels
+
+### search
+
+`parcels.search`
+
+Find parcels matching all filters
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.parcels.search({
+	body: {
+		filters: [{ field: 'state2', op: 'eq', value: 'TX' }],
+		limit: 10,
+		max_cost_usd: '0.20',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  max_cost_usd?: string | null,
+  filters: {
+    field: string,
+    op: eq | ne | lt | lte | gt | gte | in | between | intersects | within | match,
+    value: JsonValue
+  }[],
+  limit?: number,
+  cursor?: string | null,
+  fields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing` | `object \| null` | No | — |
+| `matches` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+| `remarks` | `object[]` | Yes | — |
+| `request_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```ts
+{
+  operation_id: string,
+  currency: USD,
+  charged_usd: string,
+  pricing_version: string,
+  replayed: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="matches full type">
+
+```ts
+{
+  parcelnumb: string | null,
+  address: string | null,
+  state2: string | null,
+  county: string | null,
+  scity: string | null,
+  szip5: string | null,
+  source: string,
+  pvd_gisacre: number | null,
+  analysis_point: {
+    lat: number,
+    lng: number,
+    method: parcel_stored_lat_lon
+  },
+  fields: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="remarks full type">
+
+```ts
+{
+  code: string,
+  message: string,
+  path?: string,
+  hint?: string,
+  candidates?: number,
+  matches?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Permits
+
+### byParcel
+
+`permits.byParcel`
+
+Permit Parcels
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.permits.byParcel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  where: {
+    state?: string | null,
+    county_fips?: string | null,
+    parcels?: string[] | null
+  },
+  filters?: {
+    date_field?: filed | issued | finaled | earliest,
+    date_from?: string | null,
+    date_to?: string | null,
+    status?: string[] | null,
+    category?: string[] | null,
+    work_tags?: string[] | null,
+    tags_match?: any | all,
+    include_reissued?: boolean,
+    min_date_precision?: day | month | year | null
+  },
+  with?: {
+    work_tags?: string[] | null,
+    category?: string[] | null,
+    since?: string | null
+  } | null,
+  sort?: permit_count_desc | latest_date_desc,
+  limit?: number,
+  cursor?: string | null,
+  max_cost_usd?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### coverage
+
+`permits.coverage`
+
+Coverage
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.permits.coverage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | Yes | — |
+| `countyFips` | `string \| null` | No | — |
+| `authorityId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### lookup
+
+`permits.lookup`
+
+Lookup Permits
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.permits.lookup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | — |
+| `id` | `string[]` | Yes | — |
+| `maxCostUsd` | `string \| null` | No | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### search
+
+`permits.search`
+
+Search Permits
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.permits.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  where: {
+    authority_id?: string | null,
+    state?: string | null,
+    city?: string | null,
+    county_fips?: string | null,
+    lat?: number | null,
+    lng?: number | null,
+    radius_m?: number | null,
+    geojson?: {
+    } | null,
+    parcel?: {
+      address?: string | null,
+      lat?: number | null,
+      lng?: number | null,
+      parcel_id?: string | null
+    } | null,
+    zip?: string | null,
+    parcels?: {
+      address?: string | null,
+      lat?: number | null,
+      lng?: number | null,
+      parcel_id?: string | null
+    }[] | null
+  },
+  filters?: {
+    date_field?: filed | issued | finaled | earliest,
+    date_from?: string | null,
+    date_to?: string | null,
+    earliest_from?: string | null,
+    latest_to?: string | null,
+    issued_since?: string | null,
+    updated_since?: string | null,
+    status?: string[] | null,
+    category?: string[] | null,
+    use_class?: string[] | null,
+    work_tags?: string[] | null,
+    detail_tags?: string[] | null,
+    tags_match?: any | all,
+    valuation_min_usd?: number | null,
+    valuation_max_usd?: number | null,
+    exclude_flagged_valuation?: boolean,
+    contractor?: string | null,
+    contractor_id?: string | null,
+    include_undated?: boolean,
+    include_reissued?: boolean,
+    min_date_precision?: day | month | year | null
+  },
+  sort?: date_desc | date_asc | valuation_desc | distance,
+  limit?: number,
+  cursor?: string | null,
+  max_cost_usd?: string | null,
+  limit_per_parcel?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### stats
+
+`permits.stats`
+
+Permit Stats
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.permits.stats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  where: {
+    authority_id?: string | null,
+    state?: string | null,
+    city?: string | null,
+    county_fips?: string | null,
+    lat?: number | null,
+    lng?: number | null,
+    radius_m?: number | null,
+    geojson?: {
+    } | null,
+    parcel?: {
+      address?: string | null,
+      lat?: number | null,
+      lng?: number | null,
+      parcel_id?: string | null
+    } | null,
+    zip?: string | null
+  },
+  filters?: {
+    date_field?: filed | issued | finaled | earliest,
+    date_from?: string | null,
+    date_to?: string | null,
+    earliest_from?: string | null,
+    latest_to?: string | null,
+    issued_since?: string | null,
+    updated_since?: string | null,
+    status?: string[] | null,
+    category?: string[] | null,
+    use_class?: string[] | null,
+    work_tags?: string[] | null,
+    detail_tags?: string[] | null,
+    tags_match?: any | all,
+    valuation_min_usd?: number | null,
+    valuation_max_usd?: number | null,
+    exclude_flagged_valuation?: boolean,
+    contractor?: string | null,
+    contractor_id?: string | null,
+    include_undated?: boolean,
+    include_reissued?: boolean,
+    min_date_precision?: day | month | year | null
+  },
+  group_by: string,
+  measures?: string[],
+  limit?: number,
+  max_cost_usd?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### vocabulary
+
+`permits.vocabulary`
+
+Vocabulary
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.permits.vocabulary({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## Runs
+
+### get
+
+`runs.get`
+
+Poll a run
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.runs.get({ runId: 'run_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### submit
+
+`runs.submit`
+
+Submit a job and get a run_id immediately
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mireye.api.runs.submit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  kind: fetch_batch,
+  request: {
+    fields?: string[] | null,
+    preset?: terrain | flood_risk | wildfire_underwrite | land_cover | site_selection | building_lookup | points_of_interest | utilities | boundaries | solar_siting | wind_siting | storage_siting | data_center_siting | grid_interconnect | natural_hazard | null,
+    locations: {
+      lat?: number | null,
+      lng?: number | null,
+      address?: string | null
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
 
 
 ---

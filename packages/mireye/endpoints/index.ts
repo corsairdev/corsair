@@ -2,6 +2,11 @@ import type { z } from 'zod';
 import type { MireyeContext } from '..';
 import { requestMireye } from '../client';
 import {
+	additionalEndpoints,
+	additionalMeta,
+	additionalSchemas,
+} from './additional';
+import {
 	CatalogInputSchema,
 	CatalogOutputSchema,
 	FetchInputSchema,
@@ -57,11 +62,13 @@ async function fetch(
 }
 
 export const endpoints = {
-	fields: { list },
-	locations: { geocode, fetch },
+	...additionalEndpoints,
+	fields: { ...additionalEndpoints.fields, list },
+	locations: { ...additionalEndpoints.locations, geocode, fetch },
 } as const;
 
 export const endpointSchemas = {
+	...additionalSchemas,
 	'fields.list': {
 		input: MireyeEndpointInputSchemas.listFields,
 		output: CatalogOutputSchema,
@@ -77,6 +84,7 @@ export const endpointSchemas = {
 } as const;
 
 export const endpointMeta = {
+	...additionalMeta,
 	'fields.list': {
 		riskLevel: 'read',
 		description:
