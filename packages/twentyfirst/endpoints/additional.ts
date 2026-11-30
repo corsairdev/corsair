@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { ApiRequestOptions } from 'corsair/http';
 import { z } from 'zod';
 import type { TwentyFirstContext } from '..';
@@ -11,24 +12,42 @@ const pathSegment = z
 		(value) => value !== '.' && value !== '..',
 		'Expected a single path segment.',
 	);
-const uploadFile = z.object({
-	filename: z.string().min(1),
-	base64: z.base64(),
-	contentType: z.string().optional(),
-});
-function formValue(value: unknown): unknown {
-	const file = uploadFile.safeParse(value);
-	if (!file.success) return value;
-	const { base64, filename, contentType } = file.data;
-	return new File([Buffer.from(base64, 'base64')], filename, {
-		type: contentType,
+const uploadFile = z
+	.object({
+		filename: z.string().min(1).describe('File name, e.g. card.tsx.'),
+		content: z
+			.string()
+			.optional()
+			.describe('File contents as UTF-8 text (use for source code).'),
+		base64: z
+			.base64()
+			.optional()
+			.describe('File contents as base64 (use for images).'),
+		contentType: z.string().optional().describe('MIME type, e.g. image/png.'),
+	})
+	.refine(
+		(file) => (file.content === undefined) !== (file.base64 === undefined),
+		'Pass exactly one of content or base64.',
+	);
+type UploadFile = z.output<typeof uploadFile>;
+
+function toFile(file: UploadFile): File {
+	const bytes =
+		file.base64 !== undefined
+			? Buffer.from(file.base64, 'base64')
+			: Buffer.from(file.content ?? '', 'utf8');
+	return new File([bytes], file.filename, {
+		type:
+			file.contentType ??
+			(file.content !== undefined ? 'text/plain' : 'application/octet-stream'),
 	});
 }
-function toFormData(body: Record<string, unknown> | undefined) {
+
+function libraryFormData(body: Record<string, unknown>) {
 	return Object.fromEntries(
-		Object.entries(body ?? {}).map(([key, value]) => [
+		Object.entries(body).map(([key, value]) => [
 			key,
-			Array.isArray(value) ? value.map(formValue) : formValue(value),
+			key === 'logo' && value ? toFile(value as UploadFile) : value,
 		]),
 	);
 }
@@ -49,44 +68,41 @@ function operation<Input extends z.ZodType, Output>(
 const outputIdentity = z.looseObject({
 	user: z
 		.looseObject({
-			id: z.string().optional(),
-			email: z.string().optional(),
-			displayName: z.string().optional(),
+			id: z.string().nullish(),
+			email: z.string().nullish(),
+			displayName: z.string().nullish(),
 		})
 		.optional(),
 	team: z
 		.looseObject({
-			id: z.string().optional(),
-			name: z.string().optional(),
-			slug: z.string().optional(),
-			hasGithub: z.boolean().optional(),
+			id: z.string().nullish(),
+			name: z.string().nullish(),
+			slug: z.string().nullish(),
+			hasGithub: z.boolean().nullish(),
 		})
 		.nullable()
 		.optional(),
-	plan: z.string().optional(),
-	requestsRemaining: z.number().int().optional(),
+	plan: z.string().nullish(),
+	requestsRemaining: z.number().int().nullish(),
 });
 const outputLibrarySummary = z.looseObject({
-	id: z.string().optional(),
-	name: z.string().optional(),
-	slug: z.string().optional(),
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	slug: z.string().nullish(),
 	description: z.string().nullable().optional(),
 	displayName: z.string().nullable().optional(),
 	logoUrl: z.string().nullable().optional(),
 	websiteUrl: z.string().nullable().optional(),
 	githubUrl: z.string().nullable().optional(),
 	twitterUrl: z.string().nullable().optional(),
-	isPublicPage: z.boolean().optional(),
+	isPublicPage: z.boolean().nullish(),
 	scope: z
-		.union([
-			z.looseObject({ kind: z.literal('personal').optional() }),
-			z.looseObject({
-				kind: z.literal('team').optional(),
-				teamId: z.string().optional(),
-			}),
-		])
+		.looseObject({
+			kind: z.string().nullish().describe('personal or team'),
+			teamId: z.string().nullish(),
+		})
 		.optional(),
-	componentCount: z.number().int().optional(),
+	componentCount: z.number().int().nullish(),
 });
 const inputComponentVisibility = z.enum([
 	'published',
@@ -97,8 +113,15 @@ const inputComponentVisibility = z.enum([
 const inputPublishDemo = z.looseObject({
 	name: z.string(),
 	slug: z.string(),
-	file_index: z.number().int(),
-	preview_index: z.number().int().optional(),
+	file_index: z
+		.number()
+		.int()
+		.describe("0-based index into demoFiles for this demo's code."),
+	preview_index: z
+		.number()
+		.int()
+		.optional()
+		.describe("0-based index into previewImages for this demo's cover."),
 	preview_dark_index: z.number().int().optional(),
 	video_index: z.number().int().optional(),
 	video_dark_index: z.number().int().optional(),
@@ -116,7 +139,11 @@ const inputPublishMetadata = z.looseObject({
 	registry_dependencies: z.array(z.string()).optional(),
 	registry: z.enum(['ui', 'hooks', 'blocks', 'icons']),
 	license: z.string().optional(),
-	visibility: inputComponentVisibility.optional(),
+	visibility: inputComponentVisibility
+		.optional()
+		.describe(
+			'published (default) or private. unlisted and public become published; public also submits for catalog featuring.',
+		),
 	submit_for_featuring: z.boolean().optional(),
 	registry_slug: z.string().optional(),
 	website_url: z.string().optional(),
@@ -124,44 +151,97 @@ const inputPublishMetadata = z.looseObject({
 	demos: z.array(inputPublishDemo),
 });
 const outputComponentVisibility = z.string();
+
+// 21st's publish, draft and source routes read the same multipart form that
+// its CLI sends: metadata as a JSON string, the component in component_code,
+// demos in demo_files (PublishDemo.file_index points into them) and cover
+// images in preview_images (preview_index points into them). The published
+// OpenAPI file names a single "files" field; the live API rejects it with
+// "Missing 'component_code' file".
+const componentSource = {
+	metadata: inputPublishMetadata,
+	componentCode: uploadFile.describe(
+		'The component source file, e.g. { filename: "card.tsx", content: "export function Card() {…}" }.',
+	),
+	demoFiles: z
+		.array(uploadFile)
+		.optional()
+		.describe(
+			'Demo source files. Each demo in metadata.demos points at one with file_index (0-based).',
+		),
+	previewImages: z
+		.array(uploadFile)
+		.optional()
+		.describe(
+			'Optional cover images. Demos point at them with preview_index. Without one, 21st generates a cover.',
+		),
+	expectedComponentId: z
+		.number()
+		.int()
+		.optional()
+		.describe(
+			'Fail instead of creating a new component if the slug does not resolve to this id.',
+		),
+};
+type ComponentSource = {
+	metadata: unknown;
+	componentCode: UploadFile;
+	demoFiles?: UploadFile[];
+	previewImages?: UploadFile[];
+	expectedComponentId?: number;
+	draftRequestId?: string;
+};
+function componentFormData(body: ComponentSource) {
+	return {
+		metadata: JSON.stringify(body.metadata),
+		component_code: toFile(body.componentCode),
+		demo_files: body.demoFiles?.map(toFile),
+		preview_images: body.previewImages?.map(toFile),
+		expected_component_id:
+			body.expectedComponentId === undefined
+				? undefined
+				: String(body.expectedComponentId),
+		draft_request_id: body.draftRequestId,
+	};
+}
 const outputPublishResult = z.looseObject({
-	success: z.boolean().optional(),
-	component_id: z.number().int().optional(),
-	is_new: z.boolean().optional(),
-	username: z.string().optional(),
-	slug: z.string().optional(),
-	url: z.string().optional(),
+	success: z.boolean().nullish(),
+	component_id: z.number().int().nullish(),
+	is_new: z.boolean().nullish(),
+	username: z.string().nullish(),
+	slug: z.string().nullish(),
+	url: z.string().nullish(),
 	visibility: outputComponentVisibility.optional(),
-	install_ref: z.string().optional(),
+	install_ref: z.string().nullish(),
 	demos: z.array(z.looseObject({})).optional(),
-	duration_ms: z.number().int().optional(),
+	duration_ms: z.number().int().nullish(),
 });
 const outputTemplateListItem = z.looseObject({
-	id: z.number().int().optional(),
-	slug: z.string().optional(),
-	name: z.string().optional(),
+	id: z.number().int().nullish(),
+	slug: z.string().nullish(),
+	name: z.string().nullish(),
 	description: z.string().nullable().optional(),
-	status: z.string().optional(),
-	website_preview_url: z.string().optional(),
-	preview_url: z.string().optional(),
+	status: z.string().nullish(),
+	website_preview_url: z.string().nullish(),
+	preview_url: z.string().nullish(),
 	video_url: z.string().nullable().optional(),
 	payment_url: z.string().nullable().optional(),
-	price: z.number().optional(),
-	url: z.string().optional(),
+	price: z.number().nullish(),
+	url: z.string().nullish(),
 });
 const outputBentoBlock = z.looseObject({
 	type: z.string(),
-	demoId: z.string().optional(),
-	refId: z.string().optional(),
-	url: z.string().optional(),
-	headline: z.string().optional(),
-	body: z.string().optional(),
-	email: z.string().optional(),
-	cta: z.string().optional(),
-	text: z.string().optional(),
-	mediaUrl: z.string().optional(),
-	w: z.number().int().optional(),
-	h: z.number().int().optional(),
+	demoId: z.string().nullish(),
+	refId: z.string().nullish(),
+	url: z.string().nullish(),
+	headline: z.string().nullish(),
+	body: z.string().nullish(),
+	email: z.string().nullish(),
+	cta: z.string().nullish(),
+	text: z.string().nullish(),
+	mediaUrl: z.string().nullish(),
+	w: z.number().int().nullish(),
+	h: z.number().int().nullish(),
 });
 const inputBentoBlock = z.looseObject({
 	type: z.enum([
@@ -192,68 +272,69 @@ const inputBentoBlock = z.looseObject({
 	h: z.number().int().optional(),
 });
 const outputComponentWorkspaceComponent = z.looseObject({
-	ref: z.string().optional(),
-	kind: z.literal('component').optional(),
-	id: z.number().int().optional(),
-	name: z.string().optional(),
-	slug: z.string().optional(),
-	status: z.string().optional(),
+	ref: z.string().nullish(),
+	kind: z.string().nullish(),
+	id: z.number().int().nullish(),
+	name: z.string().nullish(),
+	slug: z.string().nullish(),
+	status: z.string().nullish(),
 	visibility: outputComponentVisibility.optional(),
-	reviewStatus: z.string().optional(),
-	demoCount: z.number().int().optional(),
-	updatedAt: z.string().optional(),
-	editorUrl: z.string().optional(),
-	canEdit: z.boolean().optional(),
-	canEditCode: z.boolean().optional(),
+	reviewStatus: z.string().nullish(),
+	demoCount: z.number().int().nullish(),
+	updatedAt: z.string().nullish(),
+	editorUrl: z.string().nullish(),
+	canEdit: z.boolean().nullish(),
+	canEditCode: z.boolean().nullish(),
 });
 const outputComponentWorkspaceDraft = z.looseObject({
-	ref: z.string().optional(),
-	kind: z.literal('draft').optional(),
-	id: z.string().optional(),
-	name: z.string().optional(),
-	status: z.string().optional(),
-	editorUrl: z.string().optional(),
-	updatedAt: z.string().optional(),
+	ref: z.string().nullish(),
+	kind: z.string().nullish(),
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	status: z.string().nullish(),
+	editorUrl: z.string().nullish(),
+	updatedAt: z.string().nullish(),
 });
 const outputCliDraftStatus = z.looseObject({
-	state: z.string().optional(),
-	draft_id: z.string().optional(),
-	sandbox_id: z.string().optional(),
-	editor_url: z.string().optional(),
-	status_url: z.string().optional(),
-	review_url: z.string().optional(),
-	component_id: z.number().int().optional(),
-	url: z.string().optional(),
-	install_ref: z.string().optional(),
-	message: z.string().optional(),
-	retryable: z.boolean().optional(),
+	state: z.string().nullish(),
+	draft_id: z.string().nullish(),
+	sandbox_id: z.string().nullish(),
+	editor_url: z.string().nullish(),
+	status_url: z.string().nullish(),
+	review_url: z.string().nullish(),
+	component_id: z.number().int().nullish(),
+	url: z.string().nullish(),
+	install_ref: z.string().nullish(),
+	message: z.string().nullish(),
+	retryable: z.boolean().nullish(),
 });
 
 const accountGetRegistry = operation(z.object({}), outputIdentity, () => ({
 	method: 'GET',
 	url: '/registry/me',
 }));
-const teamsGetInviteLink = operation(
-	z.object({ refresh: z.enum(['1']).optional() }),
-	z.looseObject({
-		invite_url: z.string().optional(),
-		token: z.string().optional(),
-		team_id: z.string().optional(),
-		team_name: z.string().optional(),
-		rotated: z.boolean().optional(),
-		onboarding: z
-			.looseObject({
-				cli_setup_url: z.string().optional(),
-				install_command: z.string().optional(),
-			})
-			.optional(),
-	}),
-	(args) => ({
-		method: 'GET',
-		url: '/team/invite-link',
-		query: { refresh: args.refresh },
-	}),
-);
+const outputInviteLink = z.looseObject({
+	invite_url: z.string().nullish(),
+	token: z.string().nullish(),
+	team_id: z.string().nullish(),
+	team_name: z.string().nullish(),
+	rotated: z.boolean().nullish(),
+	onboarding: z
+		.looseObject({
+			cli_setup_url: z.string().nullish(),
+			install_command: z.string().nullish(),
+		})
+		.optional(),
+});
+const teamsGetInviteLink = operation(z.object({}), outputInviteLink, () => ({
+	method: 'GET',
+	url: '/team/invite-link',
+}));
+const teamsRotateInviteLink = operation(z.object({}), outputInviteLink, () => ({
+	method: 'GET',
+	url: '/team/invite-link',
+	query: { refresh: '1' },
+}));
 const teamsCreateInviteLink = operation(
 	z.object({}),
 	z.json().optional(),
@@ -302,30 +383,44 @@ const librariesUpdate = operation(
 			github_url: z.string().optional(),
 			twitter_url: z.string().optional(),
 			public_page: z.boolean().optional(),
-			logo: uploadFile.optional(),
+			logo_url: z
+				.string()
+				.optional()
+				.describe('Logo image URL. Use logo instead to upload a file.'),
+			logo: uploadFile
+				.optional()
+				.describe(
+					'Logo file as filename + base64 (max 2 MB). Sends the request as multipart.',
+				),
 		}),
-		slug: pathSegment.pipe(z.string()),
+		slug: pathSegment.pipe(z.string()).describe('Library slug.'),
 	}),
 	z.looseObject({ library: outputLibrarySummary.optional() }),
-	(args) => ({
-		method: 'PATCH',
-		url: '/libraries/{slug}',
-		path: { slug: args.slug },
-		formData: toFormData(args.body),
-	}),
+	(args) =>
+		args.body.logo
+			? {
+					method: 'PATCH',
+					url: '/libraries/{slug}',
+					path: { slug: args.slug },
+					formData: libraryFormData(args.body),
+				}
+			: {
+					method: 'PATCH',
+					url: '/libraries/{slug}',
+					path: { slug: args.slug },
+					body: args.body,
+					mediaType: 'application/json',
+				},
 );
 const componentsPublish = operation(
 	z.object({
-		body: z.looseObject({
-			metadata: inputPublishMetadata,
-			files: z.array(uploadFile).optional(),
-		}),
+		body: z.object(componentSource),
 	}),
 	outputPublishResult,
 	(args) => ({
 		method: 'POST',
 		url: '/components/publish',
-		formData: toFormData(args.body),
+		formData: componentFormData(args.body),
 	}),
 );
 const componentsUpdate = operation(
@@ -335,14 +430,16 @@ const componentsUpdate = operation(
 			description: z.string().nullable().optional(),
 			tags: z.array(z.string()).optional(),
 		}),
-		slug: pathSegment.pipe(z.string()),
+		slug: pathSegment
+			.pipe(z.string())
+			.describe('Component slug or numeric id.'),
 	}),
 	z.looseObject({
-		id: z.number().int().optional(),
-		slug: z.string().optional(),
+		id: z.number().int().nullish(),
+		slug: z.string().nullish(),
 		visibility: outputComponentVisibility.optional(),
-		reviewStatus: z.string().optional(),
-		updated: z.boolean().optional(),
+		reviewStatus: z.string().nullish(),
+		updated: z.boolean().nullish(),
 	}),
 	(args) => ({
 		method: 'PATCH',
@@ -353,13 +450,17 @@ const componentsUpdate = operation(
 	}),
 );
 const componentsUnpublish = operation(
-	z.object({ slug: pathSegment.pipe(z.string()) }),
+	z.object({
+		slug: pathSegment
+			.pipe(z.string())
+			.describe('Component slug or numeric id.'),
+	}),
 	z.looseObject({
-		id: z.number().int().optional(),
-		slug: z.string().optional(),
-		visibility: z.literal('private').optional(),
-		unpublished: z.literal(true).optional(),
-		already: z.boolean().optional(),
+		id: z.number().int().nullish(),
+		slug: z.string().nullish(),
+		visibility: z.string().nullish(),
+		unpublished: z.boolean().nullish(),
+		already: z.boolean().nullish(),
 	}),
 	(args) => ({
 		method: 'DELETE',
@@ -372,14 +473,16 @@ const componentsSubmitReview = operation(
 		body: z.looseObject({
 			action: z.enum(['submit', 'withdraw', 'resubmit', 'remove_from_catalog']),
 		}),
-		slug: pathSegment.pipe(z.string()),
+		slug: pathSegment
+			.pipe(z.string())
+			.describe('Component slug or numeric id.'),
 	}),
 	z.looseObject({
-		id: z.number().int().optional(),
-		slug: z.string().optional(),
+		id: z.number().int().nullish(),
+		slug: z.string().nullish(),
 		visibility: outputComponentVisibility.optional(),
-		reviewStatus: z.string().optional(),
-		updated: z.boolean().optional(),
+		reviewStatus: z.string().nullish(),
+		updated: z.boolean().nullish(),
 	}),
 	(args) => ({
 		method: 'POST',
@@ -403,10 +506,10 @@ const templatesPublish = operation(
 		}),
 	}),
 	z.looseObject({
-		id: z.number().int().optional(),
-		slug: z.string().optional(),
-		url: z.string().optional(),
-		status: z.literal('draft').optional(),
+		id: z.number().int().nullish(),
+		slug: z.string().nullish(),
+		url: z.string().nullish(),
+		status: z.string().nullish(),
 		template: outputTemplateListItem.optional(),
 	}),
 	(args) => ({
@@ -431,8 +534,8 @@ const templatesUpdate = operation(
 		id: z.number().int(),
 	}),
 	z.looseObject({
-		id: z.number().int().optional(),
-		updated: z.boolean().optional(),
+		id: z.number().int().nullish(),
+		updated: z.boolean().nullish(),
 		template: outputTemplateListItem.optional(),
 	}),
 	(args) => ({
@@ -446,8 +549,8 @@ const templatesUpdate = operation(
 const templatesDelete = operation(
 	z.object({ id: z.number().int() }),
 	z.looseObject({
-		id: z.number().int().optional(),
-		deleted: z.literal(true).optional(),
+		id: z.number().int().nullish(),
+		deleted: z.boolean().nullish(),
 	}),
 	(args) => ({
 		method: 'DELETE',
@@ -464,9 +567,9 @@ const themesPublish = operation(
 		}),
 	}),
 	z.looseObject({
-		id: z.string().optional(),
-		slug: z.string().optional(),
-		url: z.string().optional(),
+		id: z.string().nullish(),
+		slug: z.string().nullish(),
+		url: z.string().nullish(),
 	}),
 	(args) => ({
 		method: 'POST',
@@ -484,7 +587,7 @@ const themesUpdate = operation(
 		}),
 		id: pathSegment.pipe(z.uuid()),
 	}),
-	z.looseObject({ id: z.string().optional(), updated: z.boolean().optional() }),
+	z.looseObject({ id: z.string().nullish(), updated: z.boolean().nullish() }),
 	(args) => ({
 		method: 'PATCH',
 		url: '/themes/{id}',
@@ -496,16 +599,16 @@ const themesUpdate = operation(
 const themesUnpublish = operation(
 	z.object({ id: pathSegment.pipe(z.uuid()) }),
 	z.looseObject({
-		id: z.string().optional(),
-		unpublished: z.literal(true).optional(),
-		already: z.boolean().optional(),
+		id: z.string().nullish(),
+		unpublished: z.boolean().nullish(),
+		already: z.boolean().nullish(),
 	}),
 	(args) => ({ method: 'DELETE', url: '/themes/{id}', path: { id: args.id } }),
 );
 const profileGet = operation(
 	z.object({}),
 	z.looseObject({
-		enabled: z.boolean().optional(),
+		enabled: z.boolean().nullish(),
 		blocks: z.array(outputBentoBlock).optional(),
 		warnings: z.array(z.string()).optional(),
 	}),
@@ -515,12 +618,12 @@ const profileReplaceBento = operation(
 	z.object({
 		body: z.union([
 			z.looseObject({ blocks: z.array(inputBentoBlock).optional() }),
-			z.looseObject({ clear: z.literal(true).optional() }),
+			z.looseObject({ clear: z.boolean().optional() }),
 			z.looseObject({ enabled: z.boolean().optional() }),
 		]),
 	}),
 	z.looseObject({
-		enabled: z.boolean().optional(),
+		enabled: z.boolean().nullish(),
 		blocks: z.array(outputBentoBlock).optional(),
 		warnings: z.array(z.string()).optional(),
 	}),
@@ -533,7 +636,7 @@ const profileReplaceBento = operation(
 );
 const profileUploadMedia = operation(
 	z.object({ body: z.looseObject({ dataUrl: z.string() }) }),
-	z.looseObject({ url: z.string().optional() }),
+	z.looseObject({ url: z.string().nullish() }),
 	(args) => ({
 		method: 'POST',
 		url: '/profile/media',
@@ -564,8 +667,8 @@ const draftsListWorkspaces = operation(
 			.optional(),
 		draftAllowance: z
 			.looseObject({
-				remaining: z.number().int().optional(),
-				limit: z.number().int().optional(),
+				remaining: z.number().int().nullish(),
+				limit: z.number().int().nullish(),
 			})
 			.optional(),
 	}),
@@ -592,17 +695,24 @@ const draftsCreateRevision = operation(
 );
 const draftsCreate = operation(
 	z.object({
-		body: z.looseObject({
-			metadata: inputPublishMetadata,
-			draftRequestId: z.uuid(),
-			files: z.array(uploadFile).optional(),
+		body: z.object({
+			...componentSource,
+			draftRequestId: z
+				.uuid()
+				.optional()
+				.describe(
+					'Idempotency key: retrying with the same id returns the same draft. Generated when omitted.',
+				),
 		}),
 	}),
 	outputCliDraftStatus,
 	(args) => ({
 		method: 'POST',
 		url: '/components/drafts',
-		formData: toFormData(args.body),
+		formData: componentFormData({
+			...args.body,
+			draftRequestId: args.body.draftRequestId ?? randomUUID(),
+		}),
 	}),
 );
 const draftsGet = operation(
@@ -624,21 +734,29 @@ const draftsDelete = operation(
 	}),
 );
 const draftsPublish = operation(
-	z.object({ draftId: pathSegment.pipe(z.string()) }),
+	z.object({
+		draftId: pathSegment.pipe(z.string()),
+		body: z
+			.object(componentSource)
+			.describe(
+				'The same source and metadata the draft holds. 21st checks it against the draft before publishing.',
+			),
+	}),
 	outputPublishResult,
 	(args) => ({
 		method: 'POST',
 		url: '/components/drafts/{draftId}/publish',
 		path: { draftId: args.draftId },
+		formData: componentFormData(args.body),
 	}),
 );
 const draftsGetReview = operation(
 	z.object({ draftId: pathSegment.pipe(z.string()) }),
 	z.looseObject({
-		state: z.literal('draft').optional(),
-		draftId: z.string().optional(),
-		sourceHash: z.string().optional(),
-		sourceDigest: z.string().optional(),
+		state: z.string().nullish(),
+		draftId: z.string().nullish(),
+		sourceHash: z.string().nullish(),
+		sourceDigest: z.string().nullish(),
 		component: z.looseObject({}).optional(),
 		demos: z.array(z.looseObject({})).optional(),
 		media: z.looseObject({}).optional(),
@@ -665,23 +783,23 @@ const draftsRequestReview = operation(
 );
 const draftsUpdateSource = operation(
 	z.object({
-		body: z.looseObject({ files: z.array(uploadFile).optional() }),
+		body: z.object(componentSource),
 		draftId: pathSegment.pipe(z.string()),
 	}),
 	z.looseObject({
-		state: z.literal('draft').optional(),
-		draftId: z.string().optional(),
-		sourceHash: z.string().optional(),
-		sourceDigest: z.string().optional(),
-		changed: z.boolean().optional(),
-		requiresRetry: z.boolean().optional(),
-		mediaQueued: z.boolean().optional(),
+		state: z.string().nullish(),
+		draftId: z.string().nullish(),
+		sourceHash: z.string().nullish(),
+		sourceDigest: z.string().nullish(),
+		changed: z.boolean().nullish(),
+		requiresRetry: z.boolean().nullish(),
+		mediaQueued: z.boolean().nullish(),
 	}),
 	(args) => ({
 		method: 'POST',
 		url: '/components/drafts/{draftId}/source',
 		path: { draftId: args.draftId },
-		formData: toFormData(args.body),
+		formData: componentFormData(args.body),
 	}),
 );
 
@@ -689,6 +807,7 @@ export const additionalEndpoints = {
 	account: { getRegistry: accountGetRegistry.execute },
 	teams: {
 		getInviteLink: teamsGetInviteLink.execute,
+		rotateInviteLink: teamsRotateInviteLink.execute,
 		createInviteLink: teamsCreateInviteLink.execute,
 	},
 	libraries: {
@@ -738,6 +857,10 @@ export const additionalSchemas = {
 	'teams.getInviteLink': {
 		input: teamsGetInviteLink.input,
 		output: teamsGetInviteLink.output,
+	},
+	'teams.rotateInviteLink': {
+		input: teamsRotateInviteLink.input,
+		output: teamsRotateInviteLink.output,
 	},
 	'teams.createInviteLink': {
 		input: teamsCreateInviteLink.input,
@@ -837,12 +960,18 @@ export const additionalMeta = {
 			"Get the caller's identity for registry/CLI context (includes team slug)",
 	},
 	'teams.getInviteLink': {
+		riskLevel: 'read',
+		description:
+			"Get the team's invite link. Needs a team API key; a personal key gets 403 no_team.",
+	},
+	'teams.rotateInviteLink': {
 		riskLevel: 'destructive',
-		description: "Get the team's invite link",
+		description:
+			"Rotate the team's invite link so the old link stops working (team owner only).",
 	},
 	'teams.createInviteLink': {
 		riskLevel: 'write',
-		description: "Same as GET — create the invite link if it doesn't exist yet",
+		description: "Create the team's invite link if it doesn't exist yet",
 	},
 	'libraries.list': {
 		riskLevel: 'read',
@@ -862,7 +991,8 @@ export const additionalMeta = {
 	},
 	'components.publish': {
 		riskLevel: 'destructive',
-		description: 'Publish a new component, or update an existing one',
+		description:
+			'Publish a new component, or update an existing one. 21st builds it in a sandbox and answers when the build is done (30 publishes per hour).',
 	},
 	'components.update': {
 		riskLevel: 'destructive',
@@ -870,7 +1000,8 @@ export const additionalMeta = {
 	},
 	'components.unpublish': {
 		riskLevel: 'destructive',
-		description: 'Unpublish a component',
+		description:
+			'Unpublish a component: 21st sets it to private. It is not hard-deleted.',
 	},
 	'components.submitReview': {
 		riskLevel: 'destructive',
@@ -905,8 +1036,9 @@ export const additionalMeta = {
 		description: "Get the caller's own bento profile board",
 	},
 	'profile.replaceBento': {
-		riskLevel: 'write',
-		description: "Replace the caller's bento board",
+		riskLevel: 'destructive',
+		description:
+			"Replace the caller's public bento profile board, clear it, or turn it on or off. The old board is not kept.",
 	},
 	'profile.uploadMedia': {
 		riskLevel: 'write',

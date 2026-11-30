@@ -1,6 +1,6 @@
 # @corsair-dev/twentyfirst
 
-TwentyFirst plugin for Corsair.
+21st.dev component registry plugin for Corsair.
 
 ## Install
 
@@ -15,10 +15,10 @@ pnpm add @corsair-dev/twentyfirst
 | `account.get` | `twentyfirst.api.account.get` | `read` | Get the caller’s identity, plan, and remaining request quota. |
 | `account.getRegistry` | `twentyfirst.api.account.getRegistry` | `read` | Get the caller's identity for registry/CLI context (includes team slug) |
 | `components.getInstallPackage` | `twentyfirst.api.components.getInstallPackage` | `read` | Retrieve component source files and dependency metadata. |
-| `components.publish` | `twentyfirst.api.components.publish` | `destructive` | Publish a new component, or update an existing one |
+| `components.publish` | `twentyfirst.api.components.publish` | `destructive` | Publish a new component, or update an existing one. 21st builds it in a sandbox and answers when the build is done (30 publishes per hour). |
 | `components.search` | `twentyfirst.api.components.search` | `read` | Search the 21st component catalog or your team library. |
 | `components.submitReview` | `twentyfirst.api.components.submitReview` | `destructive` | Move a component through catalog review |
-| `components.unpublish` | `twentyfirst.api.components.unpublish` | `destructive` | Unpublish a component |
+| `components.unpublish` | `twentyfirst.api.components.unpublish` | `destructive` | Unpublish a component: 21st sets it to private. It is not hard-deleted. |
 | `components.update` | `twentyfirst.api.components.update` | `destructive` | Update an owned component's visibility, description, or tags |
 | `drafts.create` | `twentyfirst.api.drafts.create` | `destructive` | Create a new draft (spawns a sandbox) |
 | `drafts.createRevision` | `twentyfirst.api.drafts.createRevision` | `destructive` | Check out a published component into an editable draft |
@@ -34,10 +34,11 @@ pnpm add @corsair-dev/twentyfirst
 | `libraries.list` | `twentyfirst.api.libraries.list` | `read` | List every library (personal and team) the caller can manage |
 | `libraries.update` | `twentyfirst.api.libraries.update` | `write` | Edit a library's identity/branding |
 | `profile.get` | `twentyfirst.api.profile.get` | `read` | Get the caller's own bento profile board |
-| `profile.replaceBento` | `twentyfirst.api.profile.replaceBento` | `write` | Replace the caller's bento board |
+| `profile.replaceBento` | `twentyfirst.api.profile.replaceBento` | `destructive` | Replace the caller's public bento profile board, clear it, or turn it on or off. The old board is not kept. |
 | `profile.uploadMedia` | `twentyfirst.api.profile.uploadMedia` | `write` | Upload an image for use in an `image` bento block |
-| `teams.createInviteLink` | `twentyfirst.api.teams.createInviteLink` | `write` | Same as GET — create the invite link if it doesn't exist yet |
-| `teams.getInviteLink` | `twentyfirst.api.teams.getInviteLink` | `destructive` | Get the team's invite link |
+| `teams.createInviteLink` | `twentyfirst.api.teams.createInviteLink` | `write` | Create the team's invite link if it doesn't exist yet |
+| `teams.getInviteLink` | `twentyfirst.api.teams.getInviteLink` | `read` | Get the team's invite link. Needs a team API key; a personal key gets 403 no_team. |
+| `teams.rotateInviteLink` | `twentyfirst.api.teams.rotateInviteLink` | `destructive` | Rotate the team's invite link so the old link stops working (team owner only). |
 | `templates.delete` | `twentyfirst.api.templates.delete` | `destructive` | Delete an owned template |
 | `templates.publish` | `twentyfirst.api.templates.publish` | `destructive` | Publish a new template listing |
 | `templates.update` | `twentyfirst.api.templates.update` | `write` | Edit a template listing |
