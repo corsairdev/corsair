@@ -155,6 +155,15 @@ async function sh(machineId: string, command: string): Promise<Exec> {
 	return call<Exec>('machines.exec', { machineId, command });
 }
 
+async function waitForStatus(machineId: string, want: string) {
+	let status = '';
+	for (let i = 0; i < 30 && status !== want; i++) {
+		status = (await call<Machine>('machines.get', { machineId })).status;
+		if (status !== want) await new Promise((r) => setTimeout(r, 1000));
+	}
+	expect(status).toBe(want);
+}
+
 async function deleteAndConfirm(machineId: string) {
 	await call('machines.delete', { machineId });
 	alive.delete(machineId);
@@ -390,6 +399,101 @@ describeLive('boxd live', () => {
 		);
 	});
 
+	it('publishes ports and restores a checkpoint', async () => {
+		type Proxy = { name: string | null; url: string; port: number };
+		const marker = `corsair-live-${run}`;
+		await sh(
+			mainId,
+			`mkdir -p /tmp/www && echo ${marker} > /tmp/www/index.html && (nohup python3 -m http.server 3001 --directory /tmp/www >/dev/null 2>&1 &) && sleep 1`,
+		);
+		const route = await call<Proxy>('proxies.create', {
+			machineId: mainId,
+			name: 'api',
+			port: 3001,
+		});
+		expect(route).toMatchObject({ name: 'api', port: 3001 });
+		expect(route.url).toMatch(/^https:\/\/api\./);
+		// A new route answers once its TLS certificate is issued (about 15 s).
+		// Named routes skip bot protection, so a plain client gets through.
+		let body = '';
+		for (let i = 0; i < 30 && !body.includes(marker); i++) {
+			body = await fetch(route.url)
+				.then((r) => r.text())
+				.catch(() => '');
+			if (!body.includes(marker)) await new Promise((r) => setTimeout(r, 2000));
+		}
+		results.push({
+			op: 'GET proxy url',
+			ok: body.includes(marker),
+			ms: 0,
+			note: 'the page the machine serves',
+		});
+		expect(body).toContain(marker);
+		const routes = await call<{ proxies: Proxy[] }>('proxies.list', {
+			machineId: mainId,
+		});
+		expect(routes.proxies.map((p) => p.name).sort()).toEqual(
+			[null, 'api'].sort(),
+		);
+		const moved = await call<{ proxies: Proxy[] }>('proxies.setPort', {
+			machineId: mainId,
+			name: 'api',
+			port: 3002,
+		});
+		expect(moved.proxies.find((p) => p.name === 'api')?.port).toBe(3002);
+		await call('proxies.setPort', { machineId: mainId, port: 'auto' });
+		await call('proxies.delete', { machineId: mainId, name: 'api' });
+		const after = await call<{ proxies: Proxy[] }>('proxies.list', {
+			machineId: mainId,
+		});
+		expect(after.proxies.map((p) => p.name)).toEqual([null]);
+		await sh(mainId, 'pkill -f http.server; true');
+
+		type Port = { publicPort: number; machinePort: number; host: string };
+		const exposed = await call<Port>('ports.expose', {
+			machineId: mainId,
+			port: 5432,
+		});
+		expect(exposed.machinePort).toBe(5432);
+		expect(exposed.publicPort).toBeGreaterThan(0);
+		const ports = await call<{ ports: Port[] }>('ports.list', {
+			machineId: mainId,
+		});
+		expect(ports.ports.map((p) => p.machinePort)).toEqual([5432]);
+		await call('ports.list', {}, 'every machine');
+		await expect(
+			call('ports.unexpose', { machineId: mainId, port: 5432 }),
+		).resolves.toMatchObject({ publicPort: exposed.publicPort });
+		await expect(call('ports.list', { machineId: mainId })).resolves.toEqual({
+			ports: [],
+		});
+
+		await sh(mainId, 'echo before > /home/boxd/ckpt-marker');
+		await expect(
+			call('checkpoints.create', { machineId: mainId, name: 'cp1' }),
+		).resolves.toMatchObject({ name: 'cp1', status: 'ready' });
+		await sh(mainId, 'echo after > /home/boxd/ckpt-marker');
+		const checkpoints = await call<{
+			checkpoints: { name: string; available: boolean | null }[];
+		}>('checkpoints.list', { machineId: mainId });
+		expect(checkpoints.checkpoints).toEqual([
+			expect.objectContaining({ name: 'cp1', available: true }),
+		]);
+		await call('checkpoints.restore', { machineId: mainId, name: 'cp1' });
+		expect((await sh(mainId, 'cat /home/boxd/ckpt-marker')).stdout).toBe(
+			'before\n',
+		);
+		await call('checkpoints.delete', { machineId: mainId, name: 'cp1' });
+		await expect(
+			call('checkpoints.list', { machineId: mainId }),
+		).resolves.toEqual({ checkpoints: [] });
+		await expectStatus(
+			'checkpoints.delete',
+			{ machineId: mainId, name: 'cp1' },
+			404,
+		);
+	});
+
 	it('pauses, hibernates and wakes with processes intact', async () => {
 		await sh(
 			mainId,
@@ -407,20 +511,18 @@ describeLive('boxd live', () => {
 		await expectStatus('machines.resume', { machineId: mainId }, 409);
 
 		await call('machines.hibernate', { machineId: mainId });
-		let status = '';
-		for (let i = 0; i < 30 && status !== 'hibernated'; i++) {
-			status = (await call<Machine>('machines.get', { machineId: mainId }))
-				.status;
-			if (status !== 'hibernated')
-				await new Promise((r) => setTimeout(r, 1000));
-		}
-		expect(status).toBe('hibernated');
+		await waitForStatus(mainId, 'hibernated');
 		// exec wakes a hibernated machine; the process is the same one.
 		expect((await sh(mainId, `kill -0 ${pid} && echo alive`)).stdout).toBe(
 			'alive\n',
 		);
 
+		// exec can answer while boxd still lists the machine as "starting",
+		// and a hibernate takes a moment to land: wait for each state before
+		// the next change, or boxd answers 409 or "couldn't wake".
+		await call('machines.waitUntilReady', { machineId: mainId });
 		await call('machines.hibernate', { machineId: mainId });
+		await waitForStatus(mainId, 'hibernated');
 		await expect(
 			call('machines.wake', { machineId: mainId }),
 		).resolves.toMatchObject({ status: 'running' });

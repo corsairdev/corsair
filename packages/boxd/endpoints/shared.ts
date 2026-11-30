@@ -1,9 +1,8 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { AuthMissingError, logEventFromContext } from 'corsair/core';
-import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { BoxdCredentials, BoxdRuntime } from '../client';
-import { boxdApiError, toBoxdApiError, withBoxd } from '../client';
+import { withBoxd } from '../client';
 import type { BoxdContext } from '../index';
 
 export type BoxdRiskLevel = 'read' | 'write' | 'destructive';
@@ -202,6 +201,12 @@ export const MachineSchema = z.object({
 			'Public HTTPS URL, forwarded to the port the machine serves on (8000 by default).',
 		),
 	sshPort: z.number().nullable(),
+	botProtection: z
+		.string()
+		.nullable()
+		.describe(
+			'"on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off".',
+		),
 	imageRef: z.string(),
 	source: z
 		.object({
@@ -255,6 +260,7 @@ export function machineToJson(machine: SdkMachine): MachineOutput {
 		diskBytes: machine.resources.diskBytes,
 		url: machine.access?.url ?? '',
 		sshPort: machine.access?.sshPort ?? null,
+		botProtection: machine.botProtectionMode ?? null,
 		imageRef: machine.imageRef,
 		source: machine.source
 			? {
@@ -284,48 +290,27 @@ export async function getMachine(
 }
 
 /**
- * Wait until the machine answers a command. When the wait fails after a
- * create, fork, start or wake, the machine still exists (and bills): the
- * error says so and carries its id, so the caller can wait again or delete it
- * instead of making another one.
+ * Settle with `promise`, or reject with `onTimeout()` after `ms`. The SDK's
+ * calls take no abort signal, so the caller stops its own loop when this
+ * rejects, and closing the client after the operation ends the call.
  */
-export async function readyMachine(
-	runtime: BoxdRuntime,
-	machineId: string,
-	timeoutMs: number,
-	operation: string,
-): Promise<MachineOutput> {
-	// Bound the whole wait by timeoutMs, readiness probes included. The
-	// client is closed after the operation, which cancels a probe still running.
+export async function withinDeadline<T>(
+	promise: Promise<T>,
+	ms: number,
+	onTimeout: () => Error,
+): Promise<T> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const deadline = new Promise<never>((_, reject) => {
-		timer = setTimeout(
-			() =>
-				reject(
-					new runtime.sdk.BoxdError(
-						`machine did not get ready within ${timeoutMs}ms`,
-					),
-				),
-			timeoutMs,
-		);
+		timer = setTimeout(() => reject(onTimeout()), Math.max(0, ms));
 	});
-	const wait = runtime.client.machines.waitUntilReady(machineId, {
-		timeout: timeoutMs,
-	});
-	wait.catch(() => undefined);
+	promise.catch(() => undefined);
 	try {
-		return machineToJson(await Promise.race([wait, deadline]));
-	} catch (error) {
-		const mapped = toBoxdApiError(error, operation, runtime.sdk);
-		if (!(mapped instanceof ApiError)) throw error;
-		throw boxdApiError(
-			operation,
-			mapped.status,
-			mapped.statusText,
-			`${mapped.message}. Machine ${machineId} exists but is not ready yet: wait for it with machines.waitUntilReady, or remove it with machines.delete.`,
-			{ machineId, retryable: false },
-		);
+		return await Promise.race([promise, deadline]);
 	} finally {
 		clearTimeout(timer);
 	}
+}
+
+export function sleep(ms: number): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
 }

@@ -8,6 +8,164 @@ description: "API reference for the boxd plugin in Corsair: every `boxd.api.*` o
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Checkpoints
+
+### create
+
+`checkpoints.create`
+
+Save a running machine (memory and disk) as a named checkpoint, e.g. before a risky change; the machine keeps running. checkpoints.restore puts the machine back to it. Waits until it is "ready" unless waitUntilReady is false.
+
+**Risk:** `write`
+
+```ts
+await corsair.boxd.api.checkpoints.create({ machineId: 'ci-runner', name: 'before-migration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+| `name` | `string` | Yes | Checkpoint name, unique per machine. |
+| `waitUntilReady` | `boolean` | No | Wait until the checkpoint is "ready" (default true). |
+| `readyTimeoutMs` | `number` | No | How long to wait for "ready", in ms (default 300000). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string` | Yes | "pending" while it is saved, then "ready" or "failed". |
+| `sizeBytes` | `number \| null` | Yes | — |
+| `createdAt` | `string \| null` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `available` | `boolean \| null` | Yes | Whether checkpoints.restore can use it right now. |
+
+
+
+---
+
+### delete
+
+`checkpoints.delete`
+
+Delete a checkpoint of a machine. The machine is not affected.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boxd.api.checkpoints.delete({ machineId: 'ci-runner', name: 'before-migration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+| `name` | `string` | Yes | Checkpoint name, unique per machine. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `machineId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`checkpoints.list`
+
+List a machine's checkpoints and whether each can be restored now.
+
+**Risk:** `read`
+
+```ts
+await corsair.boxd.api.checkpoints.list({ machineId: 'ci-runner' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoints` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checkpoints full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  status: string,
+  sizeBytes: number | null,
+  createdAt: string | null,
+  createdBy: string | null,
+  available: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restore
+
+`checkpoints.restore`
+
+Put a machine back to a "ready" checkpoint: it reboots into the saved memory and disk, and everything since the checkpoint is lost. Returns once the machine runs again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boxd.api.checkpoints.restore({ machineId: 'ci-runner', name: 'before-migration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+| `name` | `string` | Yes | Checkpoint name, unique per machine. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `restored` | `true` | Yes | — |
+| `machineId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
 ## Files
 
 ### download
@@ -309,6 +467,7 @@ await corsair.boxd.api.machines.create({
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -480,6 +639,7 @@ await corsair.boxd.api.machines.fork({
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -565,6 +725,7 @@ await corsair.boxd.api.machines.get({ machineId: 'ci-runner' });
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -650,6 +811,7 @@ await corsair.boxd.api.machines.hibernate({ machineId: 'ci-runner' });
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -753,6 +915,7 @@ await corsair.boxd.api.machines.list({
   diskBytes: number,
   url: string,
   sshPort: number | null,
+  botProtection: string | null,
   imageRef: string,
   source: {
     kind: string,
@@ -826,6 +989,7 @@ await corsair.boxd.api.machines.pause({ machineId: 'ci-runner' });
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -912,6 +1076,7 @@ await corsair.boxd.api.machines.resume({ machineId: 'ci-runner' });
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -1000,6 +1165,7 @@ await corsair.boxd.api.machines.start({ machineId: 'ci-runner' });
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -1085,6 +1251,7 @@ await corsair.boxd.api.machines.stop({ machineId: 'ci-runner' });
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -1209,6 +1376,7 @@ await corsair.boxd.api.machines.waitUntilReady({ machineId: 'ci-runner', timeout
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -1296,6 +1464,7 @@ await corsair.boxd.api.machines.wake({ machineId: 'ci-runner' });
 | `diskBytes` | `number` | Yes | — |
 | `url` | `string` | Yes | Public HTTPS URL, forwarded to the port the machine serves on (8000 by default). |
 | `sshPort` | `number \| null` | Yes | — |
+| `botProtection` | `string \| null` | Yes | "on" (a browser check before every request to the default URL, so API clients and webhooks are stopped; use proxies.create for those), "sleep_only" (only a request that would wake the machine is checked) or "off". |
 | `imageRef` | `string` | Yes | — |
 | `source` | `object \| null` | Yes | What the machine was forked or restored from; null for a fresh machine. |
 | `idle` | `object` | Yes | — |
@@ -1334,6 +1503,306 @@ await corsair.boxd.api.machines.wake({ machineId: 'ci-runner' });
   suspendAfter: number,
   hibernateAfter: number
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Ports
+
+### expose
+
+`ports.expose`
+
+Forward a raw TCP or UDP port of a machine (a database, SSH-like or game server, anything not HTTP) to a public port on the internet; at most 3 per machine. For HTTP use proxies.create. Exposing the same machine port again keeps its public port and changes only the protocol.
+
+**Risk:** `write`
+
+```ts
+await corsair.boxd.api.ports.expose({ machineId: 'ci-runner', port: 5432, protocol: 'tcp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+| `port` | `number` | Yes | Port in the machine. |
+| `protocol` | `tcp \| udp \| both` | No | "tcp" (default), "udp" or "both" on one public port. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | — |
+| `machineName` | `string` | Yes | — |
+| `host` | `string` | Yes | Public host name; connect to host:publicPort. |
+| `publicPort` | `number` | Yes | — |
+| `machinePort` | `number` | Yes | — |
+| `protocol` | `string` | Yes | "tcp", "udp" or "both". |
+
+
+
+---
+
+### list
+
+`ports.list`
+
+List raw TCP/UDP port forwards: one machine's, or every machine's when machineId is omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.boxd.api.ports.list({ machineId: 'ci-runner' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | No | Machine id or name; omit for every machine. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ports` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ports full type">
+
+```ts
+{
+  machineId: string,
+  machineName: string,
+  host: string,
+  publicPort: number,
+  machinePort: number,
+  protocol: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unexpose
+
+`ports.unexpose`
+
+Remove a raw port forward and free its public port; exposing it again may get another public port. Returns the forward that was removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.boxd.api.ports.unexpose({ machineId: 'ci-runner', port: 5432 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+| `port` | `number` | Yes | Port in the machine, as given to ports.expose. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | — |
+| `machineName` | `string` | Yes | — |
+| `host` | `string` | Yes | Public host name; connect to host:publicPort. |
+| `publicPort` | `number` | Yes | — |
+| `machinePort` | `number` | Yes | — |
+| `protocol` | `string` | Yes | "tcp", "udp" or "both". |
+
+
+
+---
+
+## Proxies
+
+### create
+
+`proxies.create`
+
+Publish a port of a machine on its own public HTTPS URL, https://&lt;name&gt;.&lt;machine&gt;.boxd.sh, e.g. an API next to the app on the default route. Anyone with the URL can reach it: unlike the default route, a named route has no bot protection, so webhooks and API clients get through. A new route answers once its TLS certificate is issued, about 15 seconds.
+
+**Risk:** `write`
+
+```ts
+await corsair.boxd.api.proxies.create({ machineId: 'ci-runner', name: 'api', port: 3001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+| `name` | `string` | Yes | Route name, a subdomain label: lowercase letters, digits and hyphens, not starting or ending with a hyphen. |
+| `port` | `number` | Yes | Port in the machine to forward to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | Yes | Route name; null for the machine's default route. |
+| `machineId` | `string` | Yes | — |
+| `machineName` | `string` | Yes | — |
+| `domain` | `string` | Yes | Host name the route answers on. |
+| `url` | `string` | Yes | https:// URL of the route. |
+| `port` | `number` | Yes | Port in the machine the route forwards to. |
+| `portMode` | `string` | Yes | "locked" for a fixed port, "auto" when boxd follows the port the app listens on. |
+| `isDefault` | `boolean` | Yes | — |
+
+
+
+---
+
+### delete
+
+`proxies.delete`
+
+Remove a named HTTPS route from a machine. The default route stays; the port keeps running in the machine.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.boxd.api.proxies.delete({ machineId: 'ci-runner', name: 'api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+| `name` | `string` | Yes | Route name, a subdomain label: lowercase letters, digits and hyphens, not starting or ending with a hyphen. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `machineId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`proxies.list`
+
+List a machine's HTTPS routes: its default route (https://&lt;machine&gt;.boxd.sh) and every named one, with the port each forwards to.
+
+**Risk:** `read`
+
+```ts
+await corsair.boxd.api.proxies.list({ machineId: 'ci-runner' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proxies full type">
+
+```ts
+{
+  name: string | null,
+  machineId: string,
+  machineName: string,
+  domain: string,
+  url: string,
+  port: number,
+  portMode: string,
+  isDefault: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setPort
+
+`proxies.setPort`
+
+Point a route at another port in the machine. Without `name` it changes the default route, which also takes "auto": boxd then follows the port the app listens on (80, 443, 8080, 8000, 3000, 5000, 5173).
+
+**Risk:** `write`
+
+```ts
+await corsair.boxd.api.proxies.setPort({ machineId: 'ci-runner', port: 'auto' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machineId` | `string` | Yes | Machine id, as returned by machines.create or machines.list. A machine name works too. |
+| `region` | `string` | No | Region the machine or snapshot lives in ("fra", "nyc", ...). Defaults to the plugin option, else the region the API serves. A machine returned by another call carries its region. |
+| `port` | `number \| auto` | Yes | Port in the machine, or "auto" (default route only). |
+| `name` | `string` | No | Named route to change; omit for the default route. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proxies full type">
+
+```ts
+{
+  name: string | null,
+  machineId: string,
+  machineName: string,
+  domain: string,
+  url: string,
+  port: number,
+  portMode: string,
+  isDefault: boolean
+}[]
 ```
 </Accordion>
 </AccordionGroup>

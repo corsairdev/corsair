@@ -1,4 +1,10 @@
 import {
+	createCheckpoint,
+	deleteCheckpoint,
+	listCheckpoints,
+	restoreCheckpoint,
+} from './checkpoints';
+import {
 	downloadFile,
 	listFiles,
 	makeDirectory,
@@ -22,6 +28,15 @@ import {
 	waitUntilReadyMachine,
 	wakeMachine,
 } from './machines';
+import {
+	createProxy,
+	deleteProxy,
+	exposePort,
+	listPorts,
+	listProxies,
+	setProxyPort,
+	unexposePort,
+} from './network';
 import {
 	createSnapshot,
 	deleteSnapshot,
@@ -55,4 +70,15 @@ export const boxdOperations = [
 	getSnapshot,
 	createSnapshot,
 	deleteSnapshot,
+	listProxies,
+	createProxy,
+	setProxyPort,
+	deleteProxy,
+	listPorts,
+	exposePort,
+	unexposePort,
+	listCheckpoints,
+	createCheckpoint,
+	restoreCheckpoint,
+	deleteCheckpoint,
 ] as const;

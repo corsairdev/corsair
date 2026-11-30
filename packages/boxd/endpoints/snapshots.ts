@@ -7,6 +7,8 @@ import {
 	machineIdField,
 	orgField,
 	regionField,
+	sleep,
+	withinDeadline,
 } from './shared';
 
 const SnapshotSchema = z.object({
@@ -192,51 +194,59 @@ export const createSnapshot = defineOperation({
 			input.machineId,
 			input.name,
 		);
-		const deadline = Date.now() + input.readyTimeoutMs;
 		// get() describes the snapshot's current version, which is the old one
 		// until a save over an existing name lands, or a later save once it
 		// has: follow this save's version and describe it from its own record.
-		for (;;) {
-			const version = (
-				await runtime.client.snapshots.versions(input.name, orgParam(runtime))
-			).find((v) => v.version === created.version);
-			const status = version?.status ?? 'pending';
-			if (status === 'ready' || !input.waitUntilReady) {
-				const snapshot = await runtime.client.snapshots.get(
-					input.name,
-					orgParam(runtime),
-				);
-				return {
-					id: snapshot.id,
-					name: snapshot.name,
-					version: created.version,
-					status: status === 'ready' ? 'ready' : created.status,
-					storage: version?.storage ?? null,
-					sizeBytes: version?.sizeBytes ?? null,
-					vcpu: version?.vcpu ?? null,
-					memoryBytes: version?.memoryBytes ?? null,
-					region: snapshot.region ?? null,
-					createdAt: isoDate(snapshot.createdAt),
-					updatedAt: isoDate(version?.createdAt),
-				};
+		let stopped = false;
+		const follow = async () => {
+			for (;;) {
+				const version = (
+					await runtime.client.snapshots.versions(input.name, orgParam(runtime))
+				).find((v) => v.version === created.version);
+				const status = version?.status ?? 'pending';
+				if (status === 'failed') {
+					throw boxdApiError(
+						'snapshots.create',
+						500,
+						'SnapshotFailed',
+						`boxd snapshots.create failed: version ${created.version} ended "failed"`,
+					);
+				}
+				if (status === 'ready' || !input.waitUntilReady) {
+					const snapshot = await runtime.client.snapshots.get(
+						input.name,
+						orgParam(runtime),
+					);
+					return {
+						id: snapshot.id,
+						name: snapshot.name,
+						version: created.version,
+						status: status === 'ready' ? 'ready' : created.status,
+						storage: version?.storage ?? null,
+						sizeBytes: version?.sizeBytes ?? null,
+						vcpu: version?.vcpu ?? null,
+						memoryBytes: version?.memoryBytes ?? null,
+						region: snapshot.region ?? null,
+						createdAt: isoDate(snapshot.createdAt),
+						updatedAt: isoDate(version?.createdAt),
+					};
+				}
+				await sleep(POLL_MS);
+				if (stopped) throw new Error('stopped');
 			}
-			if (status === 'failed') {
-				throw boxdApiError(
-					'snapshots.create',
-					500,
-					'SnapshotFailed',
-					`boxd snapshots.create failed: version ${created.version} ended "failed"`,
-				);
-			}
-			if (Date.now() + POLL_MS > deadline) {
-				throw boxdApiError(
+		};
+		try {
+			// Every request, not only the poll, counts against readyTimeoutMs.
+			return await withinDeadline(follow(), input.readyTimeoutMs, () =>
+				boxdApiError(
 					'snapshots.create',
 					504,
 					'SnapshotTimeout',
-					`boxd snapshots.create: version ${created.version} was not ready after ${input.readyTimeoutMs} ms (status "${status}")`,
-				);
-			}
-			await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+					`boxd snapshots.create: version ${created.version} was not ready after ${input.readyTimeoutMs} ms`,
+				),
+			);
+		} finally {
+			stopped = true;
 		}
 	},
 });

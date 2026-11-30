@@ -1,5 +1,8 @@
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { BoxdRuntime } from '../client';
+import { boxdApiError, toBoxdApiError } from '../client';
+import type { MachineOutput } from './shared';
 import {
 	defineOperation,
 	getMachine,
@@ -8,12 +11,13 @@ import {
 	MachineSchema,
 	machineToJson,
 	orgField,
-	readyMachine,
 	readyTimeoutField,
 	regionField,
 	SIZES,
 	sizeField,
+	sleep,
 	waitUntilReadyField,
+	withinDeadline,
 } from './shared';
 
 export const listMachines = defineOperation({
@@ -506,6 +510,79 @@ export async function runCommand(
 			}
 			await new Promise((resolve) => setTimeout(resolve, backoff));
 		}
+	}
+}
+
+// The SDK's own waitUntilReady treats these as a machine that won't get ready.
+const NOT_GETTING_READY = new Set(['destroyed', 'failed', 'stopped']);
+const READY_POLL_MS = 500;
+
+/**
+ * Wait until the machine runs and answers a command. This is the SDK's
+ * waitUntilReady, with the readiness probe run as a stream the plugin can
+ * cancel: at the deadline the probe is closed, which ends it on the machine,
+ * so nothing keeps running after the operation answers.
+ *
+ * When the wait fails after a create, fork, start or wake, the machine still
+ * exists (and bills): the error says so and carries its id, so the caller can
+ * wait again or delete it instead of making another one.
+ */
+export async function readyMachine(
+	runtime: BoxdRuntime,
+	machineId: string,
+	timeoutMs: number,
+	operation: string,
+): Promise<MachineOutput> {
+	const deadline = Date.now() + timeoutMs;
+	const timedOut = () =>
+		new runtime.sdk.BoxdError(
+			`machine did not get ready within ${timeoutMs}ms`,
+		);
+	try {
+		for (;;) {
+			const machine = await withinDeadline(
+				runtime.client.machines.get(machineId),
+				deadline - Date.now(),
+				timedOut,
+			);
+			if (NOT_GETTING_READY.has(machine.status)) {
+				throw new runtime.sdk.ConflictError(
+					`machine ${machine.name} is ${machine.status}, so it won't get ready`,
+					9,
+				);
+			}
+			if (machine.status === 'running') {
+				const left = deadline - Date.now();
+				if (left <= 0) throw timedOut();
+				try {
+					await execOnce(
+						runtime,
+						machineId,
+						{
+							command: machine.os === 'windows' ? 'exit 0' : ['true'],
+							timeoutMs: left,
+							maxOutputBytes: 1024,
+						},
+						left,
+					);
+					return machineToJson(machine);
+				} catch {
+					// Not answering yet: poll again until the deadline.
+				}
+			}
+			if (Date.now() + READY_POLL_MS >= deadline) throw timedOut();
+			await sleep(READY_POLL_MS);
+		}
+	} catch (error) {
+		const mapped = toBoxdApiError(error, operation, runtime.sdk);
+		if (!(mapped instanceof ApiError)) throw error;
+		throw boxdApiError(
+			operation,
+			mapped.status,
+			mapped.statusText,
+			`${mapped.message}. Machine ${machineId} exists but is not ready yet: wait for it with machines.waitUntilReady, or remove it with machines.delete.`,
+			{ machineId, retryable: false },
+		);
 	}
 }
 

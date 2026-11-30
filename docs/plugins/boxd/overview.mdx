@@ -1,7 +1,7 @@
 ---
 title: "boxd plugin"
 sidebarTitle: "Overview"
-description: "boxd cloud machines through boxd's TypeScript SDK: create, list, start, stop, pause, hibernate, wake, fork and delete full Linux VMs, run commands, move files in and out, and save and restore snapshots (24 operations)."
+description: "boxd cloud machines through boxd's TypeScript SDK: create, list, start, stop, pause, hibernate, wake, fork and delete full Linux VMs, run commands, move files in and out, publish ports on HTTPS URLs or raw TCP/UDP, and save and restore snapshots and checkpoints (35 operations)."
 ---
 
 Use **boxd** through Corsair: one client, typed API calls.
@@ -41,16 +41,27 @@ operation gets `org`, or the plugin is set up with `boxd({ org: 'acme' })`.
   answers 409 until `machines.start`.
 - **Files** go as text or base64. `files.download` refuses a file larger
   than `maxBytes` (5 MB by default) with a 413.
+- **Publishing.** `proxies.create` puts a port of the machine on its own
+  HTTPS URL (`https://<name>.<machine>.boxd.sh`), which answers once its
+  certificate is issued, about 15 seconds. The machine's default URL has
+  bot protection (`botProtection` on a machine): browsers pass, API
+  clients and webhooks don't, so give those a named route.
+  `ports.expose` forwards a raw TCP or UDP port (at most 3 per machine).
+- **Checkpoints** save one machine in place, memory and disk:
+  `checkpoints.restore` reboots it into the checkpoint, and everything
+  since is lost. Snapshots instead make new machines.
 - **Retries.** Only reads are retried: by the SDK on a connection failure,
   and by the plugin on a plain rate limit. Writes and multi-step operations
   (create, fork, start, wake, snapshots.create) are sent once.
-- Not wrapped: machine specs, custom domains, proxies and ports, networks
-  and egress rules, checkpoints and backups, disks, the desktop and computer
-  use API, coding agent sessions, org and account settings, and API keys.
+- Not wrapped: machine specs and settings (resize, rename, reboot,
+  delete-after timers, bot protection, SSH), custom domains, networks and
+  egress rules, backups, disks, snapshot versions, the desktop and computer
+  use API, coding agent sessions, env vars and secrets, org and account
+  settings, and API keys.
 
 **What you get:**
 
-- 24 typed API operations
+- 35 typed API operations
 
 ## Setup
 

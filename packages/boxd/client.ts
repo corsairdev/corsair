@@ -208,6 +208,15 @@ export function toBoxdApiError(
 	status ??= byClass;
 	// The SDK's own deadlines (exec, waitUntilReady) have no gRPC code.
 	status ??= /timed out|within \d+ ?ms/i.test(error.message) ? 504 : 500;
+	// boxd answers a missing checkpoint with INVALID_ARGUMENT ("checkpoint not
+	// found"); report it as missing, like every other missing thing.
+	if (
+		status === 400 &&
+		name === 'APIStatusError' &&
+		/\bnot found$/i.test(error.message)
+	) {
+		status = 404;
+	}
 	const retryable =
 		status === 429 &&
 		options.readOnly === true &&

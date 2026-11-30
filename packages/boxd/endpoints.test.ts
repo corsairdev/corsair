@@ -10,7 +10,12 @@ import {
 import { operationKey } from './endpoints/shared';
 import type { BoxdEndpointOutput, BoxdOperationKey } from './endpoints/types';
 import type { FakeSdk } from './tests/fake-sdk';
-import { createFakeSdk, fakeMachine, fakeSnapshot } from './tests/fake-sdk';
+import {
+	createFakeSdk,
+	fakeCheckpoint,
+	fakeMachine,
+	fakeSnapshot,
+} from './tests/fake-sdk';
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
@@ -76,6 +81,7 @@ const machineJson = {
 	diskBytes: 107374182400,
 	url: 'https://box-1.boxd.sh',
 	sshPort: 2201,
+	botProtection: 'on',
 	imageRef: 'ubuntu-24.04',
 	source: null,
 	idle: { suspendAfter: 0, hibernateAfter: 14400 },
@@ -118,9 +124,11 @@ const CASES: Record<string, Case> = {
 					isolated: true,
 				},
 			]);
-			expect(f.callsTo('machines.waitUntilReady')[0]).toEqual([
+			// Ready: the machine runs and answers a probe command.
+			expect(f.callsTo('machines.get')[0]).toEqual(['m-new']);
+			expect(f.callsTo('machines.streamExec')[0]).toEqual([
 				'm-new',
-				{ timeout: 90_000 },
+				{ command: ['true'], closeStdin: true },
 			]);
 			expect(out).toMatchObject({ id: 'm-new', status: 'running' });
 		},
@@ -136,9 +144,9 @@ const CASES: Record<string, Case> = {
 		input: { machineId: 'm-1', readyTimeoutMs: 5000 },
 		check: (out, f) => {
 			expect(f.callsTo('machines.start')[0]).toEqual(['m-1']);
-			expect(f.callsTo('machines.waitUntilReady')[0]).toEqual([
+			expect(f.callsTo('machines.streamExec')[0]).toEqual([
 				'm-1',
-				{ timeout: 5000 },
+				{ command: ['true'], closeStdin: true },
 			]);
 			expect(out).toMatchObject({ id: 'm-1', status: 'running' });
 		},
@@ -179,7 +187,7 @@ const CASES: Record<string, Case> = {
 		input: { machineId: 'm-1', waitUntilReady: false },
 		check: (out, f) => {
 			expect(f.callsTo('machines.wake')[0]).toEqual(['m-1']);
-			expect(f.callsTo('machines.waitUntilReady')).toHaveLength(0);
+			expect(f.callsTo('machines.streamExec')).toHaveLength(0);
 			expect(f.callsTo('machines.get')[0]).toEqual(['m-1']);
 			expect(out).toMatchObject({ status: 'running' });
 		},
@@ -191,16 +199,17 @@ const CASES: Record<string, Case> = {
 				'm-1',
 				{ name: 'box-1-fork', labels: { run: '2' } },
 			]);
-			expect(f.callsTo('machines.waitUntilReady')[0]?.[0]).toBe('m-fork');
+			expect(f.callsTo('machines.streamExec')[0]?.[0]).toBe('m-fork');
 			expect(out).toMatchObject({ id: 'm-fork' });
 		},
 	},
 	'machines.waitUntilReady': {
 		input: { machineId: 'm-1', timeoutMs: 1000 },
 		check: (out, f) => {
-			expect(f.callsTo('machines.waitUntilReady')[0]).toEqual([
+			expect(f.callsTo('machines.get')[0]).toEqual(['m-1']);
+			expect(f.callsTo('machines.streamExec')[0]).toEqual([
 				'm-1',
-				{ timeout: 1000 },
+				{ command: ['true'], closeStdin: true },
 			]);
 			expect(out).toEqual(machineJson);
 		},
@@ -372,6 +381,134 @@ const CASES: Record<string, Case> = {
 			expect(out).toEqual({ deleted: true, name: 'base' });
 		},
 	},
+	'proxies.list': {
+		input: { machineId: 'box-1' },
+		check: (out, f) => {
+			expect(f.callsTo('proxies.list')[0]).toEqual(['box-1']);
+			expect(out).toEqual({
+				proxies: [
+					{
+						name: null,
+						machineId: 'm-1',
+						machineName: 'box-1',
+						domain: 'box-1.boxd.sh',
+						url: 'https://box-1.boxd.sh',
+						port: 8000,
+						portMode: 'auto',
+						isDefault: true,
+					},
+					expect.objectContaining({
+						name: 'api',
+						url: 'https://api.box-1.boxd.sh',
+						port: 3001,
+					}),
+				],
+			});
+		},
+	},
+	'proxies.create': {
+		input: { machineId: 'm-1', name: 'api', port: 3001 },
+		check: (out, f) => {
+			expect(f.callsTo('proxies.create')[0]).toEqual(['m-1', 'api', 3001]);
+			expect(out).toMatchObject({
+				name: 'api',
+				url: 'https://api.box-1.boxd.sh',
+				port: 3001,
+				isDefault: false,
+			});
+		},
+	},
+	'proxies.setPort': {
+		input: { machineId: 'm-1', port: 'auto' },
+		check: (out, f) => {
+			expect(f.callsTo('proxies.setPort')[0]).toEqual(['m-1', 'auto', {}]);
+			expect(out).toMatchObject({ proxies: expect.any(Array) });
+		},
+	},
+	'proxies.delete': {
+		input: { machineId: 'm-1', name: 'api' },
+		check: (out, f) => {
+			expect(f.callsTo('proxies.delete')[0]).toEqual(['m-1', 'api']);
+			expect(out).toEqual({ deleted: true, machineId: 'm-1', name: 'api' });
+		},
+	},
+	'ports.list': {
+		input: {},
+		check: (out, f) => {
+			expect(f.callsTo('ports.list')[0]).toEqual([undefined]);
+			expect(out).toEqual({
+				ports: [
+					{
+						machineId: 'm-1',
+						machineName: 'box-1',
+						host: 'box-1.boxd.sh',
+						publicPort: 40123,
+						machinePort: 5432,
+						protocol: 'tcp',
+					},
+				],
+			});
+		},
+	},
+	'ports.expose': {
+		input: { machineId: 'm-1', port: 5432, protocol: 'both' },
+		check: (out, f) => {
+			expect(f.callsTo('ports.expose')[0]).toEqual([
+				'm-1',
+				5432,
+				{ protocol: 'both' },
+			]);
+			expect(out).toMatchObject({ machinePort: 5432, protocol: 'both' });
+		},
+	},
+	'ports.unexpose': {
+		input: { machineId: 'm-1', port: 5432 },
+		check: (out, f) => {
+			expect(f.callsTo('ports.unexpose')[0]).toEqual(['m-1', 5432]);
+			expect(out).toMatchObject({ machinePort: 5432, publicPort: 40123 });
+		},
+	},
+	'checkpoints.list': {
+		input: { machineId: 'm-1' },
+		check: (out, f) => {
+			expect(f.callsTo('checkpoints.list')[0]).toEqual(['m-1']);
+			expect(out).toEqual({
+				checkpoints: [
+					{
+						id: 'ckpt_1',
+						name: 'before',
+						status: 'ready',
+						sizeBytes: 2048,
+						createdAt: '2026-11-28T10:00:00.000Z',
+						createdBy: 'user-1',
+						available: true,
+					},
+				],
+			});
+		},
+	},
+	'checkpoints.create': {
+		input: { machineId: 'm-1', name: 'before' },
+		check: (out, f) => {
+			expect(f.callsTo('checkpoints.create')[0]).toEqual(['m-1', 'before']);
+			expect(f.callsTo('checkpoints.list')).toHaveLength(1);
+			expect(out).toMatchObject({ id: 'ckpt_1', status: 'ready' });
+		},
+	},
+	'checkpoints.restore': {
+		input: { machineId: 'm-1', name: 'before' },
+		check: (out, f) => {
+			expect(f.callsTo('checkpoints.restore')[0]).toEqual(['m-1', 'before']);
+			expect(out).toEqual({ restored: true, machineId: 'm-1', name: 'before' });
+		},
+	},
+	'checkpoints.delete': {
+		input: { machineId: 'm-1', name: 'before' },
+		check: (out, f) => {
+			expect(f.callsTo('checkpoints.delete')[0]).toEqual(['m-1', 'before']);
+			expect(out).toEqual({ deleted: true, machineId: 'm-1', name: 'before' });
+		},
+	},
 };
 
 describe('every operation', () => {
@@ -416,7 +553,7 @@ describe('registration', () => {
 		);
 		expect(Object.keys(boxdEndpointMeta).sort()).toEqual(tree.sort());
 		expect(Object.keys(boxdEndpointSchemas).sort()).toEqual(tree.sort());
-		expect(tree).toHaveLength(24);
+		expect(tree).toHaveLength(35);
 	});
 
 	it('marks what costs money or loses data as destructive', () => {
@@ -426,6 +563,8 @@ describe('registration', () => {
 			.sort();
 		expect(destructive).toEqual(
 			[
+				'checkpoints.delete',
+				'checkpoints.restore',
 				'files.remove',
 				'machines.create',
 				'machines.delete',
@@ -435,6 +574,8 @@ describe('registration', () => {
 				'machines.start',
 				'machines.stop',
 				'machines.wake',
+				'ports.unexpose',
+				'proxies.delete',
 				'snapshots.create',
 				'snapshots.delete',
 			].sort(),
@@ -444,6 +585,8 @@ describe('registration', () => {
 			.map(([key]) => key)
 			.sort();
 		expect(irreversible).toEqual([
+			'checkpoints.delete',
+			'checkpoints.restore',
 			'files.remove',
 			'machines.delete',
 			'snapshots.delete',
@@ -552,7 +695,7 @@ describe('machines.create', () => {
 			},
 		]);
 		expect(out).toMatchObject({ id: 'm-new', status: 'pending' });
-		expect(fake.callsTo('machines.waitUntilReady')).toHaveLength(0);
+		expect(fake.callsTo('machines.streamExec')).toHaveLength(0);
 	});
 
 	it('does not pass isolated: false to a restore', async () => {
@@ -715,26 +858,24 @@ describe('machines.exec retries', () => {
 
 describe('a machine that does not get ready', () => {
 	it('keeps the id of the machine create made, with 504', async () => {
-		fake.setResult('machines.waitUntilReady', () => {
-			throw new actualSdk.BoxdError(
-				"machine box-1 did not reach 'running' within 90000ms",
-			);
-		});
-		const error = (await run('machines.create', { name: 'box-1' }).catch(
-			(e) => e,
-		)) as ApiError;
+		fake.setResult('machines.get', (id) =>
+			fakeMachine({ id, status: 'starting' }),
+		);
+		const error = (await run('machines.create', {
+			name: 'box-1',
+			readyTimeoutMs: 700,
+		}).catch((e) => e)) as ApiError;
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error.status).toBe(504);
 		expect(error.body).toMatchObject({ machineId: 'm-new', retryable: false });
 		expect(error.message).toContain('Machine m-new exists');
 		expect(fake.callsTo('machines.create')).toHaveLength(1);
+		// Never probed: the machine never ran.
+		expect(fake.callsTo('machines.streamExec')).toHaveLength(0);
 	});
 
-	it('gives up at readyTimeoutMs even when a readiness probe hangs', async () => {
-		fake.setResult(
-			'machines.waitUntilReady',
-			() => new Promise(() => undefined),
-		);
+	it('gives up at readyTimeoutMs when a probe hangs, and cancels the probe', async () => {
+		fake.setResult('machines.streamExec', () => ({ hang: true }));
 		const outcome = await Promise.race([
 			run('machines.create', { name: 'box-1', readyTimeoutMs: 50 }).catch(
 				(e) => e,
@@ -748,17 +889,50 @@ describe('a machine that does not get ready', () => {
 			status: 504,
 			body: { machineId: 'm-new' },
 		});
+		// The hung probe was closed, which ends it on the machine.
+		expect(fake.streams).toHaveLength(1);
+		expect(fake.streams[0]?.closed).toBe(true);
 	});
 
-	it('keeps the id of the fork', async () => {
-		fake.setResult('machines.waitUntilReady', () => {
-			throw new actualSdk.ConflictError('VM failed', 9);
+	it('gives up at readyTimeoutMs when a status read hangs', async () => {
+		fake.setResult('machines.get', () => new Promise(() => undefined));
+		const outcome = await run('machines.waitUntilReady', {
+			machineId: 'm-1',
+			timeoutMs: 50,
+		}).catch((e) => e);
+		expect(outcome).toMatchObject({ status: 504, body: { machineId: 'm-1' } });
+	});
+
+	it('probes again until the machine answers', async () => {
+		let probes = 0;
+		fake.setResult('machines.streamExec', () => {
+			probes += 1;
+			return probes === 1
+				? {
+						error: new actualSdk.APIConnectionError(
+							'cannot connect to VM agent',
+						),
+					}
+				: { exitCode: 0 };
 		});
+		const out = await run('machines.waitUntilReady', {
+			machineId: 'm-1',
+			timeoutMs: 5000,
+		});
+		expect(out).toMatchObject({ id: 'm-1', status: 'running' });
+		expect(fake.callsTo('machines.streamExec')).toHaveLength(2);
+	});
+
+	it('answers 409 with the id of a fork that failed', async () => {
+		fake.setResult('machines.get', (id) =>
+			fakeMachine({ id, status: 'failed' }),
+		);
 		const error = (await run('machines.fork', { machineId: 'm-1' }).catch(
 			(e) => e,
 		)) as ApiError;
 		expect(error.status).toBe(409);
 		expect(error.body).toMatchObject({ machineId: 'm-fork' });
+		expect(error.message).toContain('failed');
 	});
 });
 
@@ -1015,6 +1189,31 @@ describe('snapshots.create', () => {
 		expect(fake.callsTo('snapshots.versions')).toHaveLength(1);
 	});
 
+	it('reports a failed save even with waitUntilReady false', async () => {
+		fake.setResult('snapshots.versions', () => [
+			{ version: 1, status: 'failed' },
+		]);
+		await expect(
+			run('snapshots.create', {
+				machineId: 'm-1',
+				name: 'base',
+				waitUntilReady: false,
+			}),
+		).rejects.toMatchObject({ status: 500 });
+		expect(fake.callsTo('snapshots.get')).toHaveLength(0);
+	});
+
+	it('gives up at readyTimeoutMs when a versions call hangs', async () => {
+		fake.setResult('snapshots.versions', () => new Promise(() => undefined));
+		const slow = run('snapshots.create', {
+			machineId: 'm-1',
+			name: 'base',
+			readyTimeoutMs: 1500,
+		}).catch((e) => e);
+		await jest.advanceTimersByTimeAsync(1600);
+		await expect(slow).resolves.toMatchObject({ status: 504 });
+	});
+
 	it('leaves the snapshot name out of its errors', async () => {
 		const name = 'alice@example.com';
 		fake.setResult('snapshots.versions', () => [
@@ -1059,5 +1258,75 @@ describe('snapshots.create', () => {
 		}).catch((e) => e);
 		await jest.advanceTimersByTimeAsync(5000);
 		await expect(slow).resolves.toMatchObject({ status: 504 });
+	});
+});
+
+describe('checkpoints.create', () => {
+	beforeEach(() => jest.useFakeTimers());
+	afterEach(() => jest.useRealTimers());
+
+	it('polls until the checkpoint is ready', async () => {
+		let reads = 0;
+		fake.setResult('checkpoints.list', () => {
+			reads += 1;
+			return [fakeCheckpoint({ status: reads < 3 ? 'pending' : 'ready' })];
+		});
+		const done = run('checkpoints.create', {
+			machineId: 'm-1',
+			name: 'before',
+		});
+		await jest.advanceTimersByTimeAsync(2500);
+		await expect(done).resolves.toMatchObject({ status: 'ready' });
+		expect(reads).toBe(3);
+	});
+
+	it('returns the pending checkpoint at once with waitUntilReady false', async () => {
+		fake.setResult('checkpoints.list', () => []);
+		const out = await run('checkpoints.create', {
+			machineId: 'm-1',
+			name: 'before',
+			waitUntilReady: false,
+		});
+		expect(out).toMatchObject({
+			id: 'ckpt_1',
+			status: 'pending',
+			sizeBytes: null,
+		});
+	});
+
+	it('fails on "failed" and on its timeout', async () => {
+		fake.setResult('checkpoints.list', () => [
+			fakeCheckpoint({ status: 'failed' }),
+		]);
+		await expect(
+			run('checkpoints.create', { machineId: 'm-1', name: 'before' }),
+		).rejects.toMatchObject({ status: 500 });
+
+		fake.setResult('checkpoints.list', () => [
+			fakeCheckpoint({ status: 'pending' }),
+		]);
+		const slow = run('checkpoints.create', {
+			machineId: 'm-1',
+			name: 'before',
+			readyTimeoutMs: 1500,
+		}).catch((e) => e);
+		await jest.advanceTimersByTimeAsync(2000);
+		await expect(slow).resolves.toMatchObject({ status: 504 });
+	});
+});
+
+describe('proxies', () => {
+	it('refuses "auto" for a named route', async () => {
+		await expect(
+			run('proxies.setPort', { machineId: 'm-1', name: 'api', port: 'auto' }),
+		).rejects.toThrow('default route');
+		expect(fake.callsTo('proxies.setPort')).toHaveLength(0);
+	});
+
+	it('refuses a route name that is not a subdomain label', async () => {
+		await expect(
+			run('proxies.create', { machineId: 'm-1', name: 'API_1', port: 3000 }),
+		).rejects.toThrow();
+		expect(fake.callsTo('proxies.create')).toHaveLength(0);
 	});
 });

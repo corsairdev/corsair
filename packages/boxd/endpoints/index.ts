@@ -1,5 +1,11 @@
 import type { RequiredPluginEndpointMeta } from 'corsair/core';
 import {
+	createCheckpoint,
+	deleteCheckpoint,
+	listCheckpoints,
+	restoreCheckpoint,
+} from './checkpoints';
+import {
 	downloadFile,
 	listFiles,
 	makeDirectory,
@@ -23,6 +29,15 @@ import {
 	waitUntilReadyMachine,
 	wakeMachine,
 } from './machines';
+import {
+	createProxy,
+	deleteProxy,
+	exposePort,
+	listPorts,
+	listProxies,
+	setProxyPort,
+	unexposePort,
+} from './network';
 import { boxdOperations } from './operations';
 import { createBoxdEndpoint, operationKey } from './shared';
 import {
@@ -62,6 +77,23 @@ export const boxdEndpointsNested = {
 		get: createBoxdEndpoint(getSnapshot),
 		create: createBoxdEndpoint(createSnapshot),
 		delete: createBoxdEndpoint(deleteSnapshot),
+	},
+	proxies: {
+		list: createBoxdEndpoint(listProxies),
+		create: createBoxdEndpoint(createProxy),
+		setPort: createBoxdEndpoint(setProxyPort),
+		delete: createBoxdEndpoint(deleteProxy),
+	},
+	ports: {
+		list: createBoxdEndpoint(listPorts),
+		expose: createBoxdEndpoint(exposePort),
+		unexpose: createBoxdEndpoint(unexposePort),
+	},
+	checkpoints: {
+		list: createBoxdEndpoint(listCheckpoints),
+		create: createBoxdEndpoint(createCheckpoint),
+		restore: createBoxdEndpoint(restoreCheckpoint),
+		delete: createBoxdEndpoint(deleteCheckpoint),
 	},
 } as const;
 

@@ -37,13 +37,16 @@ and `BOXD_REGION` are not used for an account. Each operation also takes
 `region`, and `machines.list`, `machines.create` and `snapshots.list`, `get` and
 `delete` take `org`; both win over the plugin options.
 
-## Operations (24)
+## Operations (35)
 
 | Group | Ops | What |
 | --- | ---: | --- |
 | `machines` | 14 | list, get, create (fresh or `fromSnapshot`), delete, start, stop, pause, resume, hibernate, wake, fork, waitUntilReady, updateLabels, exec |
 | `files` | 6 | upload, download (text or base64), list, stat, makeDirectory, remove |
 | `snapshots` | 4 | list, get, create, delete |
+| `proxies` | 4 | list, create, setPort, delete: HTTPS routes `https://<name>.<machine>.boxd.sh` to a port in the machine |
+| `ports` | 3 | list, expose, unexpose: raw TCP/UDP forwards on a public port |
+| `checkpoints` | 4 | list, create, restore, delete: save one machine and put it back in place |
 
 - `machines.create` makes an isolated machine unless it gets
   `isolated: false`, and `create`, `fork`, `start` and `wake` wait until the
@@ -55,6 +58,12 @@ and `BOXD_REGION` are not used for an account. Each operation also takes
   running commands are marked `destructive`, like stop, every delete and
   `snapshots.create` (saving over a name changes what later restores get).
   Hibernating keeps memory and processes on disk without using compute.
+  `checkpoints.restore` (everything since the checkpoint is lost),
+  `proxies.delete` and `ports.unexpose` are `destructive` too.
+- A named route from `proxies.create` answers once its TLS certificate is
+  issued (about 15 seconds) and has no bot protection, so API clients and
+  webhooks reach it. The machine's default URL keeps its bot protection
+  (`botProtection` on a machine).
 
 Errors are core `ApiError`s with an HTTP-like status: 401 for a wrong key,
 404 for a missing machine, snapshot or path, 409 for a machine in the wrong

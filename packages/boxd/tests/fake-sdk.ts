@@ -52,6 +52,7 @@ export function fakeMachine(overrides: Record<string, unknown> = {}) {
 		},
 		idle: { suspendAfter: 0, hibernateAfter: 14400, destroyAfter: 0 },
 		deleteAt: null,
+		botProtectionMode: 'on',
 		source: null,
 		hibernatedAt: null,
 		lastConnectedAt: null,
@@ -77,6 +78,31 @@ export function fakeSnapshot(overrides: Record<string, unknown> = {}) {
 		archived: false,
 		region: 'fra',
 		os: 'linux',
+		...overrides,
+	};
+}
+
+export function fakePort(overrides: Record<string, unknown> = {}) {
+	return {
+		machineId: 'm-1',
+		machineName: 'box-1',
+		dns: 'box-1.boxd.sh',
+		publicPort: 40123,
+		machinePort: 5432,
+		protocol: 'tcp',
+		...overrides,
+	};
+}
+
+export function fakeCheckpoint(overrides: Record<string, unknown> = {}) {
+	return {
+		id: 'ckpt_1',
+		name: 'before',
+		status: 'ready',
+		sizeBytes: 2048,
+		createdAt: new Date('2026-11-28T10:00:00Z'),
+		createdBy: 'user-1',
+		available: true,
 		...overrides,
 	};
 }
@@ -200,6 +226,56 @@ export function createFakeSdk(actual: BoxdSdkModule): FakeSdk {
 					spec ?? { stdout: ['hello\n'], stderr: ['warn\n'], exitCode: 3 },
 					record,
 				);
+			},
+			proxies: {
+				list: rec('proxies.list', (machine) => [
+					{
+						name: null,
+						machineId: 'm-1',
+						machineName: String(machine),
+						domain: 'box-1.boxd.sh',
+						port: 8000,
+						portMode: 'auto',
+						isDefault: true,
+					},
+					{
+						name: 'api',
+						machineId: 'm-1',
+						machineName: String(machine),
+						domain: 'api.box-1.boxd.sh',
+						port: 3001,
+						portMode: 'locked',
+						isDefault: false,
+					},
+				]),
+				create: rec('proxies.create', (_machine, name, port) => ({
+					name,
+					port,
+				})),
+				setPort: rec('proxies.setPort'),
+				delete: rec('proxies.delete'),
+			},
+			ports: {
+				list: rec('ports.list', () => [fakePort()]),
+				expose: rec('ports.expose', (_id, port, params) =>
+					fakePort({
+						machinePort: port,
+						protocol: (params as { protocol?: string })?.protocol ?? 'tcp',
+					}),
+				),
+				unexpose: rec('ports.unexpose', (_id, port) =>
+					fakePort({ machinePort: port }),
+				),
+			},
+			checkpoints: {
+				list: rec('checkpoints.list', () => [fakeCheckpoint()]),
+				create: rec('checkpoints.create', (_id, name) => ({
+					id: 'ckpt_1',
+					name,
+					status: 'pending',
+				})),
+				restore: rec('checkpoints.restore'),
+				delete: rec('checkpoints.delete'),
 			},
 			fs: {
 				write: rec('fs.write', (_id, path) => fakeEntry({ path })),

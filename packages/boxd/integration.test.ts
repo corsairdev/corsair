@@ -95,7 +95,7 @@ describe('boxd plugin through createCorsair', () => {
 		const { corsair, testDb } = await createClient();
 		try {
 			await corsair.boxd.keys.set_api_key('key_stored_for_account');
-			fake.setResult('machines.waitUntilReady', () => {
+			fake.setResult('machines.get', () => {
 				throw new actualSdk.RateLimitError('rate limit exceeded', 8);
 			});
 			const error = await corsair.boxd.api.machines

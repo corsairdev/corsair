@@ -121,6 +121,21 @@ describe('toBoxdApiError', () => {
 		expect(error.status).toBe(status);
 	});
 
+	it('reports a missing checkpoint (INVALID_ARGUMENT, "not found") as 404', () => {
+		const error = toBoxdApiError(
+			new sdk.APIStatusError('checkpoint not found', 3),
+			'checkpoints.delete',
+			sdk,
+		) as ApiError;
+		expect(error.status).toBe(404);
+		const other = toBoxdApiError(
+			new sdk.APIStatusError('name not found in the allowed list of sizes', 3),
+			'machines.create',
+			sdk,
+		) as ApiError;
+		expect(other.status).toBe(400);
+	});
+
 	it('reports the exec deadline as 504', () => {
 		const error = toBoxdApiError(
 			new sdk.BoxdError('exec timed out after 2000ms'),
