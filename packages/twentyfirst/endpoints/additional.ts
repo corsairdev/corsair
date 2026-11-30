@@ -122,9 +122,11 @@ const inputPublishDemo = z.looseObject({
 		.int()
 		.optional()
 		.describe("0-based index into previewImages for this demo's cover."),
-	preview_dark_index: z.number().int().optional(),
-	video_index: z.number().int().optional(),
-	video_dark_index: z.number().int().optional(),
+	preview_dark_index: z
+		.number()
+		.int()
+		.optional()
+		.describe("0-based index into previewImages for this demo's dark cover."),
 	tags: z.array(z.string()).optional(),
 	dependencies: z.record(z.string(), z.string()).optional(),
 	registry_dependencies: z.array(z.string()).optional(),
@@ -616,11 +618,22 @@ const profileGet = operation(
 );
 const profileReplaceBento = operation(
 	z.object({
-		body: z.union([
-			z.looseObject({ blocks: z.array(inputBentoBlock).optional() }),
-			z.looseObject({ clear: z.boolean().optional() }),
-			z.looseObject({ enabled: z.boolean().optional() }),
-		]),
+		body: z
+			.strictObject({
+				blocks: z
+					.array(inputBentoBlock)
+					.optional()
+					.describe('The whole new board, in order.'),
+				clear: z.literal(true).optional().describe('Remove every block.'),
+				enabled: z.boolean().optional().describe('Show or hide the board.'),
+			})
+			.refine(
+				(body) =>
+					body.blocks !== undefined ||
+					body.clear !== undefined ||
+					body.enabled !== undefined,
+				'Pass blocks, clear or enabled.',
+			),
 	}),
 	z.looseObject({
 		enabled: z.boolean().nullish(),

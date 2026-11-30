@@ -40,7 +40,7 @@ function source(label: string, slug = SLUG) {
 		},
 		componentCode: {
 			filename: `${slug}.tsx`,
-			content: `export function CorsairPluginTestCard({ label = ${JSON.stringify(label)} }: { label?: string }) {\n  return <div style={{ padding: 16, borderRadius: 8, border: "1px solid #ccc" }}>{label}</div>;\n}\nexport default CorsairPluginTestCard;\n`,
+			content: `export function CorsairPluginTestCard({ label = "${label.replace(/[^\w .-]/g, '')}" }: { label?: string }) {\n  return <div style={{ padding: 16, borderRadius: 8, border: "1px solid #ccc" }}>{label}</div>;\n}\nexport default CorsairPluginTestCard;\n`,
 		},
 		demoFiles: [
 			{
@@ -64,7 +64,13 @@ async function step<T>(
 	log(op, `ok   ${describe(value)}`);
 	return value;
 }
-async function expectError(op: string, run: () => Promise<unknown>) {
+// Runs a call that should fail with one of the given HTTP status + 21st
+// error code pairs, and fails the test on anything else.
+async function expectError(
+	op: string,
+	run: () => Promise<unknown>,
+	expected: Array<[number, string]>,
+) {
 	const error = (await run().then(
 		() => undefined,
 		(e: unknown) => e,
@@ -75,6 +81,8 @@ async function expectError(op: string, run: () => Promise<unknown>) {
 			? `HTTP ${error.status} ${error.body?.error ?? ''} (expected)`
 			: 'ok (no error)',
 	);
+	expect(error).toBeDefined();
+	expect(expected).toContainEqual([error?.status, error?.body?.error]);
 	return error;
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -86,8 +94,10 @@ afterAll(() => {
 const live = runLive && key ? it : it.skip;
 
 (runLive ? it : it.skip)('rejects an invalid key with 401', async () => {
-	const error = await expectError('auth (invalid key)', () =>
-		client('21st_sk_corsair_invalid').account.get({}),
+	const error = await expectError(
+		'auth (invalid key)',
+		() => client('21st_sk_corsair_invalid').account.get({}),
+		[[401, 'invalid_api_key']],
 	);
 	expect(error).toMatchObject({
 		status: 401,
@@ -126,7 +136,7 @@ live(
 				['teams.createInviteLink', () => api.teams.createInviteLink({})],
 				['teams.rotateInviteLink', () => api.teams.rotateInviteLink({})],
 			] as const) {
-				const error = await expectError(op, run);
+				const error = await expectError(op, run, [[403, 'no_team']]);
 				expect(error).toMatchObject({ status: 403 });
 			}
 		}
@@ -192,12 +202,24 @@ live(
 		const [author, slug] = (search.results[0]?.install_ref ?? '').split('/');
 		// The free plan can't install other people's components (403
 		// membership_required); our own component installs in the last test.
-		await expectError('components.getInstallPackage (public)', () =>
-			api.components.getInstallPackage({
-				username: author ?? '',
-				slug: slug ?? '',
-			}),
-		);
+		const publicInstall = api.components.getInstallPackage({
+			username: author ?? '',
+			slug: slug ?? '',
+		});
+		if (account.plan === 'free') {
+			await expectError(
+				'components.getInstallPackage (public)',
+				() => publicInstall,
+				[[403, 'membership_required']],
+			);
+		} else {
+			const installed = await step(
+				'components.getInstallPackage (public)',
+				() => publicInstall,
+				(p) => `${p.files.length} files`,
+			);
+			expect(installed.files.length).toBeGreaterThan(0);
+		}
 
 		const profile = await step(
 			'profile.get',
@@ -410,8 +432,16 @@ live(
 			(r) => `updated=${r.updated} visibility=${r.visibility}`,
 		);
 		expect(edited.visibility).toBe('private');
-		await expectError('components.submitReview', () =>
-			api.components.submitReview({ slug: SLUG, body: { action: 'withdraw' } }),
+		// Withdrawing a component that was never submitted is refused, which
+		// checks the route without putting it in 21st's review queue.
+		await expectError(
+			'components.submitReview',
+			() =>
+				api.components.submitReview({
+					slug: SLUG,
+					body: { action: 'withdraw' },
+				}),
+			[[400, 'invalid_transition']],
 		);
 		const hidden = await step(
 			'components.unpublish',
@@ -447,8 +477,10 @@ live(
 		);
 		expect(revision.state).toBe('draft');
 		const revisionId = revision.draft_id ?? '';
-		await expectError('drafts.delete (revision)', () =>
-			api.drafts.delete({ draftId: revisionId }),
+		await expectError(
+			'drafts.delete (revision)',
+			() => api.drafts.delete({ draftId: revisionId }),
+			[[409, 'draft_published']],
 		);
 		const revisionCover = await waitForCover(api, revisionId);
 		log('  (cover)', revisionCover);

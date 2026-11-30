@@ -458,14 +458,45 @@ it('keeps 21st error codes but not the request body in errors', async () => {
 	expect(JSON.stringify(error)).not.toContain('secret-body-value');
 });
 
-it('keeps Retry-After on a 429 so core can wait', async () => {
+it('keeps status and retryAfter on a 429 after sanitizing the error', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValue(
+		.mockImplementation(async () =>
 			Response.json(
 				{ error: 'rate_limit_exceeded', message: 'Slow down', status: 429 },
-				{ status: 429, headers: { 'Retry-After': '0' } },
+				{ status: 429, headers: { 'Retry-After': '1' } },
 			),
 		);
-	await expect(api.profile.get({})).rejects.toMatchObject({ status: 429 });
+	const error = await api.profile.get({}).catch((e: unknown) => e);
+	expect(error).toMatchObject({
+		status: 429,
+		body: { error: 'rate_limit_exceeded' },
+	});
+	expect((error as { retryAfter?: number }).retryAfter).toBeGreaterThan(0);
+}, 20_000);
+
+it('rejects an invalid bento block instead of sending it', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.profile.replaceBento({
+			// @ts-expect-error not a 21st block type
+			body: { blocks: [{ type: 'invalid' }] },
+		}),
+	).rejects.toThrow();
+	await expect(api.profile.replaceBento({ body: {} })).rejects.toThrow();
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('accepts clear and enabled bento bodies', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ enabled: true, blocks: [] }),
+		);
+	await api.profile.replaceBento({ body: { clear: true } });
+	await api.profile.replaceBento({ body: { enabled: true } });
+	expect(fetchMock.mock.calls.map((c) => String(c[1]?.body))).toEqual([
+		'{"clear":true}',
+		'{"enabled":true}',
+	]);
 });
