@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair';
-import { databuddy } from '.';
+import { databuddy } from './index';
 
 const options = { encryptDataAtRest: false } as const;
 const key = 'test-key';

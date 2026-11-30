@@ -8,6 +8,394 @@ description: "API reference for the Databuddy plugin in Corsair: every `databudd
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Alarms
+
+### create
+
+`alarms.create`
+
+Create alarm
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.alarms.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId: string,
+  websiteId?: string,
+  name: string,
+  description?: string,
+  enabled?: boolean,
+  triggerType: uptime | error_rate | traffic_spike | conversion,
+  triggerConditions: Record<string, JsonValue>,
+  destinations: (
+    {
+      type: webhook,
+      identifier: string,
+      config?: {
+        headers?: Record<string, string>,
+        method?: GET | POST | PUT | PATCH
+      }
+    } | {
+      type: pagerduty,
+      identifier: string,
+      config?: {
+        region?: us | eu
+      }
+    } | {
+      type: slack,
+      identifier: string,
+      config?: Record<string, JsonValue>
+    } | {
+      type: email,
+      identifier: string,
+      config?: Record<string, JsonValue>
+    } | {
+      type: discord,
+      identifier: string,
+      config?: Record<string, JsonValue>
+    } | {
+      type: teams,
+      identifier: string,
+      config?: Record<string, JsonValue>
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `websiteId` | `string \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `triggerType` | `string` | Yes | — |
+| `triggerConditions` | `Record<string, JsonValue>` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `stateChangedAt` | `string \| null` | Yes | — |
+| `lastFiredAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `needsSettings` | `boolean` | Yes | — |
+| `destinations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```ts
+{
+  id: string,
+  alarmId: string,
+  type: string,
+  identifier: string,
+  config: Record<string, JsonValue>,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`alarms.delete`
+
+Delete alarm
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.alarms.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  alarmId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`alarms.list`
+
+List alarms
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.alarms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  organizationId: string,
+  websiteId: string | null,
+  name: string,
+  description: string | null,
+  enabled: boolean,
+  triggerType: string,
+  triggerConditions: Record<string, JsonValue>,
+  state: string | null,
+  stateChangedAt: string | null,
+  lastFiredAt: string | null,
+  createdAt: string,
+  updatedAt: string,
+  needsSettings: boolean,
+  destinations: {
+    id: string,
+    alarmId: string,
+    type: string,
+    identifier: string,
+    config: Record<string, JsonValue>,
+    createdAt: string,
+    updatedAt: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### test
+
+`alarms.test`
+
+Test alarm
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.alarms.test({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  alarmId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  success: boolean,
+  channel: string,
+  error?: string,
+  permanent?: boolean,
+  incidentLeftOpen?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`alarms.update`
+
+Update alarm
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.alarms.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  alarmId: string,
+  name?: string,
+  description?: string | null,
+  enabled?: boolean,
+  websiteId?: string | null,
+  triggerType?: uptime | error_rate | traffic_spike | conversion,
+  triggerConditions?: Record<string, JsonValue>,
+  destinations?: (
+    {
+      type: webhook,
+      identifier: string,
+      config?: {
+        headers?: Record<string, string>,
+        method?: GET | POST | PUT | PATCH
+      }
+    } | {
+      type: pagerduty,
+      identifier: string,
+      config?: {
+        region?: us | eu
+      }
+    } | {
+      type: slack,
+      identifier: string,
+      config?: Record<string, JsonValue>
+    } | {
+      type: email,
+      identifier: string,
+      config?: Record<string, JsonValue>
+    } | {
+      type: discord,
+      identifier: string,
+      config?: Record<string, JsonValue>
+    } | {
+      type: teams,
+      identifier: string,
+      config?: Record<string, JsonValue>
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `websiteId` | `string \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `triggerType` | `string` | Yes | — |
+| `triggerConditions` | `Record<string, JsonValue>` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `stateChangedAt` | `string \| null` | Yes | — |
+| `lastFiredAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `needsSettings` | `boolean` | Yes | — |
+| `destinations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```ts
+{
+  id: string,
+  alarmId: string,
+  type: string,
+  identifier: string,
+  config: Record<string, JsonValue>,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Analytics
 
 ### listQueryTypes
@@ -208,7 +596,6732 @@ await corsair.databuddy.api.analytics.query({
 
 ---
 
+## Annotations
+
+### create
+
+`annotations.create`
+
+Create annotation
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.annotations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  annotationType: point | line | range,
+  xValue: string,
+  xEndValue?: string,
+  websiteId: string,
+  chartType: metrics,
+  chartContext: {
+    dateRange: {
+      start_date: string,
+      end_date: string,
+      granularity: hourly | daily | weekly | monthly
+    },
+    filters?: {
+      field: string,
+      operator: eq | ne | gt | lt | contains,
+      value: string
+    }[],
+    metrics?: string[],
+    tabId?: string
+  },
+  yValue?: number,
+  text: string,
+  tags?: string[],
+  color?: string,
+  isPublic?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotationType` | `string` | Yes | — |
+| `chartContext` | `object` | Yes | — |
+| `chartType` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+| `source` | `string` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | Yes | — |
+| `text` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `xEndValue` | `string \| null` | Yes | — |
+| `xValue` | `string` | Yes | — |
+| `yValue` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chartContext full type">
+
+```ts
+{
+  dateRange: {
+    start_date: string,
+    end_date: string,
+    granularity: string
+  },
+  filters?: {
+    field: string,
+    operator: string,
+    value: string
+  }[],
+  metrics?: string[],
+  tabId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`annotations.delete`
+
+Delete annotation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.annotations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### getById
+
+`annotations.getById`
+
+Get annotation
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.annotations.getById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotationType` | `string` | Yes | — |
+| `chartContext` | `object` | Yes | — |
+| `chartType` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+| `source` | `string` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | Yes | — |
+| `text` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `xEndValue` | `string \| null` | Yes | — |
+| `xValue` | `string` | Yes | — |
+| `yValue` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chartContext full type">
+
+```ts
+{
+  dateRange: {
+    start_date: string,
+    end_date: string,
+    granularity: string
+  },
+  filters?: {
+    field: string,
+    operator: string,
+    value: string
+  }[],
+  metrics?: string[],
+  tabId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### githubMarkers
+
+`annotations.githubMarkers`
+
+GitHub marker coverage
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.annotations.githubMarkers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `complete` | `boolean` | Yes | — |
+| `coveredFrom` | `string \| null` | Yes | — |
+| `environmentMatch` | `string \| null` | Yes | — |
+| `environments` | `object[]` | Yes | — |
+| `releases` | `boolean` | Yes | — |
+| `repository` | `string \| null` | Yes | — |
+| `selectedEnvironments` | `string[] \| null` | Yes | — |
+| `suggestedEnvironments` | `string[] \| null` | Yes | — |
+| `state` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```ts
+{
+  deploys: number,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`annotations.list`
+
+List annotations
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.annotations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string,
+  chartType: metrics,
+  chartContext?: {
+    dateRange: {
+      start_date: string,
+      end_date: string,
+      granularity: hourly | daily | weekly | monthly
+    },
+    filters?: {
+      field: string,
+      operator: eq | ne | gt | lt | contains,
+      value: string
+    }[],
+    metrics?: string[],
+    tabId?: string
+  },
+  from?: string,
+  to?: string,
+  sources?: (databuddy | github_deployment | github_release)[],
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  annotationType: string,
+  chartContext: {
+    dateRange: {
+      start_date: string,
+      end_date: string,
+      granularity: string
+    },
+    filters?: {
+      field: string,
+      operator: string,
+      value: string
+    }[],
+    metrics?: string[],
+    tabId?: string
+  },
+  chartType: string,
+  color: string,
+  createdAt: string,
+  createdBy: string | null,
+  deletedAt: string | null,
+  id: string,
+  isPublic: boolean,
+  source?: string,
+  sourceUrl?: string | null,
+  tags: string[] | null,
+  text: string,
+  updatedAt: string,
+  websiteId: string,
+  xEndValue: string | null,
+  xValue: string,
+  yValue: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`annotations.update`
+
+Update annotation
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.annotations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  text?: string,
+  tags?: string[],
+  color?: string,
+  isPublic?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotationType` | `string` | Yes | — |
+| `chartContext` | `object` | Yes | — |
+| `chartType` | `string` | Yes | — |
+| `color` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `id` | `string` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+| `source` | `string` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | Yes | — |
+| `text` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `xEndValue` | `string \| null` | Yes | — |
+| `xValue` | `string` | Yes | — |
+| `yValue` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chartContext full type">
+
+```ts
+{
+  dateRange: {
+    start_date: string,
+    end_date: string,
+    granularity: string
+  },
+  filters?: {
+    field: string,
+    operator: string,
+    value: string
+  }[],
+  metrics?: string[],
+  tabId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Api Keys
+
+### self
+
+`apiKeys.self`
+
+Describe this API key
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.apiKeys.self({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `prefix` | `string` | Yes | — |
+| `start` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `expiresAt` | `string \| null` | Yes | — |
+| `revokedAt` | `string \| null` | Yes | — |
+| `lastUsedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `resources` | `Record<string, string[]>` | No | — |
+| `ratelimit` | `object` | No | — |
+| `organizationId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ratelimit full type">
+
+```ts
+{
+  enabled: boolean,
+  max: number | null,
+  window: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Flags
+
+### create
+
+`flags.create`
+
+Create flag
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.flags.create({
+	body: {
+		websiteId: 'web_example',
+		key: 'beta_dashboard',
+		type: 'boolean',
+		status: 'inactive',
+		defaultValue: false,
+		rolloutPercentage: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId?: string,
+  organizationId?: string,
+  key: string,
+  name?: string,
+  description?: string,
+  type: boolean | rollout | multivariant,
+  status: active | inactive | archived,
+  defaultValue: boolean,
+  rolloutPercentage: number,
+  rolloutBy?: user | organization | team | string,
+  rules?: {
+    type: user_id | email | property,
+    operator: equals | contains | starts_with | ends_with | in | not_in | exists | not_exists,
+    field?: string,
+    value?: string,
+    values?: string[],
+    enabled: boolean,
+    batch: boolean,
+    batchValues?: string[]
+  }[],
+  variants?: {
+    key: string,
+    value?: JsonValue,
+    weight?: number,
+    description?: string,
+    type: string | number | json
+  }[],
+  dependencies?: string[],
+  environment?: string | null,
+  targetGroupIds?: string[],
+  payload?: Record<string, JsonValue>,
+  persistAcrossAuth?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `defaultValue` | `boolean` | Yes | — |
+| `payload` | `Record<string, JsonValue> \| null` | Yes | — |
+| `rules` | `JsonValue[] \| null` | Yes | — |
+| `persistAcrossAuth` | `boolean` | Yes | — |
+| `rolloutPercentage` | `number \| null` | Yes | — |
+| `rolloutBy` | `string \| null` | Yes | — |
+| `bucketingVersion` | `number` | Yes | — |
+| `websiteId` | `string \| null` | Yes | — |
+| `organizationId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `variants` | `object[] \| null` | Yes | — |
+| `dependencies` | `string[] \| null` | Yes | — |
+| `targetGroupIds` | `string[] \| null` | Yes | — |
+| `environment` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `targetGroups` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```ts
+{
+  key: string,
+  value?: JsonValue,
+  weight?: number,
+  description?: string,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targetGroups full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string | null,
+  color: string,
+  rules: JsonValue[],
+  websiteId: string,
+  createdBy: string | null,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`flags.delete`
+
+Delete flag
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.flags.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### experimentResults
+
+`flags.experimentResults`
+
+Get flag experiment results
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.experimentResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  startDate?: string,
+  endDate?: string,
+  websiteId: string,
+  flagId: string,
+  goalId: string,
+  controlArm?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flagKey` | `string` | Yes | — |
+| `flagType` | `string` | Yes | — |
+| `minimumVisitorsPerArm` | `number` | Yes | — |
+| `goal` | `object` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `controlArm` | `string \| null` | Yes | — |
+| `assignmentChangedAt` | `string \| null` | Yes | — |
+| `randomized` | `boolean` | Yes | — |
+| `mixedExposureVisitors` | `number` | Yes | — |
+| `notRandomizedVisitors` | `number` | Yes | — |
+| `arms` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```ts
+{
+  id: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="arms full type">
+
+```ts
+{
+  arm: string,
+  exposed: number,
+  converted: number,
+  conversionRate: number,
+  isControl: boolean,
+  comparison: {
+    absoluteDifference: number,
+    ciHigh: number | null,
+    ciLow: number | null,
+    pValue: number | null,
+    adjustedPValue: number | null,
+    relativeLift: number | null,
+    significant: boolean,
+    testMethod: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getById
+
+`flags.getById`
+
+Get flag by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.getById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  websiteId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `defaultValue` | `boolean` | Yes | — |
+| `payload` | `Record<string, JsonValue> \| null` | Yes | — |
+| `rules` | `JsonValue[] \| null` | Yes | — |
+| `persistAcrossAuth` | `boolean` | Yes | — |
+| `rolloutPercentage` | `number \| null` | Yes | — |
+| `rolloutBy` | `string \| null` | Yes | — |
+| `bucketingVersion` | `number` | Yes | — |
+| `websiteId` | `string \| null` | Yes | — |
+| `organizationId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `variants` | `object[] \| null` | Yes | — |
+| `dependencies` | `string[] \| null` | Yes | — |
+| `targetGroupIds` | `string[] \| null` | Yes | — |
+| `environment` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `targetGroups` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```ts
+{
+  key: string,
+  value?: JsonValue,
+  weight?: number,
+  description?: string,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targetGroups full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string | null,
+  color: string,
+  rules: JsonValue[],
+  websiteId: string,
+  createdBy: string | null,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getByKey
+
+`flags.getByKey`
+
+Get flag by key
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.getByKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  key: string,
+  websiteId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `defaultValue` | `boolean` | Yes | — |
+| `payload` | `Record<string, JsonValue> \| null` | Yes | — |
+| `rules` | `JsonValue[] \| null` | Yes | — |
+| `persistAcrossAuth` | `boolean` | Yes | — |
+| `rolloutPercentage` | `number \| null` | Yes | — |
+| `rolloutBy` | `string \| null` | Yes | — |
+| `bucketingVersion` | `number` | Yes | — |
+| `websiteId` | `string \| null` | Yes | — |
+| `organizationId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `variants` | `object[] \| null` | Yes | — |
+| `dependencies` | `string[] \| null` | Yes | — |
+| `targetGroupIds` | `string[] \| null` | Yes | — |
+| `environment` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `targetGroups` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```ts
+{
+  key: string,
+  value?: JsonValue,
+  weight?: number,
+  description?: string,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targetGroups full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string | null,
+  color: string,
+  rules: JsonValue[],
+  websiteId: string,
+  createdBy: string | null,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`flags.list`
+
+List flags
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId?: string,
+  organizationId?: string,
+  status?: active | inactive | archived,
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  key: string,
+  name: string | null,
+  description: string | null,
+  type: string,
+  status: string,
+  defaultValue: boolean,
+  payload: Record<string, JsonValue> | null,
+  rules: JsonValue[] | null,
+  persistAcrossAuth: boolean,
+  rolloutPercentage: number | null,
+  rolloutBy: string | null,
+  bucketingVersion: number,
+  websiteId: string | null,
+  organizationId: string | null,
+  userId: string | null,
+  createdBy: string | null,
+  variants: {
+    key: string,
+    value?: JsonValue,
+    weight?: number,
+    description?: string,
+    type: string
+  }[] | null,
+  dependencies: string[] | null,
+  targetGroupIds: string[] | null,
+  environment: string | null,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  targetGroups?: {
+    id: string,
+    name: string,
+    description: string | null,
+    color: string,
+    rules: JsonValue[],
+    websiteId: string,
+    createdBy: string | null,
+    createdAt: string,
+    updatedAt: string,
+    deletedAt: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listChanges
+
+`flags.listChanges`
+
+List flag changes
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.listChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  websiteId?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  changeType: string,
+  createdAt: string,
+  changedBy: {
+    name: string,
+    image: string | null
+  } | null,
+  before: JsonValue | null,
+  after: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### stats
+
+`flags.stats`
+
+Get flag evaluation stats
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.flags.stats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string,
+  days?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  evaluatedUsers: number,
+  evaluationCount: number,
+  identifiedUsers: number,
+  key: string,
+  lastEvaluatedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`flags.update`
+
+Update flag
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.flags.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  expectedUpdatedAt?: string,
+  name?: string,
+  description?: string | null,
+  type?: boolean | rollout | multivariant,
+  status?: active | inactive | archived,
+  defaultValue?: boolean,
+  rolloutPercentage?: number,
+  rolloutBy?: user | organization | team | string,
+  rules?: {
+    type: user_id | email | property,
+    operator: equals | contains | starts_with | ends_with | in | not_in | exists | not_exists,
+    field?: string,
+    value?: string,
+    values?: string[],
+    enabled: boolean,
+    batch: boolean,
+    batchValues?: string[]
+  }[],
+  variants?: {
+    key: string,
+    value?: JsonValue,
+    weight?: number,
+    description?: string,
+    type: string | number | json
+  }[],
+  dependencies?: string[],
+  environment?: string | null,
+  targetGroupIds?: string[],
+  payload?: Record<string, JsonValue>,
+  persistAcrossAuth?: boolean,
+  bucketingVersion?: 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `defaultValue` | `boolean` | Yes | — |
+| `payload` | `Record<string, JsonValue> \| null` | Yes | — |
+| `rules` | `JsonValue[] \| null` | Yes | — |
+| `persistAcrossAuth` | `boolean` | Yes | — |
+| `rolloutPercentage` | `number \| null` | Yes | — |
+| `rolloutBy` | `string \| null` | Yes | — |
+| `bucketingVersion` | `number` | Yes | — |
+| `websiteId` | `string \| null` | Yes | — |
+| `organizationId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `variants` | `object[] \| null` | Yes | — |
+| `dependencies` | `string[] \| null` | Yes | — |
+| `targetGroupIds` | `string[] \| null` | Yes | — |
+| `environment` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `targetGroups` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```ts
+{
+  key: string,
+  value?: JsonValue,
+  weight?: number,
+  description?: string,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="targetGroups full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string | null,
+  color: string,
+  rules: JsonValue[],
+  websiteId: string,
+  createdBy: string | null,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Funnels
+
+### bulkAnalytics
+
+`funnels.bulkAnalytics`
+
+Get bulk funnel analytics
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.bulkAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  startDate?: string,
+  endDate?: string,
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  funnelIds: string[],
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+Record<string, {
+  ok: true,
+  data: {
+    overall_conversion_rate: number,
+    total_users_entered: number,
+    total_users_completed: number,
+    avg_completion_time: number,
+    avg_completion_time_formatted: string,
+    biggest_dropoff_step: number,
+    biggest_dropoff_rate: number,
+    duration_available: boolean,
+    steps_analytics: {
+      step_number: number,
+      step_name: string,
+      users: number,
+      total_users: number,
+      conversion_rate: number,
+      dropoffs: number,
+      dropoff_rate: number,
+      avg_time_to_complete: number,
+      error_context_available: boolean,
+      error_count: number,
+      error_rate: number,
+      top_errors: {
+        message: string,
+        error_type: string,
+        count: number
+      }[]
+    }[],
+    time_series?: {
+      date: string,
+      users: number,
+      conversions: number,
+      conversion_rate: number,
+      dropoffs: number,
+      avg_time: number
+    }[],
+    error_insights: {
+      available: boolean,
+      total_errors: number,
+      sessions_with_errors: number,
+      dropoffs_with_errors: number,
+      error_correlation_rate: number
+    },
+    trait_basis?: current,
+    trait_freshness?: string,
+    trait_identity?: string,
+    trait_snapshot?: string,
+    segments?: {
+      segment_kind: string | "",
+      segment_value: string,
+      segment_label: string,
+      analytics: {
+        overall_conversion_rate: number,
+        total_users_entered: number,
+        total_users_completed: number,
+        avg_completion_time: number,
+        avg_completion_time_formatted: string,
+        biggest_dropoff_step: number,
+        biggest_dropoff_rate: number,
+        duration_available: boolean,
+        steps_analytics: {
+          step_number: number,
+          step_name: string,
+          users: number,
+          total_users: number,
+          conversion_rate: number,
+          dropoffs: number,
+          dropoff_rate: number,
+          avg_time_to_complete: number,
+          error_context_available: boolean,
+          error_count: number,
+          error_rate: number,
+          top_errors: {
+            message?: JsonValue,
+            error_type?: JsonValue,
+            count?: JsonValue
+          }[]
+        }[],
+        time_series?: {
+          date: string,
+          users: number,
+          conversions: number,
+          conversion_rate: number,
+          dropoffs: number,
+          avg_time: number
+        }[],
+        error_insights: {
+          available: boolean,
+          total_errors: number,
+          sessions_with_errors: number,
+          dropoffs_with_errors: number,
+          error_correlation_rate: number
+        }
+      }
+    }[]
+  }
+} | {
+  ok: false,
+  error: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`funnels.create`
+
+Create funnel
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.funnels.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string,
+  name: string,
+  description?: string,
+  steps: {
+    type: PAGE_VIEW | EVENT | CUSTOM,
+    target: string,
+    name: string,
+    filters?: {
+      field: string,
+      operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+      value: string | string[]
+    }[],
+    conditions?: Record<string, JsonValue>,
+    websiteId?: string
+  }[],
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  ignoreHistoricData?: boolean,
+  conversionWindowHours?: number,
+  recommendationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `steps` | `object[]` | Yes | — |
+| `filters` | `object[] \| null` | Yes | — |
+| `ignoreHistoricData` | `boolean` | Yes | — |
+| `conversionWindowHours` | `number` | No | — |
+| `isActive` | `boolean` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```ts
+{
+  type: string,
+  target: string,
+  name: string,
+  filters?: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[],
+  conditions?: Record<string, JsonValue>,
+  websiteId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+  field: string,
+  operator: string,
+  value: string | string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`funnels.delete`
+
+Delete funnel
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.funnels.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### getAnalytics
+
+`funnels.getAnalytics`
+
+Get funnel analytics
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.getAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  startDate?: string,
+  endDate?: string,
+  organizationWebsiteIds?: JsonValue,
+  organizationId?: JsonValue,
+  cohort?: {
+    filters: {
+      field: string | browser_name | device_type | os_name | country | utm_source | utm_medium | utm_campaign,
+      operator: equals | not_equals | in | not_in,
+      value: string | string[]
+    }[]
+  },
+  breakdown?: {
+    key: string,
+    n?: number
+  },
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  funnelId: string,
+  websiteId: string,
+  singleWebsite?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overall_conversion_rate` | `number` | Yes | — |
+| `total_users_entered` | `number` | Yes | — |
+| `total_users_completed` | `number` | Yes | — |
+| `avg_completion_time` | `number` | Yes | — |
+| `avg_completion_time_formatted` | `string` | Yes | — |
+| `biggest_dropoff_step` | `number` | Yes | — |
+| `biggest_dropoff_rate` | `number` | Yes | — |
+| `duration_available` | `boolean` | Yes | — |
+| `steps_analytics` | `object[]` | Yes | — |
+| `time_series` | `object[]` | No | — |
+| `error_insights` | `object` | Yes | — |
+| `trait_basis` | `current` | No | — |
+| `trait_freshness` | `string` | No | — |
+| `trait_identity` | `string` | No | — |
+| `trait_snapshot` | `string` | No | — |
+| `segments` | `object[]` | No | — |
+| `measurement` | `object` | Yes | — |
+| `savedDefinition` | `object` | Yes | — |
+| `cohort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps_analytics full type">
+
+```ts
+{
+  step_number: number,
+  step_name: string,
+  users: number,
+  total_users: number,
+  conversion_rate: number,
+  dropoffs: number,
+  dropoff_rate: number,
+  avg_time_to_complete: number,
+  error_context_available: boolean,
+  error_count: number,
+  error_rate: number,
+  top_errors: {
+    message: string,
+    error_type: string,
+    count: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="time_series full type">
+
+```ts
+{
+  date: string,
+  users: number,
+  conversions: number,
+  conversion_rate: number,
+  dropoffs: number,
+  avg_time: number
+}[]
+```
+</Accordion>
+
+<Accordion title="error_insights full type">
+
+```ts
+{
+  available: boolean,
+  total_errors: number,
+  sessions_with_errors: number,
+  dropoffs_with_errors: number,
+  error_correlation_rate: number
+}
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```ts
+{
+  segment_kind: string | "",
+  segment_value: string,
+  segment_label: string,
+  analytics: {
+    overall_conversion_rate: number,
+    total_users_entered: number,
+    total_users_completed: number,
+    avg_completion_time: number,
+    avg_completion_time_formatted: string,
+    biggest_dropoff_step: number,
+    biggest_dropoff_rate: number,
+    duration_available: boolean,
+    steps_analytics: {
+      step_number: number,
+      step_name: string,
+      users: number,
+      total_users: number,
+      conversion_rate: number,
+      dropoffs: number,
+      dropoff_rate: number,
+      avg_time_to_complete: number,
+      error_context_available: boolean,
+      error_count: number,
+      error_rate: number,
+      top_errors: {
+        message: string,
+        error_type: string,
+        count: number
+      }[]
+    }[],
+    time_series?: {
+      date: string,
+      users: number,
+      conversions: number,
+      conversion_rate: number,
+      dropoffs: number,
+      avg_time: number
+    }[],
+    error_insights: {
+      available: boolean,
+      total_errors: number,
+      sessions_with_errors: number,
+      dropoffs_with_errors: number,
+      error_correlation_rate: number
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="measurement full type">
+
+```ts
+{
+  websiteId: string,
+  definitionId: string,
+  startDate: string,
+  endDate: string,
+  definition: {
+    type: string,
+    target: string,
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    breakdown?: {
+      key: string,
+      n?: number
+    }
+  } | {
+    steps: {
+      type: string,
+      target: string,
+      filters?: {
+        field: string,
+        operator: string,
+        value: string | string[]
+      }[],
+      websiteId?: string,
+      name: string,
+      conditions?: Record<string, JsonValue>
+    }[],
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    breakdown?: {
+      key: string,
+      n?: number
+    },
+    conversionWindowHours?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="savedDefinition full type">
+
+```ts
+{
+  type: string,
+  target: string,
+  filters?: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[],
+  breakdown?: {
+    key: string,
+    n?: number
+  }
+} | {
+  steps: {
+    type: string,
+    target: string,
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    websiteId?: string,
+    name: string,
+    conditions?: Record<string, JsonValue>
+  }[],
+  filters?: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[],
+  breakdown?: {
+    key: string,
+    n?: number
+  },
+  conversionWindowHours?: number
+}
+```
+</Accordion>
+
+<Accordion title="cohort full type">
+
+```ts
+{
+  filters: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAnalyticsByLink
+
+`funnels.getAnalyticsByLink`
+
+Get funnel analytics by link
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.getAnalyticsByLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  startDate?: string,
+  endDate?: string,
+  organizationWebsiteIds?: JsonValue,
+  organizationId?: JsonValue,
+  cohort?: JsonValue,
+  breakdown?: JsonValue,
+  filters?: JsonValue,
+  funnelId: string,
+  websiteId: string,
+  singleWebsite?: boolean,
+  linkId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overall_conversion_rate` | `number` | Yes | — |
+| `total_users_entered` | `number` | Yes | — |
+| `total_users_completed` | `number` | Yes | — |
+| `avg_completion_time` | `number` | Yes | — |
+| `avg_completion_time_formatted` | `string` | Yes | — |
+| `biggest_dropoff_step` | `number` | Yes | — |
+| `biggest_dropoff_rate` | `number` | Yes | — |
+| `duration_available` | `boolean` | Yes | — |
+| `steps_analytics` | `object[]` | Yes | — |
+| `time_series` | `object[]` | No | — |
+| `error_insights` | `object` | Yes | — |
+| `trait_basis` | `current` | No | — |
+| `trait_freshness` | `string` | No | — |
+| `trait_identity` | `string` | No | — |
+| `trait_snapshot` | `string` | No | — |
+| `segments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps_analytics full type">
+
+```ts
+{
+  step_number: number,
+  step_name: string,
+  users: number,
+  total_users: number,
+  conversion_rate: number,
+  dropoffs: number,
+  dropoff_rate: number,
+  avg_time_to_complete: number,
+  error_context_available: boolean,
+  error_count: number,
+  error_rate: number,
+  top_errors: {
+    message: string,
+    error_type: string,
+    count: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="time_series full type">
+
+```ts
+{
+  date: string,
+  users: number,
+  conversions: number,
+  conversion_rate: number,
+  dropoffs: number,
+  avg_time: number
+}[]
+```
+</Accordion>
+
+<Accordion title="error_insights full type">
+
+```ts
+{
+  available: boolean,
+  total_errors: number,
+  sessions_with_errors: number,
+  dropoffs_with_errors: number,
+  error_correlation_rate: number
+}
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```ts
+{
+  segment_kind: string | "",
+  segment_value: string,
+  segment_label: string,
+  analytics: {
+    overall_conversion_rate: number,
+    total_users_entered: number,
+    total_users_completed: number,
+    avg_completion_time: number,
+    avg_completion_time_formatted: string,
+    biggest_dropoff_step: number,
+    biggest_dropoff_rate: number,
+    duration_available: boolean,
+    steps_analytics: {
+      step_number: number,
+      step_name: string,
+      users: number,
+      total_users: number,
+      conversion_rate: number,
+      dropoffs: number,
+      dropoff_rate: number,
+      avg_time_to_complete: number,
+      error_context_available: boolean,
+      error_count: number,
+      error_rate: number,
+      top_errors: {
+        message: string,
+        error_type: string,
+        count: number
+      }[]
+    }[],
+    time_series?: {
+      date: string,
+      users: number,
+      conversions: number,
+      conversion_rate: number,
+      dropoffs: number,
+      avg_time: number
+    }[],
+    error_insights: {
+      available: boolean,
+      total_errors: number,
+      sessions_with_errors: number,
+      dropoffs_with_errors: number,
+      error_correlation_rate: number
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAnalyticsByReferrer
+
+`funnels.getAnalyticsByReferrer`
+
+Get funnel analytics by referrer
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.getAnalyticsByReferrer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  startDate?: string,
+  endDate?: string,
+  organizationWebsiteIds?: JsonValue,
+  organizationId?: JsonValue,
+  cohort?: {
+    filters: {
+      field: string | browser_name | device_type | os_name | country | utm_source | utm_medium | utm_campaign,
+      operator: equals | not_equals | in | not_in,
+      value: string | string[]
+    }[]
+  },
+  breakdown?: JsonValue,
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  funnelId: string,
+  websiteId: string,
+  singleWebsite?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referrer_analytics` | `object[]` | Yes | — |
+| `trait_basis` | `current` | No | — |
+| `trait_freshness` | `string` | No | — |
+| `trait_identity` | `string` | No | — |
+| `trait_snapshot` | `string` | No | — |
+| `measurement` | `object` | Yes | — |
+| `savedDefinition` | `object` | Yes | — |
+| `cohort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="referrer_analytics full type">
+
+```ts
+{
+  referrer: string,
+  referrer_parsed: {
+    name: string,
+    type: string,
+    domain: string
+  },
+  total_users: number,
+  completed_users: number,
+  conversion_rate: number
+}[]
+```
+</Accordion>
+
+<Accordion title="measurement full type">
+
+```ts
+{
+  websiteId: string,
+  definitionId: string,
+  startDate: string,
+  endDate: string,
+  definition: {
+    type: string,
+    target: string,
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    breakdown?: {
+      key: string,
+      n?: number
+    }
+  } | {
+    steps: {
+      type: string,
+      target: string,
+      filters?: {
+        field: string,
+        operator: string,
+        value: string | string[]
+      }[],
+      websiteId?: string,
+      name: string,
+      conditions?: Record<string, JsonValue>
+    }[],
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    breakdown?: {
+      key: string,
+      n?: number
+    },
+    conversionWindowHours?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="savedDefinition full type">
+
+```ts
+{
+  type: string,
+  target: string,
+  filters?: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[],
+  breakdown?: {
+    key: string,
+    n?: number
+  }
+} | {
+  steps: {
+    type: string,
+    target: string,
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    websiteId?: string,
+    name: string,
+    conditions?: Record<string, JsonValue>
+  }[],
+  filters?: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[],
+  breakdown?: {
+    key: string,
+    n?: number
+  },
+  conversionWindowHours?: number
+}
+```
+</Accordion>
+
+<Accordion title="cohort full type">
+
+```ts
+{
+  filters: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getById
+
+`funnels.getById`
+
+Get funnel
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.getById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `steps` | `object[]` | Yes | — |
+| `filters` | `object[] \| null` | Yes | — |
+| `ignoreHistoricData` | `boolean` | Yes | — |
+| `conversionWindowHours` | `number` | No | — |
+| `isActive` | `boolean` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```ts
+{
+  type: string,
+  target: string,
+  name: string,
+  filters?: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[],
+  conditions?: Record<string, JsonValue>,
+  websiteId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+  field: string,
+  operator: string,
+  value: string | string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`funnels.list`
+
+List funnels
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.funnels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string | null,
+  steps: {
+    type: string,
+    target: string,
+    name: string,
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    conditions?: Record<string, JsonValue>,
+    websiteId?: string
+  }[],
+  filters: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[] | null,
+  ignoreHistoricData: boolean,
+  conversionWindowHours?: number,
+  isActive: boolean,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`funnels.update`
+
+Update funnel
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.funnels.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  description?: string,
+  steps?: {
+    type: PAGE_VIEW | EVENT | CUSTOM,
+    target: string,
+    name: string,
+    filters?: {
+      field: string,
+      operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+      value: string | string[]
+    }[],
+    conditions?: Record<string, JsonValue>,
+    websiteId?: string
+  }[],
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  ignoreHistoricData?: boolean,
+  conversionWindowHours?: number,
+  isActive?: boolean,
+  recommendationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `steps` | `object[]` | Yes | — |
+| `filters` | `object[] \| null` | Yes | — |
+| `ignoreHistoricData` | `boolean` | Yes | — |
+| `conversionWindowHours` | `number` | No | — |
+| `isActive` | `boolean` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```ts
+{
+  type: string,
+  target: string,
+  name: string,
+  filters?: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[],
+  conditions?: Record<string, JsonValue>,
+  websiteId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+  field: string,
+  operator: string,
+  value: string | string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Goals
+
+### bulkAnalytics
+
+`goals.bulkAnalytics`
+
+Get bulk goal analytics
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.goals.bulkAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  startDate?: string,
+  endDate?: string,
+  organizationWebsiteIds?: JsonValue,
+  organizationId?: JsonValue,
+  cohort?: {
+    filters: {
+      field: string | browser_name | device_type | os_name | country | utm_source | utm_medium | utm_campaign,
+      operator: equals | not_equals | in | not_in,
+      value: string | string[]
+    }[]
+  },
+  breakdown?: {
+    key: string,
+    n?: number
+  },
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  goalIds: string[],
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+Record<string, {
+  ok: true,
+  data: {
+    overall_conversion_rate: number,
+    total_users_entered: number,
+    total_users_completed: number,
+    avg_completion_time: number,
+    avg_completion_time_formatted: string,
+    biggest_dropoff_step: number,
+    biggest_dropoff_rate: number,
+    duration_available: boolean,
+    steps_analytics: {
+      step_number: number,
+      step_name: string,
+      users: number,
+      total_users: number,
+      conversion_rate: number,
+      dropoffs: number,
+      dropoff_rate: number,
+      avg_time_to_complete: number,
+      error_context_available: boolean,
+      error_count: number,
+      error_rate: number,
+      top_errors: {
+        message: string,
+        error_type: string,
+        count: number
+      }[]
+    }[],
+    time_series?: {
+      date: string,
+      users: number,
+      conversions: number,
+      conversion_rate: number,
+      dropoffs: number,
+      avg_time: number
+    }[],
+    error_insights: {
+      available: boolean,
+      total_errors: number,
+      sessions_with_errors: number,
+      dropoffs_with_errors: number,
+      error_correlation_rate: number
+    },
+    trait_basis?: current,
+    trait_freshness?: string,
+    trait_identity?: string,
+    trait_snapshot?: string,
+    segments?: {
+      segment_kind: string | "",
+      segment_value: string,
+      segment_label: string,
+      analytics: {
+        overall_conversion_rate: number,
+        total_users_entered: number,
+        total_users_completed: number,
+        avg_completion_time: number,
+        avg_completion_time_formatted: string,
+        biggest_dropoff_step: number,
+        biggest_dropoff_rate: number,
+        duration_available: boolean,
+        steps_analytics: {
+          step_number: number,
+          step_name: string,
+          users: number,
+          total_users: number,
+          conversion_rate: number,
+          dropoffs: number,
+          dropoff_rate: number,
+          avg_time_to_complete: number,
+          error_context_available: boolean,
+          error_count: number,
+          error_rate: number,
+          top_errors: {
+            message?: JsonValue,
+            error_type?: JsonValue,
+            count?: JsonValue
+          }[]
+        }[],
+        time_series?: {
+          date: string,
+          users: number,
+          conversions: number,
+          conversion_rate: number,
+          dropoffs: number,
+          avg_time: number
+        }[],
+        error_insights: {
+          available: boolean,
+          total_errors: number,
+          sessions_with_errors: number,
+          dropoffs_with_errors: number,
+          error_correlation_rate: number
+        }
+      }
+    }[],
+    measurement?: {
+      websiteId: string,
+      definitionId: string,
+      startDate: string,
+      endDate: string,
+      definition: {
+        type: string,
+        target: string,
+        filters?: {
+          field: string,
+          operator: string,
+          value: string | (JsonValue | null)[]
+        }[],
+        breakdown?: {
+          key: string,
+          n?: number
+        }
+      } | {
+        steps: {
+          type: string,
+          target: string,
+          filters?: {
+            field?: JsonValue,
+            operator?: JsonValue,
+            value?: JsonValue
+          }[],
+          websiteId?: string,
+          name: string,
+          conditions?: Record<string, JsonValue>
+        }[],
+        filters?: {
+          field: string,
+          operator: string,
+          value: string | (JsonValue | null)[]
+        }[],
+        breakdown?: {
+          key: string,
+          n?: number
+        },
+        conversionWindowHours?: number
+      }
+    }
+  }
+} | {
+  ok: false,
+  error: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`goals.create`
+
+Create goal
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.goals.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string,
+  type: PAGE_VIEW | EVENT | CUSTOM,
+  target: string,
+  name: string,
+  description?: string | null,
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  ignoreHistoricData?: boolean,
+  recommendationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `target` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `filters` | `object[] \| null` | Yes | — |
+| `ignoreHistoricData` | `boolean` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```ts
+{
+  field: string,
+  operator: string,
+  value: string | string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`goals.delete`
+
+Delete goal
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.goals.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### getAnalytics
+
+`goals.getAnalytics`
+
+Get goal analytics
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.goals.getAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  startDate?: string,
+  endDate?: string,
+  organizationWebsiteIds?: JsonValue,
+  organizationId?: JsonValue,
+  cohort?: {
+    filters: {
+      field: string | browser_name | device_type | os_name | country | utm_source | utm_medium | utm_campaign,
+      operator: equals | not_equals | in | not_in,
+      value: string | string[]
+    }[]
+  },
+  breakdown?: {
+    key: string,
+    n?: number
+  },
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  goalId: string,
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overall_conversion_rate` | `number` | Yes | — |
+| `total_users_entered` | `number` | Yes | — |
+| `total_users_completed` | `number` | Yes | — |
+| `avg_completion_time` | `number` | Yes | — |
+| `avg_completion_time_formatted` | `string` | Yes | — |
+| `biggest_dropoff_step` | `number` | Yes | — |
+| `biggest_dropoff_rate` | `number` | Yes | — |
+| `duration_available` | `boolean` | Yes | — |
+| `steps_analytics` | `object[]` | Yes | — |
+| `time_series` | `object[]` | No | — |
+| `error_insights` | `object` | Yes | — |
+| `trait_basis` | `current` | No | — |
+| `trait_freshness` | `string` | No | — |
+| `trait_identity` | `string` | No | — |
+| `trait_snapshot` | `string` | No | — |
+| `segments` | `object[]` | No | — |
+| `measurement` | `object` | Yes | — |
+| `savedDefinition` | `object` | Yes | — |
+| `cohort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps_analytics full type">
+
+```ts
+{
+  step_number: number,
+  step_name: string,
+  users: number,
+  total_users: number,
+  conversion_rate: number,
+  dropoffs: number,
+  dropoff_rate: number,
+  avg_time_to_complete: number,
+  error_context_available: boolean,
+  error_count: number,
+  error_rate: number,
+  top_errors: {
+    message: string,
+    error_type: string,
+    count: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="time_series full type">
+
+```ts
+{
+  date: string,
+  users: number,
+  conversions: number,
+  conversion_rate: number,
+  dropoffs: number,
+  avg_time: number
+}[]
+```
+</Accordion>
+
+<Accordion title="error_insights full type">
+
+```ts
+{
+  available: boolean,
+  total_errors: number,
+  sessions_with_errors: number,
+  dropoffs_with_errors: number,
+  error_correlation_rate: number
+}
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```ts
+{
+  segment_kind: string | "",
+  segment_value: string,
+  segment_label: string,
+  analytics: {
+    overall_conversion_rate: number,
+    total_users_entered: number,
+    total_users_completed: number,
+    avg_completion_time: number,
+    avg_completion_time_formatted: string,
+    biggest_dropoff_step: number,
+    biggest_dropoff_rate: number,
+    duration_available: boolean,
+    steps_analytics: {
+      step_number: number,
+      step_name: string,
+      users: number,
+      total_users: number,
+      conversion_rate: number,
+      dropoffs: number,
+      dropoff_rate: number,
+      avg_time_to_complete: number,
+      error_context_available: boolean,
+      error_count: number,
+      error_rate: number,
+      top_errors: {
+        message: string,
+        error_type: string,
+        count: number
+      }[]
+    }[],
+    time_series?: {
+      date: string,
+      users: number,
+      conversions: number,
+      conversion_rate: number,
+      dropoffs: number,
+      avg_time: number
+    }[],
+    error_insights: {
+      available: boolean,
+      total_errors: number,
+      sessions_with_errors: number,
+      dropoffs_with_errors: number,
+      error_correlation_rate: number
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="measurement full type">
+
+```ts
+{
+  websiteId: string,
+  definitionId: string,
+  startDate: string,
+  endDate: string,
+  definition: {
+    type: string,
+    target: string,
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    breakdown?: {
+      key: string,
+      n?: number
+    }
+  } | {
+    steps: {
+      type: string,
+      target: string,
+      filters?: {
+        field: string,
+        operator: string,
+        value: string | string[]
+      }[],
+      websiteId?: string,
+      name: string,
+      conditions?: Record<string, JsonValue>
+    }[],
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    breakdown?: {
+      key: string,
+      n?: number
+    },
+    conversionWindowHours?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="savedDefinition full type">
+
+```ts
+{
+  type: string,
+  target: string,
+  filters?: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[],
+  breakdown?: {
+    key: string,
+    n?: number
+  }
+} | {
+  steps: {
+    type: string,
+    target: string,
+    filters?: {
+      field: string,
+      operator: string,
+      value: string | string[]
+    }[],
+    websiteId?: string,
+    name: string,
+    conditions?: Record<string, JsonValue>
+  }[],
+  filters?: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[],
+  breakdown?: {
+    key: string,
+    n?: number
+  },
+  conversionWindowHours?: number
+}
+```
+</Accordion>
+
+<Accordion title="cohort full type">
+
+```ts
+{
+  filters: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getById
+
+`goals.getById`
+
+Get goal
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.goals.getById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `target` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `filters` | `object[] \| null` | Yes | — |
+| `ignoreHistoricData` | `boolean` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```ts
+{
+  field: string,
+  operator: string,
+  value: string | string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`goals.list`
+
+List goals
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.goals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  websiteId: string,
+  type: string,
+  target: string,
+  name: string,
+  description: string | null,
+  filters: {
+    field: string,
+    operator: string,
+    value: string | string[]
+  }[] | null,
+  ignoreHistoricData: boolean,
+  isActive: boolean,
+  createdBy: string | null,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`goals.update`
+
+Update goal
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.goals.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  type?: PAGE_VIEW | EVENT | CUSTOM,
+  target?: string,
+  name?: string,
+  description?: string | null,
+  filters?: {
+    field: string,
+    operator: contains | ends_with | equals | in | not_contains | not_equals | not_in | starts_with | is_set | is_not_set | gt | gte | lt | lte,
+    value: string | string[]
+  }[],
+  ignoreHistoricData?: boolean,
+  isActive?: boolean,
+  recommendationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `target` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `filters` | `object[] \| null` | Yes | — |
+| `ignoreHistoricData` | `boolean` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```ts
+{
+  field: string,
+  operator: string,
+  value: string | string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Link Folders
+
+### create
+
+`linkFolders.create`
+
+Create link folder
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.linkFolders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string,
+  name: string,
+  slug?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`linkFolders.delete`
+
+Delete link folder
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.linkFolders.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`linkFolders.list`
+
+List link folders
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.linkFolders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  organizationId: string,
+  createdBy: string | null,
+  name: string,
+  slug: string,
+  deletedAt: string | null,
+  createdAt: string,
+  updatedAt: string,
+  linkCount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`linkFolders.update`
+
+Update link folder
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.linkFolders.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  slug?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+## Links
+
+### clickCounts
+
+`links.clickCounts`
+
+Count link clicks
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.clickCounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string,
+  ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  total: number,
+  recent: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### conversions
+
+`links.conversions`
+
+Get a link's conversions
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.conversions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  startDate: string,
+  endDate: string,
+  timezone?: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  status: untagged
+} | {
+  status: elsewhere,
+  host: string
+} | {
+  status: measured,
+  website: {
+    id: string,
+    name: string | null,
+    domain: string
+  },
+  arrival: {
+    utm_source?: string,
+    utm_medium?: string,
+    utm_campaign?: string,
+    utm_content?: string,
+    utm_term?: string
+  },
+  sameUtms: {
+    id: string,
+    name: string
+  }[],
+  visitors: number,
+  moreVisitors: boolean,
+  goals: {
+    id: string,
+    name: string,
+    visitors: number
+  }[],
+  funnels: {
+    id: string,
+    name: string,
+    steps: {
+      name: string,
+      visitors: number
+    }[]
+  }[],
+  definitions: {
+    goals: number,
+    funnels: number
+  },
+  unread: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`links.create`
+
+Create link
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.links.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string,
+  name: string,
+  targetUrl: string,
+  slug?: string,
+  folderId?: string | null,
+  expiresAt?: string | null,
+  expiredRedirectUrl?: string | null,
+  ogTitle?: string | null,
+  ogDescription?: string | null,
+  ogImageUrl?: string | null,
+  ogVideoUrl?: string | null,
+  iosUrl?: string | null,
+  androidUrl?: string | null,
+  externalId?: string | null,
+  sourceType?: string | null,
+  sourceId?: string | null,
+  sourceOwnerId?: string | null,
+  targetDomain?: string | null,
+  deepLinkApp?: instagram | tiktok | youtube | x | spotify | linkedin | facebook | whatsapp | telegram | null,
+  folder?: {
+    name: string,
+    slug?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `folderId` | `string \| null` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `targetUrl` | `string` | Yes | — |
+| `targetDomain` | `string \| null` | Yes | — |
+| `sourceType` | `string \| null` | Yes | — |
+| `sourceId` | `string \| null` | Yes | — |
+| `sourceOwnerId` | `string \| null` | Yes | — |
+| `expiresAt` | `string \| null` | Yes | — |
+| `expiredRedirectUrl` | `string \| null` | Yes | — |
+| `ogTitle` | `string \| null` | Yes | — |
+| `ogDescription` | `string \| null` | Yes | — |
+| `ogImageUrl` | `string \| null` | Yes | — |
+| `ogVideoUrl` | `string \| null` | Yes | — |
+| `iosUrl` | `string \| null` | Yes | — |
+| `androidUrl` | `string \| null` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `deepLinkApp` | `string \| null` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`links.delete`
+
+Delete link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.links.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`links.get`
+
+Get link
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `folderId` | `string \| null` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `targetUrl` | `string` | Yes | — |
+| `targetDomain` | `string \| null` | Yes | — |
+| `sourceType` | `string \| null` | Yes | — |
+| `sourceId` | `string \| null` | Yes | — |
+| `sourceOwnerId` | `string \| null` | Yes | — |
+| `expiresAt` | `string \| null` | Yes | — |
+| `expiredRedirectUrl` | `string \| null` | Yes | — |
+| `ogTitle` | `string \| null` | Yes | — |
+| `ogDescription` | `string \| null` | Yes | — |
+| `ogImageUrl` | `string \| null` | Yes | — |
+| `ogVideoUrl` | `string \| null` | Yes | — |
+| `iosUrl` | `string \| null` | Yes | — |
+| `androidUrl` | `string \| null` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `deepLinkApp` | `string \| null` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`links.list`
+
+List links
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string,
+  externalId?: string,
+  folderId?: string | null,
+  sourceType?: string,
+  sourceId?: string,
+  sourceOwnerId?: string,
+  targetDomain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  organizationId: string,
+  createdBy: string | null,
+  folderId: string | null,
+  slug: string,
+  name: string,
+  targetUrl: string,
+  targetDomain: string | null,
+  sourceType: string | null,
+  sourceId: string | null,
+  sourceOwnerId: string | null,
+  expiresAt: string | null,
+  expiredRedirectUrl: string | null,
+  ogTitle: string | null,
+  ogDescription: string | null,
+  ogImageUrl: string | null,
+  ogVideoUrl: string | null,
+  iosUrl: string | null,
+  androidUrl: string | null,
+  externalId: string | null,
+  deepLinkApp: string | null,
+  deletedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### paginated
+
+`links.paginated`
+
+List links (paginated)
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.links.paginated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string,
+  externalId?: string,
+  folderId?: string | null,
+  sourceType?: string,
+  sourceId?: string,
+  sourceOwnerId?: string,
+  targetDomain?: string,
+  includeTotal?: boolean,
+  limit?: number,
+  offset?: number,
+  search?: string,
+  sort?: newest | oldest | name-asc | name-desc,
+  type?: all | short | deep
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  organizationId: string,
+  createdBy: string | null,
+  folderId: string | null,
+  slug: string,
+  name: string,
+  targetUrl: string,
+  targetDomain: string | null,
+  sourceType: string | null,
+  sourceId: string | null,
+  sourceOwnerId: string | null,
+  expiresAt: string | null,
+  expiredRedirectUrl: string | null,
+  ogTitle: string | null,
+  ogDescription: string | null,
+  ogImageUrl: string | null,
+  ogVideoUrl: string | null,
+  iosUrl: string | null,
+  androidUrl: string | null,
+  externalId: string | null,
+  deepLinkApp: string | null,
+  deletedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`links.update`
+
+Update link
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.links.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  targetUrl?: string,
+  slug?: string,
+  folderId?: string | null,
+  expiresAt?: string | null,
+  expiredRedirectUrl?: string | null,
+  ogTitle?: string | null,
+  ogDescription?: string | null,
+  ogImageUrl?: string | null,
+  ogVideoUrl?: string | null,
+  iosUrl?: string | null,
+  androidUrl?: string | null,
+  externalId?: string | null,
+  sourceType?: string | null,
+  sourceId?: string | null,
+  sourceOwnerId?: string | null,
+  targetDomain?: string | null,
+  deepLinkApp?: instagram | tiktok | youtube | x | spotify | linkedin | facebook | whatsapp | telegram | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `folderId` | `string \| null` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `targetUrl` | `string` | Yes | — |
+| `targetDomain` | `string \| null` | Yes | — |
+| `sourceType` | `string \| null` | Yes | — |
+| `sourceId` | `string \| null` | Yes | — |
+| `sourceOwnerId` | `string \| null` | Yes | — |
+| `expiresAt` | `string \| null` | Yes | — |
+| `expiredRedirectUrl` | `string \| null` | Yes | — |
+| `ogTitle` | `string \| null` | Yes | — |
+| `ogDescription` | `string \| null` | Yes | — |
+| `ogImageUrl` | `string \| null` | Yes | — |
+| `ogVideoUrl` | `string \| null` | Yes | — |
+| `iosUrl` | `string \| null` | Yes | — |
+| `androidUrl` | `string \| null` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `deepLinkApp` | `string \| null` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+## Replays
+
+### events
+
+`replays.events`
+
+Get a session recording
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.events({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  allParts?: boolean,
+  cursor?: string,
+  limit?: number,
+  metadataOnly?: boolean,
+  partId?: string,
+  sessionId: string,
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cutoffReason` | `string \| null` | Yes | — |
+| `parts` | `object[]` | Yes | — |
+| `chunkParts` | `string[]` | Yes | — |
+| `chunks` | `string[]` | Yes | — |
+| `customEvents` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+| `partId` | `string \| null` | Yes | — |
+| `session` | `object \| null` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+| `urlTtlSeconds` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```ts
+{
+  endedAt: number | null,
+  expandedBytes: number | null,
+  id: string,
+  reason: string | null,
+  startedAt: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="customEvents full type">
+
+```ts
+{
+  at: number,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```ts
+{
+  browser: string | null,
+  category: string | null,
+  country: string | null,
+  deviceType: string | null,
+  displayName: string | null,
+  email: string | null,
+  endedAt: number | null,
+  entryPath: string | null,
+  exitPath: string | null,
+  os: string | null,
+  pageviews: number,
+  profileId: string | null,
+  rageClicks: number,
+  errors: number,
+  events: string[],
+  friction: {
+    clicks: number,
+    key: string,
+    kind: string,
+    label: string,
+    offsetMs: number,
+    path: string | null
+  }[],
+  recordedMs: number | null,
+  referrer: string | null,
+  sessionId: string,
+  startedAt: number | null,
+  traits: Record<string, string>,
+  visitorId: string | null,
+  watchScore: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### issues
+
+`replays.issues`
+
+List elements that fail to answer clicks
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.issues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```ts
+{
+  clicks: number,
+  key: string,
+  kinds: string[],
+  label: string,
+  leftSoon: number,
+  path: string,
+  sessions: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`replays.list`
+
+List recorded sessions
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  person?: string,
+  emailOrProfileId?: string,
+  email?: string,
+  profileId?: string,
+  traits?: {
+    key: string,
+    value: string
+  }[],
+  startedAfter?: string,
+  startedBefore?: string,
+  category?: browsing | evaluating | signing_up | using | buying | support | other,
+  conversion?: {
+    audience: {
+      kind: funnel_left,
+      funnelId: string,
+      step: number
+    } | {
+      kind: goal_completed,
+      goalId: string
+    } | {
+      kind: experiment_variant,
+      flagId: string,
+      variant: string
+    },
+    endDate: string,
+    startDate: string
+  },
+  event?: string,
+  issue?: string,
+  limit?: number,
+  segment?: all | worth_watching | frustrated | identified | long,
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[]` | Yes | — |
+| `counts` | `Record<string, number>` | Yes | — |
+| `events` | `object[]` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+| `sessions` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```ts
+{
+  category: string,
+  sessions: number
+}[]
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```ts
+{
+  name: string,
+  sessions: number
+}[]
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```ts
+{
+  browser: string | null,
+  category: string | null,
+  country: string | null,
+  deviceType: string | null,
+  displayName: string | null,
+  email: string | null,
+  endedAt: number | null,
+  entryPath: string | null,
+  exitPath: string | null,
+  os: string | null,
+  pageviews: number,
+  profileId: string | null,
+  rageClicks: number,
+  errors: number,
+  events: string[],
+  friction: {
+    clicks: number,
+    key: string,
+    kind: string,
+    label: string,
+    offsetMs: number,
+    path: string | null
+  }[],
+  recordedMs: number | null,
+  referrer: string | null,
+  sessionId: string,
+  startedAt: number | null,
+  traits: Record<string, string>,
+  visitorId: string | null,
+  watchScore: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### recorded
+
+`replays.recorded`
+
+Find which sessions have a recording
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.recorded({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  sessionIds: string[],
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionIds` | `string[]` | Yes | — |
+
+
+
+---
+
+### status
+
+`replays.status`
+
+Check a recording for new footage
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.replays.status({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  sessionId: string,
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cutoffReason` | `string \| null` | Yes | — |
+| `parts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```ts
+{
+  endedAt: number | null,
+  expandedBytes: number | null,
+  id: string,
+  reason: string | null,
+  startedAt: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sql
+
+### query
+
+`sql.query`
+
+Run read-only SQL on selected websites
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.sql.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId?: string,
+  websiteIds?: string[],
+  sql: string,
+  params?: Record<string, string | number | boolean | null | (string | number | boolean | null)[]>,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `object[]` | Yes | — |
+| `rows` | `Record<string, JsonValue>[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+| `elapsedMs` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```ts
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### schema
+
+`sql.schema`
+
+List the tables SQL can read
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.sql.schema({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tables` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```ts
+{
+  name: string,
+  description: string,
+  columns: {
+    name: string,
+    type?: string,
+    note?: string
+  }[],
+  notes?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Status Page
+
+### addMonitor
+
+`statusPage.addMonitor`
+
+Add a monitor to a status page
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.addMonitor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string,
+  uptimeScheduleId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### create
+
+`statusPage.create`
+
+Create status page
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name: string,
+  slug: string,
+  description?: string,
+  logoUrl?: string | null,
+  faviconUrl?: string | null,
+  websiteUrl?: string | null,
+  supportUrl?: string | null,
+  theme?: system | light | dark,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### createAssetUploadUrl
+
+`statusPage.createAssetUploadUrl`
+
+Create an asset upload URL
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.createAssetUploadUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  asset: logo | favicon,
+  contentLength: number,
+  contentType: image/jpeg | image/png | image/vnd.microsoft.icon | image/webp | image/x-icon,
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### createIncident
+
+`statusPage.createIncident`
+
+Create a new incident
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.createIncident({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string,
+  title: string,
+  severity?: minor | major | critical,
+  message: string,
+  affectedMonitors?: {
+    statusPageMonitorId: string,
+    impact: degraded | down
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### customDomain
+
+`statusPage.customDomain`
+
+Get custom domain setup
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.customDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### delete
+
+`statusPage.delete`
+
+Delete status page
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### deleteIncident
+
+`statusPage.deleteIncident`
+
+Delete an incident
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.deleteIncident({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  incidentId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### get
+
+`statusPage.get`
+
+Get status page details including monitors
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### getByDomain
+
+`statusPage.getByDomain`
+
+Get public status page by custom domain
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.getByDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  hostname: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object` | Yes | — |
+| `statusPage` | `object` | Yes | — |
+| `overallStatus` | `string` | Yes | — |
+| `monitors` | `object[]` | Yes | — |
+| `incidents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```ts
+{
+  name: string,
+  slug: string,
+  logo: string | null
+}
+```
+</Accordion>
+
+<Accordion title="statusPage full type">
+
+```ts
+{
+  name: string,
+  description: string | null,
+  customDomain: string | null,
+  logoUrl: string | null,
+  faviconUrl: string | null,
+  websiteUrl: string | null,
+  supportUrl: string | null,
+  theme: string | null
+}
+```
+</Accordion>
+
+<Accordion title="monitors full type">
+
+```ts
+{
+  id: string,
+  statusPageMonitorId: string,
+  name: string,
+  domain?: string,
+  currentStatus: string,
+  freshness: string,
+  uptimePercentage?: number,
+  dailyData: {
+    date: string,
+    uptime_percentage?: number,
+    total_checks?: number,
+    successful_checks?: number,
+    downtime_seconds?: number,
+    avg_response_time?: number,
+    p95_response_time?: number
+  }[],
+  lastCheckedAt: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="incidents full type">
+
+```ts
+{
+  id: string,
+  title: string,
+  status: string,
+  severity: string,
+  createdAt: string,
+  resolvedAt: string | null,
+  updates: {
+    id: string,
+    status: string,
+    message: string,
+    createdAt: string
+  }[],
+  openDays: string[],
+  affectedMonitors: {
+    statusPageMonitorId: string,
+    monitorName: string,
+    impact: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getBySlug
+
+`statusPage.getBySlug`
+
+Get public status page
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.getBySlug({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  slug: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object` | Yes | — |
+| `statusPage` | `object` | Yes | — |
+| `overallStatus` | `string` | Yes | — |
+| `monitors` | `object[]` | Yes | — |
+| `incidents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```ts
+{
+  name: string,
+  slug: string,
+  logo: string | null
+}
+```
+</Accordion>
+
+<Accordion title="statusPage full type">
+
+```ts
+{
+  name: string,
+  description: string | null,
+  customDomain: string | null,
+  logoUrl: string | null,
+  faviconUrl: string | null,
+  websiteUrl: string | null,
+  supportUrl: string | null,
+  theme: string | null
+}
+```
+</Accordion>
+
+<Accordion title="monitors full type">
+
+```ts
+{
+  id: string,
+  statusPageMonitorId: string,
+  name: string,
+  domain?: string,
+  currentStatus: string,
+  freshness: string,
+  uptimePercentage?: number,
+  dailyData: {
+    date: string,
+    uptime_percentage?: number,
+    total_checks?: number,
+    successful_checks?: number,
+    downtime_seconds?: number,
+    avg_response_time?: number,
+    p95_response_time?: number
+  }[],
+  lastCheckedAt: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="incidents full type">
+
+```ts
+{
+  id: string,
+  title: string,
+  status: string,
+  severity: string,
+  createdAt: string,
+  resolvedAt: string | null,
+  updates: {
+    id: string,
+    status: string,
+    message: string,
+    createdAt: string
+  }[],
+  openDays: string[],
+  affectedMonitors: {
+    statusPageMonitorId: string,
+    monitorName: string,
+    impact: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`statusPage.list`
+
+List status pages for organization
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listIncidents
+
+`statusPage.listIncidents`
+
+List incidents for a status page
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.listIncidents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### listPublic
+
+`statusPage.listPublic`
+
+List public status pages for sitemap generation
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.statusPage.listPublic({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  slug: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### removeMonitor
+
+`statusPage.removeMonitor`
+
+Remove a monitor from a status page
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.removeMonitor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string,
+  uptimeScheduleId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### reorderMonitors
+
+`statusPage.reorderMonitors`
+
+Reorder the monitors on a status page
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.reorderMonitors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string,
+  monitorIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### setCustomDomain
+
+`statusPage.setCustomDomain`
+
+Set or remove a status page custom domain
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.setCustomDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string,
+  hostname: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### transfer
+
+`statusPage.transfer`
+
+Transfer status page to another organization
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.transfer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string,
+  targetOrganizationId: string,
+  includeMonitors?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### update
+
+`statusPage.update`
+
+Update status page details
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name?: string,
+  slug?: string,
+  description?: string,
+  logoUrl?: string | null,
+  faviconUrl?: string | null,
+  websiteUrl?: string | null,
+  supportUrl?: string | null,
+  theme?: system | light | dark,
+  statusPageId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### updateIncident
+
+`statusPage.updateIncident`
+
+Post an update to an incident
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.statusPage.updateIncident({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  incidentId: string,
+  status: investigating | identified | monitoring | resolved,
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### updateMonitorSettings
+
+`statusPage.updateMonitorSettings`
+
+Update visibility settings for a status page monitor
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.updateMonitorSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  monitorId: string,
+  displayName?: string | null,
+  hideUrl?: boolean,
+  hideUptimePercentage?: boolean,
+  hideLatency?: boolean,
+  order?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### verifyCustomDomain
+
+`statusPage.verifyCustomDomain`
+
+Verify a status page custom domain
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.statusPage.verifyCustomDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  statusPageId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## Target Groups
+
+### create
+
+`targetGroups.create`
+
+Create target group
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.targetGroups.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string,
+  name: string,
+  description?: string,
+  color: string,
+  rules: {
+    type: user_id | email | property,
+    operator: equals | contains | starts_with | ends_with | in | not_in | exists | not_exists,
+    field?: string,
+    value?: string,
+    values?: string[],
+    enabled: boolean,
+    batch: boolean,
+    batchValues?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `color` | `string` | Yes | — |
+| `rules` | `JsonValue[]` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+
+
+
+---
+
+### delete
+
+`targetGroups.delete`
+
+Delete target group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.targetGroups.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`targetGroups.list`
+
+List target groups
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.targetGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  description: string | null,
+  color: string,
+  rules: JsonValue[],
+  websiteId: string,
+  createdBy: string | null,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`targetGroups.update`
+
+Update target group
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.targetGroups.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  description?: string,
+  color?: string,
+  rules?: {
+    type: user_id | email | property,
+    operator: equals | contains | starts_with | ends_with | in | not_in | exists | not_exists,
+    field?: string,
+    value?: string,
+    values?: string[],
+    enabled: boolean,
+    batch: boolean,
+    batchValues?: string[]
+  }[],
+  expectedUpdatedAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `color` | `string` | Yes | — |
+| `rules` | `JsonValue[]` | Yes | — |
+| `websiteId` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+
+
+
+---
+
+## Tracker
+
+### getCurrentVersions
+
+`tracker.getCurrentVersions`
+
+Get current tracker versions
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.tracker.getCurrentVersions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  version: number,
+  filename: string,
+  sriHash: string,
+  sizeBytes: number,
+  deployedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listVersions
+
+`tracker.listVersions`
+
+List all tracker versions
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.tracker.listVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  filename?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  version: number,
+  filename: string,
+  sriHash: string,
+  sizeBytes: number,
+  deployedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Uptime
+
+### createSchedule
+
+`uptime.createSchedule`
+
+Create schedule
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.createSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  url: string,
+  name?: string,
+  organizationId?: string,
+  websiteId?: string,
+  granularity: minute | five_minutes | ten_minutes | thirty_minutes | hour | six_hours | twelve_hours | day,
+  timeout?: number,
+  cacheBust?: boolean,
+  isPublic?: boolean,
+  alerts?: {
+    alarmIds: string[],
+    emailMe: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `granularity` | `string` | No | — |
+| `alerts` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```ts
+{
+  alarmIds: string[],
+  skipped: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteSchedule
+
+`uptime.deleteSchedule`
+
+Delete schedule
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.uptime.deleteSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  scheduleId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### getSchedule
+
+`uptime.getSchedule`
+
+Get schedule
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.uptime.getSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  scheduleId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `websiteId` | `string \| null` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `granularity` | `string` | Yes | — |
+| `isPaused` | `boolean` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+| `timeout` | `number \| null` | No | — |
+| `cacheBust` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `schedulerStatus` | `string` | Yes | — |
+| `website` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="website full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  domain: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getScheduleByWebsiteId
+
+`uptime.getScheduleByWebsiteId`
+
+Get schedule by website
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.uptime.getScheduleByWebsiteId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  websiteId: string | null,
+  organizationId: string,
+  url: string,
+  name: string | null,
+  granularity: string,
+  isPaused: boolean,
+  isPublic: boolean,
+  timeout?: number | null,
+  cacheBust: boolean,
+  createdAt: string,
+  updatedAt: string,
+  schedulerStatus: string,
+  website?: {
+    id: string,
+    name: string | null,
+    domain: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listSchedules
+
+`uptime.listSchedules`
+
+List schedules
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.uptime.listSchedules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  websiteId: string | null,
+  organizationId: string,
+  url: string,
+  name: string | null,
+  granularity: string,
+  isPaused: boolean,
+  isPublic: boolean,
+  timeout?: number | null,
+  cacheBust: boolean,
+  createdAt: string,
+  updatedAt: string,
+  website?: {
+    id: string,
+    name: string | null,
+    domain: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### manualCheck
+
+`uptime.manualCheck`
+
+Manual check
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.manualCheck({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  scheduleId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### pauseSchedule
+
+`uptime.pauseSchedule`
+
+Pause schedule
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.pauseSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  scheduleId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `isPaused` | `true` | Yes | — |
+
+
+
+---
+
+### resumeSchedule
+
+`uptime.resumeSchedule`
+
+Resume schedule
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.resumeSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  scheduleId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `isPaused` | `false` | Yes | — |
+
+
+
+---
+
+### transfer
+
+`uptime.transfer`
+
+Transfer monitor
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.uptime.transfer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  scheduleId: string,
+  targetOrganizationId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### updateSchedule
+
+`uptime.updateSchedule`
+
+Update schedule
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.updateSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  scheduleId: string,
+  name?: string | null,
+  granularity?: minute | five_minutes | ten_minutes | thirty_minutes | hour | six_hours | twelve_hours | day,
+  timeout?: number | null,
+  cacheBust?: boolean,
+  isPublic?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `granularity` | `string` | No | — |
+
+
+
+---
+
 ## Websites
+
+### create
+
+`websites.create`
+
+Create website
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.websites.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name: string,
+  domain: string,
+  subdomain?: string,
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `integrations` | `Record<string, JsonValue> \| null` | Yes | — |
+| `settings` | `object \| null` | Yes | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`websites.delete`
+
+Delete website
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.websites.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### getById
+
+`websites.getById`
+
+Get website
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.getById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `integrations` | `Record<string, JsonValue> \| null` | Yes | — |
+| `settings` | `object \| null` | Yes | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPublicSummary
+
+`websites.getPublicSummary`
+
+Get public website summary
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.getPublicSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `settings` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  reportingTimezone?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ### list
 
@@ -244,6 +7357,380 @@ await corsair.databuddy.api.websites.list({});
   isPublic: boolean,
   createdAt: string
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listManaged
+
+`websites.listManaged`
+
+List websites
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.listManaged({
+	body: { organizationId: 'org_example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  domain: string,
+  name: string | null,
+  status: string,
+  isPublic: boolean,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  organizationId: string,
+  integrations: Record<string, JsonValue> | null,
+  settings: {
+    allowedIps?: string[],
+    allowedOrigins?: string[],
+    excludedIps?: string[],
+    excludedPaths?: string[],
+    ignoredTrackingOrigins?: string[],
+    reportingTimezone?: string,
+    sessionReplay?: boolean,
+    trackingIssueWarningsDisabled?: boolean
+  } | null,
+  memberRole?: string | null,
+  replayEnabled: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listWithCharts
+
+`websites.listWithCharts`
+
+List websites with charts
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.listWithCharts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  organizationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websites` | `object[]` | Yes | — |
+| `chartData` | `object` | Yes | — |
+| `activeUsers` | `Record<string, number>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="websites full type">
+
+```ts
+{
+  id: string,
+  domain: string,
+  name: string | null,
+  status: string,
+  isPublic: boolean,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  organizationId: string,
+  integrations: Record<string, JsonValue> | null,
+  settings: {
+    allowedIps?: string[],
+    allowedOrigins?: string[],
+    excludedIps?: string[],
+    excludedPaths?: string[],
+    ignoredTrackingOrigins?: string[],
+    reportingTimezone?: string,
+    sessionReplay?: boolean,
+    trackingIssueWarningsDisabled?: boolean
+  } | null,
+  memberRole?: string | null,
+  replayEnabled: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="chartData full type">
+
+```ts
+Record<string, {
+  data: {
+    date: string,
+    value: number
+  }[],
+  totalViews: number,
+  previousViews: number,
+  hasAnyData: boolean,
+  hasHistoricalData: boolean,
+  trend: {
+    type: string,
+    value: number
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setupStatus
+
+`websites.setupStatus`
+
+Check what each feature receives
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.setupStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  websiteId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | Yes | — |
+| `pageViews` | `number` | Yes | — |
+| `signedInPageViews` | `number` | Yes | — |
+| `webVitals` | `number` | Yes | — |
+| `errors` | `number` | Yes | — |
+| `browserEvents` | `number` | Yes | — |
+| `serverEvents` | `number` | Yes | — |
+| `outgoingLinks` | `number` | Yes | — |
+| `aiReads` | `number` | Yes | — |
+| `payments` | `object` | Yes | — |
+| `recordings` | `number` | Yes | — |
+| `accounts` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```ts
+{
+  total: number,
+  linked: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### togglePublic
+
+`websites.togglePublic`
+
+Toggle public
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.websites.togglePublic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  isPublic: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `integrations` | `Record<string, JsonValue> \| null` | Yes | — |
+| `settings` | `object \| null` | Yes | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`websites.update`
+
+Update website
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.websites.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  domain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `integrations` | `Record<string, JsonValue> \| null` | Yes | — |
+| `settings` | `object \| null` | Yes | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```ts
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
 ```
 </Accordion>
 </AccordionGroup>

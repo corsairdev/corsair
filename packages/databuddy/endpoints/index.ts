@@ -2,6 +2,11 @@ import type { z } from 'zod';
 import type { DatabuddyContext } from '..';
 import { requestDatabuddy } from '../client';
 import {
+	additionalEndpoints,
+	additionalMeta,
+	additionalSchemas,
+} from './additional';
+import {
 	DatabuddyEndpointInputSchemas,
 	DatabuddyEndpointOutputSchemas,
 	QueryInputSchema,
@@ -57,11 +62,13 @@ async function query(
 }
 
 export const endpoints = {
-	websites: { list },
+	...additionalEndpoints,
+	websites: { ...additionalEndpoints.websites, list },
 	analytics: { listQueryTypes, query },
 } as const;
 
 export const endpointSchemas = {
+	...additionalSchemas,
 	'websites.list': {
 		input: DatabuddyEndpointInputSchemas.listWebsites,
 		output: WebsitesOutputSchema,
@@ -77,6 +84,7 @@ export const endpointSchemas = {
 } as const;
 
 export const endpointMeta = {
+	...additionalMeta,
 	'websites.list': {
 		riskLevel: 'read',
 		description: 'List websites the Databuddy API key can access.',

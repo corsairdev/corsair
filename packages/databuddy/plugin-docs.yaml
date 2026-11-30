@@ -1,8 +1,9 @@
 displayName: Databuddy
 domain: databuddy.cc
-description: Query website analytics, discover reporting dimensions, and list sites accessible to a Databuddy API key.
+description: Query analytics and manage Databuddy websites, feature flags, funnels, goals, links, monitors, and status pages.
 overviewNote: |
   Create an organization API key in Databuddy under Organization settings > API keys and give it the read:data scope. Use websites.list to find a website ID, then pass it as scope.website_id when running a report. For each parameter, check its success field before using its rows.
+  Managed resource calls use the body fields shown in the API reference. Key scopes vary by operation. The apiKeys.self endpoint reports the scopes and organization for your connected key.
 examples:
   read:
     path: websites.list
@@ -17,3 +18,9 @@ apiExamples:
     args:
       scope: {website_id: web_example, timezone: UTC}
       report: {parameters: [summary_metrics, top_pages], preset: last_week, limit: 10, page: 1}
+  apiKeys.self:
+    args: {}
+  websites.listManaged:
+    args: {"body": {"organizationId": "org_example"}}
+  flags.create:
+    args: {"body": {"websiteId": "web_example", "key": "beta_dashboard", "type": "boolean", "status": "inactive", "defaultValue": false, "rolloutPercentage": 0}}
