@@ -220,6 +220,22 @@ function connectBatchError(error: unknown): BatchError {
 	};
 }
 
+function errorMessage(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
+/** The SDK's batch calls refuse an archived or deleted item this way. */
+function isNotActiveError(error: unknown): boolean {
+	return /not in an active state/i.test(errorMessage(error));
+}
+
+// A rate limit or a refused token stops a batch: the rest would fail too.
+function isLimitOrAuthError(error: unknown): boolean {
+	const name = (error as { constructor?: { name?: string } })?.constructor
+		?.name;
+	return name === 'RateLimitExceededError' || name === 'AuthExpiredError';
+}
+
 function sdkBatchError(error: { type: string; message?: string }): BatchError {
 	return error.message
 		? { type: error.type, message: error.message }
@@ -249,10 +265,32 @@ export const getAll: OnePasswordEndpoints['itemsGetAll'] = async (
 		}
 	} else {
 		const client = await getServiceAccountClient(ctx.key);
-		const { individualResponses } = await client.items.getAll(
-			input.vaultId,
-			input.ids,
-		);
+		let individualResponses: Awaited<
+			ReturnType<typeof client.items.getAll>
+		>['individualResponses'];
+		try {
+			({ individualResponses } = await client.items.getAll(
+				input.vaultId,
+				input.ids,
+			));
+		} catch (error) {
+			// getAll refuses the whole batch when one item is archived or
+			// deleted; then each item is read on its own.
+			if (!isNotActiveError(error)) throw error;
+			individualResponses = [];
+			for (const id of input.ids) {
+				try {
+					individualResponses.push({
+						content: await client.items.get(input.vaultId, id),
+					});
+				} catch (itemError) {
+					if (isLimitOrAuthError(itemError)) throw itemError;
+					individualResponses.push({
+						error: { type: 'internal', message: errorMessage(itemError) },
+					});
+				}
+			}
+		}
 		// One response per id, in the order asked.
 		response = individualResponses.map((result, index) => {
 			const id = result.content?.id ?? input.ids[index] ?? '';
@@ -364,10 +402,35 @@ export const deleteAll: OnePasswordEndpoints['itemsDeleteAll'] = async (
 		}
 	} else {
 		const client = await getServiceAccountClient(ctx.key);
-		const { individualResponses } = await client.items.deleteAll(
-			input.vaultId,
-			input.ids,
-		);
+		let individualResponses: Awaited<
+			ReturnType<typeof client.items.deleteAll>
+		>['individualResponses'];
+		try {
+			({ individualResponses } = await client.items.deleteAll(
+				input.vaultId,
+				input.ids,
+			));
+		} catch (error) {
+			// deleteAll refuses the whole batch when one item is archived ("item
+			// is not in an active state"), though items.delete takes archived
+			// items. Then each item is deleted on its own.
+			if (!isNotActiveError(error)) throw error;
+			individualResponses = {};
+			for (const id of input.ids) {
+				try {
+					await client.items.delete(input.vaultId, id);
+					individualResponses[id] = {};
+				} catch (itemError) {
+					if (isLimitOrAuthError(itemError)) throw itemError;
+					individualResponses[id] = {
+						error: {
+							type: 'internal',
+							message: errorMessage(itemError),
+						},
+					};
+				}
+			}
+		}
 		response = input.ids.map((id) => {
 			const result = individualResponses[id];
 			if (result?.error) {

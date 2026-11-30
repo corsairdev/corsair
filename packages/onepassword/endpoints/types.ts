@@ -539,6 +539,18 @@ export const VaultPermissionSchema = z.enum([
 ]);
 export type VaultPermission = z.infer<typeof VaultPermissionSchema>;
 
+/**
+ * Permissions a call can grant. RECOVER_VAULT belongs to 1Password's recovery
+ * group and can't be granted or changed. 1Password Business needs each
+ * permission's dependencies (UPDATE_ITEMS needs READ_ITEMS and
+ * REVEAL_ITEM_PASSWORD, and so on); 1Password Teams takes whole levels: view
+ * (READ_ITEMS, REVEAL_ITEM_PASSWORD, UPDATE_ITEM_HISTORY), edit (adds the
+ * other item permissions) and MANAGE_VAULT.
+ */
+export const GrantableVaultPermissionSchema = VaultPermissionSchema.exclude([
+	'RECOVER_VAULT',
+]);
+
 export const VaultsCreateInputSchema = z.object({
 	name: z.string(),
 	description: z.string().optional(),
@@ -598,7 +610,7 @@ export const VaultsGrantGroupAccessInputSchema = z.object({
 		.array(
 			z.object({
 				groupId: z.string(),
-				permissions: z.array(VaultPermissionSchema).min(1),
+				permissions: z.array(GrantableVaultPermissionSchema).min(1),
 			}),
 		)
 		.min(1),
@@ -621,7 +633,7 @@ export const VaultsUpdateGroupAccessInputSchema = z.object({
 				vaultId: z.string(),
 				groupId: z.string(),
 				/** The group's full permission set on that vault after the call. */
-				permissions: z.array(VaultPermissionSchema).min(1),
+				permissions: z.array(GrantableVaultPermissionSchema).min(1),
 			}),
 		)
 		.min(1),

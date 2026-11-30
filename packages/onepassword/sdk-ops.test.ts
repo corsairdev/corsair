@@ -407,6 +407,82 @@ describe('items: archive, state filter and batches', () => {
 	});
 });
 
+describe('items.deleteAll with archived items', () => {
+	it('falls back to one delete per item when the batch refuses an archived item', async () => {
+		sdkClient.items.deleteAll.mockRejectedValue(
+			new Error('item is not in an active state'),
+		);
+		sdkClient.items.delete
+			.mockResolvedValueOnce(undefined)
+			.mockResolvedValueOnce(undefined)
+			.mockRejectedValueOnce(new Error('item not found'));
+		const out = await call(Items.deleteAll, {
+			vaultId: 'vault-1',
+			ids: ['active-1', 'archived-1', 'gone-1'],
+		});
+		expect(sdkClient.items.delete.mock.calls).toEqual([
+			['vault-1', 'active-1'],
+			['vault-1', 'archived-1'],
+			['vault-1', 'gone-1'],
+		]);
+		expect(out).toEqual([
+			{ id: 'active-1', success: true },
+			{ id: 'archived-1', success: true },
+			{
+				id: 'gone-1',
+				success: false,
+				error: { type: 'internal', message: 'item not found' },
+			},
+		]);
+	});
+
+	it('items.getAll reads item by item when the batch refuses a deleted item', async () => {
+		sdkClient.items.getAll.mockRejectedValueOnce(
+			new Error('item is not in an active state'),
+		);
+		sdkClient.items.get
+			.mockResolvedValueOnce(sdkItem())
+			.mockRejectedValueOnce(new Error('item is not in an active state'));
+		const out = await call(Items.getAll, {
+			vaultId: 'vault-1',
+			ids: ['item-1', 'deleted-1'],
+		});
+		expect(sdkClient.items.get.mock.calls).toEqual([
+			['vault-1', 'item-1'],
+			['vault-1', 'deleted-1'],
+		]);
+		expect(out).toEqual([
+			{ id: 'item-1', item: expect.objectContaining({ id: 'item-1' }) },
+			{
+				id: 'deleted-1',
+				error: { type: 'internal', message: 'item is not in an active state' },
+			},
+		]);
+	});
+
+	it('a rate limit during the fallback stops it', async () => {
+		class RateLimitExceededError extends Error {}
+		sdkClient.items.deleteAll.mockRejectedValue(
+			new Error('item is not in an active state'),
+		);
+		sdkClient.items.delete.mockRejectedValueOnce(
+			new RateLimitExceededError('too many requests'),
+		);
+		await expect(
+			call(Items.deleteAll, { vaultId: 'vault-1', ids: ['a', 'b'] }),
+		).rejects.toThrow('too many requests');
+		expect(sdkClient.items.delete).toHaveBeenCalledTimes(1);
+	});
+
+	it('other batch errors are not retried item by item', async () => {
+		sdkClient.items.deleteAll.mockRejectedValue(new Error('bad request'));
+		await expect(
+			call(Items.deleteAll, { vaultId: 'vault-1', ids: ['a'] }),
+		).rejects.toThrow('bad request');
+		expect(sdkClient.items.delete).not.toHaveBeenCalled();
+	});
+});
+
 describe('shares', () => {
 	it('shares.getAccountPolicy returns the policy', async () => {
 		sdkClient.items.shares.getAccountPolicy.mockResolvedValue(policy);
@@ -571,11 +647,15 @@ describe('files', () => {
 		expect(sdkClient.items.files.read).not.toHaveBeenCalled();
 	});
 
-	it('files.attach adds the section when missing and picks a free field id', async () => {
+	it('files.attach saves a missing section with put first, then attaches to the item put returns', async () => {
 		const item = sdkItem({
 			fields: [{ id: 'notes_txt', title: 'x', fieldType: 'Text', value: '' }],
 		});
 		sdkClient.items.get.mockResolvedValue(item);
+		sdkClient.items.put.mockImplementation(async (passed) => ({
+			...passed,
+			version: 2,
+		}));
 		sdkClient.items.files.attach.mockImplementation(async (passed, params) => ({
 			...passed,
 			files: [
@@ -597,6 +677,15 @@ describe('files', () => {
 			{ sections: unknown[] },
 			{ content: Uint8Array; sectionId: string; fieldId: string },
 		];
+		// 1Password refuses attach() on an item that differs from the stored
+		// one, so the section went through put() and attach() got put's result.
+		expect(sdkClient.items.put).toHaveBeenCalledWith(
+			expect.objectContaining({
+				id: 'item-1',
+				sections: [{ id: 'attachments', title: 'Attachments' }],
+			}),
+		);
+		expect(passed).toEqual(expect.objectContaining({ version: 2 }));
 		expect(passed.sections).toEqual([
 			{ id: 'attachments', title: 'Attachments' },
 		]);
@@ -612,6 +701,22 @@ describe('files', () => {
 			document: false,
 		});
 		expect(out.item.id).toBe('item-1');
+	});
+
+	it('files.attach passes the stored item unchanged when the section exists', async () => {
+		const item = sdkItem({ sections: [{ id: 'docs', title: 'Docs' }] });
+		sdkClient.items.get.mockResolvedValue(item);
+		sdkClient.items.files.attach.mockImplementation(async (passed) => passed);
+		await call(Files.attach, {
+			vaultId: 'vault-1',
+			itemId: 'item-1',
+			name: 'a.txt',
+			content: 'hi',
+			sectionId: 'docs',
+			fieldId: 'a',
+		});
+		expect(sdkClient.items.put).not.toHaveBeenCalled();
+		expect(sdkClient.items.files.attach.mock.calls[0]?.[0]).toBe(item);
 	});
 
 	it('files.attach refuses content that is not base64 when base64 is set', async () => {
@@ -837,6 +942,92 @@ describe('vault management', () => {
 			'vault-9',
 			'group-1',
 		);
+	});
+});
+
+describe('group access errors', () => {
+	it("refuses RECOVER_VAULT, the recovery group's own access", async () => {
+		await expect(
+			call(Vaults.updateGroupAccess, {
+				access: [
+					{
+						vaultId: 'vault-9',
+						groupId: 'recovery',
+						permissions: ['RECOVER_VAULT'],
+					},
+				],
+			}),
+		).rejects.toThrow(/RECOVER_VAULT can't be granted or changed/);
+		expect(sdkClient.vaults.updateGroupPermissions).not.toHaveBeenCalled();
+	});
+
+	it('explains a bare "bad request" from 1Password', async () => {
+		sdkClient.vaults.grantGroupPermissions.mockRejectedValue(
+			new Error('error granting group vault permissions: bad request'),
+		);
+		await expect(
+			call(Vaults.grantGroupAccess, {
+				vaultId: 'vault-9',
+				groups: [{ groupId: 'g', permissions: ['UPDATE_ITEMS'] }],
+			}),
+		).rejects.toThrow(/needs its dependencies/);
+	});
+
+	it("explains the owners group's 434 on revoke", async () => {
+		sdkClient.vaults.revokeGroupPermissions.mockRejectedValueOnce(
+			new Error(
+				'error revoking group vault permissions: unexpected status code in response: 434 <unknown status code>',
+			),
+		);
+		await expect(
+			call(Vaults.revokeGroupAccess, { vaultId: 'vault-9', groupId: 'owners' }),
+		).rejects.toThrow(/owners and recovery groups' access can't be removed/);
+	});
+
+	it('getAccess output round-trips into updateGroupAccess for a non-recovery group', async () => {
+		sdkClient.vaults.get.mockResolvedValue({
+			id: 'vault-9',
+			title: 'Scratch',
+			description: '',
+			vaultType: 'userCreated',
+			activeItemCount: 0,
+			contentVersion: 1,
+			attributeVersion: 1,
+			access: [
+				{
+					vaultUuid: 'vault-9',
+					accessorType: 'group',
+					accessorUuid: 'recovery',
+					permissions: 1,
+				},
+				{
+					vaultUuid: 'vault-9',
+					accessorType: 'group',
+					accessorUuid: 'admins',
+					permissions: 2,
+				},
+			],
+		});
+		const access = (
+			(await call(Vaults.getAccess, { id: 'vault-9' })) as {
+				access: Array<{ accessorId: string; permissionNames: string[] }>;
+			}
+		).access;
+		const admins = access.find(
+			(a) => !a.permissionNames.includes('RECOVER_VAULT'),
+		);
+		await call(Vaults.updateGroupAccess, {
+			access: [
+				{
+					vaultId: 'vault-9',
+					groupId: admins?.accessorId,
+					permissions: admins?.permissionNames,
+				},
+			],
+		});
+		expect(sdkClient.vaults.updateGroupPermissions).toHaveBeenCalledWith([
+			{ vaultId: 'vault-9', groupId: 'admins', permissions: 2 },
+		]);
 	});
 });
 

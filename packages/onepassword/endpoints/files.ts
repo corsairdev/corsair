@@ -130,17 +130,20 @@ export const attach: OnePasswordEndpoints['filesAttach'] = async (
 	const item = await client.items.get(input.vaultId, input.itemId);
 	const sectionId = input.sectionId ?? 'attachments';
 	const fieldId = input.fieldId ?? freeFieldId(item, slug(input.name));
-	// The file goes in a section of the item: add it when the item has none.
-	const withSection: Item = item.sections.some((s) => s.id === sectionId)
+	// attach() refuses an item that differs from the stored one ("cannot
+	// update items through other functions than Items.Put"), so a missing
+	// section is saved with put() first; attach() then takes the item put()
+	// returns. Without this, 1Password would add the section with no title.
+	const target: Item = item.sections.some((s) => s.id === sectionId)
 		? item
-		: {
+		: await client.items.put({
 				...item,
 				sections: [
 					...item.sections,
 					{ id: sectionId, title: input.sectionTitle ?? 'Attachments' },
 				],
-			};
-	const updated = await client.items.files.attach(withSection, {
+			});
+	const updated = await client.items.files.attach(target, {
 		name: input.name,
 		content,
 		sectionId,

@@ -8,7 +8,7 @@ import {
 	toPermissionBits,
 	toPermissionNames,
 } from '../sdk-client';
-import type { OnePasswordEndpointOutputs } from './types';
+import type { OnePasswordEndpointOutputs, VaultPermission } from './types';
 
 export const list: OnePasswordEndpoints['vaultsList'] = async (ctx, _input) => {
 	let response: OnePasswordEndpointOutputs['vaultsList'];
@@ -143,16 +143,49 @@ export const getAccess: OnePasswordEndpoints['vaultsGetAccess'] = async (
 	};
 };
 
+/**
+ * The SDK answers a refused permission change with a bare "bad request" (or,
+ * revoking the owners group, "unexpected status code … 434").
+ * RECOVER_VAULT (the recovery group's own access) is refused here first; the
+ * other usual cause is a permission set 1Password doesn't accept.
+ */
+function groupPermissionBits(permissions: VaultPermission[]): number {
+	if (permissions.includes('RECOVER_VAULT')) {
+		throw new OnePasswordAPIError(
+			"RECOVER_VAULT can't be granted or changed: it is the recovery group's own access to every vault.",
+			'RECOVER_VAULT',
+		);
+	}
+	return toPermissionBits(permissions);
+}
+
+async function explainPermissionError<T>(run: () => Promise<T>): Promise<T> {
+	try {
+		return await run();
+	} catch (error) {
+		if (
+			error instanceof Error &&
+			/bad request|unexpected status code/i.test(error.message)
+		) {
+			throw new OnePasswordAPIError(
+				`${error.message}. 1Password refused this permission set: on 1Password Business each permission needs its dependencies (UPDATE_ITEMS needs READ_ITEMS and REVEAL_ITEM_PASSWORD, and so on); on 1Password Teams grant whole levels (view: READ_ITEMS, REVEAL_ITEM_PASSWORD, UPDATE_ITEM_HISTORY; edit adds the other item permissions; MANAGE_VAULT). The owners and recovery groups' access can't be removed or changed, and a service account can only change access to vaults it created.`,
+				'PERMISSIONS_REFUSED',
+			);
+		}
+		throw error;
+	}
+}
+
 export const grantGroupAccess: OnePasswordEndpoints['vaultsGrantGroupAccess'] =
 	async (ctx, input) => {
 		requireServiceAccount(ctx.options.connectUrl, 'vaults.grantGroupAccess');
 		const client = await getServiceAccountClient(ctx.key);
-		await client.vaults.grantGroupPermissions(
-			input.vaultId,
-			input.groups.map((group) => ({
-				groupId: group.groupId,
-				permissions: toPermissionBits(group.permissions),
-			})),
+		const groups = input.groups.map((group) => ({
+			groupId: group.groupId,
+			permissions: groupPermissionBits(group.permissions),
+		}));
+		await explainPermissionError(() =>
+			client.vaults.grantGroupPermissions(input.vaultId, groups),
 		);
 
 		await logEventFromContext(
@@ -168,12 +201,13 @@ export const updateGroupAccess: OnePasswordEndpoints['vaultsUpdateGroupAccess'] 
 	async (ctx, input) => {
 		requireServiceAccount(ctx.options.connectUrl, 'vaults.updateGroupAccess');
 		const client = await getServiceAccountClient(ctx.key);
-		await client.vaults.updateGroupPermissions(
-			input.access.map((access) => ({
-				vaultId: access.vaultId,
-				groupId: access.groupId,
-				permissions: toPermissionBits(access.permissions),
-			})),
+		const access = input.access.map((entry) => ({
+			vaultId: entry.vaultId,
+			groupId: entry.groupId,
+			permissions: groupPermissionBits(entry.permissions),
+		}));
+		await explainPermissionError(() =>
+			client.vaults.updateGroupPermissions(access),
 		);
 
 		await logEventFromContext(
@@ -189,7 +223,9 @@ export const revokeGroupAccess: OnePasswordEndpoints['vaultsRevokeGroupAccess'] 
 	async (ctx, input) => {
 		requireServiceAccount(ctx.options.connectUrl, 'vaults.revokeGroupAccess');
 		const client = await getServiceAccountClient(ctx.key);
-		await client.vaults.revokeGroupPermissions(input.vaultId, input.groupId);
+		await explainPermissionError(() =>
+			client.vaults.revokeGroupPermissions(input.vaultId, input.groupId),
+		);
 
 		await logEventFromContext(
 			ctx,

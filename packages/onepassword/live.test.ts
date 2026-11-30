@@ -19,10 +19,9 @@
 // What it does: creates a scratch vault (corsair-live-<time>) and works only
 // inside it: two items, an attached file, a DOCUMENT item, a one-hour one-view
 // share link of a throwaway item, an archive, group access changes on that
-// vault only, then deletes the items and the vault. If the service account
-// can't create vaults, set ONEPASSWORD_TEST_VAULT to a vault name: the run then
-// creates and deletes its own items there and skips the vault management
-// steps. It never reads or changes items it didn't create. About 45 calls.
+// vault only, then deletes the items and the vault. It never writes to a vault
+// it didn't create, so the service account needs permission to create vaults;
+// without it the run stops at vaults.create. About 45 calls.
 //
 // Optional: ONEPASSWORD_TEST_SHARE_RECIPIENT (an email or domain the share link
 // is limited to; without it the link is public if the account allows that),
@@ -79,7 +78,6 @@ live('1Password added operations (live)', () => {
 	const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 
 	let vault: Vault;
-	let ownVault = false;
 	let vaultDeleted = false;
 	const created = new Set<string>();
 	let password = '';
@@ -88,23 +86,22 @@ live('1Password added operations (live)', () => {
 	let documentItem: Item;
 
 	afterAll(async () => {
-		// Never leave anything behind, even after a failed step.
-		const problems: string[] = [];
-		if (vault && created.size > 0) {
-			await call(Items.deleteAll, {
-				vaultId: vault.id,
-				ids: [...created],
-			}).catch((error: Error) => problems.push(`items: ${error.message}`));
-		}
-		if (ownVault && !vaultDeleted) {
-			await call(Vaults.delete, { id: vault.id }).catch((error: Error) =>
-				problems.push(`vault ${vault.id}: ${error.message}`),
+		// Never leave anything behind, even after a failed step. Items are
+		// deleted one by one (an archived item fails a batch delete, and one
+		// already deleted is fine), then the scratch vault always goes.
+		if (!vault) return;
+		for (const id of created) {
+			await call(Items.delete, { vaultId: vault.id, id }).catch(
+				(error: Error) =>
+					console.warn(`Cleanup: item ${id} not deleted (${error.message})`),
 			);
 		}
-		if (problems.length) {
-			throw new Error(
-				`Live cleanup failed; remove these by hand: ${problems.join('; ')}`,
-			);
+		if (!vaultDeleted) {
+			await call(Vaults.delete, { id: vault.id }).catch((error: Error) => {
+				throw new Error(
+					`Live cleanup failed: delete the scratch vault ${vault.id} (corsair-live-${stamp}) by hand: ${error.message}`,
+				);
+			});
 		}
 	});
 
@@ -137,30 +134,16 @@ live('1Password added operations (live)', () => {
 		expect(bad.valid).toBe(false);
 	});
 
-	it('vaults.create (or the vault named in ONEPASSWORD_TEST_VAULT)', async () => {
-		try {
-			vault = await call<Vault>(Vaults.create, {
-				name: `corsair-live-${stamp}`,
-				description: 'Corsair plugin live test; deleted at the end of the run',
-				allowAdminsAccess: true,
-			});
-			ownVault = true;
-			expect(vault.name).toBe(`corsair-live-${stamp}`);
-		} catch (error) {
-			const wanted = process.env.ONEPASSWORD_TEST_VAULT;
-			if (!wanted) throw error;
-			console.warn(
-				`vaults.create failed (${(error as Error).message}); using ${wanted} and skipping vault management.`,
-			);
-			const vaults = await call<Vault[]>(Vaults.list, {});
-			const found = vaults.find((v) => v.name === wanted);
-			if (!found) throw new Error(`No vault named ${wanted}`);
-			vault = found;
-		}
+	it('vaults.create makes the scratch vault every later step works in', async () => {
+		vault = await call<Vault>(Vaults.create, {
+			name: `corsair-live-${stamp}`,
+			description: 'Corsair plugin live test; deleted at the end of the run',
+			allowAdminsAccess: true,
+		});
+		expect(vault.name).toBe(`corsair-live-${stamp}`);
 	});
 
 	it('vaults.update renames the scratch vault', async () => {
-		if (!ownVault) return;
 		const renamed = await call<Vault>(Vaults.update, {
 			id: vault.id,
 			name: `corsair-live-${stamp}-renamed`,
@@ -169,7 +152,6 @@ live('1Password added operations (live)', () => {
 	});
 
 	it('vaults.getAccess, groups.get and group access changes on the scratch vault', async () => {
-		if (!ownVault) return;
 		const details = await call<{
 			id: string;
 			access: Array<{
@@ -180,18 +162,24 @@ live('1Password added operations (live)', () => {
 		}>(Vaults.getAccess, { id: vault.id });
 		expect(details.id).toBe(vault.id);
 		expect(Array.isArray(details.access)).toBe(true);
-		const group = details.access.find((a) => a.accessorType === 'group');
-		if (!group) {
-			console.warn(
-				'The scratch vault has no group access; skipping group steps.',
-			);
-			return;
+		// Only the administrators group (there with allowAdminsAccess) can be
+		// changed: the recovery group's RECOVER_VAULT and the owners group's
+		// access can't be removed. groups.get tells them apart.
+		let group: (typeof details.access)[number] | undefined;
+		for (const entry of details.access) {
+			if (entry.accessorType !== 'group') continue;
+			const fetched = await call<{ id: string; type: string }>(Groups.get, {
+				id: entry.accessorId,
+				includeVaultAccess: true,
+			});
+			expect(fetched.id).toBe(entry.accessorId);
+			if (fetched.type === 'administrators') {
+				group = entry;
+				break;
+			}
 		}
-		const fetched = await call<{ id: string; name: string }>(Groups.get, {
-			id: group.accessorId,
-			includeVaultAccess: true,
-		});
-		expect(fetched.id).toBe(group.accessorId);
+		expect(group).toBeDefined();
+		if (!group) return;
 
 		const original = group.permissionNames;
 		await expect(
@@ -429,15 +417,16 @@ live('1Password added operations (live)', () => {
 		);
 		expect(results).toEqual(ids.map((id) => ({ id, success: true })));
 		created.clear();
+		// A deleted item is not active: getAll reports it per item.
 		const gone = await call<Array<{ item?: Item; error?: { type: string } }>>(
 			Items.getAll,
 			{ vaultId: vault.id, ids: [loginItem.id] },
 		);
 		expect(gone[0]?.item).toBeUndefined();
+		expect(gone[0]?.error).toBeDefined();
 	});
 
 	it('vaults.delete removes the scratch vault', async () => {
-		if (!ownVault) return;
 		await expect(call(Vaults.delete, { id: vault.id })).resolves.toEqual({
 			success: true,
 		});
