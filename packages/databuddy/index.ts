@@ -79,12 +79,7 @@ export function databuddy<const T extends DatabuddyPluginOptions>(
 			>,
 			source,
 		) => {
-			if (
-				source !== 'endpoint' ||
-				ctx.meteredOperationId === 'analytics.listQueryTypes'
-			) {
-				return '';
-			}
+			if (source !== 'endpoint') return '';
 			if (options.key) return options.key;
 			const key = await ctx.keys.get_api_key();
 			if (!key) throw new AuthMissingError('databuddy', authType);

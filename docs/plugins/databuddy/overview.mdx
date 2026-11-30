@@ -1,17 +1,21 @@
 ---
 title: "Databuddy plugin"
 sidebarTitle: "Overview"
-description: "Query analytics and manage Databuddy websites, feature flags, funnels, goals, links, monitors, and status pages."
+description: "Cookieless product analytics on Databuddy: analytics reports and read-only SQL, custom events and identities, session replays, websites, feature flags and target groups, funnels, goals, annotations, short links, uptime monitors, alarms, status pages and incidents, and visitor-data export and deletion (133 operations)."
 ---
 
 Use **Databuddy** through Corsair: one client, typed API calls.
 
-Create an organization API key in Databuddy under Organization settings &gt; API keys and give it the read:data scope. Use websites.list to find a website ID, then pass it as scope.website_id when running a report. For each parameter, check its success field before using its rows.
-Managed resource calls use the body fields shown in the API reference. Key scopes vary by operation. The apiKeys.self endpoint reports the scopes and organization for your connected key.
+Create an organization API key in Databuddy under Organization settings &gt; API keys and pick its scopes: read:data for analytics, SQL and replays, track:events for events.*, read:links and write:links, read:monitors and write:monitors, read:status_pages and write:status_pages, manage:websites, manage:flags, delete:visitor_data. Each operation names the scope it needs. apiKeys.self shows the key's scopes and organization.
+
+- **Reports.** analytics.listWebsites gives website IDs; analytics.query runs one report or a batch of up to 25 with a date preset or range, filters, granularity and page/limit paging. The top-level success only means the request was valid: check each parameter's success too.
+- **Events** go to the Basket API (basket.databuddy.cc) with the same key. events.track takes a list; events that fail validation come back in rejected while the others are stored.
+- **Not in the plugin:** managing other API keys (Databuddy refuses that for API keys), the signed-in person's feedback and email preferences, and the tracker-only Basket routes (/vitals, /errors).
+- **Risk.** Deletes, transfers, revoking the key, publishing a website's analytics (websites.togglePublic), status page incidents and alarms.test (it notifies every destination) are `destructive`.
 
 **What you get:**
 
-- 105 typed API operations
+- 133 typed API operations
 
 ## Setup
 
@@ -101,19 +105,33 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List accessible websites**
+**Last week's traffic**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.databuddy.api.websites.list({});
+await tenant.databuddy.api.analytics.query({
+	scope: { website_id: 'web_123', timezone: 'UTC' },
+	report: {
+		parameters: ['summary_metrics', 'top_pages'],
+		preset: 'last_7d',
+		limit: 10,
+	},
+});
 ```
 
 
-**`alarms.create`**
+**Record a purchase**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.databuddy.api.alarms.create({});
+await tenant.databuddy.api.events.track({
+	events: [{
+		name: 'purchase',
+		properties: { value: 99.99, currency: 'USD' },
+		anonymousId: 'anon_123',
+		websiteId: 'web_123',
+	}],
+});
 ```
 
 
