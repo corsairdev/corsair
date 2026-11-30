@@ -30,7 +30,13 @@ export const TwentyFirstEndpointInputSchemas = {
 		limit: z.number().int().min(1).max(50).optional(),
 	}),
 	getInstallPackage: z.object({
-		username: pathSegment,
+		username: z
+			.string()
+			.transform((value) => value.replace(/^@/, ''))
+			.pipe(pathSegment)
+			.describe(
+				'Author username, optionally prefixed with @ as in install_ref.',
+			),
 		slug: pathSegment,
 	}),
 } as const;
@@ -66,7 +72,7 @@ export const TwentyFirstEndpointOutputSchemas = {
 		),
 	}),
 	getInstallPackage: component.extend({
-		runtime: z.enum(['react', 'expo']).optional(),
+		runtime: z.string().min(1).optional(),
 		files: z.array(
 			z.looseObject({
 				path: z.string(),

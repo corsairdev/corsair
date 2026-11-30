@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair';
-import { twentyfirst } from '.';
+import { twentyfirst } from './index';
 
 const key = process.env.API_KEY_21ST;
 const runLive = process.env.CORSAIR_RUN_LIVE === '1';

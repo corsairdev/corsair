@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair';
-import { twentyfirst } from '.';
+import { twentyfirst } from './index';
 
 const key = 'test-key';
 const { api } = createCorsair({
@@ -54,13 +54,13 @@ it('searches a selected scope with the requested limit', async () => {
 	});
 });
 
-it('returns install metadata and encodes path parameters', async () => {
+it('accepts an @-prefixed author and preserves additional runtime names', async () => {
 	const response = {
 		name: 'Date picker',
 		slug: 'date-picker',
 		registry: 'ui',
-		install_ref: 'design.team/date-picker',
-		runtime: 'react',
+		install_ref: '@design#team/date-picker',
+		runtime: 'nextjs',
 		files: [
 			{
 				path: 'date-picker.tsx',
@@ -76,7 +76,7 @@ it('returns install metadata and encodes path parameters', async () => {
 		.mockResolvedValueOnce(Response.json(response));
 	await expect(
 		api.components.getInstallPackage({
-			username: 'design#team',
+			username: '@design#team',
 			slug: 'date-picker',
 		}),
 	).resolves.toEqual(response);
@@ -85,13 +85,16 @@ it('returns install metadata and encodes path parameters', async () => {
 	);
 });
 
-it('rejects a dot segment without sending the request', async () => {
-	const fetchMock = jest.spyOn(globalThis, 'fetch');
-	await expect(
-		api.components.getInstallPackage({ username: '..', slug: 'date-picker' }),
-	).rejects.toThrow();
-	expect(fetchMock).not.toHaveBeenCalled();
-});
+it.each(['..', '@..', '@'])(
+	'rejects invalid username %s without sending the request',
+	async (username) => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.components.getInstallPackage({ username, slug: 'date-picker' }),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	},
+);
 
 it('rejects a success response without a component result list', async () => {
 	jest
