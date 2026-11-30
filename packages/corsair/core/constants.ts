@@ -377,6 +377,7 @@ export const BaseProviders = [
 	'helpscout',
 	'helpwise',
 	'here',
+	'heypocket',
 	'hex',
 	'heygen',
 	'heyy',
@@ -1220,6 +1221,7 @@ export const ProviderDisplayNames = {
 	helpscout: 'Help Scout',
 	helpwise: 'Helpwise',
 	here: 'HERE',
+	heypocket: 'Pocket',
 	hex: 'Hex',
 	heygen: 'HeyGen',
 	heyy: 'Heyy',
@@ -2072,6 +2074,7 @@ export type AllProviders =
 	| 'here'
 	| 'hex'
 	| 'heygen'
+	| 'heypocket'
 	| 'heyy'
 	| 'higgsfield'
 	| 'honeybadger'
