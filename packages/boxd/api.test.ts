@@ -177,7 +177,17 @@ afterAll(async () => {
 	for (const [id, name] of alive) {
 		try {
 			await call('machines.hibernate', { machineId: id });
-			console.warn(`[boxd live] left hibernated: ${name} (${id})`);
+			let status = '';
+			for (let i = 0; i < 20 && status !== 'hibernated'; i++) {
+				await new Promise((r) => setTimeout(r, 1000));
+				status = (await call<Machine>('machines.get', { machineId: id }))
+					.status;
+			}
+			console.warn(
+				status === 'hibernated'
+					? `[boxd live] left hibernated: ${name} (${id})`
+					: `[boxd live] asked ${name} (${id}) to hibernate, still "${status}": check it by hand`,
+			);
 		} catch (error) {
 			console.warn(
 				`[boxd live] could not hibernate ${name} (${id}), clean it up by hand: ${(error as Error).message}`,
@@ -417,7 +427,7 @@ describeLive('boxd live', () => {
 		// Named routes skip bot protection, so a plain client gets through.
 		let body = '';
 		for (let i = 0; i < 30 && !body.includes(marker); i++) {
-			body = await fetch(route.url)
+			body = await fetch(route.url, { signal: AbortSignal.timeout(5000) })
 				.then((r) => r.text())
 				.catch(() => '');
 			if (!body.includes(marker)) await new Promise((r) => setTimeout(r, 2000));
@@ -484,9 +494,17 @@ describeLive('boxd live', () => {
 			'before\n',
 		);
 		await call('checkpoints.delete', { machineId: mainId, name: 'cp1' });
-		await expect(
-			call('checkpoints.list', { machineId: mainId }),
-		).resolves.toEqual({ checkpoints: [] });
+		// The delete lands a moment after it answers.
+		let left = 1;
+		for (let i = 0; i < 15 && left > 0; i++) {
+			left = (
+				await call<{ checkpoints: unknown[] }>('checkpoints.list', {
+					machineId: mainId,
+				})
+			).checkpoints.length;
+			if (left > 0) await new Promise((r) => setTimeout(r, 1000));
+		}
+		expect(left).toBe(0);
 		await expectStatus(
 			'checkpoints.delete',
 			{ machineId: mainId, name: 'cp1' },
@@ -502,9 +520,9 @@ describeLive('boxd live', () => {
 		const pid = (await sh(mainId, 'cat /tmp/ticker.pid')).stdout.trim();
 		expect(pid).toMatch(/^\d+$/);
 
-		await expect(
-			call('machines.pause', { machineId: mainId }),
-		).resolves.toMatchObject({ status: 'suspended' });
+		// pause answers before the status changes now and then.
+		await call('machines.pause', { machineId: mainId });
+		await waitForStatus(mainId, 'suspended');
 		await expect(
 			call('machines.resume', { machineId: mainId }),
 		).resolves.toMatchObject({ status: 'running' });
@@ -646,17 +664,18 @@ describeLive('boxd live through createCorsair', () => {
 
 	it('runs a script on a fresh machine, hibernates it and deletes it', async () => {
 		const testDb = createTestDatabase();
-		await createIntegrationAndAccount(testDb.db, 'boxd', 'default');
-		const corsair = createCorsair({
-			plugins: [boxd({ region })],
-			database: testDb.db,
-			kek: process.env.CORSAIR_KEK ?? '0123456789abcdef0123456789abcdef',
-		});
-		await corsair.boxd.keys.issue_new_dek();
-		await corsair.boxd.keys.set_api_key(apiKey as string);
-		const api = corsair.boxd.api;
 		let machineId = '';
 		try {
+			await createIntegrationAndAccount(testDb.db, 'boxd', 'default');
+			const org = process.env.BOXD_LIVE_ORG || undefined;
+			const corsair = createCorsair({
+				plugins: [boxd({ region, ...(org ? { org } : {}) })],
+				database: testDb.db,
+				kek: process.env.CORSAIR_KEK ?? '0123456789abcdef0123456789abcdef',
+			});
+			await corsair.boxd.keys.issue_new_dek();
+			await corsair.boxd.keys.set_api_key(apiKey as string);
+			const api = corsair.boxd.api;
 			const machine = await making(
 				api.machines.create({ name: `${prefix}c-${run}`, labels }),
 			);
@@ -685,6 +704,13 @@ describeLive('boxd live through createCorsair', () => {
 			expect(fib.stdout).toBe('2880067194370816120\n');
 
 			await api.machines.hibernate({ machineId });
+			let status = '';
+			for (let i = 0; i < 30 && status !== 'hibernated'; i++) {
+				status = (await api.machines.get({ machineId })).status;
+				if (status !== 'hibernated')
+					await new Promise((r) => setTimeout(r, 1000));
+			}
+			expect(status).toBe('hibernated');
 			const woken = await api.machines.exec({
 				machineId,
 				command: 'cat /home/boxd/job/fib.py | wc -l',

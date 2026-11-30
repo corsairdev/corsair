@@ -16,13 +16,17 @@ export type FakeSdk = {
 	streams: { closed: boolean }[];
 };
 
-/** What a fake streamExec produces. `hang` never ends until closed. */
+/**
+ * What a fake streamExec produces. `hang` waits until the stream is closed,
+ * then ends as a cancelled call does; `stubborn` never ends, closed or not.
+ */
 export type FakeExec = {
 	stdout?: (string | Uint8Array)[];
 	stderr?: (string | Uint8Array)[];
 	exitCode?: number;
 	error?: Error;
 	hang?: boolean;
+	stubborn?: boolean;
 };
 
 function bytes(chunk: string | Uint8Array): Uint8Array {
@@ -143,6 +147,7 @@ function fakeStream(spec: FakeExec, record: { closed: boolean }) {
 		release = resolve;
 	});
 	async function* chunks(items: (string | Uint8Array)[] | undefined) {
+		if (spec.stubborn) await new Promise(() => undefined);
 		if (spec.hang) await closed;
 		if (spec.error) throw spec.error;
 		for (const item of items ?? []) yield bytes(item);
@@ -151,7 +156,11 @@ function fakeStream(spec: FakeExec, record: { closed: boolean }) {
 		stdout: chunks(spec.stdout),
 		stderr: chunks(spec.stderr),
 		wait: async () => {
-			if (spec.hang) await new Promise(() => undefined);
+			if (spec.stubborn) await new Promise(() => undefined);
+			if (spec.hang) {
+				await closed;
+				throw new Error('stream closed');
+			}
 			if (spec.error) throw spec.error;
 			return spec.exitCode ?? 0;
 		},

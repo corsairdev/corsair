@@ -442,7 +442,7 @@ await corsair.boxd.api.machines.create({
 | `snapshotVersion` | `number` | No | A version the snapshot keeps, instead of its current one. Only with fromSnapshot. |
 | `size` | `1x4 \| 2x8 \| 4x16 \| 8x32` | No | Machine size as vCPU x GiB of memory. Defaults to the org's default size (2x8 unless the org changed it), up to the org's quota. |
 | `labels` | `Record<string, string>` | No | Labels (key=value metadata) for grouping and finding machines, e.g. &#123;"env": "ci"&#125;. Keys are 1-63 characters of a-z 0-9 . _ / -. |
-| `isolated` | `boolean` | No | Isolate the machine (default true): it joins no network with the org's other machines and holds no boxd credentials, so code it runs can't reach them. Can't be turned off later. A restore keeps the snapshot's isolation either way. |
+| `isolated` | `boolean` | No | Isolate the machine (default true): it joins no network with the org's other machines and holds no boxd credentials, so code it runs can't reach them. Can't be turned off later. With fromSnapshot, true (the default) isolates the restored machine even if the snapshot was not; false keeps the snapshot's own setting, since a restore can add isolation but not remove it. |
 | `autoSuspendTimeout` | `number` | No | Seconds without network traffic before the machine goes to standby (0 is never). Standby wakes on the next request. |
 | `waitUntilReady` | `boolean` | No | Wait until the machine is running and answers a command before returning (default true). |
 | `readyTimeoutMs` | `number` | No | How long to wait for the machine to be ready, in ms (default 90000). |
@@ -1666,11 +1666,11 @@ await corsair.boxd.api.proxies.create({ machineId: 'ci-runner', name: 'api', por
 |------|------|----------|-------------|
 | `name` | `string \| null` | Yes | Route name; null for the machine's default route. |
 | `machineId` | `string` | Yes | — |
-| `machineName` | `string` | Yes | — |
-| `domain` | `string` | Yes | Host name the route answers on. |
-| `url` | `string` | Yes | https:// URL of the route. |
+| `machineName` | `string \| null` | Yes | — |
+| `domain` | `string \| null` | Yes | null if the route was made but the listing did not show it yet. |
+| `url` | `string \| null` | Yes | — |
 | `port` | `number` | Yes | Port in the machine the route forwards to. |
-| `portMode` | `string` | Yes | "locked" for a fixed port, "auto" when boxd follows the port the app listens on. |
+| `portMode` | `string \| null` | Yes | — |
 | `isDefault` | `boolean` | Yes | — |
 
 

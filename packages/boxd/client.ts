@@ -211,7 +211,8 @@ export function toBoxdApiError(
 	// boxd answers a missing checkpoint with INVALID_ARGUMENT ("checkpoint not
 	// found"); report it as missing, like every other missing thing.
 	if (
-		status === 400 &&
+		operation.startsWith('checkpoints.') &&
+		grpcCode === 3 &&
 		name === 'APIStatusError' &&
 		/\bnot found$/i.test(error.message)
 	) {

@@ -44,7 +44,10 @@ function overridesOf(parsed: unknown): Overrides {
 	const { org, region } = parsed as Overrides;
 	// "all" is a list filter (machines.list, snapshots.list), not a region a
 	// client can work in.
-	return { org, region: region === 'all' ? undefined : region };
+	return {
+		org,
+		region: region?.trim().toLowerCase() === 'all' ? undefined : region,
+	};
 }
 
 /** The API key and where to send it: the account's key, the plugin options, then the input. */
@@ -116,7 +119,12 @@ export const orgField = z
 	);
 
 export const labelsField = z
-	.record(z.string(), z.string())
+	.record(z.string().min(1).max(63), z.string())
+	// list sends each label as key=value, so a key can't hold "=".
+	.refine(
+		(labels) => Object.keys(labels).every((key) => !key.includes('=')),
+		'Label keys cannot contain "=".',
+	)
 	.optional()
 	.describe(
 		'Labels (key=value metadata) for grouping and finding machines, e.g. {"env": "ci"}. Keys are 1-63 characters of a-z 0-9 . _ / -.',

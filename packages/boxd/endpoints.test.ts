@@ -900,7 +900,8 @@ describe('a machine that does not get ready', () => {
 			machineId: 'm-1',
 			timeoutMs: 50,
 		}).catch((e) => e);
-		expect(outcome).toMatchObject({ status: 504, body: { machineId: 'm-1' } });
+		expect(outcome).toBeInstanceOf(ApiError);
+		expect(outcome).toMatchObject({ status: 504 });
 	});
 
 	it('probes again until the machine answers', async () => {
@@ -1328,5 +1329,75 @@ describe('proxies', () => {
 			run('proxies.create', { machineId: 'm-1', name: 'API_1', port: 3000 }),
 		).rejects.toThrow();
 		expect(fake.callsTo('proxies.create')).toHaveLength(0);
+	});
+});
+
+describe('input checks and readiness details', () => {
+	it('refuses a bad env name without echoing it', async () => {
+		const error = (await run('machines.exec', {
+			machineId: 'm-1',
+			command: 'env',
+			env: { 'alice@example.com': '1' },
+		}).catch((e) => e)) as Error;
+		expect(error).toBeInstanceOf(Error);
+		expect(error.message).toContain('shell variable names');
+		expect(error.message).not.toContain('example.com');
+		expect(fake.callsTo('machines.streamExec')).toHaveLength(0);
+	});
+
+	it('refuses a label key with "="', async () => {
+		await expect(
+			run('machines.list', { labels: { 'env=prod': 'x' } }),
+		).rejects.toThrow('Label keys cannot contain');
+		expect(fake.callsTo('machines.list')).toHaveLength(0);
+	});
+
+	it('treats " ALL " as every region, not a client region', async () => {
+		await run('machines.list', { region: ' ALL ' });
+		expect(fake.clients[0]?.options.region).toBe('');
+	});
+
+	it('probes the machine by its id when given its name', async () => {
+		await run('machines.waitUntilReady', { machineId: 'box-1' });
+		expect(fake.callsTo('machines.get')[0]).toEqual(['box-1']);
+		expect(fake.callsTo('machines.streamExec')[0]?.[0]).toBe('box-1');
+	});
+
+	it('passes a missing machine through as 404, without advice', async () => {
+		fake.setResult('machines.get', () => {
+			throw new actualSdk.NotFoundError('VM not found', 5);
+		});
+		const error = (await run('machines.waitUntilReady', {
+			machineId: 'gone',
+		}).catch((e) => e)) as ApiError;
+		expect(error.status).toBe(404);
+		expect(error.message).not.toContain('exists');
+	});
+
+	it('tells to start a machine that stopped while starting', async () => {
+		fake.setResult('machines.get', (id) =>
+			fakeMachine({ id, status: 'stopped' }),
+		);
+		const error = (await run('machines.start', { machineId: 'm-1' }).catch(
+			(e) => e,
+		)) as ApiError;
+		expect(error.status).toBe(409);
+		expect(error.message).toContain('machines.start');
+		expect(error.body).toMatchObject({ machineId: 'm-1' });
+	});
+
+	it('says what proxies.create answered when the listing lacks the route', async () => {
+		fake.setResult('proxies.list', () => []);
+		const out = await run('proxies.create', {
+			machineId: 'm-1',
+			name: 'api',
+			port: 3001,
+		});
+		expect(out).toMatchObject({
+			name: 'api',
+			port: 3001,
+			domain: null,
+			url: null,
+		});
 	});
 });

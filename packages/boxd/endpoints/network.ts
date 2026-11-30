@@ -82,7 +82,17 @@ export const createProxy = defineOperation({
 		name: proxyNameField,
 		port: portField.describe('Port in the machine to forward to.'),
 	}),
-	output: ProxySchema,
+	output: ProxySchema.extend({
+		machineName: z.string().nullable(),
+		domain: z
+			.string()
+			.nullable()
+			.describe(
+				'null if the route was made but the listing did not show it yet.',
+			),
+		url: z.string().nullable(),
+		portMode: z.string().nullable(),
+	}),
 	run: async (runtime, input) => {
 		const created = await runtime.client.machines.proxies.create(
 			input.machineId,
@@ -94,14 +104,15 @@ export const createProxy = defineOperation({
 			await runtime.client.machines.proxies.list(input.machineId)
 		).find((p) => p.name === created.name);
 		if (proxy) return proxyToJson(proxy);
+		// Made, but not listed yet: say what create answered and no more.
 		return {
 			name: created.name,
 			machineId: input.machineId,
-			machineName: '',
-			domain: '',
-			url: '',
+			machineName: null,
+			domain: null,
+			url: null,
 			port: created.port,
-			portMode: 'locked',
+			portMode: null,
 			isDefault: false,
 		};
 	},

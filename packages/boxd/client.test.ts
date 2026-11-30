@@ -128,9 +128,11 @@ describe('toBoxdApiError', () => {
 			sdk,
 		) as ApiError;
 		expect(error.status).toBe(404);
+		// Only for checkpoint calls: the API-key exchange can also answer a
+		// 400 whose body ends in "not found".
 		const other = toBoxdApiError(
-			new sdk.APIStatusError('name not found in the allowed list of sizes', 3),
-			'machines.create',
+			new sdk.APIStatusError('user not found', undefined, { httpStatus: 400 }),
+			'machines.list',
 			sdk,
 		) as ApiError;
 		expect(other.status).toBe(400);

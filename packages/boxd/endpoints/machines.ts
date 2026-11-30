@@ -128,7 +128,7 @@ export const createMachine = defineOperation({
 				.boolean()
 				.default(true)
 				.describe(
-					"Isolate the machine (default true): it joins no network with the org's other machines and holds no boxd credentials, so code it runs can't reach them. Can't be turned off later. A restore keeps the snapshot's isolation either way.",
+					"Isolate the machine (default true): it joins no network with the org's other machines and holds no boxd credentials, so code it runs can't reach them. Can't be turned off later. With fromSnapshot, true (the default) isolates the restored machine even if the snapshot was not; false keeps the snapshot's own setting, since a restore can add isolation but not remove it.",
 				),
 			autoSuspendTimeout: z
 				.number()
@@ -557,7 +557,7 @@ export async function readyMachine(
 				try {
 					await execOnce(
 						runtime,
-						machineId,
+						machine.id,
 						{
 							command: machine.os === 'windows' ? 'exit 0' : ['true'],
 							timeoutMs: left,
@@ -574,13 +574,23 @@ export async function readyMachine(
 			await sleep(READY_POLL_MS);
 		}
 	} catch (error) {
-		const mapped = toBoxdApiError(error, operation, runtime.sdk);
+		const standalone = operation === 'machines.waitUntilReady';
+		const mapped = toBoxdApiError(error, operation, runtime.sdk, {
+			readOnly: standalone,
+		});
 		if (!(mapped instanceof ApiError)) throw error;
+		// A machine that isn't there, or a wait the caller asked for on its
+		// own, needs no advice about a machine this call made.
+		if (mapped.status === 404 || standalone) throw mapped;
+		const advice =
+			mapped.status === 409
+				? 'start it with machines.start, or remove it with machines.delete'
+				: 'wait for it with machines.waitUntilReady, or remove it with machines.delete';
 		throw boxdApiError(
 			operation,
 			mapped.status,
 			mapped.statusText,
-			`${mapped.message}. Machine ${machineId} exists but is not ready yet: wait for it with machines.waitUntilReady, or remove it with machines.delete.`,
+			`${mapped.message}. Machine ${machineId} exists but is not ready: ${advice}.`,
 			{ machineId, retryable: false },
 		);
 	}
@@ -600,6 +610,14 @@ export const execMachine = defineOperation({
 			),
 		env: z
 			.record(z.string(), z.string())
+			// One message for the whole map, so a bad name is not echoed back.
+			.refine(
+				(env) =>
+					Object.keys(env).every((name) =>
+						/^[A-Za-z_][A-Za-z0-9_]*$/.test(name),
+					),
+				'Environment variable names must be shell variable names (letters, digits and _, not starting with a digit).',
+			)
 			.optional()
 			.describe(
 				'Environment variables for this command. Names must be shell variable names.',
