@@ -156,10 +156,14 @@ async function replayTranscript(
 		throw new Error('AgentPhone transcript stream is not valid UTF-8');
 	}
 	// The stream of a finished call is connected, turn... and ended events.
-	// An error event, or no ended event, means the replay is incomplete.
-	const events = [...text.matchAll(/^event: ?(\S+)\r?$/gm)].map(
-		(match) => match[1],
-	);
+	// An event counts once its blank line arrived (the text after the last
+	// one is cut off). An error event, or no ended event, means the replay is
+	// incomplete.
+	const events = text
+		.replace(/\r\n?/g, '\n')
+		.split('\n\n')
+		.slice(0, -1)
+		.map((block) => /^event: ?(\S+)$/m.exec(block)?.[1]);
 	if (events.includes('error'))
 		throw new Error('AgentPhone transcript stream reported an error');
 	if (!events.includes('ended'))

@@ -644,6 +644,11 @@ describe('transcript replay', () => {
 	it.each([
 		[turn, 'text/event-stream', /closed before the ended event/],
 		[
+			`${turn}event: ended\ndata: {"status":`,
+			'text/event-stream',
+			/closed before the ended event/,
+		],
+		[
 			turn + 'event: error\ndata: {}\n\n',
 			'text/event-stream',
 			/stream reported an error/,
