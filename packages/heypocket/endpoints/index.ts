@@ -2,6 +2,11 @@ import type { z } from 'zod';
 import type { HeyPocketContext } from '..';
 import { requestHeyPocket } from '../client';
 import {
+	additionalEndpoints,
+	additionalMeta,
+	additionalSchemas,
+} from './additional';
+import {
 	HeyPocketEndpointInputSchemas as inputs,
 	HeyPocketEndpointOutputSchemas as outputs,
 } from './types';
@@ -62,11 +67,13 @@ async function listFolders(
 }
 
 export const endpoints = {
-	recordings: { list: listRecordings, get },
+	...additionalEndpoints,
+	recordings: { ...additionalEndpoints.recordings, list: listRecordings, get },
 	folders: { list: listFolders },
 } as const;
 
 export const endpointSchemas = {
+	...additionalSchemas,
 	'recordings.list': {
 		input: inputs.listRecordings,
 		output: outputs.listRecordings,
@@ -79,6 +86,7 @@ export const endpointSchemas = {
 } as const;
 
 export const endpointMeta = {
+	...additionalMeta,
 	'recordings.list': {
 		riskLevel: 'read',
 		description: 'List recordings by date or tags with page-based pagination.',

@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair';
-import { heypocket } from '.';
+import { heypocket } from './index';
 
 const key = process.env.HEYPOCKET_API_KEY;
 const runLive = process.env.CORSAIR_RUN_LIVE === '1';

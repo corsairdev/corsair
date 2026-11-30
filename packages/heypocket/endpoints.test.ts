@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair';
-import { heypocket } from '.';
+import { heypocket } from './index';
 
 const key = 'test-key';
 const { api } = createCorsair({
