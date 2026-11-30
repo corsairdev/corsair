@@ -89,7 +89,8 @@ const events = {
 		z.looseObject({
 			numberId: z.string(),
 			phoneNumber: z.string(),
-			reason: z.literal('expired'),
+			// 'expired' today; a string so a new reason still reaches the handler (this event is sent once, never retried).
+			reason: z.string(),
 			expiresAt: z.string(),
 		}),
 	),
