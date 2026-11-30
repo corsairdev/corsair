@@ -184,6 +184,10 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6b/9d/8a/6b9d8a63-d208-8234-859f-1e4799464bd2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/256x256bb.png',
 	googledocs:
 		'https://www.gstatic.com/images/branding/product/2x/docs_2020q4_96dp.png',
+	// slides.google.com's favicon is the generic Google G; Google's own Slides
+	// product mark (the 192px branding PNG).
+	googleslides:
+		'https://www.gstatic.com/images/branding/product/2x/slides_2020q4_96dp.png',
 	filevine:
 		'https://media.licdn.com/dms/image/v2/D560BAQGBEC5giXvomQ/company-logo_200_200/B56ZlidRJjIsAM-/0/1758293463972/filevine_logo?e=2147483647&v=beta&t=oruRrK3tPc5_e8haya4o-oxpBMhFDjjgoa_1xePKBYI',
 	currentsapi:
