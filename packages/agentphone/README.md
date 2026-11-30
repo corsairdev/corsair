@@ -38,7 +38,7 @@ pnpm add @corsair-dev/agentphone
 | `calls.list` | `agentphone.api.calls.list` | `read` | List all calls for this account. |
 | `calls.listForNumber` | `agentphone.api.calls.listForNumber` | `read` | List all calls for a specific phone number. |
 | `calls.pushTranscript` | `agentphone.api.calls.pushTranscript` | `destructive` | Push transcript turns for a call (e.g. from a BYO voice stack). |
-| `calls.streamTranscript` | `agentphone.api.calls.streamTranscript` | `read` | Read the transcript as server-sent event text. The operation returns the buffered stream after the call ends. Use calls.getTranscript for a snapshot. |
+| `calls.streamTranscript` | `agentphone.api.calls.streamTranscript` | `read` | Replay a finished call as server-sent event text. This operation checks the call status and returns the complete replay after the ended event. Use calls.getTranscript for a snapshot during a live call. |
 | `contactCards.delete` | `agentphone.api.contactCards.delete` | `destructive` | Remove the iMessage contact card from this number. |
 | `contactCards.get` | `agentphone.api.contactCards.get` | `read` | Fetch the iMessage contact card set on this number. |
 | `contactCards.upsert` | `agentphone.api.contactCards.upsert` | `write` | Create or replace the iMessage contact card on this number. |

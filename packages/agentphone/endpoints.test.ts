@@ -30,8 +30,9 @@ function reply(
 	// `unknown` because each case answers its own JSON body.
 	body: unknown,
 	contentType = 'application/json',
+	once = false,
 ) {
-	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+	const respond: typeof fetch = async (input, init) => {
 		const headers: Record<string, string> = {};
 		new Headers(init?.headers).forEach((value, key) => {
 			headers[key] = value;
@@ -54,7 +55,10 @@ function reply(
 			status,
 			headers: body === undefined ? {} : { 'content-type': contentType },
 		});
-	});
+	};
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	if (once) fetchMock.mockImplementationOnce(respond);
+	else fetchMock.mockImplementation(respond);
 }
 
 // jest-yaml-transform turns the yaml into a plain object.
@@ -108,14 +112,16 @@ afterEach(() => {
 });
 
 describe('every operation', () => {
-	it.each(agentphoneOperations.map((o) => [o.id, o] as const))(
+	const cases = agentphoneOperations
+		.filter((operation) => operation.response !== 'text')
+		.map((operation) => [operation.id, operation] as const);
+
+	it.each(cases)(
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
 			if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
-			} else if (operation.response === 'text') {
-				reply(200, 'event: ended\ndata: {}\n\n', 'text/event-stream');
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {
@@ -333,6 +339,13 @@ describe('responses', () => {
 		},
 	);
 
+	it('rejects JSON strings containing invalid UTF-8 bytes', async () => {
+		reply(200, Uint8Array.from([0x22, 0xff, 0x22]));
+		await expect(
+			endpointFor('calls.get')(ctx(), { callId: 'call_example' }),
+		).rejects.toThrow(/not valid UTF-8/);
+	});
+
 	it('preserves valid JSON strings, including text that looks like HTML', async () => {
 		reply(200, '<html>JSON string</html>');
 		await expect(
@@ -346,6 +359,26 @@ describe('responses', () => {
 			endpointFor('contacts.delete')(ctx(), { contactId: 'contact_example' }),
 		).resolves.toEqual({ success: true });
 	});
+
+	it('accepts whitespace-only replies on a bodiless route', async () => {
+		reply(200, '\r\n', 'text/plain');
+		await expect(
+			endpointFor('contacts.delete')(ctx(), { contactId: 'contact_example' }),
+		).resolves.toEqual({ success: true });
+	});
+
+	it.each([
+		[{ success: true }, 'application/json'],
+		['<html>proxy</html>', 'text/html'],
+	])(
+		'rejects unexpected payloads on a bodiless route',
+		async (body, contentType) => {
+			reply(200, body, contentType);
+			await expect(
+				endpointFor('contacts.delete')(ctx(), { contactId: 'contact_example' }),
+			).rejects.toThrow(/unexpected response body/);
+		},
+	);
 
 	it('rejects a missing body when JSON is required', async () => {
 		reply(200, undefined);
@@ -478,15 +511,89 @@ describe('errors', () => {
 		).toBe('+12025550101');
 	});
 
-	it('refuses an HTML page on a text route', async () => {
-		const operation = agentphoneOperations.find((o) => o.response === 'text');
-		if (!operation) return;
-		reply(200, '<html>login</html>', 'text/html');
+	it.each([
+		'RATE_LIMITED',
+		'OUTBOUND_LIMIT_REACHED',
+		'NEW_CONVERSATION_LIMIT_REACHED',
+		'CONVERSATION_AWAITING_REPLY',
+		'CONVERSATION_STREAK_LIMIT',
+		'CONVERSATION_INACTIVE',
+	])(
+		'preserves the documented rate-limit code %s without retrying a send',
+		async (code) => {
+			reply(429, {
+				error: { code, message: 'A recipient-specific explanation' },
+			});
+			await expect(
+				endpointFor('messages.send')(
+					ctx(),
+					docs.apiExamples['messages.send']?.args,
+				),
+			).rejects.toMatchObject({ status: 429, body: { error: { code } } });
+			expect(calls).toHaveLength(1);
+		},
+	);
+});
+
+describe('transcript replay', () => {
+	const args = { callId: 'call_example', subAccountId: 'sub_example' };
+	const turn = 'event: turn\ndata: {"content":"Sample turn"}\n\n';
+	const ended = 'event: ended\ndata: {"status":"completed"}\r\n\r\n';
+
+	it('replays a finished call with the same account scope on both requests', async () => {
+		reply(200, { status: 'completed' }, 'application/json', true);
+		reply(200, turn + ended, 'text/event-stream; charset=utf-8');
 		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
+			endpointFor('calls.streamTranscript')(ctx(), args),
+		).resolves.toEqual({
+			text: turn + ended,
+			contentType: 'text/event-stream; charset=utf-8',
+		});
+		expect(
+			calls.map(({ method, url }) => [method, new URL(url).pathname]),
+		).toEqual([
+			['GET', '/v1/calls/call_example'],
+			['GET', '/v1/calls/call_example/transcript/stream'],
+		]);
+		expect(
+			calls.every(
+				({ headers }) =>
+					headers.authorization === `Bearer ${KEY}` &&
+					headers['x-sub-account-id'] === args.subAccountId,
 			),
-		).rejects.toThrow(/unexpected transcript format/);
+		).toBe(true);
+		expect(calls[1]?.headers.accept).toBe('text/event-stream');
 	});
+
+	it('does not open a live stream for an unfinished call', async () => {
+		reply(200, { status: 'in-progress' });
+		await expect(
+			endpointFor('calls.streamTranscript')(ctx(), args),
+		).rejects.toThrow(/requires a finished call/);
+		expect(calls).toHaveLength(1);
+	});
+
+	it.each([
+		[turn, 'text/event-stream', /closed before the ended event/],
+		[
+			turn + ended.trimEnd(),
+			'text/event-stream',
+			/closed before the ended event/,
+		],
+		[
+			turn + 'event: error\ndata: {}\n\n',
+			'text/event-stream',
+			/stream reported an error/,
+		],
+		['<html>login</html>', 'text/html', /unexpected transcript format/],
+	])(
+		'rejects an incomplete or invalid transcript replay',
+		async (body, contentType, expectedError) => {
+			reply(200, { status: 'completed' }, 'application/json', true);
+			reply(200, body, contentType);
+			await expect(
+				endpointFor('calls.streamTranscript')(ctx(), args),
+			).rejects.toThrow(expectedError);
+		},
+	);
 });

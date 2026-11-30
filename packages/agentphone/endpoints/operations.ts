@@ -81,24 +81,102 @@ const AUDIO_EXTENSIONS: Record<string, string> = {
 	'audio/mp4': 'm4a',
 };
 
+const utf8 = new TextDecoder('utf-8', { fatal: true });
+
+function mediaType(reply: BinaryResponse): string | undefined {
+	return reply.contentType?.split(';', 1)[0]?.trim().toLowerCase();
+}
+
 function decodeJson(
 	id: string,
 	reply: BinaryResponse,
-	allowEmpty: boolean,
+	mode: 'json' | 'optional' | 'empty',
 ): unknown {
-	if (reply.bytes.length === 0) {
-		if (allowEmpty) return { success: true };
+	let text: string;
+	try {
+		text = utf8.decode(reply.bytes);
+	} catch {
+		throw new Error(`AgentPhone ${id} response is not valid UTF-8`);
+	}
+
+	if (text.trim() === '') {
+		if (mode !== 'json') return { success: true };
 		throw new Error(`AgentPhone ${id} returned no JSON response`);
 	}
-	const mimeType = reply.contentType?.split(';', 1)[0]?.trim().toLowerCase();
+	if (mode === 'empty') {
+		throw new Error(`AgentPhone ${id} returned an unexpected response body`);
+	}
+	const mimeType = mediaType(reply);
 	if (mimeType !== 'application/json' && !mimeType?.endsWith('+json')) {
 		throw new Error(`AgentPhone ${id} response is not JSON`);
 	}
 	try {
-		return JSON.parse(new TextDecoder().decode(reply.bytes));
+		return JSON.parse(text);
 	} catch {
 		throw new Error(`AgentPhone ${id} response is not JSON`);
 	}
+}
+
+async function replayTranscript(
+	ctx: AgentPhoneContext,
+	request: AgentPhoneRequest,
+) {
+	const call = decodeJson(
+		'calls.get',
+		await makeAgentPhoneRequest(ctx, {
+			method: 'GET',
+			path: agentphoneOperationFor('calls.get').path,
+			pathParameters: request.pathParameters,
+			headers: request.headers,
+		}),
+		'json',
+	);
+	const status =
+		typeof call === 'object' && call !== null && 'status' in call
+			? call.status
+			: undefined;
+	if (status !== 'completed' && status !== 'failed') {
+		throw new Error(
+			'AgentPhone transcript replay requires a finished call. Use calls.getTranscript for a snapshot.',
+		);
+	}
+
+	const reply = await makeAgentPhoneRequest(ctx, {
+		...request,
+		headers: { ...request.headers, Accept: 'text/event-stream' },
+	});
+	if (mediaType(reply) !== 'text/event-stream') {
+		throw new Error('AgentPhone returned an unexpected transcript format');
+	}
+
+	let text: string;
+	try {
+		text = utf8.decode(reply.bytes);
+	} catch {
+		throw new Error('AgentPhone transcript stream is not valid UTF-8');
+	}
+	// SSE dispatches a frame after a blank line. The last event field in a
+	// frame wins and at least one data field is required for dispatch.
+	const frames = text.replace(/\r\n?/g, '\n').split('\n\n');
+	frames.pop();
+	let ended = false;
+	for (const frame of frames) {
+		const lines = frame.split('\n');
+		if (!lines.some((line) => line === 'data' || line.startsWith('data:')))
+			continue;
+		const event = lines
+			.findLast((line) => line.startsWith('event:'))
+			?.slice(6)
+			.replace(/^ /, '');
+		if (event === 'error')
+			throw new Error('AgentPhone transcript stream reported an error');
+		if (event === 'ended') ended = true;
+	}
+	if (!ended)
+		throw new Error(
+			'AgentPhone transcript stream closed before the ended event',
+		);
+	return { text, contentType: reply.contentType };
 }
 
 /**
@@ -215,24 +293,19 @@ export function createAgentPhoneOperation<Id extends AgentPhoneOperationId>(
 					: 'agentphone-recording',
 			});
 		} else if (operation.response === 'text') {
-			request.headers = { Accept: 'text/event-stream', ...headers };
-			const binary = await makeAgentPhoneRequest(ctx, request);
-			if (!binary.contentType?.toLowerCase().startsWith('text/event-stream')) {
-				throw new Error('AgentPhone returned an unexpected transcript format');
-			}
-			const text = new TextDecoder().decode(binary.bytes);
-			if (/^event:[ \t]*error[ \t]*\r?$/m.test(text)) {
-				throw new Error('AgentPhone transcript stream reported an error');
-			}
-			response = { text, contentType: binary.contentType };
+			response = await replayTranscript(ctx, request);
 		} else {
-			const reply = await makeAgentPhoneRequest(ctx, request);
-			const body = decodeJson(
+			const mode =
+				operation.response === 'empty'
+					? 'empty'
+					: operation.emptyOk
+						? 'optional'
+						: 'json';
+			response = decodeJson(
 				id,
-				reply,
-				operation.response === 'empty' || operation.emptyOk === true,
+				await makeAgentPhoneRequest(ctx, request),
+				mode,
 			);
-			response = operation.response === 'empty' ? { success: true } : body;
 		}
 
 		// The output schema is built from the documented response; a body that

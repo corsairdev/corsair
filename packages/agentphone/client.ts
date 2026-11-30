@@ -160,7 +160,20 @@ export async function makeAgentPhoneRequest(
 	}
 }
 
-const SAFE_ERROR_CODES = new Set(['DELIVERY_UNCONFIRMED', 'VALIDATION_ERROR']);
+const SAFE_ERROR_CODES = new Set([
+	'DELIVERY_UNCONFIRMED',
+	'VALIDATION_ERROR',
+	'RATE_LIMITED',
+	'OUTBOUND_LIMIT_REACHED',
+	'NEW_CONVERSATION_LIMIT_REACHED',
+	'CONVERSATION_AWAITING_REPLY',
+	'CONVERSATION_STREAK_LIMIT',
+	'CONVERSATION_INACTIVE',
+	'NEW_CONVERSATIONS_PAUSED',
+	'CONVERSATION_CONTENT_RESTRICTED',
+	'REPLY_ONLY',
+	'ACCOUNT_REVIEW',
+]);
 
 function diagnosticCode(body: unknown): string | undefined {
 	if (typeof body !== 'object' || body === null) return undefined;
