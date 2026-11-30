@@ -1,0 +1,263 @@
+---
+title: "Pocket API reference"
+sidebarTitle: "API"
+description: "API reference for the Pocket plugin in Corsair: every `heypocket.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Folders
+
+### list
+
+`folders.list`
+
+List the Pocket folder hierarchy and recording counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.heypocket.api.folders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: string,
+  kind: string,
+  name: string,
+  color?: string | null,
+  parent_folder_id?: string | null,
+  space_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  recording_count: number,
+  total_recording_count: number,
+  children: {
+    id: string,
+    kind: string,
+    name: string,
+    color?: string | null,
+    parent_folder_id?: string | null,
+    space_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    recording_count: number,
+    total_recording_count: number,
+    children: (recursive)[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Recordings
+
+### get
+
+`recordings.get`
+
+Read a recording with optional transcript segments and summaries.
+
+**Risk:** `read`
+
+```ts
+await corsair.heypocket.api.recordings.get({ id: 'rec_example', includeTranscript: true, includeSummarizations: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includeTranscript` | `boolean` | No | Include transcript segments. Defaults to true. |
+| `includeSummarizations` | `boolean` | No | Include saved summaries. Defaults to true. |
+| `summarizationId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: string,
+  title?: string | null,
+  state?: string | null,
+  language?: string | null,
+  duration?: number | null,
+  created_at?: string | null,
+  recording_at?: string | null,
+  updated_at?: string | null,
+  folder_id?: string | null,
+  tags?: {
+    id: string,
+    name: string,
+    color?: string | null
+  }[] | null,
+  transcript?: {
+    segments: {
+      text: string,
+      start: number,
+      end: number,
+      originalText?: string | null,
+      speaker?: string | null,
+      speakerName?: string | null
+    }[]
+  } | null,
+  summarizations?: JsonValue,
+  summarizations_errors?: string[] | null,
+  transcript_error?: string | null,
+  translation_error?: string | null,
+  recorded_by?: {
+    user_id: string,
+    display_name?: string | null,
+    email?: string | null
+  } | null,
+  speakers?: Record<string, {
+    name?: string | null,
+    speakerId: string
+  }> | null,
+  translation?: {
+    id: string,
+    detected_language?: string | null,
+    to_language?: string | null,
+    processing_status?: string,
+    error_message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`recordings.list`
+
+List recordings by date or tags with page-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.heypocket.api.recordings.list({ page: 1, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | First recording date in UTC. |
+| `endDate` | `string` | No | Last recording date in UTC. |
+| `tagIds` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: string,
+  title?: string | null,
+  state?: string | null,
+  language?: string | null,
+  duration?: number | null,
+  created_at?: string | null,
+  recording_at?: string | null,
+  updated_at?: string | null,
+  folder_id?: string | null,
+  tags?: {
+    id: string,
+    name: string,
+    color?: string | null
+  }[] | null,
+  transcript?: {
+    segments: {
+      text: string,
+      start: number,
+      end: number,
+      originalText?: string | null,
+      speaker?: string | null,
+      speakerName?: string | null
+    }[]
+  } | null,
+  summarizations?: JsonValue,
+  summarizations_errors?: string[] | null,
+  transcript_error?: string | null,
+  translation_error?: string | null,
+  recorded_by?: {
+    user_id: string,
+    display_name?: string | null,
+    email?: string | null
+  } | null,
+  speakers?: Record<string, {
+    name?: string | null,
+    speakerId: string
+  }> | null,
+  translation?: {
+    id: string,
+    detected_language?: string | null,
+    to_language?: string | null,
+    processing_status?: string,
+    error_message?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  has_more: boolean,
+  limit: number,
+  page: number,
+  total: number,
+  total_pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
