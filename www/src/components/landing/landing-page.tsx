@@ -24,7 +24,10 @@ export function LandingPage({ starCount }: { starCount?: number | null }) {
 			style={LANDING_BACKGROUND}
 		>
 			<SiteMenu />
-			<ViewSwitch markdown={buildHomeMarkdown()} footer={<SiteFooter />}>
+			<ViewSwitch
+				markdown={buildHomeMarkdown()}
+				footer={<SiteFooter showPeerPushLink />}
+			>
 				<>
 					<LandingHero />
 					<AgentRolesSection />

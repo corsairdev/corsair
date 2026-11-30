@@ -5,7 +5,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { z } from 'zod';
-import { buildSignedString, signRequest } from './signing';
+import { buildSignedString, normalizePem, signRequest } from './signing';
 
 export type KalshiEnvironment = 'demo' | 'production';
 
@@ -81,8 +81,9 @@ export function parseKalshiCredentials(
 	}
 	return {
 		...parsed.data,
-		// PEMs pasted into env vars or forms often carry literal "\n" sequences.
-		privateKey: parsed.data.privateKey.replace(/\\n/g, '\n'),
+		// A pasted PEM loses its line breaks in single-line form fields and
+		// carries literal "\n" in env files: rebuild it before signing.
+		privateKey: normalizePem(parsed.data.privateKey),
 	};
 }
 
