@@ -8,7 +8,272 @@ description: "API reference for the Baseten plugin in Corsair: every `baseten.ap
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Chain Deployments
+
+### get
+
+`chainDeployments.get`
+
+Gets a chain deployment by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chainDeployments.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chainId` | `string` | Yes | — |
+| `chainDeploymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `chain_id` | `string` | Yes | — |
+| `environment` | `string \| null` | Yes | — |
+| `chainlets` | `object[]` | Yes | — |
+| `status` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chainlets full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  autoscaling_settings: {
+    min_replica: number,
+    max_replica: number,
+    autoscaling_window: number | null,
+    scale_down_delay: number | null,
+    concurrency_target: number,
+    target_utilization_percentage: number | null,
+    target_in_flight_tokens?: number | null,
+    max_scale_down_rate?: number | null
+  } | null,
+  instance_type_name: string,
+  active_replica_count: number,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`chainDeployments.list`
+
+Gets all chain deployments
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chainDeployments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chainId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```ts
+{
+  id: string,
+  created_at: string,
+  chain_id: string,
+  environment: string | null,
+  chainlets: {
+    id: string,
+    name: string,
+    autoscaling_settings: {
+      min_replica: number,
+      max_replica: number,
+      autoscaling_window: number | null,
+      scale_down_delay: number | null,
+      concurrency_target: number,
+      target_utilization_percentage: number | null,
+      target_in_flight_tokens?: number | null,
+      max_scale_down_rate?: number | null
+    } | null,
+    instance_type_name: string,
+    active_replica_count: number,
+    status: string
+  }[],
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Chains
+
+### get
+
+`chains.get`
+
+Gets a chain by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chainId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `deployments_count` | `number` | Yes | — |
+| `team_name` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`chains.list`
+
+Gets all chains
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chains` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chains full type">
+
+```ts
+{
+  id: string,
+  created_at: string,
+  name: string,
+  deployments_count: number,
+  team_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Deployments
+
+### activate
+
+`deployments.activate`
+
+Activates a deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.activate({ modelId: 'model_example', deploymentId: 'deployment_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `deploymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `no_op` | `boolean` | No | — |
+
+
+
+---
+
+### deactivate
+
+`deployments.deactivate`
+
+Deactivates a deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.deployments.deactivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `deploymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `no_op` | `boolean` | No | — |
+
+
+
+---
 
 ### get
 
@@ -64,6 +329,277 @@ await corsair.baseten.api.deployments.get({ modelId: 'model_example', deployment
   target_utilization_percentage: number | null,
   target_in_flight_tokens?: number | null,
   max_scale_down_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```ts
+{
+  slug: string,
+  display_name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```ts
+{
+  policy?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getConfig
+
+`deployments.getConfig`
+
+Gets a deployment's config
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `deploymentId` | `string` | Yes | — |
+| `outputFormat` | `raw \| parsed \| both` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | — |
+| `raw_config` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getDevelopment
+
+`deployments.getDevelopment`
+
+Gets a model's development deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getDevelopment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `model_id` | `string` | Yes | — |
+| `is_production` | `boolean` | Yes | — |
+| `is_development` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `active_replica_count` | `number` | Yes | — |
+| `autoscaling_settings` | `object \| null` | Yes | — |
+| `instance_type_name` | `string \| null` | Yes | — |
+| `environment` | `string \| null` | Yes | — |
+| `labels` | `object \| null` | No | — |
+| `region` | `object \| null` | No | — |
+| `request_backpressure_settings` | `object` | Yes | — |
+| `failure_reason` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```ts
+{
+  min_replica: number,
+  max_replica: number,
+  autoscaling_window: number | null,
+  scale_down_delay: number | null,
+  concurrency_target: number,
+  target_utilization_percentage: number | null,
+  target_in_flight_tokens?: number | null,
+  max_scale_down_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```ts
+{
+  slug: string,
+  display_name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```ts
+{
+  policy?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getLogs
+
+`deployments.getLogs`
+
+Gets logs for a Loops trainer deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | — |
+| `startEpochMillis` | `number \| null` | No | — |
+| `endEpochMillis` | `number \| null` | No | — |
+| `direction` | `asc \| desc \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `minLevel` | `DEBUG \| INFO \| WARNING \| ERROR \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```ts
+{
+  timestamp: string,
+  message: string,
+  replica: string | null,
+  request_id?: string | null,
+  level?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProduction
+
+`deployments.getProduction`
+
+Gets a model's production deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.getProduction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `model_id` | `string` | Yes | — |
+| `is_production` | `boolean` | Yes | — |
+| `is_development` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `active_replica_count` | `number` | Yes | — |
+| `autoscaling_settings` | `object \| null` | Yes | — |
+| `instance_type_name` | `string \| null` | Yes | — |
+| `environment` | `string \| null` | Yes | — |
+| `labels` | `object \| null` | No | — |
+| `region` | `object \| null` | No | — |
+| `request_backpressure_settings` | `object` | Yes | — |
+| `failure_reason` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```ts
+{
+  min_replica: number,
+  max_replica: number,
+  autoscaling_window: number | null,
+  scale_down_delay: number | null,
+  concurrency_target: number,
+  target_utilization_percentage: number | null,
+  target_in_flight_tokens?: number | null,
+  max_scale_down_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```ts
+{
 } | null
 ```
 </Accordion>
@@ -162,7 +698,695 @@ await corsair.baseten.api.deployments.list({ modelId: 'model_example' });
 
 ---
 
+## Inference
+
+### chatCompletions
+
+`inference.chatCompletions`
+
+Create a chat completion
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.chatCompletions({
+	body: {
+		model: 'model_example',
+		messages: [{ role: 'user', content: 'Hello' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  messages: {
+    role: system | user | assistant | tool,
+    content?: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: image_url,
+        image_url: {
+          url: string,
+          detail?: auto | low | high
+        }
+      } | {
+        type: input_audio,
+        input_audio: {
+          data: string,
+          format: wav | mp3
+        }
+      }
+    )[],
+    name?: string,
+    tool_calls?: {
+      id: string,
+      index?: number,
+      function: {
+        arguments: string | {
+        },
+        name: string
+      },
+      type: function
+    }[],
+    tool_call_id?: string
+  }[],
+  model: string,
+  frequency_penalty?: number,
+  logit_bias?: Record<string, number>,
+  logprobs?: boolean,
+  top_logprobs?: number,
+  max_tokens?: number,
+  n?: number,
+  presence_penalty?: number,
+  response_format?: {
+    type: text
+  } | {
+    type: json_schema,
+    json_schema: {
+      name: string,
+      description?: string,
+      schema: {
+      },
+      strict?: true
+    }
+  } | {
+    type: json_object
+  } | {
+    type: grammar,
+    grammar: string
+  } | {
+    type: structural_tag,
+    structural_tag: string
+  },
+  seed?: number,
+  stop?: string | string[],
+  stream?: false,
+  stream_options?: {
+    include_usage?: boolean,
+    continuous_usage_stats?: boolean
+  },
+  temperature?: number,
+  top_p?: number,
+  tools?: {
+    type?: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: {
+      },
+      strict?: boolean
+    }
+  }[],
+  tool_choice?: none | required | auto | {
+    function: {
+      name: string
+    },
+    type?: function
+  },
+  parallel_tool_calls?: boolean,
+  user?: string,
+  best_of?: number,
+  top_k?: number,
+  top_p_min?: number,
+  min_p?: number,
+  reasoning?: {
+    max_tokens?: number | null
+  } | null,
+  reasoning_effort?: none | minimal | low | medium | high | xhigh | max | null,
+  repetition_penalty?: number,
+  length_penalty?: number,
+  early_stopping?: boolean,
+  bad?: string | string[],
+  bad_token_ids?: number[],
+  stop_token_ids?: number[],
+  include_stop_str_in_output?: boolean,
+  ignore_eos?: boolean,
+  min_tokens?: number,
+  skip_special_tokens?: boolean,
+  spaces_between_special_tokens?: boolean,
+  truncate_prompt_tokens?: number,
+  echo?: boolean,
+  add_generation_prompt?: boolean,
+  add_special_tokens?: boolean,
+  documents?: Record<string, string>[],
+  chat_template?: string,
+  chat_template_args?: {
+  },
+  disaggregated_params?: {
+    request_type: string,
+    first_gen_tokens?: number[],
+    ctx_request_id?: number,
+    opaque_state?: string,
+    draft_tokens?: number[],
+    multimodal_embedding_handles?: {
+    }[],
+    multimodal_hashes?: number[][]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `object` | `chat.completion` | No | — |
+| `created` | `number` | No | — |
+| `model` | `string` | Yes | — |
+| `choices` | `object[]` | Yes | — |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```ts
+{
+  index: number,
+  message: {
+    role: string,
+    content?: string | null,
+    tool_calls?: {
+      index?: number,
+      id?: string,
+      type?: function,
+      function: {
+        name?: string,
+        arguments: string
+      }
+    }[]
+  },
+  logprobs?: {
+    content?: {
+      token: string,
+      logprob?: number,
+      bytes?: number[],
+      top_logprobs?: {
+        token: string,
+        logprob?: number,
+        bytes?: number[]
+      }[]
+    }[]
+  } | null,
+  finish_reason?: string | null,
+  stop_reason?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```ts
+{
+  completion_tokens?: number,
+  prompt_tokens?: number,
+  total_tokens?: number,
+  completion_tokens_details?: {
+    accepted_prediction_tokens?: number,
+    audio_tokens?: number,
+    reasoning_tokens?: number,
+    rejected_prediction_tokens?: number
+  },
+  prompt_tokens_details?: {
+    audio_tokens?: number,
+    cached_tokens?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### messages
+
+`inference.messages`
+
+Create a message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.messages({
+	body: {
+		model: 'model_example',
+		max_tokens: 100,
+		messages: [{ role: 'user', content: 'Hello' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  model: string,
+  messages: {
+    role: user | assistant,
+    content: string | (
+      {
+        type: text,
+        text: string
+      } | {
+        type: tool_use,
+        id: string,
+        name: string,
+        input: {
+        }
+      } | {
+        type: tool_result,
+        tool_use_id: string,
+        content: string | {
+          type: text,
+          text: string
+        }[],
+        is_error?: boolean
+      }
+    )[]
+  }[],
+  max_tokens: number,
+  system?: string | {
+    type: text,
+    text: string
+  }[],
+  temperature?: number,
+  top_p?: number,
+  top_k?: number,
+  stop_sequences?: string[],
+  stream?: false,
+  tools?: {
+    name: string,
+    description?: string,
+    input_schema: {
+    }
+  }[],
+  tool_choice?: {
+    type: auto,
+    disable_parallel_tool_use?: boolean
+  } | {
+    type: any
+  } | {
+    type: tool,
+    name: string
+  } | {
+    type: none
+  },
+  metadata?: {
+    user_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `message` | Yes | — |
+| `role` | `assistant` | Yes | — |
+| `content` | `object[]` | Yes | — |
+| `model` | `string` | Yes | — |
+| `stop_reason` | `string` | Yes | — |
+| `stop_sequence` | `string \| null` | No | — |
+| `usage` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```ts
+(
+  {
+    type: text,
+    text: string
+  } | {
+    type: tool_use,
+    id: string,
+    name: string,
+    input: {
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```ts
+{
+  input_tokens?: number,
+  output_tokens?: number,
+  cache_read_input_tokens?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### responses
+
+`inference.responses`
+
+Create a response
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.responses({
+	body: { model: 'model_example', input: 'Hello' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  model: string,
+  input: string | (
+    {
+      role: user | assistant | system | developer,
+      content: string | {
+        type: input_text | output_text,
+        text: string
+      }[],
+      type?: message
+    } | {
+      type: reasoning,
+      id: string,
+      summary?: {
+      }[],
+      content?: {
+        type: reasoning_text,
+        text: string
+      }[]
+    } | {
+      type: function_call,
+      id?: string,
+      call_id: string,
+      name: string,
+      arguments: string
+    } | {
+      type: function_call_output,
+      call_id: string,
+      output: string
+    }
+  )[],
+  instructions?: string,
+  max_output_tokens?: number,
+  temperature?: number,
+  top_p?: number,
+  stream?: false,
+  tools?: {
+    type: function,
+    name: string,
+    description?: string,
+    parameters: {
+    }
+  }[],
+  tool_choice?: auto | required | none | {
+    type: function,
+    name: string
+  },
+  parallel_tool_calls?: boolean,
+  text?: {
+    format?: {
+      type: text
+    } | {
+      type: json_schema,
+      name: string,
+      schema: {
+      },
+      strict?: boolean
+    }
+  },
+  reasoning?: {
+    effort?: minimal | low | medium | high
+  },
+  metadata?: Record<string, string>,
+  truncation?: auto | disabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `completed_at` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `output` | `object[]` | Yes | — |
+| `usage` | `object \| null` | No | — |
+| `incomplete_details` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `max_output_tokens` | `number \| null` | No | — |
+| `parallel_tool_calls` | `boolean` | No | — |
+| `temperature` | `number` | No | — |
+| `top_p` | `number` | No | — |
+| `tool_choice` | `string` | No | — |
+| `tools` | `object[]` | No | — |
+| `truncation` | `string` | No | — |
+| `service_tier` | `string` | No | — |
+| `text` | `object` | No | — |
+| `reasoning` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```ts
+(
+  {
+    type: string,
+    id: string,
+    status?: string,
+    role: string,
+    content: {
+      type: string,
+      text: string,
+      annotations?: {
+      }[]
+    }[]
+  } | {
+    type: string,
+    id: string,
+    summary?: {
+    }[],
+    content?: {
+      type: string,
+      text: string
+    }[]
+  } | {
+    type: string,
+    id: string,
+    call_id: string,
+    name: string,
+    arguments: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```ts
+{
+  input_tokens?: number,
+  input_tokens_details?: {
+    cached_tokens?: number,
+    cache_write_tokens?: number
+  },
+  output_tokens?: number,
+  output_tokens_details?: {
+    reasoning_tokens?: number
+  },
+  total_tokens?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```ts
+{
+  reason?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Model Apis
+
+### get
+
+`modelApis.get`
+
+Gets a Model API
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.modelApis.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelApiName` | `string` | Yes | — |
+| `teamIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `display_name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `model_family` | `string \| null` | No | — |
+| `release_date` | `string` | Yes | — |
+| `invoke_url` | `string` | Yes | — |
+| `context_length` | `number` | Yes | — |
+| `cost_per_million_input_tokens` | `number \| string \| null` | Yes | — |
+| `cost_per_million_cached_input_tokens` | `number \| string \| null` | Yes | — |
+| `cost_per_million_output_tokens` | `number \| string \| null` | Yes | — |
+| `rate_limits` | `object[]` | Yes | — |
+| `org_details` | `object \| null` | No | — |
+| `team_details` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="rate_limits full type">
+
+```ts
+{
+  type: string,
+  unit: string,
+  threshold: number,
+  is_pooled: boolean,
+  service_tier: string,
+  baseline_threshold: number
+}[]
+```
+</Accordion>
+
+<Accordion title="org_details full type">
+
+```ts
+{
+  added_at: string,
+  last_used_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team_details full type">
+
+```ts
+{
+  id: string,
+  team_id: string,
+  team_name: string,
+  added_at: string,
+  last_used_at: string | null,
+  rate_limits: {
+    type: string,
+    unit: string,
+    threshold: number,
+    is_pooled: boolean,
+    service_tier: string,
+    baseline_threshold: number
+  }[],
+  cost_per_million_input_tokens: number | string | null,
+  cost_per_million_output_tokens: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ### list
 
@@ -259,6 +1483,37 @@ await corsair.baseten.api.modelApis.list({ limit: 20, addedOnly: true });
 
 ## Models
 
+### delete
+
+`models.delete`
+
+Deletes a model by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.models.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
 ### get
 
 `models.get`
@@ -336,6 +1591,247 @@ await corsair.baseten.api.models.list({});
   instance_type_name: string,
   team_name: string
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTeam
+
+`models.listTeam`
+
+Gets all models
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.models.listTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```ts
+{
+  id: string,
+  created_at: string,
+  name: string,
+  deployments_count: number,
+  production_deployment_id: string | null,
+  development_deployment_id: string | null,
+  instance_type_name: string,
+  team_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`models.update`
+
+Updates a model by ID
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.models.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `modelId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `deployments_count` | `number` | Yes | — |
+| `production_deployment_id` | `string \| null` | Yes | — |
+| `development_deployment_id` | `string \| null` | Yes | — |
+| `instance_type_name` | `string` | Yes | — |
+| `team_name` | `string` | Yes | — |
+
+
+
+---
+
+## Regions
+
+### list
+
+`regions.list`
+
+Lists regions available to the organization
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.regions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="regions full type">
+
+```ts
+{
+  slug: string,
+  display_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Replicas
+
+### get
+
+`replicas.get`
+
+Gets a replica in a deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.replicas.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `deploymentId` | `string` | Yes | — |
+| `replicaId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `deployment_name` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `terminated_at` | `string \| null` | Yes | — |
+| `age_seconds` | `number` | Yes | — |
+| `restart_count` | `number \| null` | Yes | — |
+
+
+
+---
+
+### list
+
+`replicas.list`
+
+Lists replicas for a deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.replicas.list({ modelId: 'model_example', deploymentId: 'deployment_example', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `deploymentId` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `statuses` | `(STARTING \| ACTIVE \| UNHEALTHY \| TERMINATING \| TERMINATED \| UNKNOWN)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  deployment_id: string,
+  deployment_name: string,
+  status: string,
+  created_at: string,
+  terminated_at: string | null,
+  age_seconds: number,
+  restart_count: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  has_more: boolean,
+  cursor?: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>

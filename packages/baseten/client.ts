@@ -6,12 +6,16 @@ export async function requestBaseten<Output>(
 	key: string,
 	options: ApiRequestOptions,
 	output: z.ZodType<Output>,
+	target?: 'inference',
 ): Promise<Output> {
 	let response: unknown;
 	try {
 		response = await request<unknown>(
 			{
-				BASE: 'https://api.baseten.co/v1',
+				BASE:
+					target === 'inference'
+						? 'https://inference.baseten.co'
+						: 'https://api.baseten.co/v1',
 				VERSION: '1',
 				WITH_CREDENTIALS: false,
 				CREDENTIALS: 'omit',

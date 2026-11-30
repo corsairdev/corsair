@@ -1,8 +1,9 @@
 displayName: Baseten
 domain: baseten.co
-description: Read models, deployment status, and the managed Model APIs catalog through Baseten.
+description: Inspect and manage models, deployments, replicas, and chains, and call managed inference APIs.
 overviewNote: |
   Create an API key in your Baseten workspace. Use models.list to find a model ID and deployments.list to see its deployments. The modelApis.list operation reads the managed Model APIs catalog. When the response has pagination.has_more, pass pagination.cursor to fetch the next page.
+  Inference calls return a single JSON response and can incur model usage. Deployment activation may start compute.
 examples:
   read:
     path: models.list
@@ -19,3 +20,13 @@ apiExamples:
     args: {modelId: model_example, deploymentId: deployment_example}
   modelApis.list:
     args: {limit: 20, addedOnly: true}
+  replicas.list:
+    args: {"modelId": "model_example", "deploymentId": "deployment_example", "limit": 10}
+  deployments.activate:
+    args: {"modelId": "model_example", "deploymentId": "deployment_example"}
+  inference.chatCompletions:
+    args: {"body": {"model": "model_example", "messages": [{"role": "user", "content": "Hello"}]}}
+  inference.responses:
+    args: {"body": {"model": "model_example", "input": "Hello"}}
+  inference.messages:
+    args: {"body": {"model": "model_example", "max_tokens": 100, "messages": [{"role": "user", "content": "Hello"}]}}

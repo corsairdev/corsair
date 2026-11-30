@@ -2,6 +2,11 @@ import type { z } from 'zod';
 import type { BasetenContext } from '..';
 import { requestBaseten } from '../client';
 import {
+	additionalEndpoints,
+	additionalMeta,
+	additionalSchemas,
+} from './additional';
+import {
 	BasetenEndpointInputSchemas as inputs,
 	BasetenEndpointOutputSchemas as outputs,
 } from './types';
@@ -85,12 +90,18 @@ async function listModelApis(
 }
 
 export const endpoints = {
-	models: { list: listModels, get: getModel },
-	deployments: { list: listDeployments, get: getDeployment },
-	modelApis: { list: listModelApis },
+	...additionalEndpoints,
+	models: { ...additionalEndpoints.models, list: listModels, get: getModel },
+	deployments: {
+		...additionalEndpoints.deployments,
+		list: listDeployments,
+		get: getDeployment,
+	},
+	modelApis: { ...additionalEndpoints.modelApis, list: listModelApis },
 } as const;
 
 export const endpointSchemas = {
+	...additionalSchemas,
 	'models.list': { input: inputs.listModels, output: outputs.listModels },
 	'models.get': { input: inputs.getModel, output: outputs.getModel },
 	'deployments.list': {
@@ -108,6 +119,7 @@ export const endpointSchemas = {
 } as const;
 
 export const endpointMeta = {
+	...additionalMeta,
 	'models.list': {
 		riskLevel: 'read',
 		description: 'List models in the organization, optionally by exact name.',
