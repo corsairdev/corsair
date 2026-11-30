@@ -5,46 +5,41 @@ import type { z } from 'zod';
 export const DATABUDDY_API_URL = 'https://api.databuddy.cc';
 export const DATABUDDY_BASKET_URL = 'https://basket.databuddy.cc';
 
-const MAX_MESSAGE = 300;
-
-function text(value: unknown): string | undefined {
-	if (typeof value !== 'string' || !value.trim()) return undefined;
-	const clean = value.replace(/\s+/g, ' ').trim();
-	return clean.length > MAX_MESSAGE ? `${clean.slice(0, MAX_MESSAGE)}…` : clean;
+/** A code, field path or request id: short, no spaces, nothing that reads as a value. */
+function identifier(value: unknown): string | undefined {
+	if (typeof value !== 'string') return undefined;
+	return /^[A-Za-z0-9_.[\]-]{1,80}$/.test(value) ? value : undefined;
 }
 
 /**
  * Builds a short error message from Databuddy's error body: the stable `code`,
- * the message, the request id and, for validation failures, which fields failed.
- * Field values, headers and the rest of the body are left out, so a key or
- * customer data the provider echoes back never reaches logs.
+ * the names of the fields that failed validation and the request id. The
+ * provider's message text, field values and the rest of the body are left
+ * out: they can quote what was sent (an email, a query), and logs keep errors.
  */
 export function databuddyErrorMessage(status: number, body: unknown): string {
 	const parts = [`Databuddy request failed (HTTP ${status})`];
 	if (body && typeof body === 'object' && !Array.isArray(body)) {
 		const record = body as Record<string, unknown>;
-		const code = text(record.code);
-		const message = text(record.error) ?? text(record.message);
+		const code = identifier(record.code);
 		if (code) parts.push(code);
-		if (message) parts.push(message);
 		const issues = (record.data as { issues?: unknown } | undefined)?.issues;
 		const details = Array.isArray(issues) ? issues : record.details;
 		if (Array.isArray(details)) {
 			const fields = details
-				.slice(0, 5)
+				.slice(0, 10)
 				.map((issue) => {
 					if (!issue || typeof issue !== 'object') return undefined;
 					const item = issue as Record<string, unknown>;
 					const path = Array.isArray(item.path)
-						? item.path.join('.')
-						: text(item.field);
-					const why = text(item.message);
-					return path ? `${path}: ${why ?? 'invalid'}` : why;
+						? item.path.map(String).join('.')
+						: item.field;
+					return identifier(path);
 				})
 				.filter(Boolean);
-			if (fields.length) parts.push(`fields: ${fields.join('; ')}`);
+			if (fields.length) parts.push(`invalid fields: ${fields.join(', ')}`);
 		}
-		const requestId = text(record.requestId);
+		const requestId = identifier(record.requestId);
 		if (requestId) parts.push(`request ${requestId}`);
 	}
 	return parts.join(' - ');

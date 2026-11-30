@@ -149,7 +149,7 @@ describe('events (Basket API)', () => {
 		});
 		const events = [
 			{ name: 'purchase', properties: { value: 9.99 }, websiteId: 'web_1' },
-			{ name: 'x' },
+			{ name: '' },
 		];
 		await expect(api.events.track({ events })).resolves.toMatchObject({
 			count: 1,
@@ -226,6 +226,19 @@ describe('generated routes', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
+	it('refuses a field the route forbids instead of forwarding it', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			api.funnels.getAnalyticsByLink({
+				funnelId: 'funnel_1',
+				websiteId: 'web_1',
+				linkId: 'link_1',
+				filters: [{ field: 'country', operator: 'eq', value: 'US' }],
+			} as never),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
 	it('sends GET routes without a body', async () => {
 		const fetchMock = mockFetch({ id: 'key_1', scopes: ['read:data'] });
 		await expect(api.apiKeys.self({})).resolves.toMatchObject({ id: 'key_1' });
@@ -253,45 +266,54 @@ describe('errors', () => {
 		expect((error as ApiError).status).toBe(403);
 		expect((error as ApiError).body).toBeUndefined();
 		expect((error as ApiError).message).toBe(
-			'Databuddy request failed (HTTP 403) - ACCESS_DENIED - Access denied - request req_1',
+			'Databuddy request failed (HTTP 403) - ACCESS_DENIED - request req_1',
 		);
 		expect(JSON.stringify(error)).not.toContain(key);
 	});
 
-	it('leaves 429 retries to core (maxRetries 0) and keeps Retry-After', async () => {
+	it('leaves 429 retries to core and keeps Retry-After on the final error', async () => {
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () =>
+				Response.json(
+					{ success: false, code: 'RATE_LIMITED', retryAfter: 0 },
+					{ status: 429, headers: { 'Retry-After': '0' } },
+				),
+			);
+		const error = await api.analytics.listWebsites({}).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(429);
+		expect((error as ApiError).retryAfter).toBe(0);
+		// One attempt plus core's three retries; the plugin's handler adds none.
+		expect(fetchMock).toHaveBeenCalledTimes(4);
 		const handlers = plugin.errorHandlers ?? {};
-		const limited = new ApiError(
-			{ method: 'GET', url: '/v1/query/websites' },
-			{ url: '', ok: false, status: 429, statusText: '', body: undefined },
-			'limited',
-			{ retryAfter: 8 },
-		);
-		expect(handlers.RATE_LIMIT_ERROR?.match(limited, {} as never)).toBe(true);
 		await expect(
-			handlers.RATE_LIMIT_ERROR?.handler(limited, {} as never),
+			handlers.RATE_LIMIT_ERROR?.handler(error as ApiError, {} as never),
 		).resolves.toEqual({ maxRetries: 0 });
-	});
+	}, 30_000);
 
-	it('names the failed fields of a validation error without their values', () => {
+	it('keeps codes and field names but no provider text or values', () => {
+		const sentinel = 'jane@example.com';
 		const message = databuddyErrorMessage(400, {
 			defined: true,
 			code: 'BAD_REQUEST',
 			status: 400,
-			message: 'Input validation failed',
+			message: `No profile for ${sentinel}`,
+			error: `Unknown visitor ${sentinel}`,
 			data: {
 				issues: [
 					{
 						path: ['organizationId'],
-						message: 'Invalid input: expected string, received undefined',
-						input: 'secret-value',
+						message: `expected string, got ${sentinel}`,
+						input: sentinel,
 					},
 				],
 			},
 		});
 		expect(message).toBe(
-			'Databuddy request failed (HTTP 400) - BAD_REQUEST - Input validation failed - fields: organizationId: Invalid input: expected string, received undefined',
+			'Databuddy request failed (HTTP 400) - BAD_REQUEST - invalid fields: organizationId',
 		);
-		expect(message).not.toContain('secret-value');
+		expect(message).not.toContain(sentinel);
 	});
 
 	it('reads the query API error shape', () => {
@@ -304,7 +326,7 @@ describe('errors', () => {
 				details: [{ field: 'parameters[0]', message: 'Unknown query type' }],
 			}),
 		).toBe(
-			'Databuddy request failed (HTTP 400) - VALIDATION_ERROR - Unknown query type: summary - fields: parameters[0]: Unknown query type - request req_2',
+			'Databuddy request failed (HTTP 400) - VALIDATION_ERROR - invalid fields: parameters[0] - request req_2',
 		);
 	});
 
@@ -324,6 +346,7 @@ describe('risk levels', () => {
 		['links.list', 'read'],
 		['flags.create', 'write'],
 		['events.track', 'write'],
+		['statusPage.verifyCustomDomain', 'write'],
 		['flags.delete', 'destructive'],
 		['alarms.test', 'destructive'],
 		['apiKeys.revokeSelf', 'destructive'],

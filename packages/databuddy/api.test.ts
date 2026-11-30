@@ -101,11 +101,15 @@ liveIt('creates and deletes a short link', async () => {
 		targetUrl: 'https://example.com/corsair',
 	});
 	const id = String(link.id);
-	const page = await api.links.paginated({ organizationId, limit: 5 });
-	expect(page.items?.some((item) => item.id === id)).toBe(true);
-	await expect(api.links.delete({ id })).resolves.toMatchObject({
-		success: true,
-	});
+	try {
+		const page = await api.links.paginated({ organizationId, limit: 5 });
+		expect(page.items?.some((item) => item.id === id)).toBe(true);
+	} finally {
+		// The link belongs to the organization, so deleting the website leaves it.
+		await expect(api.links.delete({ id })).resolves.toMatchObject({
+			success: true,
+		});
+	}
 });
 
 liveIt('reports a missing record with its status and code', async () => {

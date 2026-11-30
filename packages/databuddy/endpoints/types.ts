@@ -212,30 +212,33 @@ export const CompileOutputSchema = z.looseObject({
 
 const eventProperties = z
 	.record(z.string(), z.json())
-	.describe('Event properties (at most 50 keys, 32 KB serialized).');
+	.describe(
+		'Event properties (Basket accepts at most 50 keys, 32 KB serialized).',
+	);
 
+// Per-event limits (name 1-256 characters, 50 properties, ...) are left to Basket:
+// it stores the valid events of a batch and lists the others in `rejected`.
 const event = z.looseObject({
-	name: z.string().min(1).max(256).describe('Event name, such as purchase.'),
+	name: z.string().describe('Event name, 1-256 characters, such as purchase.'),
 	properties: eventProperties.optional(),
 	eventId: z
 		.string()
-		.max(512)
 		.optional()
 		.describe('Your own event ID; repeats are dropped.'),
-	path: z.string().max(2048).optional(),
-	anonymousId: z.string().max(256).optional(),
+	path: z.string().optional(),
+	anonymousId: z.string().optional(),
 	profileId: z
 		.string()
 		.optional()
 		.describe('Your own user ID, for identity stitching.'),
 	anonymizeVisitorIds: z.union([z.boolean(), z.literal('auto')]).optional(),
-	sessionId: z.string().max(256).optional(),
+	sessionId: z.string().optional(),
 	timestamp: z
 		.union([z.number(), z.string()])
 		.optional()
 		.describe('Unix milliseconds or an ISO date; defaults to now.'),
-	namespace: z.string().max(64).optional(),
-	source: z.string().max(64).optional(),
+	namespace: z.string().optional(),
+	source: z.string().optional(),
 	websiteId: z
 		.string()
 		.optional()

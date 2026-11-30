@@ -6,7 +6,7 @@ domain: "databuddy.cc"
 description: "Cookieless product analytics on Databuddy: analytics reports and read-only SQL, custom events and identities, session replays, websites, feature flags and target groups, funnels, goals, annotations, short links, uptime monitors, alarms, status pages and incidents, and visitor-data export and deletion (133 operations)."
 recommendedAuth: "api_key"
 overviewNote: |
-  Create an organization API key in Databuddy under Organization settings > API keys and pick its scopes: read:data for analytics, SQL and replays, track:events for events.*, read:links and write:links, read:monitors and write:monitors, read:status_pages and write:status_pages, manage:websites, manage:flags, delete:visitor_data. Each operation names the scope it needs. apiKeys.self shows the key's scopes and organization.
+  Create an organization API key in Databuddy under Organization settings > API keys and pick its scopes: read:data for analytics, SQL and replays, track:events for events.*, read:links and write:links, read:monitors and write:monitors, read:status_pages and write:status_pages, read:flags, manage:flags, manage:websites, delete:visitor_data. Where Databuddy's spec names the scope a route needs, the operation's description repeats it; the others only name the permission Databuddy checks. apiKeys.self shows the key's scopes and organization.
 
   - **Reports.** analytics.listWebsites gives website IDs; analytics.query runs one report or a batch of up to 25 with a date preset or range, filters, granularity and page/limit paging. The top-level success only means the request was valid: check each parameter's success too.
   - **Events** go to the Basket API (basket.databuddy.cc) with the same key. events.track takes a list; events that fail validation come back in rejected while the others are stored.
@@ -31,7 +31,7 @@ apiExamples:
   alarms.test:
     args: {"alarmId": "alarm_123"}
   alarms.update:
-    args: {"alarmId": "alarm_123"}
+    args: {"alarmId": "alarm_123", "enabled": false}
   analytics.compile:
     args: {"type": "summary_metrics", "projectId": "web_123", "from": "2026-11-01", "to": "2026-11-07"}
   analytics.listQueryTypes:
@@ -41,7 +41,7 @@ apiExamples:
   analytics.query:
     args: {"scope": {"website_id": "web_123", "timezone": "UTC"}, "report": {"parameters": ["summary_metrics", "top_pages"], "preset": "last_7d", "limit": 10}}
   annotations.create:
-    args: {"annotationType": "point", "xValue": "2026-11-01", "websiteId": "web_123", "chartType": "metrics", "chartContext": {"dateRange": {"start_date": "start_date_1", "end_date": "end_date_1", "granularity": "hourly"}}, "text": "Pricing page launch"}
+    args: {"annotationType": "point", "xValue": "2026-11-01", "websiteId": "web_123", "chartType": "metrics", "chartContext": {"dateRange": {"start_date": "2026-11-01", "end_date": "2026-11-07", "granularity": "hourly"}}, "text": "Pricing page launch"}
   annotations.delete:
     args: {"id": "id_123"}
   annotations.getById:
@@ -51,7 +51,7 @@ apiExamples:
   annotations.list:
     args: {"websiteId": "web_123", "chartType": "metrics"}
   annotations.update:
-    args: {"id": "id_123"}
+    args: {"id": "id_123", "text": "Pricing page launch (v2)"}
   apiKeys.revokeSelf:
     args: {}
   apiKeys.self:
@@ -83,7 +83,7 @@ apiExamples:
   flags.stats:
     args: {"websiteId": "web_123"}
   flags.update:
-    args: {"id": "id_123"}
+    args: {"id": "id_123", "rolloutPercentage": 25}
   funnels.bulkAnalytics:
     args: {"funnelIds": ["funnel_123"], "websiteId": "web_123"}
   funnels.create:
@@ -101,7 +101,7 @@ apiExamples:
   funnels.list:
     args: {"websiteId": "web_123"}
   funnels.update:
-    args: {"id": "id_123"}
+    args: {"id": "id_123", "name": "Signup funnel"}
   goals.bulkAnalytics:
     args: {"goalIds": ["goal_123"], "websiteId": "web_123"}
   goals.create:
@@ -115,7 +115,7 @@ apiExamples:
   goals.list:
     args: {"websiteId": "web_123"}
   goals.update:
-    args: {"id": "id_123"}
+    args: {"id": "id_123", "name": "Visited pricing"}
   linkFolders.create:
     args: {"name": "Launch"}
   linkFolders.delete:
@@ -123,7 +123,7 @@ apiExamples:
   linkFolders.list:
     args: {}
   linkFolders.update:
-    args: {"id": "id_123"}
+    args: {"id": "id_123", "name": "Launch links"}
   links.clickCounts:
     args: {"ids": ["id_123"]}
   links.conversions:
@@ -139,7 +139,7 @@ apiExamples:
   links.paginated:
     args: {}
   links.update:
-    args: {"id": "id_123"}
+    args: {"id": "id_123", "targetUrl": "https://example.com/launch-v2"}
   organizations.clearExpiredInvitations:
     args: {"organizationId": "org_123"}
   organizations.getBillingContext:
@@ -165,7 +165,7 @@ apiExamples:
   replays.status:
     args: {"sessionId": "session_123", "websiteId": "web_123"}
   sql.query:
-    args: {"sql": "SELECT path, count() AS views FROM analytics.events GROUP BY path ORDER BY views DESC LIMIT 10", "websiteId": "web_123"}
+    args: {"sql": "SELECT path, count() AS views FROM analytics.events WHERE event_name = 'screen_view' GROUP BY path ORDER BY views DESC LIMIT 10", "websiteId": "web_123"}
   sql.schema:
     args: {}
   statusPage.addMonitor:
@@ -203,11 +203,11 @@ apiExamples:
   statusPage.transfer:
     args: {"statusPageId": "page_123", "targetOrganizationId": "org_456"}
   statusPage.update:
-    args: {"statusPageId": "page_123"}
+    args: {"statusPageId": "page_123", "description": "Status of Acme services"}
   statusPage.updateIncident:
     args: {"incidentId": "incident_123", "status": "investigating", "message": "We are looking into it."}
   statusPage.updateMonitorSettings:
-    args: {"monitorId": "page_monitor_123"}
+    args: {"monitorId": "page_monitor_123", "hideUrl": true}
   statusPage.verifyCustomDomain:
     args: {"statusPageId": "page_123"}
   targetGroups.create:
@@ -217,7 +217,7 @@ apiExamples:
   targetGroups.list:
     args: {"websiteId": "web_123"}
   targetGroups.update:
-    args: {"id": "id_123"}
+    args: {"id": "id_123", "description": "Beta testers"}
   tracker.getCurrentVersions:
     args: {}
   tracker.listVersions:
@@ -241,7 +241,7 @@ apiExamples:
   uptime.transfer:
     args: {"scheduleId": "schedule_123", "targetOrganizationId": "org_456"}
   uptime.updateSchedule:
-    args: {"scheduleId": "schedule_123"}
+    args: {"scheduleId": "schedule_123", "granularity": "five_minutes"}
   visitorData.delete:
     args: {"websiteId": "web_123", "visitorId": "anon_123"}
   visitorData.deleteGroup:
@@ -287,4 +287,4 @@ apiExamples:
   websites.update:
     args: {"id": "id_123", "name": "Launch"}
   websites.updateSettings:
-    args: {"id": "id_123"}
+    args: {"id": "id_123", "settings": {"reportingTimezone": "Europe/Berlin"}}

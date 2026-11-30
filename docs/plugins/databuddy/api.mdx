@@ -268,7 +268,7 @@ Updates an existing alarm and its destinations.
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.alarms.update({ alarmId: 'alarm_123' });
+await corsair.databuddy.api.alarms.update({ alarmId: 'alarm_123', enabled: false });
 ```
 
 **Input**
@@ -683,7 +683,7 @@ await corsair.databuddy.api.annotations.create({
 	websiteId: 'web_123',
 	chartType: 'metrics',
 	chartContext: {
-		dateRange: { start_date: 'start_date_1', end_date: 'end_date_1', granularity: 'hourly' },
+		dateRange: { start_date: '2026-11-01', end_date: '2026-11-07', granularity: 'hourly' },
 	},
 	text: 'Pricing page launch',
 });
@@ -1030,7 +1030,7 @@ Updates an annotation. Members can update their own annotations; owners, admins 
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.annotations.update({ id: 'id_123' });
+await corsair.databuddy.api.annotations.update({ id: 'id_123', text: 'Pricing page launch (v2)' });
 ```
 
 **Input**
@@ -1180,7 +1180,7 @@ await corsair.databuddy.api.apiKeys.self({});
 
 `apiKeys.verify`
 
-Validates an API key (from header or body) and optionally checks scopes. Can be used without auth to test a key.
+Validates an API key (from header or body) and optionally checks scopes. Can be used without auth to test a key. Through this plugin the call still needs a configured key; pass the key to check as secret.
 
 **Risk:** `read`
 
@@ -2032,7 +2032,7 @@ Updates an existing flag. Requires scope update permission.
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.flags.update({ id: 'id_123' });
+await corsair.databuddy.api.flags.update({ id: 'id_123', rolloutPercentage: 25 });
 ```
 
 **Input**
@@ -2476,6 +2476,8 @@ await corsair.databuddy.api.funnels.getAnalytics({ funnelId: 'funnel_123', websi
 |------|------|----------|-------------|
 | `startDate` | `string` | No | — |
 | `endDate` | `string` | No | — |
+| `organizationWebsiteIds` | `never` | No | — |
+| `organizationId` | `never` | No | — |
 | `cohort` | `object` | No | Read-only cohort. Funnel filters select first-step visitors; subsequent ordered steps may have different context. Goal filters select page-view visitors and matching completions. Saved filters are ANDed. trait:&lt;key&gt; uses current resolved-user traits with equals/not_equals/in/not_in; requires authenticated website read. Use the referrer breakdown tool to compare source groups. These are visitors, not attempts. |
 | `breakdown` | `object` | No | Break down conversions by one current identified-user trait: &#123;key,n&#125;. Private website read required; caches bypassed. |
 | `filters` | `object[]` | No | — |
@@ -2777,6 +2779,11 @@ await corsair.databuddy.api.funnels.getAnalyticsByLink({ funnelId: 'funnel_123',
 |------|------|----------|-------------|
 | `startDate` | `string` | No | — |
 | `endDate` | `string` | No | — |
+| `organizationWebsiteIds` | `never` | No | — |
+| `organizationId` | `never` | No | — |
+| `cohort` | `never` | No | — |
+| `breakdown` | `never` | No | — |
+| `filters` | `never` | No | — |
 | `funnelId` | `string` | Yes | — |
 | `websiteId` | `string` | Yes | — |
 | `singleWebsite` | `boolean` | No | true answers a funnel with a step on another website as not found. For callers whose saved results are read with access to this website alone. |
@@ -2934,7 +2941,10 @@ await corsair.databuddy.api.funnels.getAnalyticsByReferrer({ funnelId: 'funnel_1
 |------|------|----------|-------------|
 | `startDate` | `string` | No | — |
 | `endDate` | `string` | No | — |
+| `organizationWebsiteIds` | `never` | No | — |
+| `organizationId` | `never` | No | — |
 | `cohort` | `object` | No | Read-only cohort. Funnel filters select first-step visitors; subsequent ordered steps may have different context. Goal filters select page-view visitors and matching completions. Saved filters are ANDed. trait:&lt;key&gt; uses current resolved-user traits with equals/not_equals/in/not_in; requires authenticated website read. Use the referrer breakdown tool to compare source groups. These are visitors, not attempts. |
+| `breakdown` | `never` | No | — |
 | `filters` | `object[]` | No | — |
 | `funnelId` | `string` | Yes | — |
 | `websiteId` | `string` | Yes | — |
@@ -3249,7 +3259,7 @@ Updates an existing funnel. Requires website update permission.
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.funnels.update({ id: 'id_123' });
+await corsair.databuddy.api.funnels.update({ id: 'id_123', name: 'Signup funnel' });
 ```
 
 **Input**
@@ -3375,6 +3385,8 @@ await corsair.databuddy.api.goals.bulkAnalytics({
 |------|------|----------|-------------|
 | `startDate` | `string` | No | — |
 | `endDate` | `string` | No | — |
+| `organizationWebsiteIds` | `never` | No | — |
+| `organizationId` | `never` | No | — |
 | `cohort` | `object` | No | Read-only cohort. Funnel filters select first-step visitors; subsequent ordered steps may have different context. Goal filters select page-view visitors and matching completions. Saved filters are ANDed. trait:&lt;key&gt; uses current resolved-user traits with equals/not_equals/in/not_in; requires authenticated website read. Use the referrer breakdown tool to compare source groups. These are visitors, not attempts. |
 | `breakdown` | `object` | No | Break down conversions by one current identified-user trait: &#123;key,n&#125;. Private website read required; caches bypassed. |
 | `filters` | `object[]` | No | — |
@@ -3703,6 +3715,8 @@ await corsair.databuddy.api.goals.getAnalytics({ goalId: 'goal_123', websiteId: 
 |------|------|----------|-------------|
 | `startDate` | `string` | No | — |
 | `endDate` | `string` | No | — |
+| `organizationWebsiteIds` | `never` | No | — |
+| `organizationId` | `never` | No | — |
 | `cohort` | `object` | No | Read-only cohort. Funnel filters select first-step visitors; subsequent ordered steps may have different context. Goal filters select page-view visitors and matching completions. Saved filters are ANDed. trait:&lt;key&gt; uses current resolved-user traits with equals/not_equals/in/not_in; requires authenticated website read. Use the referrer breakdown tool to compare source groups. These are visitors, not attempts. |
 | `breakdown` | `object` | No | Break down conversions by one current identified-user trait: &#123;key,n&#125;. Private website read required; caches bypassed. |
 | `filters` | `object[]` | No | — |
@@ -4101,7 +4115,7 @@ Updates an existing goal. Requires website update permission.
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.goals.update({ id: 'id_123' });
+await corsair.databuddy.api.goals.update({ id: 'id_123', name: 'Visited pricing' });
 ```
 
 **Input**
@@ -4174,7 +4188,7 @@ await corsair.databuddy.api.goals.update({ id: 'id_123' });
 
 `linkFolders.create`
 
-Creates a folder used to organize short links. Requires write:links scope. API key scope: write:links.
+Creates a folder used to organize short links. Requires write:links scope.
 
 **Risk:** `write`
 
@@ -4213,7 +4227,7 @@ await corsair.databuddy.api.linkFolders.create({ name: 'Launch' });
 
 `linkFolders.delete`
 
-Deletes a link folder and moves contained links to Unfiled. Requires write:links scope. API key scope: write:links.
+Deletes a link folder and moves contained links to Unfiled. Requires write:links scope.
 
 **Risk:** `destructive`
 
@@ -4243,7 +4257,7 @@ await corsair.databuddy.api.linkFolders.delete({ id: 'id_123' });
 
 `linkFolders.list`
 
-Returns folders used to organize short links inside an organization. Requires read:links scope. API key scope: read:links.
+Returns folders used to organize short links inside an organization. Requires read:links scope.
 
 **Risk:** `read`
 
@@ -4287,12 +4301,12 @@ await corsair.databuddy.api.linkFolders.list({});
 
 `linkFolders.update`
 
-Updates a link folder. Requires write:links scope. API key scope: write:links.
+Updates a link folder. Requires write:links scope.
 
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.linkFolders.update({ id: 'id_123' });
+await corsair.databuddy.api.linkFolders.update({ id: 'id_123', name: 'Launch links' });
 ```
 
 **Input**
@@ -4328,7 +4342,7 @@ await corsair.databuddy.api.linkFolders.update({ id: 'id_123' });
 
 `links.clickCounts`
 
-Returns lifetime clicks and clicks in the last 7 days for up to 100 of the organization's links in one call. Links that aren't the organization's are left out. Requires read:links scope. API key scope: read:links.
+Returns lifetime clicks and clicks in the last 7 days for up to 100 of the organization's links in one call. Links that aren't the organization's are left out. Requires read:links scope.
 
 **Risk:** `read`
 
@@ -4369,7 +4383,7 @@ await corsair.databuddy.api.links.clickCounts({
 
 `links.conversions`
 
-For one short link and range: the visitors who arrived on the organization's website through it, matched on exactly the UTMs its destination sets (a visit carrying any UTM the link leaves unset doesn't match), and how many of them reached each active goal and each step of the most recently changed funnels. sameUtms lists the organization's other links to that website with the same UTMs, whose visitors can't be told apart and are counted here too. For revenue from the same visitors, read revenue_overview filtered by arrived_via_link with this link's ID. Status untagged means the destination sets no UTMs; elsewhere means it isn't one of the organization's websites. Requires read:links scope and website read permission. API key scope: read:links.
+For one short link and range: the visitors who arrived on the organization's website through it, matched on exactly the UTMs its destination sets (a visit carrying any UTM the link leaves unset doesn't match), and how many of them reached each active goal and each step of the most recently changed funnels. sameUtms lists the organization's other links to that website with the same UTMs, whose visitors can't be told apart and are counted here too. For revenue from the same visitors, read revenue_overview filtered by arrived_via_link with this link's ID. Status untagged means the destination sets no UTMs; elsewhere means it isn't one of the organization's websites. Requires read:links scope and website read permission.
 
 **Risk:** `read`
 
@@ -4449,7 +4463,7 @@ await corsair.databuddy.api.links.conversions({ startDate: '2026-11-01', endDate
 
 `links.create`
 
-Creates a new short link. To file it, pass folderId for an existing folder, or folder (&#123; name, slug? &#125;) to use the folder with that slug and create it if missing; the slug defaults to one derived from name. Requires write:links scope. API key scope: write:links.
+Creates a new short link. To file it, pass folderId for an existing folder, or folder (&#123; name, slug? &#125;) to use the folder with that slug and create it if missing; the slug defaults to one derived from name. Requires write:links scope.
 
 **Risk:** `write`
 
@@ -4533,7 +4547,7 @@ await corsair.databuddy.api.links.create({ name: 'Launch', targetUrl: 'https://e
 
 `links.delete`
 
-Deletes a link by id. Requires write:links scope. API key scope: write:links.
+Deletes a link by id. Requires write:links scope.
 
 **Risk:** `destructive`
 
@@ -4563,7 +4577,7 @@ await corsair.databuddy.api.links.delete({ id: 'id_123' });
 
 `links.get`
 
-Returns a single link by id; the organization is resolved from the link. Requires read:links scope. API key scope: read:links.
+Returns a single link by id; the organization is resolved from the link. Requires read:links scope.
 
 **Risk:** `read`
 
@@ -4616,7 +4630,7 @@ await corsair.databuddy.api.links.get({ id: 'id_123' });
 
 `links.list`
 
-Returns up to the 1000 most recent links for the organization. Optional organizationId defaults to the active organization from the session. Use the paginated endpoint for larger organizations. Requires read:links scope. API key scope: read:links.
+Returns up to the 1000 most recent links for the organization. Optional organizationId defaults to the active organization from the session. Use the paginated endpoint for larger organizations. Requires read:links scope.
 
 **Risk:** `read`
 
@@ -4681,7 +4695,7 @@ await corsair.databuddy.api.links.list({});
 
 `links.paginated`
 
-Returns a page of links for the organization with server-side search, sort, type filter, and offset pagination. Set includeTotal only when an exact filtered count is needed. Requires read:links scope. API key scope: read:links.
+Returns a page of links for the organization with server-side search, sort, type filter, and offset pagination. Set includeTotal only when an exact filtered count is needed. Requires read:links scope.
 
 **Risk:** `read`
 
@@ -4759,12 +4773,12 @@ await corsair.databuddy.api.links.paginated({});
 
 `links.update`
 
-Updates an existing link. Requires write:links scope. API key scope: write:links.
+Updates an existing link. Requires write:links scope.
 
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.links.update({ id: 'id_123' });
+await corsair.databuddy.api.links.update({ id: 'id_123', targetUrl: 'https://example.com/launch-v2' });
 ```
 
 **Input**
@@ -5381,7 +5395,7 @@ await corsair.databuddy.api.replays.issues({ websiteId: 'web_123' });
 
 `replays.list`
 
-Lists recordings by identified-user email, profile id, current traits, recording start time, and behavior. Requires website read permission (read:data for API keys) and replay enabled. Check hasMore and truncated before treating results as exhaustive. API key scope: read:data.
+Lists recordings by identified-user email, profile id, current traits, recording start time, and behavior. Requires website read permission (read:data for API keys) and replay enabled. Check hasMore and truncated before treating results as exhaustive.
 
 **Risk:** `read`
 
@@ -5606,12 +5620,12 @@ await corsair.databuddy.api.replays.status({ sessionId: 'session_123', websiteId
 
 `sql.query`
 
-Runs one read-only ClickHouse SELECT or WITH query over the selected websites. Pass websiteId or websiteIds. All sites must belong to one organization and the caller needs read permission for each (read:data for API keys). Returns up to limit rows (default 10000, at most 50000); truncated is true when the query had more. Queries stop after 20 seconds, 5 GB read, or a 10 MB result. GET /sql/schema lists the tables and columns. API key scope: read:data.
+Runs one read-only ClickHouse SELECT or WITH query over the selected websites. Pass websiteId or websiteIds. All sites must belong to one organization and the caller needs read permission for each (read:data for API keys). Returns up to limit rows (default 10000, at most 50000); truncated is true when the query had more. Queries stop after 20 seconds, 5 GB read, or a 10 MB result. GET /sql/schema lists the tables and columns.
 
 **Risk:** `read`
 
 ```ts
-await corsair.databuddy.api.sql.query({ sql: 'SELECT path, count() AS views FROM analytics.events GROUP BY path ORDER BY views DESC LIMIT 10', websiteId: 'web_123' });
+await corsair.databuddy.api.sql.query({ sql: 'SELECT path, count() AS views FROM analytics.events WHERE event_name = \'screen_view\' GROUP BY path ORDER BY views DESC LIMIT 10', websiteId: 'web_123' });
 ```
 
 **Input**
@@ -5700,7 +5714,7 @@ await corsair.databuddy.api.sql.schema({});
 
 `statusPage.addMonitor`
 
-Adds a monitor to a status page. Requires write:status_pages scope. API key scope: write:status_pages.
+Adds a monitor to a status page. Requires write:status_pages scope.
 
 **Risk:** `write`
 
@@ -5726,7 +5740,7 @@ await corsair.databuddy.api.statusPage.addMonitor({ statusPageId: 'page_123', up
 
 `statusPage.create`
 
-Creates a status page. Requires write:status_pages scope. API key scope: write:status_pages.
+Creates a status page. Requires write:status_pages scope.
 
 **Risk:** `write`
 
@@ -5759,7 +5773,7 @@ await corsair.databuddy.api.statusPage.create({ name: 'Launch', slug: 'slug-1' }
 
 `statusPage.createAssetUploadUrl`
 
-Returns a short-lived presigned URL for uploading a status page logo or favicon. Requires write:status_pages scope. API key scope: write:status_pages.
+Returns a short-lived presigned URL for uploading a status page logo or favicon. Requires write:status_pages scope.
 
 **Risk:** `write`
 
@@ -5792,7 +5806,7 @@ await corsair.databuddy.api.statusPage.createAssetUploadUrl({
 
 `statusPage.createIncident`
 
-Creates a new status page incident. Requires write:status_pages scope. Publishes the incident on the public status page. API key scope: write:status_pages.
+Creates a new status page incident. Requires write:status_pages scope. Publishes the incident on the public status page.
 
 **Risk:** `destructive`
 
@@ -5833,7 +5847,7 @@ await corsair.databuddy.api.statusPage.createIncident({ statusPageId: 'page_123'
 
 `statusPage.customDomain`
 
-Returns the custom domain, the DNS records it needs, and whether each one is in place. Requires read:status_pages scope. API key scope: read:status_pages.
+Returns the custom domain, the DNS records it needs, and whether each one is in place. Requires read:status_pages scope.
 
 **Risk:** `read`
 
@@ -5858,7 +5872,7 @@ await corsair.databuddy.api.statusPage.customDomain({ statusPageId: 'page_123' }
 
 `statusPage.delete`
 
-Deletes a status page. Requires write:status_pages scope. API key scope: write:status_pages.
+Deletes a status page. Requires write:status_pages scope.
 
 **Risk:** `destructive`
 
@@ -5883,7 +5897,7 @@ await corsair.databuddy.api.statusPage.delete({ statusPageId: 'page_123' });
 
 `statusPage.deleteIncident`
 
-Deletes a status page incident. Requires write:status_pages scope. API key scope: write:status_pages.
+Deletes a status page incident. Requires write:status_pages scope.
 
 **Risk:** `destructive`
 
@@ -5908,7 +5922,7 @@ await corsair.databuddy.api.statusPage.deleteIncident({ incidentId: 'incident_12
 
 `statusPage.get`
 
-Returns status page details including monitors. Requires read:status_pages scope. API key scope: read:status_pages.
+Returns status page details including monitors. Requires read:status_pages scope.
 
 **Risk:** `read`
 
@@ -6161,7 +6175,7 @@ await corsair.databuddy.api.statusPage.getBySlug({ slug: 'acme-status' });
 
 `statusPage.list`
 
-Lists status pages for an organization. Requires read:status_pages scope. API key scope: read:status_pages.
+Lists status pages for an organization. Requires read:status_pages scope.
 
 **Risk:** `read`
 
@@ -6186,7 +6200,7 @@ await corsair.databuddy.api.statusPage.list({ organizationId: 'org_123' });
 
 `statusPage.listIncidents`
 
-Lists incidents for a status page. Requires read:status_pages scope. API key scope: read:status_pages.
+Lists incidents for a status page. Requires read:status_pages scope.
 
 **Risk:** `read`
 
@@ -6243,7 +6257,7 @@ await corsair.databuddy.api.statusPage.listPublic({});
 
 `statusPage.removeMonitor`
 
-Removes a monitor from a status page. Requires write:status_pages scope. API key scope: write:status_pages.
+Removes a monitor from a status page. Requires write:status_pages scope.
 
 **Risk:** `write`
 
@@ -6269,7 +6283,7 @@ await corsair.databuddy.api.statusPage.removeMonitor({ statusPageId: 'page_123',
 
 `statusPage.reorderMonitors`
 
-Sets the display order of every monitor on a status page. Requires write:status_pages scope. API key scope: write:status_pages.
+Sets the display order of every monitor on a status page. Requires write:status_pages scope.
 
 **Risk:** `write`
 
@@ -6298,7 +6312,7 @@ await corsair.databuddy.api.statusPage.reorderMonitors({
 
 `statusPage.setCustomDomain`
 
-Sets the hostname a status page should be served on, or removes it when null. The domain serves the page only after verifyCustomDomain reports it active. Requires write:status_pages scope. API key scope: write:status_pages.
+Sets the hostname a status page should be served on, or removes it when null. The domain serves the page only after verifyCustomDomain reports it active. Requires write:status_pages scope.
 
 **Risk:** `write`
 
@@ -6324,7 +6338,7 @@ await corsair.databuddy.api.statusPage.setCustomDomain({ statusPageId: 'page_123
 
 `statusPage.transfer`
 
-Transfers a status page to another organization. Requires write:status_pages scope on source and target. API key scope: write:status_pages.
+Transfers a status page to another organization. Requires write:status_pages scope on source and target.
 
 **Risk:** `destructive`
 
@@ -6356,12 +6370,12 @@ await corsair.databuddy.api.statusPage.transfer({ statusPageId: 'page_123', targ
 
 `statusPage.update`
 
-Updates status page details. Requires write:status_pages scope. API key scope: write:status_pages.
+Updates status page details. Requires write:status_pages scope.
 
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.statusPage.update({ statusPageId: 'page_123' });
+await corsair.databuddy.api.statusPage.update({ statusPageId: 'page_123', description: 'Status of Acme services' });
 ```
 
 **Input**
@@ -6389,7 +6403,7 @@ await corsair.databuddy.api.statusPage.update({ statusPageId: 'page_123' });
 
 `statusPage.updateIncident`
 
-Posts an update to a status page incident. Requires write:status_pages scope. Publishes the update on the public status page. API key scope: write:status_pages.
+Posts an update to a status page incident. Requires write:status_pages scope. Publishes the update on the public status page.
 
 **Risk:** `destructive`
 
@@ -6416,12 +6430,12 @@ await corsair.databuddy.api.statusPage.updateIncident({ incidentId: 'incident_12
 
 `statusPage.updateMonitorSettings`
 
-Updates visibility settings for a status page monitor. Requires write:status_pages scope. API key scope: write:status_pages.
+Updates visibility settings for a status page monitor. Requires write:status_pages scope.
 
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.statusPage.updateMonitorSettings({ monitorId: 'page_monitor_123' });
+await corsair.databuddy.api.statusPage.updateMonitorSettings({ monitorId: 'page_monitor_123', hideUrl: true });
 ```
 
 **Input**
@@ -6446,9 +6460,9 @@ await corsair.databuddy.api.statusPage.updateMonitorSettings({ monitorId: 'page_
 
 `statusPage.verifyCustomDomain`
 
-Checks the ownership TXT record and connects the custom domain. It goes live once its DNS points at Databuddy; until then the status is connecting. Requires write:status_pages scope. API key scope: write:status_pages.
+Checks the ownership TXT record and connects the custom domain. It goes live once its DNS points at Databuddy; until then the status is connecting. Requires write:status_pages scope.
 
-**Risk:** `read`
+**Risk:** `write`
 
 ```ts
 await corsair.databuddy.api.statusPage.verifyCustomDomain({ statusPageId: 'page_123' });
@@ -6624,7 +6638,7 @@ Updates an existing target group. Requires feature flag update permission.
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.targetGroups.update({ id: 'id_123' });
+await corsair.databuddy.api.targetGroups.update({ id: 'id_123', description: 'Beta testers' });
 ```
 
 **Input**
@@ -6760,7 +6774,7 @@ await corsair.databuddy.api.tracker.listVersions({});
 
 `uptime.createSchedule`
 
-Creates an uptime monitor. Requires write:monitors scope. API key scope: write:monitors.
+Creates an uptime monitor. Requires write:monitors scope.
 
 **Risk:** `write`
 
@@ -6826,7 +6840,7 @@ await corsair.databuddy.api.uptime.createSchedule({ url: 'https://example.com', 
 
 `uptime.deleteSchedule`
 
-Deletes an uptime schedule. Requires write:monitors scope. API key scope: write:monitors.
+Deletes an uptime schedule. Requires write:monitors scope.
 
 **Risk:** `destructive`
 
@@ -6856,7 +6870,7 @@ await corsair.databuddy.api.uptime.deleteSchedule({ scheduleId: 'schedule_123' }
 
 `uptime.getSchedule`
 
-Returns schedule with BullMQ scheduler status. Requires read:monitors scope. API key scope: read:monitors.
+Returns schedule with BullMQ scheduler status. Requires read:monitors scope.
 
 **Risk:** `read`
 
@@ -6912,7 +6926,7 @@ await corsair.databuddy.api.uptime.getSchedule({ scheduleId: 'schedule_123' });
 
 `uptime.getScheduleByWebsiteId`
 
-Returns uptime schedule for a website with BullMQ scheduler status. Requires read:monitors scope. API key scope: read:monitors.
+Returns uptime schedule for a website with BullMQ scheduler status. Requires read:monitors scope.
 
 **Risk:** `read`
 
@@ -6968,7 +6982,7 @@ await corsair.databuddy.api.uptime.getScheduleByWebsiteId({ websiteId: 'web_123'
 
 `uptime.listSchedules`
 
-Returns uptime schedules for one organization or all accessible organizations. Requires read:monitors scope. API key scope: read:monitors.
+Returns uptime schedules for one organization or all accessible organizations. Requires read:monitors scope.
 
 **Risk:** `read`
 
@@ -7020,7 +7034,7 @@ await corsair.databuddy.api.uptime.listSchedules({});
 
 `uptime.manualCheck`
 
-Triggers an immediate uptime check for a monitor. Monitor must not be paused. Requires write:monitors scope. API key scope: write:monitors.
+Triggers an immediate uptime check for a monitor. Monitor must not be paused. Requires write:monitors scope.
 
 **Risk:** `write`
 
@@ -7050,7 +7064,7 @@ await corsair.databuddy.api.uptime.manualCheck({ scheduleId: 'schedule_123' });
 
 `uptime.pauseSchedule`
 
-Pauses an uptime schedule. Requires write:monitors scope. API key scope: write:monitors.
+Pauses an uptime schedule. Requires write:monitors scope.
 
 **Risk:** `write`
 
@@ -7081,7 +7095,7 @@ await corsair.databuddy.api.uptime.pauseSchedule({ scheduleId: 'schedule_123' })
 
 `uptime.resumeSchedule`
 
-Resumes an uptime schedule. Requires write:monitors scope. API key scope: write:monitors.
+Resumes an uptime schedule. Requires write:monitors scope.
 
 **Risk:** `write`
 
@@ -7112,7 +7126,7 @@ await corsair.databuddy.api.uptime.resumeSchedule({ scheduleId: 'schedule_123' }
 
 `uptime.transfer`
 
-Transfers an uptime monitor to another organization. Requires write:monitors scope on source and target. API key scope: write:monitors.
+Transfers an uptime monitor to another organization. Requires write:monitors scope on source and target.
 
 **Risk:** `destructive`
 
@@ -7143,12 +7157,12 @@ await corsair.databuddy.api.uptime.transfer({ scheduleId: 'schedule_123', target
 
 `uptime.updateSchedule`
 
-Updates an uptime schedule. Requires write:monitors scope. API key scope: write:monitors.
+Updates an uptime schedule. Requires write:monitors scope.
 
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.uptime.updateSchedule({ scheduleId: 'schedule_123' });
+await corsair.databuddy.api.uptime.updateSchedule({ scheduleId: 'schedule_123', granularity: 'five_minutes' });
 ```
 
 **Input**
@@ -7183,7 +7197,7 @@ await corsair.databuddy.api.uptime.updateSchedule({ scheduleId: 'schedule_123' }
 
 `visitorData.delete`
 
-Erases everything stored about one visitor of a website: events, identity, traits, and replays. While earlier deletions are still being applied, answers 429 with Retry-After and records nothing; send the same request again then. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys). API key scope: delete:visitor_data.
+Erases everything stored about one visitor of a website: events, identity, traits, and replays. While earlier deletions are still being applied, answers 429 with Retry-After and records nothing; send the same request again then. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys).
 
 **Risk:** `destructive`
 
@@ -7218,7 +7232,7 @@ await corsair.databuddy.api.visitorData.delete({ websiteId: 'web_123', visitorId
 
 `visitorData.deleteGroup`
 
-Erases what was recorded for one group of a website, such as a deleted customer organization: page views, custom events, and outgoing link clicks whose group_&lt;type&gt; property is the key, the group's traits, and the account labels and review derived from them. The people in the group are not erased; delete each one's visitor data separately. An event carrying the key is erased whole, including any other group properties it has. While earlier deletions are still being applied, answers 429 with Retry-After and records nothing; send the same request again then. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys). API key scope: delete:visitor_data.
+Erases what was recorded for one group of a website, such as a deleted customer organization: page views, custom events, and outgoing link clicks whose group_&lt;type&gt; property is the key, the group's traits, and the account labels and review derived from them. The people in the group are not erased; delete each one's visitor data separately. An event carrying the key is erased whole, including any other group properties it has. While earlier deletions are still being applied, answers 429 with Retry-After and records nothing; send the same request again then. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys).
 
 **Risk:** `destructive`
 
@@ -7253,7 +7267,7 @@ await corsair.databuddy.api.visitorData.deleteGroup({ websiteId: 'web_123', grou
 
 `visitorData.deletionStatus`
 
-Reports whether a visitor data deletion has finished. Completed means the reapply window closed and nothing the request covers remains. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys). API key scope: delete:visitor_data.
+Reports whether a visitor data deletion has finished. Completed means the reapply window closed and nothing the request covers remains. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys).
 
 **Risk:** `read`
 
@@ -7321,7 +7335,7 @@ await corsair.databuddy.api.visitorData.export({ websiteId: 'web_123', visitorId
 
 `visitorData.groupDeletionStatus`
 
-Reports whether a group data deletion has finished. Completed means the reapply window closed and nothing the request covers remains. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys). API key scope: delete:visitor_data.
+Reports whether a group data deletion has finished. Completed means the reapply window closed and nothing the request covers remains. Requires visitor data delete permission (delete:visitor_data or manage:websites for API keys).
 
 **Risk:** `read`
 
@@ -8288,7 +8302,10 @@ Updates website settings. Requires update permission.
 **Risk:** `write`
 
 ```ts
-await corsair.databuddy.api.websites.updateSettings({ id: 'id_123' });
+await corsair.databuddy.api.websites.updateSettings({
+	id: 'id_123',
+	settings: { reportingTimezone: 'Europe/Berlin' },
+});
 ```
 
 **Input**
