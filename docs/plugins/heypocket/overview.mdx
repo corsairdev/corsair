@@ -1,17 +1,23 @@
 ---
 title: "Pocket plugin"
 sidebarTitle: "Overview"
-description: "List and search recordings, read transcripts and summaries, and manage organization recordings."
+description: "Read and search your Pocket AI recorder's recordings, transcripts and summaries, upload audio, list tags and folders, receive signed recording webhooks, and administer a Pocket organization: members, invites, API keys, shared templates, recordings, analytics and webhooks (35 operations)."
 ---
 
-Use **Pocket** through Corsair: one client, typed API calls.
+Use **Pocket** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Create an API key in Pocket under Settings &gt; Developer &gt; API Keys. List recordings with a UTC date range or tag IDs, then pass a recording ID to recordings.get. Set includeTranscript or includeSummarizations to false to omit that content.
-Organization routes require an organization ID and the corresponding Pocket role. The upload URL endpoint requires a user key with recordings:write.
+Pocket (heypocket.com) is an AI voice recorder: the device and app record conversations and Pocket writes the transcript, summary, action items and mind map. Create an API key in the Pocket app under **Settings &gt; Developers &gt; API Keys** (`pk_...`). Things to know before you write:
+
+- **Which key.** A personal key (read only, or read and write) reaches your own recordings, transcripts, search, tags and folders, and `recordings.createUploadUrl` with write access. The `organization.*` and `users.*` operations need an organization API key, which comes with Pocket Enterprise; a personal key gets 401 or 403 there. `orgId` is the Workspace ID under Settings &gt; Developers.
+- **Transcripts and summaries.** `recordings.list` returns recordings without content; `recordings.get` adds the transcript segments and the summarizations (keyed by summarization ID, each with the summary markdown, action items and mind maps). `recordings.search` searches all of it.
+- **Uploading audio.** `recordings.createUploadUrl` creates a recording and returns a pre-signed `upload_url`; PUT the audio file there with its content type. Pocket then transcribes and summarizes it and sends `transcription.completed` and `summary.completed`.
+- **Webhooks.** Add a webhook in Settings &gt; Developers &gt; Webhooks (or `organization.webhooks.create`) and store its signing secret as the account's webhook signature. Pocket signs each delivery with HMAC-SHA256 over `{timestamp}.{body}` (`X-HeyPocket-Signature`, `X-HeyPocket-Timestamp`); the plugin refuses unsigned or stale deliveries.
+- **Paging.** `recordings.list` and `users.list` take `page` and `limit`; `organization.recordings.list` also takes `cursor` (`pagination.next_cursor`).
 
 **What you get:**
 
-- 12 typed API operations
+- 35 typed API operations
+- 14 incoming webhook event types
 
 ## Setup
 
@@ -47,9 +53,7 @@ import { heypocket } from '@corsair-dev/heypocket';
 
 export const corsair = createCorsair({
 	plugins: [
-		heypocket({
-			authType: 'api_key',
-		}),
+		heypocket(),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -72,9 +76,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 Store the Pocket API key before the first call: `pnpm corsair setup --plugin=heypocket --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
 ```ts
-heypocket({
-	authType: 'api_key',
-})
+heypocket()
 ```
 
 More: [API Key](/concepts/api-key)
@@ -105,25 +107,34 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.heypocket.api.recordings.list({ page: 1, limit: 10 });
+await tenant.heypocket.api.recordings.list({ start_date: '2026-11-01', limit: 10 });
 ```
 
 
-**`organizationRecordings.delete`**
+**Upload a recording**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.heypocket.api.organizationRecordings.delete({});
+await tenant.heypocket.api.recordings.createUploadUrl({ file_name: 'standup.mp3', content_type: 'audio/mpeg', title: 'Team standup' });
 ```
 
 
 See the full list on the [API](/plugins/heypocket/api) page.
+
+## Webhooks
+
+This plugin registers **14** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/heypocket/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/heypocket/api">
     Every `heypocket.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/heypocket/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
