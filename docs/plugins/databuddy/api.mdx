@@ -1,0 +1,253 @@
+---
+title: "Databuddy API reference"
+sidebarTitle: "API"
+description: "API reference for the Databuddy plugin in Corsair: every `databuddy.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Analytics
+
+### listQueryTypes
+
+`analytics.listQueryTypes`
+
+List available analytics query types and date presets.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.analytics.listQueryTypes({ includeMeta: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeMeta` | `boolean` | No | Include descriptions and output columns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `types` | `string[]` | Yes | — |
+| `configs` | `object` | No | — |
+| `presets` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```ts
+Record<string, {
+  allowedFilters?: string[],
+  customizable?: boolean,
+  defaultLimit?: number,
+  publicAccess?: boolean,
+  meta?: Record<string, JsonValue>
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`analytics.query`
+
+Run Databuddy analytics queries with date ranges, filters, and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.analytics.query({
+	scope: { website_id: 'web_example', timezone: 'UTC' },
+	report: {
+		parameters: ['summary_metrics', 'top_pages'],
+		preset: 'last_week',
+		limit: 10,
+		page: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `object` | No | — |
+| `report` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```ts
+{
+  website_id?: string,
+  link_id?: string,
+  schedule_id?: string,
+  organization_id?: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```ts
+{
+  parameters: (string | {
+    name: string,
+    id?: string,
+    start_date?: string,
+    end_date?: string,
+    granularity?: hourly | hour | daily | day | week | month
+  })[],
+  startDate?: string,
+  endDate?: string,
+  preset?: string,
+  id?: string,
+  limit?: number,
+  page?: number,
+  filters?: {
+    field: string,
+    op: string,
+    value: JsonValue
+  }[],
+  granularity?: hourly | hour | daily | day | week | month,
+  sortBy?: string,
+  sortOrder?: asc | desc,
+  timeZone?: string
+} | {
+  parameters: (string | {
+    name: string,
+    id?: string,
+    start_date?: string,
+    end_date?: string,
+    granularity?: hourly | hour | daily | day | week | month
+  })[],
+  startDate?: string,
+  endDate?: string,
+  preset?: string,
+  id?: string,
+  limit?: number,
+  page?: number,
+  filters?: {
+    field: string,
+    op: string,
+    value: JsonValue
+  }[],
+  granularity?: hourly | hour | daily | day | week | month,
+  sortBy?: string,
+  sortOrder?: asc | desc,
+  timeZone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  queryId?: string,
+  data: (
+    {
+      parameter: string,
+      success: true,
+      data: Record<string, JsonValue>[]
+    } | {
+      parameter: string,
+      success: false,
+      error?: JsonValue
+    }
+  )[],
+  meta?: Record<string, JsonValue>,
+  success: true
+} | {
+  success: true,
+  batch: true,
+  results: (
+    {
+      queryId?: string,
+      data: (
+        {
+          parameter: string,
+          success: true,
+          data: Record<string, JsonValue>[]
+        } | {
+          parameter: string,
+          success: false,
+          error?: JsonValue
+        }
+      )[],
+      meta?: Record<string, JsonValue>
+    } | {
+      queryId?: string,
+      success: false,
+      error?: JsonValue
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Websites
+
+### list
+
+`websites.list`
+
+List websites the Databuddy API key can access.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `websites` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="websites full type">
+
+```ts
+{
+  id: string,
+  name: string | null,
+  domain: string,
+  isPublic: boolean,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
