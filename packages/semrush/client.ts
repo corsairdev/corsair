@@ -1,6 +1,6 @@
 /**
- * Semrush Projects API v4 client.
- * Official docs: https://developer.semrush.com/api/v4/projects/projects/
+ * Semrush API v4 client.
+ * Official docs: https://developer.semrush.com/api/v4/
  * Authentication: Version 4 API key sent as `Authorization: Apikey <API_KEY>`.
  * Rate limit: 10 requests per second and 10 simultaneous requests per account.
  */
@@ -11,10 +11,17 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-export const SEMRUSH_PROJECTS_API_BASE =
-	'https://api.semrush.com/apis/v4/projects/v1';
+export const SEMRUSH_API_BASE = 'https://api.semrush.com/apis/v4';
+export const SEMRUSH_PROJECTS_API_BASE = `${SEMRUSH_API_BASE}/projects/v1`;
 
 export type SemrushHttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+
+export type SemrushQueryPrimitive = string | number | boolean;
+export type SemrushQueryValue =
+	| SemrushQueryPrimitive
+	| readonly string[]
+	| undefined;
+export type SemrushQueryParams = Record<string, SemrushQueryValue>;
 
 export class SemrushAPIError extends Error {
 	public readonly method?: SemrushHttpMethod;
@@ -30,13 +37,10 @@ export class SemrushAPIError extends Error {
 }
 
 export type SemrushRequestOptions = {
+	base?: string;
 	method?: SemrushHttpMethod;
 	body?: { domain: string; project_name: string } | { project_name?: string };
-	query?: {
-		scope?: 'OWN' | 'ALL' | 'SHARED' | 'CORPORATE';
-		limit?: number;
-		offset?: number;
-	};
+	query?: SemrushQueryParams;
 };
 
 // corsair/http retries 429 responses on its own. Reads may be replayed safely,
@@ -57,12 +61,12 @@ const WRITE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'retry-after' },
 };
 
-function config(apiKey: string): OpenAPIConfig {
+function config(apiKey: string, base: string): OpenAPIConfig {
 	// TOKEN is intentionally omitted: corsair/http overwrites Authorization with
 	// `Bearer <TOKEN>` whenever TOKEN is non-empty, whereas Semrush v4 requires
 	// `Authorization: Apikey <API_KEY>`.
 	return {
-		BASE: SEMRUSH_PROJECTS_API_BASE,
+		BASE: base,
 		VERSION: '4',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
@@ -73,11 +77,37 @@ function config(apiKey: string): OpenAPIConfig {
 	};
 }
 
+/**
+ * Semrush v4 array query parameters (such as `fields`, `urls`, and
+ * `change_types`) are serialized as comma-separated values rather than repeated keys.
+ */
+export function serializeSemrushQuery(
+	query: SemrushQueryParams | undefined,
+): Record<string, SemrushQueryPrimitive> | undefined {
+	if (!query) return undefined;
+	const serialized: Record<string, SemrushQueryPrimitive> = {};
+	for (const [key, value] of Object.entries(query)) {
+		if (value === undefined) continue;
+		if (
+			typeof value === 'string' ||
+			typeof value === 'number' ||
+			typeof value === 'boolean'
+		) {
+			serialized[key] = value;
+			continue;
+		}
+		if (value.length > 0) {
+			serialized[key] = value.join(',');
+		}
+	}
+	return Object.keys(serialized).length > 0 ? serialized : undefined;
+}
+
 // Strip request query/body/URL query-string before rethrowing ApiError so
 // caller inputs are never leaked through error snapshots while keeping status,
 // provider error body, message, and rate-limit headers intact.
-function withoutRequestData(error: ApiError): ApiError {
-	const url = new URL(error.url, SEMRUSH_PROJECTS_API_BASE);
+function withoutRequestData(error: ApiError, base: string): ApiError {
+	const url = new URL(error.url, base);
 	url.search = '';
 	const rebuilt = new ApiError(
 		{
@@ -111,6 +141,7 @@ export async function makeSemrushRequest<T>(
 	apiKey: string,
 	options: SemrushRequestOptions = {},
 ): Promise<T> {
+	const base = options.base ?? SEMRUSH_PROJECTS_API_BASE;
 	const method = options.method ?? 'GET';
 	const normalizedKey = apiKey.trim();
 	if (!normalizedKey) {
@@ -129,7 +160,7 @@ export async function makeSemrushRequest<T>(
 		method,
 		url: endpoint,
 		body: method === 'GET' || method === 'DELETE' ? undefined : options.body,
-		query: method === 'GET' ? options.query : undefined,
+		query: method === 'GET' ? serializeSemrushQuery(options.query) : undefined,
 		mediaType:
 			options.body === undefined
 				? undefined
@@ -137,12 +168,12 @@ export async function makeSemrushRequest<T>(
 	};
 
 	try {
-		return await request<T>(config(normalizedKey), requestOptions, {
+		return await request<T>(config(normalizedKey, base), requestOptions, {
 			rateLimitConfig:
 				method === 'GET' ? READ_RATE_LIMIT_CONFIG : WRITE_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
-		if (error instanceof ApiError) throw withoutRequestData(error);
+		if (error instanceof ApiError) throw withoutRequestData(error, base);
 		if (error instanceof Error) {
 			throw new SemrushAPIError(error.message, {
 				cause: error,
