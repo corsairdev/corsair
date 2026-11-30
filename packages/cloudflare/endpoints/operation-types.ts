@@ -280,7 +280,7 @@ export const CLOUDFLARE_OPERATION_IDS = [
 	'ai.finetunes.delete',
 	'ai.finetunes.finetuneAssets.create',
 	'ai.finetunes.finetuneAssets.get',
-	'ai.finetunes.get',
+	'ai.finetunes.list',
 	'ai.finetunes.public.list',
 	'ai.models.schema.get',
 	'ai.models.search.list',
@@ -760,7 +760,7 @@ export const CLOUDFLARE_OPERATION_IDS = [
 	'cloudforceOne.credentialMonitor.domains.list',
 	'cloudforceOne.credentialMonitor.matches.list',
 	'cloudforceOne.events.aggregate.get',
-	'cloudforceOne.events.attackers.get',
+	'cloudforceOne.events.attackers.list',
 	'cloudforceOne.events.byId.relationships.list',
 	'cloudforceOne.events.categories.catalog.list',
 	'cloudforceOne.events.categories.create',
@@ -803,7 +803,7 @@ export const CLOUDFLARE_OPERATION_IDS = [
 	'cloudforceOne.events.dataset.permissions.delete',
 	'cloudforceOne.events.dataset.permissions.list',
 	'cloudforceOne.events.dataset.permissions.update',
-	'cloudforceOne.events.dataset.targetIndustries.get',
+	'cloudforceOne.events.dataset.targetIndustries.list',
 	'cloudforceOne.events.datasets.events.delete',
 	'cloudforceOne.events.datasets.events.raw.get',
 	'cloudforceOne.events.datasets.populate.create',
@@ -820,7 +820,7 @@ export const CLOUDFLARE_OPERATION_IDS = [
 	'cloudforceOne.events.graph.list',
 	'cloudforceOne.events.graphql',
 	'cloudforceOne.events.graphqlCreate',
-	'cloudforceOne.events.indicatorTypes.get',
+	'cloudforceOne.events.indicatorTypes.list',
 	'cloudforceOne.events.indicators.aggregate.get',
 	'cloudforceOne.events.indicators.get',
 	'cloudforceOne.events.list',
@@ -852,8 +852,8 @@ export const CLOUDFLARE_OPERATION_IDS = [
 	'cloudforceOne.events.tags.relationships.delete',
 	'cloudforceOne.events.tags.relationships.edit',
 	'cloudforceOne.events.tags.relationships.get',
-	'cloudforceOne.events.targetIndustries.catalog.get',
-	'cloudforceOne.events.targetIndustries.get',
+	'cloudforceOne.events.targetIndustries.catalog.list',
+	'cloudforceOne.events.targetIndustries.list',
 	'cloudforceOne.events.update.bulk.edit',
 	'cloudforceOne.priorityIntelligence.constants.get',
 	'cloudforceOne.priorityIntelligence.create',
@@ -6479,12 +6479,12 @@ export type CloudflareCwsPolicySetPolicyInputInput = {
 
 export type CloudflareCwsTenantNodeBatchDeleteInput = {
 	/** ID of the node to delete */
-	id: string;
+	id?: string;
 };
 
 export type CloudflareCwsTenantNodeBatchUpdateInput = {
 	/** ID of the node to update */
-	id: string;
+	id?: string;
 	/** Full replacement display name */
 	name?: string;
 	/** Full replacement parent native ID; omit for the root */
@@ -6724,7 +6724,7 @@ export type CloudflareDlpPayloadLogSettingUpdateInput = {
 
 export type CloudflareDlpPredefinedProfileEntryUpdateInput = {
 	enabled: boolean;
-	id: string;
+	id?: string;
 };
 
 export type CloudflareDlpProfileEntryUpdateInput = (CloudflareDlpNewCustomEntryWithIdInput | CloudflareDlpNewCustomEntryInput);
@@ -7217,7 +7217,7 @@ export type CloudflareEmailSecurityAllowPolicyInput = {
 	is_spoof?: boolean;
 	/** Bypasses all detections and link following for messages from this sender. */
 	is_trusted_sender?: boolean;
-	last_modified: CloudflareShared70b33cee6eInput;
+	last_modified?: CloudflareShared70b33cee6eInput;
 	pattern?: CloudflareSharedCe01f1c114Input;
 	pattern_type?: CloudflareEmailSecurityPatternTypeInput;
 	/** Enforce DMARC, SPF or DKIM authentication. When on, Email Security only honors policies that pass authentication. */
@@ -8110,7 +8110,7 @@ export type CloudflareIamCreateScopeInput = {
 
 export type CloudflareIamCreateMemberPolicyInput = {
 	access: CloudflareIamAccessInput;
-	id: CloudflareIamPolicyIdentifierInput;
+	id?: CloudflareIamPolicyIdentifierInput;
 	permission_groups: CloudflareIamMemberPermissionGroupsInput;
 	resource_groups: CloudflareIamMemberResourceGroupsInput;
 };
@@ -8259,7 +8259,7 @@ export type CloudflareIamPolicyIdentifierInput = string;
 
 export type CloudflareIamPolicyWithPermissionGroupsAndResourcesInput = {
 	effect: CloudflareIamEffectInput;
-	id: CloudflareIamPolicyIdentifierInput;
+	id?: CloudflareIamPolicyIdentifierInput;
 	permission_groups: CloudflareIamPermissionGroupsInput;
 	resources: CloudflareIamResourcesInput;
 };
@@ -9533,7 +9533,7 @@ export type CloudflareMagicIpsecTunnelNameInput = string;
 /** A PSK entry for a specific IPsec tunnel. */
 export type CloudflareMagicIpsecTunnelPskEntryInput = {
 	/** The ID of the IPsec tunnel. */
-	id: CloudflareMagicIdentifierInput;
+	id?: CloudflareMagicIdentifierInput;
 	psk: CloudflareMagicPskInput;
 };
 
@@ -9625,11 +9625,11 @@ export type CloudflareMagicRouteAddSingleRequestInput = {
 };
 
 export type CloudflareMagicRouteDeleteIdInput = {
-	id: CloudflareMagicIdentifierInput;
+	id?: CloudflareMagicIdentifierInput;
 };
 
 export type CloudflareMagicRouteUpdateSingleRequestInput = {
-	id: CloudflareMagicIdentifierInput;
+	id?: CloudflareMagicIdentifierInput;
 } & CloudflareMagicRouteAddSingleRequestInput;
 
 export type CloudflareMagicRoutedSubnetInput = {
@@ -10176,7 +10176,7 @@ export type CloudflarePostureApiDLPProfileInput = {
 	/** Entries contained within this DLP profile. */
 	entries: Array<CloudflarePostureApiDLPProfileEntryInput>;
 	/** Unique identifier for the DLP profile. */
-	id: string;
+	id?: string;
 	/** Name of the DLP profile. */
 	name: string;
 };
@@ -10184,7 +10184,7 @@ export type CloudflarePostureApiDLPProfileInput = {
 /** Entry within a DLP profile. */
 export type CloudflarePostureApiDLPProfileEntryInput = {
 	/** Unique identifier for the DLP profile entry. */
-	id: string;
+	id?: string;
 	/** Name of the DLP profile entry. */
 	name: string;
 	/** ID of the parent DLP profile. */
@@ -10910,7 +10910,7 @@ export type CloudflareRulesetsExecuteOverridesInput = {
 
 export type CloudflareRulesetsExecuteRuleInput = CloudflareRulesetsRuleInput & {
 	action?: "execute";
-	action_parameters?: CloudflareSharedD343a0c9adInput;
+	action_parameters?: CloudflareShared3b8e9c34a9Input;
 	description?: string;
 };
 
@@ -10918,7 +10918,7 @@ export type CloudflareRulesetsExecuteRuleInput = CloudflareRulesetsRuleInput & {
 export type CloudflareRulesetsExecuteRuleOverridesInput = Array<{
 	action?: CloudflareRulesetsRuleActionInput & string;
 	enabled?: CloudflareRulesetsRuleEnabledInput & boolean;
-	id: CloudflareRulesetsRuleIdInput & string;
+	id?: CloudflareRulesetsRuleIdInput & string;
 	/** The score threshold to use for the rule. */
 	score_threshold?: number;
 	sensitivity_level?: CloudflareRulesetsExecuteSensitivityLevelInput & string;
@@ -12124,6 +12124,12 @@ export type CloudflareShared394fc246ffInput = ("direct" | "worker" | string);
 
 /** (optional) Private virtual network identifier for the target. If omitted, the default virtual network ID will be used. */
 export type CloudflareShared3a72cf5cdcInput = string;
+
+export type CloudflareShared3b8e9c34a9Input = {
+	id?: CloudflareRulesetsRulesetIdInput & string;
+	matched_data?: CloudflareRulesetsExecuteMatchedDataInput;
+	overrides?: CloudflareRulesetsExecuteOverridesInput;
+};
 
 /** Data type of the key. Required when key is provided to ensure correct aggregation. */
 export type CloudflareShared3c5d40eb84Input = "string" | "number" | "boolean";
@@ -13399,12 +13405,6 @@ export type CloudflareSharedD212a334ecInput = {
 	enabled?: boolean;
 	/** Name of the tool or prompt capability to override. */
 	name: string;
-};
-
-export type CloudflareSharedD343a0c9adInput = {
-	id: CloudflareRulesetsRulesetIdInput & string;
-	matched_data?: CloudflareRulesetsExecuteMatchedDataInput;
-	overrides?: CloudflareRulesetsExecuteOverridesInput;
 };
 
 export type CloudflareSharedD38cc06b74Input = "ADM1S" | "ASNS" | "BOTS" | "BOT_OPERATORS" | "CERTIFICATE_AUTHORITIES" | "CERTIFICATE_LOGS" | "ORIGINS" | "ORIGIN_REGIONS" | "INDUSTRIES" | "LOCATIONS" | "NOTEBOOKS" | "TLDS" | "VERTICALS";
@@ -30272,7 +30272,7 @@ export type CloudflareIamScimUser = {
 	/** An identifier for the user as defined by the provisioning client (IdP). This value is stored and returned but not interpreted by Cloudflare. */
 	externalId?: string | null;
 	/** A list of group identifiers to which the user belongs. Includes both system group tags (prefixed `cloudflare-v1-`) and custom user group tags. */
-	groups?: Array<string> | null;
+	groups?: Array<(string | Record<string, CloudflareJsonValue>)> | null;
 	/** Unique identifier for the user, assigned by Cloudflare (user tag). */
 	id?: string | null;
 	/** Resource metadata for a SCIM User. */
@@ -38575,7 +38575,7 @@ export type CloudflareRulesetsExecuteOverrides = {
 
 export type CloudflareRulesetsExecuteRule = CloudflareRulesetsRule & {
 	action?: string | null;
-	action_parameters?: CloudflareSharedD343a0c9ad | null;
+	action_parameters?: CloudflareShared3b8e9c34a9 | null;
 	description?: string | null;
 };
 
@@ -39960,11 +39960,6 @@ export type CloudflareShared1caf55c8cf = Array<{
 	value?: string | null;
 }>;
 
-export type CloudflareShared1cb0655fba = {
-	status?: string | null;
-	success?: boolean | null;
-};
-
 export type CloudflareShared1cd3052d01 = {
 	prompt?: CloudflareSharedBa218177c9 | null;
 	response?: CloudflareSharedBa218177c9 | null;
@@ -40071,14 +40066,6 @@ export type CloudflareShared21b063f123 = Array<{
 	/** DNS record contents (an IPv4 or IPv6 address). */
 	value?: string | null;
 }>;
-
-export type CloudflareShared225aa9047c = {
-	id?: string | null;
-	status?: string | null;
-	trigger_source?: string | null;
-	version_id?: string | null;
-	workflow_id?: string | null;
-};
 
 /** Human-readable message about the version. Truncated to 1000 bytes if longer. */
 export type CloudflareShared226354eea2 = string;
@@ -40623,6 +40610,12 @@ export type CloudflareShared3aa6e0804e = {
 	worker_domain?: string | null;
 };
 
+export type CloudflareShared3b8e9c34a9 = {
+	id?: CloudflareRulesetsRulesetId & string | null;
+	matched_data?: CloudflareRulesetsExecuteMatchedData | null;
+	overrides?: CloudflareRulesetsExecuteOverrides | null;
+};
+
 export type CloudflareShared3c07f31cee = {
 	"13335"?: {
 		/** ASN number. */
@@ -40633,6 +40626,8 @@ export type CloudflareShared3c07f31cee = {
 		name?: string | null;
 	} | null;
 };
+
+export type CloudflareShared3c819c839f = Array<CloudflareShared3f0ee544ec>;
 
 /** Aggregated DNS state for the subdomain. `unlocked` means desired records exist with correct content but at least one has had its email_routing/read_only lock cleared. */
 export type CloudflareShared3c9fad2cc8 = string;
@@ -40800,6 +40795,9 @@ export type CloudflareShared43628e4fab = {
 
 export type CloudflareShared4363572201 = string;
 
+/** Default success retention in milliseconds. */
+export type CloudflareShared436a2920ce = number;
+
 /** A read-only field that shows which unauthorized settings are currently active on the zone. These settings typically result from upgrades or downgrades. */
 export type CloudflareShared4449428986 = {
 	fight_mode?: CloudflareBotManagementFightModeTurnedOn | null;
@@ -40952,6 +40950,9 @@ export type CloudflareShared4d6a422b24 = {
 	repo_count?: number | null;
 	updated_at?: CloudflareSharedF9ef60f616 | null;
 };
+
+/** Default error retention in milliseconds. */
+export type CloudflareShared4de0c70a88 = number;
 
 export type CloudflareShared4f09dfa8ca = {
 	name?: string | null;
@@ -41851,7 +41852,10 @@ export type CloudflareShared89dc6ecdff = {
 		limit?: number | null;
 	} | null;
 	created_on?: string | null;
-	default_retention?: CloudflareSharedCdbee3d4ba | null;
+	default_retention?: {
+		error_retention?: CloudflareShared4de0c70a88 | null;
+		success_retention?: CloudflareShared436a2920ce | null;
+	} | null;
 	has_dag?: boolean | null;
 	id?: string | null;
 	/** The programming language of the workflow implementation. */
@@ -41993,16 +41997,6 @@ export type CloudflareShared907b304c23 = {
 	strip_last_modified?: CloudflareRulesetsSetCacheSettingsStripLastModified | null;
 	strip_set_cookie?: CloudflareRulesetsSetCacheSettingsStripSetCookie | null;
 	vary?: CloudflareRulesetsSetCacheSettingsVary | null;
-};
-
-export type CloudflareShared908b3d8f6d = {
-	created_on?: string | null;
-	/** Stable identifier of the concurrency key. */
-	id?: string | null;
-	/** Maximum number of steps that may concurrently hold this key. */
-	limit?: number | null;
-	/** Unique (per account) name of the concurrency key. Referenced by workflow steps via step config. */
-	name?: string | null;
 };
 
 /** The current state of the certificate log. More details about log states can be found here: https://googlechrome.github.io/CertificateTransparency/log_states.html */
@@ -42208,15 +42202,6 @@ export type CloudflareShared9d805a9ba9 = {
 
 /** Hostnames are returned in lowercase punycode, in no particular order. Null when there are no associations. */
 export type CloudflareShared9d9ffe2eb2 = Array<CloudflareTlsCertificatesAndHostnamesClientCertificateHostname> | null;
-
-export type CloudflareShared9dc10bce52 = {
-	script_name?: string | null;
-	triggers?: Array<{
-		filter?: CloudflareShared1d274a88ca | null;
-		targets?: CloudflareSharedFdd5f71382 | null;
-		type?: string | null;
-	}> | null;
-};
 
 export type CloudflareShared9de6f5b2a1 = {
 	dateRange?: CloudflareSharedA93a27fd60 | null;
@@ -42429,15 +42414,6 @@ export type CloudflareSharedA8737b2322 = {
 	} | null;
 };
 
-/** Paging details: pass `page` or `cursor` back to read the next page. */
-export type CloudflareSharedA8b1e488ea = {
-	count?: number | null;
-	cursor?: string | null;
-	page?: number | null;
-	per_page?: number | null;
-	total_count?: number | null;
-};
-
 /** Prepend a version or preview prefix to this host suffix to form the *.workers.dev [preview URL](https://developers.cloudflare.com/workers/configuration/previews/) the Worker would serve on once previews are enabled, e.g. `https://<prefix>-my-worker.my-subdomain.workers.dev`. */
 export type CloudflareSharedA8e25f9169 = string;
 
@@ -42447,18 +42423,6 @@ export type CloudflareSharedA93a27fd60 = Array<{
 	/** Adjusted start of date range. */
 	startTime?: string | null;
 }>;
-
-/** Paging details: pass `page` or `cursor` back to read the next page. */
-export type CloudflareSharedA943db1837 = {
-	/** Total number of results for the requested service */
-	count?: number | null;
-	/** Current page within paginated list of results */
-	page?: number | null;
-	/** Number of results per page of results */
-	per_page?: number | null;
-	/** Total results available without any search parameters */
-	total_count?: number | null;
-};
 
 /** Industry: Logistics, Supply Chain, Import & Export */
 export type CloudflareSharedA979ff1bb6 = string;
@@ -42979,12 +42943,6 @@ export type CloudflareSharedC21fc1a219 = Array<{
 	name?: string | null;
 }>;
 
-export type CloudflareSharedC26419ff3a = {
-	instanceId?: string | null;
-	/** Accepts ISO 8601 with no timezone offsets and in UTC. */
-	timestamp?: string | null;
-};
-
 /** Send an hourly notification when new events match this saved view. Receive it by adding the view to a Threat Events saved query notification policy. */
 export type CloudflareSharedC2b4a7cf7a = boolean;
 
@@ -43072,15 +43030,6 @@ export type CloudflareSharedCa6b213fdc = {
 /** The default video download. Only present if this download type has been created. */
 export type CloudflareSharedCabd1c9091 = CloudflareStreamDownloads;
 
-export type CloudflareSharedCb5bda1a41 = {
-	default_branch?: string | null;
-	description?: string | null;
-	id?: string | null;
-	name?: string | null;
-	remote?: string | null;
-	token?: string | null;
-};
-
 /** All access permissions for the user at the account. */
 export type CloudflareSharedCbcae78b72 = CloudflareIamPermissions;
 
@@ -43089,10 +43038,6 @@ export type CloudflareSharedCbef6ab366 = {
 	data?: Record<string, CloudflareJsonValue> | null;
 	id?: string | null;
 	updated_at?: string | null;
-};
-
-export type CloudflareSharedCc2f557062 = {
-	default_retention?: CloudflareSharedCdbee3d4ba | null;
 };
 
 export type CloudflareSharedCc3b565abf = {
@@ -43109,10 +43054,8 @@ export type CloudflareSharedCc45b29c64 = string;
 export type CloudflareSharedCc99e2a072 = string;
 
 export type CloudflareSharedCdbee3d4ba = {
-	/** Default error retention in milliseconds. */
-	error_retention?: number | null;
-	/** Default success retention in milliseconds. */
-	success_retention?: number | null;
+	error_retention?: CloudflareShared4de0c70a88 | null;
+	success_retention?: CloudflareShared436a2920ce | null;
 };
 
 /** The pattern value to match. The format depends on `pattern_type`: a valid email address for EMAIL (e.g. `user@example.com`), a valid domain name for DOMAIN (e.g. `example.com`), or a plain IPv4 or IPv6 address or CIDR block for IP (e.g. */
@@ -43176,12 +43119,6 @@ export type CloudflareSharedD212a334ec = {
 	enabled?: boolean | null;
 	/** Name of the tool or prompt capability to override. */
 	name?: string | null;
-};
-
-export type CloudflareSharedD343a0c9ad = {
-	id?: CloudflareRulesetsRulesetId & string | null;
-	matched_data?: CloudflareRulesetsExecuteMatchedData | null;
-	overrides?: CloudflareRulesetsExecuteOverrides | null;
 };
 
 /** The account's default datasets, or null if they are not set. */
@@ -43629,6 +43566,12 @@ export type CloudflareSharedE991c8e3f9 = {
 	/** HTTP status code from the server */
 	status_code?: number | null;
 };
+
+export type CloudflareSharedE9c3761e0c = Array<{
+	filter?: CloudflareShared1d274a88ca | null;
+	targets?: CloudflareSharedFdd5f71382 | null;
+	type?: string | null;
+}>;
 
 export type CloudflareSharedEb02806ab0 = {
 	regions?: Array<{
@@ -54756,7 +54699,7 @@ export type CloudflareOperationInputs = {
 		finetune_id: string;
 		file_name: string;
 	};
-	'ai.finetunes.get': {
+	'ai.finetunes.list': {
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: string;
 	};
@@ -59914,7 +59857,7 @@ export type CloudflareOperationInputs = {
 		/** Maximum number of results to return */
 		limit?: number;
 	};
-	'cloudforceOne.events.attackers.get': {
+	'cloudforceOne.events.attackers.list': {
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: string;
 		/** Array of dataset IDs to query attackers from. If not provided, uses the default dataset. */
@@ -60366,7 +60309,7 @@ export type CloudflareOperationInputs = {
 		grant_id: string;
 		role: "read" | "write";
 	};
-	'cloudforceOne.events.dataset.targetIndustries.get': {
+	'cloudforceOne.events.dataset.targetIndustries.list': {
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: string;
 		/** Dataset UUID. */
@@ -60513,7 +60456,7 @@ export type CloudflareOperationInputs = {
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: string;
 	};
-	'cloudforceOne.events.indicatorTypes.get': {
+	'cloudforceOne.events.indicatorTypes.list': {
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: string;
 		/** Dataset UUIDs to query, or one standalone scope value: 'operational' for readable intelligence datasets (isAnalytics=false), 'analytics' for readable analytics datasets (isAnalytics=true), or 'all'/'*' for every readable dataset including analytics datasets. If not provided, queries all… */
@@ -60948,11 +60891,11 @@ export type CloudflareOperationInputs = {
 		/** Page size (1–100, default 25). */
 		pageSize?: number;
 	};
-	'cloudforceOne.events.targetIndustries.catalog.get': {
+	'cloudforceOne.events.targetIndustries.catalog.list': {
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: string;
 	};
-	'cloudforceOne.events.targetIndustries.get': {
+	'cloudforceOne.events.targetIndustries.list': {
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: string;
 		/** Array of dataset IDs to query target industries from. If not provided, uses the default dataset. */
@@ -62361,7 +62304,7 @@ export type CloudflareOperationInputs = {
 		bgp_mode?: CloudflareNscBgpModeInput | null;
 		/** Customer end of the point-to-point link This should always be inside the same prefix as `p2p_ip`. */
 		cust_ip: string;
-		id: string;
+		id?: string;
 		/** Interconnect identifier hosting this CNI */
 		interconnect: string;
 		magic: CloudflareNscMagicSettingsInput;
@@ -67046,17 +66989,17 @@ export type CloudflareOperationInputs = {
 		account_id?: CloudflareEmailSecurityIdentifierInput;
 		/** IDs of the allow policies to delete. */
 		deletes: Array<{
-			id: CloudflareEmailSecurityAllowPolicyIdInput;
+			id?: CloudflareEmailSecurityAllowPolicyIdInput;
 		}>;
 		/** Partial updates to apply — each entry carries the policy's ID and only the fields to change. */
 		patches: Array<CloudflareEmailSecurityUpdateAllowPolicyInput & {
-			id: CloudflareEmailSecurityAllowPolicyIdInput;
+			id?: CloudflareEmailSecurityAllowPolicyIdInput;
 		}>;
 		/** Allow policies to create. */
 		posts: Array<CloudflareEmailSecurityCreateAllowPolicyInput>;
 		/** Full replacements to apply — each entry carries the policy's ID and every field of its new value. */
 		puts: Array<CloudflareEmailSecurityCreateAllowPolicyInput & {
-			id: CloudflareEmailSecurityAllowPolicyIdInput;
+			id?: CloudflareEmailSecurityAllowPolicyIdInput;
 		}>;
 	};
 	'emailSecurity.settings.allowPolicies.create': {
@@ -67179,17 +67122,17 @@ export type CloudflareOperationInputs = {
 		account_id?: CloudflareEmailSecurityIdentifierInput;
 		/** IDs of the blocked sender patterns to delete. */
 		deletes: Array<{
-			id: CloudflareEmailSecurityBlockedSenderIdInput;
+			id?: CloudflareEmailSecurityBlockedSenderIdInput;
 		}>;
 		/** Partial updates to apply — each entry carries the pattern's ID and only the fields to change. */
 		patches: Array<CloudflareEmailSecurityUpdateBlockedSenderInput & {
-			id: CloudflareEmailSecurityBlockedSenderIdInput;
+			id?: CloudflareEmailSecurityBlockedSenderIdInput;
 		}>;
 		/** Blocked sender patterns to create. */
 		posts: Array<CloudflareEmailSecurityCreateBlockedSenderInput>;
 		/** Full replacements to apply — each entry carries the pattern's ID and every field of its new value. */
 		puts: Array<CloudflareEmailSecurityCreateBlockedSenderInput & {
-			id: CloudflareEmailSecurityBlockedSenderIdInput;
+			id?: CloudflareEmailSecurityBlockedSenderIdInput;
 		}>;
 	};
 	'emailSecurity.settings.blockSenders.create': {
@@ -67265,17 +67208,17 @@ export type CloudflareOperationInputs = {
 		account_id?: CloudflareEmailSecurityIdentifierInput;
 		/** IDs of the content policies to delete. */
 		deletes: Array<{
-			id: CloudflareEmailSecurityContentPolicyIdInput;
+			id?: CloudflareEmailSecurityContentPolicyIdInput;
 		}>;
 		/** Partial updates to apply — each entry carries the policy's ID and only the fields to change. */
 		patches: Array<CloudflareEmailSecurityUpdateContentPolicyInput & {
-			id: CloudflareEmailSecurityContentPolicyIdInput;
+			id?: CloudflareEmailSecurityContentPolicyIdInput;
 		}>;
 		/** Content policies to create. */
 		posts: Array<CloudflareEmailSecurityCreateContentPolicyInput>;
 		/** Full replacements to apply — each entry carries the policy's ID and every field of its new value. */
 		puts: Array<CloudflareEmailSecurityCreateContentPolicyInput & {
-			id: CloudflareEmailSecurityContentPolicyIdInput;
+			id?: CloudflareEmailSecurityContentPolicyIdInput;
 		}>;
 	};
 	'emailSecurity.settings.contentPolicies.create': {
@@ -67346,17 +67289,17 @@ export type CloudflareOperationInputs = {
 		account_id?: CloudflareEmailSecurityIdentifierInput;
 		/** IDs of the domains to remove protection from. */
 		deletes: Array<{
-			id: CloudflareEmailSecurityDomainIdInput;
+			id?: CloudflareEmailSecurityDomainIdInput;
 		}>;
 		/** Partial updates to apply — each entry carries the domain's ID and only the fields to change. */
 		patches: Array<CloudflareEmailSecurityUpdateDomainInput & {
-			id: CloudflareEmailSecurityDomainIdInput;
+			id?: CloudflareEmailSecurityDomainIdInput;
 		}>;
 		/** Domains to add protection for. */
 		posts: Array<CloudflareEmailSecurityCreateDomainInput>;
 		/** Full replacements to apply — each entry carries the domain's ID and every field of its new value. */
 		puts: Array<CloudflareEmailSecurityReplaceDomainInput & {
-			id: CloudflareEmailSecurityDomainIdInput;
+			id?: CloudflareEmailSecurityDomainIdInput;
 		}>;
 	};
 	'emailSecurity.settings.domains.create': {
@@ -67545,7 +67488,7 @@ export type CloudflareOperationInputs = {
 		account_id?: CloudflareEmailSecurityIdentifierInput;
 		/** IDs of the sending domain restrictions to delete. */
 		deletes: Array<{
-			id: CloudflareEmailSecuritySendingDomainRestrictionIdInput;
+			id?: CloudflareEmailSecuritySendingDomainRestrictionIdInput;
 		}>;
 	};
 	'emailSecurity.settings.sendingDomainRestrictions.create': {
@@ -67596,17 +67539,17 @@ export type CloudflareOperationInputs = {
 		account_id?: CloudflareEmailSecurityIdentifierInput;
 		/** IDs of the trusted domain patterns to delete. */
 		deletes: Array<{
-			id: CloudflareEmailSecurityTrustedDomainIdInput;
+			id?: CloudflareEmailSecurityTrustedDomainIdInput;
 		}>;
 		/** Partial updates to apply — each entry carries the pattern's ID and only the fields to change. */
 		patches: Array<CloudflareEmailSecurityUpdateTrustedDomainInput & {
-			id: CloudflareEmailSecurityTrustedDomainIdInput;
+			id?: CloudflareEmailSecurityTrustedDomainIdInput;
 		}>;
 		/** Trusted domain patterns to create. */
 		posts: Array<CloudflareEmailSecurityCreateTrustedDomainInput>;
 		/** Full replacements to apply — each entry carries the pattern's ID and every field of its new value. */
 		puts: Array<CloudflareEmailSecurityCreateTrustedDomainInput & {
-			id: CloudflareEmailSecurityTrustedDomainIdInput;
+			id?: CloudflareEmailSecurityTrustedDomainIdInput;
 		}>;
 	};
 	'emailSecurity.settings.trustedDomains.create': {
@@ -67684,17 +67627,17 @@ export type CloudflareOperationInputs = {
 		account_id?: CloudflareEmailSecurityIdentifierInput;
 		/** IDs of the URL ignore patterns to delete. */
 		deletes: Array<{
-			id: CloudflareEmailSecurityUrlIgnorePatternIdInput;
+			id?: CloudflareEmailSecurityUrlIgnorePatternIdInput;
 		}>;
 		/** Partial updates to apply — each entry carries the pattern's ID and only the fields to change. */
 		patches: Array<CloudflareEmailSecurityUpdateUrlIgnorePatternInput & {
-			id: CloudflareEmailSecurityUrlIgnorePatternIdInput;
+			id?: CloudflareEmailSecurityUrlIgnorePatternIdInput;
 		}>;
 		/** URL ignore patterns to create. */
 		posts: Array<CloudflareEmailSecurityCreateUrlIgnorePatternInput>;
 		/** Full replacements to apply — each entry carries the pattern's ID and every field of its new value. */
 		puts: Array<CloudflareEmailSecurityCreateUrlIgnorePatternInput & {
-			id: CloudflareEmailSecurityUrlIgnorePatternIdInput;
+			id?: CloudflareEmailSecurityUrlIgnorePatternIdInput;
 		}>;
 	};
 	'emailSecurity.settings.urlIgnorePatterns.create': {
@@ -67942,7 +67885,7 @@ export type CloudflareOperationInputs = {
 		/** The zone to act on (`/zones/{zone_id}/...`) instead of the account. */
 		zone_id?: string;
 		configuration: CloudflareFirewallConfigurationInput;
-		id: CloudflareFirewallSchemasIdentifierInput;
+		id?: CloudflareFirewallSchemasIdentifierInput;
 		mode: CloudflareFirewallSchemasModeInput;
 		notes?: CloudflareFirewallNotesInput;
 	};
@@ -68067,7 +68010,7 @@ export type CloudflareOperationInputs = {
 		zone_id: CloudflareFirewallIdentifierInput;
 		configuration: CloudflareFirewallConfigurationInput;
 		description?: CloudflareFirewallDescriptionInput;
-		id: CloudflareFirewallComponentsSchemasIdentifierInput;
+		id?: CloudflareFirewallComponentsSchemasIdentifierInput;
 		mode: CloudflareFirewallSchemasModeInput;
 		paused?: CloudflareFirewallSchemasPausedInput;
 	};
@@ -68620,7 +68563,7 @@ export type CloudflareOperationInputs = {
 		body: Array<{
 			description?: CloudflareZeroTrustGatewayPatchDescriptionInput;
 			enabled?: CloudflareZeroTrustGatewayEnabledInput;
-			id: CloudflareZeroTrustGatewayUuid4Input;
+			id?: CloudflareZeroTrustGatewayUuid4Input;
 			name?: CloudflareZeroTrustGatewayName3Input;
 			precedence?: CloudflareZeroTrustGatewayPrecedenceInput;
 		}>;
@@ -68848,7 +68791,7 @@ export type CloudflareOperationInputs = {
 		/** The unique identifier of the Hyperdrive configuration. */
 		hyperdrive_id: CloudflareHyperdriveIdentifierInput;
 		caching?: CloudflareHyperdriveHyperdriveCachingInput;
-		id: CloudflareHyperdriveIdentifierInput;
+		id?: CloudflareHyperdriveIdentifierInput;
 		mtls?: CloudflareHyperdriveHyperdriveMtlsInput;
 		name: CloudflareHyperdriveHyperdriveNameInput;
 		origin: CloudflareHyperdriveHyperdriveOriginFullInput;
@@ -72623,7 +72566,7 @@ export type CloudflareOperationInputs = {
 		/** The Organization name, limited to 65 UTF-8 bytes. */
 		name: string;
 		parent?: {
-			id: CloudflareOrganizationsOrganizationIDInput;
+			id?: CloudflareOrganizationsOrganizationIDInput;
 		};
 		profile?: CloudflareOrganizationsCreateOrganizationProfileRequestInput;
 	};
@@ -79341,7 +79284,7 @@ export type CloudflareOperationInputs = {
 		zone_id?: string;
 		/** An informative description of the ruleset. */
 		description?: string;
-		id: CloudflareRulesetsRulesetIdInput & string;
+		id?: CloudflareRulesetsRulesetIdInput & string;
 		/** The human-readable name of the ruleset. */
 		name?: string;
 		kind?: CloudflareRulesetsRulesetKindInput;
@@ -79389,7 +79332,7 @@ export type CloudflareOperationInputs = {
 		zone_id?: string;
 		/** An informative description of the ruleset. */
 		description?: string;
-		id: CloudflareRulesetsRulesetIdInput & string;
+		id?: CloudflareRulesetsRulesetIdInput & string;
 		/** The human-readable name of the ruleset. */
 		name?: string;
 		rules?: CloudflareRulesetsRequestRulesInput;
@@ -79418,7 +79361,7 @@ export type CloudflareOperationInputs = {
 		/** The zone to act on (`/zones/{zone_id}/...`) instead of the account. */
 		zone_id?: string;
 		action?: "block" | "challenge" | "compress_response" | "ddos_dynamic" | "execute" | "force_connection_close" | "js_challenge" | "log" | "log_custom_field" | "managed_challenge" | "redirect" | "rewrite" | "route" | "score" | "serve_error" | "set_cache_control" | "set_cache_settings" | "set_cache_tags" | "set_config" | "skip" | "transform_response_html";
-		action_parameters?: (CloudflareShared2791b8f993Input | Record<string, CloudflareJsonValue> | CloudflareShared059eb7ee54Input | CloudflareSharedD343a0c9adInput | CloudflareSharedA238b3d1a8Input | CloudflareShared4480a303adInput | {
+		action_parameters?: (CloudflareShared2791b8f993Input | Record<string, CloudflareJsonValue> | CloudflareShared059eb7ee54Input | CloudflareShared3b8e9c34a9Input | CloudflareSharedA238b3d1a8Input | CloudflareShared4480a303adInput | {
 			headers?: CloudflareRulesetsRewriteHeadersInput;
 			uri?: CloudflareRulesetsRewriteUriInput;
 		} | CloudflareShared41adc3fb22Input | {
@@ -79457,7 +79400,7 @@ export type CloudflareOperationInputs = {
 		/** The zone to act on (`/zones/{zone_id}/...`) instead of the account. */
 		zone_id?: string;
 		action?: "block" | "challenge" | "compress_response" | "ddos_dynamic" | "execute" | "force_connection_close" | "js_challenge" | "log" | "log_custom_field" | "managed_challenge" | "redirect" | "rewrite" | "route" | "score" | "serve_error" | "set_cache_control" | "set_cache_settings" | "set_cache_tags" | "set_config" | "skip" | "transform_response_html";
-		action_parameters?: (CloudflareShared2791b8f993Input | Record<string, CloudflareJsonValue> | CloudflareShared059eb7ee54Input | CloudflareSharedD343a0c9adInput | CloudflareSharedA238b3d1a8Input | CloudflareShared4480a303adInput | {
+		action_parameters?: (CloudflareShared2791b8f993Input | Record<string, CloudflareJsonValue> | CloudflareShared059eb7ee54Input | CloudflareShared3b8e9c34a9Input | CloudflareSharedA238b3d1a8Input | CloudflareShared4480a303adInput | {
 			headers?: CloudflareRulesetsRewriteHeadersInput;
 			uri?: CloudflareRulesetsRewriteUriInput;
 		} | CloudflareShared41adc3fb22Input | {
@@ -79486,7 +79429,7 @@ export type CloudflareOperationInputs = {
 		zone_id?: string;
 		/** An informative description of the ruleset. */
 		description?: string;
-		id: CloudflareRulesetsRulesetIdInput & string;
+		id?: CloudflareRulesetsRulesetIdInput & string;
 		/** The human-readable name of the ruleset. */
 		name?: string;
 		kind?: CloudflareRulesetsRulesetKindInput;
@@ -79898,7 +79841,7 @@ export type CloudflareOperationInputs = {
 		acl_id: CloudflareSecondaryDnsIdentifier3Input;
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: CloudflareSecondaryDnsAccountIdentifierInput;
-		id: CloudflareSecondaryDnsIdentifier3Input;
+		id?: CloudflareSecondaryDnsIdentifier3Input;
 		ip_range: CloudflareSecondaryDnsIpRangeInput;
 		name: CloudflareSecondaryDnsName4Input;
 	};
@@ -79908,7 +79851,7 @@ export type CloudflareOperationInputs = {
 	'secondaryDns.incoming.create': {
 		zone_id: CloudflareSecondaryDnsIdentifierInput;
 		auto_refresh_seconds: CloudflareSecondaryDnsAutoRefreshSecondsInput;
-		id: CloudflareSecondaryDnsIdentifierInput;
+		id?: CloudflareSecondaryDnsIdentifierInput;
 		name: CloudflareSecondaryDnsNameInput;
 		peers: CloudflareSecondaryDnsPeersInput;
 	};
@@ -79921,13 +79864,13 @@ export type CloudflareOperationInputs = {
 	'secondaryDns.incoming.update': {
 		zone_id: CloudflareSecondaryDnsIdentifierInput;
 		auto_refresh_seconds: CloudflareSecondaryDnsAutoRefreshSecondsInput;
-		id: CloudflareSecondaryDnsIdentifierInput;
+		id?: CloudflareSecondaryDnsIdentifierInput;
 		name: CloudflareSecondaryDnsNameInput;
 		peers: CloudflareSecondaryDnsPeersInput;
 	};
 	'secondaryDns.outgoing.create': {
 		zone_id: CloudflareSecondaryDnsIdentifierInput;
-		id: CloudflareSecondaryDnsIdentifierInput;
+		id?: CloudflareSecondaryDnsIdentifierInput;
 		name: CloudflareSecondaryDnsNameInput;
 		peers: CloudflareSecondaryDnsPeersInput;
 	};
@@ -79951,7 +79894,7 @@ export type CloudflareOperationInputs = {
 	};
 	'secondaryDns.outgoing.update': {
 		zone_id: CloudflareSecondaryDnsIdentifierInput;
-		id: CloudflareSecondaryDnsIdentifierInput;
+		id?: CloudflareSecondaryDnsIdentifierInput;
 		name: CloudflareSecondaryDnsNameInput;
 		peers: CloudflareSecondaryDnsPeersInput;
 	};
@@ -79978,7 +79921,7 @@ export type CloudflareOperationInputs = {
 		peer_id: CloudflareSecondaryDnsIdentifier3Input;
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: CloudflareSecondaryDnsAccountIdentifierInput;
-		id: CloudflareSecondaryDnsIdentifier3Input;
+		id?: CloudflareSecondaryDnsIdentifier3Input;
 		ip?: CloudflareSecondaryDnsIpInput;
 		ixfr_enable?: CloudflareSecondaryDnsIxfrEnableInput;
 		name: CloudflareSecondaryDnsName3Input;
@@ -79989,7 +79932,7 @@ export type CloudflareOperationInputs = {
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: CloudflareSecondaryDnsAccountIdentifierInput;
 		algo: CloudflareSecondaryDnsAlgoInput;
-		id: CloudflareSecondaryDnsIdentifier2Input;
+		id?: CloudflareSecondaryDnsIdentifier2Input;
 		name: CloudflareSecondaryDnsName2Input;
 		secret: CloudflareSecondaryDnsSecretInput;
 	};
@@ -80012,7 +79955,7 @@ export type CloudflareOperationInputs = {
 		/** The account id (32 hex characters). Leave out to use the connected account. */
 		account_id?: CloudflareSecondaryDnsAccountIdentifierInput;
 		algo: CloudflareSecondaryDnsAlgoInput;
-		id: CloudflareSecondaryDnsIdentifier2Input;
+		id?: CloudflareSecondaryDnsIdentifier2Input;
 		name: CloudflareSecondaryDnsName2Input;
 		secret: CloudflareSecondaryDnsSecretInput;
 	};
@@ -80759,9 +80702,9 @@ export type CloudflareOperationInputs = {
 	};
 	'spectrum.apps.create': {
 		zone_id: CloudflareSpectrumConfigZoneIdentifierInput;
-		created_on: CloudflareSpectrumConfigCreatedInput;
-		id: CloudflareSpectrumConfigAppIdentifierInput;
-		modified_on: CloudflareSpectrumConfigModifiedInput;
+		created_on?: CloudflareSpectrumConfigCreatedInput;
+		id?: CloudflareSpectrumConfigAppIdentifierInput;
+		modified_on?: CloudflareSpectrumConfigModifiedInput;
 		argo_smart_routing?: CloudflareSpectrumConfigArgoSmartRoutingInput;
 		dns: CloudflareSpectrumConfigDnsInput;
 		edge_alpn_protocols?: CloudflareSpectrumConfigEdgeAlpnProtocolsInput;
@@ -80801,9 +80744,9 @@ export type CloudflareOperationInputs = {
 	'spectrum.apps.update': {
 		app_id: CloudflareSpectrumConfigAppIdentifierInput;
 		zone_id: CloudflareSpectrumConfigZoneIdentifierInput;
-		created_on: CloudflareSpectrumConfigCreatedInput;
-		id: CloudflareSpectrumConfigAppIdentifierInput;
-		modified_on: CloudflareSpectrumConfigModifiedInput;
+		created_on?: CloudflareSpectrumConfigCreatedInput;
+		id?: CloudflareSpectrumConfigAppIdentifierInput;
+		modified_on?: CloudflareSpectrumConfigModifiedInput;
 		argo_smart_routing?: CloudflareSpectrumConfigArgoSmartRoutingInput;
 		dns: CloudflareSpectrumConfigDnsInput;
 		edge_alpn_protocols?: CloudflareSpectrumConfigEdgeAlpnProtocolsInput;
@@ -81668,7 +81611,7 @@ export type CloudflareOperationInputs = {
 		zone_id: CloudflareApiShieldIdentifier2Input;
 		body: Array<{
 			/** Rule ID this patch applies to */
-			id: string;
+			id?: string;
 		} & CloudflareApiShieldEditSingleRuleRequestInput>;
 	};
 	'tokenValidation.rules.create': {
@@ -86953,14 +86896,14 @@ export type CloudflareOperationOutputs = {
 		file_name?: string | null;
 		file_url?: string | null;
 	} | null;
-	'ai.finetunes.get': {
+	'ai.finetunes.list': Array<{
 		created_at?: string | null;
 		description?: string | null;
 		id?: string | null;
 		model?: string | null;
 		modified_at?: string | null;
 		name?: string | null;
-	} | null;
+	}> | null;
 	'ai.finetunes.public.list': Array<{
 		created_at?: string | null;
 		description?: string | null;
@@ -86968,7 +86911,8 @@ export type CloudflareOperationOutputs = {
 		model?: string | null;
 		modified_at?: string | null;
 		name?: string | null;
-		public?: boolean | null;
+		/** Whether the finetune is public (Cloudflare sends 1 or 0). */
+		public?: (boolean | number) | null;
 	}> | null;
 	'ai.models.schema.get': {
 		input?: CloudflareShared8ff4a6eafa | null;
@@ -87093,26 +87037,14 @@ export type CloudflareOperationOutputs = {
 		result?: CloudflareAigBillingGetInvoicePreviewResult | null;
 		result_info?: CloudflareShared383d3e1443 | null;
 	};
-	'aiGateway.billing.topup.config.create': {
-		result?: CloudflareAigBillingSetTopupConfigResult | null;
-		result_info?: CloudflareShared383d3e1443 | null;
-	};
-	'aiGateway.billing.topup.config.delete': {
-		result?: CloudflareAigBillingDeleteTopupConfigResult | null;
-		result_info?: CloudflareShared383d3e1443 | null;
-	};
-	'aiGateway.billing.topup.create': {
-		result?: CloudflareAigBillingCreateTopupResult | null;
-		result_info?: CloudflareShared383d3e1443 | null;
-	};
+	'aiGateway.billing.topup.config.create': CloudflareAigBillingSetTopupConfigResult | null;
+	'aiGateway.billing.topup.config.delete': CloudflareAigBillingDeleteTopupConfigResult | null;
+	'aiGateway.billing.topup.create': CloudflareAigBillingCreateTopupResult | null;
 	'aiGateway.billing.topup.eligibility.list': {
 		result?: CloudflareAigBillingGetTopupEligibilityV2Result | null;
 		result_info?: CloudflareShared383d3e1443 | null;
 	};
-	'aiGateway.billing.topup.status': {
-		result?: CloudflareAigBillingTopupStatusResult | null;
-		result_info?: CloudflareShared383d3e1443 | null;
-	};
+	'aiGateway.billing.topup.status': CloudflareAigBillingTopupStatusResult | null;
 	'aiGateway.billing.usageHistory.list': {
 		result?: CloudflareAigBillingGetUsageHistoryResult | null;
 		result_info?: CloudflareShared383d3e1443 | null;
@@ -88494,7 +88426,7 @@ export type CloudflareOperationOutputs = {
 	'aiSecurity.settings.get': CloudflareWafProductApiBundleSettings | null;
 	'aiSecurity.settings.update': CloudflareWafProductApiBundleSettings | null;
 	'alerting.availableAlerts.get': { [key: string]: Array<CloudflareAaaAlertTypes> } | null;
-	'alerting.destinations.eligible.get': { [key: string]: Array<CloudflareAaaEligibility> } | null;
+	'alerting.destinations.eligible.get': { [key: string]: (CloudflareAaaEligibility | Array<CloudflareAaaEligibility>) } | null;
 	'alerting.destinations.pagerduty.connect.create': {
 		id?: CloudflareAaaToken | null;
 	} | null;
@@ -88660,9 +88592,12 @@ export type CloudflareOperationOutputs = {
 		value?: CloudflareCacheSettingsTieredCacheValue | null;
 	} | null;
 	'artifacts.namespaces.create': {
-		result?: CloudflareShared4d6a422b24 | null;
-		result_info?: CloudflareSharedAa5c6eecf9 | null;
-	};
+		created_at?: CloudflareSharedF9ef60f616 | null;
+		jurisdiction?: string | null;
+		namespace?: string | null;
+		repo_count?: number | null;
+		updated_at?: CloudflareSharedF9ef60f616 | null;
+	} | null;
 	'artifacts.namespaces.delete': {
 		/** Cloudflare accepted the call; it answered with no body. */
 		success: true;
@@ -88681,36 +88616,38 @@ export type CloudflareOperationOutputs = {
 		result_info?: CloudflareSharedAa5c6eecf9 | null;
 	};
 	'artifacts.namespaces.repos.create': {
-		result?: CloudflareSharedCb5bda1a41 | null;
-		result_info?: CloudflareSharedAa5c6eecf9 | null;
-	};
+		default_branch?: string | null;
+		description?: string | null;
+		id?: string | null;
+		name?: string | null;
+		remote?: string | null;
+		token?: string | null;
+	} | null;
 	'artifacts.namespaces.repos.delete': {
-		result?: {
-			id?: string | null;
-		} | null;
-		result_info?: CloudflareSharedAa5c6eecf9 | null;
-	};
+		id?: string | null;
+	} | null;
 	'artifacts.namespaces.repos.file.get': FileOutput;
 	'artifacts.namespaces.repos.fork': {
-		result?: {
-			default_branch?: string | null;
-			description?: string | null;
-			id?: string | null;
-			name?: string | null;
-			objects?: number | null;
-			remote?: string | null;
-			token?: string | null;
-		} | null;
-		result_info?: CloudflareSharedAa5c6eecf9 | null;
-	};
+		default_branch?: string | null;
+		description?: string | null;
+		id?: string | null;
+		name?: string | null;
+		objects?: number | null;
+		remote?: string | null;
+		token?: string | null;
+	} | null;
 	'artifacts.namespaces.repos.get': {
 		result?: CloudflareShared466d63c268 | null;
 		result_info?: CloudflareSharedAa5c6eecf9 | null;
 	};
 	'artifacts.namespaces.repos.import': {
-		result?: CloudflareSharedCb5bda1a41 | null;
-		result_info?: CloudflareSharedAa5c6eecf9 | null;
-	};
+		default_branch?: string | null;
+		description?: string | null;
+		id?: string | null;
+		name?: string | null;
+		remote?: string | null;
+		token?: string | null;
+	} | null;
 	'artifacts.namespaces.repos.list': {
 		result?: Array<CloudflareShared466d63c268> | null;
 		result_info?: CloudflareSharedAa5c6eecf9 | null;
@@ -88740,20 +88677,14 @@ export type CloudflareOperationOutputs = {
 		result_info?: CloudflareSharedAa5c6eecf9 | null;
 	};
 	'artifacts.namespaces.tokens.create': {
-		result?: {
-			expires_at?: CloudflareSharedF9ef60f616 | null;
-			id?: string | null;
-			plaintext?: string | null;
-			scope?: string | null;
-		} | null;
-		result_info?: CloudflareSharedAa5c6eecf9 | null;
-	};
+		expires_at?: CloudflareSharedF9ef60f616 | null;
+		id?: string | null;
+		plaintext?: string | null;
+		scope?: string | null;
+	} | null;
 	'artifacts.namespaces.tokens.delete': {
-		result?: {
-			id?: string | null;
-		} | null;
-		result_info?: CloudflareSharedAa5c6eecf9 | null;
-	};
+		id?: string | null;
+	} | null;
 	'auditLogs.list': Array<CloudflareAaaAuditLogs> | null;
 	'autorag.rags.aiSearch': {
 		data?: CloudflareShared31564f02d4 | null;
@@ -89581,10 +89512,7 @@ export type CloudflareOperationOutputs = {
 		result?: CloudflareBuildsGetAccountLimitResponse | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.builds.cancel.update': {
-		result?: CloudflareBuildsCanceledBuildResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.builds.cancel.update': CloudflareBuildsCanceledBuildResponse | null;
 	'builds.builds.get': {
 		result?: CloudflareBuildsBuildResponse | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
@@ -89609,14 +89537,8 @@ export type CloudflareOperationOutputs = {
 		result?: (Record<string, CloudflareJsonValue> | null | Array<Record<string, CloudflareJsonValue>>) | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.repos.connections.update': {
-		result?: CloudflareBuildsUpsertRepoConnectionResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
-	'builds.tokens.create': {
-		result?: CloudflareBuildsCreateBuildTokenResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.repos.connections.update': CloudflareBuildsUpsertRepoConnectionResponse | null;
+	'builds.tokens.create': CloudflareBuildsCreateBuildTokenResponse | null;
 	'builds.tokens.delete': {
 		result?: (Record<string, CloudflareJsonValue> | null | Array<Record<string, CloudflareJsonValue>>) | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
@@ -89625,30 +89547,18 @@ export type CloudflareOperationOutputs = {
 		result?: Array<CloudflareBuildsListTokensResponse> | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.triggers.builds': {
-		result?: CloudflareBuildsBuildResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
-	'builds.triggers.create': {
-		result?: CloudflareBuildsTriggerResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.triggers.builds': CloudflareBuildsBuildResponse | null;
+	'builds.triggers.create': CloudflareBuildsTriggerResponse | null;
 	'builds.triggers.delete': {
 		result?: (Record<string, CloudflareJsonValue> | null | Array<Record<string, CloudflareJsonValue>>) | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.triggers.edit': {
-		result?: CloudflareBuildsTriggerResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.triggers.edit': CloudflareBuildsTriggerResponse | null;
 	'builds.triggers.environmentVariables.delete': {
 		result?: (Record<string, CloudflareJsonValue> | null | Array<Record<string, CloudflareJsonValue>>) | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.triggers.environmentVariables.edit': {
-		result?: CloudflareBuildsEnvironmentVariablesResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.triggers.environmentVariables.edit': CloudflareBuildsEnvironmentVariablesResponse | null;
 	'builds.triggers.environmentVariables.list': {
 		result?: CloudflareBuildsEnvironmentVariablesResponse | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
@@ -89657,34 +89567,16 @@ export type CloudflareOperationOutputs = {
 		result?: (Record<string, CloudflareJsonValue> | null | Array<Record<string, CloudflareJsonValue>>) | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.workers.builds.create': {
-		result?: CloudflareBuildsBuildResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.workers.builds.create': CloudflareBuildsBuildResponse | null;
 	'builds.workers.builds.list': {
 		result?: Array<CloudflareBuildsBuildResponse> | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.workers.builds.retry': {
-		result?: CloudflareBuildsBuildResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
-	'builds.workers.create': {
-		result?: CloudflareBuildsWorkerResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
-	'builds.workers.delete': {
-		result?: string | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
-	'builds.workers.deployHooks.create': {
-		result?: CloudflareBuildsDeployHookResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
-	'builds.workers.deployHooks.delete': {
-		result?: CloudflareBuildsDeployHookResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.workers.builds.retry': CloudflareBuildsBuildResponse | null;
+	'builds.workers.create': CloudflareBuildsWorkerResponse | null;
+	'builds.workers.delete': string | null;
+	'builds.workers.deployHooks.create': CloudflareBuildsDeployHookResponse | null;
+	'builds.workers.deployHooks.delete': CloudflareBuildsDeployHookResponse | null;
 	'builds.workers.deployHooks.get': {
 		result?: CloudflareBuildsDeployHookResponse | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
@@ -89693,34 +89585,19 @@ export type CloudflareOperationOutputs = {
 		result?: Array<CloudflareBuildsDetailedDeployHookResponse> | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.workers.deployHooks.update': {
-		result?: CloudflareBuildsDeployHookResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
-	'builds.workers.edit': {
-		result?: CloudflareBuildsWorkerResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.workers.deployHooks.update': CloudflareBuildsDeployHookResponse | null;
+	'builds.workers.edit': CloudflareBuildsWorkerResponse | null;
 	'builds.workers.get': {
 		result?: CloudflareBuildsWorkerResponse | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.workers.migrateToPreviews': {
-		result?: CloudflareBuildsWorkerResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
-	'builds.workers.previews.builds.create': {
-		result?: CloudflareBuildsBuildResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.workers.migrateToPreviews': CloudflareBuildsWorkerResponse | null;
+	'builds.workers.previews.builds.create': CloudflareBuildsBuildResponse | null;
 	'builds.workers.previews.builds.list': {
 		result?: Array<CloudflareBuildsBuildResponse> | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
 	};
-	'builds.workers.previews.edit': {
-		result?: CloudflareBuildsPreviewResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'builds.workers.previews.edit': CloudflareBuildsPreviewResponse | null;
 	'builds.workers.previews.get': {
 		result?: CloudflareBuildsPreviewResponse | null;
 		result_info?: CloudflareSharedC7880a9eee | null;
@@ -90254,12 +90131,9 @@ export type CloudflareOperationOutputs = {
 		/** Total number of events in the aggregation */
 		total?: number | null;
 	};
-	'cloudforceOne.events.attackers.get': {
-		items?: {
-			type?: string | null;
-		} | null;
+	'cloudforceOne.events.attackers.list': Array<(string | {
 		type?: string | null;
-	};
+	})>;
 	'cloudforceOne.events.byId.relationships.list': Array<CloudflareShared3f0ee544ec>;
 	'cloudforceOne.events.categories.catalog.list': Array<CloudflareShared1b46972d34>;
 	'cloudforceOne.events.categories.create': {
@@ -90591,12 +90465,9 @@ export type CloudflareOperationOutputs = {
 		message?: string | null;
 		success?: boolean | null;
 	};
-	'cloudforceOne.events.dataset.targetIndustries.get': {
-		items?: {
-			type?: string | null;
-		} | null;
+	'cloudforceOne.events.dataset.targetIndustries.list': Array<(string | {
 		type?: string | null;
-	};
+	})>;
 	'cloudforceOne.events.datasets.events.delete': number;
 	'cloudforceOne.events.datasets.events.raw.get': {
 		accountId?: number | null;
@@ -90784,12 +90655,9 @@ export type CloudflareOperationOutputs = {
 		data?: Record<string, CloudflareJsonValue> | null;
 		errors?: Array<Record<string, CloudflareJsonValue>> | null;
 	};
-	'cloudforceOne.events.indicatorTypes.get': {
-		items?: {
-			type?: string | null;
-		} | null;
+	'cloudforceOne.events.indicatorTypes.list': Array<(string | {
 		type?: string | null;
-	};
+	})>;
 	'cloudforceOne.events.indicators.aggregate.get': {
 		/** Column(s) that were aggregated by */
 		aggregateBy?: string | null;
@@ -90873,7 +90741,16 @@ export type CloudflareOperationOutputs = {
 		} | null;
 		type?: string | null;
 	};
-	'cloudforceOne.events.list': Array<CloudflareShared3f0ee544ec>;
+	'cloudforceOne.events.list': {
+		result?: CloudflareShared3c819c839f | null;
+		/** Paging details: pass `page` back to read the next page. */
+		result_info?: {
+			count?: number | null;
+			page?: number | null;
+			per_page?: number | null;
+			total_count?: number | null;
+		} | null;
+	};
 	'cloudforceOne.events.queries.create': {
 		/** Account ID */
 		account_id?: number | null;
@@ -91179,18 +91056,12 @@ export type CloudflareOperationOutputs = {
 		partialResults?: boolean | null;
 		relationships?: Array<CloudflareCloudforceOneEventsRelationshipEdge> | null;
 	} | null;
-	'cloudforceOne.events.targetIndustries.catalog.get': {
-		items?: {
-			type?: string | null;
-		} | null;
+	'cloudforceOne.events.targetIndustries.catalog.list': Array<(string | {
 		type?: string | null;
-	};
-	'cloudforceOne.events.targetIndustries.get': {
-		items?: {
-			type?: string | null;
-		} | null;
+	})>;
+	'cloudforceOne.events.targetIndustries.list': Array<(string | {
 		type?: string | null;
-	};
+	})>;
 	'cloudforceOne.events.update.bulk.edit': {
 		failedCount?: number | null;
 		/** List of events that failed to update with error messages */
@@ -93062,10 +92933,7 @@ export type CloudflareOperationOutputs = {
 	'devices.settings.edit': CloudflareTeamsDevicesZeroTrustAccountDeviceSettings | null;
 	'devices.settings.get': CloudflareTeamsDevicesZeroTrustAccountDeviceSettings | null;
 	'dex.colos.list': CloudflareDigitalExperienceMonitoringColosResponse | null;
-	'dex.commands.create': {
-		result?: CloudflareDigitalExperienceMonitoringPostCommandsResponse | null;
-		result_info?: CloudflareSharedEf5a2b6c0d | null;
-	};
+	'dex.commands.create': CloudflareDigitalExperienceMonitoringPostCommandsResponse | null;
 	'dex.commands.devices.list': {
 		result?: CloudflareDigitalExperienceMonitoringCommandsDevicesResponse | null;
 		result_info?: CloudflareSharedEf5a2b6c0d | null;
@@ -93486,14 +93354,8 @@ export type CloudflareOperationOutputs = {
 	'email.sending.limits.get': CloudflareEmailSendingLimitsProperties | null;
 	'email.sending.messages.get': FileOutput;
 	'email.sending.reputation.get': CloudflareEmailSendingReputationProperties | null;
-	'email.sending.send': {
-		result?: CloudflareEmailSendingEmailSendResponse | null;
-		result_info?: CloudflareSharedA8b1e488ea | null;
-	};
-	'email.sending.sendRaw': {
-		result?: CloudflareEmailSendingEmailSendResponse | null;
-		result_info?: CloudflareSharedA8b1e488ea | null;
-	};
+	'email.sending.send': CloudflareEmailSendingEmailSendResponse | null;
+	'email.sending.sendRaw': CloudflareEmailSendingEmailSendResponse | null;
 	'email.sending.subdomains.create': CloudflareEmailSendingSubdomain | null;
 	'email.sending.subdomains.delete': {
 		/** Cloudflare accepted the call. */
@@ -95244,22 +95106,13 @@ export type CloudflareOperationOutputs = {
 		result?: CloudflarePayPerCrawlDaricZoneCanBeEnabled | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
 	};
-	'payPerCrawl.configuration.create': {
-		result?: CloudflarePayPerCrawlDaricConfig | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
-	'payPerCrawl.configuration.edit': {
-		result?: CloudflarePayPerCrawlDaricConfig | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
+	'payPerCrawl.configuration.create': CloudflarePayPerCrawlDaricConfig | null;
+	'payPerCrawl.configuration.edit': CloudflarePayPerCrawlDaricConfig | null;
 	'payPerCrawl.configuration.list': {
 		result?: CloudflarePayPerCrawlDaricConfig | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
 	};
-	'payPerCrawl.crawler.stripe.create': {
-		result?: CloudflarePayPerCrawlStripeConnectResp | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
+	'payPerCrawl.crawler.stripe.create': CloudflarePayPerCrawlStripeConnectResp | null;
 	'payPerCrawl.crawler.stripe.delete': {
 		/** Cloudflare accepted the call. */
 		success?: boolean | null;
@@ -95276,10 +95129,7 @@ export type CloudflareOperationOutputs = {
 		} | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
 	};
-	'payPerCrawl.publisher.stripe.create': {
-		result?: CloudflarePayPerCrawlStripeConnectResp | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
+	'payPerCrawl.publisher.stripe.create': CloudflarePayPerCrawlStripeConnectResp | null;
 	'payPerCrawl.publisher.stripe.delete': {
 		/** Cloudflare accepted the call. */
 		success?: boolean | null;
@@ -95316,14 +95166,8 @@ export type CloudflareOperationOutputs = {
 		/** What Cloudflare returned as result, when anything (often an id). */
 		result?: CloudflareJsonValue | null;
 	};
-	'payPerCrawl.zonesCanBeEnabled.query': {
-		result?: CloudflarePayPerCrawlZonesCanBeEnabledPayload | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
-	'payPerUse.agreements.create': {
-		result?: CloudflarePayPerCrawlPPUAgreement | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
+	'payPerCrawl.zonesCanBeEnabled.query': CloudflarePayPerCrawlZonesCanBeEnabledPayload | null;
+	'payPerUse.agreements.create': CloudflarePayPerCrawlPPUAgreement | null;
 	'payPerUse.agreements.list': {
 		result?: CloudflarePayPerCrawlPPUAgreements | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
@@ -95332,10 +95176,7 @@ export type CloudflareOperationOutputs = {
 		result?: CloudflarePayPerCrawlPPUZoneCanBeEnabled | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
 	};
-	'payPerUse.configuration.edit': {
-		result?: CloudflarePayPerCrawlPPUZoneConfiguration | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
+	'payPerUse.configuration.edit': CloudflarePayPerCrawlPPUZoneConfiguration | null;
 	'payPerUse.configuration.list': {
 		result?: CloudflarePayPerCrawlPPUZoneConfigurationResult | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
@@ -95348,36 +95189,24 @@ export type CloudflareOperationOutputs = {
 		result?: CloudflarePayPerCrawlEnabledPublishersResult | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
 	};
-	'payPerUse.operator.configuration.edit': {
-		result?: CloudflarePayPerCrawlPPUOperatorConfiguration | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
+	'payPerUse.operator.configuration.edit': CloudflarePayPerCrawlPPUOperatorConfiguration | null;
 	'payPerUse.operator.configuration.list': {
 		result?: CloudflarePayPerCrawlPPUOperatorConfigurationResult | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
 	};
-	'payPerUse.operator.configuration.update': {
-		result?: CloudflarePayPerCrawlPPUOperatorConfiguration | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
+	'payPerUse.operator.configuration.update': CloudflarePayPerCrawlPPUOperatorConfiguration | null;
 	'payPerUse.operators.list': {
 		result?: CloudflarePayPerCrawlPPUOperatorPrices | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
 	};
-	'payPerUse.operators.price.create': {
-		result?: CloudflarePayPerCrawlPPUPrice | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
+	'payPerUse.operators.price.create': CloudflarePayPerCrawlPPUPrice | null;
 	'payPerUse.operators.price.delete': {
 		/** Cloudflare accepted the call. */
 		success?: boolean | null;
 		/** What Cloudflare returned as result, when anything (often an id). */
 		result?: CloudflareJsonValue | null;
 	};
-	'payPerUse.proposals.create': {
-		result?: CloudflarePayPerCrawlPPUPrice | null;
-		result_info?: CloudflareShared8a665ab5c8 | null;
-	};
+	'payPerUse.proposals.create': CloudflarePayPerCrawlPPUPrice | null;
 	'payPerUse.proposals.list': {
 		result?: CloudflarePayPerCrawlPPUProposals | null;
 		result_info?: CloudflareShared8a665ab5c8 | null;
@@ -97792,10 +97621,7 @@ export type CloudflareOperationOutputs = {
 		result?: CloudflareSecretsStoreSecretsUsageObject | null;
 		result_info?: CloudflareSharedEf5a2b6c0d | null;
 	};
-	'secretsStore.stores.create': {
-		result?: CloudflareSecretsStoreStoreObject | null;
-		result_info?: CloudflareSharedEf5a2b6c0d | null;
-	};
+	'secretsStore.stores.create': CloudflareSecretsStoreStoreObject | null;
 	'secretsStore.stores.delete': {
 		/** Cloudflare accepted the call. */
 		success?: boolean | null;
@@ -97910,7 +97736,7 @@ export type CloudflareOperationOutputs = {
 		/** What Cloudflare returned as result, when anything (often an id). */
 		result?: CloudflareJsonValue | null;
 	};
-	'securityCenter.securitytxt.get': CloudflareSecurityCenterSecurityTxt | null;
+	'securityCenter.securitytxt.get': (string | CloudflareSecurityCenterSecurityTxt) | null;
 	'securityCenter.securitytxt.update': {
 		/** Cloudflare accepted the call. */
 		success?: boolean | null;
@@ -98345,48 +98171,45 @@ export type CloudflareOperationOutputs = {
 		result_info?: CloudflareSharedEf5a2b6c0d | null;
 	};
 	'tokenValidation.rules.preview': {
-		result?: {
-			/** All hostnames on zone used by operations */
-			available_hosts?: Array<CloudflareApiShieldHost> | null;
-			/** Number of operations with `excluded` `state` */
-			excluded?: number | null;
-			/** Number of operations with `ignored` `state` */
-			ignored?: number | null;
-			/** Number of operations with `included` `state` */
-			included?: number | null;
-			operations?: Array<{
-				endpoint?: CloudflareApiShieldEndpoint | null;
-				host?: CloudflareApiShieldHost | null;
-				last_updated?: CloudflareApiShieldTimestamp2 | null;
-				method?: CloudflareApiShieldMethod | null;
-				operation_id?: CloudflareApiShieldUuid2 | null;
-				state?: CloudflareApiShieldSelectorOperationState | null;
-			}> | null;
-			/** Hostnames of `included` operations */
-			selected_hosts?: Array<CloudflareApiShieldHost> | null;
-			/** Number of operations on zone */
-			total?: number | null;
-		} | null;
-		result_info?: CloudflareSharedEf5a2b6c0d | null;
-	};
+		/** All hostnames on zone used by operations */
+		available_hosts?: Array<CloudflareApiShieldHost> | null;
+		/** Number of operations with `excluded` `state` */
+		excluded?: number | null;
+		/** Number of operations with `ignored` `state` */
+		ignored?: number | null;
+		/** Number of operations with `included` `state` */
+		included?: number | null;
+		operations?: Array<{
+			endpoint?: CloudflareApiShieldEndpoint | null;
+			host?: CloudflareApiShieldHost | null;
+			last_updated?: CloudflareApiShieldTimestamp2 | null;
+			method?: CloudflareApiShieldMethod | null;
+			operation_id?: CloudflareApiShieldUuid2 | null;
+			state?: CloudflareApiShieldSelectorOperationState | null;
+		}> | null;
+		/** Hostnames of `included` operations */
+		selected_hosts?: Array<CloudflareApiShieldHost> | null;
+		/** Number of operations on zone */
+		total?: number | null;
+	} | null;
 	'triggers.delete': {
-		result?: {
-			deleted?: number | null;
-		} | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		deleted?: number | null;
+	} | null;
 	'triggers.edit': {
-		result?: CloudflareShared9dc10bce52 | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		script_name?: string | null;
+		triggers?: CloudflareSharedE9c3761e0c | null;
+	} | null;
 	'triggers.get': {
-		result?: CloudflareShared9dc10bce52 | null;
+		result?: {
+			script_name?: string | null;
+			triggers?: CloudflareSharedE9c3761e0c | null;
+		} | null;
 		result_info?: CloudflareShared1b1bd13876 | null;
 	};
 	'triggers.update': {
-		result?: CloudflareShared9dc10bce52 | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		script_name?: string | null;
+		triggers?: CloudflareSharedE9c3761e0c | null;
+	} | null;
 	'tunnels.cloudflared.configurations.delete': (CloudflareTunnelConfiguration | CloudflareJsonValue | null) | null;
 	'tunnels.cloudflared.configurations.get': CloudflareTunnelConfiguration | null;
 	'tunnels.cloudflared.configurations.update': CloudflareTunnelConfiguration | null;
@@ -98447,15 +98270,22 @@ export type CloudflareOperationOutputs = {
 		result_info?: CloudflareSharedDb3b7884e0 | null;
 	};
 	'tunnels.warpConnector.token.get': CloudflareTunnelTunnelToken | null;
-	'turnstile.widgets.create': {
-		result?: CloudflareTurnstileWidgetDetail | null;
-		result_info?: CloudflareSharedA943db1837 | null;
-	};
+	'turnstile.widgets.create': CloudflareTurnstileWidgetDetail | null;
 	'turnstile.widgets.delete': CloudflareTurnstileWidgetDetail | null;
 	'turnstile.widgets.get': CloudflareTurnstileWidgetDetail | null;
 	'turnstile.widgets.list': {
 		result?: Array<CloudflareTurnstileWidgetList> | null;
-		result_info?: CloudflareSharedA943db1837 | null;
+		/** Paging details: pass `page` or `cursor` back to read the next page. */
+		result_info?: {
+			/** Total number of results for the requested service */
+			count?: number | null;
+			/** Current page within paginated list of results */
+			page?: number | null;
+			/** Number of results per page of results */
+			per_page?: number | null;
+			/** Total results available without any search parameters */
+			total_count?: number | null;
+		} | null;
 	};
 	'turnstile.widgets.rotateSecret': CloudflareTurnstileWidgetDetail | null;
 	'turnstile.widgets.update': CloudflareTurnstileWidgetDetail | null;
@@ -99201,27 +99031,15 @@ export type CloudflareOperationOutputs = {
 	'vectorize.indexes.metadataIndex.list.get': CloudflareVectorizeListMetadataIndexResponse | null;
 	'vectorize.indexes.query': CloudflareVectorizeIndexQueryV2Response | null;
 	'vectorize.indexes.upsert': CloudflareVectorizeIndexUpsertV2Response | null;
-	'vulnScanner.credentialSets.create': {
-		result?: CloudflareVulnScannerCredentialSet | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
-	'vulnScanner.credentialSets.credentials.create': {
-		result?: CloudflareVulnScannerCredential | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
+	'vulnScanner.credentialSets.create': CloudflareVulnScannerCredentialSet | null;
+	'vulnScanner.credentialSets.credentials.create': CloudflareVulnScannerCredential | null;
 	'vulnScanner.credentialSets.credentials.delete': {
 		/** Cloudflare accepted the call. */
 		success?: boolean | null;
 		/** What Cloudflare returned as result, when anything (often an id). */
 		result?: CloudflareJsonValue | null;
 	};
-	'vulnScanner.credentialSets.credentials.edit': {
-		result?: CloudflareVulnScannerCredential | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
+	'vulnScanner.credentialSets.credentials.edit': CloudflareVulnScannerCredential | null;
 	'vulnScanner.credentialSets.credentials.get': {
 		result?: CloudflareVulnScannerCredential | null;
 		/** Paging details: pass `page` or `cursor` back to read the next page. */
@@ -99231,22 +99049,14 @@ export type CloudflareOperationOutputs = {
 		result?: Array<CloudflareVulnScannerCredential> | null;
 		result_info?: CloudflareSharedEf5a2b6c0d | null;
 	};
-	'vulnScanner.credentialSets.credentials.update': {
-		result?: CloudflareVulnScannerCredential | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
+	'vulnScanner.credentialSets.credentials.update': CloudflareVulnScannerCredential | null;
 	'vulnScanner.credentialSets.delete': {
 		/** Cloudflare accepted the call. */
 		success?: boolean | null;
 		/** What Cloudflare returned as result, when anything (often an id). */
 		result?: CloudflareJsonValue | null;
 	};
-	'vulnScanner.credentialSets.edit': {
-		result?: CloudflareVulnScannerCredentialSet | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
+	'vulnScanner.credentialSets.edit': CloudflareVulnScannerCredentialSet | null;
 	'vulnScanner.credentialSets.get': {
 		result?: CloudflareVulnScannerCredentialSet | null;
 		/** Paging details: pass `page` or `cursor` back to read the next page. */
@@ -99256,21 +99066,9 @@ export type CloudflareOperationOutputs = {
 		result?: Array<CloudflareVulnScannerCredentialSet> | null;
 		result_info?: CloudflareSharedEf5a2b6c0d | null;
 	};
-	'vulnScanner.credentialSets.update': {
-		result?: CloudflareVulnScannerCredentialSet | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
-	'vulnScanner.scans.create': {
-		result?: CloudflareVulnScannerScan | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
-	'vulnScanner.scans.delete': {
-		result?: CloudflareVulnScannerDeleteScanResponse | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
+	'vulnScanner.credentialSets.update': CloudflareVulnScannerCredentialSet | null;
+	'vulnScanner.scans.create': CloudflareVulnScannerScan | null;
+	'vulnScanner.scans.delete': CloudflareVulnScannerDeleteScanResponse | null;
 	'vulnScanner.scans.get': {
 		result?: CloudflareVulnScannerScan | null;
 		/** Paging details: pass `page` or `cursor` back to read the next page. */
@@ -99280,22 +99078,14 @@ export type CloudflareOperationOutputs = {
 		result?: Array<CloudflareVulnScannerScan> | null;
 		result_info?: CloudflareSharedEf5a2b6c0d | null;
 	};
-	'vulnScanner.targetEnvironments.create': {
-		result?: CloudflareVulnScannerTargetEnvironment | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
+	'vulnScanner.targetEnvironments.create': CloudflareVulnScannerTargetEnvironment | null;
 	'vulnScanner.targetEnvironments.delete': {
 		/** Cloudflare accepted the call. */
 		success?: boolean | null;
 		/** What Cloudflare returned as result, when anything (often an id). */
 		result?: CloudflareJsonValue | null;
 	};
-	'vulnScanner.targetEnvironments.edit': {
-		result?: CloudflareVulnScannerTargetEnvironment | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
+	'vulnScanner.targetEnvironments.edit': CloudflareVulnScannerTargetEnvironment | null;
 	'vulnScanner.targetEnvironments.get': {
 		result?: CloudflareVulnScannerTargetEnvironment | null;
 		/** Paging details: pass `page` or `cursor` back to read the next page. */
@@ -99305,11 +99095,7 @@ export type CloudflareOperationOutputs = {
 		result?: Array<CloudflareVulnScannerTargetEnvironment> | null;
 		result_info?: CloudflareSharedEf5a2b6c0d | null;
 	};
-	'vulnScanner.targetEnvironments.update': {
-		result?: CloudflareVulnScannerTargetEnvironment | null;
-		/** Paging details: pass `page` or `cursor` back to read the next page. */
-		result_info?: Record<string, CloudflareJsonValue> | null;
-	};
+	'vulnScanner.targetEnvironments.update': CloudflareVulnScannerTargetEnvironment | null;
 	'waitingRooms.create': CloudflareWaitingroomWaitingroom | null;
 	'waitingRooms.delete': {
 		id?: CloudflareWaitingroomWaitingRoomId | null;
@@ -99372,25 +99158,16 @@ export type CloudflareOperationOutputs = {
 		status?: CloudflareWaitingroomStatus | null;
 	} | null;
 	'waitingRooms.update': CloudflareWaitingroomWaitingroom | null;
-	'web3.hostnames.create': {
-		result?: CloudflareWeb3Web3Hostname | null;
-		result_info?: CloudflareSharedD01db5813c | null;
-	};
+	'web3.hostnames.create': CloudflareWeb3Web3Hostname | null;
 	'web3.hostnames.delete': {
 		id?: CloudflareWeb3Identifier | null;
 	} | null;
-	'web3.hostnames.edit': {
-		result?: CloudflareWeb3Web3Hostname | null;
-		result_info?: CloudflareSharedD01db5813c | null;
-	};
+	'web3.hostnames.edit': CloudflareWeb3Web3Hostname | null;
 	'web3.hostnames.get': {
 		result?: CloudflareWeb3Web3Hostname | null;
 		result_info?: CloudflareSharedD01db5813c | null;
 	};
-	'web3.hostnames.ipfsUniversalPath.contentList.entries.create': {
-		result?: CloudflareWeb3ContentListEntry | null;
-		result_info?: CloudflareSharedD01db5813c | null;
-	};
+	'web3.hostnames.ipfsUniversalPath.contentList.entries.create': CloudflareWeb3ContentListEntry | null;
 	'web3.hostnames.ipfsUniversalPath.contentList.entries.delete': {
 		id?: CloudflareWeb3Identifier | null;
 	} | null;
@@ -99401,18 +99178,12 @@ export type CloudflareOperationOutputs = {
 		result?: CloudflareWeb3ContentListEntry | null;
 		result_info?: CloudflareSharedD01db5813c | null;
 	};
-	'web3.hostnames.ipfsUniversalPath.contentList.entries.update': {
-		result?: CloudflareWeb3ContentListEntry | null;
-		result_info?: CloudflareSharedD01db5813c | null;
-	};
+	'web3.hostnames.ipfsUniversalPath.contentList.entries.update': CloudflareWeb3ContentListEntry | null;
 	'web3.hostnames.ipfsUniversalPath.contentList.list': {
 		result?: CloudflareWeb3ContentListDetails | null;
 		result_info?: CloudflareSharedD01db5813c | null;
 	};
-	'web3.hostnames.ipfsUniversalPath.contentList.update': {
-		result?: CloudflareWeb3ContentListDetails | null;
-		result_info?: CloudflareSharedD01db5813c | null;
-	};
+	'web3.hostnames.ipfsUniversalPath.contentList.update': CloudflareWeb3ContentListDetails | null;
 	'web3.hostnames.list': {
 		result?: Array<CloudflareWeb3Web3Hostname> | null;
 		/** Paging details: pass `page` or `cursor` back to read the next page. */
@@ -99433,10 +99204,7 @@ export type CloudflareOperationOutputs = {
 		/** A "completion" JWT which can be redeemed when creating a Worker version. */
 		jwt?: string | null;
 	} | Record<string, CloudflareJsonValue>) | null;
-	'workers.builds.deployHooks': {
-		result?: CloudflareBuildsTriggerDeployHookResponse | null;
-		result_info?: CloudflareSharedC7880a9eee | null;
-	};
+	'workers.builds.deployHooks': CloudflareBuildsTriggerDeployHookResponse | null;
 	'workers.dispatch.namespaces.create': CloudflareWorkersNamespaceResponse | null;
 	'workers.dispatch.namespaces.delete': {
 		/** Cloudflare accepted the call. */
@@ -99923,17 +99691,23 @@ export type CloudflareOperationOutputs = {
 	};
 	'workers.workers.versions.profile': FileOutput;
 	'workflows.concurrency.create': {
-		result?: CloudflareShared908b3d8f6d | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		created_on?: string | null;
+		/** Stable identifier of the concurrency key. */
+		id?: string | null;
+		limit?: CloudflareShared8bae5961da | null;
+		name?: CloudflareShared83e8e5af24 | null;
+	} | null;
 	'workflows.concurrency.delete': {
-		result?: CloudflareShared1cb0655fba | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		status?: string | null;
+		success?: boolean | null;
+	} | null;
 	'workflows.concurrency.edit': {
-		result?: CloudflareShared908b3d8f6d | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		created_on?: string | null;
+		/** Stable identifier of the concurrency key. */
+		id?: string | null;
+		limit?: CloudflareShared8bae5961da | null;
+		name?: CloudflareShared83e8e5af24 | null;
+	} | null;
 	'workflows.concurrency.get': {
 		result?: {
 			created_on?: string | null;
@@ -99950,53 +99724,64 @@ export type CloudflareOperationOutputs = {
 		result_info?: CloudflareShared1b1bd13876 | null;
 	};
 	'workflows.concurrency.list': {
-		result?: Array<CloudflareShared908b3d8f6d> | null;
+		result?: Array<{
+			created_on?: string | null;
+			/** Stable identifier of the concurrency key. */
+			id?: string | null;
+			limit?: CloudflareShared8bae5961da | null;
+			name?: CloudflareShared83e8e5af24 | null;
+		}> | null;
 		result_info?: CloudflareShared1b1bd13876 | null;
 	};
 	'workflows.delete': {
-		result?: CloudflareShared1cb0655fba | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		status?: string | null;
+		success?: boolean | null;
+	} | null;
 	'workflows.get': {
 		result?: CloudflareSharedF66d1cceb3 | null;
 		result_info?: CloudflareShared1b1bd13876 | null;
 	};
 	'workflows.instances.batch': {
-		result?: Array<CloudflareShared225aa9047c> | null;
+		result?: Array<{
+			id?: string | null;
+			status?: CloudflareShared5c9d824f9c | null;
+			trigger_source?: string | null;
+			version_id?: string | null;
+			workflow_id?: string | null;
+		}> | null;
 		result_info?: CloudflareShared1b1bd13876 | null;
 	};
 	'workflows.instances.batchDelete': {
-		result?: {
-			deleted?: Array<{
-				id?: string | null;
-			}> | null;
-			errors?: Array<{
-				code?: number | null;
-				id?: string | null;
-				message?: string | null;
-			}> | null;
-		} | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		deleted?: Array<{
+			id?: string | null;
+		}> | null;
+		errors?: Array<{
+			code?: number | null;
+			id?: string | null;
+			message?: string | null;
+		}> | null;
+	} | null;
 	'workflows.instances.batchTerminate': {
-		result?: {
-			instancesTerminated?: number | null;
-			status?: string | null;
-		} | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		instancesTerminated?: number | null;
+		status?: string | null;
+	} | null;
 	'workflows.instances.create': {
-		result?: CloudflareShared225aa9047c | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		id?: string | null;
+		status?: CloudflareShared5c9d824f9c | null;
+		trigger_source?: string | null;
+		version_id?: string | null;
+		workflow_id?: string | null;
+	} | null;
 	'workflows.instances.delete': {
-		result?: CloudflareSharedC26419ff3a | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		instanceId?: string | null;
+		/** Accepts ISO 8601 with no timezone offsets and in UTC. */
+		timestamp?: string | null;
+	} | null;
 	'workflows.instances.events': {
-		result?: CloudflareSharedC26419ff3a | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		instanceId?: string | null;
+		/** Accepts ISO 8601 with no timezone offsets and in UTC. */
+		timestamp?: string | null;
+	} | null;
 	'workflows.instances.get': {
 		result?: {
 			end?: string | null;
@@ -100095,13 +99880,10 @@ export type CloudflareOperationOutputs = {
 		} | null;
 	};
 	'workflows.instances.status.edit': {
-		result?: {
-			status?: CloudflareShared5c9d824f9c | null;
-			/** Accepts ISO 8601 with no timezone offsets and in UTC. */
-			timestamp?: string | null;
-		} | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		status?: CloudflareShared5c9d824f9c | null;
+		/** Accepts ISO 8601 with no timezone offsets and in UTC. */
+		timestamp?: string | null;
+	} | null;
 	'workflows.instances.step.list': {
 		result?: {
 			/** Error details when status='errored'; null otherwise. */
@@ -100135,29 +99917,27 @@ export type CloudflareOperationOutputs = {
 		result_info?: CloudflareShared1b1bd13876 | null;
 	};
 	'workflows.settings.edit': {
-		result?: CloudflareSharedCc2f557062 | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
+		default_retention?: CloudflareSharedCdbee3d4ba | null;
+	} | null;
 	'workflows.settings.list': {
-		result?: CloudflareSharedCc2f557062 | null;
-		result_info?: CloudflareShared1b1bd13876 | null;
-	};
-	'workflows.update': {
 		result?: {
-			class_name?: string | null;
-			created_on?: string | null;
-			id?: string | null;
-			is_deleted?: number | null;
-			jurisdiction?: CloudflareShared6b390e642e | null;
-			modified_on?: string | null;
-			name?: string | null;
-			script_name?: string | null;
-			terminator_running?: number | null;
-			triggered_on?: string | null;
-			version_id?: string | null;
+			default_retention?: CloudflareSharedCdbee3d4ba | null;
 		} | null;
 		result_info?: CloudflareShared1b1bd13876 | null;
 	};
+	'workflows.update': {
+		class_name?: string | null;
+		created_on?: string | null;
+		id?: string | null;
+		is_deleted?: number | null;
+		jurisdiction?: CloudflareShared6b390e642e | null;
+		modified_on?: string | null;
+		name?: string | null;
+		script_name?: string | null;
+		terminator_running?: number | null;
+		triggered_on?: string | null;
+		version_id?: string | null;
+	} | null;
 	'workflows.versions.dag.list': {
 		result?: {
 			class_name?: string | null;

@@ -379,8 +379,9 @@ export function isCloudflareFailure(body: unknown): boolean {
 
 /**
  * The error for a 2xx failure envelope: a core `ApiError` (status 200, so no
- * handler retries it) rebuilt like any other, without the request data and
- * with Cloudflare's codes and messages as its message.
+ * handler retries it, or 404 when the errors say a record is missing) rebuilt
+ * like any other, without the request data and with Cloudflare's codes and
+ * messages as its message.
  */
 export async function cloudflareEnvelopeError(
 	ctx: CloudflareCallContext,
@@ -400,14 +401,19 @@ export async function cloudflareEnvelopeError(
 		query: options.query,
 		body: options.body,
 	};
+	// "could not find entrypoint ruleset" (code 10003) and the like are a
+	// missing record: a 404, so the not-found handler and callers treat it so.
+	const missing = /could not find|not found|does not exist/i.test(
+		cloudflareErrorsText((body as { errors?: unknown })?.errors) ?? '',
+	);
 	return withoutRequestData(
 		new ApiError(
 			requestOptions,
 			{
 				url: cloudflareRequestUrl(target.base, options),
 				ok: false,
-				status: 200,
-				statusText: 'OK',
+				status: missing ? 404 : 200,
+				statusText: missing ? 'Not Found' : 'OK',
 				body,
 			},
 			'Cloudflare answered success: false',

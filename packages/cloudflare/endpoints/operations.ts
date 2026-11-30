@@ -13,6 +13,7 @@ import {
 import type { CloudflareContext } from '../index';
 import { adaptLegacyInput, afterCloudflareCall } from '../legacy';
 import type { CloudflareOperationDefinition } from './manifest';
+import { cloudflareDefinition } from './manifest';
 import {
 	cloudflareInputFields,
 	cloudflareOperationFor,
@@ -611,10 +612,18 @@ export function createCloudflareOperation<Id extends CloudflareOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			// Core parses only application/json; a `+json` answer (SCIM's
+			// application/scim+json) comes back as text.
+			if (typeof result === 'string') result = parseJsonText(result);
 			if (isCloudflareFailure(result)) {
 				throw await cloudflareEnvelopeError(ctx, request, result);
 			}
-			response = unwrapEnvelope(operation.envelope, result);
+			response = unwrapEnvelope(
+				operation.envelope ??
+					(documentsEnvelopeFields(operation) ? undefined : 'result'),
+				result,
+				!operation.envelope,
+			);
 		}
 
 		// The output schema is built from the documented response; a body that
@@ -679,6 +688,41 @@ async function throwIfFailureBytes(
 	}
 }
 
+/**
+ * A text body that is JSON (an object or a list) as parsed JSON; any other
+ * text as is, for the output schema to judge.
+ */
+// `unknown` because the text is untrusted provider output.
+function parseJsonText(text: string): unknown {
+	const trimmed = text.trim();
+	if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return text;
+	try {
+		return JSON.parse(trimmed);
+	} catch {
+		return text;
+	}
+}
+
+/**
+ * Whether a route without the envelope documents `result` or `success` as
+ * fields of its own answer: then a body that has them is the answer itself.
+ */
+function documentsEnvelopeFields(
+	operation: CloudflareOperationDefinition,
+): boolean {
+	let output: unknown = operation.output;
+	for (let i = 0; i < 10; i++) {
+		const record = output as Record<string, unknown> | undefined;
+		if (typeof record?.$ref !== 'string') break;
+		output = cloudflareDefinition(record.$ref);
+	}
+	const properties = (output as { properties?: Record<string, unknown> })
+		?.properties;
+	return Boolean(
+		properties && ('result' in properties || 'success' in properties),
+	);
+}
+
 // `unknown` because the body is untrusted provider JSON.
 function isEnvelope(body: unknown): body is Record<string, unknown> {
 	return (
@@ -700,11 +744,16 @@ function isEnvelope(body: unknown): body is Record<string, unknown> {
 export function unwrapEnvelope(
 	kind: CloudflareOperationDefinition['envelope'],
 	body: unknown,
+	/** A route the spec documents without the envelope: only a real envelope is unwrapped. */
+	undocumented = false,
 ): unknown {
 	if (body === EMPTY_BODY) {
-		return kind === 'result' ? null : { success: true };
+		return kind === 'result' && !undocumented ? null : { success: true };
 	}
 	if (!kind || !isEnvelope(body)) return body;
+	// Cloudforce One and others document a bare value but send the envelope
+	// (live 11-30): its `result` is the documented value.
+	if (undocumented) return 'result' in body ? body.result : body;
 	if (kind === 'paged') {
 		return { result: body.result, result_info: body.result_info ?? null };
 	}

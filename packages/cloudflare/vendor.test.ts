@@ -685,6 +685,106 @@ describe('bodies', () => {
 	});
 });
 
+describe('live-run fixes', () => {
+	it('returns the created Turnstile widget, not a page', async () => {
+		reply(
+			200,
+			ok({ sitekey: '0x4AAF00AAAABn0R22HWm-YUc', name: 'w' }, { page: 1 }),
+		);
+		const widget = (await endpoint('turnstile.widgets.create')(ctx(), {
+			name: 'w',
+			domains: ['example.com'],
+			mode: 'managed',
+		})) as { sitekey: string };
+		expect(widget.sitekey).toBe('0x4AAF00AAAABn0R22HWm-YUc');
+	});
+
+	it('creates a ruleset without the server-assigned ids', async () => {
+		reply(
+			200,
+			ok({
+				id: '2f2feab2026849078ba485f918791bdc',
+				name: 'n',
+				kind: 'zone',
+				phase: 'http_request_dynamic_redirect',
+				rules: [],
+			}),
+		);
+		await endpoint('rulesets.create')(ctx(), {
+			zone_id: ZONE,
+			name: 'n',
+			kind: 'zone',
+			phase: 'http_request_dynamic_redirect',
+			rules: [
+				{
+					expression: 'true',
+					action: 'redirect',
+					action_parameters: {
+						from_value: { target_url: { value: 'https://example.com/' } },
+					},
+				},
+			],
+		});
+		expect(JSON.parse(String(calls[0]?.body)).rules[0]).not.toHaveProperty(
+			'id',
+		);
+	});
+
+	it('reads the BIND export sent as application/octet-stream', async () => {
+		reply(
+			200,
+			'www.example.com. 300 IN A 203.0.113.10\n',
+			'application/octet-stream',
+		);
+		const exported = (await endpoint('dns.export.get')(ctx(), {
+			zone_id: ZONE,
+		})) as { text: string };
+		expect(exported.text).toContain('IN A');
+	});
+
+	it('parses application/scim+json answers', async () => {
+		reply(
+			200,
+			JSON.stringify({
+				schemas: ['urn:ietf:params:scim:api:messages:2.0:ListResponse'],
+				Resources: [],
+			}),
+			'application/scim+json',
+		);
+		const config = (await endpoint('scim.v2.schemas.get')(ctx(), {})) as {
+			Resources: unknown[];
+		};
+		expect(config.Resources).toEqual([]);
+	});
+
+	it('unwraps an envelope the spec leaves undocumented', async () => {
+		reply(200, ok([{ id: 1 }]));
+		await expect(
+			endpoint('cloudforceOne.events.categories.list')(ctx(), {}),
+		).resolves.toEqual([{ id: 1 }]);
+	});
+
+	it('turns a 2xx "could not find" failure into a 404', async () => {
+		reply(200, {
+			success: false,
+			errors: [
+				{
+					code: 10003,
+					message:
+						'could not find entrypoint ruleset in the http_request_cloud_connector phase',
+				},
+			],
+			messages: [],
+			result: null,
+		});
+		const error = (await endpoint('zones.cloudConnector.rules.list')(ctx(), {
+			zone_id: ZONE,
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(404);
+	});
+});
+
 describe('risk levels', () => {
 	it('marks spending, credentials, purges and AI runs destructive', () => {
 		for (const id of [

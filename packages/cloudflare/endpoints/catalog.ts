@@ -506,7 +506,7 @@ export const cloudflareEndpointsNested = {
 				create: op('ai.finetunes.finetuneAssets.create'),
 				get: op('ai.finetunes.finetuneAssets.get'),
 			},
-			get: op('ai.finetunes.get'),
+			list: op('ai.finetunes.list'),
 			public: {
 				list: op('ai.finetunes.public.list'),
 			},
@@ -1535,7 +1535,7 @@ export const cloudflareEndpointsNested = {
 				get: op('cloudforceOne.events.aggregate.get'),
 			},
 			attackers: {
-				get: op('cloudforceOne.events.attackers.get'),
+				list: op('cloudforceOne.events.attackers.list'),
 			},
 			byId: {
 				relationships: {
@@ -1609,7 +1609,7 @@ export const cloudflareEndpointsNested = {
 					update: op('cloudforceOne.events.dataset.permissions.update'),
 				},
 				targetIndustries: {
-					get: op('cloudforceOne.events.dataset.targetIndustries.get'),
+					list: op('cloudforceOne.events.dataset.targetIndustries.list'),
 				},
 			},
 			datasets: {
@@ -1647,7 +1647,7 @@ export const cloudflareEndpointsNested = {
 			graphql: op('cloudforceOne.events.graphql'),
 			graphqlCreate: op('cloudforceOne.events.graphqlCreate'),
 			indicatorTypes: {
-				get: op('cloudforceOne.events.indicatorTypes.get'),
+				list: op('cloudforceOne.events.indicatorTypes.list'),
 			},
 			indicators: {
 				aggregate: {
@@ -1708,9 +1708,9 @@ export const cloudflareEndpointsNested = {
 			},
 			targetIndustries: {
 				catalog: {
-					get: op('cloudforceOne.events.targetIndustries.catalog.get'),
+					list: op('cloudforceOne.events.targetIndustries.catalog.list'),
 				},
-				get: op('cloudforceOne.events.targetIndustries.get'),
+				list: op('cloudforceOne.events.targetIndustries.list'),
 			},
 			update: {
 				bulk: {
@@ -6973,7 +6973,7 @@ export const cloudflareEndpointSchemas = {
 	'ai.finetunes.delete': cloudflareSchemaEntry('ai.finetunes.delete'),
 	'ai.finetunes.finetuneAssets.create': cloudflareSchemaEntry('ai.finetunes.finetuneAssets.create'),
 	'ai.finetunes.finetuneAssets.get': cloudflareSchemaEntry('ai.finetunes.finetuneAssets.get'),
-	'ai.finetunes.get': cloudflareSchemaEntry('ai.finetunes.get'),
+	'ai.finetunes.list': cloudflareSchemaEntry('ai.finetunes.list'),
 	'ai.finetunes.public.list': cloudflareSchemaEntry('ai.finetunes.public.list'),
 	'ai.models.schema.get': cloudflareSchemaEntry('ai.models.schema.get'),
 	'ai.models.search.list': cloudflareSchemaEntry('ai.models.search.list'),
@@ -7453,7 +7453,7 @@ export const cloudflareEndpointSchemas = {
 	'cloudforceOne.credentialMonitor.domains.list': cloudflareSchemaEntry('cloudforceOne.credentialMonitor.domains.list'),
 	'cloudforceOne.credentialMonitor.matches.list': cloudflareSchemaEntry('cloudforceOne.credentialMonitor.matches.list'),
 	'cloudforceOne.events.aggregate.get': cloudflareSchemaEntry('cloudforceOne.events.aggregate.get'),
-	'cloudforceOne.events.attackers.get': cloudflareSchemaEntry('cloudforceOne.events.attackers.get'),
+	'cloudforceOne.events.attackers.list': cloudflareSchemaEntry('cloudforceOne.events.attackers.list'),
 	'cloudforceOne.events.byId.relationships.list': cloudflareSchemaEntry('cloudforceOne.events.byId.relationships.list'),
 	'cloudforceOne.events.categories.catalog.list': cloudflareSchemaEntry('cloudforceOne.events.categories.catalog.list'),
 	'cloudforceOne.events.categories.create': cloudflareSchemaEntry('cloudforceOne.events.categories.create'),
@@ -7496,7 +7496,7 @@ export const cloudflareEndpointSchemas = {
 	'cloudforceOne.events.dataset.permissions.delete': cloudflareSchemaEntry('cloudforceOne.events.dataset.permissions.delete'),
 	'cloudforceOne.events.dataset.permissions.list': cloudflareSchemaEntry('cloudforceOne.events.dataset.permissions.list'),
 	'cloudforceOne.events.dataset.permissions.update': cloudflareSchemaEntry('cloudforceOne.events.dataset.permissions.update'),
-	'cloudforceOne.events.dataset.targetIndustries.get': cloudflareSchemaEntry('cloudforceOne.events.dataset.targetIndustries.get'),
+	'cloudforceOne.events.dataset.targetIndustries.list': cloudflareSchemaEntry('cloudforceOne.events.dataset.targetIndustries.list'),
 	'cloudforceOne.events.datasets.events.delete': cloudflareSchemaEntry('cloudforceOne.events.datasets.events.delete'),
 	'cloudforceOne.events.datasets.events.raw.get': cloudflareSchemaEntry('cloudforceOne.events.datasets.events.raw.get'),
 	'cloudforceOne.events.datasets.populate.create': cloudflareSchemaEntry('cloudforceOne.events.datasets.populate.create'),
@@ -7513,7 +7513,7 @@ export const cloudflareEndpointSchemas = {
 	'cloudforceOne.events.graph.list': cloudflareSchemaEntry('cloudforceOne.events.graph.list'),
 	'cloudforceOne.events.graphql': cloudflareSchemaEntry('cloudforceOne.events.graphql'),
 	'cloudforceOne.events.graphqlCreate': cloudflareSchemaEntry('cloudforceOne.events.graphqlCreate'),
-	'cloudforceOne.events.indicatorTypes.get': cloudflareSchemaEntry('cloudforceOne.events.indicatorTypes.get'),
+	'cloudforceOne.events.indicatorTypes.list': cloudflareSchemaEntry('cloudforceOne.events.indicatorTypes.list'),
 	'cloudforceOne.events.indicators.aggregate.get': cloudflareSchemaEntry('cloudforceOne.events.indicators.aggregate.get'),
 	'cloudforceOne.events.indicators.get': cloudflareSchemaEntry('cloudforceOne.events.indicators.get'),
 	'cloudforceOne.events.list': cloudflareSchemaEntry('cloudforceOne.events.list'),
@@ -7545,8 +7545,8 @@ export const cloudflareEndpointSchemas = {
 	'cloudforceOne.events.tags.relationships.delete': cloudflareSchemaEntry('cloudforceOne.events.tags.relationships.delete'),
 	'cloudforceOne.events.tags.relationships.edit': cloudflareSchemaEntry('cloudforceOne.events.tags.relationships.edit'),
 	'cloudforceOne.events.tags.relationships.get': cloudflareSchemaEntry('cloudforceOne.events.tags.relationships.get'),
-	'cloudforceOne.events.targetIndustries.catalog.get': cloudflareSchemaEntry('cloudforceOne.events.targetIndustries.catalog.get'),
-	'cloudforceOne.events.targetIndustries.get': cloudflareSchemaEntry('cloudforceOne.events.targetIndustries.get'),
+	'cloudforceOne.events.targetIndustries.catalog.list': cloudflareSchemaEntry('cloudforceOne.events.targetIndustries.catalog.list'),
+	'cloudforceOne.events.targetIndustries.list': cloudflareSchemaEntry('cloudforceOne.events.targetIndustries.list'),
 	'cloudforceOne.events.update.bulk.edit': cloudflareSchemaEntry('cloudforceOne.events.update.bulk.edit'),
 	'cloudforceOne.priorityIntelligence.constants.get': cloudflareSchemaEntry('cloudforceOne.priorityIntelligence.constants.get'),
 	'cloudforceOne.priorityIntelligence.create': cloudflareSchemaEntry('cloudforceOne.priorityIntelligence.create'),
@@ -11174,7 +11174,7 @@ export const cloudflareEndpointMeta = {
 		riskLevel: 'read',
 		description: "Download a Finetune Asset. Returns a pre-signed R2 URL for downloading a finetune asset file.",
 	},
-	'ai.finetunes.get': {
+	'ai.finetunes.list': {
 		riskLevel: 'read',
 		description: "List Finetunes. Lists all fine-tuning jobs created by the account, including status and metrics.",
 	},
@@ -13158,7 +13158,7 @@ export const cloudflareEndpointMeta = {
 		riskLevel: 'read',
 		description: "Aggregate events. Counts events grouped by one or more columns, such as attacker or targetIndustry. Optionally filter by date range and group the counts by day.",
 	},
-	'cloudforceOne.events.attackers.get': {
+	'cloudforceOne.events.attackers.list': {
 		riskLevel: 'read',
 		description: "List attackers. Lists the attackers referenced by events in the datasets given by datasetIds, or in the default dataset when datasetIds is omitted.",
 	},
@@ -13338,7 +13338,7 @@ export const cloudflareEndpointMeta = {
 		riskLevel: 'write',
 		description: "Change a dataset permission. Changes the role of an access grant to read or write.",
 	},
-	'cloudforceOne.events.dataset.targetIndustries.get': {
+	'cloudforceOne.events.dataset.targetIndustries.list': {
 		riskLevel: 'read',
 		description: "List target industries in a dataset (legacy). Legacy. Use threat-intel events target-industries list (GET /events/targetIndustries) instead.",
 	},
@@ -13410,7 +13410,7 @@ export const cloudflareEndpointMeta = {
 		riskLevel: 'read',
 		description: "Run a GraphQL aggregation over events (legacy). Legacy. Use threat-intel events graphql (POST /events/graphql) instead. Both commands run the same query.",
 	},
-	'cloudforceOne.events.indicatorTypes.get': {
+	'cloudforceOne.events.indicatorTypes.list': {
 		riskLevel: 'read',
 		description: "List indicator types. Lists the indicator types used in the datasets given by datasetIds, which accepts dataset UUIDs or one scope value used alone. Without datasetIds, every dataset you can read is included, analytics datasets too.",
 	},
@@ -13543,11 +13543,11 @@ export const cloudflareEndpointMeta = {
 		riskLevel: 'read',
 		description: "List tag relationships. Lists the relationships that start at a tag, across the intelligence datasets you can read. Use datasets to limit the datasets (all and operational are equivalent here) and expand to include the related entities.",
 	},
-	'cloudforceOne.events.targetIndustries.catalog.get': {
+	'cloudforceOne.events.targetIndustries.catalog.list': {
 		riskLevel: 'read',
 		description: "List all target industries. Lists every predefined target industry, whether or not an event uses it. To list only the industries used in specific datasets, use threat-intel events target-industries list.",
 	},
-	'cloudforceOne.events.targetIndustries.get': {
+	'cloudforceOne.events.targetIndustries.list': {
 		riskLevel: 'read',
 		description: "List target industries used in datasets. Lists the target industries referenced by events in the datasets given by datasetIds, or in the default dataset when datasetIds is omitted. To list every target industry, use threat-intel events target-industries catalog list.",
 	},
