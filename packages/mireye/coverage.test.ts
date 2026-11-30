@@ -456,3 +456,103 @@ it('returns a CSV artifact as text', async () => {
 		api.runs.downloadArtifact({ runId: 'run_1', format: 'csv' }),
 	).resolves.toBe('lat,lng,elevation\n29.3,-94.8,4.2\n');
 });
+
+it('refuses a distance matrix over 10,000 pairs before sending it', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ ok: true }));
+	const points = (n: number) => Array.from({ length: n }, () => '29.3,-94.8');
+	await expect(
+		api.locations.proximity({
+			body: { op: 'distance', origins: points(101), destinations: points(100) },
+		}),
+	).rejects.toThrow();
+	expect(fetchMock).not.toHaveBeenCalled();
+	await api.locations.proximity({
+		body: { op: 'distance', origins: points(100), destinations: points(100) },
+		idempotencyKey: 'prox-1',
+	});
+	expect(
+		new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('idempotency-key'),
+	).toBe('prox-1');
+});
+
+it('accepts the permit shorthand Mireye documents', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ permits: [], next_cursor: null }));
+	const body = {
+		where: { state: 'FL', county: 'Lee' },
+		limit: 5,
+		max_cost_usd: 0.15,
+	};
+	await api.permits.search({ body });
+	expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+
+it('rejects a permit search answer that is not an object', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(null));
+	await expect(
+		api.permits.search({ body: { where: { state: 'TX' }, limit: 0 } }),
+	).rejects.toThrow('unexpected response');
+});
+
+it('does not cap the Fetch field list locally', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			lat: 29.3,
+			lng: -94.8,
+			fields: {},
+			partial_failures: [],
+		}),
+	);
+	await expect(
+		api.locations.fetch({
+			lat: 29.3,
+			lng: -94.8,
+			fields: Array.from({ length: 51 }, () => 'elevation'),
+		}),
+	).resolves.toBeDefined();
+});
+
+it('keeps the quote on max_cost_too_low and drops non-field names', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: {
+					error: 'max_cost_too_low',
+					message: 'The price is above your max_cost_usd.',
+					quoted_usd: '0.200000',
+					max_cost_usd: '0.10',
+					limit_that_fits: 8,
+					fields_unknown: ['someone@example.com', 'flood_zone_x'],
+				},
+			},
+			{ status: 402 },
+		),
+	);
+	const error = await api.permits
+		.search({
+			body: { where: { state: 'TX' }, limit: 25, max_cost_usd: '0.10' },
+		})
+		.catch((e: unknown) => e);
+	expect(error).toMatchObject({
+		status: 402,
+		body: {
+			error: 'max_cost_too_low',
+			quoted_usd: '0.200000',
+			max_cost_usd: '0.10',
+			limit_that_fits: 8,
+			fields_unknown: ['flood_zone_x'],
+		},
+	});
+	expect(JSON.stringify(error)).not.toContain('example.com');
+});
+
+it('marks field requests destructive because Mireye notifies the callback', () => {
+	expect(
+		(plugin.endpointMeta as Record<string, { riskLevel: string }>)[
+			'fieldRequests.create'
+		]?.riskLevel,
+	).toBe('destructive');
+});

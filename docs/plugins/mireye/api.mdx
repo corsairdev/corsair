@@ -565,9 +565,9 @@ await corsair.mireye.api.billing.get({});
 
 `fieldRequests.create`
 
-Ask Mireye for a data point it does not have yet, in plain language (free). If the catalog already answers it, the value comes back now; otherwise Mireye builds it.
+Ask Mireye for a data point it does not have yet, in plain language (free). If the catalog already answers it, the value comes back now; otherwise Mireye builds it and notifies callback.email or callback.webhook_url.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mireye.api.fieldRequests.create({});
@@ -1083,7 +1083,7 @@ await corsair.mireye.api.locations.fetch({
 | `address` | `string \| null` | No | — |
 | `lat` | `number \| null` | No | — |
 | `lng` | `number \| null` | No | — |
-| `fields` | `string[] \| null` | No | — |
+| `fields` | `string[] \| null` | No | Field names from fields.list. Mireye enforces its own limit. |
 | `preset` | `string \| null` | No | Get preset names from fields.list. |
 
 
@@ -1299,6 +1299,7 @@ await corsair.mireye.api.locations.proximity({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Stable key for this paid request; a retry with the same key is not charged again. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -1515,7 +1516,7 @@ await corsair.mireye.api.parcels.search({
 
 `permits.byParcel`
 
-One row per parcel with permits in a county or a list of parcel ids, with counts, latest date and tags. Charged per parcel that returns a permit ($0.036 on Free).
+One row per parcel with permits in a county or a list of parcel ids, with counts, latest date and tags. Each row returned is charged as one permit row ($0.012 on Free); limit 0 counts for free.
 
 **Risk:** `read`
 
@@ -1536,6 +1537,7 @@ await corsair.mireye.api.permits.byParcel({});
 ```ts
 {
   where: {
+    county?: string | null,
     state?: string | null,
     county_fips?: string | null,
     parcels?: string[] | null
@@ -1559,7 +1561,7 @@ await corsair.mireye.api.permits.byParcel({});
   sort?: permit_count_desc | latest_date_desc,
   limit?: number,
   cursor?: string | null,
-  max_cost_usd?: string | null
+  max_cost_usd?: string | number | null
 }
 ```
 </Accordion>
@@ -1567,7 +1569,37 @@ await corsair.mireye.api.permits.byParcel({});
 
 
 
-**Output:** `JsonValue`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parcels` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parcels full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```ts
+{
+  operation_id?: string | null,
+  currency?: string | null,
+  charged_usd?: string | null,
+  pricing_version?: string | null,
+  replayed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1622,7 +1654,40 @@ await corsair.mireye.api.permits.lookup({});
 
 
 
-**Output:** `JsonValue`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permits` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `coverage` | `JsonValue` | No | — |
+| `note` | `string \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permits full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```ts
+{
+  operation_id?: string | null,
+  currency?: string | null,
+  charged_usd?: string | null,
+  pricing_version?: string | null,
+  replayed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1652,6 +1717,7 @@ await corsair.mireye.api.permits.search({});
 ```ts
 {
   where: {
+    county?: string | null,
     authority_id?: string | null,
     state?: string | null,
     city?: string | null,
@@ -1701,7 +1767,7 @@ await corsair.mireye.api.permits.search({});
   sort?: date_desc | date_asc | valuation_desc | distance,
   limit?: number,
   cursor?: string | null,
-  max_cost_usd?: string | null,
+  max_cost_usd?: string | number | null,
   limit_per_parcel?: number | null
 }
 ```
@@ -1710,7 +1776,40 @@ await corsair.mireye.api.permits.search({});
 
 
 
-**Output:** `JsonValue`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permits` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `coverage` | `JsonValue` | No | — |
+| `note` | `string \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permits full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```ts
+{
+  operation_id?: string | null,
+  currency?: string | null,
+  charged_usd?: string | null,
+  pricing_version?: string | null,
+  replayed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1719,7 +1818,7 @@ await corsair.mireye.api.permits.search({});
 
 `permits.stats`
 
-Count permits in one area grouped by month, work tag, category or office, with valuation and time-to-issue measures.
+Count permits in one area grouped by month, work tag, category or office, with valuation and time-to-issue measures. Each group returned is charged as one permit row ($0.012 on Free); limit 0 counts for free. Set max_cost_usd to cap it.
 
 **Risk:** `read`
 
@@ -1740,6 +1839,7 @@ await corsair.mireye.api.permits.stats({});
 ```ts
 {
   where: {
+    county?: string | null,
     authority_id?: string | null,
     state?: string | null,
     city?: string | null,
@@ -1783,7 +1883,7 @@ await corsair.mireye.api.permits.stats({});
   group_by: string,
   measures?: string[],
   limit?: number,
-  max_cost_usd?: string | null
+  max_cost_usd?: string | number | null
 }
 ```
 </Accordion>
@@ -1791,7 +1891,36 @@ await corsair.mireye.api.permits.stats({});
 
 
 
-**Output:** `JsonValue`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```ts
+{
+  operation_id?: string | null,
+  currency?: string | null,
+  charged_usd?: string | null,
+  pricing_version?: string | null,
+  replayed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

@@ -38,7 +38,13 @@ async function step<T>(
 	log(op, `ok   ${describe(value)}`);
 	return value;
 }
-async function expectError(op: string, run: () => Promise<unknown>) {
+// Runs a call that should fail with one of the given HTTP statuses (and
+// Mireye error code, when given), and fails the test on anything else.
+async function expectError(
+	op: string,
+	run: () => Promise<unknown>,
+	expected: Array<[number, string?]>,
+) {
 	const error = (await run().then(
 		() => undefined,
 		(e: unknown) => e,
@@ -48,6 +54,15 @@ async function expectError(op: string, run: () => Promise<unknown>) {
 		error
 			? `HTTP ${error.status} ${error.body?.error ?? ''} (expected)`
 			: 'ok (no error)',
+	);
+	expect(error).toBeDefined();
+	const matched = expected.some(
+		([status, code]) =>
+			error?.status === status &&
+			(code === undefined || error?.body?.error === code),
+	);
+	expect({ status: error?.status, code: error?.body?.error, matched }).toEqual(
+		expect.objectContaining({ matched: true }),
 	);
 	return error;
 }
@@ -67,8 +82,10 @@ const live = runLive && key ? it : it.skip;
 		(c) => `${c.fields.length} fields`,
 	);
 	expect(catalog.fields.some((f) => f.name === 'elevation')).toBe(true);
-	const error = await expectError('auth (invalid key)', () =>
-		client('mry_corsair_invalid').account.get({}),
+	const error = await expectError(
+		'auth (invalid key)',
+		() => client('mry_corsair_invalid').account.get({}),
+		[[401, 'auth_invalid']],
 	);
 	expect(error).toMatchObject({ status: 401 });
 });
@@ -322,8 +339,10 @@ live(
 				(o) => `state=${(o as Loose).status ?? (o as Loose).state}`,
 			);
 		} else {
-			await expectError('operations.get (unknown id)', () =>
-				api.operations.get({ operationId: 'op_corsair_missing' }),
+			await expectError(
+				'operations.get (unknown id)',
+				() => api.operations.get({ operationId: 'op_corsair_missing' }),
+				[[404]],
 			);
 		}
 
@@ -379,14 +398,21 @@ live(
 		expect(cancelled.status).toBe('cancelled');
 		// Nothing to approve or resume on a cancelled turn: these prove the
 		// routes and auth without spending anything.
-		await expectError('agent.confirmTurn', () =>
-			api.agent.confirmTurn({ conversationId, turnId, maxCostUsd: '0.00' }),
+		await expectError(
+			'agent.confirmTurn',
+			() =>
+				api.agent.confirmTurn({ conversationId, turnId, maxCostUsd: '0.00' }),
+			[[409, 'turn_not_resumable']],
 		);
-		await expectError('agent.resumeTurn', () =>
-			api.agent.resumeTurn({ conversationId, turnId }),
+		await expectError(
+			'agent.resumeTurn',
+			() => api.agent.resumeTurn({ conversationId, turnId }),
+			[[409, 'turn_not_resumable']],
 		);
-		await expectError('agent.getResultRows', () =>
-			api.agent.getResultRows({ conversationId, resultId: 't1.s1' }),
+		await expectError(
+			'agent.getResultRows',
+			() => api.agent.getResultRows({ conversationId, resultId: 't1.s1' }),
+			[[404, 'artifact_not_found']],
 		);
 
 		const request = (await step(
@@ -411,8 +437,10 @@ live(
 				(r) => `status=${(r as Loose).status}`,
 			);
 		} else {
-			await expectError('fieldRequests.get (unknown id)', () =>
-				api.fieldRequests.get({ requestId: 'fr_corsair_missing' }),
+			await expectError(
+				'fieldRequests.get (unknown id)',
+				() => api.fieldRequests.get({ requestId: 'fr_corsair_missing' }),
+				[[404]],
 			);
 		}
 	},

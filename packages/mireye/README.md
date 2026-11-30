@@ -21,7 +21,7 @@ pnpm add @corsair-dev/mireye
 | `agent.getTurn` | `mireye.api.agent.getTurn` | `read` | Read an Agent turn until its status is no longer running (waits up to 25 seconds per call). |
 | `agent.resumeTurn` | `mireye.api.agent.resumeTurn` | `destructive` | Resume an Agent turn that stopped with needs_funds after the balance was topped up. Finished work is not charged again. |
 | `billing.get` | `mireye.api.billing.get` | `read` | Get the plan and billing state of the account. |
-| `fieldRequests.create` | `mireye.api.fieldRequests.create` | `write` | Ask Mireye for a data point it does not have yet, in plain language (free). If the catalog already answers it, the value comes back now; otherwise Mireye builds it. |
+| `fieldRequests.create` | `mireye.api.fieldRequests.create` | `destructive` | Ask Mireye for a data point it does not have yet, in plain language (free). If the catalog already answers it, the value comes back now; otherwise Mireye builds it and notifies callback.email or callback.webhook_url. |
 | `fieldRequests.get` | `mireye.api.fieldRequests.get` | `read` | Poll a field request: status, queue position, ETA and the resume call once the field is live. |
 | `fields.list` | `mireye.api.fields.list` | `read` | List the Fetch fields and presets, with sources and units (free, no key needed). |
 | `fields.listEnrich` | `mireye.api.fields.listEnrich` | `read` | List every Enrich field ID and preset, with types, units, hints and price. |
@@ -34,11 +34,11 @@ pnpm add @corsair-dev/mireye
 | `meta.plans` | `mireye.api.meta.plans` | `read` | Mireye's public price list and allowance rules, to see what a call costs before making it. |
 | `operations.get` | `mireye.api.operations.get` | `read` | Read a paid operation by the operation_id from a billing receipt or an error, to recover a lost response without paying twice. |
 | `parcels.search` | `mireye.api.parcels.search` | `read` | Find parcels in one state that match all filters, with the output fields you choose. One charge per page from the Mireye balance ($0.20 on Free), even for an empty page; follow next_cursor for more. |
-| `permits.byParcel` | `mireye.api.permits.byParcel` | `read` | One row per parcel with permits in a county or a list of parcel ids, with counts, latest date and tags. Charged per parcel that returns a permit ($0.036 on Free). |
+| `permits.byParcel` | `mireye.api.permits.byParcel` | `read` | One row per parcel with permits in a county or a list of parcel ids, with counts, latest date and tags. Each row returned is charged as one permit row ($0.012 on Free); limit 0 counts for free. |
 | `permits.coverage` | `mireye.api.permits.coverage` | `read` | List which permit offices in one state are collected and how complete each is (free). |
 | `permits.lookup` | `mireye.api.permits.lookup` | `read` | Look up building permits by id. Charged per permit found from the Mireye balance ($0.012 on Free). |
 | `permits.search` | `mireye.api.permits.search` | `read` | Search US building permits by place and filters. Charged per permit returned ($0.012 on Free); limit 0 counts for free. |
-| `permits.stats` | `mireye.api.permits.stats` | `read` | Count permits in one area grouped by month, work tag, category or office, with valuation and time-to-issue measures. |
+| `permits.stats` | `mireye.api.permits.stats` | `read` | Count permits in one area grouped by month, work tag, category or office, with valuation and time-to-issue measures. Each group returned is charged as one permit row ($0.012 on Free); limit 0 counts for free. Set max_cost_usd to cap it. |
 | `permits.vocabulary` | `mireye.api.permits.vocabulary` | `read` | List the values every permit filter accepts (free). |
 | `runs.downloadArtifact` | `mireye.api.runs.downloadArtifact` | `read` | Download a finished run as CSV text or a GeoJSON FeatureCollection (free). |
 | `runs.get` | `mireye.api.runs.get` | `read` | Poll a run: status, progress and, once done, the result. Runs expire after 30 days. |

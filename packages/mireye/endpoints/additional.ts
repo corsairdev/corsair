@@ -276,19 +276,24 @@ const inputBatchFetchRequest = z.looseObject({
 		.optional(),
 	locations: z.array(inputBatchFetchLocation).min(1).max(25),
 });
-const inputDistanceOp = z.strictObject({
-	op: z.literal('distance'),
-	origins: z.array(z.string()).min(1).max(500),
-	destinations: z.array(z.string()).min(1).max(500),
-	mode: z.enum(['driving', 'straightline']).optional(),
-	units: z.enum(['miles', 'km']).optional(),
-	max_cost_usd: z
-		.union([
-			z.string().regex(new RegExp('^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$')),
-			z.null(),
-		])
-		.optional(),
-});
+const inputDistanceOp = z
+	.strictObject({
+		op: z.literal('distance'),
+		origins: z.array(z.string()).min(1).max(500),
+		destinations: z.array(z.string()).min(1).max(500),
+		mode: z.enum(['driving', 'straightline']).optional(),
+		units: z.enum(['miles', 'km']).optional(),
+		max_cost_usd: z
+			.union([
+				z.string().regex(new RegExp('^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$')),
+				z.null(),
+			])
+			.optional(),
+	})
+	.refine(
+		(op) => op.origins.length * op.destinations.length <= 10_000,
+		'origins x destinations may not exceed 10,000 pairs.',
+	);
 const inputNearestOp = z.strictObject({
 	op: z.literal('nearest'),
 	origin: z.string(),
@@ -346,6 +351,10 @@ const inputPermitParcelSelector = z.strictObject({
 	parcel_id: z.union([z.string().min(1).max(80), z.null()]).optional(),
 });
 const inputPermitWhere = z.strictObject({
+	county: z
+		.union([z.string().min(1), z.null()])
+		.optional()
+		.describe('County name, with state. Mireye resolves it to county_fips.'),
 	authority_id: z.union([z.string().max(60), z.null()]).optional(),
 	state: z.union([z.string(), z.null()]).optional(),
 	city: z.union([z.string().min(1).max(120), z.null()]).optional(),
@@ -393,12 +402,19 @@ const inputPermitSearchRequest = z.strictObject({
 		.optional(),
 	limit: z.number().int().min(0).max(100).optional(),
 	cursor: z.union([z.string().max(2000), z.null()]).optional(),
-	max_cost_usd: z.union([z.string().max(20), z.null()]).optional(),
+	max_cost_usd: z
+		.union([z.string().max(20), z.number().min(0), z.null()])
+		.optional()
+		.describe('Spending ceiling for this call, such as "0.50".'),
 	limit_per_parcel: z
 		.union([z.number().int().min(0).max(100), z.null()])
 		.optional(),
 });
 const inputPermitStatsWhere = z.strictObject({
+	county: z
+		.union([z.string().min(1), z.null()])
+		.optional()
+		.describe('County name, with state. Mireye resolves it to county_fips.'),
 	authority_id: z.union([z.string().max(60), z.null()]).optional(),
 	state: z.union([z.string(), z.null()]).optional(),
 	city: z.union([z.string().min(1).max(120), z.null()]).optional(),
@@ -416,9 +432,16 @@ const inputPermitStatsRequest = z.strictObject({
 	group_by: z.string(),
 	measures: z.array(z.string()).optional(),
 	limit: z.number().int().min(0).max(500).optional(),
-	max_cost_usd: z.union([z.string().max(20), z.null()]).optional(),
+	max_cost_usd: z
+		.union([z.string().max(20), z.number().min(0), z.null()])
+		.optional()
+		.describe('Spending ceiling for this call, such as "0.50".'),
 });
 const inputPermitParcelsWhere = z.strictObject({
+	county: z
+		.union([z.string().min(1), z.null()])
+		.optional()
+		.describe('County name, with state. Mireye resolves it to county_fips.'),
 	state: z.union([z.string(), z.null()]).optional(),
 	county_fips: z.union([z.string(), z.null()]).optional(),
 	parcels: z.union([z.array(z.string()).min(1).max(100), z.null()]).optional(),
@@ -448,7 +471,10 @@ const inputPermitParcelsRequest = z.strictObject({
 	sort: z.enum(['permit_count_desc', 'latest_date_desc']).optional(),
 	limit: z.number().int().min(0).max(500).optional(),
 	cursor: z.union([z.string().max(2000), z.null()]).optional(),
-	max_cost_usd: z.union([z.string().max(20), z.null()]).optional(),
+	max_cost_usd: z
+		.union([z.string().max(20), z.number().min(0), z.null()])
+		.optional()
+		.describe('Spending ceiling for this call, such as "0.50".'),
 });
 const inputExampleLocation = z.strictObject({
 	address: z.union([z.string().max(500), z.null()]).optional(),
@@ -607,11 +633,18 @@ const locationsProximity = operation(
 			inputScreenOp,
 			inputLaborShedOp,
 		]),
+		idempotencyKey: z
+			.string()
+			.optional()
+			.describe(
+				'Stable key for this paid request; a retry with the same key is not charged again.',
+			),
 	}),
 	z.json(),
 	(args) => ({
 		method: 'POST',
 		url: '/v1/proximity',
+		headers: { 'Idempotency-Key': args.idempotencyKey },
 		body: args.body,
 		mediaType: 'application/json',
 	}),
@@ -645,7 +678,14 @@ const permitsLookup = operation(
 		id: z.array(z.string()).min(1).max(50),
 		maxCostUsd: z.union([z.string().max(20), z.null()]).optional(),
 	}),
-	z.json(),
+	z.looseObject({
+		permits: z.array(z.looseObject({})).nullish(),
+		total: z.number().nullish(),
+		next_cursor: z.string().nullish(),
+		coverage: z.json().optional(),
+		note: z.string().nullish(),
+		billing: outputPaidBilling.nullish(),
+	}),
 	(args) => ({
 		method: 'GET',
 		url: '/v1/permits',
@@ -658,7 +698,14 @@ const permitsSearch = operation(
 		body: inputPermitSearchRequest,
 		idempotencyKey: z.union([z.string(), z.null()]).optional(),
 	}),
-	z.json(),
+	z.looseObject({
+		permits: z.array(z.looseObject({})).nullish(),
+		total: z.number().nullish(),
+		next_cursor: z.string().nullish(),
+		coverage: z.json().optional(),
+		note: z.string().nullish(),
+		billing: outputPaidBilling.nullish(),
+	}),
 	(args) => ({
 		method: 'POST',
 		url: '/v1/permits/search',
@@ -672,7 +719,10 @@ const permitsStats = operation(
 		body: inputPermitStatsRequest,
 		idempotencyKey: z.union([z.string(), z.null()]).optional(),
 	}),
-	z.json(),
+	z.looseObject({
+		groups: z.array(z.looseObject({})).nullish(),
+		billing: outputPaidBilling.nullish(),
+	}),
 	(args) => ({
 		method: 'POST',
 		url: '/v1/permits/stats',
@@ -686,7 +736,11 @@ const permitsByParcel = operation(
 		body: inputPermitParcelsRequest,
 		idempotencyKey: z.union([z.string(), z.null()]).optional(),
 	}),
-	z.json(),
+	z.looseObject({
+		parcels: z.array(z.looseObject({})).nullish(),
+		next_cursor: z.string().nullish(),
+		billing: outputPaidBilling.nullish(),
+	}),
 	(args) => ({
 		method: 'POST',
 		url: '/v1/permits/parcels',
@@ -1172,17 +1226,17 @@ export const additionalMeta = {
 	'permits.stats': {
 		riskLevel: 'read',
 		description:
-			'Count permits in one area grouped by month, work tag, category or office, with valuation and time-to-issue measures.',
+			'Count permits in one area grouped by month, work tag, category or office, with valuation and time-to-issue measures. Each group returned is charged as one permit row ($0.012 on Free); limit 0 counts for free. Set max_cost_usd to cap it.',
 	},
 	'permits.byParcel': {
 		riskLevel: 'read',
 		description:
-			'One row per parcel with permits in a county or a list of parcel ids, with counts, latest date and tags. Charged per parcel that returns a permit ($0.036 on Free).',
+			'One row per parcel with permits in a county or a list of parcel ids, with counts, latest date and tags. Each row returned is charged as one permit row ($0.012 on Free); limit 0 counts for free.',
 	},
 	'fieldRequests.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Ask Mireye for a data point it does not have yet, in plain language (free). If the catalog already answers it, the value comes back now; otherwise Mireye builds it.',
+			'Ask Mireye for a data point it does not have yet, in plain language (free). If the catalog already answers it, the value comes back now; otherwise Mireye builds it and notifies callback.email or callback.webhook_url.',
 	},
 	'fieldRequests.get': {
 		riskLevel: 'read',

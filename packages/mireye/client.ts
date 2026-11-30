@@ -7,7 +7,17 @@ type ProviderErrorBody = {
 	retryable?: boolean;
 	operation_id?: string;
 	fields_unknown?: string[];
+	quoted_usd?: string;
+	max_cost_usd?: string;
+	limit_that_fits?: number;
 };
+
+const FIELD_ID = /^[a-z][a-z0-9_]{0,63}$/;
+const DECIMAL = /^\d+(?:\.\d+)?$/;
+function decimal(value: unknown): string | undefined {
+	const text = typeof value === 'number' ? String(value) : value;
+	return typeof text === 'string' && DECIMAL.test(text) ? text : undefined;
+}
 
 function readErrorBody(body: unknown): ProviderErrorBody {
 	if (!body || typeof body !== 'object') return {};
@@ -23,9 +33,20 @@ function readErrorBody(body: unknown): ProviderErrorBody {
 			typeof value.retryable === 'boolean' ? value.retryable : undefined,
 		operation_id:
 			typeof value.operation_id === 'string' ? value.operation_id : undefined,
+		// Only names shaped like Mireye field ids; anything else the caller sent
+		// by mistake (an email, an address) is not repeated.
 		fields_unknown: Array.isArray(value.fields_unknown)
-			? value.fields_unknown.filter((f): f is string => typeof f === 'string')
+			? value.fields_unknown.filter(
+					(f): f is string => typeof f === 'string' && FIELD_ID.test(f),
+				)
 			: undefined,
+		// 402 max_cost_too_low carries the price, so the caller can raise the cap.
+		quoted_usd: decimal(value.quoted_usd),
+		max_cost_usd: decimal(value.max_cost_usd),
+		limit_that_fits:
+			typeof value.limit_that_fits === 'number'
+				? value.limit_that_fits
+				: undefined,
 	};
 }
 

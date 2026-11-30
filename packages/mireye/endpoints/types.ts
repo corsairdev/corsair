@@ -59,7 +59,10 @@ export const FetchInputSchema = z
 		address: address.nullish(),
 		lat: latitude.nullish(),
 		lng: longitude.nullish(),
-		fields: z.array(z.string().min(1)).max(50).nullish(),
+		fields: z
+			.array(z.string().min(1))
+			.nullish()
+			.describe('Field names from fields.list. Mireye enforces its own limit.'),
 		preset: z
 			.string()
 			.min(1)
