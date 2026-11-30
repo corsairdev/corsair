@@ -2166,6 +2166,7 @@ export type AllProviders =
 	| 'microsoftclarity'
 	| 'minerstat'
 	| 'minimax'
+	| 'mireye'
 	| 'miro'
 	| 'missive'
 	| 'mistralai'
