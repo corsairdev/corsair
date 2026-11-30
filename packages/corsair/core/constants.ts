@@ -80,6 +80,7 @@ export const BaseProviders = [
 	'basecamp',
 	'baselinker',
 	'baserow',
+	'baseten',
 	'basin',
 	'beaconstac',
 	'beamer',
@@ -922,6 +923,7 @@ export const ProviderDisplayNames = {
 	basecamp: 'Basecamp',
 	baselinker: 'BaseLinker',
 	baserow: 'Baserow',
+	baseten: 'Baseten',
 	basin: 'Basin',
 	beaconstac: 'Beaconstac',
 	beamer: 'Beamer',
@@ -1771,6 +1773,7 @@ export type AllProviders =
 	| 'basecamp'
 	| 'baselinker'
 	| 'baserow'
+	| 'baseten'
 	| 'basin'
 	| 'beaconstac'
 	| 'beamer'
