@@ -1,0 +1,209 @@
+---
+title: "Mireye API reference"
+sidebarTitle: "API"
+description: "API reference for the Mireye plugin in Corsair: every `mireye.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Fields
+
+### list
+
+`fields.list`
+
+List the available Fetch fields, presets, sources, and pricing.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.fields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | — |
+| `contract` | `string` | Yes | — |
+| `us_envelope` | `Record<string, number>` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `presets` | `Record<string, string[]>` | Yes | — |
+| `billing` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```ts
+{
+  name: string,
+  layer: string,
+  type: string,
+  unit: string | null,
+  description: string,
+  interpretation_hints: string | null,
+  null_meaning: string | null,
+  nullable: boolean,
+  source: string | null,
+  source_url: string | null,
+  ttl_seconds: number | null,
+  presets: string[],
+  billing: {
+    currency: USD,
+    price_usd: string,
+    unit: string
+  },
+  derivation: Record<string, JsonValue> | null,
+  label: string | null,
+  priority: number | null,
+  source_short_name: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```ts
+{
+  currency: USD,
+  price_usd: string,
+  unit: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Locations
+
+### fetch
+
+`locations.fetch`
+
+Fetch source-cited data for a US address or coordinate.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.locations.fetch({
+	lat: 37.6342,
+	lng: -122.4216,
+	fields: ['nfhl_flood_zone'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | — |
+| `lat` | `number \| null` | No | — |
+| `lng` | `number \| null` | No | — |
+| `fields` | `string[] \| null` | No | — |
+| `preset` | `string \| null` | No | Get preset names from fields.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lat` | `number` | Yes | — |
+| `lng` | `number` | Yes | — |
+| `fields` | `object` | Yes | — |
+| `partial_failures` | `JsonValue[]` | Yes | — |
+| `geocode` | `object \| null` | No | — |
+| `resolved_location` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```ts
+Record<string, {
+  value: JsonValue,
+  source?: string | null,
+  source_url?: string | null,
+  fetched_at?: string | null,
+  status?: string
+}>
+```
+</Accordion>
+
+<Accordion title="geocode full type">
+
+```ts
+{
+  accuracy?: number | null,
+  accuracy_type?: string | null,
+  match_type?: string | null,
+  normalized_address?: string | null,
+  provider?: string | null,
+  source?: string | null,
+  parcel_grade?: boolean,
+  precision_note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolved_location full type">
+
+```ts
+{
+  lat: number,
+  lng: number,
+  source: address | coordinate
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### geocode
+
+`locations.geocode`
+
+Resolve a US street address to coordinates and inspect its match accuracy.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.locations.geocode({ address: '1 Market St, San Francisco, CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accuracy` | `number \| null` | No | — |
+| `accuracy_type` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `normalized_address` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `parcel_grade` | `boolean` | No | — |
+| `precision_note` | `string \| null` | No | — |
+| `lat` | `number` | Yes | — |
+| `lng` | `number` | Yes | — |
+
+
+
+---
