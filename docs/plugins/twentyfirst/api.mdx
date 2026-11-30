@@ -1,0 +1,187 @@
+---
+title: "21st API reference"
+sidebarTitle: "API"
+description: "API reference for the 21st plugin in Corsair: every `twentyfirst.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the caller’s identity, plan, and remaining request quota.
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `team` | `object \| null` | Yes | — |
+| `plan` | `string` | Yes | — |
+| `requestsRemaining` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id: string,
+  email?: string | null,
+  displayName?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  hasGithub?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Components
+
+### getInstallPackage
+
+`components.getInstallPackage`
+
+Retrieve component source files and dependency metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.components.getInstallPackage({ username: 'example-author', slug: 'date-picker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `registry` | `string` | Yes | — |
+| `visibility` | `published \| private \| unlisted \| public` | No | — |
+| `author` | `string` | No | — |
+| `install_ref` | `string` | Yes | — |
+| `runtime` | `react \| expo` | No | — |
+| `files` | `object[]` | Yes | — |
+| `dependencies` | `string[]` | No | — |
+| `registry_dependencies` | `string[]` | No | — |
+| `index_css_url` | `string \| null` | No | — |
+| `preview` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  path: string,
+  type: string,
+  content: string
+}[]
+```
+</Accordion>
+
+<Accordion title="preview full type">
+
+```ts
+{
+  bundle_html_url?: string | null,
+  preview_image_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`components.search`
+
+Search the 21st component catalog or your team library.
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.components.search({ q: 'date picker', scope: 'public', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `scope` | `team \| mine \| public` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `scope` | `team \| mine \| public` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  name: string,
+  slug: string,
+  description?: string | null,
+  registry: string,
+  visibility?: published | private | unlisted | public,
+  author?: string,
+  install_ref: string,
+  url?: string,
+  preview_url?: string | null,
+  tags?: string[] | null,
+  updated_at?: string | null,
+  score?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
