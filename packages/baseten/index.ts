@@ -1,5 +1,6 @@
 import type {
 	BindEndpoints,
+	CorsairEndpoint,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
@@ -8,28 +9,61 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
-	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
+import type { BasetenAuthOptions } from './auth';
+import {
+	basetenAccountFields,
+	checkBasetenStoredPairing,
+	resolveBasetenTarget,
+} from './auth';
+import { tryGetStoredKey } from './client';
+import {
+	basetenEndpointMeta as generatedEndpointMeta,
+	basetenEndpointSchemas as generatedEndpointSchemas,
+	basetenEndpointsNested as generatedEndpointsNested,
+} from './endpoints/catalog';
+import {
+	deployedEndpointMeta,
+	deployedEndpointSchemas,
+	deployedEndpoints,
+} from './endpoints/deployed';
+import type {
+	BasetenEndpointInputs,
+	BasetenEndpointOutputs,
+} from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { BasetenSchema } from './schema';
 
-const authType = 'api_key' as const;
+/**
+ * The generated management and Model APIs operations, plus the hand-written
+ * calls to deployed models and chains (endpoints/deployed.ts) under `inference`.
+ */
+export const basetenEndpointsNested = {
+	...generatedEndpointsNested,
+	inference: { ...generatedEndpointsNested.inference, ...deployedEndpoints },
+} as const;
 
-export const basetenAuthConfig = {
-	api_key: { account: [] as const },
-} as const satisfies PluginAuthConfig;
+export const basetenEndpointSchemas = {
+	...generatedEndpointSchemas,
+	...deployedEndpointSchemas,
+} as const;
 
-const webhooks = {} as const;
-
-export type BasetenPluginOptions = {
+export type BasetenPluginOptions = BasetenAuthOptions & {
 	authType?: PickAuth<'api_key'>;
+	/** A Baseten API key (Settings > API keys). A workspace key reaches every team; a team key only its team. */
 	key?: string;
-	hooks?: BaseBasetenPlugin<BasetenPluginOptions>['hooks'];
+	hooks?: InternalBasetenPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
-	permissions?: PluginPermissionsConfig<typeof endpoints>;
+	permissions?: PluginPermissionsConfig<typeof basetenEndpointsNested>;
 };
+
+/** One Baseten API key per connected account. */
+export const basetenAuthConfig = {
+	api_key: {
+		account: basetenAccountFields,
+	},
+} as const satisfies PluginAuthConfig;
 
 export type BasetenContext = CorsairPluginContext<
 	typeof BasetenSchema,
@@ -38,51 +72,115 @@ export type BasetenContext = CorsairPluginContext<
 	typeof basetenAuthConfig
 >;
 
-export type BasetenBoundEndpoints = BindEndpoints<typeof endpoints>;
+export type BasetenKeyBuilderContext = KeyBuilderContext<
+	BasetenPluginOptions,
+	typeof basetenAuthConfig
+>;
+
+export type BasetenBoundEndpoints = BindEndpoints<
+	typeof basetenEndpointsNested
+>;
+
+export type BasetenEndpoints = {
+	[Id in keyof BasetenEndpointOutputs]: CorsairEndpoint<
+		BasetenContext,
+		BasetenEndpointInputs[Id],
+		BasetenEndpointOutputs[Id]
+	>;
+};
+
+// One entry per operation, generated with the catalog (endpoints/catalog.ts).
+const basetenEndpointMeta = {
+	...generatedEndpointMeta,
+	...deployedEndpointMeta,
+} satisfies RequiredPluginEndpointMeta<typeof basetenEndpointsNested>;
+
+const defaultAuthType = 'api_key' as const;
 
 export type BaseBasetenPlugin<T extends BasetenPluginOptions> = CorsairPlugin<
 	'baseten',
 	typeof BasetenSchema,
-	typeof endpoints,
-	typeof webhooks,
+	typeof basetenEndpointsNested,
+	{},
 	T,
-	typeof authType,
+	typeof defaultAuthType,
 	typeof basetenAuthConfig
 >;
 
-export const basetenEndpointSchemas =
-	endpointSchemas satisfies RequiredPluginEndpointSchemas<typeof endpoints>;
+export type InternalBasetenPlugin = BaseBasetenPlugin<BasetenPluginOptions>;
+
+export type ExternalBasetenPlugin<T extends BasetenPluginOptions> =
+	BaseBasetenPlugin<T>;
 
 export function baseten<const T extends BasetenPluginOptions>(
+	// Safe: every BasetenPluginOptions field is optional, so an empty object satisfies it.
 	incomingOptions: BasetenPluginOptions & T = {} as BasetenPluginOptions & T,
-): BaseBasetenPlugin<T> {
-	const options = { ...incomingOptions, authType };
+): ExternalBasetenPlugin<T> {
+	const options = {
+		...incomingOptions,
+		authType: incomingOptions.authType ?? defaultAuthType,
+	};
 	return {
 		id: 'baseten',
-		authConfig: basetenAuthConfig,
 		schema: BasetenSchema,
-		options,
+		options: options,
 		hooks: options.hooks,
-		endpoints,
-		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
-			typeof endpoints
-		>,
+		endpoints: basetenEndpointsNested,
+		webhooks: {},
+		authConfig: basetenAuthConfig,
+		endpointMeta: basetenEndpointMeta,
 		endpointSchemas: basetenEndpointSchemas,
-		webhooks,
-		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
-		keyBuilder: async (
-			ctx: KeyBuilderContext<BasetenPluginOptions, typeof basetenAuthConfig>,
-			source,
-		) => {
-			if (source !== 'endpoint') {
-				return '';
+		pluginWebhookMatcher: () => false,
+		errorHandlers: (() => {
+			// Core uses the first handler whose matcher accepts the error, and
+			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
+			// it would shadow a handler a caller adds through options.
+			const { DEFAULT: builtInDefault, ...specificDefaults } = errorHandlers;
+			const { DEFAULT: callerDefault, ...callerHandlers } =
+				options.errorHandlers || {};
+			return {
+				...specificDefaults,
+				...callerHandlers,
+				DEFAULT: callerDefault || builtInDefault,
+			};
+		})(),
+		keyBuilder: async (ctx: BasetenKeyBuilderContext, source) => {
+			if (source !== 'endpoint') return '';
+			if (options.key) {
+				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
+				await resolveBasetenTarget({
+					key: options.key,
+					options,
+					keys: ctx.keys,
+				});
+				return options.key;
 			}
-			if (options.key) return options.key;
-			const key = await ctx.keys.get_api_key();
-			if (!key) throw new AuthMissingError('baseten', authType);
-			return key;
+
+			// No key configured: AuthMissingError makes core ask the tenant to connect.
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			if (!storedKey) throw new AuthMissingError('baseten', 'api_key');
+			// A stored key belongs to the stored site: a site option pointing
+			// elsewhere would hand it to another host, so that needs its own key.
+			await checkBasetenStoredPairing(options, ctx.keys);
+			await resolveBasetenTarget({ key: storedKey, options, keys: ctx.keys });
+			return storedKey;
 		},
-	} satisfies BaseBasetenPlugin<BasetenPluginOptions>;
+	} satisfies InternalBasetenPlugin;
 }
 
-export * from './endpoints/types';
+export {
+	BASETEN_OPERATION_IDS,
+	createBasetenOperation,
+	getBasetenInputSchema,
+	getBasetenOutputSchema,
+} from './endpoints';
+export type {
+	BasetenEndpointInputs,
+	BasetenEndpointOutputs,
+	BasetenJsonValue,
+	BasetenOperationId,
+} from './endpoints/types';
+export {
+	BasetenEndpointInputSchemas,
+	BasetenEndpointOutputSchemas,
+} from './endpoints/types';

@@ -1766,6 +1766,7 @@ export type AllProviders =
 	| 'basecamp'
 	| 'baselinker'
 	| 'baserow'
+	| 'baseten'
 	| 'basin'
 	| 'beaconstac'
 	| 'beamer'

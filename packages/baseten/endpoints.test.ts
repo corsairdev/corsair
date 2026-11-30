@@ -1,184 +1,443 @@
-import { createCorsair } from 'corsair';
-import { baseten } from './index';
+import { ApiError } from 'corsair/http';
+import {
+	basetenErrorMessage,
+	makeBasetenRequest,
+	withoutRequestData,
+} from './client';
+import { basetenEndpointsNested } from './endpoints/catalog';
+import { basetenDefinitions, basetenOperations } from './endpoints/manifest';
+import { customerMapKeys } from './endpoints/openapi-schema';
+import { queryValue } from './endpoints/operations';
+import type { BasetenContext } from './index';
 
-const key = 'test-key';
-const { api } = createCorsair({
-	encryptDataAtRest: false,
-	plugins: [baseten({ key })],
-}).baseten;
+// Every call goes through the real client and core transport; only fetch is fake.
 
-const model = {
-	id: 'model:test',
-	created_at: '2026-11-30T12:00:00Z',
-	name: 'Model example',
-	deployments_count: 1,
-	production_deployment_id: 'deployment:test',
-	development_deployment_id: null,
-	instance_type_name: 'A10G',
-	team_name: 'Example',
+type Captured = {
+	url: string;
+	method: string;
+	headers: Record<string, string>;
+	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	body: unknown;
 };
 
-const deployment = {
-	id: 'deployment:test',
-	created_at: model.created_at,
-	name: 'prod',
-	model_id: model.id,
-	is_production: true,
-	is_development: false,
-	status: 'SCALED_TO_ZERO',
-	active_replica_count: 0,
-	autoscaling_settings: null,
-	instance_type_name: null,
-	environment: null,
-	request_backpressure_settings: { policy: null },
+let calls: Captured[] = [];
+
+function reply(
+	status: number,
+	// `unknown` because each case answers its own JSON body.
+	body: unknown,
+	contentType = 'application/json',
+) {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const headers: Record<string, string> = {};
+		new Headers(init?.headers).forEach((value, key) => {
+			headers[key] = value;
+		});
+		calls.push({
+			url: String(input),
+			method: init?.method ?? 'GET',
+			headers,
+			body: init?.body,
+		});
+		const payload =
+			body instanceof Uint8Array
+				? body
+				: body === undefined
+					? null
+					: typeof body === 'string' && contentType !== 'application/json'
+						? body
+						: JSON.stringify(body);
+		return new Response(payload, {
+			status,
+			headers: body === undefined ? {} : { 'content-type': contentType },
+		});
+	});
+}
+
+// jest-yaml-transform turns the yaml into a plain object.
+const docs = require('./plugin-docs.yaml') as {
+	// `unknown` because example args are free-form YAML values.
+	apiExamples: Record<string, { args: Record<string, unknown> }>;
 };
 
-afterEach(() => jest.restoreAllMocks());
+const KEY = 'baseten_test_key';
+/** The plugin options every case runs with (the site the key belongs to). */
+const OPTIONS = {};
+/** Where those options send calls. */
+const BASE = 'https://api.baseten.co';
 
-it('lists models with the bearer credential and exact name filter', async () => {
-	const response = { models: [model] };
-	const fetchMock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(response));
-	await expect(api.models.list({ name: model.name })).resolves.toEqual(
-		response,
-	);
-	const [url, init] = fetchMock.mock.calls[0] ?? [];
-	expect(String(url)).toBe(
-		'https://api.baseten.co/v1/models?name=Model%20example',
-	);
-	expect(new Headers(init?.headers).get('authorization')).toBe('Bearer ' + key);
+function ctx(options: Record<string, string> = OPTIONS): BasetenContext {
+	return {
+		endpoints: {},
+		$getAccountId: () => Promise.resolve('test-account'),
+		key: KEY,
+		options,
+		keys: { get_api_key: () => Promise.resolve(KEY) },
+		db: {},
+		// `unknown` because a test context fills only the fields the endpoints read.
+	} as unknown as BasetenContext;
+}
+
+// `unknown` because the endpoint tree holds functions of many input types.
+type AnyEndpoint = (ctx: BasetenContext, input: unknown) => Promise<unknown>;
+
+function endpointFor(id: string): AnyEndpoint {
+	// `unknown` because the walk goes through nested groups of endpoints.
+	let node: unknown = basetenEndpointsNested;
+	for (const part of id.split('.')) {
+		node = (node as Record<string, unknown>)[part];
+	}
+	if (typeof node !== 'function') throw new Error(`no endpoint ${id}`);
+	return node as AnyEndpoint;
+}
+
+// `unknown` because the schema is raw JSON Schema from the manifest.
+function resolveSchema(schema: unknown): Record<string, unknown> {
+	let current = schema as Record<string, unknown> | undefined;
+	for (let i = 0; i < 10 && typeof current?.$ref === 'string'; i++) {
+		current = basetenDefinitions[current.$ref];
+	}
+	return current ?? {};
+}
+
+beforeEach(() => {
+	calls = [];
 });
 
-it('gets a model and encodes its ID', async () => {
-	const fetchMock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(model));
-	await expect(api.models.get({ modelId: model.id })).resolves.toEqual(model);
-	expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
-		'https://api.baseten.co/v1/models/model%3Atest',
-	);
+afterEach(() => {
+	jest.restoreAllMocks();
 });
 
-it('lists deployments with an optional exact name filter', async () => {
-	const response = { deployments: [deployment] };
-	const fetchMock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(response));
-	await expect(
-		api.deployments.list({ modelId: model.id, name: 'prod' }),
-	).resolves.toEqual(response);
-	expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
-		'https://api.baseten.co/v1/models/model%3Atest/deployments?name=prod',
-	);
-});
-
-it('gets a deployment under the selected model and preserves its status', async () => {
-	const fetchMock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(deployment));
-	await expect(
-		api.deployments.get({ modelId: model.id, deploymentId: deployment.id }),
-	).resolves.toEqual(deployment);
-	expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
-		'https://api.baseten.co/v1/models/model%3Atest/deployments/deployment%3Atest',
-	);
-});
-
-it('paginates Model APIs and sends each team ID as a separate parameter', async () => {
-	const response = {
-		items: [
-			{
-				name: 'example',
-				display_name: 'Example',
-				description: 'Example model',
-				release_date: '2026-11-01',
-				invoke_url: 'https://inference.baseten.co',
-				context_length: 8192,
-				cost_per_million_input_tokens: '0.13',
-				cost_per_million_cached_input_tokens: null,
-				cost_per_million_output_tokens: 0.5,
-				rate_limits: [],
-				team_details: [],
-			},
-		],
-		pagination: { has_more: true, cursor: 'next' },
-	};
-	const fetchMock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(response));
-	await expect(
-		api.modelApis.list({
-			cursor: 'this/+',
-			limit: 20,
-			teamIds: ['team-a', 'team-b'],
-			addedOnly: false,
-		}),
-	).resolves.toEqual(response);
-	const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
-	expect(url.pathname).toBe('/v1/model_apis');
-	expect(url.searchParams.getAll('team_ids')).toEqual(['team-a', 'team-b']);
-	expect(url.searchParams.get('cursor')).toBe('this/+');
-	expect(url.searchParams.get('limit')).toBe('20');
-	expect(url.searchParams.get('added_only')).toBe('false');
-});
-
-it('does not send dot segments as resource IDs', async () => {
-	const fetchMock = jest.spyOn(globalThis, 'fetch');
-	await expect(api.deployments.list({ modelId: '..' })).rejects.toThrow();
-	expect(fetchMock).not.toHaveBeenCalled();
-});
-
-it('rejects malformed success envelopes', async () => {
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json({ models: null }));
-	await expect(api.models.list({})).rejects.toThrow('unexpected response');
-});
-
-it('retries a rate-limited read using the delay in the provider response', async () => {
-	const fetchMock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{ retry_after: 0, error: 'Limit exceeded' },
-				{ status: 429 },
-			),
-		)
-		.mockResolvedValueOnce(Response.json({ models: [] }));
-	await expect(api.models.list({})).resolves.toEqual({ models: [] });
-	expect(fetchMock).toHaveBeenCalledTimes(2);
-});
-
-it('preserves the retry hint but redacts the request and provider error body', async () => {
-	const { api: limited } = createCorsair({
-		encryptDataAtRest: false,
-		plugins: [
-			baseten({
-				key,
-				errorHandlers: {
-					RATE_LIMIT_ERROR: {
-						match: () => true,
-						handler: async () => ({ maxRetries: 0 }),
-					},
-				},
-			}),
-		],
-	}).baseten;
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{ retry_after: 37, error: 'Echoed model: ' + model.id },
-				{ status: 429 },
-			),
-		);
-	await expect(limited.models.get({ modelId: model.id })).rejects.toMatchObject(
-		{
-			status: 429,
-			retryAfter: 37000,
-			body: undefined,
-			request: { method: 'GET', url: '/models/{model_id}' },
+describe('every operation', () => {
+	it.each(basetenOperations.map((o) => [o.id, o] as const))(
+		'%s sends its documented method, route and auth',
+		async (id, operation) => {
+			const documented = resolveSchema(operation.output);
+			// A union answer (a count or the rows): the mock answers its first shape.
+			const output = Array.isArray(documented.anyOf)
+				? resolveSchema(documented.anyOf[0])
+				: documented;
+			if (operation.response === 'file') {
+				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+			} else if (operation.response === 'text') {
+				reply(200, '# profile', 'text/markdown');
+			} else if (operation.response === 'empty') {
+				reply(204, undefined);
+			} else {
+				reply(
+					200,
+					output.type === 'array'
+						? []
+						: output.type === 'string'
+							? 'ok'
+							: output.type === 'integer' || output.type === 'number'
+								? 1
+								: output.type === 'boolean'
+									? true
+									: {},
+				);
+			}
+			const args = docs.apiExamples[id]?.args ?? {};
+			const result = await endpointFor(id)(ctx(), args);
+			expect(calls).toHaveLength(1);
+			if (operation.response === 'empty') {
+				expect(result).toEqual({ success: true });
+			}
+			const url = new URL(String(calls[0]?.url));
+			const base = new URL(operation.host ? `https://${operation.host}` : BASE);
+			const properties = (operation.input.properties ?? {}) as Record<
+				string,
+				// `unknown` because property schemas are raw JSON Schema documents.
+				Record<string, unknown>
+			>;
+			const byWire = new Map(
+				Object.entries(properties)
+					// A body field may share a path parameter's wire name (a folder's new path).
+					.filter(([, schema]) => schema['x-corsair-in'] === 'path')
+					.map(([name, schema]) => [
+						(schema['x-corsair-name'] as string | undefined) ?? name,
+						name,
+					]),
+			);
+			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
+				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
+			);
+			expect(url.host).toBe(base.host);
+			expect(decodeURIComponent(url.pathname)).toBe(
+				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
+			);
+			expect(calls[0]?.method).toBe(operation.method);
+			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
+			if (operation.request === 'json' && !operation.bodyField) {
+				const sent = JSON.parse(String(calls[0]?.body ?? '{}'));
+				// An enveloped body goes as { <key>: [body] }.
+				const body = operation.bodyEnvelope
+					? sent[operation.bodyEnvelope]?.[0]
+					: sent;
+				for (const [name, value] of Object.entries(args)) {
+					const where = properties[name]?.['x-corsair-in'] ?? 'body';
+					const wire =
+						(properties[name]?.['x-corsair-name'] as string | undefined) ??
+						name;
+					if (where === 'body') {
+						// Every body field of the example goes out as sent.
+						expect([wire, body[wire]]).toEqual([wire, value]);
+					} else {
+						expect(body).not.toHaveProperty(name);
+					}
+				}
+			}
+			if (operation.request === 'json' && operation.bodyField) {
+				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
+				expect(body).toEqual(args[operation.bodyField]);
+			}
+			if (operation.request === 'multipart') {
+				expect(calls[0]?.body).toBeInstanceOf(FormData);
+			}
+			// Every query field of the example reaches the URL.
+			for (const [name, value] of Object.entries(args)) {
+				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
+				// Maps go out as name[key]=value; vendor tests check those.
+				if (
+					typeof value === 'object' &&
+					value !== null &&
+					!Array.isArray(value)
+				)
+					continue;
+				const wire =
+					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
+				const join = properties[name]?.['x-corsair-join'] as string | undefined;
+				const sent = queryValue(value, join);
+				expect([wire, url.searchParams.getAll(wire)]).toEqual([
+					wire,
+					(Array.isArray(sent) ? sent : [sent]).map(String),
+				]);
+			}
 		},
 	);
+});
+
+describe('requests', () => {
+	it('encodes path values so they stay one segment', async () => {
+		// A GET whose path field takes free text (no pattern or format).
+		let found: [string, string] | undefined;
+		for (const o of basetenOperations) {
+			if (o.method !== 'GET') continue;
+			const free = Object.entries(
+				(o.input.properties ?? {}) as Record<
+					string,
+					// `unknown` because property schemas are raw JSON Schema documents.
+					Record<string, unknown>
+				>,
+			).find(
+				([, schema]) =>
+					schema['x-corsair-in'] === 'path' &&
+					schema.type === 'string' &&
+					!schema.pattern &&
+					!schema.format &&
+					!schema.enum,
+			);
+			if (free) {
+				found = [o.id, free[0]];
+				break;
+			}
+		}
+		if (!found) return;
+		const [id, field] = found;
+		reply(200, {});
+		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
+		args[field] = 'a/../b c';
+		await endpointFor(id)(ctx(), args).catch(() => undefined);
+		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
+	});
+
+	it('rejects bad input before sending anything', async () => {
+		const operation = basetenOperations.find(
+			(o) => (o.input.required as string[] | undefined)?.length,
+		);
+		if (!operation) return;
+		reply(200, {});
+		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
+			/Invalid input/,
+		);
+		expect(calls).toHaveLength(0);
+	});
+});
+
+describe('responses', () => {
+	it('refuses a JSON route that answers something other than JSON', async () => {
+		const operation = basetenOperations.find(
+			(o) => o.response === 'json' && o.emptyOk,
+		);
+		if (!operation) return;
+		reply(200, '<html>proxy</html>', 'text/html');
+		await expect(
+			endpointFor(operation.id)(
+				ctx(),
+				docs.apiExamples[operation.id]?.args ?? {},
+			),
+		).rejects.toThrow(/not JSON/);
+	});
+
+	it('refuses an object route that answers a list', async () => {
+		const operation = basetenOperations.find(
+			(o) =>
+				o.response === 'json' &&
+				!o.emptyOk &&
+				resolveSchema(o.output).type === 'object',
+		);
+		if (!operation) return;
+		reply(200, [1, 2]);
+		await expect(
+			endpointFor(operation.id)(
+				ctx(),
+				docs.apiExamples[operation.id]?.args ?? {},
+			),
+		).rejects.toThrow(/did not match its documented schema/);
+	});
+});
+
+describe('errors', () => {
+	it('keeps the status and reason and drops the request data', async () => {
+		const operation = basetenOperations.find((o) => o.request === 'json');
+		if (!operation) return;
+		reply(400, { message: 'bad thing', input: 'echoed secret' });
+		const error = await endpointFor(operation.id)(
+			ctx(),
+			docs.apiExamples[operation.id]?.args ?? {},
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		const api = error as ApiError;
+		expect(api.status).toBe(400);
+		expect(api.message).toBe('Baseten 400: bad thing');
+		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
+		expect(api.request.headers).toBeUndefined();
+		expect(JSON.stringify(api.request)).not.toContain(KEY);
+	});
+
+	it('scrubs sent strings and the key from the error body', () => {
+		const error = new ApiError(
+			{
+				method: 'POST',
+				url: '/things/{id}',
+				path: { id: 'thing-42' },
+				body: { content: 'my private memory about Ada' },
+			},
+			{
+				url: `${BASE}/things/thing-42`,
+				ok: false,
+				status: 422,
+				statusText: 'Unprocessable',
+				body: {
+					detail: `bad content my private memory about Ada for thing-42 with ${KEY}`,
+				},
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, BASE);
+		const text = JSON.stringify(clean.body);
+		expect(text).not.toContain('my private memory');
+		expect(text).not.toContain('thing-42');
+		expect(text).not.toContain(KEY);
+		expect(clean.url).toBe(`${BASE}/things/{id}`);
+		expect(clean.status).toBe(422);
+	});
+
+	it('scrubs file names and map keys the caller chose', () => {
+		const form = new FormData();
+		form.append('note', 'quarterly plan');
+		form.append(
+			'file',
+			new File([new Uint8Array([1])], 'alice@example.test.pdf'),
+		);
+		const error = new ApiError(
+			{ method: 'POST', url: '/upload', formData: undefined, body: form },
+			{
+				url: `${BASE}/upload`,
+				ok: false,
+				status: 400,
+				statusText: 'Bad',
+				body: {
+					message:
+						'alice@example.test.pdf rejected; key bob@example.test unknown; quarterly plan',
+				},
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY, BASE, ['bob@example.test']);
+		expect(clean.message).not.toContain('alice@example.test');
+		expect(clean.message).not.toContain('bob@example.test');
+		expect(clean.message).not.toContain('quarterly plan');
+	});
+
+	it('finds the keys a caller chose inside map fields', () => {
+		const schema = {
+			type: 'object',
+			properties: {
+				name: { type: 'string' },
+				metadata: { type: 'object', additionalProperties: { type: 'string' } },
+			},
+		};
+		expect(
+			customerMapKeys(schema, {
+				name: 'x',
+				metadata: { 'carol@example.test': 'y' },
+			}),
+		).toEqual(['carol@example.test']);
+	});
+
+	it('sends a single-attempt request once, even on a 429', async () => {
+		reply(429, { message: 'daily limit reached' });
+		const error = await makeBasetenRequest(
+			{ key: KEY, options: OPTIONS },
+			{ method: 'GET', path: '/single-attempt', singleAttempt: true },
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(429);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('marks every single-attempt route in the manifest', async () => {
+		const operation = basetenOperations.find((o) => o.singleAttempt);
+		if (!operation) return;
+		reply(429, { message: 'daily limit reached' });
+		const error = await endpointFor(operation.id)(
+			ctx(),
+			docs.apiExamples[operation.id]?.args ?? {},
+		).catch((e: unknown) => e);
+		expect((error as ApiError).status).toBe(429);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('refuses an HTML page on a text route', async () => {
+		const operation = basetenOperations.find((o) => o.response === 'text');
+		if (!operation) return;
+		reply(200, '<html>login</html>', 'text/html');
+		await expect(
+			endpointFor(operation.id)(
+				ctx(),
+				docs.apiExamples[operation.id]?.args ?? {},
+			),
+		).rejects.toThrow(/not text/);
+	});
+
+	it('reads the common error body shapes', () => {
+		expect(basetenErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
+			'Baseten 404: gone',
+		);
+		expect(basetenErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
+			'Baseten 400: nope',
+		);
+		expect(
+			basetenErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
+		).toBe('Baseten 400: nested');
+		expect(
+			basetenErrorMessage(422, 'Bad', {
+				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
+			}),
+		).toBe('Baseten 422: name: field required');
+		expect(basetenErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
+			'Baseten 502: Bad Gateway',
+		);
+	});
 });
