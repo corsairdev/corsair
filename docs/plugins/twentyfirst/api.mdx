@@ -62,6 +62,59 @@ await corsair.twentyfirst.api.account.get({});
 
 ---
 
+### getRegistry
+
+`account.getRegistry`
+
+Get the caller's identity for registry/CLI context (includes team slug)
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.account.getRegistry({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | No | — |
+| `team` | `object \| null` | No | — |
+| `plan` | `string` | No | — |
+| `requestsRemaining` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id?: string,
+  email?: string,
+  displayName?: string
+}
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```ts
+{
+  id?: string,
+  name?: string,
+  slug?: string,
+  hasGithub?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Components
 
 ### getInstallPackage
@@ -130,6 +183,109 @@ await corsair.twentyfirst.api.components.getInstallPackage({ username: 'example-
 
 ---
 
+### publish
+
+`components.publish`
+
+Publish a new component, or update an existing one
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.components.publish({
+	body: {
+		metadata: {
+			name: 'Calendar',
+			description: 'A date picker',
+			runtime: 'react',
+			registry: 'ui',
+			demos: [],
+		},
+		files: [{ filename: 'calendar.tsx', base64: 'ZXhwb3J0IGNvbnN0IENhbGVuZGFyID0gbnVsbDs=' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  metadata: {
+    name: string,
+    slug?: string,
+    description: string,
+    runtime: react | expo,
+    dependencies?: Record<string, string>,
+    component_dependencies?: Record<string, string>,
+    registry_dependencies?: string[],
+    registry: ui | hooks | blocks | icons,
+    license?: string,
+    visibility?: published | private | unlisted | public,
+    submit_for_featuring?: boolean,
+    registry_slug?: string,
+    website_url?: string,
+    tags?: string[],
+    demos: {
+      name: string,
+      slug: string,
+      file_index: number,
+      preview_index?: number,
+      preview_dark_index?: number,
+      video_index?: number,
+      video_dark_index?: number,
+      tags?: string[],
+      dependencies?: Record<string, string>,
+      registry_dependencies?: string[]
+    }[]
+  },
+  files?: {
+    filename: string,
+    base64: string,
+    contentType?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `component_id` | `number` | No | — |
+| `is_new` | `boolean` | No | — |
+| `username` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `url` | `string` | No | — |
+| `visibility` | `string` | No | — |
+| `install_ref` | `string` | No | — |
+| `demos` | `object[]` | No | — |
+| `duration_ms` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="demos full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### search
 
 `components.search`
@@ -181,6 +337,1423 @@ await corsair.twentyfirst.api.components.search({ q: 'date picker', scope: 'publ
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### submitReview
+
+`components.submitReview`
+
+Move a component through catalog review
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.components.submitReview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `slug` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  action: submit | withdraw | resubmit | remove_from_catalog
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `slug` | `string` | No | — |
+| `visibility` | `string` | No | — |
+| `reviewStatus` | `string` | No | — |
+| `updated` | `boolean` | No | — |
+
+
+
+---
+
+### unpublish
+
+`components.unpublish`
+
+Unpublish a component
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.components.unpublish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `slug` | `string` | No | — |
+| `visibility` | `private` | No | — |
+| `unpublished` | `true` | No | — |
+| `already` | `boolean` | No | — |
+
+
+
+---
+
+### update
+
+`components.update`
+
+Update an owned component's visibility, description, or tags
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.components.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `slug` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  visibility?: published | private | unlisted | public,
+  description?: string | null,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `slug` | `string` | No | — |
+| `visibility` | `string` | No | — |
+| `reviewStatus` | `string` | No | — |
+| `updated` | `boolean` | No | — |
+
+
+
+---
+
+## Drafts
+
+### create
+
+`drafts.create`
+
+Create a new draft (spawns a sandbox)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.drafts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  metadata: {
+    name: string,
+    slug?: string,
+    description: string,
+    runtime: react | expo,
+    dependencies?: Record<string, string>,
+    component_dependencies?: Record<string, string>,
+    registry_dependencies?: string[],
+    registry: ui | hooks | blocks | icons,
+    license?: string,
+    visibility?: published | private | unlisted | public,
+    submit_for_featuring?: boolean,
+    registry_slug?: string,
+    website_url?: string,
+    tags?: string[],
+    demos: {
+      name: string,
+      slug: string,
+      file_index: number,
+      preview_index?: number,
+      preview_dark_index?: number,
+      video_index?: number,
+      video_dark_index?: number,
+      tags?: string[],
+      dependencies?: Record<string, string>,
+      registry_dependencies?: string[]
+    }[]
+  },
+  draftRequestId: string,
+  files?: {
+    filename: string,
+    base64: string,
+    contentType?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | No | — |
+| `draft_id` | `string` | No | — |
+| `sandbox_id` | `string` | No | — |
+| `editor_url` | `string` | No | — |
+| `status_url` | `string` | No | — |
+| `review_url` | `string` | No | — |
+| `component_id` | `number` | No | — |
+| `url` | `string` | No | — |
+| `install_ref` | `string` | No | — |
+| `message` | `string` | No | — |
+| `retryable` | `boolean` | No | — |
+
+
+
+---
+
+### createRevision
+
+`drafts.createRevision`
+
+Check out a published component into an editable draft
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.drafts.createRevision({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `componentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | No | — |
+| `draft_id` | `string` | No | — |
+| `sandbox_id` | `string` | No | — |
+| `editor_url` | `string` | No | — |
+| `status_url` | `string` | No | — |
+| `review_url` | `string` | No | — |
+| `component_id` | `number` | No | — |
+| `url` | `string` | No | — |
+| `install_ref` | `string` | No | — |
+| `message` | `string` | No | — |
+| `retryable` | `boolean` | No | — |
+
+
+
+---
+
+### delete
+
+`drafts.delete`
+
+Delete a draft
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.drafts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftId` | `string` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### get
+
+`drafts.get`
+
+Poll a draft's status
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.drafts.get({ draftId: 'draft_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | No | — |
+| `draft_id` | `string` | No | — |
+| `sandbox_id` | `string` | No | — |
+| `editor_url` | `string` | No | — |
+| `status_url` | `string` | No | — |
+| `review_url` | `string` | No | — |
+| `component_id` | `number` | No | — |
+| `url` | `string` | No | — |
+| `install_ref` | `string` | No | — |
+| `message` | `string` | No | — |
+| `retryable` | `boolean` | No | — |
+
+
+
+---
+
+### getReview
+
+`drafts.getReview`
+
+Get review context for a draft
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.drafts.getReview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `draft` | No | — |
+| `draftId` | `string` | No | — |
+| `sourceHash` | `string` | No | — |
+| `sourceDigest` | `string` | No | — |
+| `component` | `object` | No | — |
+| `demos` | `object[]` | No | — |
+| `media` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="component full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="demos full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listWorkspaces
+
+`drafts.listWorkspaces`
+
+List the caller's published components and in-progress drafts together
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.drafts.listWorkspaces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `status` | `all \| draft \| published \| private` | No | — |
+| `scope` | `string` | No | — |
+| `componentCursor` | `string` | No | — |
+| `draftCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `components` | `object` | No | — |
+| `drafts` | `object` | No | — |
+| `draftAllowance` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```ts
+{
+  items?: {
+    ref?: string,
+    kind?: component,
+    id?: number,
+    name?: string,
+    slug?: string,
+    status?: string,
+    visibility?: string,
+    reviewStatus?: string,
+    demoCount?: number,
+    updatedAt?: string,
+    editorUrl?: string,
+    canEdit?: boolean,
+    canEditCode?: boolean
+  }[],
+  nextCursor?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="drafts full type">
+
+```ts
+{
+  items?: {
+    ref?: string,
+    kind?: draft,
+    id?: string,
+    name?: string,
+    status?: string,
+    editorUrl?: string,
+    updatedAt?: string
+  }[],
+  nextCursor?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="draftAllowance full type">
+
+```ts
+{
+  remaining?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`drafts.publish`
+
+Publish a draft as a real component
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.drafts.publish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `draftId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `component_id` | `number` | No | — |
+| `is_new` | `boolean` | No | — |
+| `username` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `url` | `string` | No | — |
+| `visibility` | `string` | No | — |
+| `install_ref` | `string` | No | — |
+| `demos` | `object[]` | No | — |
+| `duration_ms` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="demos full type">
+
+```ts
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### requestReview
+
+`drafts.requestReview`
+
+Trigger generated cover/video capture for a draft
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.drafts.requestReview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `draftId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  action: ensure_media
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### updateSource
+
+`drafts.updateSource`
+
+Push updated source into an existing draft
+
+**Risk:** `write`
+
+```ts
+await corsair.twentyfirst.api.drafts.updateSource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `draftId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  files?: {
+    filename: string,
+    base64: string,
+    contentType?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `draft` | No | — |
+| `draftId` | `string` | No | — |
+| `sourceHash` | `string` | No | — |
+| `sourceDigest` | `string` | No | — |
+| `changed` | `boolean` | No | — |
+| `requiresRetry` | `boolean` | No | — |
+| `mediaQueued` | `boolean` | No | — |
+
+
+
+---
+
+## Libraries
+
+### create
+
+`libraries.create`
+
+Create a new library
+
+**Risk:** `write`
+
+```ts
+await corsair.twentyfirst.api.libraries.create({
+	body: { name: 'Design system', slug: 'design-system' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name: string,
+  slug: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `library` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="library full type">
+
+```ts
+{
+  id?: string,
+  name?: string,
+  slug?: string,
+  description?: string | null,
+  displayName?: string | null,
+  logoUrl?: string | null,
+  websiteUrl?: string | null,
+  githubUrl?: string | null,
+  twitterUrl?: string | null,
+  isPublicPage?: boolean,
+  scope?: {
+    kind?: personal
+  } | {
+    kind?: team,
+    teamId?: string
+  },
+  componentCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`libraries.get`
+
+Get one manageable library
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.libraries.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `library` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="library full type">
+
+```ts
+{
+  id?: string,
+  name?: string,
+  slug?: string,
+  description?: string | null,
+  displayName?: string | null,
+  logoUrl?: string | null,
+  websiteUrl?: string | null,
+  githubUrl?: string | null,
+  twitterUrl?: string | null,
+  isPublicPage?: boolean,
+  scope?: {
+    kind?: personal
+  } | {
+    kind?: team,
+    teamId?: string
+  },
+  componentCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`libraries.list`
+
+List every library (personal and team) the caller can manage
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.libraries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraries` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="libraries full type">
+
+```ts
+{
+  id?: string,
+  name?: string,
+  slug?: string,
+  description?: string | null,
+  displayName?: string | null,
+  logoUrl?: string | null,
+  websiteUrl?: string | null,
+  githubUrl?: string | null,
+  twitterUrl?: string | null,
+  isPublicPage?: boolean,
+  scope?: {
+    kind?: personal
+  } | {
+    kind?: team,
+    teamId?: string
+  },
+  componentCount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`libraries.update`
+
+Edit a library's identity/branding
+
+**Risk:** `write`
+
+```ts
+await corsair.twentyfirst.api.libraries.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `slug` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name?: string,
+  description?: string,
+  display_name?: string,
+  website_url?: string,
+  github_url?: string,
+  twitter_url?: string,
+  public_page?: boolean,
+  logo?: {
+    filename: string,
+    base64: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `library` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="library full type">
+
+```ts
+{
+  id?: string,
+  name?: string,
+  slug?: string,
+  description?: string | null,
+  displayName?: string | null,
+  logoUrl?: string | null,
+  websiteUrl?: string | null,
+  githubUrl?: string | null,
+  twitterUrl?: string | null,
+  isPublicPage?: boolean,
+  scope?: {
+    kind?: personal
+  } | {
+    kind?: team,
+    teamId?: string
+  },
+  componentCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profile
+
+### get
+
+`profile.get`
+
+Get the caller's own bento profile board
+
+**Risk:** `read`
+
+```ts
+await corsair.twentyfirst.api.profile.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | — |
+| `blocks` | `object[]` | No | — |
+| `warnings` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```ts
+{
+  type: string,
+  demoId?: string,
+  refId?: string,
+  url?: string,
+  headline?: string,
+  body?: string,
+  email?: string,
+  cta?: string,
+  text?: string,
+  mediaUrl?: string,
+  w?: number,
+  h?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceBento
+
+`profile.replaceBento`
+
+Replace the caller's bento board
+
+**Risk:** `write`
+
+```ts
+await corsair.twentyfirst.api.profile.replaceBento({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  blocks?: {
+    type: component | social | hire | pro | support | note | image | divider | ascii | template | theme | gradient | library,
+    demoId?: string,
+    refId?: string,
+    url?: string,
+    headline?: string,
+    body?: string,
+    email?: string,
+    cta?: string,
+    text?: string,
+    mediaUrl?: string,
+    w?: number,
+    h?: number
+  }[]
+} | {
+  clear?: true
+} | {
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | — |
+| `blocks` | `object[]` | No | — |
+| `warnings` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```ts
+{
+  type: string,
+  demoId?: string,
+  refId?: string,
+  url?: string,
+  headline?: string,
+  body?: string,
+  email?: string,
+  cta?: string,
+  text?: string,
+  mediaUrl?: string,
+  w?: number,
+  h?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uploadMedia
+
+`profile.uploadMedia`
+
+Upload an image for use in an `image` bento block
+
+**Risk:** `write`
+
+```ts
+await corsair.twentyfirst.api.profile.uploadMedia({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  dataUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | — |
+
+
+
+---
+
+## Teams
+
+### createInviteLink
+
+`teams.createInviteLink`
+
+Same as GET — create the invite link if it doesn't exist yet
+
+**Risk:** `write`
+
+```ts
+await corsair.twentyfirst.api.teams.createInviteLink({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+### getInviteLink
+
+`teams.getInviteLink`
+
+Get the team's invite link
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.teams.getInviteLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refresh` | `1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_url` | `string` | No | — |
+| `token` | `string` | No | — |
+| `team_id` | `string` | No | — |
+| `team_name` | `string` | No | — |
+| `rotated` | `boolean` | No | — |
+| `onboarding` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="onboarding full type">
+
+```ts
+{
+  cli_setup_url?: string,
+  install_command?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### delete
+
+`templates.delete`
+
+Delete an owned template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.templates.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `deleted` | `true` | No | — |
+
+
+
+---
+
+### publish
+
+`templates.publish`
+
+Publish a new template listing
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.templates.publish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name: string,
+  description?: string,
+  website_preview_url: string,
+  preview_url: string,
+  video_url?: string,
+  payment_url?: string,
+  price?: number,
+  tagIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `slug` | `string` | No | — |
+| `url` | `string` | No | — |
+| `status` | `draft` | No | — |
+| `template` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```ts
+{
+  id?: number,
+  slug?: string,
+  name?: string,
+  description?: string | null,
+  status?: string,
+  website_preview_url?: string,
+  preview_url?: string,
+  video_url?: string | null,
+  payment_url?: string | null,
+  price?: number,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`templates.update`
+
+Edit a template listing
+
+**Risk:** `write`
+
+```ts
+await corsair.twentyfirst.api.templates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `id` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name?: string,
+  description?: string,
+  website_preview_url?: string,
+  payment_url?: string,
+  price?: number,
+  preview_url?: string,
+  video_url?: string,
+  tagIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `updated` | `boolean` | No | — |
+| `template` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```ts
+{
+  id?: number,
+  slug?: string,
+  name?: string,
+  description?: string | null,
+  status?: string,
+  website_preview_url?: string,
+  preview_url?: string,
+  video_url?: string | null,
+  payment_url?: string | null,
+  price?: number,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Themes
+
+### publish
+
+`themes.publish`
+
+Publish a community theme
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.themes.publish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name: string,
+  css: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `url` | `string` | No | — |
+
+
+
+---
+
+### unpublish
+
+`themes.unpublish`
+
+Unpublish an owned theme
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.themes.unpublish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `unpublished` | `true` | No | — |
+| `already` | `boolean` | No | — |
+
+
+
+---
+
+### update
+
+`themes.update`
+
+Rename, retag, or change visibility of an owned theme
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twentyfirst.api.themes.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  name?: string,
+  tags?: string[],
+  visibility?: public | private
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `updated` | `boolean` | No | — |
 
 
 

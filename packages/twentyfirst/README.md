@@ -13,8 +13,37 @@ pnpm add @corsair-dev/twentyfirst
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.get` | `twentyfirst.api.account.get` | `read` | Get the caller’s identity, plan, and remaining request quota. |
+| `account.getRegistry` | `twentyfirst.api.account.getRegistry` | `read` | Get the caller's identity for registry/CLI context (includes team slug) |
 | `components.getInstallPackage` | `twentyfirst.api.components.getInstallPackage` | `read` | Retrieve component source files and dependency metadata. |
+| `components.publish` | `twentyfirst.api.components.publish` | `destructive` | Publish a new component, or update an existing one |
 | `components.search` | `twentyfirst.api.components.search` | `read` | Search the 21st component catalog or your team library. |
+| `components.submitReview` | `twentyfirst.api.components.submitReview` | `destructive` | Move a component through catalog review |
+| `components.unpublish` | `twentyfirst.api.components.unpublish` | `destructive` | Unpublish a component |
+| `components.update` | `twentyfirst.api.components.update` | `destructive` | Update an owned component's visibility, description, or tags |
+| `drafts.create` | `twentyfirst.api.drafts.create` | `destructive` | Create a new draft (spawns a sandbox) |
+| `drafts.createRevision` | `twentyfirst.api.drafts.createRevision` | `destructive` | Check out a published component into an editable draft |
+| `drafts.delete` | `twentyfirst.api.drafts.delete` | `destructive` | Delete a draft |
+| `drafts.get` | `twentyfirst.api.drafts.get` | `read` | Poll a draft's status |
+| `drafts.getReview` | `twentyfirst.api.drafts.getReview` | `read` | Get review context for a draft |
+| `drafts.listWorkspaces` | `twentyfirst.api.drafts.listWorkspaces` | `read` | List the caller's published components and in-progress drafts together |
+| `drafts.publish` | `twentyfirst.api.drafts.publish` | `destructive` | Publish a draft as a real component |
+| `drafts.requestReview` | `twentyfirst.api.drafts.requestReview` | `destructive` | Trigger generated cover/video capture for a draft |
+| `drafts.updateSource` | `twentyfirst.api.drafts.updateSource` | `write` | Push updated source into an existing draft |
+| `libraries.create` | `twentyfirst.api.libraries.create` | `write` | Create a new library |
+| `libraries.get` | `twentyfirst.api.libraries.get` | `read` | Get one manageable library |
+| `libraries.list` | `twentyfirst.api.libraries.list` | `read` | List every library (personal and team) the caller can manage |
+| `libraries.update` | `twentyfirst.api.libraries.update` | `write` | Edit a library's identity/branding |
+| `profile.get` | `twentyfirst.api.profile.get` | `read` | Get the caller's own bento profile board |
+| `profile.replaceBento` | `twentyfirst.api.profile.replaceBento` | `write` | Replace the caller's bento board |
+| `profile.uploadMedia` | `twentyfirst.api.profile.uploadMedia` | `write` | Upload an image for use in an `image` bento block |
+| `teams.createInviteLink` | `twentyfirst.api.teams.createInviteLink` | `write` | Same as GET — create the invite link if it doesn't exist yet |
+| `teams.getInviteLink` | `twentyfirst.api.teams.getInviteLink` | `destructive` | Get the team's invite link |
+| `templates.delete` | `twentyfirst.api.templates.delete` | `destructive` | Delete an owned template |
+| `templates.publish` | `twentyfirst.api.templates.publish` | `destructive` | Publish a new template listing |
+| `templates.update` | `twentyfirst.api.templates.update` | `write` | Edit a template listing |
+| `themes.publish` | `twentyfirst.api.themes.publish` | `destructive` | Publish a community theme |
+| `themes.unpublish` | `twentyfirst.api.themes.unpublish` | `destructive` | Unpublish an owned theme |
+| `themes.update` | `twentyfirst.api.themes.update` | `destructive` | Rename, retag, or change visibility of an owned theme |
 
 ## Auth
 

@@ -27,11 +27,13 @@ publicTest('recognizes the live 21st authentication boundary', async () => {
 });
 
 authenticatedTest(
-	'reads the live account and searches the public registry',
+	'reads the live account, libraries, and public registry',
 	async () => {
 		const api = client(key);
 		const account = await api.account.get({});
 		expect(account.user.id).toEqual(expect.any(String));
+		const libraries = await api.libraries.list({});
+		expect(Array.isArray(libraries.libraries)).toBe(true);
 		const result = await api.components.search({
 			q: 'calendar',
 			scope: 'public',

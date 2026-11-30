@@ -2,6 +2,11 @@ import type { z } from 'zod';
 import type { TwentyFirstContext } from '..';
 import { requestTwentyFirst } from '../client';
 import {
+	additionalEndpoints,
+	additionalMeta,
+	additionalSchemas,
+} from './additional';
+import {
 	TwentyFirstEndpointInputSchemas as inputs,
 	TwentyFirstEndpointOutputSchemas as outputs,
 } from './types';
@@ -43,11 +48,13 @@ async function getInstallPackage(
 }
 
 export const endpoints = {
-	account: { get },
-	components: { search, getInstallPackage },
+	...additionalEndpoints,
+	account: { ...additionalEndpoints.account, get },
+	components: { ...additionalEndpoints.components, search, getInstallPackage },
 } as const;
 
 export const endpointSchemas = {
+	...additionalSchemas,
 	'account.get': { input: inputs.getAccount, output: outputs.getAccount },
 	'components.search': {
 		input: inputs.searchComponents,
@@ -60,6 +67,7 @@ export const endpointSchemas = {
 } as const;
 
 export const endpointMeta = {
+	...additionalMeta,
 	'account.get': {
 		riskLevel: 'read',
 		description:
