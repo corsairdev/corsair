@@ -38,7 +38,7 @@ const REPLACEMENTS: Record<string, string> = {
 describe('deprecation', () => {
 	it('names a replacement for every operation', () => {
 		const plugin = cloudflareapikey();
-		expect(Object.keys(plugin.endpointMeta).sort()).toEqual(
+		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(
 			Object.keys(REPLACEMENTS).sort(),
 		);
 	});
