@@ -1,0 +1,139 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub. The plugin wraps
+# boxd's TypeScript SDK (npm `@boxd-sh/sdk`), which talks gRPC to boxd.sh.
+displayName: boxd
+domain: boxd.sh
+description: "boxd cloud machines through boxd's TypeScript SDK: create, list, start, stop, pause, hibernate, wake, fork and delete full Linux VMs, run commands, move files in and out, publish ports on HTTPS URLs or raw TCP/UDP, and save and restore snapshots and checkpoints (35 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  [boxd](https://boxd.sh?ref=corsair) machines are full Ubuntu 24.04 VMs
+  (user `boxd` with sudo, Docker, Node, Python, Go and git) with a persistent
+  disk and a public HTTPS URL. Connect an account with an API key from
+  `boxd auth keys create <name> --org <org>` or the boxd console. A key
+  belongs to one org: machines are created and listed there unless an
+  operation gets `org`, or the plugin is set up with `boxd({ org: 'acme' })`.
+  `boxd({ region: 'fra' })` pins the region the same way.
+
+  - **The SDK.** Everything goes over gRPC through boxd's official SDK, so the
+    plugin runs on Node 20 or newer. The SDK loads the first time an operation
+    runs; each call makes its own client from the account's key and closes it
+    after. The host's `BOXD_API_KEY`, `BOXD_TOKEN`, `BOXD_BASE_URL` and
+    `BOXD_REGION` are never used for an account.
+  - **Money.** A machine bills while it runs. `machines.create`, `fork`,
+    `start`, `wake`, `resume` and `exec` (it can wake a hibernated machine) are
+    `destructive`, as are `stop` (memory is lost), every delete,
+    `files.remove` and `snapshots.create` (saving over a name changes what
+    later restores get). A hibernated machine keeps its memory and processes
+    on disk and stops using compute; `machines.hibernate` is `write`.
+  - **Isolation.** `machines.create` makes isolated machines unless it gets
+    `isolated: false`: they join no network with the org's other machines and
+    hold no boxd credentials, so code they run can't reach either.
+  - **Ready means ready.** `machines.create`, `fork`, `start` and `wake` wait
+    until the machine runs and answers a command, unless `waitUntilReady` is
+    false. If the wait fails, the error (504 on timeout) carries the
+    `machineId` of the machine that exists: wait again or delete it.
+    `snapshots.create` waits until the version it saved is `ready`.
+  - **Commands.** `machines.exec` runs a shell line or an argv array as user
+    `boxd`, with `env` and `cwd`, and returns the exit code, stdout and stderr
+    (each capped at `maxOutputBytes`, 1 MB by default, while it streams). It ends the command
+    after `timeoutMs` (5 minutes by default, 30 at most) with a 504. stdin is
+    closed. A machine in standby or hibernated wakes by itself; a stopped one
+    answers 409 until `machines.start`.
+  - **Files** go as text or base64. `files.download` refuses a file larger
+    than `maxBytes` (5 MB by default) with a 413.
+  - **Publishing.** `proxies.create` puts a port of the machine on its own
+    HTTPS URL (`https://<name>.<machine>.boxd.sh`), which answers once its
+    certificate is issued, about 15 seconds. The machine's default URL has
+    bot protection (`botProtection` on a machine): browsers pass, API
+    clients and webhooks don't, so give those a named route.
+    `ports.expose` forwards a raw TCP or UDP port (at most 3 per machine).
+  - **Checkpoints** save one machine in place, memory and disk:
+    `checkpoints.restore` reboots it into the checkpoint, and everything
+    since is lost. Snapshots instead make new machines.
+  - **Retries.** Only reads are retried: by the SDK on a connection failure,
+    and by the plugin on a plain rate limit. Writes and multi-step operations
+    (create, fork, start, wake, snapshots.create) are sent once.
+  - Not wrapped: machine specs and settings (resize, rename, reboot,
+    delete-after timers, bot protection, SSH), custom domains, networks and
+    egress rules, backups, disks, snapshot versions, the desktop and computer
+    use API, coding agent sessions, env vars and secrets, org and account
+    settings, and API keys.
+examples:
+  read:
+    path: machines.list
+    title: List machines with a label
+    args: {"labels": {"env": "ci"}}
+  write:
+    path: machines.exec
+    title: Run the tests on a machine
+    args: {"machineId": "ci-runner", "command": "cd app && npm test", "timeoutMs": 600000}
+apiExamples:
+  machines.list:
+    args: {"labels": {"env": "ci"}, "region": "all"}
+  machines.get:
+    args: {"machineId": "ci-runner"}
+  machines.create:
+    args: {"name": "ci-runner", "size": "4x16", "labels": {"env": "ci"}, "autoSuspendTimeout": 600}
+  machines.delete:
+    args: {"machineId": "ci-runner"}
+  machines.start:
+    args: {"machineId": "ci-runner"}
+  machines.stop:
+    args: {"machineId": "ci-runner"}
+  machines.pause:
+    args: {"machineId": "ci-runner"}
+  machines.resume:
+    args: {"machineId": "ci-runner"}
+  machines.hibernate:
+    args: {"machineId": "ci-runner"}
+  machines.wake:
+    args: {"machineId": "ci-runner"}
+  machines.fork:
+    args: {"machineId": "ci-runner", "name": "ci-runner-try-2", "labels": {"attempt": "2"}}
+  machines.waitUntilReady:
+    args: {"machineId": "ci-runner", "timeoutMs": 60000}
+  machines.updateLabels:
+    args: {"machineId": "ci-runner", "set": {"env": "staging"}, "remove": ["attempt"]}
+  machines.exec:
+    args: {"machineId": "ci-runner", "command": ["python3", "-c", "import sys; print(sys.version)"], "env": {"CI": "1"}, "cwd": "/home/boxd"}
+  files.upload:
+    args: {"machineId": "ci-runner", "path": "/home/boxd/app/run.sh", "content": "#!/bin/sh\necho hi\n", "mode": 493}
+  files.download:
+    args: {"machineId": "ci-runner", "path": "/home/boxd/app/report.json"}
+  files.list:
+    args: {"machineId": "ci-runner", "path": "/home/boxd/app"}
+  files.stat:
+    args: {"machineId": "ci-runner", "path": "/home/boxd/app/report.json"}
+  files.makeDirectory:
+    args: {"machineId": "ci-runner", "path": "/home/boxd/app/out"}
+  files.remove:
+    args: {"machineId": "ci-runner", "path": "/home/boxd/app/out", "recursive": true}
+  snapshots.list:
+    args: {}
+  snapshots.get:
+    args: {"name": "ci-base"}
+  snapshots.create:
+    args: {"machineId": "ci-runner", "name": "ci-base"}
+  snapshots.delete:
+    args: {"name": "ci-base"}
+  proxies.list:
+    args: {"machineId": "ci-runner"}
+  proxies.create:
+    args: {"machineId": "ci-runner", "name": "api", "port": 3001}
+  proxies.setPort:
+    args: {"machineId": "ci-runner", "port": "auto"}
+  proxies.delete:
+    args: {"machineId": "ci-runner", "name": "api"}
+  ports.list:
+    args: {"machineId": "ci-runner"}
+  ports.expose:
+    args: {"machineId": "ci-runner", "port": 5432, "protocol": "tcp"}
+  ports.unexpose:
+    args: {"machineId": "ci-runner", "port": 5432}
+  checkpoints.list:
+    args: {"machineId": "ci-runner"}
+  checkpoints.create:
+    args: {"machineId": "ci-runner", "name": "before-migration"}
+  checkpoints.restore:
+    args: {"machineId": "ci-runner", "name": "before-migration"}
+  checkpoints.delete:
+    args: {"machineId": "ci-runner", "name": "before-migration"}
