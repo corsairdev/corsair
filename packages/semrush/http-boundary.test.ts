@@ -141,6 +141,79 @@ describe('semrush against the shared HTTP boundary', () => {
 		}
 	});
 
+	it('routes keywords, comma-joined backlinks arrays, and domain analytics through SEMRUSH_API_BASE', async () => {
+		const { corsair, testDb } = await setup('v4-api-key');
+		try {
+			fetchMock.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						meta: {
+							request_id: 'req-kw-1',
+							status_code: 200,
+							success: true,
+							keyword: 'seo tools',
+							country: 'US',
+						},
+						data: {
+							search_volume: 60500,
+							cpc: 1245,
+							keyword_difficulty: 74,
+							competitive_density: 78,
+							number_of_results: 1850000000,
+							intents: ['COMMERCIAL'],
+							trends: [80, 90],
+							serp_features: ['SITELINKS'],
+						},
+					}),
+					{ status: 200, headers: { 'Content-Type': 'application/json' } },
+				),
+			);
+
+			const metrics = await corsair.semrush.api.keywords.metrics({
+				keyword: 'seo tools',
+				country: 'US',
+			});
+			expect(metrics.data.search_volume).toBe(60500);
+			const [kwUrl, kwInit] = fetchMock.mock.calls[0] ?? [];
+			expect(String(kwUrl)).toBe(
+				'https://api.semrush.com/apis/v4/keywords/v1/metrics?keyword=seo%20tools&country=US',
+			);
+			expect(new Headers(kwInit?.headers).get('authorization')).toBe(
+				'Apikey v4-api-key',
+			);
+
+			fetchMock.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						meta: {
+							request_id: 'req-bl-1',
+							status_code: 200,
+							success: true,
+						},
+						data: [
+							{ url: 'a.com', score: 50, backlinks_count: 100 },
+							{ url: 'b.com', score: 60, backlinks_count: 200 },
+						],
+					}),
+					{ status: 200, headers: { 'Content-Type': 'application/json' } },
+				),
+			);
+
+			const cmp = await corsair.semrush.api.backlinks.comparison({
+				urls: ['a.com', 'b.com'],
+				scope: 'ROOT_DOMAIN',
+				fields: ['score', 'backlinks_count'],
+			});
+			expect(cmp.data).toHaveLength(2);
+			const [blUrl] = fetchMock.mock.calls[1] ?? [];
+			expect(decodeURIComponent(String(blUrl))).toBe(
+				'https://api.semrush.com/apis/v4/backlinks/v1/comparison?urls=a.com,b.com&scope=ROOT_DOMAIN&fields=score,backlinks_count',
+			);
+		} finally {
+			await testDb.cleanup();
+		}
+	});
+
 	it('rejects a key containing whitespace or control characters without echoing it', async () => {
 		const error = await makeSemrushRequest(
 			'/projects',

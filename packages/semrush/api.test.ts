@@ -46,5 +46,11 @@ live('Semrush Projects API v4 live smoke read', () => {
 			});
 			expect(getRes.data.project_id).toBe(firstId);
 		}
+		const countriesRes =
+			await corsair.semrush.api.domainAnalytics.supportedCountries({
+				device_type: 'DESKTOP',
+			});
+		expect(countriesRes.meta.success).toBe(true);
+		expect(countriesRes.data.length).toBeGreaterThan(0);
 	});
 });
