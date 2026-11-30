@@ -6,13 +6,9 @@ describe('Scheduleonce schema', () => {
 		expect(ScheduleonceSchema.version).toMatch(/^\d+\.\d+\.\d+$/);
 	});
 
-	it('declares an entities map', () => {
-		expect(typeof ScheduleonceSchema.entities).toBe('object');
-		expect(ScheduleonceSchema.entities).not.toBeNull();
-		expect(Array.isArray(Object.keys(ScheduleonceSchema.entities))).toBe(true);
-		for (const entity of Object.values(ScheduleonceSchema.entities)) {
-			expect(entity).toBeDefined();
-		}
+	it('declares an empty entities map', () => {
+		expect(Array.isArray(ScheduleonceSchema.entities)).toBe(false);
+		expect(ScheduleonceSchema.entities).toEqual({});
 	});
 });
 
