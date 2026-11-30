@@ -397,6 +397,8 @@ live(
 						description:
 							'Ground elevation above sea level in meters at this point.',
 						example_locations: [{ lat: 29.3, lng: -94.8 }],
+						// Reruns return the same request instead of filing a new one.
+						idempotency_key: 'corsair-plugin-live-elevation',
 					},
 				}),
 			(r) =>
