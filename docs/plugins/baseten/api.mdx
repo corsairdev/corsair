@@ -1,0 +1,345 @@
+---
+title: "Baseten API reference"
+sidebarTitle: "API"
+description: "API reference for the Baseten plugin in Corsair: every `baseten.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Deployments
+
+### get
+
+`deployments.get`
+
+Get deployment status, active replicas, and autoscaling settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.get({ modelId: 'model_example', deploymentId: 'deployment_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `deploymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `model_id` | `string` | Yes | — |
+| `is_production` | `boolean` | Yes | — |
+| `is_development` | `boolean` | Yes | — |
+| `status` | `string` | Yes | — |
+| `active_replica_count` | `number` | Yes | — |
+| `autoscaling_settings` | `object \| null` | Yes | — |
+| `instance_type_name` | `string \| null` | Yes | — |
+| `environment` | `string \| null` | Yes | — |
+| `labels` | `Record<string, JsonValue> \| null` | No | — |
+| `region` | `object \| null` | No | — |
+| `request_backpressure_settings` | `object` | Yes | — |
+| `failure_reason` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```ts
+{
+  min_replica: number,
+  max_replica: number,
+  autoscaling_window: number | null,
+  scale_down_delay: number | null,
+  concurrency_target: number,
+  target_utilization_percentage: number | null,
+  target_in_flight_tokens?: number | null,
+  max_scale_down_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```ts
+{
+  slug: string,
+  display_name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```ts
+{
+  policy?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`deployments.list`
+
+List deployments for a model, optionally by exact name.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.deployments.list({ modelId: 'model_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `name` | `string` | No | Exact deployment name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```ts
+{
+  id: string,
+  created_at: string,
+  name: string,
+  model_id: string,
+  is_production: boolean,
+  is_development: boolean,
+  status: string,
+  active_replica_count: number,
+  autoscaling_settings: {
+    min_replica: number,
+    max_replica: number,
+    autoscaling_window: number | null,
+    scale_down_delay: number | null,
+    concurrency_target: number,
+    target_utilization_percentage: number | null,
+    target_in_flight_tokens?: number | null,
+    max_scale_down_rate?: number | null
+  } | null,
+  instance_type_name: string | null,
+  environment: string | null,
+  labels?: Record<string, JsonValue> | null,
+  region?: {
+    slug: string,
+    display_name: string
+  } | null,
+  request_backpressure_settings: {
+    policy?: string | null
+  },
+  failure_reason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Model Apis
+
+### list
+
+`modelApis.list`
+
+Page through visible Model APIs and their team details.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.modelApis.list({ limit: 20, addedOnly: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor from the previous page. |
+| `limit` | `number` | No | — |
+| `teamIds` | `string[]` | No | — |
+| `addedOnly` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  name: string,
+  display_name: string,
+  description: string,
+  model_family?: string | null,
+  release_date: string,
+  invoke_url: string,
+  context_length: number,
+  cost_per_million_input_tokens: number | string | null,
+  cost_per_million_cached_input_tokens: number | string | null,
+  cost_per_million_output_tokens: number | string | null,
+  rate_limits: {
+    type: string,
+    unit: string,
+    threshold: number,
+    is_pooled: boolean,
+    service_tier: string,
+    baseline_threshold: number
+  }[],
+  org_details?: {
+    added_at: string,
+    last_used_at?: string | null
+  } | null,
+  team_details?: {
+    id: string,
+    team_id: string,
+    team_name: string,
+    added_at: string,
+    last_used_at: string | null,
+    rate_limits: {
+      type: string,
+      unit: string,
+      threshold: number,
+      is_pooled: boolean,
+      service_tier: string,
+      baseline_threshold: number
+    }[],
+    cost_per_million_input_tokens: number | string | null,
+    cost_per_million_output_tokens: number | string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```ts
+{
+  has_more: boolean,
+  cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Models
+
+### get
+
+`models.get`
+
+Get a model and its production and development deployment IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.models.get({ modelId: 'model_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `deployments_count` | `number` | Yes | — |
+| `production_deployment_id` | `string \| null` | Yes | — |
+| `development_deployment_id` | `string \| null` | Yes | — |
+| `instance_type_name` | `string` | Yes | — |
+| `team_name` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`models.list`
+
+List models in the organization, optionally by exact name.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.models.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Exact model name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```ts
+{
+  id: string,
+  created_at: string,
+  name: string,
+  deployments_count: number,
+  production_deployment_id: string | null,
+  development_deployment_id: string | null,
+  instance_type_name: string,
+  team_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
