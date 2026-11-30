@@ -1,16 +1,16 @@
 displayName: Semrush
-description: Semrush Projects API v4 integration for listing, retrieving, creating, renaming, and deleting Semrush projects.
+description: Semrush API v4 integration covering Projects, Keyword Reports, Backlinks, and Domain Analytics (domain overview, organic search, keyword gap, paid search, and shopping ads).
 domain: semrush.com
 overviewNote: |
-  Requires a Semrush Version 4 API key (sent via `Authorization: Apikey <key>`) on an SEO Business subscription with available API units. Semrush limits all API methods to 10 requests per second and 10 simultaneous requests per account. Deprecated OAuth 2.0 Projects endpoints, SEO reports, Position Tracking, Local, and Enterprise APIs are out of scope.
+  Requires a Semrush Version 4 API key (sent via `Authorization: Apikey <key>`) on a qualifying Semrush plan with available API units. Semrush limits all API methods to 10 requests per second and 10 simultaneous requests per account. Array query parameters (`fields`, `urls`, `change_types`) are serialized as comma-separated lists. Position Tracking, Site Audit, Traffic & Market, Local, and Enterprise APIs are out of scope in this package version.
 examples:
   read:
-    path: projects.list
-    title: List accessible Semrush projects
+    path: keywords.metrics
+    title: Get monthly SEO and PPC metrics for a keyword
     args:
-      scope: OWN
-      limit: 100
-      offset: 0
+      keyword: seo tools
+      country: US
+      month: 2024-01
   write:
     path: projects.create
     title: Create a Semrush project
@@ -20,3 +20,7 @@ examples:
 apiNotes:
   projects.create: "`domain` must not include a protocol (use `example.com`). `project_name` cannot contain `~`, `` ` ``, `!`, `#`, `%`, `'`, `^`, `&`, `*`, `=`, `[`, `]`, `\\`, `/`, `{`, `}`, `|`, `\"`, `:`, `<`, `>`, or `?`."
   projects.delete: "Returns HTTP 200 with `{ meta, data: { project_id } }` and permanently deletes the project along with its tools, settings, and history."
+  keywords.broadMatch: "Requires `order_by` and `direction` to be provided together when sorting. Deep pagination caps `offset + limit` at `50000`."
+  backlinks.comparison: "Supports up to 10 target URLs (`ROOT_DOMAIN`, `SUBDOMAIN`, or `PAGE` scope)."
+  backlinks.matrix: "Supports up to 6 target URLs (`ROOT_DOMAIN`, `SUBDOMAIN`, or `PAGE` scope)."
+  organicSearch.keywordsMonthly: "Monthly snapshots support `limit` up to `5000` with `offset + limit <= 500000`."
