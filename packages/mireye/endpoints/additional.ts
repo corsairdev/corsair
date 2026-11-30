@@ -737,7 +737,31 @@ const permitsByParcel = operation(
 		idempotencyKey: z.union([z.string(), z.null()]).optional(),
 	}),
 	z.looseObject({
-		rows: z.array(z.looseObject({})).nullish().describe('One row per parcel.'),
+		rows: z
+			.array(
+				z.looseObject({
+					parcel_id: z.string().nullish(),
+					permit_address: z.string().nullish(),
+					permit_count: z.number().nullish(),
+					latest_date: z.string().nullish(),
+					open_permits: z.number().nullish(),
+					tags: z
+						.record(
+							z.string(),
+							z.looseObject({
+								count: z.number().nullish(),
+								latest_date: z.string().nullish(),
+							}),
+						)
+						.nullish(),
+					coverage: z.string().nullish(),
+				}),
+			)
+			.nullish()
+			.describe('One row per parcel.'),
+		total_parcels: z.number().nullish(),
+		coverage: z.string().nullish(),
+		note: z.string().nullish(),
 		next_cursor: z.string().nullish(),
 		billing: outputPaidBilling.nullish(),
 	}),

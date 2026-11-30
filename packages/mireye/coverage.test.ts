@@ -561,11 +561,17 @@ it('reads by-parcel rows and refuses a rows value that is not a list', async () 
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ rows: [{ parcel_id: 'p1' }] }))
-		.mockResolvedValueOnce(Response.json({ rows: 'invalid' }));
+		.mockResolvedValueOnce(Response.json({ rows: 'invalid' }))
+		.mockResolvedValueOnce(
+			Response.json({ rows: [{ parcel_id: 'p1', permit_count: 'invalid' }] }),
+		);
 	const body = { where: { state: 'TX', county_fips: '48453' }, limit: 1 };
 	await expect(api.permits.byParcel({ body })).resolves.toMatchObject({
 		rows: [{ parcel_id: 'p1' }],
 	});
+	await expect(api.permits.byParcel({ body })).rejects.toThrow(
+		'unexpected response',
+	);
 	await expect(api.permits.byParcel({ body })).rejects.toThrow(
 		'unexpected response',
 	);
