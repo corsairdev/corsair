@@ -8,13 +8,564 @@ description: "API reference for the Mireye plugin in Corsair: every `mireye.api.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Account
+
+### get
+
+`account.get`
+
+Get the account the API key belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRequests
+
+`account.listRequests`
+
+List the API calls of the last 30 days, free and paid, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.account.listRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1-100 (default 25). |
+| `cursor` | `string` | No | next_cursor from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Agent
+
+### ask
+
+`agent.ask`
+
+Give Mireye Agent a search, research or analysis task in plain language. The Agent is free, but it runs paid Search, Enrich and Proximity calls on the balance with no cap unless maxCostUsd is set. A slow answer comes back with status running: poll agent.getTurn.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mireye.api.agent.ask({ message: 'Vacant parcels over 20 acres in Travis County, TX, and their owners', maxCostUsd: '1.00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | The task in plain language. |
+| `conversationId` | `string` | No | An earlier conversation_id, to ask a follow-up. |
+| `maxCostUsd` | `string` | No | Spending cap for this question, such as "2.00" (at most "25.00"). Without it there is no cap. If the plan costs more, nothing runs and the turn is awaiting_confirmation. |
+| `targetResultId` | `string` | No | The earlier table a follow-up is about, such as "t1.s1". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `turn_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled. |
+| `answer` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `cost_usd` | `string \| null` | No | — |
+| `confirmation` | `object \| null` | No | — |
+| `funds` | `object \| null` | No | — |
+| `error` | `JsonValue` | No | — |
+| `report` | `object \| null` | No | — |
+| `time_limited` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="confirmation full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="funds full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### cancelTurn
+
+`agent.cancelTurn`
+
+Cancel an Agent turn that is awaiting confirmation or running.
+
+**Risk:** `write`
+
+```ts
+await corsair.mireye.api.agent.cancelTurn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | conversation_id from agent.ask. |
+| `turnId` | `string` | Yes | turn_id from agent.ask. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `turn_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled. |
+| `answer` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `cost_usd` | `string \| null` | No | — |
+| `confirmation` | `object \| null` | No | — |
+| `funds` | `object \| null` | No | — |
+| `error` | `JsonValue` | No | — |
+| `report` | `object \| null` | No | — |
+| `time_limited` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="confirmation full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="funds full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### confirmTurn
+
+`agent.confirmTurn`
+
+Approve an Agent turn that is awaiting_confirmation, optionally with a higher maxCostUsd. Its paid calls run and are charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mireye.api.agent.confirmTurn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | conversation_id from agent.ask. |
+| `turnId` | `string` | Yes | turn_id from agent.ask. |
+| `maxCostUsd` | `string` | No | A higher cap, such as the quote_usd from the confirmation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `turn_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled. |
+| `answer` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `cost_usd` | `string \| null` | No | — |
+| `confirmation` | `object \| null` | No | — |
+| `funds` | `object \| null` | No | — |
+| `error` | `JsonValue` | No | — |
+| `report` | `object \| null` | No | — |
+| `time_limited` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="confirmation full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="funds full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getResultRows
+
+`agent.getResultRows`
+
+Read one page of rows from an Agent result table (free).
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.agent.getResultRows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | conversation_id from agent.ask. |
+| `resultId` | `string` | Yes | A results[].id from the answer, such as "t1.s1". |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `row_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getTurn
+
+`agent.getTurn`
+
+Read an Agent turn until its status is no longer running (waits up to 25 seconds per call).
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.agent.getTurn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | conversation_id from agent.ask. |
+| `turnId` | `string` | Yes | turn_id from agent.ask. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `turn_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled. |
+| `answer` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `cost_usd` | `string \| null` | No | — |
+| `confirmation` | `object \| null` | No | — |
+| `funds` | `object \| null` | No | — |
+| `error` | `JsonValue` | No | — |
+| `report` | `object \| null` | No | — |
+| `time_limited` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="confirmation full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="funds full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resumeTurn
+
+`agent.resumeTurn`
+
+Resume an Agent turn that stopped with needs_funds after the balance was topped up. Finished work is not charged again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mireye.api.agent.resumeTurn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | conversation_id from agent.ask. |
+| `turnId` | `string` | Yes | turn_id from agent.ask. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `turn_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled. |
+| `answer` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `cost_usd` | `string \| null` | No | — |
+| `confirmation` | `object \| null` | No | — |
+| `funds` | `object \| null` | No | — |
+| `error` | `JsonValue` | No | — |
+| `report` | `object \| null` | No | — |
+| `time_limited` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="confirmation full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="funds full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Billing
+
+### get
+
+`billing.get`
+
+Get the plan and billing state of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.billing.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Field Requests
 
 ### create
 
 `fieldRequests.create`
 
-Create Field Request
+Ask Mireye for a data point it does not have yet, in plain language (free). If the catalog already answers it, the value comes back now; otherwise Mireye builds it.
 
 **Risk:** `write`
 
@@ -108,7 +659,7 @@ await corsair.mireye.api.fieldRequests.create({});
 
 `fieldRequests.get`
 
-Get Field Request
+Poll a field request: status, queue position, ETA and the resume call once the field is live.
 
 **Risk:** `read`
 
@@ -135,7 +686,7 @@ await corsair.mireye.api.fieldRequests.get({});
 
 `fields.list`
 
-List the available Fetch fields, presets, sources, and pricing.
+List the Fetch fields and presets, with sources and units (free, no key needed).
 
 **Risk:** `read`
 
@@ -150,8 +701,8 @@ await corsair.mireye.api.fields.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `version` | `string` | Yes | — |
-| `contract` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `contract` | `string \| null` | No | — |
 | `us_envelope` | `Record<string, number>` | Yes | — |
 | `fields` | `object[]` | Yes | — |
 | `presets` | `Record<string, string[]>` | Yes | — |
@@ -162,27 +713,27 @@ await corsair.mireye.api.fields.list({});
 
 ```ts
 {
-  name: string,
-  layer: string,
-  type: string,
-  unit: string | null,
-  description: string,
-  interpretation_hints: string | null,
-  null_meaning: string | null,
-  nullable: boolean,
-  source: string | null,
-  source_url: string | null,
-  ttl_seconds: number | null,
+  name?: string | null,
+  layer?: string | null,
+  type?: string | null,
+  unit?: string | null,
+  description?: string | null,
+  interpretation_hints?: string | null,
+  null_meaning?: string | null,
+  nullable?: boolean | null,
+  source?: string | null,
+  source_url?: string | null,
+  ttl_seconds?: number | null,
   presets: string[],
   billing: {
-    currency: USD,
-    price_usd: string,
-    unit: string
+    currency?: string | null,
+    price_usd?: string | null,
+    unit?: string | null
   },
-  derivation: Record<string, JsonValue> | null,
-  label: string | null,
-  priority: number | null,
-  source_short_name: string | null
+  derivation?: Record<string, JsonValue> | null,
+  label?: string | null,
+  priority?: number | null,
+  source_short_name?: string | null
 }[]
 ```
 </Accordion>
@@ -191,9 +742,9 @@ await corsair.mireye.api.fields.list({});
 
 ```ts
 {
-  currency: USD,
-  price_usd: string,
-  unit: string
+  currency?: string | null,
+  price_usd?: string | null,
+  unit?: string | null
 }
 ```
 </Accordion>
@@ -207,7 +758,7 @@ await corsair.mireye.api.fields.list({});
 
 `fields.listEnrich`
 
-List Enrich fields and presets
+List every Enrich field ID and preset, with types, units, hints and price.
 
 **Risk:** `read`
 
@@ -222,7 +773,7 @@ await corsair.mireye.api.fields.listEnrich({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `version` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
 | `pricing` | `object` | Yes | — |
 | `presets` | `object[]` | Yes | — |
 | `fields` | `object[]` | Yes | — |
@@ -232,11 +783,11 @@ await corsair.mireye.api.fields.listEnrich({});
 
 ```ts
 {
-  currency: USD,
-  unit: string,
-  price_usd: string,
+  currency?: string | null,
+  unit?: string | null,
+  price_usd?: string | null,
   plan_prices_usd: Record<string, string>,
-  charged_when: string
+  charged_when?: string | null
 }
 ```
 </Accordion>
@@ -245,8 +796,8 @@ await corsair.mireye.api.fields.listEnrich({});
 
 ```ts
 {
-  name: string,
-  description: string,
+  name?: string | null,
+  description?: string | null,
   fields: string[]
 }[]
 ```
@@ -256,17 +807,17 @@ await corsair.mireye.api.fields.listEnrich({});
 
 ```ts
 {
-  name: string,
-  type: string,
-  unit: string | null,
-  description: string | null,
-  interpretation_hints: string | null,
-  null_meaning: string | null,
-  nullable: boolean,
-  source: string | null,
-  label: string | null,
-  priority: number | null,
-  source_short_name: string | null,
+  name?: string | null,
+  type?: string | null,
+  unit?: string | null,
+  description?: string | null,
+  interpretation_hints?: string | null,
+  null_meaning?: string | null,
+  nullable?: boolean | null,
+  source?: string | null,
+  label?: string | null,
+  priority?: number | null,
+  source_short_name?: string | null,
   presets: string[]
 }[]
 ```
@@ -281,7 +832,7 @@ await corsair.mireye.api.fields.listEnrich({});
 
 `fields.listSearch`
 
-List Search filters and output fields
+List every Search filter and output field, with its filter operators, hints and price.
 
 **Risk:** `read`
 
@@ -296,7 +847,7 @@ await corsair.mireye.api.fields.listSearch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `version` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
 | `pricing` | `object` | Yes | — |
 | `fields` | `object[]` | Yes | — |
 
@@ -305,11 +856,11 @@ await corsair.mireye.api.fields.listSearch({});
 
 ```ts
 {
-  currency: USD,
-  unit: string,
-  price_usd: string,
+  currency?: string | null,
+  unit?: string | null,
+  price_usd?: string | null,
   plan_prices_usd: Record<string, string>,
-  charged_when: string
+  charged_when?: string | null
 }
 ```
 </Accordion>
@@ -318,19 +869,19 @@ await corsair.mireye.api.fields.listSearch({});
 
 ```ts
 {
-  name: string,
-  type: string,
-  unit: string | null,
-  description: string | null,
-  interpretation_hints: string | null,
-  null_meaning: string | null,
-  nullable: boolean,
-  source: string | null,
-  label: string | null,
-  priority: number | null,
-  source_short_name: string | null,
+  name?: string | null,
+  type?: string | null,
+  unit?: string | null,
+  description?: string | null,
+  interpretation_hints?: string | null,
+  null_meaning?: string | null,
+  nullable?: boolean | null,
+  source?: string | null,
+  label?: string | null,
+  priority?: number | null,
+  source_short_name?: string | null,
   filter_ops: string[],
-  returnable: boolean
+  returnable?: boolean | null
 }[]
 ```
 </Accordion>
@@ -346,7 +897,7 @@ await corsair.mireye.api.fields.listSearch({});
 
 `locations.enrich`
 
-Enrich a parcel
+Match one US address or coordinate to a parcel and return the fields you choose (owner, zoning, valuation and more). Charged per matched parcel from the Mireye balance ($0.02 on Free); max_cost_usd caps it. Check parcel_match.status first.
 
 **Risk:** `read`
 
@@ -386,8 +937,8 @@ await corsair.mireye.api.locations.enrich({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `lat` | `number` | Yes | — |
-| `lng` | `number` | Yes | — |
+| `lat` | `number \| null` | No | — |
+| `lng` | `number \| null` | No | — |
 | `billing` | `object \| null` | No | — |
 | `resolved_location` | `object` | Yes | — |
 | `geocode` | `object \| null` | No | — |
@@ -402,11 +953,11 @@ await corsair.mireye.api.locations.enrich({});
 
 ```ts
 {
-  operation_id: string,
-  currency: USD,
-  charged_usd: string,
-  pricing_version: string,
-  replayed: boolean
+  operation_id?: string | null,
+  currency?: string | null,
+  charged_usd?: string | null,
+  pricing_version?: string | null,
+  replayed?: boolean | null
 } | null
 ```
 </Accordion>
@@ -415,9 +966,9 @@ await corsair.mireye.api.locations.enrich({});
 
 ```ts
 {
-  lat: number,
-  lng: number,
-  source: string
+  lat?: number | null,
+  lng?: number | null,
+  source?: string | null
 }
 ```
 </Accordion>
@@ -426,14 +977,14 @@ await corsair.mireye.api.locations.enrich({});
 
 ```ts
 {
-  accuracy: number | null,
-  accuracy_type: string | null,
-  match_type: string | null,
-  normalized_address: string | null,
-  provider: string | null,
-  source: string | null,
-  parcel_grade: boolean,
-  precision_note: string | null
+  accuracy?: number | null,
+  accuracy_type?: string | null,
+  match_type?: string | null,
+  normalized_address?: string | null,
+  provider?: string | null,
+  source?: string | null,
+  parcel_grade?: boolean | null,
+  precision_note?: string | null
 } | null
 ```
 </Accordion>
@@ -442,10 +993,10 @@ await corsair.mireye.api.locations.enrich({});
 
 ```ts
 {
-  lat: number,
-  lng: number,
-  method: string,
-  source: string
+  lat?: number | null,
+  lng?: number | null,
+  method?: string | null,
+  source?: string | null
 } | null
 ```
 </Accordion>
@@ -454,18 +1005,18 @@ await corsair.mireye.api.locations.enrich({});
 
 ```ts
 {
-  status: string,
+  status?: string | null,
   parcel?: {
     parcelnumb?: string | null,
     address?: string | null,
-    source: string,
+    source?: string | null,
     match_type?: string | null,
     match_distance_m?: number | null
   } | null,
   candidates?: {
     parcelnumb?: string | null,
     address?: string | null,
-    source: string,
+    source?: string | null,
     match_type?: string | null,
     match_distance_m?: number | null
   }[],
@@ -479,9 +1030,9 @@ await corsair.mireye.api.locations.enrich({});
 ```ts
 Record<string, {
   value: JsonValue,
-  source: string,
-  confidence: string,
-  interpretation_hints: string,
+  source?: string | null,
+  confidence?: string | null,
+  interpretation_hints?: string | null,
   unit?: string | null,
   flags?: string[] | null
 }>
@@ -513,7 +1064,7 @@ Record<string, {
 
 `locations.fetch`
 
-Fetch source-cited data for a US address or coordinate.
+Fetch free public, source-cited fields (flood, fire, terrain, power, broadband…) for a US address or coordinate. Check partial_failures and each field status.
 
 **Risk:** `read`
 
@@ -598,7 +1149,7 @@ Record<string, {
 
 `locations.fetchBatch`
 
-Fetch fields for up to 25 locations in one request
+Fetch the same free public fields for up to 25 locations in one request. Check each result for ok and partial_failures.
 
 **Risk:** `read`
 
@@ -641,7 +1192,7 @@ await corsair.mireye.api.locations.fetchBatch({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fetched_at` | `string` | Yes | — |
+| `fetched_at` | `string \| null` | No | — |
 | `results` | `object[]` | Yes | — |
 | `replayed` | `boolean` | No | — |
 
@@ -676,10 +1227,10 @@ await corsair.mireye.api.locations.fetchBatch({
       lng: number,
       source: address | coordinate
     } | null,
-    index: number,
+    index?: number | null,
     ok: true
   } | {
-    index: number,
+    index?: number | null,
     ok: false,
     error: JsonValue
   }
@@ -696,7 +1247,7 @@ await corsair.mireye.api.locations.fetchBatch({
 
 `locations.geocode`
 
-Resolve a US street address to coordinates and inspect its match accuracy.
+Resolve a US street address to a coordinate, with its match accuracy (free). A coordinate is not parcel identity: use locations.enrich for that.
 
 **Risk:** `read`
 
@@ -735,7 +1286,7 @@ await corsair.mireye.api.locations.geocode({ address: '1 Market St, San Francisc
 
 `locations.proximity`
 
-Compute Endpoint
+Distance, nearest, screen and labor-shed calculations. Straight-line work and labor estimates are free; driving work is charged from the Mireye balance ($0.004 per calculation, $0.02 per nearest result on Free); max_cost_usd caps it.
 
 **Risk:** `read`
 
@@ -796,13 +1347,35 @@ await corsair.mireye.api.locations.proximity({});
 
 ---
 
+## Meta
+
+### plans
+
+`meta.plans`
+
+Mireye's public price list and allowance rules, to see what a call costs before making it.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.meta.plans({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
 ## Operations
 
 ### get
 
 `operations.get`
 
-Read Operation
+Read a paid operation by the operation_id from a billing receipt or an error, to recover a lost response without paying twice.
 
 **Risk:** `read`
 
@@ -829,7 +1402,7 @@ await corsair.mireye.api.operations.get({});
 
 `parcels.search`
 
-Find parcels matching all filters
+Find parcels in one state that match all filters, with the output fields you choose. One charge per page from the Mireye balance ($0.20 on Free), even for an empty page; follow next_cursor for more.
 
 **Risk:** `read`
 
@@ -877,20 +1450,20 @@ await corsair.mireye.api.parcels.search({
 |------|------|----------|-------------|
 | `billing` | `object \| null` | No | — |
 | `matches` | `object[]` | Yes | — |
-| `next_cursor` | `string \| null` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
 | `remarks` | `object[]` | Yes | — |
-| `request_id` | `string` | Yes | — |
+| `request_id` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="billing full type">
 
 ```ts
 {
-  operation_id: string,
-  currency: USD,
-  charged_usd: string,
-  pricing_version: string,
-  replayed: boolean
+  operation_id?: string | null,
+  currency?: string | null,
+  charged_usd?: string | null,
+  pricing_version?: string | null,
+  replayed?: boolean | null
 } | null
 ```
 </Accordion>
@@ -899,18 +1472,18 @@ await corsair.mireye.api.parcels.search({
 
 ```ts
 {
-  parcelnumb: string | null,
-  address: string | null,
-  state2: string | null,
-  county: string | null,
-  scity: string | null,
-  szip5: string | null,
-  source: string,
-  pvd_gisacre: number | null,
+  parcelnumb?: string | null,
+  address?: string | null,
+  state2?: string | null,
+  county?: string | null,
+  scity?: string | null,
+  szip5?: string | null,
+  source?: string | null,
+  pvd_gisacre?: number | null,
   analysis_point: {
-    lat: number,
-    lng: number,
-    method: parcel_stored_lat_lon
+    lat?: number | null,
+    lng?: number | null,
+    method?: string | null
   },
   fields: Record<string, JsonValue>
 }[]
@@ -921,8 +1494,8 @@ await corsair.mireye.api.parcels.search({
 
 ```ts
 {
-  code: string,
-  message: string,
+  code?: string | null,
+  message?: string | null,
   path?: string,
   hint?: string,
   candidates?: number,
@@ -942,7 +1515,7 @@ await corsair.mireye.api.parcels.search({
 
 `permits.byParcel`
 
-Permit Parcels
+One row per parcel with permits in a county or a list of parcel ids, with counts, latest date and tags. Charged per parcel that returns a permit ($0.036 on Free).
 
 **Risk:** `read`
 
@@ -1003,7 +1576,7 @@ await corsair.mireye.api.permits.byParcel({});
 
 `permits.coverage`
 
-Coverage
+List which permit offices in one state are collected and how complete each is (free).
 
 **Risk:** `read`
 
@@ -1031,7 +1604,7 @@ await corsair.mireye.api.permits.coverage({});
 
 `permits.lookup`
 
-Lookup Permits
+Look up building permits by id. Charged per permit found from the Mireye balance ($0.012 on Free).
 
 **Risk:** `read`
 
@@ -1058,7 +1631,7 @@ await corsair.mireye.api.permits.lookup({});
 
 `permits.search`
 
-Search Permits
+Search US building permits by place and filters. Charged per permit returned ($0.012 on Free); limit 0 counts for free.
 
 **Risk:** `read`
 
@@ -1146,7 +1719,7 @@ await corsair.mireye.api.permits.search({});
 
 `permits.stats`
 
-Permit Stats
+Count permits in one area grouped by month, work tag, category or office, with valuation and time-to-issue measures.
 
 **Risk:** `read`
 
@@ -1227,7 +1800,7 @@ await corsair.mireye.api.permits.stats({});
 
 `permits.vocabulary`
 
-Vocabulary
+List the values every permit filter accepts (free).
 
 **Risk:** `read`
 
@@ -1245,11 +1818,37 @@ await corsair.mireye.api.permits.vocabulary({});
 
 ## Runs
 
+### downloadArtifact
+
+`runs.downloadArtifact`
+
+Download a finished run as CSV text or a GeoJSON FeatureCollection (free).
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.runs.downloadArtifact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | — |
+| `format` | `csv \| geojson` | Yes | csv: one row per location. geojson: a FeatureCollection with one Point per location. |
+
+
+
+**Output:** `string \| JsonValue`
+
+
+---
+
 ### get
 
 `runs.get`
 
-Poll a run
+Poll a run: status, progress and, once done, the result. Runs expire after 30 days.
 
 **Risk:** `read`
 
@@ -1274,9 +1873,9 @@ await corsair.mireye.api.runs.get({ runId: 'run_example' });
 
 `runs.submit`
 
-Submit a job and get a run_id immediately
+Submit a fetch_batch job and get a run_id at once; poll it with runs.get. Fetch is free.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.mireye.api.runs.submit({});
@@ -1314,3 +1913,103 @@ await corsair.mireye.api.runs.submit({});
 
 
 ---
+
+## Wallet
+
+### get
+
+`wallet.get`
+
+Get the Mireye balance: plan, available and reserved dollars.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.wallet.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_plan` | `string \| null` | No | — |
+| `available_usd` | `string \| null` | No | — |
+| `reserved_usd` | `string \| null` | No | — |
+
+
+
+---
+
+### getControls
+
+`wallet.getControls`
+
+Get the spending controls: paused, monthly limit and what this period has used.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.wallet.getControls({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paused` | `boolean \| null` | No | — |
+| `monthly_limit_usd` | `string \| null` | No | — |
+| `consumed_usd` | `string \| null` | No | — |
+
+
+
+---
+
+### listOperations
+
+`wallet.listOperations`
+
+List paid operations with what each charged, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.mireye.api.wallet.listOperations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1-100 (default 25). |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operations` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `pending_usd` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -28,54 +28,54 @@ function operation<Input extends z.ZodType, Output>(
 }
 
 const outputEndpointPricing = z.looseObject({
-	currency: z.literal('USD'),
-	unit: z.string(),
-	price_usd: z.string(),
+	currency: z.string().nullish(),
+	unit: z.string().nullish(),
+	price_usd: z.string().nullish(),
 	plan_prices_usd: z.record(z.string(), z.string()),
-	charged_when: z.string(),
+	charged_when: z.string().nullish(),
 });
 const outputEnrichDiscoveryPreset = z.looseObject({
-	name: z.string(),
-	description: z.string(),
+	name: z.string().nullish(),
+	description: z.string().nullish(),
 	fields: z.array(z.string()),
 });
 const outputEnrichDiscoveryField = z.looseObject({
-	name: z.string(),
-	type: z.string(),
-	unit: z.union([z.string(), z.null()]),
-	description: z.union([z.string(), z.null()]),
-	interpretation_hints: z.union([z.string(), z.null()]),
-	null_meaning: z.union([z.string(), z.null()]),
-	nullable: z.boolean(),
-	source: z.union([z.string(), z.null()]),
-	label: z.union([z.string(), z.null()]),
-	priority: z.union([z.number().int(), z.null()]),
-	source_short_name: z.union([z.string(), z.null()]),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	unit: z.string().nullish(),
+	description: z.string().nullish(),
+	interpretation_hints: z.string().nullish(),
+	null_meaning: z.string().nullish(),
+	nullable: z.boolean().nullish(),
+	source: z.string().nullish(),
+	label: z.string().nullish(),
+	priority: z.number().int().nullish(),
+	source_short_name: z.string().nullish(),
 	presets: z.array(z.string()),
 });
 const outputEnrichFieldsResponse = z.looseObject({
-	version: z.string(),
+	version: z.string().nullish(),
 	pricing: outputEndpointPricing,
 	presets: z.array(outputEnrichDiscoveryPreset),
 	fields: z.array(outputEnrichDiscoveryField),
 });
 const outputSearchDiscoveryField = z.looseObject({
-	name: z.string(),
-	type: z.string(),
-	unit: z.union([z.string(), z.null()]),
-	description: z.union([z.string(), z.null()]),
-	interpretation_hints: z.union([z.string(), z.null()]),
-	null_meaning: z.union([z.string(), z.null()]),
-	nullable: z.boolean(),
-	source: z.union([z.string(), z.null()]),
-	label: z.union([z.string(), z.null()]),
-	priority: z.union([z.number().int(), z.null()]),
-	source_short_name: z.union([z.string(), z.null()]),
+	name: z.string().nullish(),
+	type: z.string().nullish(),
+	unit: z.string().nullish(),
+	description: z.string().nullish(),
+	interpretation_hints: z.string().nullish(),
+	null_meaning: z.string().nullish(),
+	nullable: z.boolean().nullish(),
+	source: z.string().nullish(),
+	label: z.string().nullish(),
+	priority: z.number().int().nullish(),
+	source_short_name: z.string().nullish(),
 	filter_ops: z.array(z.string()),
-	returnable: z.boolean(),
+	returnable: z.boolean().nullish(),
 });
 const outputSearchFieldsResponse = z.looseObject({
-	version: z.string(),
+	version: z.string().nullish(),
 	pricing: outputEndpointPricing,
 	fields: z.array(outputSearchDiscoveryField),
 });
@@ -119,58 +119,58 @@ const inputEnrichRequest = z.strictObject({
 	permits_limit: z.union([z.number().int(), z.null()]).optional(),
 });
 const outputPaidBilling = z.looseObject({
-	operation_id: z.string(),
-	currency: z.literal('USD'),
-	charged_usd: z.string(),
-	pricing_version: z.string(),
-	replayed: z.boolean(),
+	operation_id: z.string().nullish(),
+	currency: z.string().nullish(),
+	charged_usd: z.string().nullish(),
+	pricing_version: z.string().nullish(),
+	replayed: z.boolean().nullish(),
 });
 const outputResolvedLocation = z.looseObject({
-	lat: z.number().min(-90.0).max(90.0),
-	lng: z.number().min(-180.0).max(180.0),
-	source: z.string(),
+	lat: z.number().nullish(),
+	lng: z.number().nullish(),
+	source: z.string().nullish(),
 });
 const outputGeocodeDetails = z.looseObject({
-	accuracy: z.union([z.number(), z.null()]),
-	accuracy_type: z.union([z.string(), z.null()]),
-	match_type: z.union([z.string(), z.null()]),
-	normalized_address: z.union([z.string(), z.null()]),
-	provider: z.union([z.string(), z.null()]),
-	source: z.union([z.string(), z.null()]),
-	parcel_grade: z.boolean(),
-	precision_note: z.union([z.string(), z.null()]),
+	accuracy: z.number().nullish(),
+	accuracy_type: z.string().nullish(),
+	match_type: z.string().nullish(),
+	normalized_address: z.string().nullish(),
+	provider: z.string().nullish(),
+	source: z.string().nullish(),
+	parcel_grade: z.boolean().nullish(),
+	precision_note: z.string().nullish(),
 });
 const outputPublicAnalysisPoint = z.looseObject({
-	lat: z.number().min(-90.0).max(90.0),
-	lng: z.number().min(-180.0).max(180.0),
-	method: z.string(),
-	source: z.string(),
+	lat: z.number().nullish(),
+	lng: z.number().nullish(),
+	method: z.string().nullish(),
+	source: z.string().nullish(),
 });
 const outputPublicParcelCandidate = z.looseObject({
-	parcelnumb: z.union([z.string(), z.null()]).optional(),
-	address: z.union([z.string(), z.null()]).optional(),
-	source: z.string().min(1),
-	match_type: z.union([z.string(), z.null()]).optional(),
-	match_distance_m: z.union([z.number().min(0.0), z.null()]).optional(),
+	parcelnumb: z.string().nullish(),
+	address: z.string().nullish(),
+	source: z.string().nullish(),
+	match_type: z.string().nullish(),
+	match_distance_m: z.number().nullish(),
 });
 const outputPublicParcelMatch = z.looseObject({
-	status: z.string(),
+	status: z.string().nullish(),
 	parcel: z.union([outputPublicParcelCandidate, z.null()]).optional(),
 	candidates: z.array(outputPublicParcelCandidate).optional(),
-	reason: z.union([z.string().min(1), z.null()]).optional(),
+	reason: z.string().nullish(),
 });
-const outputConfidence = z.string();
+const outputConfidence = z.string().nullish();
 const outputEnrichPublicField = z.looseObject({
 	value: z.json(),
-	source: z.string().min(1),
+	source: z.string().nullish(),
 	confidence: outputConfidence,
-	interpretation_hints: z.string().min(1),
-	unit: z.union([z.string(), z.null()]).optional(),
-	flags: z.union([z.array(z.string().min(1)), z.null()]).optional(),
+	interpretation_hints: z.string().nullish(),
+	unit: z.string().nullish(),
+	flags: z.union([z.array(z.string()), z.null()]).optional(),
 });
 const outputEnrichPublicResponse = z.looseObject({
-	lat: z.number().min(-90.0).max(90.0),
-	lng: z.number().min(-180.0).max(180.0),
+	lat: z.number().nullish(),
+	lng: z.number().nullish(),
 	billing: z.union([outputPaidBilling, z.null()]).optional(),
 	resolved_location: outputResolvedLocation,
 	geocode: z.union([outputGeocodeDetails, z.null()]).optional(),
@@ -214,36 +214,36 @@ const inputSearchRequest = z.strictObject({
 		.optional(),
 });
 const outputSearchPoint = z.looseObject({
-	lat: z.number(),
-	lng: z.number(),
-	method: z.literal('parcel_stored_lat_lon'),
+	lat: z.number().nullish(),
+	lng: z.number().nullish(),
+	method: z.string().nullish(),
 });
 const outputSearchMatch = z.looseObject({
-	parcelnumb: z.union([z.string(), z.null()]),
-	address: z.union([z.string(), z.null()]),
-	state2: z.union([z.string(), z.null()]),
-	county: z.union([z.string(), z.null()]),
-	scity: z.union([z.string(), z.null()]),
-	szip5: z.union([z.string(), z.null()]),
-	source: z.string(),
-	pvd_gisacre: z.union([z.number(), z.null()]),
+	parcelnumb: z.string().nullish(),
+	address: z.string().nullish(),
+	state2: z.string().nullish(),
+	county: z.string().nullish(),
+	scity: z.string().nullish(),
+	szip5: z.string().nullish(),
+	source: z.string().nullish(),
+	pvd_gisacre: z.number().nullish(),
 	analysis_point: outputSearchPoint,
 	fields: z.record(z.string(), z.json()),
 });
 const outputSearchRemark = z.looseObject({
-	code: z.string(),
-	message: z.string(),
+	code: z.string().nullish(),
+	message: z.string().nullish(),
 	path: z.string().optional(),
 	hint: z.string().optional(),
-	candidates: z.number().int().min(1.0).optional(),
-	matches: z.number().int().min(1.0).optional(),
+	candidates: z.number().int().optional(),
+	matches: z.number().int().optional(),
 });
 const outputSearchResponse = z.looseObject({
 	billing: z.union([outputPaidBilling, z.null()]).optional(),
 	matches: z.array(outputSearchMatch),
-	next_cursor: z.union([z.string(), z.null()]),
+	next_cursor: z.string().nullish(),
 	remarks: z.array(outputSearchRemark),
-	request_id: z.string(),
+	request_id: z.string().nullish(),
 });
 const inputBatchFetchLocation = z.looseObject({
 	lat: z.union([z.number(), z.null()]).optional(),
@@ -574,15 +574,15 @@ const locationsFetchBatch = operation(
 		idempotencyKey: z.union([z.string(), z.null()]).optional(),
 	}),
 	z.looseObject({
-		fetched_at: z.string(),
+		fetched_at: z.string().nullish(),
 		results: z.array(
 			z.discriminatedUnion('ok', [
 				FetchOutputSchema.extend({
-					index: z.number().int().nonnegative(),
+					index: z.number().int().nullish(),
 					ok: z.literal(true),
 				}),
 				z.looseObject({
-					index: z.number().int().nonnegative(),
+					index: z.number().int().nullish(),
 					ok: z.literal(false),
 					error: z.json(),
 				}),
@@ -743,6 +743,234 @@ const runsGet = operation(
 	}),
 );
 
+const runsDownloadArtifact = operation(
+	z.object({
+		runId: pathSegment.pipe(z.string()),
+		format: z
+			.enum(['csv', 'geojson'])
+			.describe(
+				'csv: one row per location. geojson: a FeatureCollection with one Point per location.',
+			),
+	}),
+	z.union([z.string(), z.json()]),
+	(args) => ({
+		method: 'GET',
+		url: '/v1/runs/{run_id}/artifacts/{fmt}',
+		path: { run_id: args.runId, fmt: args.format },
+	}),
+);
+
+const metaPlans = operation(z.object({}), z.looseObject({}), () => ({
+	method: 'GET',
+	url: '/v1/meta/plans',
+}));
+
+const accountGet = operation(
+	z.object({}),
+	z.looseObject({ user: z.looseObject({}).nullish() }),
+	() => ({ method: 'GET', url: '/v1/users/me' }),
+);
+const cursorPage = {
+	limit: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.optional()
+		.describe('Rows per page, 1-100 (default 25).'),
+	cursor: z
+		.string()
+		.max(512)
+		.optional()
+		.describe('next_cursor from the previous page.'),
+};
+const accountListRequests = operation(
+	z.object(cursorPage),
+	z.looseObject({
+		requests: z.array(z.looseObject({})).nullish(),
+		next_cursor: z.string().nullish(),
+	}),
+	(args) => ({
+		method: 'GET',
+		url: '/v1/users/me/requests',
+		query: { limit: args.limit, cursor: args.cursor },
+	}),
+);
+const walletGet = operation(
+	z.object({}),
+	z.looseObject({
+		active_plan: z.string().nullish(),
+		available_usd: z.string().nullish(),
+		reserved_usd: z.string().nullish(),
+	}),
+	() => ({ method: 'GET', url: '/v1/users/me/wallet' }),
+);
+const walletListOperations = operation(
+	z.object({
+		...cursorPage,
+		cursor: cursorPage.cursor.unwrap().max(256).optional(),
+	}),
+	z.looseObject({
+		operations: z.array(z.looseObject({})).nullish(),
+		next_cursor: z.string().nullish(),
+		pending_usd: z.string().nullish(),
+	}),
+	(args) => ({
+		method: 'GET',
+		url: '/v1/users/me/wallet/operations',
+		query: { limit: args.limit, cursor: args.cursor },
+	}),
+);
+const walletGetControls = operation(
+	z.object({}),
+	z.looseObject({
+		paused: z.boolean().nullish(),
+		monthly_limit_usd: z.string().nullish(),
+		consumed_usd: z.string().nullish(),
+	}),
+	() => ({ method: 'GET', url: '/v1/users/me/wallet/controls' }),
+);
+const billingGet = operation(
+	z.object({}),
+	z.looseObject({ plan: z.looseObject({}).nullish() }),
+	() => ({ method: 'GET', url: '/v1/users/me/billing' }),
+);
+
+const maxCostUsd = z
+	.string()
+	.regex(/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,6})?$/)
+	.describe(
+		'Most this may charge, as a dollar string such as "2.00" (at most "25.00").',
+	);
+const outputAgentTurn = z.looseObject({
+	conversation_id: z.string().nullish(),
+	turn_id: z.string().nullish(),
+	status: z
+		.string()
+		.nullish()
+		.describe(
+			'complete, running, awaiting_confirmation, needs_funds, balance_empty, failed or cancelled.',
+		),
+	answer: z.string().nullish(),
+	results: z.array(z.looseObject({})).nullish(),
+	cost_usd: z.string().nullish(),
+	confirmation: z.looseObject({}).nullish(),
+	funds: z.looseObject({}).nullish(),
+	error: z.json().optional(),
+	report: z.looseObject({}).nullish(),
+	time_limited: z.boolean().nullish(),
+});
+const turnPath = {
+	conversationId: pathSegment
+		.pipe(z.string())
+		.describe('conversation_id from agent.ask.'),
+	turnId: pathSegment.pipe(z.string()).describe('turn_id from agent.ask.'),
+};
+const agentAsk = operation(
+	z.object({
+		message: z
+			.string()
+			.min(1)
+			.max(4000)
+			.describe('The task in plain language.'),
+		conversationId: z
+			.string()
+			.optional()
+			.describe('An earlier conversation_id, to ask a follow-up.'),
+		maxCostUsd: maxCostUsd
+			.optional()
+			.describe(
+				'Spending cap for this question, such as "2.00" (at most "25.00"). Without it there is no cap. If the plan costs more, nothing runs and the turn is awaiting_confirmation.',
+			),
+		targetResultId: z
+			.string()
+			.optional()
+			.describe('The earlier table a follow-up is about, such as "t1.s1".'),
+	}),
+	outputAgentTurn,
+	(args) => ({
+		method: 'POST',
+		url: '/v1/agent',
+		body: {
+			message: args.message,
+			conversation_id: args.conversationId,
+			max_cost_usd: args.maxCostUsd,
+			target_result_id: args.targetResultId,
+		},
+		mediaType: 'application/json',
+	}),
+	60_000,
+);
+const agentGetTurn = operation(
+	z.object(turnPath),
+	outputAgentTurn,
+	(args) => ({
+		method: 'GET',
+		url: '/v1/agent/{conversation_id}/turns/{turn_id}',
+		path: { conversation_id: args.conversationId, turn_id: args.turnId },
+	}),
+	60_000,
+);
+const agentConfirmTurn = operation(
+	z.object({
+		...turnPath,
+		maxCostUsd: maxCostUsd
+			.optional()
+			.describe('A higher cap, such as the quote_usd from the confirmation.'),
+	}),
+	outputAgentTurn,
+	(args) => ({
+		method: 'POST',
+		url: '/v1/agent/{conversation_id}/turns/{turn_id}/confirm',
+		path: { conversation_id: args.conversationId, turn_id: args.turnId },
+		body: args.maxCostUsd ? { max_cost_usd: args.maxCostUsd } : {},
+		mediaType: 'application/json',
+	}),
+	60_000,
+);
+const agentCancelTurn = operation(
+	z.object(turnPath),
+	outputAgentTurn,
+	(args) => ({
+		method: 'POST',
+		url: '/v1/agent/{conversation_id}/turns/{turn_id}/cancel',
+		path: { conversation_id: args.conversationId, turn_id: args.turnId },
+	}),
+);
+const agentResumeTurn = operation(
+	z.object(turnPath),
+	outputAgentTurn,
+	(args) => ({
+		method: 'POST',
+		url: '/v1/agent/{conversation_id}/turns/{turn_id}/resume',
+		path: { conversation_id: args.conversationId, turn_id: args.turnId },
+	}),
+	60_000,
+);
+const agentGetResultRows = operation(
+	z.object({
+		conversationId: turnPath.conversationId,
+		resultId: pathSegment
+			.pipe(z.string())
+			.describe('A results[].id from the answer, such as "t1.s1".'),
+		offset: z.number().int().min(0).optional(),
+		limit: z.number().int().min(1).max(200).optional(),
+	}),
+	z.looseObject({
+		columns: z.array(z.looseObject({})).nullish(),
+		rows: z.array(z.looseObject({})).nullish(),
+		offset: z.number().nullish(),
+		limit: z.number().nullish(),
+		row_count: z.number().nullish(),
+	}),
+	(args) => ({
+		method: 'GET',
+		url: '/v1/agent/{conversation_id}/results/{result_id}/rows',
+		path: { conversation_id: args.conversationId, result_id: args.resultId },
+		query: { offset: args.offset, limit: args.limit },
+	}),
+);
+
 export const additionalEndpoints = {
 	fields: {
 		listEnrich: fieldsListEnrich.execute,
@@ -767,7 +995,30 @@ export const additionalEndpoints = {
 		get: fieldRequestsGet.execute,
 	},
 	operations: { get: operationsGet.execute },
-	runs: { submit: runsSubmit.execute, get: runsGet.execute },
+	runs: {
+		submit: runsSubmit.execute,
+		get: runsGet.execute,
+		downloadArtifact: runsDownloadArtifact.execute,
+	},
+	meta: { plans: metaPlans.execute },
+	account: {
+		get: accountGet.execute,
+		listRequests: accountListRequests.execute,
+	},
+	wallet: {
+		get: walletGet.execute,
+		listOperations: walletListOperations.execute,
+		getControls: walletGetControls.execute,
+	},
+	billing: { get: billingGet.execute },
+	agent: {
+		ask: agentAsk.execute,
+		getTurn: agentGetTurn.execute,
+		confirmTurn: agentConfirmTurn.execute,
+		cancelTurn: agentCancelTurn.execute,
+		resumeTurn: agentResumeTurn.execute,
+		getResultRows: agentGetResultRows.execute,
+	},
 } as const;
 export const additionalSchemas = {
 	'fields.listEnrich': {
@@ -829,41 +1080,194 @@ export const additionalSchemas = {
 	},
 	'runs.submit': { input: runsSubmit.input, output: runsSubmit.output },
 	'runs.get': { input: runsGet.input, output: runsGet.output },
+	'runs.downloadArtifact': {
+		input: runsDownloadArtifact.input,
+		output: runsDownloadArtifact.output,
+	},
+	'meta.plans': { input: metaPlans.input, output: metaPlans.output },
+	'account.get': { input: accountGet.input, output: accountGet.output },
+	'account.listRequests': {
+		input: accountListRequests.input,
+		output: accountListRequests.output,
+	},
+	'wallet.get': { input: walletGet.input, output: walletGet.output },
+	'wallet.listOperations': {
+		input: walletListOperations.input,
+		output: walletListOperations.output,
+	},
+	'wallet.getControls': {
+		input: walletGetControls.input,
+		output: walletGetControls.output,
+	},
+	'billing.get': { input: billingGet.input, output: billingGet.output },
+	'agent.ask': { input: agentAsk.input, output: agentAsk.output },
+	'agent.getTurn': { input: agentGetTurn.input, output: agentGetTurn.output },
+	'agent.confirmTurn': {
+		input: agentConfirmTurn.input,
+		output: agentConfirmTurn.output,
+	},
+	'agent.cancelTurn': {
+		input: agentCancelTurn.input,
+		output: agentCancelTurn.output,
+	},
+	'agent.resumeTurn': {
+		input: agentResumeTurn.input,
+		output: agentResumeTurn.output,
+	},
+	'agent.getResultRows': {
+		input: agentGetResultRows.input,
+		output: agentGetResultRows.output,
+	},
 } as const;
 export const additionalMeta = {
 	'fields.listEnrich': {
 		riskLevel: 'read',
-		description: 'List Enrich fields and presets',
+		description:
+			'List every Enrich field ID and preset, with types, units, hints and price.',
 	},
 	'fields.listSearch': {
 		riskLevel: 'read',
-		description: 'List Search filters and output fields',
+		description:
+			'List every Search filter and output field, with its filter operators, hints and price.',
 	},
-	'locations.enrich': { riskLevel: 'read', description: 'Enrich a parcel' },
+	'locations.enrich': {
+		riskLevel: 'read',
+		description:
+			'Match one US address or coordinate to a parcel and return the fields you choose (owner, zoning, valuation and more). Charged per matched parcel from the Mireye balance ($0.02 on Free); max_cost_usd caps it. Check parcel_match.status first.',
+	},
 	'parcels.search': {
 		riskLevel: 'read',
-		description: 'Find parcels matching all filters',
+		description:
+			'Find parcels in one state that match all filters, with the output fields you choose. One charge per page from the Mireye balance ($0.20 on Free), even for an empty page; follow next_cursor for more.',
 	},
 	'locations.fetchBatch': {
 		riskLevel: 'read',
-		description: 'Fetch fields for up to 25 locations in one request',
+		description:
+			'Fetch the same free public fields for up to 25 locations in one request. Check each result for ok and partial_failures.',
 	},
-	'locations.proximity': { riskLevel: 'read', description: 'Compute Endpoint' },
-	'permits.vocabulary': { riskLevel: 'read', description: 'Vocabulary' },
-	'permits.coverage': { riskLevel: 'read', description: 'Coverage' },
-	'permits.lookup': { riskLevel: 'read', description: 'Lookup Permits' },
-	'permits.search': { riskLevel: 'read', description: 'Search Permits' },
-	'permits.stats': { riskLevel: 'read', description: 'Permit Stats' },
-	'permits.byParcel': { riskLevel: 'read', description: 'Permit Parcels' },
+	'locations.proximity': {
+		riskLevel: 'read',
+		description:
+			'Distance, nearest, screen and labor-shed calculations. Straight-line work and labor estimates are free; driving work is charged from the Mireye balance ($0.004 per calculation, $0.02 per nearest result on Free); max_cost_usd caps it.',
+	},
+	'permits.vocabulary': {
+		riskLevel: 'read',
+		description: 'List the values every permit filter accepts (free).',
+	},
+	'permits.coverage': {
+		riskLevel: 'read',
+		description:
+			'List which permit offices in one state are collected and how complete each is (free).',
+	},
+	'permits.lookup': {
+		riskLevel: 'read',
+		description:
+			'Look up building permits by id. Charged per permit found from the Mireye balance ($0.012 on Free).',
+	},
+	'permits.search': {
+		riskLevel: 'read',
+		description:
+			'Search US building permits by place and filters. Charged per permit returned ($0.012 on Free); limit 0 counts for free.',
+	},
+	'permits.stats': {
+		riskLevel: 'read',
+		description:
+			'Count permits in one area grouped by month, work tag, category or office, with valuation and time-to-issue measures.',
+	},
+	'permits.byParcel': {
+		riskLevel: 'read',
+		description:
+			'One row per parcel with permits in a county or a list of parcel ids, with counts, latest date and tags. Charged per parcel that returns a permit ($0.036 on Free).',
+	},
 	'fieldRequests.create': {
 		riskLevel: 'write',
-		description: 'Create Field Request',
+		description:
+			'Ask Mireye for a data point it does not have yet, in plain language (free). If the catalog already answers it, the value comes back now; otherwise Mireye builds it.',
 	},
-	'fieldRequests.get': { riskLevel: 'read', description: 'Get Field Request' },
-	'operations.get': { riskLevel: 'read', description: 'Read Operation' },
+	'fieldRequests.get': {
+		riskLevel: 'read',
+		description:
+			'Poll a field request: status, queue position, ETA and the resume call once the field is live.',
+	},
+	'operations.get': {
+		riskLevel: 'read',
+		description:
+			'Read a paid operation by the operation_id from a billing receipt or an error, to recover a lost response without paying twice.',
+	},
 	'runs.submit': {
-		riskLevel: 'destructive',
-		description: 'Submit a job and get a run_id immediately',
+		riskLevel: 'write',
+		description:
+			'Submit a fetch_batch job and get a run_id at once; poll it with runs.get. Fetch is free.',
 	},
-	'runs.get': { riskLevel: 'read', description: 'Poll a run' },
+	'runs.get': {
+		riskLevel: 'read',
+		description:
+			'Poll a run: status, progress and, once done, the result. Runs expire after 30 days.',
+	},
+	'runs.downloadArtifact': {
+		riskLevel: 'read',
+		description:
+			'Download a finished run as CSV text or a GeoJSON FeatureCollection (free).',
+	},
+	'meta.plans': {
+		riskLevel: 'read',
+		description:
+			"Mireye's public price list and allowance rules, to see what a call costs before making it.",
+	},
+	'account.get': {
+		riskLevel: 'read',
+		description: 'Get the account the API key belongs to.',
+	},
+	'account.listRequests': {
+		riskLevel: 'read',
+		description:
+			'List the API calls of the last 30 days, free and paid, newest first.',
+	},
+	'wallet.get': {
+		riskLevel: 'read',
+		description:
+			'Get the Mireye balance: plan, available and reserved dollars.',
+	},
+	'wallet.listOperations': {
+		riskLevel: 'read',
+		description: 'List paid operations with what each charged, newest first.',
+	},
+	'wallet.getControls': {
+		riskLevel: 'read',
+		description:
+			'Get the spending controls: paused, monthly limit and what this period has used.',
+	},
+	'billing.get': {
+		riskLevel: 'read',
+		description: 'Get the plan and billing state of the account.',
+	},
+	'agent.ask': {
+		riskLevel: 'destructive',
+		description:
+			'Give Mireye Agent a search, research or analysis task in plain language. The Agent is free, but it runs paid Search, Enrich and Proximity calls on the balance with no cap unless maxCostUsd is set. A slow answer comes back with status running: poll agent.getTurn.',
+	},
+	'agent.getTurn': {
+		riskLevel: 'read',
+		description:
+			'Read an Agent turn until its status is no longer running (waits up to 25 seconds per call).',
+	},
+	'agent.confirmTurn': {
+		riskLevel: 'destructive',
+		description:
+			'Approve an Agent turn that is awaiting_confirmation, optionally with a higher maxCostUsd. Its paid calls run and are charged.',
+	},
+	'agent.cancelTurn': {
+		riskLevel: 'write',
+		description:
+			'Cancel an Agent turn that is awaiting confirmation or running.',
+	},
+	'agent.resumeTurn': {
+		riskLevel: 'destructive',
+		description:
+			'Resume an Agent turn that stopped with needs_funds after the balance was topped up. Finished work is not charged again.',
+	},
+	'agent.getResultRows': {
+		riskLevel: 'read',
+		description: 'Read one page of rows from an Agent result table (free).',
+	},
 } as const;

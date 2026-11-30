@@ -88,15 +88,16 @@ export const endpointMeta = {
 	'fields.list': {
 		riskLevel: 'read',
 		description:
-			'List the available Fetch fields, presets, sources, and pricing.',
+			'List the Fetch fields and presets, with sources and units (free, no key needed).',
 	},
 	'locations.geocode': {
 		riskLevel: 'read',
 		description:
-			'Resolve a US street address to coordinates and inspect its match accuracy.',
+			'Resolve a US street address to a coordinate, with its match accuracy (free). A coordinate is not parcel identity: use locations.enrich for that.',
 	},
 	'locations.fetch': {
 		riskLevel: 'read',
-		description: 'Fetch source-cited data for a US address or coordinate.',
+		description:
+			'Fetch free public, source-cited fields (flood, fire, terrain, power, broadband…) for a US address or coordinate. Check partial_failures and each field status.',
 	},
 } as const;

@@ -100,7 +100,37 @@ it('preserves the status and drops echoed addresses from provider errors', async
 	).rejects.toMatchObject({
 		status: 404,
 		message: 'Mireye request failed (HTTP 404)',
-		body: undefined,
+		body: {},
 		request: { method: 'POST', url: '/v1/geocode' },
 	});
+});
+
+it('keeps the Mireye error code and operation id but not the message', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: {
+					error: 'coord_out_of_bounds',
+					message:
+						'V1 supports US coordinates only; received lat=51.5, lng=-0.12',
+					operation_id: 'op_1',
+					retryable: false,
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await client(key)
+		.locations.fetch({ lat: 51.5, lng: -0.12, fields: ['elevation'] })
+		.catch((e: unknown) => e);
+	expect(error).toMatchObject({
+		status: 400,
+		message: 'Mireye request failed (HTTP 400 coord_out_of_bounds)',
+		body: {
+			error: 'coord_out_of_bounds',
+			operation_id: 'op_1',
+			retryable: false,
+		},
+	});
+	expect(JSON.stringify(error)).not.toContain('51.5');
 });
