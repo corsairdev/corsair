@@ -1,0 +1,154 @@
+/**
+ * Semrush Projects API v4 client.
+ * Official docs: https://developer.semrush.com/api/v4/projects/projects/
+ * Authentication: Version 4 API key sent as `Authorization: Apikey <API_KEY>`.
+ * Rate limit: 10 requests per second and 10 simultaneous requests per account.
+ */
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+
+export const SEMRUSH_PROJECTS_API_BASE =
+	'https://api.semrush.com/apis/v4/projects/v1';
+
+export type SemrushHttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+
+export class SemrushAPIError extends Error {
+	public readonly method?: SemrushHttpMethod;
+
+	constructor(
+		message: string,
+		options?: { cause?: Error; method?: SemrushHttpMethod },
+	) {
+		super(message, options?.cause ? { cause: options.cause } : undefined);
+		this.name = 'SemrushAPIError';
+		this.method = options?.method;
+	}
+}
+
+export type SemrushRequestOptions = {
+	method?: SemrushHttpMethod;
+	body?: { domain: string; project_name: string } | { project_name?: string };
+	query?: {
+		scope?: 'OWN' | 'ALL' | 'SHARED' | 'CORPORATE';
+		limit?: number;
+		offset?: number;
+	};
+};
+
+// corsair/http retries 429 responses on its own. Reads may be replayed safely,
+// but writes (POST/PATCH/DELETE) must never be replayed by the transport.
+const READ_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 3,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: { retryAfter: 'retry-after' },
+};
+
+const WRITE_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: { retryAfter: 'retry-after' },
+};
+
+function config(apiKey: string): OpenAPIConfig {
+	// TOKEN is intentionally omitted: corsair/http overwrites Authorization with
+	// `Bearer <TOKEN>` whenever TOKEN is non-empty, whereas Semrush v4 requires
+	// `Authorization: Apikey <API_KEY>`.
+	return {
+		BASE: SEMRUSH_PROJECTS_API_BASE,
+		VERSION: '4',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		HEADERS: {
+			Accept: 'application/json',
+			Authorization: `Apikey ${apiKey}`,
+		},
+	};
+}
+
+// Strip request query/body/URL query-string before rethrowing ApiError so
+// caller inputs are never leaked through error snapshots while keeping status,
+// provider error body, message, and rate-limit headers intact.
+function withoutRequestData(error: ApiError): ApiError {
+	const url = new URL(error.url, SEMRUSH_PROJECTS_API_BASE);
+	url.search = '';
+	const rebuilt = new ApiError(
+		{
+			...error.request,
+			url: error.request.url.split('?')[0] ?? error.request.url,
+			body: undefined,
+			formData: undefined,
+			query: undefined,
+		},
+		{
+			url: url.toString(),
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: error.body,
+		},
+		error.message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+	if (error.stack) rebuilt.stack = error.stack;
+	return rebuilt;
+}
+
+export async function makeSemrushRequest<T>(
+	endpoint: string,
+	apiKey: string,
+	options: SemrushRequestOptions = {},
+): Promise<T> {
+	const method = options.method ?? 'GET';
+	const normalizedKey = apiKey.trim();
+	if (!normalizedKey) {
+		throw new SemrushAPIError('Semrush API key is required', { method });
+	}
+	// Reject whitespace/control chars before new Headers() throws an unredacted
+	// TypeError that echoes the header value.
+	if (/[\s\x00-\x1f\x7f]/.test(normalizedKey)) {
+		throw new SemrushAPIError(
+			'Semrush API key contains whitespace or control characters',
+			{ method },
+		);
+	}
+
+	const requestOptions: ApiRequestOptions = {
+		method,
+		url: endpoint,
+		body: method === 'GET' || method === 'DELETE' ? undefined : options.body,
+		query: method === 'GET' ? options.query : undefined,
+		mediaType:
+			options.body === undefined
+				? undefined
+				: 'application/json; charset=utf-8',
+	};
+
+	try {
+		return await request<T>(config(normalizedKey), requestOptions, {
+			rateLimitConfig:
+				method === 'GET' ? READ_RATE_LIMIT_CONFIG : WRITE_RATE_LIMIT_CONFIG,
+		});
+	} catch (error) {
+		if (error instanceof ApiError) throw withoutRequestData(error);
+		if (error instanceof Error) {
+			throw new SemrushAPIError(error.message, {
+				cause: error,
+				method,
+			});
+		}
+		throw new SemrushAPIError('Unknown Semrush API error', { method });
+	}
+}
