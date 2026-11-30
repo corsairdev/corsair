@@ -230,7 +230,7 @@ export function SiteFooter({
 								href="https://peerpush.com/p/corsair-kniz"
 								target="_blank"
 								rel="noopener noreferrer"
-								className="text-sm text-[#1c1c1c99] no-underline transition-colors hover:text-[#1c1c1c]"
+								className="text-sm text-[#1c1c1cb3] no-underline transition-colors hover:text-[#1c1c1c]"
 							>
 								Corsair on PeerPush
 							</a>
