@@ -1,6 +1,6 @@
 # @corsair-dev/cloudflareapikey
 
-Cloudflare API token plugin for Corsair.
+Deprecated: use @corsair-dev/cloudflare, which has every operation of this package and the rest of the Cloudflare API. Kept so existing connections keep working.
 
 ## Install
 
