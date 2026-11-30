@@ -484,6 +484,7 @@ export const BaseProviders = [
 	'microsoftclarity',
 	'minerstat',
 	'minimax',
+	'mireye',
 	'miro',
 	'missive',
 	'mistralai',
@@ -1329,6 +1330,7 @@ export const ProviderDisplayNames = {
 	microsoftclarity: 'Microsoft Clarity',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
+	mireye: 'Mireye',
 	miro: 'Miro',
 	missive: 'Missive',
 	mistralai: 'Mistral AI',
@@ -2181,6 +2183,7 @@ export type AllProviders =
 	| 'microsoftclarity'
 	| 'minerstat'
 	| 'minimax'
+	| 'mireye'
 	| 'miro'
 	| 'missive'
 	| 'mistralai'
