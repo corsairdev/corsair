@@ -1,0 +1,255 @@
+import type { Item, ItemCategory } from '@1password/sdk';
+import { logEventFromContext } from 'corsair/core';
+import type { OnePasswordEndpoints } from '..';
+import { makeOnePasswordRequest, OnePasswordAPIError } from '../client';
+import {
+	decodeContent,
+	encodeContent,
+	findFileAttributes,
+	getServiceAccountClient,
+	itemFiles,
+	requireServiceAccount,
+	toConnectItem,
+} from '../sdk-client';
+import type { FileInfo, OnePasswordEndpointOutputs } from './types';
+
+// Files attached to items, and DOCUMENT items. Connect can list and read
+// files; writing them needs a service account. Event logs never carry content.
+
+type ConnectFile = {
+	id: string;
+	name: string;
+	size: number;
+	content?: string;
+	section?: { id: string };
+};
+
+function fromConnectFile(file: ConnectFile): FileInfo {
+	return {
+		id: file.id,
+		name: file.name,
+		size: file.size,
+		...(file.section ? { section: { id: file.section.id } } : {}),
+	};
+}
+
+export const list: OnePasswordEndpoints['filesList'] = async (ctx, input) => {
+	let response: OnePasswordEndpointOutputs['filesList'];
+	if (ctx.options.connectUrl) {
+		const files = await makeOnePasswordRequest<ConnectFile[]>(
+			ctx.options.connectUrl,
+			`v1/vaults/${input.vaultId}/items/${input.itemId}/files`,
+			ctx.key,
+			{ method: 'GET' },
+		);
+		response = files.map(fromConnectFile);
+	} else {
+		const client = await getServiceAccountClient(ctx.key);
+		response = itemFiles(await client.items.get(input.vaultId, input.itemId));
+	}
+
+	await logEventFromContext(ctx, 'onepassword.files.list', input, 'completed');
+	return response;
+};
+
+export const read: OnePasswordEndpoints['filesRead'] = async (ctx, input) => {
+	const encoding = input.encoding ?? 'base64';
+	let response: OnePasswordEndpointOutputs['filesRead'];
+	if (ctx.options.connectUrl) {
+		// inline_files puts the content in the reply, base64-encoded.
+		const file = await makeOnePasswordRequest<ConnectFile>(
+			ctx.options.connectUrl,
+			`v1/vaults/${input.vaultId}/items/${input.itemId}/files/${input.fileId}`,
+			ctx.key,
+			{ method: 'GET', query: { inline_files: true } },
+		);
+		const bytes = new Uint8Array(Buffer.from(file.content ?? '', 'base64'));
+		response = {
+			...fromConnectFile(file),
+			encoding,
+			content: encodeContent(bytes, encoding),
+		};
+	} else {
+		const client = await getServiceAccountClient(ctx.key);
+		const item = await client.items.get(input.vaultId, input.itemId);
+		const attributes = findFileAttributes(item, input.fileId);
+		const bytes = await client.items.files.read(
+			input.vaultId,
+			input.itemId,
+			attributes,
+		);
+		const info = itemFiles(item).find((file) => file.id === input.fileId);
+		response = {
+			...(info ?? {
+				id: attributes.id,
+				name: attributes.name,
+				size: attributes.size,
+			}),
+			encoding,
+			content: encodeContent(bytes, encoding),
+		};
+	}
+
+	await logEventFromContext(
+		ctx,
+		'onepassword.files.read',
+		{ vaultId: input.vaultId, itemId: input.itemId, fileId: input.fileId },
+		'completed',
+	);
+	return response;
+};
+
+function slug(name: string): string {
+	return (
+		name
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '_')
+			.replace(/^_+|_+$/g, '') || 'file'
+	);
+}
+
+/** A field id not yet used by a field or file on the item. */
+function freeFieldId(item: Item, wanted: string): string {
+	const used = new Set([
+		...item.fields.map((field) => field.id),
+		...(item.files ?? []).map((file) => file.fieldId),
+	]);
+	let id = wanted;
+	let n = 2;
+	while (used.has(id)) id = `${wanted}_${n++}`;
+	return id;
+}
+
+export const attach: OnePasswordEndpoints['filesAttach'] = async (
+	ctx,
+	input,
+) => {
+	requireServiceAccount(ctx.options.connectUrl, 'files.attach');
+	const content = decodeContent(input.content, input.encoding);
+	const client = await getServiceAccountClient(ctx.key);
+	const item = await client.items.get(input.vaultId, input.itemId);
+	const sectionId = input.sectionId ?? 'attachments';
+	const fieldId = input.fieldId ?? freeFieldId(item, slug(input.name));
+	// The file goes in a section of the item: add it when the item has none.
+	const withSection: Item = item.sections.some((s) => s.id === sectionId)
+		? item
+		: {
+				...item,
+				sections: [
+					...item.sections,
+					{ id: sectionId, title: input.sectionTitle ?? 'Attachments' },
+				],
+			};
+	const updated = await client.items.files.attach(withSection, {
+		name: input.name,
+		content,
+		sectionId,
+		fieldId,
+	});
+	const file = itemFiles(updated).find(
+		(f) => f.fieldId === fieldId && f.section?.id === sectionId,
+	);
+
+	await logEventFromContext(
+		ctx,
+		'onepassword.files.attach',
+		{
+			vaultId: input.vaultId,
+			itemId: input.itemId,
+			name: input.name,
+			size: content.byteLength,
+		},
+		'completed',
+	);
+	return { item: toConnectItem(updated), ...(file ? { file } : {}) };
+};
+
+export const deleteFile: OnePasswordEndpoints['filesDelete'] = async (
+	ctx,
+	input,
+) => {
+	requireServiceAccount(ctx.options.connectUrl, 'files.delete');
+	const client = await getServiceAccountClient(ctx.key);
+	const item = await client.items.get(input.vaultId, input.itemId);
+	const file = item.files?.find((f) => f.attributes.id === input.fileId);
+	if (!file) {
+		if (item.document?.id === input.fileId) {
+			throw new OnePasswordAPIError(
+				"This is a DOCUMENT item's own file, which can't be removed: replace it with files.replaceDocument or delete the item.",
+				'DOCUMENT_FILE',
+			);
+		}
+		throw new OnePasswordAPIError(
+			`Item ${item.id} has no file ${input.fileId}. files.list shows the item's files.`,
+			'FILE_NOT_FOUND',
+		);
+	}
+	await client.items.files.delete(item, file.sectionId, file.fieldId);
+
+	await logEventFromContext(
+		ctx,
+		'onepassword.files.delete',
+		input,
+		'completed',
+	);
+	return { success: true };
+};
+
+export const createDocument: OnePasswordEndpoints['filesCreateDocument'] =
+	async (ctx, input) => {
+		requireServiceAccount(ctx.options.connectUrl, 'files.createDocument');
+		const content = decodeContent(input.content, input.encoding);
+		const client = await getServiceAccountClient(ctx.key);
+		const item = await client.items.create({
+			category: 'Document' as ItemCategory,
+			vaultId: input.vaultId,
+			title: input.title,
+			document: { name: input.name, content },
+		});
+		const file = itemFiles(item).find((f) => f.document);
+
+		await logEventFromContext(
+			ctx,
+			'onepassword.files.createDocument',
+			{
+				vaultId: input.vaultId,
+				title: input.title,
+				name: input.name,
+				size: content.byteLength,
+			},
+			'completed',
+		);
+		return { item: toConnectItem(item), ...(file ? { file } : {}) };
+	};
+
+export const replaceDocument: OnePasswordEndpoints['filesReplaceDocument'] =
+	async (ctx, input) => {
+		requireServiceAccount(ctx.options.connectUrl, 'files.replaceDocument');
+		const content = decodeContent(input.content, input.encoding);
+		const client = await getServiceAccountClient(ctx.key);
+		const item = await client.items.get(input.vaultId, input.itemId);
+		if (String(item.category) !== 'Document') {
+			throw new OnePasswordAPIError(
+				'files.replaceDocument works on DOCUMENT items only. To add a file to another item, use files.attach.',
+				'NOT_A_DOCUMENT',
+			);
+		}
+		const updated = await client.items.files.replaceDocument(item, {
+			name: input.name,
+			content,
+		});
+		const file = itemFiles(updated).find((f) => f.document);
+
+		await logEventFromContext(
+			ctx,
+			'onepassword.files.replaceDocument',
+			{
+				vaultId: input.vaultId,
+				itemId: input.itemId,
+				name: input.name,
+				size: content.byteLength,
+			},
+			'completed',
+		);
+		return { item: toConnectItem(updated), ...(file ? { file } : {}) };
+	};

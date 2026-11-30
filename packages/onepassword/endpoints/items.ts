@@ -1,18 +1,32 @@
+import type { ItemListFilter } from '@1password/sdk';
 import { logEventFromContext } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { OnePasswordEndpoints } from '..';
-import { makeOnePasswordRequest } from '../client';
+import { makeOnePasswordRequest, OnePasswordAPIError } from '../client';
 import {
 	getServiceAccountClient,
 	mergeUpdate,
+	requireServiceAccount,
 	toConnectItem,
 	toConnectItemOverview,
 	toSdkCreateParams,
 } from '../sdk-client';
-import type { OnePasswordEndpointOutputs } from './types';
+import type {
+	BatchError,
+	ItemsCreateAllInput,
+	OnePasswordEndpointOutputs,
+	VaultItem,
+} from './types';
 
 export const list: OnePasswordEndpoints['itemsList'] = async (ctx, input) => {
 	let response: OnePasswordEndpointOutputs['itemsList'];
 	if (ctx.options.connectUrl) {
+		if (input.state && input.state !== 'active') {
+			throw new OnePasswordAPIError(
+				'The 1Password Connect API lists active items only. Archived items need a service account token.',
+				'UNSUPPORTED_WITH_CONNECT',
+			);
+		}
 		response = await makeOnePasswordRequest<
 			OnePasswordEndpointOutputs['itemsList']
 		>(ctx.options.connectUrl, `v1/vaults/${input.vaultId}/items`, ctx.key, {
@@ -24,8 +38,20 @@ export const list: OnePasswordEndpoints['itemsList'] = async (ctx, input) => {
 		});
 	} else {
 		const client = await getServiceAccountClient(ctx.key);
+		const filters: ItemListFilter[] =
+			input.state && input.state !== 'active'
+				? [
+						{
+							type: 'ByState',
+							content: {
+								active: input.state === 'all',
+								archived: true,
+							},
+						},
+					]
+				: [];
 		// The SDK returns the whole vault; paging is applied here.
-		const all = (await client.items.list(input.vaultId)).map(
+		const all = (await client.items.list(input.vaultId, ...filters)).map(
 			toConnectItemOverview,
 		);
 		const start = input.offset ?? 0;
@@ -159,4 +185,210 @@ export const deleteItem: OnePasswordEndpoints['itemsDelete'] = async (
 		'completed',
 	);
 	return { success: true };
+};
+
+export const archive: OnePasswordEndpoints['itemsArchive'] = async (
+	ctx,
+	input,
+) => {
+	requireServiceAccount(ctx.options.connectUrl, 'items.archive');
+	const client = await getServiceAccountClient(ctx.key);
+	await client.items.archive(input.vaultId, input.id);
+
+	await logEventFromContext(
+		ctx,
+		'onepassword.items.archive',
+		input,
+		'completed',
+	);
+	return { success: true };
+};
+
+// ── Batches ──────────────────────────────────────────────────────────────────
+// The SDK runs a batch in one call and reports each item on its own. Under
+// Connect the batch is one request per item, reported the same way. A rate
+// limit or a refused token stops the batch: the rest would fail the same way.
+
+function connectBatchError(error: unknown): BatchError {
+	if (error instanceof ApiError) {
+		if (error.status === 401 || error.status === 429) throw error;
+		if (error.status === 404) return { type: 'itemNotFound' };
+	}
+	return {
+		type: 'internal',
+		message: error instanceof Error ? error.message : String(error),
+	};
+}
+
+function sdkBatchError(error: { type: string; message?: string }): BatchError {
+	return error.message
+		? { type: error.type, message: error.message }
+		: { type: error.type };
+}
+
+export const getAll: OnePasswordEndpoints['itemsGetAll'] = async (
+	ctx,
+	input,
+) => {
+	let response: OnePasswordEndpointOutputs['itemsGetAll'];
+	const connectUrl = ctx.options.connectUrl;
+	if (connectUrl) {
+		response = [];
+		for (const id of input.ids) {
+			try {
+				const item = await makeOnePasswordRequest<VaultItem>(
+					connectUrl,
+					`v1/vaults/${input.vaultId}/items/${id}`,
+					ctx.key,
+					{ method: 'GET' },
+				);
+				response.push({ id, item });
+			} catch (error) {
+				response.push({ id, error: connectBatchError(error) });
+			}
+		}
+	} else {
+		const client = await getServiceAccountClient(ctx.key);
+		const { individualResponses } = await client.items.getAll(
+			input.vaultId,
+			input.ids,
+		);
+		// One response per id, in the order asked.
+		response = individualResponses.map((result, index) => {
+			const id = result.content?.id ?? input.ids[index] ?? '';
+			if (result.content) return { id, item: toConnectItem(result.content) };
+			return {
+				id,
+				error: result.error
+					? sdkBatchError(result.error)
+					: { type: 'internal', message: '1Password returned no result.' },
+			};
+		});
+	}
+
+	await logEventFromContext(
+		ctx,
+		'onepassword.items.getAll',
+		input,
+		'completed',
+	);
+	return response;
+};
+
+function connectCreateBody(
+	vaultId: string,
+	item: ItemsCreateAllInput['items'][number],
+) {
+	return {
+		title: item.title,
+		category: item.category,
+		vault: { id: vaultId },
+		urls: item.urls,
+		fields: item.fields,
+	};
+}
+
+export const createAll: OnePasswordEndpoints['itemsCreateAll'] = async (
+	ctx,
+	input,
+) => {
+	let response: OnePasswordEndpointOutputs['itemsCreateAll'];
+	const connectUrl = ctx.options.connectUrl;
+	if (connectUrl) {
+		response = [];
+		for (const item of input.items) {
+			try {
+				const created = await makeOnePasswordRequest<VaultItem>(
+					connectUrl,
+					`v1/vaults/${input.vaultId}/items`,
+					ctx.key,
+					{ method: 'POST', body: connectCreateBody(input.vaultId, item) },
+				);
+				response.push({ item: created });
+			} catch (error) {
+				response.push({ error: connectBatchError(error) });
+			}
+		}
+	} else {
+		// Every item is checked before any is created.
+		const params = input.items.map((item) =>
+			toSdkCreateParams({ ...item, vaultId: input.vaultId }),
+		);
+		const client = await getServiceAccountClient(ctx.key);
+		const { individualResponses } = await client.items.createAll(
+			input.vaultId,
+			params,
+		);
+		response = individualResponses.map((result) => {
+			if (result.content) return { item: toConnectItem(result.content) };
+			return {
+				error: result.error
+					? sdkBatchError(result.error)
+					: { type: 'internal', message: '1Password returned no result.' },
+			};
+		});
+	}
+
+	await logEventFromContext(
+		ctx,
+		'onepassword.items.createAll',
+		{
+			vaultId: input.vaultId,
+			titles: input.items.map((item) => item.title),
+		},
+		'completed',
+	);
+	return response;
+};
+
+export const deleteAll: OnePasswordEndpoints['itemsDeleteAll'] = async (
+	ctx,
+	input,
+) => {
+	let response: OnePasswordEndpointOutputs['itemsDeleteAll'];
+	const connectUrl = ctx.options.connectUrl;
+	if (connectUrl) {
+		response = [];
+		for (const id of input.ids) {
+			try {
+				await makeOnePasswordRequest<void>(
+					connectUrl,
+					`v1/vaults/${input.vaultId}/items/${id}`,
+					ctx.key,
+					{ method: 'DELETE' },
+				);
+				response.push({ id, success: true });
+			} catch (error) {
+				response.push({ id, success: false, error: connectBatchError(error) });
+			}
+		}
+	} else {
+		const client = await getServiceAccountClient(ctx.key);
+		const { individualResponses } = await client.items.deleteAll(
+			input.vaultId,
+			input.ids,
+		);
+		response = input.ids.map((id) => {
+			const result = individualResponses[id];
+			if (result?.error) {
+				return { id, success: false, error: sdkBatchError(result.error) };
+			}
+			if (!result) {
+				return {
+					id,
+					success: false,
+					error: { type: 'internal', message: '1Password returned no result.' },
+				};
+			}
+			return { id, success: true };
+		});
+	}
+
+	await logEventFromContext(
+		ctx,
+		'onepassword.items.deleteAll',
+		input,
+		'completed',
+	);
+	return response;
 };
