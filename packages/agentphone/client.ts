@@ -160,33 +160,68 @@ export async function makeAgentPhoneRequest(
 	}
 }
 
-const SAFE_ERROR_CODES = new Set([
-	'DELIVERY_UNCONFIRMED',
-	'VALIDATION_ERROR',
-	'RATE_LIMITED',
-	'OUTBOUND_LIMIT_REACHED',
-	'NEW_CONVERSATION_LIMIT_REACHED',
-	'CONVERSATION_AWAITING_REPLY',
-	'CONVERSATION_STREAK_LIMIT',
-	'CONVERSATION_INACTIVE',
-	'NEW_CONVERSATIONS_PAUSED',
-	'CONVERSATION_CONTENT_RESTRICTED',
-	'REPLY_ONLY',
-	'ACCOUNT_REVIEW',
-]);
+// AgentPhone errors look like `{ detail, error: { message, code, type, details: [{ field, message, type }] }, request_id }`.
+// The prose (`detail`, `message`) can quote what was sent ("Invalid phone number: +1..."), so it is dropped.
+// The code, type, field names and request id are identifiers, kept so a caller can tell
+// AGENT_NOT_FOUND from CONTACT_CARDS_NOT_SUPPORTED and quote the request id to feedback.submit.
+const ERROR_CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
+const ERROR_TYPE = /^[a-z][a-z0-9_]{1,63}$/;
+const FIELD_PART = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+const REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/;
 
-function diagnosticCode(body: unknown): string | undefined {
-	if (typeof body !== 'object' || body === null) return undefined;
-	const error = 'error' in body ? body.error : undefined;
-	const code =
-		typeof error === 'object' && error !== null && 'code' in error
-			? error.code
-			: 'code' in body
-				? body.code
-				: undefined;
-	return typeof code === 'string' && SAFE_ERROR_CODES.has(code)
-		? code
+type SafeErrorBody = {
+	error: {
+		code?: string;
+		type?: string;
+		details?: { field?: string; type?: string }[];
+	};
+	request_id?: string;
+};
+
+function pick(value: unknown, pattern: RegExp): string | undefined {
+	return typeof value === 'string' && pattern.test(value) ? value : undefined;
+}
+
+function record(value: unknown): Record<string, unknown> | undefined {
+	return typeof value === 'object' && value !== null && !Array.isArray(value)
+		? (value as Record<string, unknown>)
 		: undefined;
+}
+
+/** A validation field path cut to its location and top-level field (`body.phoneNumber`): deeper parts can be map keys the caller chose. */
+function fieldName(value: unknown): string | undefined {
+	if (typeof value !== 'string') return undefined;
+	const parts = value.split('.').slice(0, 2);
+	return parts.every((part) => FIELD_PART.test(part))
+		? parts.join('.')
+		: undefined;
+}
+
+export function safeErrorBody(body: unknown): SafeErrorBody | undefined {
+	const outer = record(body);
+	if (!outer) return undefined;
+	const inner = record(outer.error);
+	const code = pick(inner?.code ?? outer.code, ERROR_CODE);
+	const type = pick(inner?.type, ERROR_TYPE);
+	const details = Array.isArray(inner?.details)
+		? inner.details
+				.slice(0, 10)
+				.map((detail) => ({
+					field: fieldName(record(detail)?.field),
+					type: pick(record(detail)?.type, ERROR_TYPE),
+				}))
+				.filter((detail) => detail.field || detail.type)
+		: [];
+	const requestId = pick(outer.request_id, REQUEST_ID);
+	if (!code && !type && details.length === 0 && !requestId) return undefined;
+	return {
+		error: {
+			...(code ? { code } : {}),
+			...(type ? { type } : {}),
+			...(details.length ? { details } : {}),
+		},
+		...(requestId ? { request_id: requestId } : {}),
+	};
 }
 
 /** Preserve status and retry metadata without forwarding provider text or request data. */
@@ -196,7 +231,12 @@ export function withoutRequestData(
 ): ApiError {
 	const { method, url } = error.request;
 	const statusText = STATUS_CODES[error.status] ?? 'Request failed';
-	const code = diagnosticCode(error.body);
+	const body = safeErrorBody(error.body);
+	const code = body?.error.code;
+	const fields = body?.error.details
+		?.map((detail) => detail.field)
+		.filter(Boolean)
+		.join(', ');
 	return new ApiError(
 		{ method, url },
 		{
@@ -204,9 +244,11 @@ export function withoutRequestData(
 			ok: false,
 			status: error.status,
 			statusText,
-			body: code ? { error: { code } } : undefined,
+			body,
 		},
-		`AgentPhone ${error.status}: ${statusText}${code ? ` (${code})` : ''}`,
+		`AgentPhone ${error.status}: ${statusText}${
+			code ? ` (${code}${fields ? `: ${fields}` : ''})` : ''
+		}`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,

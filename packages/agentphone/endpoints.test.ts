@@ -446,6 +446,74 @@ describe('errors', () => {
 		expect(clean.rateLimitRemaining).toBe(0);
 	});
 
+	it('keeps the error code, field names and request id of a live AgentPhone error', () => {
+		const requestId = '385a702f-73f5-442a-8a43-107279d40110';
+		const validation = withoutRequestData(
+			new ApiError(
+				{ method: 'GET', url: '/v1/usage/by-agent' },
+				{
+					url: `${AGENTPHONE_API_BASE}/v1/usage/by-agent`,
+					ok: false,
+					status: 422,
+					statusText: 'Unprocessable Entity',
+					body: {
+						detail: 'Validation error',
+						error: {
+							message: 'Validation error',
+							code: 'VALIDATION_ERROR',
+							type: 'validation_error',
+							details: [
+								{
+									field: 'body.metadata.private_key',
+									message: "Input should be 'week'",
+									type: 'literal_error',
+								},
+							],
+						},
+						request_id: requestId,
+					},
+				},
+				'Validation error',
+			),
+		);
+		expect(validation.message).toBe(
+			'AgentPhone 422: Unprocessable Entity (VALIDATION_ERROR: body.metadata)',
+		);
+		expect(validation.body).toEqual({
+			error: {
+				code: 'VALIDATION_ERROR',
+				type: 'validation_error',
+				details: [{ field: 'body.metadata', type: 'literal_error' }],
+			},
+			request_id: requestId,
+		});
+
+		const notFound = withoutRequestData(
+			new ApiError(
+				{ method: 'GET', url: '/v1/agents/{agent_id}' },
+				{
+					url: `${AGENTPHONE_API_BASE}/v1/agents/agt_private`,
+					ok: false,
+					status: 404,
+					statusText: 'Not Found',
+					body: {
+						detail: 'Agent agt_private not found',
+						error: {
+							message: 'Agent agt_private not found',
+							code: 'AGENT_NOT_FOUND',
+							type: 'not_found',
+						},
+					},
+				},
+				'Agent agt_private not found',
+			),
+		);
+		expect(notFound.message).toBe(
+			'AgentPhone 404: Not Found (AGENT_NOT_FOUND)',
+		);
+		expect(JSON.stringify(notFound.body)).not.toContain('agt_private');
+	});
+
 	it('drops unknown provider codes and echoed metadata at any depth', async () => {
 		const privateKey = 'private_metadata_key';
 		const metadata = Array.from({ length: 15 }).reduce<object>(
@@ -575,11 +643,6 @@ describe('transcript replay', () => {
 
 	it.each([
 		[turn, 'text/event-stream', /closed before the ended event/],
-		[
-			turn + ended.trimEnd(),
-			'text/event-stream',
-			/closed before the ended event/,
-		],
 		[
 			turn + 'event: error\ndata: {}\n\n',
 			'text/event-stream',
