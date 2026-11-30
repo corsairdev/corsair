@@ -155,24 +155,14 @@ async function replayTranscript(
 	} catch {
 		throw new Error('AgentPhone transcript stream is not valid UTF-8');
 	}
-	// SSE dispatches a frame after a blank line. The last event field in a
-	// frame wins and at least one data field is required for dispatch.
-	const frames = text.replace(/\r\n?/g, '\n').split('\n\n');
-	frames.pop();
-	let ended = false;
-	for (const frame of frames) {
-		const lines = frame.split('\n');
-		if (!lines.some((line) => line === 'data' || line.startsWith('data:')))
-			continue;
-		const event = lines
-			.findLast((line) => line.startsWith('event:'))
-			?.slice(6)
-			.replace(/^ /, '');
-		if (event === 'error')
-			throw new Error('AgentPhone transcript stream reported an error');
-		if (event === 'ended') ended = true;
-	}
-	if (!ended)
+	// The stream of a finished call is connected, turn... and ended events.
+	// An error event, or no ended event, means the replay is incomplete.
+	const events = [...text.matchAll(/^event: ?(\S+)\r?$/gm)].map(
+		(match) => match[1],
+	);
+	if (events.includes('error'))
+		throw new Error('AgentPhone transcript stream reported an error');
+	if (!events.includes('ended'))
 		throw new Error(
 			'AgentPhone transcript stream closed before the ended event',
 		);
