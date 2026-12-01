@@ -45,9 +45,14 @@ async function callApi<S extends z.ZodType>(
 	);
 	let parsed: z.output<S>;
 	try {
-		parsed = responseSchema.parse(response);
+		// Corsair's transport returns unsupported JSON media types as text. Nusii
+		// documents JSON:API responses as application/vnd.api+json, so decode that
+		// raw body here while keeping provider data unknown until Zod validates it.
+		const decodedResponse: unknown =
+			typeof response === 'string' ? JSON.parse(response) : response;
+		parsed = responseSchema.parse(decodedResponse);
 	} catch {
-		// Zod errors can include provider-supplied response fields containing PII.
+		// Parsing and schema errors can expose provider-controlled response data.
 		throw new Error('Nusii API response did not match its documented schema');
 	}
 	await logEventFromContext(

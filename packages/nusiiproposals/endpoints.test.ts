@@ -1,4 +1,5 @@
 import * as core from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { makeNusiiProposalsRequest } from './client';
 import {
 	accountMe,
@@ -69,6 +70,43 @@ function buildContext(): NusiiProposalsContext {
 }
 
 const ctx = buildContext();
+
+const clientPageResponse = {
+	data: [
+		{
+			id: '12',
+			type: 'clients',
+			attributes: {
+				email: 'private@example.com',
+				name: 'Alex',
+				surname: null,
+				full_name: 'Alex',
+				business: null,
+				web: null,
+				currency: 'USD',
+				locale: 'en',
+				time_zone: null,
+				pdf_page_size: 'A4',
+				notes: null,
+				client_role: null,
+				telephone: null,
+				address: null,
+				city: null,
+				postcode: null,
+				country: null,
+				state: null,
+				created_at: '2026-12-01T00:00:00Z',
+			},
+		},
+	],
+	meta: {
+		current_page: 1,
+		next_page: null,
+		prev_page: null,
+		total_pages: 1,
+		total_count: 1,
+	},
+};
 
 type ExpectedRequest = {
 	method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -418,21 +456,56 @@ describe('Nusii endpoint routes', () => {
 
 describe('Nusii endpoint privacy', () => {
 	it('logs no request body or client address when an operation succeeds', async () => {
-		mockedRequest.mockResolvedValue({
-			data: [],
-			meta: {
-				current_page: 1,
-				next_page: null,
-				prev_page: null,
-				total_pages: 0,
-				total_count: 0,
-			},
-		});
-		await clientsList(ctx, { email: 'private@example.com' }).catch(
-			() => undefined,
+		mockedRequest.mockReset();
+		mockedRequest.mockResolvedValue(clientPageResponse);
+		const logEvent = jest.mocked(core.logEventFromContext);
+		logEvent.mockReset();
+
+		await clientsList(ctx, { email: 'private@example.com' });
+
+		expect(logEvent).toHaveBeenCalledTimes(1);
+		expect(logEvent).toHaveBeenCalledWith(
+			ctx,
+			'nusiiproposals.clients.list',
+			{},
+			'completed',
 		);
-		const logged = jest.mocked(core.logEventFromContext).mock.calls;
+		const logged = logEvent.mock.calls;
 		expect(JSON.stringify(logged)).not.toContain('private@example.com');
+	});
+
+	it('decodes a raw JSON:API response before validating and returns its envelope', async () => {
+		mockedRequest.mockReset();
+		mockedRequest.mockResolvedValue(JSON.stringify(clientPageResponse));
+
+		await expect(clientsList(ctx, {})).resolves.toEqual(clientPageResponse);
+	});
+
+	it('rejects malformed raw JSON:API response text without exposing its contents', async () => {
+		mockedRequest.mockReset();
+		mockedRequest.mockResolvedValue('{"data":');
+
+		await expect(clientsList(ctx, {})).rejects.toThrow(
+			'Nusii API response did not match its documented schema',
+		);
+	});
+
+	it('preserves HTTP transport errors instead of parsing them as response data', async () => {
+		mockedRequest.mockReset();
+		const apiError = new ApiError(
+			{ method: 'GET', url: '/api/v2/clients' },
+			{
+				url: 'https://app.nusii.com/api/v2/clients',
+				ok: false,
+				status: 500,
+				statusText: 'Internal Server Error',
+				body: 'provider error details',
+			},
+			'Nusii API request failed with HTTP 500',
+		);
+		mockedRequest.mockRejectedValue(apiError);
+
+		await expect(clientsList(ctx, {})).rejects.toBe(apiError);
 	});
 
 	it('rejects invalid input before the network call', async () => {

@@ -162,4 +162,33 @@ describe('makeNusiiProposalsRequest', () => {
 			fetchSpy.mockRestore();
 		}
 	});
+
+	it('returns Nusii JSON:API media bodies as text for plugin-level validation', async () => {
+		const realRequest =
+			jest.requireActual<typeof import('corsair/http')>('corsair/http').request;
+		const responseBody = JSON.stringify({ data: [] });
+		const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(responseBody, {
+				status: 200,
+				headers: { 'Content-Type': 'application/vnd.api+json' },
+			}),
+		);
+		const config: OpenAPIConfig = {
+			BASE: 'https://app.nusii.com',
+			VERSION: 'v2',
+			WITH_CREDENTIALS: false,
+			CREDENTIALS: 'omit',
+		};
+		const options: ApiRequestOptions = {
+			method: 'GET',
+			url: '/api/v2/clients',
+		};
+
+		try {
+			const response: unknown = await realRequest<unknown>(config, options);
+			expect(response).toBe(responseBody);
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
 });
