@@ -4,6 +4,7 @@ import { IntegrationLogo } from '@/components/integrations/integration-logo';
 import { IntegrationStats } from '@/components/integrations/integration-stats';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import { withMcp } from '@/lib/integration-seo';
+import { vendorLink } from '@/lib/vendor-links';
 
 export function IntegrationDetailHero({
 	integration,
@@ -13,6 +14,7 @@ export function IntegrationDetailHero({
 		'id' | 'displayName' | 'blurb' | 'counts'
 	>;
 }) {
+	const link = vendorLink(integration.id);
 	return (
 		<section className="pb-10 pt-8 md:pb-12 md:pt-10">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
@@ -45,6 +47,16 @@ export function IntegrationDetailHero({
 						<p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#1c1c1c99]">
 							{integration.blurb}
 						</p>
+						{link ? (
+							<a
+								href={link.url}
+								target="_blank"
+								rel="noopener"
+								className="mt-3 inline-flex items-center gap-1 font-[family-name:var(--landing-font-mono)] text-[12px] text-[#1c1c1c99] underline decoration-[#1c1c1c33] underline-offset-4 transition-colors hover:text-[#1c1c1c]"
+							>
+								{link.label} ↗
+							</a>
+						) : null}
 					</div>
 				</div>
 			</div>

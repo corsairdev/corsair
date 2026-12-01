@@ -74,21 +74,36 @@ export type ItemsGetInput = z.infer<typeof ItemsGetInputSchema>;
 export const ItemsGetResponseSchema = VaultItemSchema;
 export type ItemsGetResponse = z.infer<typeof ItemsGetResponseSchema>;
 
+// The item categories 1Password Connect documents, except DOCUMENT (an item
+// built around a file) and CUSTOM. The service account path maps each one to
+// the SDK's category.
+export const ItemCategorySchema = z.enum([
+	'LOGIN',
+	'PASSWORD',
+	'SECURE_NOTE',
+	'DATABASE',
+	'CREDIT_CARD',
+	'MEMBERSHIP',
+	'PASSPORT',
+	'SOFTWARE_LICENSE',
+	'OUTDOOR_LICENSE',
+	'API_CREDENTIAL',
+	'IDENTITY',
+	'SERVER',
+	'WIRELESS_ROUTER',
+	'BANK_ACCOUNT',
+	'DRIVER_LICENSE',
+	'REWARD_PROGRAM',
+	'EMAIL_ACCOUNT',
+	'SOCIAL_SECURITY_NUMBER',
+	'MEDICAL_RECORD',
+	'SSH_KEY',
+]);
+
 export const ItemsCreateInputSchema = z.object({
 	vaultId: z.string(),
 	title: z.string(),
-	category: z.enum([
-		'LOGIN',
-		'PASSWORD',
-		'SECURE_NOTE',
-		'DATABASE',
-		'CREDIT_CARD',
-		'MEMBERSHIP',
-		'PASSPORT',
-		'SOFTWARE_LICENSE',
-		'OUTDOOR_LICENSE',
-		'API_CREDENTIAL',
-	]),
+	category: ItemCategorySchema,
 	urls: z.array(ItemUrlSchema).optional(),
 	fields: z.array(ItemFieldSchema).optional(),
 });
@@ -101,18 +116,7 @@ export const ItemsUpdateInputSchema = z.object({
 	vaultId: z.string(),
 	id: z.string(),
 	title: z.string(),
-	category: z.enum([
-		'LOGIN',
-		'PASSWORD',
-		'SECURE_NOTE',
-		'DATABASE',
-		'CREDIT_CARD',
-		'MEMBERSHIP',
-		'PASSPORT',
-		'SOFTWARE_LICENSE',
-		'OUTDOOR_LICENSE',
-		'API_CREDENTIAL',
-	]),
+	category: ItemCategorySchema,
 	urls: z.array(ItemUrlSchema).optional(),
 	fields: z.array(ItemFieldSchema).optional(),
 });

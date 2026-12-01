@@ -1,16 +1,20 @@
 ---
 title: "Paystack plugin"
 sidebarTitle: "Overview"
-description: "Payments, customers, transfers, and storefronts on the Paystack API."
+description: "Paystack is a payments platform for African markets. This plugin starts checkouts and verifies transactions, manages customers including risk actions, creates and updates plans, subscribes customers and enables or disables subscriptions, issues refunds, and receives charge and transfer webhooks verified under either documented HMAC-SHA512 signature scheme."
 ---
 
-Use **Paystack** through Corsair: one client, typed API calls.
+Use **Paystack** through Corsair: one client, typed API calls, and incoming webhooks.
 
-The secret key is a Bearer token. GET /bank with an invalid bearer returned HTTP 200 and the public bank list. GET /balance from this network returned Cloudflare 1010, so a private-route 401 was not measured. Emails, account numbers, and authorization codes are not returned or stored.
+Authenticate with the secret key from Developers &gt; API Keys & Webhooks (sk_test_ for test, sk_live_ for live); the plugin sends it as an Authorization Bearer token. Amounts are in the currency subunit (kobo for NGN, pesewas for GHS).
+Paystack answers some validation failures with HTTP 200 and status false in the body; the plugin turns those into errors so a caller never reads them as data. Some routes documented on the site (charge authorization, partial debit, timeline, totals, export, customer identification and direct debit, transfers, verification, payment pages) are not part of this plugin.
+Webhook deliveries come in two documented schemes: the legacy x-paystack-signature header (HMAC-SHA512 of the raw body keyed with your secret key) and the current Paystack-Signature header (t=...,v1=..., keyed with the whsec_ signing secret, 300-second timestamp tolerance). The plugin verifies whichever scheme a delivery uses; pass the matching secret as webhookSecret. Paystack delivers only from 52.31.139.75, 52.49.173.169 and 52.214.14.220.
+Every operation is described in the official docs: https://paystack.com/docs/api/
 
 **What you get:**
 
-- 112 typed API operations
+- 21 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -96,29 +100,38 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List banks**
+**Verify a transaction**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.paystack.api.banks.list({});
+await tenant.paystack.api.transactions.verify({ reference: '7PVGX8MEk85tgeEpVDtD' });
 ```
 
 
-**`applePay.unregisterApplePayDomain`**
+**Start a checkout**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.paystack.api.applePay.unregisterApplePayDomain({});
+await tenant.paystack.api.transactions.initialize({ amount: '10000', email: 'john.doe@example.com' });
 ```
 
 
 See the full list on the [API](/plugins/paystack/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/paystack/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/paystack/api">
     Every `paystack.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/paystack/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

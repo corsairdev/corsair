@@ -10,6 +10,7 @@ export default defineConfig({
 	splitting: true,
 	minify: true,
 	outDir: 'dist',
-	external: ['corsair', 'zod'],
+	// The SDK loads its WebAssembly core from its own package: never bundle it.
+	external: ['corsair', 'zod', '@1password/sdk'],
 	entry: ['index.ts'],
 });

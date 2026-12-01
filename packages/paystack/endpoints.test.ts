@@ -1,1010 +1,154 @@
-import { ApiError, request } from 'corsair/http';
-import type { PaystackContext } from './context';
+import { logEventFromContext } from 'corsair/core';
 import {
-	addressVerificationListStatesAvs,
-	applePayListDomains,
-	applePayUnregisterApplePayDomain,
-	balanceFetch,
-	balanceFetchLedger,
-	banksList,
-	banksValidateAccount,
-	bulkChargesFetchBulkChargeBatch,
-	bulkChargesInitiateBulkCharge,
-	bulkChargesListBulkChargeBatches,
-	bulkChargesListChargesInBatch,
-	bulkChargesPauseBulkCharge,
-	bulkChargesResumeBulkChargeBatch,
-	chargesCheckPending,
-	chargesCreate,
-	chargesSubmitPhone,
-	countriesList,
-	customersCreate,
-	customersDeactivateAuthorization,
-	customersFetch,
-	customersFetchMandateAuthorizations,
-	customersInitializeAuthorization,
-	customersList,
-	customersSetRiskAction,
-	customersUpdate,
-	customersValidate,
-	decisionsResolveCardBin,
-	directDebitListMandateAuthorizations,
-	directDebitTriggerDirectDebitActivationCharge,
-	disputesList,
-	integrationFetchPaymentSessionTimeout,
-	integrationUpdatePaymentSessionTimeout,
-	ordersFetchProduct,
-	ordersList,
-	ordersValidate,
-	pagesAddProducts,
-	pagesCheckSlugAvailability,
-	pagesCreatePayment,
-	pagesFetchPayment,
-	pagesListPayment,
-	pagesUpdatePayment,
-	paymentRequestsArchivePaymentRequest,
-	paymentRequestsCreatePaymentRequest,
-	paymentRequestsFetchPaymentRequest,
-	paymentRequestsFinalizePaymentRequest,
-	paymentRequestsGetPaymentRequestTotals,
-	paymentRequestsListPaymentRequests,
-	paymentRequestsSendPaymentRequestNotification,
-	paymentRequestsUpdatePaymentRequest,
-	paymentRequestsVerifyPaymentRequest,
-	plansCreate,
-	plansFetch,
-	plansList,
-	plansUpdate,
-	productsDelete,
-	productsFetch,
-	productsList,
-	productsUpdate,
-	refundsCreate,
-	refundsFetch,
-	refundsList,
-	settlementsList,
-	splitsAddSubaccount,
-	splitsCreate,
-	splitsFetch,
-	splitsList,
-	splitsRemoveSubaccountFrom,
-	splitsUpdate,
-	storefrontsAddProducts,
-	storefrontsCreate,
-	storefrontsDelete,
-	storefrontsDuplicate,
-	storefrontsFetch,
-	storefrontsFetchOrders,
-	storefrontsList,
-	storefrontsListProducts,
-	storefrontsPublish,
-	storefrontsUpdate,
-	storefrontsVerifySlug,
-	subaccountsCreate,
-	subaccountsFetch,
-	subaccountsList,
-	subaccountsUpdate,
-	subscriptionsDisable,
-	subscriptionsFetch,
-	subscriptionsGenerateUpdateLink,
-	subscriptionsList,
-	subscriptionsSendUpdateLink,
-	transactionsExport,
-	transactionsFetch,
-	transactionsFetchTimeline,
-	transactionsGetTotals,
-	transactionsInitialize,
-	transactionsList,
-	transactionsVerify,
-	transferRecipientsCreateBulkTransferRecipient,
-	transferRecipientsCreateTransferRecipient,
-	transferRecipientsDeleteTransferRecipient,
-	transferRecipientsFetchTransferRecipient,
-	transferRecipientsListTransferRecipients,
-	transferRecipientsUpdateTransferRecipient,
-	transfersDisableOtp,
-	transfersEnableOtpRequirement,
-	transfersList,
-	transfersResendOtp,
-	virtualTerminalsAddSplitCodeVirtualTerminal,
-	virtualTerminalsAssignDestinationVirtualTerminal,
-	virtualTerminalsCreateVirtualTerminal,
-	virtualTerminalsDeactivateVirtualTerminal,
-	virtualTerminalsFetchVirtualTerminal,
-	virtualTerminalsListVirtualTerminals,
-	virtualTerminalsUnassignDestinationFromVirtualTerminal,
+	Customers,
+	Plans,
+	Refunds,
+	Subscriptions,
+	Transactions,
 } from './endpoints';
+import {
+	customer,
+	initializedTransaction,
+	refund,
+	subscription,
+	transaction,
+} from './test-fixtures';
 
-jest.mock('corsair/core', () => {
-	const actual = jest.requireActual('corsair/core');
-	return {
-		...actual,
-		logEventFromContext: jest.fn().mockResolvedValue(undefined),
-	};
-});
-jest.mock('corsair/http', () => {
-	const actual = jest.requireActual('corsair/http');
-	return { ...actual, request: jest.fn() };
-});
+jest.mock('corsair/core', () => ({
+	...jest.requireActual('corsair/core'),
+	logEventFromContext: jest.fn().mockResolvedValue(null),
+}));
 
-const mockRequest = jest.mocked(request);
+const mockLog = jest.mocked(logEventFromContext);
+const API_KEY = 'sk_test_paystack';
 
-function context(key?: string): PaystackContext {
-	return { key } as unknown as PaystackContext;
+// never parameters: every concrete endpoint is assignable to this because
+// parameters are contravariant.
+// unknown: each endpoint returns its own output type, so the shared return
+// has no narrower type.
+type AnyEndpoint = (ctx: never, input: never) => Promise<unknown>;
+
+// unknown: negative cases pass values no schema accepts.
+function invoke(endpoint: AnyEndpoint, input: unknown) {
+	return endpoint({ key: API_KEY, options: {} } as never, input as never);
 }
 
-const calls = [
-	{
-		id: 'pages.addProducts',
-		method: 'POST',
-		path: '/page/abc/product',
-		sample: { id: 'abc', product: ['abc'] },
-		fn: pagesAddProducts,
-	},
-	{
-		id: 'storefronts.addProducts',
-		method: 'POST',
-		path: '/storefront/abc/product',
-		sample: { id: 'abc', products: [1] },
-		fn: storefrontsAddProducts,
-	},
-	{
-		id: 'virtualTerminals.addSplitCodeVirtualTerminal',
-		method: 'PUT',
-		path: '/virtual_terminal/abc/split_code',
-		sample: { code: 'abc', split_code: 'abc' },
-		fn: virtualTerminalsAddSplitCodeVirtualTerminal,
-	},
-	{
-		id: 'splits.addSubaccount',
-		method: 'POST',
-		path: '/split/abc/subaccount/add',
-		sample: { id: 'abc' },
-		fn: splitsAddSubaccount,
-	},
-	{
-		id: 'paymentRequests.archivePaymentRequest',
-		method: 'POST',
-		path: '/paymentrequest/archive/abc',
-		sample: { id: 'abc' },
-		fn: paymentRequestsArchivePaymentRequest,
-	},
-	{
-		id: 'virtualTerminals.assignDestinationVirtualTerminal',
-		method: 'POST',
-		path: '/virtual_terminal/abc/destination/assign',
-		sample: { code: 'abc', destinations: [{}] },
-		fn: virtualTerminalsAssignDestinationVirtualTerminal,
-	},
-	{
-		id: 'transferRecipients.createBulkTransferRecipient',
-		method: 'POST',
-		path: '/transferrecipient/bulk',
-		sample: { batch: ['abc'] },
-		fn: transferRecipientsCreateBulkTransferRecipient,
-	},
-	{
-		id: 'charges.checkPending',
-		method: 'GET',
-		path: '/charge/abc',
-		sample: { reference: 'abc' },
-		fn: chargesCheckPending,
-	},
-	{
-		id: 'pages.checkSlugAvailability',
-		method: 'GET',
-		path: '/page/check_slug_availability/abc',
-		sample: { slug: 'abc' },
-		fn: pagesCheckSlugAvailability,
-	},
-	{
-		id: 'charges.create',
-		method: 'POST',
-		path: '/charge',
-		sample: { email: 'user@example.com', amount: 'abc' },
-		fn: chargesCreate,
-	},
-	{
-		id: 'customers.create',
-		method: 'POST',
-		path: '/customer',
-		sample: { email: 'user@example.com' },
-		fn: customersCreate,
-	},
-	{
-		id: 'pages.createPayment',
-		method: 'POST',
-		path: '/page',
-		sample: { name: 'abc' },
-		fn: pagesCreatePayment,
-	},
-	{
-		id: 'paymentRequests.createPaymentRequest',
-		method: 'POST',
-		path: '/paymentrequest',
-		sample: { customer: 'abc' },
-		fn: paymentRequestsCreatePaymentRequest,
-	},
-	{
-		id: 'plans.create',
-		method: 'POST',
-		path: '/plan',
-		sample: { name: 'abc', amount: 1, interval: 'abc' },
-		fn: plansCreate,
-	},
-	{
-		id: 'refunds.create',
-		method: 'POST',
-		path: '/refund',
-		sample: { transaction: 'abc' },
-		fn: refundsCreate,
-	},
-	{
-		id: 'splits.create',
-		method: 'POST',
-		path: '/split',
-		sample: { name: 'abc', type: 'abc', subaccounts: ['abc'], currency: 'abc' },
-		fn: splitsCreate,
-	},
-	{
-		id: 'storefronts.create',
-		method: 'POST',
-		path: '/storefront',
-		sample: { name: 'abc', slug: 'abc', currency: 'abc' },
-		fn: storefrontsCreate,
-	},
-	{
-		id: 'subaccounts.create',
-		method: 'POST',
-		path: '/subaccount',
-		sample: {
-			business_name: 'abc',
-			settlement_bank: 'abc',
-			account_number: 'abc',
-			percentage_charge: 1,
-		},
-		fn: subaccountsCreate,
-	},
-	{
-		id: 'transferRecipients.createTransferRecipient',
-		method: 'POST',
-		path: '/transferrecipient',
-		sample: {
-			type: 'abc',
-			name: 'abc',
-			account_number: 'abc',
-			bank_code: 'abc',
-		},
-		fn: transferRecipientsCreateTransferRecipient,
-	},
-	{
-		id: 'virtualTerminals.createVirtualTerminal',
-		method: 'POST',
-		path: '/virtual_terminal',
-		sample: { name: 'abc', destinations: [{}] },
-		fn: virtualTerminalsCreateVirtualTerminal,
-	},
-	{
-		id: 'customers.deactivateAuthorization',
-		method: 'POST',
-		path: '/customer/deactivate_authorization',
-		sample: { authorization_code: 'abc' },
-		fn: customersDeactivateAuthorization,
-	},
-	{
-		id: 'virtualTerminals.deactivateVirtualTerminal',
-		method: 'PUT',
-		path: '/virtual_terminal/abc/deactivate',
-		sample: { code: 'abc' },
-		fn: virtualTerminalsDeactivateVirtualTerminal,
-	},
-	{
-		id: 'products.delete',
-		method: 'DELETE',
-		path: '/product/abc',
-		sample: { id: 'abc' },
-		fn: productsDelete,
-	},
-	{
-		id: 'storefronts.delete',
-		method: 'DELETE',
-		path: '/storefront/abc',
-		sample: { id: 'abc' },
-		fn: storefrontsDelete,
-	},
-	{
-		id: 'transferRecipients.deleteTransferRecipient',
-		method: 'DELETE',
-		path: '/transferrecipient/abc',
-		sample: { code: 'abc' },
-		fn: transferRecipientsDeleteTransferRecipient,
-	},
-	{
-		id: 'transfers.disableOtp',
-		method: 'POST',
-		path: '/transfer/disable_otp',
-		sample: {},
-		fn: transfersDisableOtp,
-	},
-	{
-		id: 'subscriptions.disable',
-		method: 'POST',
-		path: '/subscription/disable',
-		sample: { code: 'abc', token: 'abc' },
-		fn: subscriptionsDisable,
-	},
-	{
-		id: 'storefronts.duplicate',
-		method: 'POST',
-		path: '/storefront/abc/duplicate',
-		sample: { id: 'abc' },
-		fn: storefrontsDuplicate,
-	},
-	{
-		id: 'transfers.enableOtpRequirement',
-		method: 'POST',
-		path: '/transfer/enable_otp',
-		sample: {},
-		fn: transfersEnableOtpRequirement,
-	},
-	{
-		id: 'transactions.export',
-		method: 'GET',
-		path: '/transaction/export',
-		sample: {},
-		fn: transactionsExport,
-	},
-	{
-		id: 'balance.fetch',
-		method: 'GET',
-		path: '/balance',
-		sample: {},
-		fn: balanceFetch,
-	},
-	{
-		id: 'bulkCharges.fetchBulkChargeBatch',
-		method: 'GET',
-		path: '/bulkcharge/abc',
-		sample: { code: 'abc' },
-		fn: bulkChargesFetchBulkChargeBatch,
-	},
-	{
-		id: 'customers.fetch',
-		method: 'GET',
-		path: '/customer/abc',
-		sample: { code: 'abc' },
-		fn: customersFetch,
-	},
-	{
-		id: 'customers.fetchMandateAuthorizations',
-		method: 'GET',
-		path: '/customer/abc/directdebit-mandate-authorizations',
-		sample: { id: 'abc' },
-		fn: customersFetchMandateAuthorizations,
-	},
-	{
-		id: 'pages.fetchPayment',
-		method: 'GET',
-		path: '/page/abc',
-		sample: { id: 'abc' },
-		fn: pagesFetchPayment,
-	},
-	{
-		id: 'paymentRequests.fetchPaymentRequest',
-		method: 'GET',
-		path: '/paymentrequest/abc',
-		sample: { id: 'abc' },
-		fn: paymentRequestsFetchPaymentRequest,
-	},
-	{
-		id: 'integration.fetchPaymentSessionTimeout',
-		method: 'GET',
-		path: '/integration/payment_session_timeout',
-		sample: {},
-		fn: integrationFetchPaymentSessionTimeout,
-	},
-	{
-		id: 'plans.fetch',
-		method: 'GET',
-		path: '/plan/abc',
-		sample: { code: 'abc' },
-		fn: plansFetch,
-	},
-	{
-		id: 'products.fetch',
-		method: 'GET',
-		path: '/product/abc',
-		sample: { id: 'abc' },
-		fn: productsFetch,
-	},
-	{
-		id: 'orders.fetchProduct',
-		method: 'GET',
-		path: '/order/product/abc',
-		sample: { id: 'abc' },
-		fn: ordersFetchProduct,
-	},
-	{
-		id: 'refunds.fetch',
-		method: 'GET',
-		path: '/refund/abc',
-		sample: { id: 'abc' },
-		fn: refundsFetch,
-	},
-	{
-		id: 'splits.fetch',
-		method: 'GET',
-		path: '/split/abc',
-		sample: { id: 'abc' },
-		fn: splitsFetch,
-	},
-	{
-		id: 'storefronts.fetch',
-		method: 'GET',
-		path: '/storefront/abc',
-		sample: { id: 'abc' },
-		fn: storefrontsFetch,
-	},
-	{
-		id: 'storefronts.fetchOrders',
-		method: 'GET',
-		path: '/storefront/abc/order',
-		sample: { id: 'abc' },
-		fn: storefrontsFetchOrders,
-	},
-	{
-		id: 'subaccounts.fetch',
-		method: 'GET',
-		path: '/subaccount/abc',
-		sample: { code: 'abc' },
-		fn: subaccountsFetch,
-	},
-	{
-		id: 'subscriptions.fetch',
-		method: 'GET',
-		path: '/subscription/abc',
-		sample: { code: 'abc' },
-		fn: subscriptionsFetch,
-	},
-	{
-		id: 'transactions.fetch',
-		method: 'GET',
-		path: '/transaction/abc',
-		sample: { id: 'abc' },
-		fn: transactionsFetch,
-	},
-	{
-		id: 'transactions.fetchTimeline',
-		method: 'GET',
-		path: '/transaction/timeline/abc',
-		sample: { id: 'abc' },
-		fn: transactionsFetchTimeline,
-	},
-	{
-		id: 'transferRecipients.fetchTransferRecipient',
-		method: 'GET',
-		path: '/transferrecipient/abc',
-		sample: { code: 'abc' },
-		fn: transferRecipientsFetchTransferRecipient,
-	},
-	{
-		id: 'virtualTerminals.fetchVirtualTerminal',
-		method: 'GET',
-		path: '/virtual_terminal/abc',
-		sample: { code: 'abc' },
-		fn: virtualTerminalsFetchVirtualTerminal,
-	},
-	{
-		id: 'balance.fetchLedger',
-		method: 'GET',
-		path: '/balance/ledger',
-		sample: {},
-		fn: balanceFetchLedger,
-	},
-	{
-		id: 'paymentRequests.finalizePaymentRequest',
-		method: 'POST',
-		path: '/paymentrequest/finalize/abc',
-		sample: { id: 'abc' },
-		fn: paymentRequestsFinalizePaymentRequest,
-	},
-	{
-		id: 'subscriptions.generateUpdateLink',
-		method: 'GET',
-		path: '/subscription/abc/manage/link',
-		sample: { code: 'abc' },
-		fn: subscriptionsGenerateUpdateLink,
-	},
-	{
-		id: 'paymentRequests.getPaymentRequestTotals',
-		method: 'GET',
-		path: '/paymentrequest/totals',
-		sample: {},
-		fn: paymentRequestsGetPaymentRequestTotals,
-	},
-	{
-		id: 'transactions.getTotals',
-		method: 'GET',
-		path: '/transaction/totals',
-		sample: {},
-		fn: transactionsGetTotals,
-	},
-	{
-		id: 'customers.initializeAuthorization',
-		method: 'POST',
-		path: '/customer/authorization/initialize',
-		sample: { email: 'user@example.com', channel: 'abc' },
-		fn: customersInitializeAuthorization,
-	},
-	{
-		id: 'transactions.initialize',
-		method: 'POST',
-		path: '/transaction/initialize',
-		sample: { email: 'user@example.com', amount: 1 },
-		fn: transactionsInitialize,
-	},
-	{
-		id: 'bulkCharges.initiateBulkCharge',
-		method: 'POST',
-		path: '/bulkcharge',
-		sample: {},
-		fn: bulkChargesInitiateBulkCharge,
-	},
-	{
-		id: 'applePay.listDomains',
-		method: 'GET',
-		path: '/apple-pay/domain',
-		sample: {},
-		fn: applePayListDomains,
-	},
-	{
-		id: 'banks.list',
-		method: 'GET',
-		path: '/bank',
-		sample: {},
-		fn: banksList,
-	},
-	{
-		id: 'bulkCharges.listBulkChargeBatches',
-		method: 'GET',
-		path: '/bulkcharge',
-		sample: {},
-		fn: bulkChargesListBulkChargeBatches,
-	},
-	{
-		id: 'bulkCharges.listChargesInBatch',
-		method: 'GET',
-		path: '/bulkcharge/abc/charges',
-		sample: { code: 'abc' },
-		fn: bulkChargesListChargesInBatch,
-	},
-	{
-		id: 'customers.list',
-		method: 'GET',
-		path: '/customer',
-		sample: {},
-		fn: customersList,
-	},
-	{
-		id: 'disputes.list',
-		method: 'GET',
-		path: '/dispute',
-		sample: {},
-		fn: disputesList,
-	},
-	{
-		id: 'directDebit.listMandateAuthorizations',
-		method: 'GET',
-		path: '/directdebit/mandate-authorizations',
-		sample: {},
-		fn: directDebitListMandateAuthorizations,
-	},
-	{
-		id: 'orders.list',
-		method: 'GET',
-		path: '/order',
-		sample: {},
-		fn: ordersList,
-	},
-	{
-		id: 'pages.listPayment',
-		method: 'GET',
-		path: '/page',
-		sample: {},
-		fn: pagesListPayment,
-	},
-	{
-		id: 'paymentRequests.listPaymentRequests',
-		method: 'GET',
-		path: '/paymentrequest',
-		sample: {},
-		fn: paymentRequestsListPaymentRequests,
-	},
-	{
-		id: 'plans.list',
-		method: 'GET',
-		path: '/plan',
-		sample: {},
-		fn: plansList,
-	},
-	{
-		id: 'products.list',
-		method: 'GET',
-		path: '/product',
-		sample: {},
-		fn: productsList,
-	},
-	{
-		id: 'refunds.list',
-		method: 'GET',
-		path: '/refund',
-		sample: {},
-		fn: refundsList,
-	},
-	{
-		id: 'settlements.list',
-		method: 'GET',
-		path: '/settlement',
-		sample: {},
-		fn: settlementsList,
-	},
-	{
-		id: 'splits.list',
-		method: 'GET',
-		path: '/split',
-		sample: {},
-		fn: splitsList,
-	},
-	{
-		id: 'storefronts.listProducts',
-		method: 'GET',
-		path: '/storefront/abc/product',
-		sample: { id: 'abc' },
-		fn: storefrontsListProducts,
-	},
-	{
-		id: 'storefronts.list',
-		method: 'GET',
-		path: '/storefront',
-		sample: {},
-		fn: storefrontsList,
-	},
-	{
-		id: 'subaccounts.list',
-		method: 'GET',
-		path: '/subaccount',
-		sample: {},
-		fn: subaccountsList,
-	},
-	{
-		id: 'subscriptions.list',
-		method: 'GET',
-		path: '/subscription',
-		sample: {},
-		fn: subscriptionsList,
-	},
-	{
-		id: 'transactions.list',
-		method: 'GET',
-		path: '/transaction',
-		sample: {},
-		fn: transactionsList,
-	},
-	{
-		id: 'transferRecipients.listTransferRecipients',
-		method: 'GET',
-		path: '/transferrecipient',
-		sample: {},
-		fn: transferRecipientsListTransferRecipients,
-	},
-	{
-		id: 'transfers.list',
-		method: 'GET',
-		path: '/transfer',
-		sample: {},
-		fn: transfersList,
-	},
-	{
-		id: 'virtualTerminals.listVirtualTerminals',
-		method: 'GET',
-		path: '/virtual_terminal',
-		sample: {},
-		fn: virtualTerminalsListVirtualTerminals,
-	},
-	{
-		id: 'countries.list',
-		method: 'GET',
-		path: '/country',
-		sample: {},
-		fn: countriesList,
-	},
-	{
-		id: 'addressVerification.listStatesAvs',
-		method: 'GET',
-		path: '/address_verification/states',
-		sample: {},
-		fn: addressVerificationListStatesAvs,
-	},
-	{
-		id: 'bulkCharges.pauseBulkCharge',
-		method: 'GET',
-		path: '/bulkcharge/pause/abc',
-		sample: { code: 'abc' },
-		fn: bulkChargesPauseBulkCharge,
-	},
-	{
-		id: 'storefronts.publish',
-		method: 'POST',
-		path: '/storefront/abc/publish',
-		sample: { id: 'abc' },
-		fn: storefrontsPublish,
-	},
-	{
-		id: 'splits.removeSubaccountFrom',
-		method: 'POST',
-		path: '/split/abc/subaccount/remove',
-		sample: { id: 'abc' },
-		fn: splitsRemoveSubaccountFrom,
-	},
-	{
-		id: 'transfers.resendOtp',
-		method: 'POST',
-		path: '/transfer/resend_otp',
-		sample: { transfer_code: 'abc', reason: 'abc' },
-		fn: transfersResendOtp,
-	},
-	{
-		id: 'decisions.resolveCardBin',
-		method: 'GET',
-		path: '/decision/bin/abc',
-		sample: { bin: 'abc' },
-		fn: decisionsResolveCardBin,
-	},
-	{
-		id: 'bulkCharges.resumeBulkChargeBatch',
-		method: 'GET',
-		path: '/bulkcharge/resume/abc',
-		sample: { code: 'abc' },
-		fn: bulkChargesResumeBulkChargeBatch,
-	},
-	{
-		id: 'paymentRequests.sendPaymentRequestNotification',
-		method: 'POST',
-		path: '/paymentrequest/notify/abc',
-		sample: { id: 'abc' },
-		fn: paymentRequestsSendPaymentRequestNotification,
-	},
-	{
-		id: 'subscriptions.sendUpdateLink',
-		method: 'POST',
-		path: '/subscription/abc/manage/email',
-		sample: { code: 'abc' },
-		fn: subscriptionsSendUpdateLink,
-	},
-	{
-		id: 'customers.setRiskAction',
-		method: 'POST',
-		path: '/customer/set_risk_action',
-		sample: { customer: 'abc' },
-		fn: customersSetRiskAction,
-	},
-	{
-		id: 'charges.submitPhone',
-		method: 'POST',
-		path: '/charge/submit_phone',
-		sample: { phone: 'abc', reference: 'abc' },
-		fn: chargesSubmitPhone,
-	},
-	{
-		id: 'directDebit.triggerDirectDebitActivationCharge',
-		method: 'PUT',
-		path: '/directdebit/activation-charge',
-		sample: { customer_ids: [1] },
-		fn: directDebitTriggerDirectDebitActivationCharge,
-	},
-	{
-		id: 'virtualTerminals.unassignDestinationFromVirtualTerminal',
-		method: 'POST',
-		path: '/virtual_terminal/abc/destination/unassign',
-		sample: { code: 'abc', targets: ['abc'] },
-		fn: virtualTerminalsUnassignDestinationFromVirtualTerminal,
-	},
-	{
-		id: 'applePay.unregisterApplePayDomain',
-		method: 'DELETE',
-		path: '/apple-pay/domain',
-		sample: { domainName: 'abc' },
-		fn: applePayUnregisterApplePayDomain,
-	},
-	{
-		id: 'customers.update',
-		method: 'PUT',
-		path: '/customer/abc',
-		sample: { code: 'abc' },
-		fn: customersUpdate,
-	},
-	{
-		id: 'pages.updatePayment',
-		method: 'PUT',
-		path: '/page/abc',
-		sample: { id: 'abc' },
-		fn: pagesUpdatePayment,
-	},
-	{
-		id: 'paymentRequests.updatePaymentRequest',
-		method: 'PUT',
-		path: '/paymentrequest/abc',
-		sample: { id: 'abc' },
-		fn: paymentRequestsUpdatePaymentRequest,
-	},
-	{
-		id: 'integration.updatePaymentSessionTimeout',
-		method: 'PUT',
-		path: '/integration/payment_session_timeout',
-		sample: { timeout: 'abc' },
-		fn: integrationUpdatePaymentSessionTimeout,
-	},
-	{
-		id: 'plans.update',
-		method: 'PUT',
-		path: '/plan/abc',
-		sample: { code: 'abc' },
-		fn: plansUpdate,
-	},
-	{
-		id: 'products.update',
-		method: 'PUT',
-		path: '/product/abc',
-		sample: { id: 'abc' },
-		fn: productsUpdate,
-	},
-	{
-		id: 'splits.update',
-		method: 'PUT',
-		path: '/split/abc',
-		sample: { id: 'abc' },
-		fn: splitsUpdate,
-	},
-	{
-		id: 'storefronts.update',
-		method: 'PUT',
-		path: '/storefront/abc',
-		sample: { id: 'abc' },
-		fn: storefrontsUpdate,
-	},
-	{
-		id: 'subaccounts.update',
-		method: 'PUT',
-		path: '/subaccount/abc',
-		sample: { code: 'abc' },
-		fn: subaccountsUpdate,
-	},
-	{
-		id: 'transferRecipients.updateTransferRecipient',
-		method: 'PUT',
-		path: '/transferrecipient/abc',
-		sample: { code: 'abc' },
-		fn: transferRecipientsUpdateTransferRecipient,
-	},
-	{
-		id: 'banks.validateAccount',
-		method: 'POST',
-		path: '/bank/validate',
-		sample: {
-			account_name: 'abc',
-			account_number: 'abc',
-			account_type: 'abc',
-			bank_code: 'abc',
-			country_code: 'abc',
-			document_type: 'abc',
-		},
-		fn: banksValidateAccount,
-	},
-	{
-		id: 'customers.validate',
-		method: 'POST',
-		path: '/customer/abc/identification',
-		sample: {
-			code: 'abc',
-			first_name: 'abc',
-			last_name: 'abc',
-			type: 'abc',
-			country: 'abc',
-			bvn: 'abc',
-			bank_code: 'abc',
-			account_number: 'abc',
-		},
-		fn: customersValidate,
-	},
-	{
-		id: 'orders.validate',
-		method: 'GET',
-		path: '/order/abc/validate',
-		sample: { code: 'abc' },
-		fn: ordersValidate,
-	},
-	{
-		id: 'paymentRequests.verifyPaymentRequest',
-		method: 'GET',
-		path: '/paymentrequest/verify/abc',
-		sample: { id: 'abc' },
-		fn: paymentRequestsVerifyPaymentRequest,
-	},
-	{
-		id: 'storefronts.verifySlug',
-		method: 'GET',
-		path: '/storefront/verify/abc',
-		sample: { slug: 'abc' },
-		fn: storefrontsVerifySlug,
-	},
-	{
-		id: 'transactions.verify',
-		method: 'GET',
-		path: '/transaction/verify/abc',
-		sample: { reference: 'abc' },
-		fn: transactionsVerify,
-	},
-];
+let fetchMock: jest.SpyInstance;
 
-const secretBody = {
-	status: true,
-	message: 'ok',
-	data: {
-		id: 9,
-		status: 'success',
-		email: 'hidden@example.com',
-		account_number: '0123456789',
-		authorization: { authorization_code: 'AUTH_secret' },
-	},
-};
+// unknown: response bodies are arbitrary JSON.
+function respond(body: unknown, status = 200) {
+	fetchMock.mockResolvedValueOnce(
+		new Response(body === undefined ? null : JSON.stringify(body), {
+			status,
+			headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+		}),
+	);
+}
 
-describe('paystack endpoints', () => {
-	beforeEach(() => {
-		jest.clearAllMocks();
+// unknown: a rejection can be any value until the message check narrows it.
+async function rejects(
+	endpoint: AnyEndpoint,
+	input: unknown,
+	match: string,
+): Promise<void> {
+	await expect(invoke(endpoint, input)).rejects.toThrow(match);
+}
+
+beforeEach(() => {
+	fetchMock = jest.spyOn(globalThis, 'fetch');
+	mockLog.mockClear();
+});
+
+afterEach(() => {
+	fetchMock.mockRestore();
+});
+
+describe('output parsing', () => {
+	it('parses an initialized checkout', async () => {
+		respond(initializedTransaction);
+		const result = (await invoke(Transactions.initialize, {
+			amount: '10000',
+			email: 'john.doe@example.com',
+		})) as { data: { authorization_url?: string } };
+		expect(result.data.authorization_url).toContain('checkout.paystack.com');
 	});
 
-	it('covers all 112 catalog operations', () => {
-		expect(calls).toHaveLength(112);
+	it('parses a verified transaction with its authorization', async () => {
+		respond({ status: true, message: 'ok', data: transaction });
+		const result = (await invoke(Transactions.verify, {
+			reference: '7PVGX8MEk85tgeEpVDtD',
+		})) as { data: { status?: string } };
+		expect(result.data.status).toBe('success');
 	});
 
-	it.each(calls)('$id calls $method $path and drops secrets', async (call) => {
-		mockRequest.mockResolvedValue(secretBody);
-		const run = call.fn as (
-			ctx: PaystackContext,
-			input: unknown,
-		) => Promise<{ status: boolean }>;
-		const result = await run(context('sk_test'), call.sample);
-		expect(JSON.stringify(result)).not.toContain('hidden@example.com');
-		expect(JSON.stringify(result)).not.toContain('0123456789');
-		expect(JSON.stringify(result)).not.toContain('AUTH_secret');
-		expect(result.status).toBe(true);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: call.method,
-			url: call.path,
-		});
+	it('parses a customer with its code', async () => {
+		respond({ status: true, message: 'ok', data: customer });
+		const result = (await invoke(Customers.get, {
+			emailOrCode: 'john.doe@example.com',
+		})) as { data: { customer_code?: string } };
+		expect(result.data.customer_code).toBe('CUS_1idh4psjybv');
 	});
 
-	it('strips the provider body from an HTTP 401', async () => {
-		const error = new ApiError(
-			{ method: 'GET', url: '/balance' },
-			{
-				url: 'https://api.paystack.co/balance',
-				ok: false,
-				status: 401,
-				statusText: 'Unauthorized',
-				body: { message: 'secret body' },
-			},
-			'unauthorized',
+	it('parses a subscription with its plan', async () => {
+		respond({ status: true, message: 'ok', data: subscription });
+		const result = (await invoke(Subscriptions.get, {
+			idOrCode: 'SUB_vsy260vl9vvrcv9',
+		})) as { data: { plan?: { plan_code?: string } } };
+		expect(result.data.plan?.plan_code).toBe('PLN_0peioxfhpn');
+	});
+
+	it('parses a refund', async () => {
+		respond({ status: true, message: 'ok', data: refund });
+		const result = (await invoke(Refunds.get, { refundId: 1088 })) as {
+			data: { status?: string };
+		};
+		expect(result.data.status).toBe('pending');
+	});
+
+	it('rejects a customer with no id', async () => {
+		respond({ status: true, message: 'ok', data: { email: 'x@example.com' } });
+		await rejects(Customers.get, { emailOrCode: 'x@example.com' }, 'id');
+	});
+});
+
+describe('input validation', () => {
+	it('rejects a plan whose interval the API does not document', async () => {
+		await rejects(
+			Plans.create,
+			{ name: 'X', amount: 1000, interval: 'every_now_and_then' },
+			'interval',
 		);
-		mockRequest.mockRejectedValue(error);
-		await expect(balanceFetch(context('sk_test'), {})).rejects.toMatchObject({
-			status: 401,
-			body: undefined,
-		});
+	});
+
+	it('rejects a refund reference with the wrong characters', async () => {
+		await rejects(
+			Refunds.create,
+			{ transaction: '1', reference: 'short!ref' },
+			'8-64 characters',
+		);
+	});
+
+	it('rejects a risk action outside the documented values', async () => {
+		await rejects(
+			Customers.setRiskAction,
+			{ customer: 'CUS_1', risk_action: 'ban' },
+			'risk_action',
+		);
+	});
+});
+
+describe('status-false 200 answers', () => {
+	it('rejects a 200 whose body says status false', async () => {
+		respond({ status: false, message: 'Plan not found' });
+		await rejects(Plans.get, { idOrCode: 'PLN_missing' }, 'Plan not found');
+	});
+
+	it('rejects a subscription enable that reports failure inside a 200', async () => {
+		respond({ status: false, message: 'Invalid token' });
+		await rejects(
+			Subscriptions.enable,
+			{ code: 'SUB_x', token: 'bad' },
+			'Invalid token',
+		);
 	});
 });

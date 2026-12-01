@@ -1,1277 +1,757 @@
 import { z } from 'zod';
 
-const PublicRowSchema = z.object({
-	id: z.string().optional(),
-	code: z.string().optional(),
-	status: z.string().optional(),
-	reference: z.string().optional(),
-	currency: z.string().optional(),
-	amount: z.number().optional(),
-	domain: z.string().optional(),
-	slug: z.string().optional(),
-	type: z.string().optional(),
-});
-
-export const PaystackResultSchema = z.object({
-	status: z.boolean(),
-	message: z.string(),
-	data: z.union([PublicRowSchema, z.array(PublicRowSchema)]).optional(),
-});
-
-export type PaystackResult = z.infer<typeof PaystackResultSchema>;
-
-export const PagesAddproductsInputSchema = z.object({
-	id: z.string().min(1),
-	product: z.array(z.string()),
-});
-export type PagesAddproductsInput = z.infer<typeof PagesAddproductsInputSchema>;
-
-export const StorefrontsAddproductsInputSchema = z.object({
-	id: z.string().min(1),
-	products: z.array(z.number().int()),
-});
-export type StorefrontsAddproductsInput = z.infer<
-	typeof StorefrontsAddproductsInputSchema
->;
-
-export const VirtualterminalsAddsplitcodevirtualterminalInputSchema = z.object({
-	code: z.string().min(1),
-	split_code: z.string().min(1),
-});
-export type VirtualterminalsAddsplitcodevirtualterminalInput = z.infer<
-	typeof VirtualterminalsAddsplitcodevirtualterminalInputSchema
->;
-
-export const SplitsAddsubaccountInputSchema = z.object({
-	id: z.string().min(1),
-	subaccount: z.string().min(1).optional(),
-	share: z.string().min(1).optional(),
-});
-export type SplitsAddsubaccountInput = z.infer<
-	typeof SplitsAddsubaccountInputSchema
->;
-
-export const PaymentrequestsArchivepaymentrequestInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type PaymentrequestsArchivepaymentrequestInput = z.infer<
-	typeof PaymentrequestsArchivepaymentrequestInputSchema
->;
-
-export const VirtualterminalsAssigndestinationvirtualterminalInputSchema =
-	z.object({
-		code: z.string().min(1),
-		destinations: z.array(z.record(z.string(), z.unknown())),
-	});
-export type VirtualterminalsAssigndestinationvirtualterminalInput = z.infer<
-	typeof VirtualterminalsAssigndestinationvirtualterminalInputSchema
->;
-
-export const TransferrecipientsCreatebulktransferrecipientInputSchema =
-	z.object({
-		batch: z.array(z.string()),
-	});
-export type TransferrecipientsCreatebulktransferrecipientInput = z.infer<
-	typeof TransferrecipientsCreatebulktransferrecipientInputSchema
->;
-
-export const ChargesCheckpendingInputSchema = z.object({
-	reference: z.string().min(1),
-});
-export type ChargesCheckpendingInput = z.infer<
-	typeof ChargesCheckpendingInputSchema
->;
-
-export const PagesCheckslugavailabilityInputSchema = z.object({
-	slug: z.string().min(1),
-});
-export type PagesCheckslugavailabilityInput = z.infer<
-	typeof PagesCheckslugavailabilityInputSchema
->;
-
-export const ChargesCreateInputSchema = z.object({
-	email: z.string().min(1),
-	amount: z.string().min(1),
-	authorization_code: z.string().min(1).optional(),
-	pin: z.string().min(1).optional(),
-	reference: z.string().min(1).optional(),
-	birthday: z.string().min(1).optional(),
-	device_id: z.string().min(1).optional(),
-	metadata: z.record(z.string(), z.unknown()).optional(),
-	bank: z.record(z.string(), z.unknown()).optional(),
-	mobile_money: z.record(z.string(), z.unknown()).optional(),
-	ussd: z.record(z.string(), z.unknown()).optional(),
-	eft: z.record(z.string(), z.unknown()).optional(),
-});
-export type ChargesCreateInput = z.infer<typeof ChargesCreateInputSchema>;
-
-export const CustomersCreateInputSchema = z.object({
-	email: z.string().min(1),
-	first_name: z.string().min(1).optional(),
-	last_name: z.string().min(1).optional(),
-	phone: z.string().min(1).optional(),
-	metadata: z.string().min(1).optional(),
-});
-export type CustomersCreateInput = z.infer<typeof CustomersCreateInputSchema>;
-
-export const PagesCreatepaymentInputSchema = z.object({
-	name: z.string().min(1),
-	description: z.string().min(1).optional(),
-	amount: z.number().int().optional(),
-	currency: z.string().min(1).optional(),
-	slug: z.string().min(1).optional(),
-	type: z.string().min(1).optional(),
-	plan: z.string().min(1).optional(),
-	fixed_amount: z.boolean().optional(),
-	split_code: z.string().min(1).optional(),
-	metadata: z.record(z.string(), z.unknown()).optional(),
-	redirect_url: z.string().min(1).optional(),
-	success_message: z.string().min(1).optional(),
-	notification_email: z.string().min(1).optional(),
-	collect_phone: z.boolean().optional(),
-	custom_fields: z.array(z.record(z.string(), z.unknown())).optional(),
-});
-export type PagesCreatepaymentInput = z.infer<
-	typeof PagesCreatepaymentInputSchema
->;
-
-export const PaymentrequestsCreatepaymentrequestInputSchema = z.object({
-	customer: z.string().min(1),
-	amount: z.number().int().optional(),
-	currency: z.string().min(1).optional(),
-	due_date: z.string().min(1).optional(),
-	description: z.string().min(1).optional(),
-	line_items: z.array(z.record(z.string(), z.unknown())).optional(),
-	tax: z.array(z.record(z.string(), z.unknown())).optional(),
-	send_notification: z.boolean().optional(),
-	draft: z.boolean().optional(),
-	has_invoice: z.boolean().optional(),
-	invoice_number: z.number().int().optional(),
-	split_code: z.string().min(1).optional(),
-});
-export type PaymentrequestsCreatepaymentrequestInput = z.infer<
-	typeof PaymentrequestsCreatepaymentrequestInputSchema
->;
-
-export const PlansCreateInputSchema = z.object({
-	name: z.string().min(1),
-	amount: z.number().int(),
-	interval: z.string().min(1),
-	description: z.string().min(1).optional(),
-	send_invoices: z.boolean().optional(),
-	send_sms: z.boolean().optional(),
-	currency: z.string().min(1).optional(),
-	invoice_limit: z.number().int().optional(),
-});
-export type PlansCreateInput = z.infer<typeof PlansCreateInputSchema>;
-
-export const RefundsCreateInputSchema = z.object({
-	transaction: z.string().min(1),
-	amount: z.number().int().optional(),
-	currency: z.string().min(1).optional(),
-	customer_note: z.string().min(1).optional(),
-	merchant_note: z.string().min(1).optional(),
-});
-export type RefundsCreateInput = z.infer<typeof RefundsCreateInputSchema>;
-
-export const SplitsCreateInputSchema = z.object({
-	name: z.string().min(1),
-	type: z.string().min(1),
-	subaccounts: z.array(z.string()),
-	currency: z.string().min(1),
-	bearer_type: z.string().min(1).optional(),
-	bearer_subaccount: z.string().min(1).optional(),
-});
-export type SplitsCreateInput = z.infer<typeof SplitsCreateInputSchema>;
-
-export const StorefrontsCreateInputSchema = z.object({
-	name: z.string().min(1),
-	slug: z.string().min(1),
-	currency: z.string().min(1),
-	description: z.string().min(1).optional(),
-});
-export type StorefrontsCreateInput = z.infer<
-	typeof StorefrontsCreateInputSchema
->;
-
-export const SubaccountsCreateInputSchema = z.object({
-	business_name: z.string().min(1),
-	settlement_bank: z.string().min(1),
-	account_number: z.string().min(1),
-	percentage_charge: z.number(),
-	description: z.string().min(1).optional(),
-	primary_contact_email: z.string().min(1).optional(),
-	primary_contact_name: z.string().min(1).optional(),
-	primary_contact_phone: z.string().min(1).optional(),
-	metadata: z.string().min(1).optional(),
-});
-export type SubaccountsCreateInput = z.infer<
-	typeof SubaccountsCreateInputSchema
->;
-
-export const TransferrecipientsCreatetransferrecipientInputSchema = z.object({
-	type: z.string().min(1),
-	name: z.string().min(1),
-	account_number: z.string().min(1),
-	bank_code: z.string().min(1),
-	description: z.string().min(1).optional(),
-	currency: z.string().min(1).optional(),
-	authorization_code: z.string().min(1).optional(),
-	metadata: z.record(z.string(), z.unknown()).optional(),
-});
-export type TransferrecipientsCreatetransferrecipientInput = z.infer<
-	typeof TransferrecipientsCreatetransferrecipientInputSchema
->;
-
-export const VirtualterminalsCreatevirtualterminalInputSchema = z.object({
-	name: z.string().min(1),
-	destinations: z.array(z.record(z.string(), z.unknown())),
-	split_code: z.string().min(1).optional(),
-	metadata: z.record(z.string(), z.unknown()).optional(),
-});
-export type VirtualterminalsCreatevirtualterminalInput = z.infer<
-	typeof VirtualterminalsCreatevirtualterminalInputSchema
->;
-
-export const CustomersDeactivateauthorizationInputSchema = z.object({
-	authorization_code: z.string().min(1),
-});
-export type CustomersDeactivateauthorizationInput = z.infer<
-	typeof CustomersDeactivateauthorizationInputSchema
->;
-
-export const VirtualterminalsDeactivatevirtualterminalInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type VirtualterminalsDeactivatevirtualterminalInput = z.infer<
-	typeof VirtualterminalsDeactivatevirtualterminalInputSchema
->;
-
-export const ProductsDeleteInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type ProductsDeleteInput = z.infer<typeof ProductsDeleteInputSchema>;
-
-export const StorefrontsDeleteInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type StorefrontsDeleteInput = z.infer<
-	typeof StorefrontsDeleteInputSchema
->;
-
-export const TransferrecipientsDeletetransferrecipientInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type TransferrecipientsDeletetransferrecipientInput = z.infer<
-	typeof TransferrecipientsDeletetransferrecipientInputSchema
->;
-
-export const TransfersDisableotpInputSchema = z.object({});
-export type TransfersDisableotpInput = z.infer<
-	typeof TransfersDisableotpInputSchema
->;
-
-export const SubscriptionsDisableInputSchema = z.object({
-	code: z.string().min(1),
-	token: z.string().min(1),
-});
-export type SubscriptionsDisableInput = z.infer<
-	typeof SubscriptionsDisableInputSchema
->;
-
-export const StorefrontsDuplicateInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type StorefrontsDuplicateInput = z.infer<
-	typeof StorefrontsDuplicateInputSchema
->;
-
-export const TransfersEnableotprequirementInputSchema = z.object({});
-export type TransfersEnableotprequirementInput = z.infer<
-	typeof TransfersEnableotprequirementInputSchema
->;
-
-export const TransactionsExportInputSchema = z.object({
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-	status: z.string().min(1).optional(),
-	customer: z.number().optional(),
-	subaccount_code: z.string().min(1).optional(),
-	settlement: z.number().int().optional(),
-});
-export type TransactionsExportInput = z.infer<
-	typeof TransactionsExportInputSchema
->;
-
-export const BalanceFetchInputSchema = z.object({});
-export type BalanceFetchInput = z.infer<typeof BalanceFetchInputSchema>;
-
-export const BulkchargesFetchbulkchargebatchInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type BulkchargesFetchbulkchargebatchInput = z.infer<
-	typeof BulkchargesFetchbulkchargebatchInputSchema
->;
-
-export const CustomersFetchInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type CustomersFetchInput = z.infer<typeof CustomersFetchInputSchema>;
-
-export const CustomersFetchmandateauthorizationsInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type CustomersFetchmandateauthorizationsInput = z.infer<
-	typeof CustomersFetchmandateauthorizationsInputSchema
->;
-
-export const PagesFetchpaymentInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type PagesFetchpaymentInput = z.infer<
-	typeof PagesFetchpaymentInputSchema
->;
-
-export const PaymentrequestsFetchpaymentrequestInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type PaymentrequestsFetchpaymentrequestInput = z.infer<
-	typeof PaymentrequestsFetchpaymentrequestInputSchema
->;
-
-export const IntegrationFetchpaymentsessiontimeoutInputSchema = z.object({});
-export type IntegrationFetchpaymentsessiontimeoutInput = z.infer<
-	typeof IntegrationFetchpaymentsessiontimeoutInputSchema
->;
-
-export const PlansFetchInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type PlansFetchInput = z.infer<typeof PlansFetchInputSchema>;
-
-export const ProductsFetchInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type ProductsFetchInput = z.infer<typeof ProductsFetchInputSchema>;
-
-export const OrdersFetchproductInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type OrdersFetchproductInput = z.infer<
-	typeof OrdersFetchproductInputSchema
->;
-
-export const RefundsFetchInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type RefundsFetchInput = z.infer<typeof RefundsFetchInputSchema>;
-
-export const SplitsFetchInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type SplitsFetchInput = z.infer<typeof SplitsFetchInputSchema>;
-
-export const StorefrontsFetchInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type StorefrontsFetchInput = z.infer<typeof StorefrontsFetchInputSchema>;
-
-export const StorefrontsFetchordersInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type StorefrontsFetchordersInput = z.infer<
-	typeof StorefrontsFetchordersInputSchema
->;
-
-export const SubaccountsFetchInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type SubaccountsFetchInput = z.infer<typeof SubaccountsFetchInputSchema>;
-
-export const SubscriptionsFetchInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type SubscriptionsFetchInput = z.infer<
-	typeof SubscriptionsFetchInputSchema
->;
-
-export const TransactionsFetchInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type TransactionsFetchInput = z.infer<
-	typeof TransactionsFetchInputSchema
->;
-
-export const TransactionsFetchtimelineInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type TransactionsFetchtimelineInput = z.infer<
-	typeof TransactionsFetchtimelineInputSchema
->;
-
-export const TransferrecipientsFetchtransferrecipientInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type TransferrecipientsFetchtransferrecipientInput = z.infer<
-	typeof TransferrecipientsFetchtransferrecipientInputSchema
->;
-
-export const VirtualterminalsFetchvirtualterminalInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type VirtualterminalsFetchvirtualterminalInput = z.infer<
-	typeof VirtualterminalsFetchvirtualterminalInputSchema
->;
-
-export const BalanceFetchledgerInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type BalanceFetchledgerInput = z.infer<
-	typeof BalanceFetchledgerInputSchema
->;
-
-export const PaymentrequestsFinalizepaymentrequestInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type PaymentrequestsFinalizepaymentrequestInput = z.infer<
-	typeof PaymentrequestsFinalizepaymentrequestInputSchema
->;
-
-export const SubscriptionsGenerateupdatelinkInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type SubscriptionsGenerateupdatelinkInput = z.infer<
-	typeof SubscriptionsGenerateupdatelinkInputSchema
->;
-
-export const PaymentrequestsGetpaymentrequesttotalsInputSchema = z.object({});
-export type PaymentrequestsGetpaymentrequesttotalsInput = z.infer<
-	typeof PaymentrequestsGetpaymentrequesttotalsInputSchema
->;
-
-export const TransactionsGettotalsInputSchema = z.object({
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type TransactionsGettotalsInput = z.infer<
-	typeof TransactionsGettotalsInputSchema
->;
-
-export const CustomersInitializeauthorizationInputSchema = z.object({
-	email: z.string().min(1),
-	channel: z.string().min(1),
-	callback_url: z.string().min(1).optional(),
-	account: z.record(z.string(), z.unknown()).optional(),
-	address: z.record(z.string(), z.unknown()).optional(),
-});
-export type CustomersInitializeauthorizationInput = z.infer<
-	typeof CustomersInitializeauthorizationInputSchema
->;
-
-export const TransactionsInitializeInputSchema = z.object({
-	email: z.string().min(1),
-	amount: z.number().int(),
-	currency: z.string().min(1).optional(),
-	reference: z.string().min(1).optional(),
-	channels: z.array(z.string()).optional(),
-	callback_url: z.string().min(1).optional(),
-	plan: z.string().min(1).optional(),
-	invoice_limit: z.number().int().optional(),
-	split_code: z.string().min(1).optional(),
-	split: z.record(z.string(), z.unknown()).optional(),
-	subaccount: z.string().min(1).optional(),
-	transaction_charge: z.string().min(1).optional(),
-	bearer: z.string().min(1).optional(),
-	label: z.string().min(1).optional(),
-	metadata: z.record(z.string(), z.unknown()).optional(),
-});
-export type TransactionsInitializeInput = z.infer<
-	typeof TransactionsInitializeInputSchema
->;
-
-export const BulkchargesInitiatebulkchargeInputSchema = z.object({});
-export type BulkchargesInitiatebulkchargeInput = z.infer<
-	typeof BulkchargesInitiatebulkchargeInputSchema
->;
-
-export const ApplepayListdomainsInputSchema = z.object({
-	use_cursor: z.boolean().optional(),
-	next: z.string().min(1).optional(),
-	previous: z.string().min(1).optional(),
-});
-export type ApplepayListdomainsInput = z.infer<
-	typeof ApplepayListdomainsInputSchema
->;
-
-export const BanksListInputSchema = z.object({
-	country: z.string().min(1).optional(),
-	pay_with_bank_transfer: z.boolean().optional(),
-	use_cursor: z.boolean().optional(),
-	perPage: z.number().int().optional(),
-	next: z.string().min(1).optional(),
-	previous: z.string().min(1).optional(),
-	gateway: z.string().min(1).optional(),
-});
-export type BanksListInput = z.infer<typeof BanksListInputSchema>;
-
-export const BulkchargesListbulkchargebatchesInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	status: z.string().min(1).optional(),
-});
-export type BulkchargesListbulkchargebatchesInput = z.infer<
-	typeof BulkchargesListbulkchargebatchesInputSchema
->;
-
-export const BulkchargesListchargesinbatchInputSchema = z.object({
-	code: z.string().min(1),
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	status: z.string().min(1).optional(),
-});
-export type BulkchargesListchargesinbatchInput = z.infer<
-	typeof BulkchargesListchargesinbatchInputSchema
->;
-
-export const CustomersListInputSchema = z.object({
-	use_cursor: z.boolean().optional(),
-	next: z.string().min(1).optional(),
-	previous: z.string().min(1).optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-	perPage: z.string().min(1).optional(),
-	page: z.string().min(1).optional(),
-});
-export type CustomersListInput = z.infer<typeof CustomersListInputSchema>;
-
-export const DisputesListInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	status: z.string().min(1).optional(),
-	transaction: z.string().min(1).optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type DisputesListInput = z.infer<typeof DisputesListInputSchema>;
-
-export const DirectdebitListmandateauthorizationsInputSchema = z.object({
-	cursor: z.string().min(1).optional(),
-	status: z.string().min(1).optional(),
-	per_page: z.number().int().optional(),
-});
-export type DirectdebitListmandateauthorizationsInput = z.infer<
-	typeof DirectdebitListmandateauthorizationsInputSchema
->;
-
-export const OrdersListInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type OrdersListInput = z.infer<typeof OrdersListInputSchema>;
-
-export const PagesListpaymentInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type PagesListpaymentInput = z.infer<typeof PagesListpaymentInputSchema>;
-
-export const PaymentrequestsListpaymentrequestsInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	customer: z.string().min(1).optional(),
-	status: z.string().min(1).optional(),
-	currency: z.string().min(1).optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type PaymentrequestsListpaymentrequestsInput = z.infer<
-	typeof PaymentrequestsListpaymentrequestsInputSchema
->;
-
-export const PlansListInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	interval: z.string().min(1).optional(),
-	amount: z.number().int().optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type PlansListInput = z.infer<typeof PlansListInputSchema>;
-
-export const ProductsListInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	active: z.boolean().optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type ProductsListInput = z.infer<typeof ProductsListInputSchema>;
-
-export const RefundsListInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type RefundsListInput = z.infer<typeof RefundsListInputSchema>;
-
-export const SettlementsListInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-});
-export type SettlementsListInput = z.infer<typeof SettlementsListInputSchema>;
-
-export const SplitsListInputSchema = z.object({
-	name: z.string().min(1).optional(),
-	active: z.boolean().optional(),
-	per_page: z.number().int().optional(),
-	page: z.number().int().optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-	subaccount_code: z.string().min(1).optional(),
-});
-export type SplitsListInput = z.infer<typeof SplitsListInputSchema>;
-
-export const StorefrontsListproductsInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type StorefrontsListproductsInput = z.infer<
-	typeof StorefrontsListproductsInputSchema
->;
-
-export const StorefrontsListInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	status: z.string().min(1).optional(),
-});
-export type StorefrontsListInput = z.infer<typeof StorefrontsListInputSchema>;
-
-export const SubaccountsListInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	active: z.boolean().optional(),
-});
-export type SubaccountsListInput = z.infer<typeof SubaccountsListInputSchema>;
-
-export const SubscriptionsListInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-	plan: z.string().min(1).optional(),
-	customer: z.string().min(1).optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-});
-export type SubscriptionsListInput = z.infer<
-	typeof SubscriptionsListInputSchema
->;
-
-export const TransactionsListInputSchema = z.object({
-	use_cursor: z.boolean().optional(),
-	next: z.string().min(1).optional(),
-	previous: z.string().min(1).optional(),
-	per_page: z.number().int().optional(),
-	page: z.number().int().optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-	status: z.string().min(1).optional(),
-	source: z.string().min(1).optional(),
-	terminal_id: z.string().min(1).optional(),
-	virtual_account_number: z.string().min(1).optional(),
-	customer_code: z.string().min(1).optional(),
-	amount: z.number().int().optional(),
-	settlement: z.number().int().optional(),
-	channel: z.string().min(1).optional(),
-	subaccount_code: z.string().min(1).optional(),
-	split_code: z.string().min(1).optional(),
-});
-export type TransactionsListInput = z.infer<typeof TransactionsListInputSchema>;
-
-export const TransferrecipientsListtransferrecipientsInputSchema = z.object({
-	use_cursor: z.boolean().optional(),
-	next: z.string().min(1).optional(),
-	previous: z.string().min(1).optional(),
-	per_page: z.number().int().optional(),
-	page: z.number().int().optional(),
-});
-export type TransferrecipientsListtransferrecipientsInput = z.infer<
-	typeof TransferrecipientsListtransferrecipientsInputSchema
->;
-
-export const TransfersListInputSchema = z.object({
-	use_cursor: z.boolean().optional(),
-	next: z.string().min(1).optional(),
-	previous: z.string().min(1).optional(),
-	per_page: z.number().int().optional(),
-	page: z.number().int().optional(),
-	from: z.string().min(1).optional(),
-	to: z.string().min(1).optional(),
-	recipient: z.string().min(1).optional(),
-	status: z.string().min(1).optional(),
-});
-export type TransfersListInput = z.infer<typeof TransfersListInputSchema>;
-
-export const VirtualterminalsListvirtualterminalsInputSchema = z.object({
-	perPage: z.number().int().optional(),
-	page: z.number().int().optional(),
-});
-export type VirtualterminalsListvirtualterminalsInput = z.infer<
-	typeof VirtualterminalsListvirtualterminalsInputSchema
->;
-
-export const CountriesListInputSchema = z.object({});
-export type CountriesListInput = z.infer<typeof CountriesListInputSchema>;
-
-export const AddressverificationListstatesavsInputSchema = z.object({
-	type: z.string().min(1).optional(),
-	country: z.string().min(1).optional(),
-	currency: z.string().min(1).optional(),
-});
-export type AddressverificationListstatesavsInput = z.infer<
-	typeof AddressverificationListstatesavsInputSchema
->;
-
-export const BulkchargesPausebulkchargeInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type BulkchargesPausebulkchargeInput = z.infer<
-	typeof BulkchargesPausebulkchargeInputSchema
->;
-
-export const StorefrontsPublishInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type StorefrontsPublishInput = z.infer<
-	typeof StorefrontsPublishInputSchema
->;
-
-export const SplitsRemovesubaccountfromInputSchema = z.object({
-	id: z.string().min(1),
-	subaccount: z.string().min(1).optional(),
-	share: z.string().min(1).optional(),
-});
-export type SplitsRemovesubaccountfromInput = z.infer<
-	typeof SplitsRemovesubaccountfromInputSchema
->;
-
-export const TransfersResendotpInputSchema = z.object({
-	transfer_code: z.string().min(1),
-	reason: z.string().min(1),
-});
-export type TransfersResendotpInput = z.infer<
-	typeof TransfersResendotpInputSchema
->;
-
-export const DecisionsResolvecardbinInputSchema = z.object({
-	bin: z.string().min(1),
-});
-export type DecisionsResolvecardbinInput = z.infer<
-	typeof DecisionsResolvecardbinInputSchema
->;
-
-export const BulkchargesResumebulkchargebatchInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type BulkchargesResumebulkchargebatchInput = z.infer<
-	typeof BulkchargesResumebulkchargebatchInputSchema
->;
-
-export const PaymentrequestsSendpaymentrequestnotificationInputSchema =
-	z.object({
-		id: z.string().min(1),
-	});
-export type PaymentrequestsSendpaymentrequestnotificationInput = z.infer<
-	typeof PaymentrequestsSendpaymentrequestnotificationInputSchema
->;
-
-export const SubscriptionsSendupdatelinkInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type SubscriptionsSendupdatelinkInput = z.infer<
-	typeof SubscriptionsSendupdatelinkInputSchema
->;
-
-export const CustomersSetriskactionInputSchema = z.object({
-	customer: z.string().min(1),
-	risk_action: z.string().min(1).optional(),
-});
-export type CustomersSetriskactionInput = z.infer<
-	typeof CustomersSetriskactionInputSchema
->;
-
-export const ChargesSubmitphoneInputSchema = z.object({
-	phone: z.string().min(1),
-	reference: z.string().min(1),
-});
-export type ChargesSubmitphoneInput = z.infer<
-	typeof ChargesSubmitphoneInputSchema
->;
-
-export const DirectdebitTriggerdirectdebitactivationchargeInputSchema =
-	z.object({
-		customer_ids: z.array(z.number().int()),
-	});
-export type DirectdebitTriggerdirectdebitactivationchargeInput = z.infer<
-	typeof DirectdebitTriggerdirectdebitactivationchargeInputSchema
->;
-
-export const VirtualterminalsUnassigndestinationfromvirtualterminalInputSchema =
-	z.object({
-		code: z.string().min(1),
-		targets: z.array(z.string()),
-	});
-export type VirtualterminalsUnassigndestinationfromvirtualterminalInput =
-	z.infer<
-		typeof VirtualterminalsUnassigndestinationfromvirtualterminalInputSchema
+// ── Shared building blocks ─────────────────────────────────────────────────
+
+const LIST_META_SCHEMA = z
+	.object({
+		total: z.number().nullish().describe('Total records across pages'),
+		page: z.number().nullish().describe('Page returned'),
+		perPage: z.number().nullish().describe('Records per page'),
+		pageCount: z.number().nullish().describe('Total number of pages'),
+		next: z
+			.string()
+			.nullish()
+			.describe('Opaque cursor for the next page (cursor paging), not a URL'),
+		previous: z
+			.string()
+			.nullish()
+			.describe(
+				'Opaque cursor for the previous page (cursor paging), not a URL',
+			),
+	})
+	.loose();
+
+/** Wraps a paged result in the documented { status, message, data, meta } envelope. */
+function pagedOutput<Item extends z.ZodType>(item: Item, label: string) {
+	return z
+		.object({
+			status: z.boolean().describe('Whether the request succeeded'),
+			message: z.string().describe('Response summary'),
+			data: z.array(item).describe(`${label} on this page`),
+			meta: LIST_META_SCHEMA,
+		})
+		.loose();
+}
+
+const pagingParams = {
+	perPage: z
+		.number()
+		.int()
+		.min(1)
+		.max(500)
+		.optional()
+		.describe('Records per page; default 50'),
+	page: z.number().int().min(1).optional().describe('Page number'),
+};
+
+/** A transaction as Paystack returns it. */
+export const TransactionSchema = z
+	.object({
+		id: z.number().describe('Transaction id'),
+		reference: z.string().nullish().describe('Unique transaction reference'),
+		amount: z.number().nullish().describe('Amount in the currency subunit'),
+		currency: z.string().nullish().describe('Transaction currency'),
+		status: z
+			.string()
+			.nullish()
+			.describe('Transaction status, e.g. success, failed, abandoned'),
+		gateway_response: z.string().nullish().describe('Gateway response message'),
+		channel: z.string().nullish().describe('Payment channel, e.g. card, bank'),
+		customer: z
+			.object({
+				id: z.number().nullish().describe('Customer id'),
+				email: z.string().nullish().describe('Customer email'),
+			})
+			.loose()
+			.nullish()
+			.describe('The customer the transaction belongs to'),
+		authorization: z
+			.object({
+				authorization_code: z
+					.string()
+					.nullish()
+					.describe('Code to charge this authorization again'),
+			})
+			.loose()
+			.nullish()
+			.describe('The card or bank authorization used'),
+		created_at: z.string().nullish().describe('Creation timestamp'),
+	})
+	.loose()
+	.describe('A Paystack transaction');
+export type Transaction = z.infer<typeof TransactionSchema>;
+
+export const CustomerSchema = z
+	.object({
+		id: z.number().describe('Customer id'),
+		email: z.string().describe('Customer email address'),
+		customer_code: z
+			.string()
+			.nullish()
+			.describe('Customer code, e.g.CUS_xxxxxx'),
+		first_name: z.string().nullish().describe('First name'),
+		last_name: z.string().nullish().describe('Last name'),
+		phone: z.string().nullish().describe('Phone number'),
+		risk_action: z
+			.string()
+			.nullish()
+			.describe('Risk action, e.g. default, allow, deny'),
+		created_at: z.string().nullish().describe('Creation timestamp'),
+	})
+	.loose()
+	.describe('A Paystack customer');
+export type Customer = z.infer<typeof CustomerSchema>;
+
+export const PlanSchema = z
+	.object({
+		id: z.number().describe('Plan id'),
+		plan_code: z.string().nullish().describe('Plan code, e.g. PLN_xxxxxx'),
+		name: z.string().nullish().describe('Plan name'),
+		amount: z.number().nullish().describe('Amount in the currency subunit'),
+		interval: z.string().nullish().describe('Billing interval, e.g. monthly'),
+		description: z.string().nullish().describe('Plan description'),
+		currency: z.string().nullish().describe('Plan currency'),
+		created_at: z.string().nullish().describe('Creation timestamp'),
+	})
+	.loose()
+	.describe('A Paystack plan');
+export type Plan = z.infer<typeof PlanSchema>;
+
+export const SubscriptionSchema = z
+	.object({
+		id: z.number().describe('Subscription id'),
+		subscription_code: z
+			.string()
+			.nullish()
+			.describe('Subscription code, e.g. SUB_xxxxxx'),
+		status: z
+			.string()
+			.nullish()
+			.describe('Subscription status, e.g. active, cancelled'),
+		next_payment_date: z
+			.string()
+			.nullish()
+			.describe('When the next debit runs'),
+		email_token: z
+			.string()
+			.nullish()
+			.describe('Token used to manage the subscription'),
+		customer: z
+			.object({
+				id: z.number().nullish().describe('Customer id'),
+				email: z.string().nullish().describe('Customer email'),
+			})
+			.loose()
+			.nullish()
+			.describe('The subscriber'),
+		plan: PlanSchema.nullish().describe('The plan the subscription is on'),
+	})
+	.loose()
+	.describe('A Paystack subscription');
+export type Subscription = z.infer<typeof SubscriptionSchema>;
+
+export const RefundSchema = z
+	.object({
+		id: z.number().describe('Refund id'),
+		transaction_reference: z
+			.string()
+			.nullish()
+			.describe('Reference of the refunded transaction'),
+		amount: z
+			.number()
+			.nullish()
+			.describe('Refunded amount in the currency subunit'),
+		currency: z.string().nullish().describe('Refund currency'),
+		status: z
+			.string()
+			.nullish()
+			.describe('Refund status, e.g. pending, processing, completed'),
+		customer_note: z.string().nullish().describe('Note shown to the customer'),
+		merchant_note: z
+			.string()
+			.nullish()
+			.describe('Note recorded for the merchant'),
+		created_at: z.string().nullish().describe('Creation timestamp'),
+	})
+	.loose()
+	.describe('A Paystack refund');
+export type Refund = z.infer<typeof RefundSchema>;
+
+const DATETIME_REGEX =
+	/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+const isoDatetime = z
+	.string()
+	.regex(
+		DATETIME_REGEX,
+		'Expected an ISO 8601 datetime like 2025-06-01T00:30:13+01:00',
+	);
+
+// ── transactions ───────────────────────────────────────────────────────────
+
+export const InitializeTransactionInputSchema = z
+	.object({
+		amount: z.string().min(1).describe('Amount in the currency subunit'),
+		email: z.string().email().describe('Customer email address'),
+		channels: z
+			.array(
+				z.enum([
+					'card',
+					'bank',
+					'apple_pay',
+					'ussd',
+					'qr',
+					'mobile_money',
+					'bank_transfer',
+					'eft',
+					'capitec_pay',
+					'payattitude',
+				]),
+			)
+			.optional()
+			.describe('Payment channels to allow'),
+		currency: z
+			.string()
+			.optional()
+			.describe('Currency the transaction is charged in'),
+		reference: z
+			.string()
+			.optional()
+			.describe('Your unique transaction reference'),
+		callback_url: z
+			.string()
+			.url()
+			.optional()
+			.describe('Where the checkout redirects after payment'),
+		plan: z
+			.string()
+			.optional()
+			.describe('Plan code to charge the customer for'),
+		metadata: z
+			// unknown: metadata is caller-defined key/value data, so the record
+			// cannot be stricter.
+			.record(z.string(), z.unknown())
+			.optional()
+			.describe('Custom data returned with the transaction'),
+	})
+	.describe(
+		'Start a checkout: the answer carries the authorization_url to redirect to',
+	);
+export type InitializeTransactionInput = z.infer<
+	typeof InitializeTransactionInputSchema
+>;
+
+export const InitializeTransactionOutputSchema = z
+	.object({
+		status: z.boolean(),
+		message: z.string(),
+		data: z
+			.object({
+				authorization_url: z
+					.string()
+					.describe('URL to redirect the customer to'),
+				access_code: z
+					.string()
+					.describe('Code used with the inline JS library'),
+				reference: z.string().describe('Transaction reference'),
+			})
+			.loose(),
+	})
+	.loose()
+	.describe('The started checkout');
+export type InitializeTransactionOutput = z.infer<
+	typeof InitializeTransactionOutputSchema
+>;
+
+export const VerifyTransactionInputSchema = z
+	.object({
+		reference: z.string().min(1).describe('Transaction reference to verify'),
+	})
+	.describe('Verify a transaction by its reference');
+export type VerifyTransactionInput = z.infer<
+	typeof VerifyTransactionInputSchema
+>;
+
+export const VerifyTransactionOutputSchema = z
+	.object({
+		status: z.boolean(),
+		message: z.string(),
+		data: TransactionSchema,
+	})
+	.loose()
+	.describe('The verified transaction');
+export type VerifyTransactionOutput = z.infer<
+	typeof VerifyTransactionOutputSchema
+>;
+
+export const ListTransactionsInputSchema = z
+	.object({
+		...pagingParams,
+		customer: z.number().int().optional().describe('Filter by customer id'),
+		status: z
+			.enum(['failed', 'success', 'abandoned'])
+			.optional()
+			.describe('Filter by transaction status'),
+		from: isoDatetime.optional().describe('Transactions from this datetime'),
+		to: isoDatetime.optional().describe('Transactions to this datetime'),
+		amount: z
+			.number()
+			.int()
+			.optional()
+			.describe('Filter by amount in the currency subunit'),
+	})
+	.describe('Query parameters for listing transactions');
+export type ListTransactionsInput = z.infer<typeof ListTransactionsInputSchema>;
+
+export const ListTransactionsOutputSchema = pagedOutput(
+	TransactionSchema,
+	'Transactions',
+).describe('A page of transactions');
+export type ListTransactionsOutput = z.infer<
+	typeof ListTransactionsOutputSchema
+>;
+
+export const GetTransactionInputSchema = z
+	.object({ transactionId: z.number().int().describe('Transaction id') })
+	.describe('Input for reading one transaction by id');
+export type GetTransactionInput = z.infer<typeof GetTransactionInputSchema>;
+
+export const GetTransactionOutputSchema = z
+	.object({ status: z.boolean(), message: z.string(), data: TransactionSchema })
+	.loose()
+	.describe('The transaction');
+export type GetTransactionOutput = z.infer<typeof GetTransactionOutputSchema>;
+
+// ── customers ──────────────────────────────────────────────────────────────
+
+export const CreateCustomerInputSchema = z
+	.object({
+		email: z.string().email().describe('Customer email address'),
+		first_name: z.string().optional().describe('Customer first name'),
+		last_name: z.string().optional().describe('Customer last name'),
+		phone: z.string().optional().describe('Customer phone number'),
+		metadata: z
+			// unknown: metadata is caller-defined, so the record cannot be
+			// stricter.
+			.record(z.string(), z.unknown())
+			.optional()
+			.describe('Custom data stored with the customer'),
+	})
+	.describe('Create a customer');
+export type CreateCustomerInput = z.infer<typeof CreateCustomerInputSchema>;
+
+export const CreateCustomerOutputSchema = z
+	.object({ status: z.boolean(), message: z.string(), data: CustomerSchema })
+	.loose()
+	.describe('The customer as created');
+export type CreateCustomerOutput = z.infer<typeof CreateCustomerOutputSchema>;
+
+export const ListCustomersInputSchema = z
+	.object({
+		...pagingParams,
+		from: isoDatetime
+			.optional()
+			.describe('Customers created from this datetime'),
+		to: isoDatetime.optional().describe('Customers created to this datetime'),
+	})
+	.describe('Query parameters for listing customers');
+export type ListCustomersInput = z.infer<typeof ListCustomersInputSchema>;
+
+export const ListCustomersOutputSchema = pagedOutput(
+	CustomerSchema,
+	'Customers',
+).describe('A page of customers');
+export type ListCustomersOutput = z.infer<typeof ListCustomersOutputSchema>;
+
+export const GetCustomerInputSchema = z
+	.object({
+		emailOrCode: z
+			.string()
+			.min(1)
+			.describe('Customer email address or code (sent in the path)'),
+	})
+	.describe('Input for reading one customer');
+export type GetCustomerInput = z.infer<typeof GetCustomerInputSchema>;
+
+export const GetCustomerOutputSchema = z
+	.object({ status: z.boolean(), message: z.string(), data: CustomerSchema })
+	.loose()
+	.describe('The customer');
+export type GetCustomerOutput = z.infer<typeof GetCustomerOutputSchema>;
+
+export const UpdateCustomerInputSchema = z
+	.object({
+		code: z.string().min(1).describe('Customer code'),
+		first_name: z.string().optional().describe('Customer first name'),
+		last_name: z.string().optional().describe('Customer last name'),
+		phone: z.string().optional().describe('Customer phone number'),
+		metadata: z
+			// unknown: metadata is caller-defined.
+			.record(z.string(), z.unknown())
+			.optional()
+			.describe('Custom data stored with the customer'),
+	})
+	.describe('Update a customer');
+export type UpdateCustomerInput = z.infer<typeof UpdateCustomerInputSchema>;
+
+export const UpdateCustomerOutputSchema = z
+	.object({ status: z.boolean(), message: z.string(), data: CustomerSchema })
+	.loose()
+	.describe('The customer as updated');
+export type UpdateCustomerOutput = z.infer<typeof UpdateCustomerOutputSchema>;
+
+export const SetRiskActionInputSchema = z
+	.object({
+		customer: z.string().min(1).describe('Customer code or email address'),
+		risk_action: z
+			.enum(['default', 'allow', 'deny'])
+			.optional()
+			.describe('allow whitelists, deny blacklists, default resets'),
+	})
+	.describe('Whitelist, blacklist or reset a customer');
+export type SetRiskActionInput = z.infer<typeof SetRiskActionInputSchema>;
+
+export const SetRiskActionOutputSchema = z
+	.object({ status: z.boolean(), message: z.string(), data: CustomerSchema })
+	.loose()
+	.describe('The customer with its new risk action');
+export type SetRiskActionOutput = z.infer<typeof SetRiskActionOutputSchema>;
+
+// ── plans ──────────────────────────────────────────────────────────────────
+
+const PLAN_INTERVALS = [
+	'hourly',
+	'daily',
+	'weekly',
+	'monthly',
+	'quarterly',
+	'biannually',
+	'annually',
+] as const;
+
+export const CreatePlanInputSchema = z
+	.object({
+		name: z.string().min(1).describe('Plan name'),
+		amount: z.number().int().describe('Amount in the currency subunit'),
+		interval: z.enum(PLAN_INTERVALS).describe('Billing interval'),
+		description: z.string().optional().describe('Plan description'),
+		currency: z.string().optional().describe('Plan currency'),
+		send_invoices: z
+			.boolean()
+			.optional()
+			.describe('Email invoices to customers'),
+		send_sms: z.boolean().optional().describe('Send SMS receipts to customers'),
+		invoice_limit: z
+			.number()
+			.int()
+			.optional()
+			.describe('Number of invoices to send during subscription'),
+	})
+	.describe('Create a payment plan');
+export type CreatePlanInput = z.infer<typeof CreatePlanInputSchema>;
+
+export const CreatePlanOutputSchema = z
+	.object({ status: z.boolean(), message: z.string(), data: PlanSchema })
+	.loose()
+	.describe('The plan as created');
+export type CreatePlanOutput = z.infer<typeof CreatePlanOutputSchema>;
+
+export const ListPlansInputSchema = z
+	.object({
+		...pagingParams,
+		status: z.string().optional().describe('Filter by plan status'),
+		interval: z
+			.enum(PLAN_INTERVALS)
+			.optional()
+			.describe('Filter by billing interval'),
+		amount: z
+			.number()
+			.int()
+			.optional()
+			.describe('Filter by amount in the currency subunit'),
+	})
+	.describe('Query parameters for listing plans');
+export type ListPlansInput = z.infer<typeof ListPlansInputSchema>;
+
+export const ListPlansOutputSchema = pagedOutput(PlanSchema, 'Plans').describe(
+	'A page of plans',
+);
+export type ListPlansOutput = z.infer<typeof ListPlansOutputSchema>;
+
+export const GetPlanInputSchema = z
+	.object({ idOrCode: z.string().min(1).describe('Plan id or code') })
+	.describe('Input for reading one plan');
+export type GetPlanInput = z.infer<typeof GetPlanInputSchema>;
+
+export const GetPlanOutputSchema = z
+	.object({ status: z.boolean(), message: z.string(), data: PlanSchema })
+	.loose()
+	.describe('The plan');
+export type GetPlanOutput = z.infer<typeof GetPlanOutputSchema>;
+
+export const UpdatePlanInputSchema = z
+	.object({
+		idOrCode: z.string().min(1).describe('Plan id or code'),
+		name: z.string().min(1).optional().describe('Plan name'),
+		amount: z
+			.number()
+			.int()
+			.optional()
+			.describe('Amount in the currency subunit'),
+		interval: z.enum(PLAN_INTERVALS).optional().describe('Billing interval'),
+		description: z.string().optional().describe('Plan description'),
+		currency: z.string().optional().describe('Plan currency'),
+		send_invoices: z
+			.boolean()
+			.optional()
+			.describe('Email invoices to customers'),
+		invoice_limit: z
+			.number()
+			.int()
+			.optional()
+			.describe('Number of invoices to send'),
+		update_existing_subscriptions: z
+			.boolean()
+			.optional()
+			.describe(
+				'Apply the changes to existing subscriptions (defaults to true)',
+			),
+	})
+	.describe('Update a plan');
+export type UpdatePlanInput = z.infer<typeof UpdatePlanInputSchema>;
+
+// Paystack answers a plan update with { status, message } only.
+export const UpdatePlanOutputSchema = z
+	.object({ status: z.boolean(), message: z.string() })
+	.loose()
+	.describe('Confirmation that the plan was updated');
+export type UpdatePlanOutput = z.infer<typeof UpdatePlanOutputSchema>;
+
+// ── subscriptions ──────────────────────────────────────────────────────────
+
+export const CreateSubscriptionInputSchema = z
+	.object({
+		customer: z.string().min(1).describe('Customer email address or code'),
+		plan: z.string().min(1).describe('Plan code'),
+		authorization: z
+			.string()
+			.optional()
+			.describe(
+				'Authorization to charge; defaults to the customer most recent',
+			),
+		start_date: isoDatetime.optional().describe('First debit date, ISO 8601'),
+	})
+	.describe('Create a subscription');
+export type CreateSubscriptionInput = z.infer<
+	typeof CreateSubscriptionInputSchema
+>;
+
+export const CreateSubscriptionOutputSchema = z
+	.object({
+		status: z.boolean(),
+		message: z.string(),
+		data: z
+			.object({
+				email_token: z
+					.string()
+					.nullish()
+					.describe('Token used to manage the subscription'),
+				subscription_code: z.string().nullish().describe('Subscription code'),
+			})
+			.loose(),
+	})
+	.loose()
+	.describe('The subscription as created');
+export type CreateSubscriptionOutput = z.infer<
+	typeof CreateSubscriptionOutputSchema
+>;
+
+export const ListSubscriptionsInputSchema = z
+	.object({
+		...pagingParams,
+		customer: z.number().int().optional().describe('Filter by customer id'),
+		plan: z.number().int().optional().describe('Filter by plan id'),
+	})
+	.describe('Query parameters for listing subscriptions');
+export type ListSubscriptionsInput = z.infer<
+	typeof ListSubscriptionsInputSchema
+>;
+
+export const ListSubscriptionsOutputSchema = pagedOutput(
+	SubscriptionSchema,
+	'Subscriptions',
+).describe('A page of subscriptions');
+export type ListSubscriptionsOutput = z.infer<
+	typeof ListSubscriptionsOutputSchema
+>;
+
+export const GetSubscriptionInputSchema = z
+	.object({ idOrCode: z.string().min(1).describe('Subscription id or code') })
+	.describe('Input for reading one subscription');
+export type GetSubscriptionInput = z.infer<typeof GetSubscriptionInputSchema>;
+
+export const GetSubscriptionOutputSchema = z
+	.object({
+		status: z.boolean(),
+		message: z.string(),
+		data: SubscriptionSchema,
+	})
+	.loose()
+	.describe('The subscription');
+export type GetSubscriptionOutput = z.infer<typeof GetSubscriptionOutputSchema>;
+
+export const SetSubscriptionStatusInputSchema = z
+	.object({
+		code: z.string().min(1).describe('Subscription code'),
+		token: z.string().min(1).describe('Email token of the subscription'),
+	})
+	.describe('Input for enabling or disabling a subscription');
+export type SetSubscriptionStatusInput = z.infer<
+	typeof SetSubscriptionStatusInputSchema
+>;
+
+export const EnableSubscriptionOutputSchema = z
+	.object({ status: z.boolean(), message: z.string() })
+	.loose()
+	.describe('The subscription was enabled');
+export type EnableSubscriptionOutput = z.infer<
+	typeof EnableSubscriptionOutputSchema
+>;
+
+export const DisableSubscriptionOutputSchema = z
+	.object({ status: z.boolean(), message: z.string() })
+	.loose()
+	.describe('The subscription was disabled');
+export type DisableSubscriptionOutput = z.infer<
+	typeof DisableSubscriptionOutputSchema
+>;
+
+// ── refunds ────────────────────────────────────────────────────────────────
+
+export const CreateRefundInputSchema = z
+	.object({
+		transaction: z
+			.string()
+			.min(1)
+			.describe('Transaction reference or id to refund'),
+		amount: z
+			.number()
+			.int()
+			.optional()
+			.describe('Amount in the currency subunit; defaults to the full amount'),
+		currency: z.string().optional().describe('Refund currency'),
+		customer_note: z.string().optional().describe('Note shown to the customer'),
+		merchant_note: z
+			.string()
+			.optional()
+			.describe('Note recorded for the merchant'),
+		reference: z
+			.string()
+			.regex(
+				/^[A-Za-z0-9_-]{8,64}$/,
+				'Expected 8-64 characters of letters, digits, underscores or hyphens',
+			)
+			.optional()
+			.describe('Your reference for the refund'),
+	})
+	.describe('Refund a transaction, fully or partially');
+export type CreateRefundInput = z.infer<typeof CreateRefundInputSchema>;
+
+export const CreateRefundOutputSchema = z
+	.object({ status: z.boolean(), message: z.string(), data: RefundSchema })
+	.loose()
+	.describe('The refund as created');
+export type CreateRefundOutput = z.infer<typeof CreateRefundOutputSchema>;
+
+export const ListRefundsInputSchema = z
+	.object({
+		transaction: z.string().optional().describe('Filter by transaction id'),
+		currency: z.string().optional().describe('Filter by currency'),
+		reference: z.string().optional().describe('Filter by refund reference'),
+		from: z
+			.string()
+			.optional()
+			.describe('Refunds from this date, e.g. 2016-09-21'),
+		to: z.string().optional().describe('Refunds to this date'),
+		...pagingParams,
+	})
+	.describe('Query parameters for listing refunds');
+export type ListRefundsInput = z.infer<typeof ListRefundsInputSchema>;
+
+export const ListRefundsOutputSchema = pagedOutput(
+	RefundSchema,
+	'Refunds',
+).describe('A page of refunds');
+export type ListRefundsOutput = z.infer<typeof ListRefundsOutputSchema>;
+
+export const GetRefundInputSchema = z
+	.object({ refundId: z.number().int().describe('Refund id') })
+	.describe('Input for reading one refund');
+export type GetRefundInput = z.infer<typeof GetRefundInputSchema>;
+
+export const GetRefundOutputSchema = z
+	.object({ status: z.boolean(), message: z.string(), data: RefundSchema })
+	.loose()
+	.describe('The refund');
+export type GetRefundOutput = z.infer<typeof GetRefundOutputSchema>;
+
+// ── Operation registry ─────────────────────────────────────────────────────
+
+export const PaystackEndpointInputSchemas = {
+	transactionsInitialize: InitializeTransactionInputSchema,
+	transactionsVerify: VerifyTransactionInputSchema,
+	transactionsList: ListTransactionsInputSchema,
+	transactionsGet: GetTransactionInputSchema,
+	customersCreate: CreateCustomerInputSchema,
+	customersList: ListCustomersInputSchema,
+	customersGet: GetCustomerInputSchema,
+	customersUpdate: UpdateCustomerInputSchema,
+	customersSetRiskAction: SetRiskActionInputSchema,
+	plansCreate: CreatePlanInputSchema,
+	plansList: ListPlansInputSchema,
+	plansGet: GetPlanInputSchema,
+	plansUpdate: UpdatePlanInputSchema,
+	subscriptionsCreate: CreateSubscriptionInputSchema,
+	subscriptionsList: ListSubscriptionsInputSchema,
+	subscriptionsGet: GetSubscriptionInputSchema,
+	subscriptionsEnable: SetSubscriptionStatusInputSchema,
+	subscriptionsDisable: SetSubscriptionStatusInputSchema,
+	refundsCreate: CreateRefundInputSchema,
+	refundsList: ListRefundsInputSchema,
+	refundsGet: GetRefundInputSchema,
+};
+
+export const PaystackEndpointOutputSchemas = {
+	transactionsInitialize: InitializeTransactionOutputSchema,
+	transactionsVerify: VerifyTransactionOutputSchema,
+	transactionsList: ListTransactionsOutputSchema,
+	transactionsGet: GetTransactionOutputSchema,
+	customersCreate: CreateCustomerOutputSchema,
+	customersList: ListCustomersOutputSchema,
+	customersGet: GetCustomerOutputSchema,
+	customersUpdate: UpdateCustomerOutputSchema,
+	customersSetRiskAction: SetRiskActionOutputSchema,
+	plansCreate: CreatePlanOutputSchema,
+	plansList: ListPlansOutputSchema,
+	plansGet: GetPlanOutputSchema,
+	plansUpdate: UpdatePlanOutputSchema,
+	subscriptionsCreate: CreateSubscriptionOutputSchema,
+	subscriptionsList: ListSubscriptionsOutputSchema,
+	subscriptionsGet: GetSubscriptionOutputSchema,
+	subscriptionsEnable: EnableSubscriptionOutputSchema,
+	subscriptionsDisable: DisableSubscriptionOutputSchema,
+	refundsCreate: CreateRefundOutputSchema,
+	refundsList: ListRefundsOutputSchema,
+	refundsGet: GetRefundOutputSchema,
+};
+
+export type PaystackEndpointInputs = {
+	[K in keyof typeof PaystackEndpointInputSchemas]: z.input<
+		(typeof PaystackEndpointInputSchemas)[K]
 	>;
+};
 
-export const ApplepayUnregisterapplepaydomainInputSchema = z.object({
-	domainName: z.string().min(1),
-});
-export type ApplepayUnregisterapplepaydomainInput = z.infer<
-	typeof ApplepayUnregisterapplepaydomainInputSchema
->;
-
-export const CustomersUpdateInputSchema = z.object({
-	code: z.string().min(1),
-	first_name: z.string().min(1).optional(),
-	last_name: z.string().min(1).optional(),
-	phone: z.string().min(1).optional(),
-	metadata: z.string().min(1).optional(),
-});
-export type CustomersUpdateInput = z.infer<typeof CustomersUpdateInputSchema>;
-
-export const PagesUpdatepaymentInputSchema = z.object({
-	id: z.string().min(1),
-	name: z.string().min(1).optional(),
-	description: z.string().min(1).optional(),
-	amount: z.number().int().optional(),
-	active: z.boolean().optional(),
-});
-export type PagesUpdatepaymentInput = z.infer<
-	typeof PagesUpdatepaymentInputSchema
->;
-
-export const PaymentrequestsUpdatepaymentrequestInputSchema = z.object({
-	id: z.string().min(1),
-	customer: z.string().min(1).optional(),
-	amount: z.number().int().optional(),
-	currency: z.string().min(1).optional(),
-	due_date: z.string().min(1).optional(),
-	description: z.string().min(1).optional(),
-	line_items: z.array(z.record(z.string(), z.unknown())).optional(),
-	tax: z.array(z.record(z.string(), z.unknown())).optional(),
-	send_notification: z.boolean().optional(),
-	draft: z.boolean().optional(),
-	has_invoice: z.boolean().optional(),
-	invoice_number: z.number().int().optional(),
-	split_code: z.string().min(1).optional(),
-});
-export type PaymentrequestsUpdatepaymentrequestInput = z.infer<
-	typeof PaymentrequestsUpdatepaymentrequestInputSchema
->;
-
-export const IntegrationUpdatepaymentsessiontimeoutInputSchema = z.object({
-	timeout: z.string().min(1),
-});
-export type IntegrationUpdatepaymentsessiontimeoutInput = z.infer<
-	typeof IntegrationUpdatepaymentsessiontimeoutInputSchema
->;
-
-export const PlansUpdateInputSchema = z.object({
-	code: z.string().min(1),
-	name: z.string().min(1).optional(),
-	amount: z.number().int().optional(),
-	interval: z.string().min(1).optional(),
-	description: z.boolean().optional(),
-	send_invoices: z.boolean().optional(),
-	send_sms: z.boolean().optional(),
-	currency: z.string().min(1).optional(),
-	invoice_limit: z.number().int().optional(),
-});
-export type PlansUpdateInput = z.infer<typeof PlansUpdateInputSchema>;
-
-export const ProductsUpdateInputSchema = z.object({
-	id: z.string().min(1),
-	name: z.string().min(1).optional(),
-	description: z.string().min(1).optional(),
-	price: z.number().int().optional(),
-	currency: z.string().min(1).optional(),
-	unlimited: z.boolean().optional(),
-	quantity: z.number().int().optional(),
-	split_code: z.string().min(1).optional(),
-	metadata: z.record(z.string(), z.unknown()).optional(),
-});
-export type ProductsUpdateInput = z.infer<typeof ProductsUpdateInputSchema>;
-
-export const SplitsUpdateInputSchema = z.object({
-	id: z.string().min(1),
-	name: z.string().min(1).optional(),
-	active: z.boolean().optional(),
-	bearer_type: z.string().min(1).optional(),
-	bearer_subaccount: z.string().min(1).optional(),
-});
-export type SplitsUpdateInput = z.infer<typeof SplitsUpdateInputSchema>;
-
-export const StorefrontsUpdateInputSchema = z.object({
-	id: z.string().min(1),
-	name: z.string().min(1).optional(),
-	slug: z.string().min(1).optional(),
-	description: z.string().min(1).optional(),
-});
-export type StorefrontsUpdateInput = z.infer<
-	typeof StorefrontsUpdateInputSchema
->;
-
-export const SubaccountsUpdateInputSchema = z.object({
-	code: z.string().min(1),
-	business_name: z.string().min(1).optional(),
-	settlement_bank: z.string().min(1).optional(),
-	account_number: z.string().min(1).optional(),
-	active: z.boolean().optional(),
-	percentage_charge: z.number().optional(),
-	description: z.string().min(1).optional(),
-	primary_contact_email: z.string().min(1).optional(),
-	primary_contact_name: z.string().min(1).optional(),
-	primary_contact_phone: z.string().min(1).optional(),
-	metadata: z.string().min(1).optional(),
-});
-export type SubaccountsUpdateInput = z.infer<
-	typeof SubaccountsUpdateInputSchema
->;
-
-export const TransferrecipientsUpdatetransferrecipientInputSchema = z.object({
-	code: z.string().min(1),
-	name: z.string().min(1).optional(),
-	email: z.string().min(1).optional(),
-});
-export type TransferrecipientsUpdatetransferrecipientInput = z.infer<
-	typeof TransferrecipientsUpdatetransferrecipientInputSchema
->;
-
-export const BanksValidateaccountInputSchema = z.object({
-	account_name: z.string().min(1),
-	account_number: z.string().min(1),
-	account_type: z.string().min(1),
-	bank_code: z.string().min(1),
-	country_code: z.string().min(1),
-	document_type: z.string().min(1),
-	document_number: z.string().min(1).optional(),
-});
-export type BanksValidateaccountInput = z.infer<
-	typeof BanksValidateaccountInputSchema
->;
-
-export const CustomersValidateInputSchema = z.object({
-	code: z.string().min(1),
-	first_name: z.string().min(1),
-	middle_name: z.string().min(1).optional(),
-	last_name: z.string().min(1),
-	type: z.string().min(1),
-	value: z.string().min(1).optional(),
-	country: z.string().min(1),
-	bvn: z.string().min(1),
-	bank_code: z.string().min(1),
-	account_number: z.string().min(1),
-});
-export type CustomersValidateInput = z.infer<
-	typeof CustomersValidateInputSchema
->;
-
-export const OrdersValidateInputSchema = z.object({
-	code: z.string().min(1),
-});
-export type OrdersValidateInput = z.infer<typeof OrdersValidateInputSchema>;
-
-export const PaymentrequestsVerifypaymentrequestInputSchema = z.object({
-	id: z.string().min(1),
-});
-export type PaymentrequestsVerifypaymentrequestInput = z.infer<
-	typeof PaymentrequestsVerifypaymentrequestInputSchema
->;
-
-export const StorefrontsVerifyslugInputSchema = z.object({
-	slug: z.string().min(1),
-});
-export type StorefrontsVerifyslugInput = z.infer<
-	typeof StorefrontsVerifyslugInputSchema
->;
-
-export const TransactionsVerifyInputSchema = z.object({
-	reference: z.string().min(1),
-});
-export type TransactionsVerifyInput = z.infer<
-	typeof TransactionsVerifyInputSchema
->;
-
-export const EndpointInputSchemas = {
-	'pages.addProducts': PagesAddproductsInputSchema,
-	'storefronts.addProducts': StorefrontsAddproductsInputSchema,
-	'virtualTerminals.addSplitCodeVirtualTerminal':
-		VirtualterminalsAddsplitcodevirtualterminalInputSchema,
-	'splits.addSubaccount': SplitsAddsubaccountInputSchema,
-	'paymentRequests.archivePaymentRequest':
-		PaymentrequestsArchivepaymentrequestInputSchema,
-	'virtualTerminals.assignDestinationVirtualTerminal':
-		VirtualterminalsAssigndestinationvirtualterminalInputSchema,
-	'transferRecipients.createBulkTransferRecipient':
-		TransferrecipientsCreatebulktransferrecipientInputSchema,
-	'charges.checkPending': ChargesCheckpendingInputSchema,
-	'pages.checkSlugAvailability': PagesCheckslugavailabilityInputSchema,
-	'charges.create': ChargesCreateInputSchema,
-	'customers.create': CustomersCreateInputSchema,
-	'pages.createPayment': PagesCreatepaymentInputSchema,
-	'paymentRequests.createPaymentRequest':
-		PaymentrequestsCreatepaymentrequestInputSchema,
-	'plans.create': PlansCreateInputSchema,
-	'refunds.create': RefundsCreateInputSchema,
-	'splits.create': SplitsCreateInputSchema,
-	'storefronts.create': StorefrontsCreateInputSchema,
-	'subaccounts.create': SubaccountsCreateInputSchema,
-	'transferRecipients.createTransferRecipient':
-		TransferrecipientsCreatetransferrecipientInputSchema,
-	'virtualTerminals.createVirtualTerminal':
-		VirtualterminalsCreatevirtualterminalInputSchema,
-	'customers.deactivateAuthorization':
-		CustomersDeactivateauthorizationInputSchema,
-	'virtualTerminals.deactivateVirtualTerminal':
-		VirtualterminalsDeactivatevirtualterminalInputSchema,
-	'products.delete': ProductsDeleteInputSchema,
-	'storefronts.delete': StorefrontsDeleteInputSchema,
-	'transferRecipients.deleteTransferRecipient':
-		TransferrecipientsDeletetransferrecipientInputSchema,
-	'transfers.disableOtp': TransfersDisableotpInputSchema,
-	'subscriptions.disable': SubscriptionsDisableInputSchema,
-	'storefronts.duplicate': StorefrontsDuplicateInputSchema,
-	'transfers.enableOtpRequirement': TransfersEnableotprequirementInputSchema,
-	'transactions.export': TransactionsExportInputSchema,
-	'balance.fetch': BalanceFetchInputSchema,
-	'bulkCharges.fetchBulkChargeBatch':
-		BulkchargesFetchbulkchargebatchInputSchema,
-	'customers.fetch': CustomersFetchInputSchema,
-	'customers.fetchMandateAuthorizations':
-		CustomersFetchmandateauthorizationsInputSchema,
-	'pages.fetchPayment': PagesFetchpaymentInputSchema,
-	'paymentRequests.fetchPaymentRequest':
-		PaymentrequestsFetchpaymentrequestInputSchema,
-	'integration.fetchPaymentSessionTimeout':
-		IntegrationFetchpaymentsessiontimeoutInputSchema,
-	'plans.fetch': PlansFetchInputSchema,
-	'products.fetch': ProductsFetchInputSchema,
-	'orders.fetchProduct': OrdersFetchproductInputSchema,
-	'refunds.fetch': RefundsFetchInputSchema,
-	'splits.fetch': SplitsFetchInputSchema,
-	'storefronts.fetch': StorefrontsFetchInputSchema,
-	'storefronts.fetchOrders': StorefrontsFetchordersInputSchema,
-	'subaccounts.fetch': SubaccountsFetchInputSchema,
-	'subscriptions.fetch': SubscriptionsFetchInputSchema,
-	'transactions.fetch': TransactionsFetchInputSchema,
-	'transactions.fetchTimeline': TransactionsFetchtimelineInputSchema,
-	'transferRecipients.fetchTransferRecipient':
-		TransferrecipientsFetchtransferrecipientInputSchema,
-	'virtualTerminals.fetchVirtualTerminal':
-		VirtualterminalsFetchvirtualterminalInputSchema,
-	'balance.fetchLedger': BalanceFetchledgerInputSchema,
-	'paymentRequests.finalizePaymentRequest':
-		PaymentrequestsFinalizepaymentrequestInputSchema,
-	'subscriptions.generateUpdateLink':
-		SubscriptionsGenerateupdatelinkInputSchema,
-	'paymentRequests.getPaymentRequestTotals':
-		PaymentrequestsGetpaymentrequesttotalsInputSchema,
-	'transactions.getTotals': TransactionsGettotalsInputSchema,
-	'customers.initializeAuthorization':
-		CustomersInitializeauthorizationInputSchema,
-	'transactions.initialize': TransactionsInitializeInputSchema,
-	'bulkCharges.initiateBulkCharge': BulkchargesInitiatebulkchargeInputSchema,
-	'applePay.listDomains': ApplepayListdomainsInputSchema,
-	'banks.list': BanksListInputSchema,
-	'bulkCharges.listBulkChargeBatches':
-		BulkchargesListbulkchargebatchesInputSchema,
-	'bulkCharges.listChargesInBatch': BulkchargesListchargesinbatchInputSchema,
-	'customers.list': CustomersListInputSchema,
-	'disputes.list': DisputesListInputSchema,
-	'directDebit.listMandateAuthorizations':
-		DirectdebitListmandateauthorizationsInputSchema,
-	'orders.list': OrdersListInputSchema,
-	'pages.listPayment': PagesListpaymentInputSchema,
-	'paymentRequests.listPaymentRequests':
-		PaymentrequestsListpaymentrequestsInputSchema,
-	'plans.list': PlansListInputSchema,
-	'products.list': ProductsListInputSchema,
-	'refunds.list': RefundsListInputSchema,
-	'settlements.list': SettlementsListInputSchema,
-	'splits.list': SplitsListInputSchema,
-	'storefronts.listProducts': StorefrontsListproductsInputSchema,
-	'storefronts.list': StorefrontsListInputSchema,
-	'subaccounts.list': SubaccountsListInputSchema,
-	'subscriptions.list': SubscriptionsListInputSchema,
-	'transactions.list': TransactionsListInputSchema,
-	'transferRecipients.listTransferRecipients':
-		TransferrecipientsListtransferrecipientsInputSchema,
-	'transfers.list': TransfersListInputSchema,
-	'virtualTerminals.listVirtualTerminals':
-		VirtualterminalsListvirtualterminalsInputSchema,
-	'countries.list': CountriesListInputSchema,
-	'addressVerification.listStatesAvs':
-		AddressverificationListstatesavsInputSchema,
-	'bulkCharges.pauseBulkCharge': BulkchargesPausebulkchargeInputSchema,
-	'storefronts.publish': StorefrontsPublishInputSchema,
-	'splits.removeSubaccountFrom': SplitsRemovesubaccountfromInputSchema,
-	'transfers.resendOtp': TransfersResendotpInputSchema,
-	'decisions.resolveCardBin': DecisionsResolvecardbinInputSchema,
-	'bulkCharges.resumeBulkChargeBatch':
-		BulkchargesResumebulkchargebatchInputSchema,
-	'paymentRequests.sendPaymentRequestNotification':
-		PaymentrequestsSendpaymentrequestnotificationInputSchema,
-	'subscriptions.sendUpdateLink': SubscriptionsSendupdatelinkInputSchema,
-	'customers.setRiskAction': CustomersSetriskactionInputSchema,
-	'charges.submitPhone': ChargesSubmitphoneInputSchema,
-	'directDebit.triggerDirectDebitActivationCharge':
-		DirectdebitTriggerdirectdebitactivationchargeInputSchema,
-	'virtualTerminals.unassignDestinationFromVirtualTerminal':
-		VirtualterminalsUnassigndestinationfromvirtualterminalInputSchema,
-	'applePay.unregisterApplePayDomain':
-		ApplepayUnregisterapplepaydomainInputSchema,
-	'customers.update': CustomersUpdateInputSchema,
-	'pages.updatePayment': PagesUpdatepaymentInputSchema,
-	'paymentRequests.updatePaymentRequest':
-		PaymentrequestsUpdatepaymentrequestInputSchema,
-	'integration.updatePaymentSessionTimeout':
-		IntegrationUpdatepaymentsessiontimeoutInputSchema,
-	'plans.update': PlansUpdateInputSchema,
-	'products.update': ProductsUpdateInputSchema,
-	'splits.update': SplitsUpdateInputSchema,
-	'storefronts.update': StorefrontsUpdateInputSchema,
-	'subaccounts.update': SubaccountsUpdateInputSchema,
-	'transferRecipients.updateTransferRecipient':
-		TransferrecipientsUpdatetransferrecipientInputSchema,
-	'banks.validateAccount': BanksValidateaccountInputSchema,
-	'customers.validate': CustomersValidateInputSchema,
-	'orders.validate': OrdersValidateInputSchema,
-	'paymentRequests.verifyPaymentRequest':
-		PaymentrequestsVerifypaymentrequestInputSchema,
-	'storefronts.verifySlug': StorefrontsVerifyslugInputSchema,
-	'transactions.verify': TransactionsVerifyInputSchema,
-} as const;
-
-export const EndpointOutputSchemas = {
-	'pages.addProducts': PaystackResultSchema,
-	'storefronts.addProducts': PaystackResultSchema,
-	'virtualTerminals.addSplitCodeVirtualTerminal': PaystackResultSchema,
-	'splits.addSubaccount': PaystackResultSchema,
-	'paymentRequests.archivePaymentRequest': PaystackResultSchema,
-	'virtualTerminals.assignDestinationVirtualTerminal': PaystackResultSchema,
-	'transferRecipients.createBulkTransferRecipient': PaystackResultSchema,
-	'charges.checkPending': PaystackResultSchema,
-	'pages.checkSlugAvailability': PaystackResultSchema,
-	'charges.create': PaystackResultSchema,
-	'customers.create': PaystackResultSchema,
-	'pages.createPayment': PaystackResultSchema,
-	'paymentRequests.createPaymentRequest': PaystackResultSchema,
-	'plans.create': PaystackResultSchema,
-	'refunds.create': PaystackResultSchema,
-	'splits.create': PaystackResultSchema,
-	'storefronts.create': PaystackResultSchema,
-	'subaccounts.create': PaystackResultSchema,
-	'transferRecipients.createTransferRecipient': PaystackResultSchema,
-	'virtualTerminals.createVirtualTerminal': PaystackResultSchema,
-	'customers.deactivateAuthorization': PaystackResultSchema,
-	'virtualTerminals.deactivateVirtualTerminal': PaystackResultSchema,
-	'products.delete': PaystackResultSchema,
-	'storefronts.delete': PaystackResultSchema,
-	'transferRecipients.deleteTransferRecipient': PaystackResultSchema,
-	'transfers.disableOtp': PaystackResultSchema,
-	'subscriptions.disable': PaystackResultSchema,
-	'storefronts.duplicate': PaystackResultSchema,
-	'transfers.enableOtpRequirement': PaystackResultSchema,
-	'transactions.export': PaystackResultSchema,
-	'balance.fetch': PaystackResultSchema,
-	'bulkCharges.fetchBulkChargeBatch': PaystackResultSchema,
-	'customers.fetch': PaystackResultSchema,
-	'customers.fetchMandateAuthorizations': PaystackResultSchema,
-	'pages.fetchPayment': PaystackResultSchema,
-	'paymentRequests.fetchPaymentRequest': PaystackResultSchema,
-	'integration.fetchPaymentSessionTimeout': PaystackResultSchema,
-	'plans.fetch': PaystackResultSchema,
-	'products.fetch': PaystackResultSchema,
-	'orders.fetchProduct': PaystackResultSchema,
-	'refunds.fetch': PaystackResultSchema,
-	'splits.fetch': PaystackResultSchema,
-	'storefronts.fetch': PaystackResultSchema,
-	'storefronts.fetchOrders': PaystackResultSchema,
-	'subaccounts.fetch': PaystackResultSchema,
-	'subscriptions.fetch': PaystackResultSchema,
-	'transactions.fetch': PaystackResultSchema,
-	'transactions.fetchTimeline': PaystackResultSchema,
-	'transferRecipients.fetchTransferRecipient': PaystackResultSchema,
-	'virtualTerminals.fetchVirtualTerminal': PaystackResultSchema,
-	'balance.fetchLedger': PaystackResultSchema,
-	'paymentRequests.finalizePaymentRequest': PaystackResultSchema,
-	'subscriptions.generateUpdateLink': PaystackResultSchema,
-	'paymentRequests.getPaymentRequestTotals': PaystackResultSchema,
-	'transactions.getTotals': PaystackResultSchema,
-	'customers.initializeAuthorization': PaystackResultSchema,
-	'transactions.initialize': PaystackResultSchema,
-	'bulkCharges.initiateBulkCharge': PaystackResultSchema,
-	'applePay.listDomains': PaystackResultSchema,
-	'banks.list': PaystackResultSchema,
-	'bulkCharges.listBulkChargeBatches': PaystackResultSchema,
-	'bulkCharges.listChargesInBatch': PaystackResultSchema,
-	'customers.list': PaystackResultSchema,
-	'disputes.list': PaystackResultSchema,
-	'directDebit.listMandateAuthorizations': PaystackResultSchema,
-	'orders.list': PaystackResultSchema,
-	'pages.listPayment': PaystackResultSchema,
-	'paymentRequests.listPaymentRequests': PaystackResultSchema,
-	'plans.list': PaystackResultSchema,
-	'products.list': PaystackResultSchema,
-	'refunds.list': PaystackResultSchema,
-	'settlements.list': PaystackResultSchema,
-	'splits.list': PaystackResultSchema,
-	'storefronts.listProducts': PaystackResultSchema,
-	'storefronts.list': PaystackResultSchema,
-	'subaccounts.list': PaystackResultSchema,
-	'subscriptions.list': PaystackResultSchema,
-	'transactions.list': PaystackResultSchema,
-	'transferRecipients.listTransferRecipients': PaystackResultSchema,
-	'transfers.list': PaystackResultSchema,
-	'virtualTerminals.listVirtualTerminals': PaystackResultSchema,
-	'countries.list': PaystackResultSchema,
-	'addressVerification.listStatesAvs': PaystackResultSchema,
-	'bulkCharges.pauseBulkCharge': PaystackResultSchema,
-	'storefronts.publish': PaystackResultSchema,
-	'splits.removeSubaccountFrom': PaystackResultSchema,
-	'transfers.resendOtp': PaystackResultSchema,
-	'decisions.resolveCardBin': PaystackResultSchema,
-	'bulkCharges.resumeBulkChargeBatch': PaystackResultSchema,
-	'paymentRequests.sendPaymentRequestNotification': PaystackResultSchema,
-	'subscriptions.sendUpdateLink': PaystackResultSchema,
-	'customers.setRiskAction': PaystackResultSchema,
-	'charges.submitPhone': PaystackResultSchema,
-	'directDebit.triggerDirectDebitActivationCharge': PaystackResultSchema,
-	'virtualTerminals.unassignDestinationFromVirtualTerminal':
-		PaystackResultSchema,
-	'applePay.unregisterApplePayDomain': PaystackResultSchema,
-	'customers.update': PaystackResultSchema,
-	'pages.updatePayment': PaystackResultSchema,
-	'paymentRequests.updatePaymentRequest': PaystackResultSchema,
-	'integration.updatePaymentSessionTimeout': PaystackResultSchema,
-	'plans.update': PaystackResultSchema,
-	'products.update': PaystackResultSchema,
-	'splits.update': PaystackResultSchema,
-	'storefronts.update': PaystackResultSchema,
-	'subaccounts.update': PaystackResultSchema,
-	'transferRecipients.updateTransferRecipient': PaystackResultSchema,
-	'banks.validateAccount': PaystackResultSchema,
-	'customers.validate': PaystackResultSchema,
-	'orders.validate': PaystackResultSchema,
-	'paymentRequests.verifyPaymentRequest': PaystackResultSchema,
-	'storefronts.verifySlug': PaystackResultSchema,
-	'transactions.verify': PaystackResultSchema,
-} as const;
+export type PaystackEndpointOutputs = {
+	[K in keyof typeof PaystackEndpointOutputSchemas]: z.infer<
+		(typeof PaystackEndpointOutputSchemas)[K]
+	>;
+};
