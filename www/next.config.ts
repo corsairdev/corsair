@@ -30,6 +30,20 @@ const nextConfig: NextConfig = {
 			},
 		],
 	},
+	// Discovery files that registries (integrations.sh, agents) fetch: JSON, cacheable for an hour.
+	async headers() {
+		return [
+			'/.well-known/integrations.json',
+			'/.well-known/mcp/server-card.json',
+		].map((source) => ({
+			source,
+			headers: [
+				{ key: 'Content-Type', value: 'application/json; charset=utf-8' },
+				{ key: 'Cache-Control', value: 'public, max-age=3600' },
+				{ key: 'Access-Control-Allow-Origin', value: '*' },
+			],
+		}));
+	},
 	async redirects() {
 		return [
 			{
