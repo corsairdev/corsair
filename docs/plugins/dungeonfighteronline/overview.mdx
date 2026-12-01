@@ -1,0 +1,130 @@
+---
+title: "Dungeon Fighter Online plugin"
+sidebarTitle: "Overview"
+description: "Read character profiles, equipment, items, class skills, auction listings, and avatar-market information from the official Neople APIs."
+---
+
+Use **Dungeon Fighter Online** through Corsair: one client, typed API calls.
+
+Register an application and use its Neople API key in the `apikey` header. The default `region: global` targets the DFO Global portal at `api.dfoneople.com`. Korean-only timeline, item-acquisition, multi-set, auction, and avatar-market operations require `dungeonfighteronline({ region: 'korea' })` and a key issued by the Neople Korea portal at `developers.neople.co.kr`. Keep the key and region paired. The published application quotas are 500 requests/second, 30,000/minute, and 1,800,000/hour for Global; Korea publishes 1,000/second, 60,000/minute, and 3,600,000/hour.
+
+**What you get:**
+
+- 36 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/dungeonfighteronline better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/dungeonfighteronline better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/dungeonfighteronline better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/dungeonfighteronline better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { dungeonfighteronline } from '@corsair-dev/dungeonfighteronline';
+
+export const corsair = createCorsair({
+	plugins: [
+		dungeonfighteronline({
+			region: 'global',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Dungeon Fighter Online API key before the first call: `pnpm corsair setup --plugin=dungeonfighteronline --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+dungeonfighteronline({
+	region: 'global',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'dungeonfighteronline',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`auction.get`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dungeonfighteronline.api.auction.get({});
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/dungeonfighteronline/api) reference._
+
+
+See the full list on the [API](/plugins/dungeonfighteronline/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/dungeonfighteronline/api">
+    Every `dungeonfighteronline.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

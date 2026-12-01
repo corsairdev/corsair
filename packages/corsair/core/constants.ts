@@ -1103,7 +1103,7 @@ export const ProviderDisplayNames = {
 	dropboxsign: 'Dropbox Sign',
 	dropcontact: 'Dropcontact',
 	dub: 'Dub',
-	dungeonfighteronline: 'DungeonFighterOnline',
+	dungeonfighteronline: 'Dungeon Fighter Online',
 	dynapictures: 'Dynapictures',
 	e2b: 'E2B',
 	echtpost: 'Echtpost',

@@ -1,65 +1,56 @@
-import type { ApiRequestOptions } from 'corsair/http';
-import type { OpenAPIConfig } from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import { AuthMissingError } from 'corsair/core';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
+import { request } from 'corsair/http';
 
-export class DungeonFighterOnlineAPIError extends Error {
-	constructor(
-		message: string,
-		public readonly code?: string,
-	) {
-		super(message);
-		this.name = 'DungeonFighterOnlineAPIError';
-	}
-}
+export const DUNGEON_FIGHTER_ONLINE_API_BASE = 'https://api.dfoneople.com';
+export const NEOPLE_MULTI_SKILL_API_BASE = 'https://api.neople.co.kr';
+export const NEOPLE_KOREA_API_BASE = 'https://api.neople.co.kr';
 
-// TODO: Update with your API base URL
-const DUNGEONFIGHTERONLINE_API_BASE = 'https://api.example.com';
+const RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 0,
+	backoffMultiplier: 1,
+	headerNames: { retryAfter: 'retry-after' },
+};
+
+export type DungeonFighterOnlineQuery = Record<
+	string,
+	string | number | boolean | undefined
+>;
 
 export async function makeDungeonFighterOnlineRequest<T>(
 	endpoint: string,
 	apiKey: string,
 	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
+		query?: DungeonFighterOnlineQuery;
+		baseUrl?: string;
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	if (apiKey.length === 0) {
+		throw new AuthMissingError('dungeonfighteronline', 'api_key');
+	}
 
 	const config: OpenAPIConfig = {
-		BASE: DUNGEONFIGHTERONLINE_API_BASE,
+		BASE: options.baseUrl ?? DUNGEON_FIGHTER_ONLINE_API_BASE,
 		VERSION: '1.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
-		HEADERS: {
-			'Content-Type': 'application/json',
-			// TODO: Add authentication headers
-			// 'Authorization': \`Bearer \${apiKey}\`
-		},
+		HEADERS: { apikey: apiKey },
 	};
 
 	const requestOptions: ApiRequestOptions = {
-		method,
+		method: 'GET',
 		url: endpoint,
-		body:
-			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
-				: undefined,
-		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
+		query: options.query,
 	};
 
-	try {
-		return await request<T>(config, requestOptions);
-	} catch (error) {
-		// Rethrow core's ApiError as is: its status and retryAfter are what the
-		// error handlers match (429 retries) and what core reads to refresh an
-		// OAuth token after a 401. Wrapping it in a new error loses both.
-		if (error instanceof ApiError) throw error;
-		if (error instanceof Error) {
-			throw new DungeonFighterOnlineAPIError(error.message);
-		}
-		throw new DungeonFighterOnlineAPIError('Unknown error');
-	}
+	// The application key is sent only in the documented header, not in the URL.
+	return request<T>(config, requestOptions, {
+		rateLimitConfig: RATE_LIMIT_CONFIG,
+	});
 }
