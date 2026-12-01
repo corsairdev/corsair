@@ -940,7 +940,7 @@ export const ProductlaneEndpointContracts = {
 		bodyKeys: ['target_language'],
 		hasBody: true,
 		operationId: 'productlane.changelogs.translateAChangelog',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Queue AI translations of a changelog for one language or all enabled ones. Each translation counts against the workspace's AI budget. Requires the Pro plan and the changelogs:write scope.",
 		source: 'https://productlane.com/docs/api/changelogs/translate-a-changelog',
@@ -3177,7 +3177,7 @@ export const ProductlaneEndpointContracts = {
 		bodyKeys: ['target_language'],
 		hasBody: true,
 		operationId: 'productlane.docs.translateAHelpCenterArticle',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Queue AI translations of an article for one language or all enabled ones. Each translation counts against the workspace's AI budget. Requires the Pro plan and the docs:write scope.",
 		source:

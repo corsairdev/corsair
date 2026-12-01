@@ -6,6 +6,7 @@ import { ProductlaneEndpointOperations } from './endpoints';
 import type { ProductlaneOperationDefinition } from './endpoints/types';
 import { ProductlaneEndpointContracts } from './endpoints/types';
 import type { ProductlaneContext } from './index';
+import { productlane } from './index';
 
 jest.mock('corsair/core', () => {
 	const actual = jest.requireActual('corsair/core');
@@ -17,6 +18,22 @@ jest.mock('./client', () => {
 });
 const mockedRequest = jest.mocked(client.makeProductlaneRequest);
 const mockedLogEvent = jest.mocked(logEventFromContext);
+
+describe('paid AI translation risk metadata', () => {
+	const plugin = productlane();
+
+	it.each([
+		'changelogs.translateAChangelog',
+		'docs.translateAHelpCenterArticle',
+	] as const)(
+		'%s is destructive in its contract and runtime metadata',
+		(id) => {
+			expect(ProductlaneEndpointContracts[id].riskLevel).toBe('destructive');
+			expect(plugin.endpointMeta?.[id]?.riskLevel).toBe('destructive');
+		},
+	);
+});
+
 // `unknown` is used for runtime-selected JSON property values; each endpoint schema narrows them.
 type ProductlaneHandler<
 	I extends z.ZodType<Record<string, unknown>>,
