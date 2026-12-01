@@ -1,65 +1,107 @@
-import type { ApiRequestOptions } from 'corsair/http';
-import type { OpenAPIConfig } from 'corsair/http';
+import { AuthMissingError } from 'corsair/core';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-export class MaintainxAPIError extends Error {
-	constructor(
-		message: string,
-		public readonly code?: string,
-	) {
-		super(message);
-		this.name = 'MaintainxAPIError';
-	}
-}
+export const MAINTAINX_API_BASE = 'https://api.getmaintainx.com/v1';
 
-// TODO: Update with your API base URL
-const MAINTAINX_API_BASE = 'https://api.example.com';
+export type MaintainxQueryValue =
+	| string
+	| number
+	| boolean
+	| Array<string | number | boolean>
+	| undefined;
 
-export async function makeMaintainxRequest<T>(
+export type MaintainxRequestOptions = {
+	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+	authRequired?: boolean;
+	path?: Record<string, string | number>;
+	query?: Record<string, MaintainxQueryValue>;
+	headers?: Record<string, string>;
+	// `unknown` because route schemas validate varying JSON and binary bodies before transport.
+	body?: unknown;
+	mediaType?: string;
+};
+
+// Transport retries are disabled here; the endpoint error handler owns 429
+// retries so it can honor both Retry-After and MaintainX's relative reset value.
+export const MAINTAINX_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 0,
+	backoffMultiplier: 1,
+	headerNames: {
+		retryAfter: 'retry-after',
+		resetTime: 'x-rate-limit-reset',
+		remaining: 'x-rate-limit-remaining',
+		limit: 'x-rate-limit-limit',
+	},
+};
+
+// `unknown` because each provider response is untrusted until its endpoint schema parses it.
+export async function makeMaintainxRequest(
 	endpoint: string,
-	apiKey: string,
-	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
-	} = {},
-): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	apiKey: string | undefined,
+	options: MaintainxRequestOptions,
+): Promise<unknown> {
+	if (
+		(apiKey === undefined || apiKey.length === 0) &&
+		options.authRequired !== false
+	) {
+		throw new AuthMissingError('maintainx', 'api_key');
+	}
 
 	const config: OpenAPIConfig = {
 		BASE: MAINTAINX_API_BASE,
-		VERSION: '1.0.0',
+		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		TOKEN: apiKey,
-		HEADERS: {
-			'Content-Type': 'application/json',
-			// TODO: Add authentication headers
-			// 'Authorization': \`Bearer \${apiKey}\`
-		},
+		ENCODE_PATH: encodeURIComponent,
+		HEADERS: { Accept: 'application/json' },
 	};
-
 	const requestOptions: ApiRequestOptions = {
-		method,
+		method: options.method,
 		url: endpoint,
-		body:
-			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
-				: undefined,
-		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
+		...(options.path ? { path: options.path } : {}),
+		...(options.query ? { query: options.query } : {}),
+		...(options.headers ? { headers: options.headers } : {}),
+		...(options.body !== undefined ? { body: options.body } : {}),
+		...(options.mediaType ? { mediaType: options.mediaType } : {}),
 	};
 
 	try {
-		return await request<T>(config, requestOptions);
-	} catch (error) {
-		// Rethrow core's ApiError as is: its status and retryAfter are what the
-		// error handlers match (429 retries) and what core reads to refresh an
-		// OAuth token after a 401. Wrapping it in a new error loses both.
-		if (error instanceof ApiError) throw error;
-		if (error instanceof Error) {
-			throw new MaintainxAPIError(error.message);
+		// `unknown` because the provider response remains untrusted until the
+		// endpoint-specific output schema validates it.
+		return await request<unknown>(config, requestOptions, {
+			rateLimitConfig: MAINTAINX_RATE_LIMIT_CONFIG,
+		});
+	} catch (error: unknown) {
+		// `unknown` because a rejected transport promise has no static error type.
+		if (error instanceof ApiError) {
+			// Provider error bodies and request payloads can contain customer data;
+			// retain status and rate-limit fields while removing those details.
+			throw new ApiError(
+				{ method: options.method, url: endpoint },
+				{
+					url: `${MAINTAINX_API_BASE}${endpoint}`,
+					ok: false,
+					status: error.status,
+					statusText: `HTTP ${error.status}`,
+					body: {},
+				},
+				`MaintainX API request failed with status ${error.status}`,
+				{
+					retryAfter: error.retryAfter,
+					rateLimitReset: error.rateLimitReset,
+					rateLimitRemaining: error.rateLimitRemaining,
+					rateLimitLimit: error.rateLimitLimit,
+				},
+			);
 		}
-		throw new MaintainxAPIError('Unknown error');
+		throw new Error('MaintainX request failed');
 	}
 }
