@@ -73,41 +73,43 @@ function readPackages(root) {
 
 // Every published version's deprecation message, read from the registry's
 // package document (`npm view` only reads `latest`, and its output changes
-// shape with the number of versions). A failed read returns no versions, so
-// the package waits for the next run instead of being written blind.
+// shape with the number of versions). A package npm doesn't have (404) has no
+// versions; any other failure throws, so the run reports it instead of
+// passing as if every version were already marked.
 async function registryMessages(name) {
-	try {
-		const res = await fetch(
-			`https://registry.npmjs.org/${name.replace('/', '%2f')}`,
-			{ headers: { accept: 'application/json' } },
-		);
-		if (!res.ok) return [];
-		const doc = await res.json();
-		return Object.values(doc.versions ?? {}).map((v) => v.deprecated ?? null);
-	} catch {
-		return [];
-	}
+	const res = await fetch(
+		`https://registry.npmjs.org/${name.replace('/', '%2f')}`,
+		{ headers: { accept: 'application/json' } },
+	);
+	if (res.status === 404) return [];
+	if (!res.ok) throw new Error(`registry answered ${res.status}`);
+	const doc = await res.json();
+	return Object.values(doc.versions ?? {}).map((v) => v.deprecated ?? null);
 }
 
 async function main() {
 	const dryRun = process.argv.includes('--dry-run');
 	const packages = readPackages(process.cwd());
-	const messages = new Map(
-		await Promise.all(
-			packages.map(async (p) => [p.name, await registryMessages(p.name)]),
-		),
-	);
+	const messages = new Map();
+	let failed = 0;
+	for (const { name } of packages) {
+		try {
+			messages.set(name, await registryMessages(name));
+		} catch (err) {
+			console.error(`FAILED to read ${name} from npm: ${err.message}`);
+			failed++;
+		}
+	}
 	const pending = pendingDeprecations(
-		packages,
-		(name) => messages.get(name) ?? [],
+		packages.filter((p) => messages.has(p.name)),
+		(name) => messages.get(name),
 	);
-	if (pending.length === 0) {
+	if (pending.length === 0 && failed === 0) {
 		console.log(
 			`Deprecations: ${packages.length} deprecated package(s), all already marked on npm.`,
 		);
 		return;
 	}
-	let failed = 0;
 	for (const { name, message } of pending) {
 		if (dryRun) {
 			console.log(`WOULD deprecate ${name}: ${message}`);
