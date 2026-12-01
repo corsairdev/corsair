@@ -30,7 +30,7 @@ describe('MaintainX schemas and operation inventory', () => {
 		);
 		expect(Object.keys(MaintainxEndpointSchemas).sort()).toEqual(routeKeys);
 		expect(Object.keys(MaintainxEndpointMeta).sort()).toEqual(routeKeys);
-				expect(Object.keys(MaintainxOperationFixtures).sort()).toEqual(routeKeys);
+		expect(Object.keys(MaintainxOperationFixtures).sort()).toEqual(routeKeys);
 	});
 
 	it('accepts each documented input and response fixture', () => {

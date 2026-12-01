@@ -15,10 +15,6 @@ import { AuthMissingError } from 'corsair/core';
 import { maintainxEndpoints } from './endpoints';
 import { MaintainxEndpointMeta } from './endpoints/meta';
 import { MaintainxEndpointSchemas } from './endpoints/schemas';
-import type {
-	MaintainxEndpointInputs,
-	MaintainxEndpointOutputs,
-} from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { MaintainxSchema } from './schema';
 
