@@ -25,23 +25,30 @@ test('the message names the replacement package when there is one', () => {
 	);
 });
 
-test('only packages npm does not already show the same message for are pending', () => {
+test('a package is pending until every published version has the message', () => {
+	const want = 'Deprecated: use @corsair-dev/b instead.';
 	const packages = [
-		{
-			name: '@corsair-dev/a',
-			message: 'Deprecated: use @corsair-dev/b instead.',
-		},
-		{ name: '@corsair-dev/c', message: 'Deprecated.' },
-		{ name: '@corsair-dev/d', message: 'Deprecated: new wording.' },
+		{ name: '@corsair-dev/all-marked', message: want },
+		{ name: '@corsair-dev/old-version-unmarked', message: want },
+		{ name: '@corsair-dev/latest-unmarked', message: want },
+		{ name: '@corsair-dev/old-wording', message: want },
+		{ name: '@corsair-dev/unpublished', message: want },
 	];
 	const onNpm = {
-		'@corsair-dev/a': 'Deprecated: use @corsair-dev/b instead.',
-		'@corsair-dev/d': 'Deprecated: old wording.',
+		'@corsair-dev/all-marked': [want, want],
+		'@corsair-dev/old-version-unmarked': [null, want],
+		'@corsair-dev/latest-unmarked': [want, null],
+		'@corsair-dev/old-wording': ['Deprecated.', 'Deprecated.'],
+		'@corsair-dev/unpublished': [],
 	};
 	assert.deepEqual(
-		pendingDeprecations(packages, (name) => onNpm[name] ?? null).map(
+		pendingDeprecations(packages, (name) => onNpm[name] ?? []).map(
 			(p) => p.name,
 		),
-		['@corsair-dev/c', '@corsair-dev/d'],
+		[
+			'@corsair-dev/old-version-unmarked',
+			'@corsair-dev/latest-unmarked',
+			'@corsair-dev/old-wording',
+		],
 	);
 });

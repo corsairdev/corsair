@@ -1,7 +1,7 @@
 // Marks plugin packages deprecated on npm when their plugin-docs.yaml says
-// `deprecated: true`. The deploy job runs it after each publish; a package npm
-// already shows the same message for is left alone, so reruns cost one
-// `npm view` per deprecated plugin.
+// `deprecated: true`. The deploy job runs it after each publish. A package is
+// left alone when every published version already carries the same message,
+// so reruns cost one registry read per deprecated plugin.
 //
 // Usage: node scripts/deprecate-packages.mjs [--dry-run]
 // Auth: NODE_AUTH_TOKEN (the job's .npmrc from setup-node reads it).
@@ -25,9 +25,17 @@ export function deprecationMessage(docs, replacementPackage) {
 	return `${instead} This package stays published so existing connections keep working.`;
 }
 
-/** The packages whose npm deprecation message is missing or different. */
-export function pendingDeprecations(packages, currentMessage) {
-	return packages.filter((p) => currentMessage(p.name) !== p.message);
+/**
+ * The packages with a published version whose npm deprecation message is
+ * missing or different. `versionMessages(name)` gives one message (or null)
+ * per published version; a package with no published versions is skipped,
+ * since npm can't deprecate it.
+ */
+export function pendingDeprecations(packages, versionMessages) {
+	return packages.filter((p) => {
+		const messages = versionMessages(p.name);
+		return messages.length > 0 && messages.some((m) => m !== p.message);
+	});
 }
 
 function readPackages(root) {
@@ -52,9 +60,10 @@ function readPackages(root) {
 	}
 	const out = [];
 	for (const { name, docs } of byId.values()) {
+		// Trimmed the way scripts/build-explorer-catalog.ts reads it.
 		const replacement =
 			typeof docs?.replacedBy === 'string'
-				? byId.get(docs.replacedBy)?.name
+				? byId.get(docs.replacedBy.trim())?.name
 				: undefined;
 		const message = deprecationMessage(docs, replacement);
 		if (message) out.push({ name, message });
@@ -62,23 +71,36 @@ function readPackages(root) {
 	return out;
 }
 
-function npmDeprecatedMessage(name) {
+// Every published version's deprecation message, read from the registry's
+// package document (`npm view` only reads `latest`, and its output changes
+// shape with the number of versions). A failed read returns no versions, so
+// the package waits for the next run instead of being written blind.
+async function registryMessages(name) {
 	try {
-		return (
-			execFileSync('npm', ['view', name, 'deprecated'], {
-				encoding: 'utf8',
-				stdio: ['ignore', 'pipe', 'ignore'],
-			}).trim() || null
+		const res = await fetch(
+			`https://registry.npmjs.org/${name.replace('/', '%2f')}`,
+			{ headers: { accept: 'application/json' } },
 		);
+		if (!res.ok) return [];
+		const doc = await res.json();
+		return Object.values(doc.versions ?? {}).map((v) => v.deprecated ?? null);
 	} catch {
-		return null;
+		return [];
 	}
 }
 
-function main() {
+async function main() {
 	const dryRun = process.argv.includes('--dry-run');
 	const packages = readPackages(process.cwd());
-	const pending = pendingDeprecations(packages, npmDeprecatedMessage);
+	const messages = new Map(
+		await Promise.all(
+			packages.map(async (p) => [p.name, await registryMessages(p.name)]),
+		),
+	);
+	const pending = pendingDeprecations(
+		packages,
+		(name) => messages.get(name) ?? [],
+	);
 	if (pending.length === 0) {
 		console.log(
 			`Deprecations: ${packages.length} deprecated package(s), all already marked on npm.`,
@@ -102,4 +124,6 @@ function main() {
 	if (failed > 0) process.exit(1);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+	await main();
+}
