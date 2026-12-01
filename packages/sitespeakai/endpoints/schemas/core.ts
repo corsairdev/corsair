@@ -1,0 +1,250 @@
+import { z } from 'zod';
+import { ChatbotSchema, UserSchema } from './common';
+
+export const coreSchemas = {
+	getChatbot: {
+		input: z.object({ chatbot_id: z.string().min(1) }),
+		output: z.object({
+			id: z.string(),
+			user_id: z.string(),
+			name: z.string(),
+			description: z.string().nullable(),
+			welcome_message: z.string(),
+			placeholder: z.string(),
+			accent_color: z.string(),
+			launcher_icon: z.string().nullable(),
+			launcher_text: z.string().nullable(),
+			header_icon: z.string().nullable(),
+			share_icon: z.string().nullable(),
+			font_size: z.string(),
+			header_size: z.string(),
+			height: z.number(),
+			sources_label: z.string(),
+			enable_sources: z.number(),
+			hide_powered_by: z.number(),
+			enable_hide_chatbot: z.number(),
+			position: z.string(),
+			domain: z.string().nullable(),
+			domain_id: z.string(),
+			domain_verified: z.number(),
+			goals_prompt: z.string(),
+			system_prompt: z.string(),
+			user_prompt: z.string().nullable(),
+			default_answer: z.string(),
+			default_language: z.string(),
+			history_count: z.number(),
+			gpt_model: z.string(),
+			temperature: z.number(),
+			topK: z.number(),
+			enable_escalations: z.number(),
+			enable_escalations_notification: z.number(),
+			escalations_email: z.string(),
+			escalate_message_threshold: z.number(),
+			enable_chatgpt_fallback: z.number(),
+			fallback_excluded_topics: z.unknown().nullable(),
+			created_at: z.string(),
+			updated_at: z.string(),
+			deleted_at: z.string().nullable(),
+		}),
+	},
+	getAnalytics: {
+		input: z.object({
+			chatbot_id: z.string().min(1),
+			from: z.string().date().optional(),
+			to: z.string().date().optional(),
+		}),
+		output: z.object({
+			fromDate: z.string(),
+			toDate: z.string(),
+			totalConversations: z.number(),
+			averageConversationsPerDay: z.number(),
+			answeredQuestionsPercentage: z.number(),
+			negativeSentimentPercentage: z.number(),
+			messagesPerConversation: z.number(),
+			positiveFeedback: z.number(),
+			negativeFeedback: z.number(),
+			uniqueLinkClicks: z.number(),
+			leads: z.number().nullable(),
+			previousPeriodConversations: z.number(),
+			previousPeriodAnsweredQuestionsPercentage: z.number(),
+			previousPeriodNegativeSentimentPercentage: z.number(),
+			previousPeriodMessagesPerConversation: z.number(),
+			previousPeriodPositiveFeedback: z.number(),
+			previousPeriodNegativeFeedback: z.number(),
+			conversationsPerDay: z.record(z.string(), z.number()),
+			popular: z.object({
+				popularLinks: z.array(
+					z.object({
+						id: z.string(),
+						url: z.string(),
+						title: z.string(),
+						conversations_count: z.number(),
+					}),
+				),
+				popularCategories: z.array(
+					z.object({ name: z.string(), conversations_count: z.number() }),
+				),
+				popularEvents: z.array(
+					z.object({ value: z.string(), click_count: z.number() }),
+				),
+				topCountries: z.array(
+					z.object({
+						country: z.string(),
+						country_code: z.string(),
+						visitors_count: z.number(),
+					}),
+				),
+			}),
+			insights: z
+				.object({
+					period_type: z.string(),
+					answered_questions: z
+						.object({
+							insight_data: z.array(
+								z.object({
+									summary_question: z.string(),
+									theme: z.string(),
+									frequency: z.number(),
+									examples: z.array(z.string()),
+								}),
+							),
+						})
+						.nullable(),
+					unanswered_questions: z.unknown().nullable(),
+				})
+				.nullable(),
+		}),
+	},
+	getConversations: {
+		input: z.object({
+			chatbot_id: z.string().min(1),
+			conversation_id: z.string().optional(),
+			include_deleted: z.boolean().optional(),
+			include_sources: z.boolean().optional(),
+			limit: z.number().int().min(1).optional(),
+			order: z.enum(['asc', 'desc']).optional(),
+		}),
+		output: z.array(
+			z.object({
+				id: z.string(),
+				chatbot_id: z.string(),
+				visitor_id: z.string(),
+				thread_id: z.string().nullable(),
+				entry: z.string(),
+				speaker: z.string(),
+				avatar: z.string().nullable(),
+				status: z.string(),
+				feedback: z.unknown().nullable(),
+				category_id: z.string().nullable(),
+				created_at: z.string(),
+				updated_at: z.string(),
+				deleted_at: z.string().nullable(),
+				sources: z.array(z.unknown()).optional(),
+			}),
+		),
+	},
+	getEcho: {
+		input: z.object({ chatbot_id: z.string().min(1) }),
+		output: z.array(
+			z.object({
+				id: z.string(),
+				chatbot_id: z.string(),
+				question: z.string(),
+				suggested_answer: z.string(),
+				vector_id: z.string(),
+				created_at: z.string(),
+				updated_at: z.string(),
+			}),
+		),
+	},
+	createEcho: {
+		input: z.object({
+			chatbot_id: z.string().min(1),
+			question: z.string().min(1),
+			suggested_answer: z.string().min(1),
+		}),
+		output: z.object({
+			message: z.string(),
+			finetune: z.object({
+				question: z.string(),
+				suggested_answer: z.string(),
+				vector_id: z.string(),
+				chatbot_id: z.string(),
+				id: z.string(),
+				updated_at: z.string(),
+				created_at: z.string(),
+			}),
+		}),
+	},
+	deleteEcho: {
+		input: z.object({
+			chatbot_id: z.string().min(1),
+			finetune_id: z.string().min(1),
+		}),
+		output: z.object({ message: z.string().optional() }),
+	},
+	getLeads: {
+		input: z.object({ chatbot_id: z.string().min(1) }),
+		output: z.array(
+			z.object({
+				id: z.string(),
+				chatbot_id: z.string(),
+				visitor_id: z.string(),
+				name: z.string().nullable(),
+				email: z.string().nullable(),
+				phone: z.string().nullable(),
+				status: z.string(),
+				last_entry_at: z.string(),
+				created_at: z.string(),
+				updated_at: z.string(),
+			}),
+		),
+	},
+	getPrompts: {
+		input: z.object({ chatbot_id: z.string().min(1) }),
+		output: z.array(
+			z.object({
+				id: z.string(),
+				chatbot_id: z.string(),
+				name: z.string(),
+				prompt: z.string(),
+				type: z.string(),
+				action: z.unknown().nullable(),
+				created_at: z.string(),
+				updated_at: z.string(),
+			}),
+		),
+	},
+	queryChatbot: {
+		input: z.object({
+			chatbot_id: z.string().min(1),
+			prompt: z.string().min(1),
+			conversation_id: z.string().optional(),
+			format: z.enum(['html', 'markdown']).optional(),
+		}),
+		output: z.object({ text: z.string(), urls: z.array(z.string().url()) }),
+	},
+	getSources: {
+		input: z.object({ chatbot_id: z.string().min(1) }),
+		output: z.array(
+			z.object({
+				id: z.string(),
+				chatbot_id: z.string(),
+				type: z.string(),
+				indexer: z.string(),
+				indexer_id: z.string().nullable(),
+				url: z.string().nullable(),
+				path: z.string().nullable(),
+				title: z.string().nullable(),
+				status: z.string(),
+				sync_frequency: z.string(),
+				trained_at: z.string().nullable(),
+				created_at: z.string(),
+				updated_at: z.string(),
+				deleted_at: z.string().nullable(),
+			}),
+		),
+	},
+	getUser: { input: z.object({}), output: z.object({ user: UserSchema }) },
+	getChatbots: { input: z.object({}), output: z.array(ChatbotSchema) },
+} as const;
