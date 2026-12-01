@@ -505,7 +505,7 @@ const ActivityAttributesSchema = z
 	.object({
 		activity_type: z.string(),
 		ip_address: z.string().nullable(),
-	additional_fields: z.record(z.string(), z.json()),
+		additional_fields: z.record(z.string(), z.json()),
 		proposal_title: z.string(),
 		proposal_created_at: z.string(),
 		proposal_sent_at: z.string().nullable(),
