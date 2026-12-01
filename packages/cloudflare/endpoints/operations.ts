@@ -654,20 +654,54 @@ export function createCloudflareOperation<Id extends CloudflareOperationId>(
 }
 
 /**
- * The account a call acts on when it names none: the `accountId` option or
- * the connected account's stored `account_id`.
+ * The account a call acts on when it names none: the `accountId` option, the
+ * connection's stored `account_id`, or else the one account the token
+ * reaches (an OAuth token isn't tied to one account). That one is stored on
+ * the connection, so the lookup runs once. A token that reaches several
+ * accounts needs account_id on each call, or stored.
  */
 async function requireAccountId(ctx: CloudflareContext): Promise<string> {
 	const accountId = await cloudflareDefaultAccountId({
 		options: ctx.options,
 		keys: ctx.keys,
 	});
-	if (!accountId) {
-		throw new Error(
-			'[cloudflare] account_id is not set: pass account_id, set the accountId option, or connect the account with its account id',
+	if (accountId) return accountId;
+	const discovered = await discoverAccountId(ctx);
+	const setter = (ctx.keys as { set_account_id?: (v: string) => Promise<void> })
+		?.set_account_id;
+	if (setter) {
+		// Storing is a convenience: a store that refuses it costs one more lookup next time.
+		await setter(discovered).catch(() => undefined);
+	}
+	return discovered;
+}
+
+/** `GET /accounts`: the id of the only account the token reaches. */
+async function discoverAccountId(ctx: CloudflareContext): Promise<string> {
+	const body = await makeCloudflareRequest(ctx, {
+		method: 'GET',
+		path: '/accounts',
+		query: { per_page: 5 },
+	});
+	if (isCloudflareFailure(body)) {
+		throw await cloudflareEnvelopeError(
+			ctx,
+			{ method: 'GET', path: '/accounts' },
+			body,
 		);
 	}
-	return accountId;
+	const accounts = (body as { result?: Array<{ id?: unknown }> })?.result;
+	const ids = Array.isArray(accounts)
+		? accounts
+				.map((account) => account?.id)
+				.filter((id): id is string => typeof id === 'string')
+		: [];
+	if (ids.length === 1 && ids[0]) return ids[0];
+	throw new Error(
+		ids.length === 0
+			? '[cloudflare] account_id is not set and the token reaches no account: pass account_id, set the accountId option, or connect with an account id'
+			: '[cloudflare] account_id is not set and the token reaches more than one account: pass account_id, set the accountId option, or store account_id on the connection',
+	);
 }
 
 /** A download or text route that answered with Cloudflare's JSON failure envelope. */

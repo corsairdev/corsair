@@ -508,12 +508,15 @@ describe('account and zone', () => {
 		);
 	});
 
-	it('asks for an account id when none is set', async () => {
+	it('asks for an account id when none is set and the token reaches no account', async () => {
 		reply(200, ok([]));
 		await expect(
 			endpoint('workers.scripts.list')(ctx({}, null), {}),
 		).rejects.toThrow(/account_id is not set/);
-		expect(calls).toHaveLength(0);
+		// Only the account lookup went out.
+		expect(calls.map((c) => new URL(c.url).pathname)).toEqual([
+			'/client/v4/accounts',
+		]);
 		await expect(
 			cloudflareDefaultAccountId({ options: { accountId: '../x' } }),
 		).rejects.toThrow(/account id/);

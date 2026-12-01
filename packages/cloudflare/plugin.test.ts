@@ -40,6 +40,8 @@ describe('cloudflare plugin', () => {
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: [...cloudflareAccountFields] },
+			oauth_2: { account: [...cloudflareAccountFields] },
+			managed: { account: [...cloudflareAccountFields] },
 		});
 	});
 

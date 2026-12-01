@@ -10,6 +10,12 @@ export const cloudflareAccountFields = ['account_id'] as const;
 
 export const CLOUDFLARE_API_BASE = 'https://api.cloudflare.com/client/v4';
 
+/** OAuth endpoints, from dash.cloudflare.com/.well-known/openid-configuration. */
+export const CLOUDFLARE_OAUTH_AUTHORIZE_URL =
+	'https://dash.cloudflare.com/oauth2/auth';
+export const CLOUDFLARE_OAUTH_TOKEN_URL =
+	'https://dash.cloudflare.com/oauth2/token';
+
 export type CloudflareAuthOptions = {
 	/**
 	 * The account to use when a call leaves `account_id` out. Overrides the

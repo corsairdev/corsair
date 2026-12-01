@@ -10,9 +10,14 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { CloudflareAuthOptions } from './auth';
-import { cloudflareAccountFields } from './auth';
+import {
+	CLOUDFLARE_OAUTH_AUTHORIZE_URL,
+	CLOUDFLARE_OAUTH_TOKEN_URL,
+	cloudflareAccountFields,
+} from './auth';
 import { tryGetStoredKey } from './client';
 import {
 	cloudflareEndpointSchemas,
@@ -24,14 +29,16 @@ import type {
 	CloudflareEndpointOutputs,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
+import { CLOUDFLARE_OAUTH_SCOPES } from './oauth-scopes';
 import { CloudflareSchema } from './schema';
 import { matchCloudflareTenantWebhook } from './webhooks/tenant-matcher';
 
 export type CloudflarePluginOptions = CloudflareAuthOptions & {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/**
 	 * A Cloudflare API token (My Profile or Manage Account > API Tokens), or an
-	 * OAuth access token. Its permissions decide which operations work.
+	 * OAuth access token. Its permissions decide which operations work. Takes
+	 * precedence over the stored credentials of every auth type.
 	 */
 	key?: string;
 	hooks?: InternalCloudflarePlugin['hooks'];
@@ -40,19 +47,34 @@ export type CloudflarePluginOptions = CloudflareAuthOptions & {
 };
 
 /**
- * One API token per connected account, with the account id beside it: routes
- * under `/accounts/{account_id}` use it when a call leaves `account_id` out
- * (auth.ts reads it).
+ * Three ways to connect, each sending its token as a bearer token:
+ * - `api_key` (default): a user or account API token.
+ * - `oauth_2`: OAuth with your own Cloudflare OAuth client.
+ * - `managed`: OAuth through Corsair Hub's client.
  *
- * An OAuth connection would add `oauth_2: { account: cloudflareAccountFields }`
- * here: the access token goes out as the same bearer token, so only the
- * keyBuilder (read `get_access_token`) and the OAuth app config change.
+ * Each stores `account_id` beside the token: routes under
+ * `/accounts/{account_id}` use it when a call leaves `account_id` out. An
+ * OAuth token isn't tied to one account, so when none is stored the plugin
+ * asks Cloudflare which accounts the token reaches and uses (and stores) the
+ * only one; with several, calls must name one.
  */
 export const cloudflareAuthConfig = {
-	api_key: {
-		account: cloudflareAccountFields,
-	},
+	api_key: { account: cloudflareAccountFields },
+	oauth_2: { account: cloudflareAccountFields },
+	managed: { account: cloudflareAccountFields },
 } as const satisfies PluginAuthConfig;
+
+/** Cloudflare's OAuth endpoints (dash.cloudflare.com/.well-known/openid-configuration). */
+export const cloudflareOAuthConfig = {
+	providerName: 'Cloudflare',
+	authUrl: CLOUDFLARE_OAUTH_AUTHORIZE_URL,
+	tokenUrl: CLOUDFLARE_OAUTH_TOKEN_URL,
+	scopes: [...CLOUDFLARE_OAUTH_SCOPES],
+	// client_secret_post: the client id and secret go in the token request body.
+	tokenAuthMethod: 'body' as const,
+	// A Cloudflare OAuth client only accepts the redirect URIs it lists.
+	requiresRegisteredRedirect: true,
+};
 
 export type CloudflareContext = CorsairPluginContext<
 	typeof CloudflareSchema,
@@ -122,6 +144,7 @@ export function cloudflare<const T extends CloudflarePluginOptions>(
 		endpoints: cloudflareEndpointsNested,
 		webhooks: {},
 		authConfig: cloudflareAuthConfig,
+		oauthConfig: cloudflareOAuthConfig,
 		endpointMeta: cloudflareEndpointMeta,
 		endpointSchemas: cloudflareEndpointSchemas,
 		pluginWebhookMatcher: () => false,
@@ -142,6 +165,32 @@ export function cloudflare<const T extends CloudflarePluginOptions>(
 		keyBuilder: async (ctx: CloudflareKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			if (options.key) return options.key;
+			// The client sends every token as `Bearer <token>`: return it bare.
+			if (ctx.authType === 'oauth_2') {
+				// Core refreshes before expiry (locally with an inline client secret,
+				// else through Hub) and again after a 401.
+				return getOAuthAccessToken(ctx, {
+					plugin: 'cloudflare',
+					tokenUrl: CLOUDFLARE_OAUTH_TOKEN_URL,
+				});
+			}
+			if (ctx.authType === 'managed') {
+				if (!ctx.hub) {
+					throw new Error(
+						'[auth-missing:cloudflare:managed]: Hub config is required for managed auth. Pass hub: { ... } to createCorsair().',
+					);
+				}
+				const managedContext = {
+					keys: ctx.keys,
+					hub: ctx.hub,
+					plugin: 'cloudflare',
+					tenantId: ctx.tenantId,
+				};
+				const result = await getManagedAccessToken(managedContext);
+				// A 401 re-mints through Hub and retries once.
+				await attachManagedRefreshAuth(ctx, managedContext);
+				return result.accessToken;
+			}
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('cloudflare', 'api_key');
@@ -150,7 +199,11 @@ export function cloudflare<const T extends CloudflarePluginOptions>(
 	} satisfies InternalCloudflarePlugin;
 }
 
-export { CLOUDFLARE_API_BASE } from './auth';
+export {
+	CLOUDFLARE_API_BASE,
+	CLOUDFLARE_OAUTH_AUTHORIZE_URL,
+	CLOUDFLARE_OAUTH_TOKEN_URL,
+} from './auth';
 export {
 	cloudflareEnvelopeError,
 	cloudflareErrorMessage,
@@ -173,3 +226,4 @@ export {
 	CloudflareEndpointOutputSchemas,
 } from './endpoints/types';
 export { CLOUDFLARE_PERSISTED_OPERATIONS } from './legacy';
+export { CLOUDFLARE_OAUTH_SCOPES } from './oauth-scopes';
