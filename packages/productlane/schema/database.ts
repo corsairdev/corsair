@@ -1,9 +1,1 @@
-import { z } from 'zod';
-
-// TODO: Define your database entities here
-// export const ProductlaneExample = z.object({
-// 	id: z.string(),
-// 	name: z.string(),
-// 	created_at: z.coerce.date().nullable().optional(),
-// });
-// export type ProductlaneExample = z.infer<typeof ProductlaneExample>;
+// Productlane remains the source of truth; this plugin stores no local entities.
