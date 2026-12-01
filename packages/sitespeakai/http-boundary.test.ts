@@ -152,6 +152,29 @@ describe('SiteSpeakAI HTTP boundary', () => {
 		fetchMock.mockRestore();
 	});
 
+	it('removes customer query values from rethrown error URLs', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response('{"message":"forbidden"}', {
+				status: 403,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		let caught: unknown;
+		try {
+			await makeSiteSpeakAIRequest('agency/clients', 'secret', {
+				method: 'GET',
+				query: { external_reference: 'customer-sensitive-ref' },
+			});
+		} catch (error) {
+			caught = error;
+		}
+		expect(caught).toBeInstanceOf(ApiError);
+		expect(JSON.stringify(caught)).not.toContain('customer-sensitive-ref');
+		expect((caught as ApiError).url).not.toContain('?');
+		expect((caught as ApiError).status).toBe(403);
+		fetchMock.mockRestore();
+	});
+
 	it('strips request query and body from rethrown ApiError while preserving the response contract', async () => {
 		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response('{"secret":"response"}', {

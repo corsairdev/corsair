@@ -1,4 +1,5 @@
 import { agencySchemas } from './endpoints/schemas/agency';
+import { ChatbotSchema } from './endpoints/schemas/common';
 import { coreSchemas } from './endpoints/schemas/core';
 import { SiteSpeakAISchema } from './schema';
 
@@ -91,6 +92,18 @@ describe('SiteSpeakAI schema and contract edge cases', () => {
 				events: ['unknown.event'],
 			}).success,
 		).toBe(false);
+	});
+
+	it('preserves documented chatbot updated_at', () => {
+		expect(
+			ChatbotSchema.parse({
+				id: 'bot-1',
+				name: 'Helper',
+				updated_at: '2026-06-01T00:00:00Z',
+			}),
+		).toMatchObject({
+			updated_at: '2026-06-01T00:00:00Z',
+		});
 	});
 
 	it('uses the documented chatbot query contract', () => {

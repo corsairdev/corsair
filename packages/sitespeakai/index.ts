@@ -265,7 +265,7 @@ export function sitespeakai<const T extends SiteSpeakAIPluginOptions>(
 		id: 'sitespeakai',
 		schema: SiteSpeakAISchema,
 		authConfig: siteSpeakAIAuthConfig,
-		options,
+		options: { ...options, authType: options.authType ?? 'api_key' },
 		endpoints,
 		webhooks: {},
 		endpointMeta: meta,

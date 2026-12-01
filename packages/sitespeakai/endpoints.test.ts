@@ -1,6 +1,6 @@
-import { logEventFromContext } from 'corsair/core';
+import { createCorsair, logEventFromContext } from 'corsair/core';
 import { Endpoints } from './endpoints';
-import { siteSpeakAIEndpointSchemas } from './index';
+import { siteSpeakAIEndpointSchemas, sitespeakai } from './index';
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
@@ -531,6 +531,26 @@ describe('all SiteSpeakAI public endpoint contracts', () => {
 			expect(logEventFromContext).toHaveBeenCalled();
 		},
 	);
+
+	it('rejects invalid pagination and insecure webhook URLs before fetch', async () => {
+		fetchMock = jest.spyOn(globalThis, 'fetch');
+		const api = createCorsair({
+			plugins: [sitespeakai({ key: 'sitespeak-test-key' })],
+		}).sitespeakai;
+		await expect(
+			api.api.agency.webhooks.listDeliveries({
+				webhook_id: 'hook-1',
+				per_page: 101,
+			}),
+		).rejects.toThrow();
+		await expect(
+			api.api.agency.webhooks.create({
+				url: 'http://example.com/hook',
+				events: ['lead.captured'],
+			}),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
 
 	it('logs operation metadata without customer input values', async () => {
 		success('createClient');

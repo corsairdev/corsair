@@ -20,6 +20,7 @@ export const ChatbotSchema = z.object({
 	enabled: z.boolean().optional(),
 	accent_color: z.string().nullable().optional(),
 	created_at: z.string().optional(),
+	updated_at: z.string().optional(),
 	messages_remaining: z.number().nullable().optional(),
 	team_id: z.string().optional(),
 	type: z.string().optional(),
@@ -76,4 +77,5 @@ export const MessageSchema = z.object({
 	role: z.string(),
 	content: z.string(),
 	created_at: z.string().optional(),
+	updated_at: z.string().optional(),
 });

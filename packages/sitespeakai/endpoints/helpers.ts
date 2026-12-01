@@ -29,14 +29,15 @@ export const agencyEndpoint =
 		ctx: SiteSpeakAIContext,
 		input: AgencyInput<K>,
 	): Promise<AgencyOutput<K>> => {
+		const parsedInput = agencySchemas[key].input.parse(input) as AgencyInput<K>;
 		const result = await makeSiteSpeakAIRequest<AgencyOutput<K>>(
-			path(input),
+			path(parsedInput),
 			ctx.key,
 			{
 				method,
-				body: body?.(input),
-				query: query?.(input),
-				headers: headers?.(input),
+				body: body?.(parsedInput),
+				query: query?.(parsedInput),
+				headers: headers?.(parsedInput),
 			},
 		);
 		const output = agencySchemas[key].output.parse(result) as AgencyOutput<K>;
@@ -61,10 +62,11 @@ export const coreEndpoint =
 		ctx: SiteSpeakAIContext,
 		input: CoreInput<K>,
 	): Promise<CoreOutput<K>> => {
+		const parsedInput = coreSchemas[key].input.parse(input) as CoreInput<K>;
 		const result = await makeSiteSpeakAIRequest<CoreOutput<K>>(
-			path(input),
+			path(parsedInput),
 			ctx.key,
-			{ method, body: body?.(input), query: query?.(input) },
+			{ method, body: body?.(parsedInput), query: query?.(parsedInput) },
 		);
 		const output = coreSchemas[key].output.parse(result) as CoreOutput<K>;
 		await logEventFromContext(

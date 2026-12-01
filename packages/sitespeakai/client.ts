@@ -75,7 +75,7 @@ export async function makeSiteSpeakAIRequest<T>(
 			throw new ApiError(
 				{ method, url: endpoint },
 				{
-					url: error.url,
+					url: error.url.split('?')[0] ?? error.url,
 					ok: false,
 					status: error.status,
 					statusText: error.statusText,
