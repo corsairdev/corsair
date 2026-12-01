@@ -152,9 +152,9 @@ const ImageUpdateInputSchema = z
 		Caption: z.string().optional(),
 		KeywordsArray: z.array(z.string()).optional(),
 		Hidden: z.boolean().optional(),
-		Latitude: z.number().min(-90).max(90).optional(),
-		Longitude: z.number().min(-180).max(180).optional(),
-		Altitude: z.number().int().min(0).optional(),
+		Latitude: z.number().optional(),
+		Longitude: z.number().optional(),
+		Altitude: z.number().optional(),
 	})
 	.strict()
 	.refine(
@@ -198,7 +198,6 @@ const ImageSearchInputSchema = z
 
 const FolderPathSchema = z
 	.string()
-	.max(2048)
 	.refine(
 		(value) =>
 			value === '' ||
@@ -240,8 +239,8 @@ const FolderCreateInputSchema = z
 	.object({
 		nickname: id,
 		folderPath: FolderPathSchema.optional(),
-		Name: z.string().min(1),
-		UrlName: z.string().min(1),
+		Name: z.string(),
+		UrlName: z.string(),
 		Privacy: z.enum(['Public', 'Unlisted', 'Private']),
 	})
 	.strict();
@@ -249,8 +248,8 @@ const FolderCreateAlbumInputSchema = z
 	.object({
 		nickname: id,
 		folderPath: FolderPathSchema.optional(),
-		NiceName: z.string().min(1),
-		Title: z.string().min(1),
+		NiceName: z.string(),
+		Title: z.string(),
 		Privacy: z.enum(['Public', 'Unlisted', 'Private']),
 	})
 	.strict();
@@ -288,9 +287,9 @@ const AlbumImageUpdateInputSchema = z
 		Caption: z.string().optional(),
 		KeywordsArray: z.array(z.string()).optional(),
 		Hidden: z.boolean().optional(),
-		Latitude: z.number().min(-90).max(90).optional(),
-		Longitude: z.number().min(-180).max(180).optional(),
-		Altitude: z.number().int().min(0).optional(),
+		Latitude: z.number().optional(),
+		Longitude: z.number().optional(),
+		Altitude: z.number().optional(),
 	})
 	.strict()
 	.refine(
@@ -443,7 +442,7 @@ const WatermarkIdInputSchema = z.object({ watermarkId: id }).strict();
 const PrintmarkIdInputSchema = z.object({ printmarkId: id }).strict();
 const WatermarkCreateInputSchema = z
 	.object({
-		Name: z.string().min(1).max(255),
+		Name: z.string().max(255),
 		ImageID: z.number().int(),
 		ImageUri: ApiImageUriSchema.optional(),
 		Dissolve: z.number().int().min(0).max(100).optional(),
