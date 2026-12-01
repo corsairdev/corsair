@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
 			'../explorer/icons/**/*',
 			'../explorer/data/icon-manifest.json',
 		],
+		// The vendor link in each page's header reads the icon manifest's domains.
+		'/integrations/[slug]': ['../explorer/data/icon-manifest.json'],
 		// /start's app list when there's no database (previews, local runs).
 		'/start': ['../explorer/data/catalog.json'],
 	},
