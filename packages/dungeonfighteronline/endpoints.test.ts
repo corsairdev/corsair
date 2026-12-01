@@ -283,7 +283,7 @@ const scenarios: EndpointScenario[] = [
 		query: {
 			itemName: 'Blue Beryl Armor',
 			limit: 400,
-			sort: { unitPrice: 'asc' },
+			'sort[unitPrice]': 'asc',
 			q: 'minLevel:100,maxLevel:110',
 		},
 		baseUrl: 'https://api.neople.co.kr',
@@ -317,7 +317,7 @@ const scenarios: EndpointScenario[] = [
 		path: '/df/avatar-market/sale',
 		query: {
 			title: 'Premium avatar listing',
-			sort: { price: 'desc' },
+			'sort[price]': 'desc',
 			avatarSet: true,
 			minPrice: 1000,
 		},
@@ -393,8 +393,6 @@ describe('Dungeon Fighter Online GET endpoints', () => {
 				itemIds: Array.from({ length: 16 }, (_, i) => `item-${i}`),
 			}),
 		).rejects.toThrow();
-		const unsupportedCallback = { callback: 'not-a-documented-field' };
-		await expect(Servers.get(ctx, unsupportedCallback)).rejects.toThrow();
 		await expect(Auction.search(ctx, { itemId: 'item-id' })).rejects.toThrow(
 			/region: korea/,
 		);

@@ -43,7 +43,9 @@ export const searchAuction: DungeonFighterOnlineEndpoints['auctionSearch'] =
 				wordType: parsedInput.wordType,
 				wordShort: parsedInput.wordShort,
 				limit: parsedInput.limit,
-				sort: parsedInput.sort,
+				'sort[unitPrice]': parsedInput.sort?.unitPrice,
+				'sort[reinforce]': parsedInput.sort?.reinforce,
+				'sort[auctionNo]': parsedInput.sort?.auctionNo,
 				q: filters.length > 0 ? filters.join(',') : undefined,
 			},
 		);
@@ -95,7 +97,8 @@ export const searchAvatarMarket: DungeonFighterOnlineEndpoints['avatarMarketSear
 			'/df/avatar-market/sale',
 			{
 				limit: parsedInput.limit,
-				sort: parsedInput.sort,
+				'sort[price]': parsedInput.sort?.price,
+				'sort[goodsNo]': parsedInput.sort?.goodsNo,
 				hashtag: parsedInput.hashtag,
 				title: parsedInput.title,
 				wordType: parsedInput.wordType,
@@ -138,7 +141,8 @@ export const searchAvatarMarketSold: DungeonFighterOnlineEndpoints['avatarMarket
 			'/df/avatar-market/sold',
 			{
 				limit: parsedInput.limit,
-				sort: parsedInput.sort,
+				'sort[price]': parsedInput.sort?.price,
+				'sort[goodsNo]': parsedInput.sort?.goodsNo,
 				hashtag: parsedInput.hashtag,
 				title: parsedInput.title,
 				wordType: parsedInput.wordType,

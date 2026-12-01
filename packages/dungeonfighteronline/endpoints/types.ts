@@ -434,7 +434,7 @@ export type DungeonFighterOnlineEndpointInputs = InferSchemas<
 >;
 
 export type DungeonFighterOnlineEndpointOutputs = {
-	[K in keyof DungeonFighterOnlineEndpointInputSchemas]: DungeonFighterOnlineResponse;
+	[K in keyof typeof DungeonFighterOnlineEndpointInputSchemas]: DungeonFighterOnlineResponse;
 };
 
 export const DungeonFighterOnlineEndpointOutputSchemas = {

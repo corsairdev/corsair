@@ -41,7 +41,7 @@ export type DungeonFighterOnlinePluginOptions = {
 	hooks?: InternalDungeonFighterOnlinePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<
-		typeof dungeonFighterOnlineEndpointsNested
+		typeof dungeonfighteronlineEndpointsNested
 	>;
 };
 
@@ -53,7 +53,7 @@ export type DungeonFighterOnlineContext = CorsairPluginContext<
 export type DungeonFighterOnlineKeyBuilderContext =
 	KeyBuilderContext<DungeonFighterOnlinePluginOptions>;
 export type DungeonFighterOnlineBoundEndpoints = BindEndpoints<
-	typeof dungeonFighterOnlineEndpointsNested
+	typeof dungeonfighteronlineEndpointsNested
 >;
 
 type DungeonFighterOnlineEndpoint<
