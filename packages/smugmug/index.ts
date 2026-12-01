@@ -1,40 +1,34 @@
 import type {
+	AuthTypes,
 	BindEndpoints,
-	BindWebhooks,
 	CorsairEndpoint,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	CorsairWebhook,
 	KeyBuilderContext,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
-	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
-import type { AuthTypes } from 'corsair/core';
-import type { SmugMugEndpointInputs, SmugMugEndpointOutputs } from './endpoints/types';
-import { SmugMugEndpointInputSchemas, SmugMugEndpointOutputSchemas } from './endpoints/types';
+import { AuthMissingError } from 'corsair/core';
+import { Album, Image, Node, Profile, User } from './endpoints';
 import type {
-	SmugMugWebhookOutputs,
-	ExampleEvent,
-} from './webhooks/types';
-import { ExampleEventSchema } from './webhooks/types';
-import { Example } from './endpoints';
-import { SmugMugSchema } from './schema';
-import { ExampleWebhooks } from './webhooks';
+	SmugMugEndpointInputs,
+	SmugMugEndpointOutputs,
+} from './endpoints/types';
+import {
+	SmugMugEndpointInputSchemas,
+	SmugMugEndpointOutputSchemas,
+} from './endpoints/types';
 import { errorHandlers } from './error-handlers';
-import { matchSmugMugTenantWebhook } from './webhooks/tenant-matcher';
-import { resolveSmugMugOAuthWebhookTenantLink } from './webhooks/oauth-tenant-link';
+import { SmugMugSchema } from './schema';
 
 export type SmugMugPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key'>;
+	/** Serialized OAuth 1.0a credential JSON for a single-tenant integration. */
 	key?: string;
-	webhookSecret?: string;
-	hooks?: InternalSmugMugPlugin['hooks'];
-	webhookHooks?: InternalSmugMugPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof smugMugEndpointsNested>;
 };
@@ -45,88 +39,286 @@ export type SmugMugContext = CorsairPluginContext<
 >;
 
 export type SmugMugKeyBuilderContext = KeyBuilderContext<SmugMugPluginOptions>;
+export type SmugMugBoundEndpoints = BindEndpoints<
+	typeof smugMugEndpointsNested
+>;
 
-export type SmugMugBoundEndpoints = BindEndpoints<typeof smugMugEndpointsNested>;
-
-type SmugMugEndpoint<
-	K extends keyof SmugMugEndpointOutputs,
-> = CorsairEndpoint<
+type SmugMugEndpoint<K extends keyof SmugMugEndpointOutputs> = CorsairEndpoint<
 	SmugMugContext,
 	SmugMugEndpointInputs[K],
 	SmugMugEndpointOutputs[K]
 >;
 
 export type SmugMugEndpoints = {
-	exampleGet: SmugMugEndpoint<'exampleGet'>;
+	user: {
+		get: SmugMugEndpoint<'userGet'>;
+		rootNode: SmugMugEndpoint<'userRootNode'>;
+		albums: SmugMugEndpoint<'userAlbums'>;
+		recentImages: SmugMugEndpoint<'userRecentImages'>;
+	};
+	node: {
+		get: SmugMugEndpoint<'nodeGet'>;
+		children: SmugMugEndpoint<'nodeChildren'>;
+		create: SmugMugEndpoint<'nodeCreate'>;
+		update: SmugMugEndpoint<'nodeUpdate'>;
+		delete: SmugMugEndpoint<'nodeDelete'>;
+	};
+	album: {
+		get: SmugMugEndpoint<'albumGet'>;
+		images: SmugMugEndpoint<'albumImages'>;
+		update: SmugMugEndpoint<'albumUpdate'>;
+		delete: SmugMugEndpoint<'albumDelete'>;
+	};
+	image: {
+		get: SmugMugEndpoint<'imageGet'>;
+		metadata: SmugMugEndpoint<'imageMetadata'>;
+		sizes: SmugMugEndpoint<'imageSizes'>;
+		sizeDetails: SmugMugEndpoint<'imageSizeDetails'>;
+		update: SmugMugEndpoint<'imageUpdate'>;
+		delete: SmugMugEndpoint<'imageDelete'>;
+		upload: SmugMugEndpoint<'imageUpload'>;
+	};
+	profile: {
+		get: SmugMugEndpoint<'profileGet'>;
+		update: SmugMugEndpoint<'profileUpdate'>;
+	};
 };
-
-type SmugMugWebhook<
-	K extends keyof SmugMugWebhookOutputs,
-	TEvent,
-> = CorsairWebhook<SmugMugContext, TEvent, SmugMugWebhookOutputs[K]>;
-
-export type SmugMugWebhooks = {
-	example: SmugMugWebhook<'example', ExampleEvent>;
-};
-
-export type SmugMugBoundWebhooks = BindWebhooks<SmugMugWebhooks>;
 
 const smugMugEndpointsNested = {
-	example: {
-		get: Example.get,
+	user: {
+		get: User.get,
+		rootNode: User.rootNode,
+		albums: User.albums,
+		recentImages: User.recentImages,
+	},
+	node: {
+		get: Node.get,
+		children: Node.children,
+		create: Node.create,
+		update: Node.update,
+		delete: Node.delete,
+	},
+	album: {
+		get: Album.get,
+		images: Album.images,
+		update: Album.update,
+		delete: Album.delete,
+	},
+	image: {
+		get: Image.get,
+		metadata: Image.metadata,
+		sizes: Image.sizes,
+		sizeDetails: Image.sizeDetails,
+		update: Image.update,
+		delete: Image.delete,
+		upload: Image.upload,
+	},
+	profile: {
+		get: Profile.get,
+		update: Profile.update,
 	},
 } as const;
 
-const smugMugWebhooksNested = {
-	example: {
-		example: ExampleWebhooks.example,
+export const smugmugEndpointSchemas = {
+	'user.get': {
+		input: SmugMugEndpointInputSchemas.userGet,
+		output: SmugMugEndpointOutputSchemas.userGet,
 	},
-} as const;
-
-export const smugMugEndpointSchemas = {
-	'example.get': {
-		input: SmugMugEndpointInputSchemas.exampleGet,
-		output: SmugMugEndpointOutputSchemas.exampleGet,
+	'user.rootNode': {
+		input: SmugMugEndpointInputSchemas.userRootNode,
+		output: SmugMugEndpointOutputSchemas.userRootNode,
 	},
-} as const satisfies RequiredPluginEndpointSchemas<typeof smugMugEndpointsNested>;
-
-const smugMugWebhookSchemas = {
-	'example.example': {
-		description: 'An example webhook event',
-		payload: ExampleEventSchema,
-		response: ExampleEventSchema,
+	'user.albums': {
+		input: SmugMugEndpointInputSchemas.userAlbums,
+		output: SmugMugEndpointOutputSchemas.userAlbums,
 	},
-} as const satisfies RequiredPluginWebhookSchemas<typeof smugMugWebhooksNested>;
+	'user.recentImages': {
+		input: SmugMugEndpointInputSchemas.userRecentImages,
+		output: SmugMugEndpointOutputSchemas.userRecentImages,
+	},
+	'node.get': {
+		input: SmugMugEndpointInputSchemas.nodeGet,
+		output: SmugMugEndpointOutputSchemas.nodeGet,
+	},
+	'node.children': {
+		input: SmugMugEndpointInputSchemas.nodeChildren,
+		output: SmugMugEndpointOutputSchemas.nodeChildren,
+	},
+	'node.create': {
+		input: SmugMugEndpointInputSchemas.nodeCreate,
+		output: SmugMugEndpointOutputSchemas.nodeCreate,
+	},
+	'node.update': {
+		input: SmugMugEndpointInputSchemas.nodeUpdate,
+		output: SmugMugEndpointOutputSchemas.nodeUpdate,
+	},
+	'node.delete': {
+		input: SmugMugEndpointInputSchemas.nodeDelete,
+		output: SmugMugEndpointOutputSchemas.nodeDelete,
+	},
+	'album.get': {
+		input: SmugMugEndpointInputSchemas.albumGet,
+		output: SmugMugEndpointOutputSchemas.albumGet,
+	},
+	'album.images': {
+		input: SmugMugEndpointInputSchemas.albumImages,
+		output: SmugMugEndpointOutputSchemas.albumImages,
+	},
+	'album.update': {
+		input: SmugMugEndpointInputSchemas.albumUpdate,
+		output: SmugMugEndpointOutputSchemas.albumUpdate,
+	},
+	'album.delete': {
+		input: SmugMugEndpointInputSchemas.albumDelete,
+		output: SmugMugEndpointOutputSchemas.albumDelete,
+	},
+	'image.get': {
+		input: SmugMugEndpointInputSchemas.imageGet,
+		output: SmugMugEndpointOutputSchemas.imageGet,
+	},
+	'image.metadata': {
+		input: SmugMugEndpointInputSchemas.imageMetadata,
+		output: SmugMugEndpointOutputSchemas.imageMetadata,
+	},
+	'image.sizes': {
+		input: SmugMugEndpointInputSchemas.imageSizes,
+		output: SmugMugEndpointOutputSchemas.imageSizes,
+	},
+	'image.sizeDetails': {
+		input: SmugMugEndpointInputSchemas.imageSizeDetails,
+		output: SmugMugEndpointOutputSchemas.imageSizeDetails,
+	},
+	'image.update': {
+		input: SmugMugEndpointInputSchemas.imageUpdate,
+		output: SmugMugEndpointOutputSchemas.imageUpdate,
+	},
+	'image.delete': {
+		input: SmugMugEndpointInputSchemas.imageDelete,
+		output: SmugMugEndpointOutputSchemas.imageDelete,
+	},
+	'image.upload': {
+		input: SmugMugEndpointInputSchemas.imageUpload,
+		output: SmugMugEndpointOutputSchemas.imageUpload,
+	},
+	'profile.get': {
+		input: SmugMugEndpointInputSchemas.profileGet,
+		output: SmugMugEndpointOutputSchemas.profileGet,
+	},
+	'profile.update': {
+		input: SmugMugEndpointInputSchemas.profileUpdate,
+		output: SmugMugEndpointOutputSchemas.profileUpdate,
+	},
+} as const satisfies RequiredPluginEndpointSchemas<
+	typeof smugMugEndpointsNested
+>;
 
-const defaultAuthType: AuthTypes = 'api_key' as const;
+const defaultAuthType: AuthTypes = 'api_key';
 
 const smugMugEndpointMeta = {
-	'example.get': {
+	'user.get': {
 		riskLevel: 'read',
-		description: 'Get an example resource by ID',
+		description: 'Read a public or authorized SmugMug user resource.',
+	},
+	'user.rootNode': {
+		riskLevel: 'read',
+		description: 'Read the root node for a SmugMug user.',
+	},
+	'user.albums': {
+		riskLevel: 'read',
+		description: 'List a user’s albums with count/start pagination.',
+	},
+	'user.recentImages': {
+		riskLevel: 'read',
+		description: 'List a user’s recent images with count/start pagination.',
+	},
+	'node.get': {
+		riskLevel: 'read',
+		description: 'Read a folder, album, or page node.',
+	},
+	'node.children': {
+		riskLevel: 'read',
+		description: 'List a node’s children with count/start pagination.',
+	},
+	'node.create': {
+		riskLevel: 'write',
+		description: 'Create a folder, album, or page beneath a node.',
+	},
+	'node.update': {
+		riskLevel: 'write',
+		description: 'Update documented mutable node fields.',
+	},
+	'node.delete': {
+		riskLevel: 'destructive',
+		description: 'Permanently delete a node.',
+	},
+	'album.get': {
+		riskLevel: 'read',
+		description: 'Read an album and its settings.',
+	},
+	'album.images': {
+		riskLevel: 'read',
+		description: 'List album images with count/start pagination.',
+	},
+	'album.update': {
+		riskLevel: 'write',
+		description: 'Update documented album settings.',
+	},
+	'album.delete': {
+		riskLevel: 'destructive',
+		description: 'Permanently delete an album.',
+	},
+	'image.get': {
+		riskLevel: 'read',
+		description: 'Read image metadata and links.',
+	},
+	'image.metadata': {
+		riskLevel: 'read',
+		description: 'Read the extended metadata recorded for an image.',
+	},
+	'image.sizes': {
+		riskLevel: 'read',
+		description: 'Read the available size choices for an image.',
+	},
+	'image.sizeDetails': {
+		riskLevel: 'read',
+		description: 'Read the raw media URLs and dimensions for an image.',
+	},
+	'image.update': {
+		riskLevel: 'write',
+		description: 'Update documented image metadata.',
+	},
+	'image.delete': {
+		riskLevel: 'destructive',
+		description: 'Permanently delete an image.',
+	},
+	'image.upload': {
+		riskLevel: 'write',
+		description: 'Upload a photo or video to a SmugMug album.',
+	},
+	'profile.get': {
+		riskLevel: 'read',
+		description: 'Read the public profile for a user.',
+	},
+	'profile.update': {
+		riskLevel: 'write',
+		description: 'Update a user’s profile biography.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof smugMugEndpointsNested>;
 
 export const smugMugAuthConfig = {
-	api_key: {
-		account: ['tenant_external_id'] as const,
-	},
-	oauth_2: {
-		account: ['tenant_external_id'] as const,
-	},
+	api_key: { account: ['tenant_external_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type BaseSmugMugPlugin<T extends SmugMugPluginOptions> = CorsairPlugin<
 	'smugmug',
 	typeof SmugMugSchema,
 	typeof smugMugEndpointsNested,
-	typeof smugMugWebhooksNested,
+	Record<string, never>,
 	T,
 	typeof defaultAuthType
 >;
 
 export type InternalSmugMugPlugin = BaseSmugMugPlugin<SmugMugPluginOptions>;
-
 export type ExternalSmugMugPlugin<T extends SmugMugPluginOptions> =
 	BaseSmugMugPlugin<T>;
 
@@ -141,62 +333,34 @@ export function smugmug<const T extends SmugMugPluginOptions>(
 		id: 'smugmug',
 		authConfig: smugMugAuthConfig,
 		schema: SmugMugSchema,
-		options: options,
-		hooks: options.hooks,
-		webhookHooks: options.webhookHooks,
+		options,
 		endpoints: smugMugEndpointsNested,
-		webhooks: smugMugWebhooksNested,
+		webhooks: {},
 		endpointMeta: smugMugEndpointMeta,
-		endpointSchemas: smugMugEndpointSchemas,
-		webhookSchemas: smugMugWebhookSchemas,
-		pluginWebhookMatcher: (request) => {
-			const headers = request.headers;
-			// TODO: Update to match your webhook signature headers
-			return 'x-smugmug-signature' in headers;
-		},
-		pluginTenantWebhookMatcher: matchSmugMugTenantWebhook,
-		oauthWebhookTenantLinkResolver: resolveSmugMugOAuthWebhookTenantLink,
-		errorHandlers: {
-			...errorHandlers,
-			...options.errorHandlers,
-		},
+		endpointSchemas: smugmugEndpointSchemas,
+		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: SmugMugKeyBuilderContext, source) => {
-			if (source === 'webhook' && options.webhookSecret) {
-				return options.webhookSecret;
-			}
-
-			if (source === 'webhook') {
-				const res = await ctx.keys.get_webhook_signature();
-				return res ?? '';
-			}
-
-			if (source === 'endpoint' && options.key) {
-				return options.key;
-			}
-
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
-				const res = await ctx.keys.get_api_key();
-				return res ?? '';
-			}
-
-			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
-				const res = await ctx.keys.get_access_token();
-				return res ?? '';
-			}
-
-			return '';
+			if (source !== 'endpoint') return '';
+			if (options.key) return options.key;
+			if (!ctx.keys) throw new AuthMissingError('smugmug', 'api_key');
+			const credential = await ctx.keys.get_api_key();
+			if (!credential) throw new AuthMissingError('smugmug', 'api_key');
+			return credential;
 		},
 	} satisfies InternalSmugMugPlugin;
 }
 
-export type {
-	ExampleEvent,
-	SmugMugWebhookOutputs,
-} from './webhooks/types';
-
-export type {
-	SmugMugEndpointInputs,
-	SmugMugEndpointOutputs,
-	ExampleGetInput,
-	ExampleGetResponse,
+export type { SmugMugEndpointInputs, SmugMugEndpointOutputs };
+export type { SmugMugCredentials } from './client';
+export {
+	createOAuthAuthorization,
+	makeSmugMugRequest,
+	makeSmugMugUpload,
+	oauthEncode,
+	SmugMugCredentialsSchema,
+} from './client';
+export {
+	SmugMugApiResponseSchema,
+	SmugMugDeleteResponseSchema,
+	SmugMugUploadResponseSchema,
 } from './endpoints/types';
