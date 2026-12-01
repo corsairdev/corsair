@@ -225,29 +225,120 @@ const endpointDescriptions = {
 	'user.get': 'Retrieve the authenticated user account',
 	'user.listChatbots': 'List chatbots in the authenticated account',
 } as const;
-const meta = Object.fromEntries(
-	Object.entries(endpointDescriptions).map(([key, description]) => [
-		key,
-		{
-			riskLevel:
-				key === 'agency.webhooks.delete' || key === 'updatedAnswers.delete'
-					? 'destructive'
-					: key === 'query.ask'
-						? 'read'
-						: key.includes('.create') ||
-								key.endsWith('.update') ||
-								key.endsWith('.delete') ||
-								key.endsWith('.pause') ||
-								key.endsWith('.resume') ||
-								key.endsWith('.suspend') ||
-								key.endsWith('.test') ||
-								key.includes('addTopup')
-							? 'write'
-							: 'read',
-			description,
-		},
-	]),
-) as RequiredPluginEndpointMeta<typeof endpoints>;
+const meta = {
+	'agency.clients.list': {
+		riskLevel: 'read',
+		description: endpointDescriptions['agency.clients.list'],
+	},
+	'agency.clients.get': {
+		riskLevel: 'read',
+		description: endpointDescriptions['agency.clients.get'],
+	},
+	'agency.clients.create': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.clients.create'],
+	},
+	'agency.clients.update': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.clients.update'],
+	},
+	'agency.clients.addTopupCredits': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.clients.addTopupCredits'],
+	},
+	'agency.clients.listChatbots': {
+		riskLevel: 'read',
+		description: endpointDescriptions['agency.clients.listChatbots'],
+	},
+	'agency.clients.createChatbot': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.clients.createChatbot'],
+	},
+	'agency.clients.pause': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.clients.pause'],
+	},
+	'agency.clients.resume': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.clients.resume'],
+	},
+	'agency.clients.suspend': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.clients.suspend'],
+	},
+	'agency.webhooks.list': {
+		riskLevel: 'read',
+		description: endpointDescriptions['agency.webhooks.list'],
+	},
+	'agency.webhooks.create': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.webhooks.create'],
+	},
+	'agency.webhooks.update': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.webhooks.update'],
+	},
+	'agency.webhooks.delete': {
+		riskLevel: 'destructive',
+		description: endpointDescriptions['agency.webhooks.delete'],
+	},
+	'agency.webhooks.test': {
+		riskLevel: 'write',
+		description: endpointDescriptions['agency.webhooks.test'],
+	},
+	'agency.webhooks.listDeliveries': {
+		riskLevel: 'read',
+		description: endpointDescriptions['agency.webhooks.listDeliveries'],
+	},
+	'chatbot.get': {
+		riskLevel: 'read',
+		description: endpointDescriptions['chatbot.get'],
+	},
+	'analytics.get': {
+		riskLevel: 'read',
+		description: endpointDescriptions['analytics.get'],
+	},
+	'conversations.list': {
+		riskLevel: 'read',
+		description: endpointDescriptions['conversations.list'],
+	},
+	'updatedAnswers.list': {
+		riskLevel: 'read',
+		description: endpointDescriptions['updatedAnswers.list'],
+	},
+	'updatedAnswers.create': {
+		riskLevel: 'write',
+		description: endpointDescriptions['updatedAnswers.create'],
+	},
+	'updatedAnswers.delete': {
+		riskLevel: 'destructive',
+		description: endpointDescriptions['updatedAnswers.delete'],
+	},
+	'leads.list': {
+		riskLevel: 'read',
+		description: endpointDescriptions['leads.list'],
+	},
+	'prompts.list': {
+		riskLevel: 'read',
+		description: endpointDescriptions['prompts.list'],
+	},
+	'query.ask': {
+		riskLevel: 'read',
+		description: endpointDescriptions['query.ask'],
+	},
+	'sources.list': {
+		riskLevel: 'read',
+		description: endpointDescriptions['sources.list'],
+	},
+	'user.get': {
+		riskLevel: 'read',
+		description: endpointDescriptions['user.get'],
+	},
+	'user.listChatbots': {
+		riskLevel: 'read',
+		description: endpointDescriptions['user.listChatbots'],
+	},
+} as const satisfies RequiredPluginEndpointMeta<typeof endpoints>;
 export const siteSpeakAIAuthConfig = {
 	api_key: { account: ['tenant_external_id'] as const },
 } as const satisfies PluginAuthConfig;
