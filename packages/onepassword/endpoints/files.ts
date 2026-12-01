@@ -1,12 +1,10 @@
 import type { Item, ItemCategory } from '@1password/sdk';
 import { logEventFromContext } from 'corsair/core';
-import type { BinaryResponse } from 'corsair/http';
-import { ApiError } from 'corsair/http';
+import type { BinaryResponse, FileInput } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { OnePasswordEndpoints } from '..';
 import { makeOnePasswordRequest, OnePasswordAPIError } from '../client';
 import {
-	decodeContent,
-	encodeContent,
 	findFileAttributes,
 	getServiceAccountClient,
 	itemFiles,
@@ -55,8 +53,16 @@ export const list: OnePasswordEndpoints['filesList'] = async (ctx, input) => {
 	return response;
 };
 
+/** The bytes of a file input, and the name to save it under. */
+async function readInput(
+	file: FileInput,
+	name: string | undefined,
+): Promise<{ name: string; content: Uint8Array }> {
+	const resolved = await resolveFileInput(file, { fallbackName: name });
+	return { name: name ?? resolved.filename, content: resolved.bytes };
+}
+
 export const read: OnePasswordEndpoints['filesRead'] = async (ctx, input) => {
-	const encoding = input.encoding ?? 'base64';
 	let response: OnePasswordEndpointOutputs['filesRead'];
 	if (ctx.options.connectUrl) {
 		const connectUrl = ctx.options.connectUrl;
@@ -81,21 +87,26 @@ export const read: OnePasswordEndpoints['filesRead'] = async (ctx, input) => {
 				{ method: 'GET' },
 			);
 		}
-		const bytes =
+		const download =
 			typeof file.content === 'string'
-				? new Uint8Array(Buffer.from(file.content, 'base64'))
-				: (
-						await makeOnePasswordRequest<BinaryResponse>(
-							connectUrl,
-							`${path}/content`,
-							ctx.key,
-							{ method: 'GET', responseType: 'binary' },
-						)
-					).bytes;
+				? {
+						bytes: new Uint8Array(Buffer.from(file.content, 'base64')),
+						contentType: null,
+					}
+				: await makeOnePasswordRequest<BinaryResponse>(
+						connectUrl,
+						`${path}/content`,
+						ctx.key,
+						{ method: 'GET', responseType: 'binary' },
+					);
+		const info = fromConnectFile(file);
+		// Without a media type (inline content, the SDK), the name decides
+		// whether the file comes back as text or base64.
 		response = {
-			...fromConnectFile(file),
-			encoding,
-			content: encodeContent(bytes, encoding),
+			...toFileOutput(download.bytes, download.contentType, {
+				filename: info.name,
+			}),
+			...info,
 		};
 	} else {
 		const client = await getServiceAccountClient(ctx.key);
@@ -107,14 +118,14 @@ export const read: OnePasswordEndpoints['filesRead'] = async (ctx, input) => {
 			attributes,
 		);
 		const info = itemFiles(item).find((file) => file.id === input.fileId);
+		const details = info ?? {
+			id: attributes.id,
+			name: attributes.name,
+			size: attributes.size,
+		};
 		response = {
-			...(info ?? {
-				id: attributes.id,
-				name: attributes.name,
-				size: attributes.size,
-			}),
-			encoding,
-			content: encodeContent(bytes, encoding),
+			...toFileOutput(bytes, null, { filename: details.name }),
+			...details,
 		};
 	}
 
@@ -153,30 +164,45 @@ export const attach: OnePasswordEndpoints['filesAttach'] = async (
 	input,
 ) => {
 	requireServiceAccount(ctx.options.connectUrl, 'files.attach');
-	const content = decodeContent(input.content, input.encoding);
+	const { name, content } = await readInput(input.file, input.name);
 	const client = await getServiceAccountClient(ctx.key);
 	const item = await client.items.get(input.vaultId, input.itemId);
 	const sectionId = input.sectionId ?? 'attachments';
-	const fieldId = input.fieldId ?? freeFieldId(item, slug(input.name));
+	const fieldId = input.fieldId ?? freeFieldId(item, slug(name));
 	// attach() refuses an item that differs from the stored one ("cannot
 	// update items through other functions than Items.Put"), so a missing
 	// section is saved with put() first; attach() then takes the item put()
 	// returns. Without this, 1Password would add the section with no title.
-	const target: Item = item.sections.some((s) => s.id === sectionId)
-		? item
-		: await client.items.put({
+	const addsSection = !item.sections.some((s) => s.id === sectionId);
+	const target: Item = addsSection
+		? await client.items.put({
 				...item,
 				sections: [
 					...item.sections,
 					{ id: sectionId, title: input.sectionTitle ?? 'Attachments' },
 				],
-			});
-	const updated = await client.items.files.attach(target, {
-		name: input.name,
-		content,
-		sectionId,
-		fieldId,
-	});
+			})
+		: item;
+	let updated: Item;
+	try {
+		updated = await client.items.files.attach(target, {
+			name,
+			content,
+			sectionId,
+			fieldId,
+		});
+	} catch (error) {
+		// Don't leave the empty section this call added behind.
+		if (addsSection) {
+			await client.items
+				.put({
+					...target,
+					sections: target.sections.filter((s) => s.id !== sectionId),
+				})
+				.catch(() => undefined);
+		}
+		throw error;
+	}
 	const file = itemFiles(updated).find(
 		(f) => f.fieldId === fieldId && f.section?.id === sectionId,
 	);
@@ -228,13 +254,13 @@ export const deleteFile: OnePasswordEndpoints['filesDelete'] = async (
 export const createDocument: OnePasswordEndpoints['filesCreateDocument'] =
 	async (ctx, input) => {
 		requireServiceAccount(ctx.options.connectUrl, 'files.createDocument');
-		const content = decodeContent(input.content, input.encoding);
+		const { name, content } = await readInput(input.file, input.name);
 		const client = await getServiceAccountClient(ctx.key);
 		const item = await client.items.create({
 			category: 'Document' as ItemCategory,
 			vaultId: input.vaultId,
 			title: input.title,
-			document: { name: input.name, content },
+			document: { name, content },
 		});
 		const file = itemFiles(item).find((f) => f.document);
 
@@ -254,7 +280,7 @@ export const createDocument: OnePasswordEndpoints['filesCreateDocument'] =
 export const replaceDocument: OnePasswordEndpoints['filesReplaceDocument'] =
 	async (ctx, input) => {
 		requireServiceAccount(ctx.options.connectUrl, 'files.replaceDocument');
-		const content = decodeContent(input.content, input.encoding);
+		const { name, content } = await readInput(input.file, input.name);
 		const client = await getServiceAccountClient(ctx.key);
 		const item = await client.items.get(input.vaultId, input.itemId);
 		if (String(item.category) !== 'Document') {
@@ -264,7 +290,7 @@ export const replaceDocument: OnePasswordEndpoints['filesReplaceDocument'] =
 			);
 		}
 		const updated = await client.items.files.replaceDocument(item, {
-			name: input.name,
+			name,
 			content,
 		});
 		const file = itemFiles(updated).find((f) => f.document);

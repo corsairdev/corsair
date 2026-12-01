@@ -87,6 +87,12 @@ const call = (fn: unknown, input: unknown) =>
 		input,
 	);
 const mockLog = jest.mocked(logEventFromContext);
+
+/** A file input holding this text, as base64. */
+const base64File = (text: string, filename?: string) => ({
+	base64: Buffer.from(text, 'utf8').toString('base64'),
+	...(filename ? { filename } : {}),
+});
 // The event payloads only (the third argument), not the context.
 const loggedPayloads = () =>
 	JSON.stringify(mockLog.mock.calls.map((args) => args[2]));
@@ -643,34 +649,46 @@ describe('files', () => {
 		]);
 	});
 
-	it('files.read returns base64 by default and text on request', async () => {
+	it('files.read returns a text file as text and other bytes as base64', async () => {
 		sdkClient.items.get.mockResolvedValue(withFiles);
-		sdkClient.items.files.read.mockResolvedValue(
+		sdkClient.items.files.read.mockResolvedValueOnce(
 			new Uint8Array(Buffer.from('{"a":1}', 'utf8')),
 		);
-		const b64 = (await call(Files.read, {
+		const text = await call(Files.read, {
 			vaultId: 'vault-1',
 			itemId: 'item-1',
 			fileId: 'file-1',
-		})) as { content: string; encoding: string };
+		});
 		expect(sdkClient.items.files.read).toHaveBeenCalledWith(
 			'vault-1',
 			'item-1',
 			{ id: 'file-1', name: 'config.json', size: 7 },
 		);
-		expect(b64.encoding).toBe('base64');
-		expect(Buffer.from(b64.content, 'base64').toString('utf8')).toBe('{"a":1}');
+		expect(text).toEqual(
+			expect.objectContaining({
+				id: 'file-1',
+				name: 'config.json',
+				text: '{"a":1}',
+				byteLength: 7,
+				filename: 'config.json',
+			}),
+		);
+		expect(text).not.toHaveProperty('contentBase64');
+		expect(loggedPayloads()).not.toContain('{\\"a\\":1}');
 
-		const text = await call(Files.read, {
+		// Not valid UTF-8, so base64 even though the name says JSON.
+		sdkClient.items.files.read.mockResolvedValueOnce(
+			new Uint8Array([0xff, 0xfe, 0x00, 0x01]),
+		);
+		const binary = (await call(Files.read, {
 			vaultId: 'vault-1',
 			itemId: 'item-1',
 			fileId: 'file-1',
-			encoding: 'utf8',
-		});
-		expect(text).toEqual(
-			expect.objectContaining({ content: '{"a":1}', encoding: 'utf8' }),
+		})) as { contentBase64?: string; text?: string };
+		expect(binary.text).toBeUndefined();
+		expect(binary.contentBase64).toBe(
+			Buffer.from([0xff, 0xfe, 0x00, 0x01]).toString('base64'),
 		);
-		expect(loggedPayloads()).not.toContain('{\\"a\\":1}');
 	});
 
 	it('files.read refuses a file the item does not have', async () => {
@@ -708,8 +726,7 @@ describe('files', () => {
 			vaultId: 'vault-1',
 			itemId: 'item-1',
 			name: 'notes.txt',
-			content: 'aGVsbG8=',
-			encoding: 'base64',
+			file: { base64: 'aGVsbG8=' },
 		})) as { file: unknown; item: { id: string } };
 		const [passed, params] = sdkClient.items.files.attach.mock.calls[0] as [
 			{ sections: unknown[] },
@@ -748,8 +765,7 @@ describe('files', () => {
 		await call(Files.attach, {
 			vaultId: 'vault-1',
 			itemId: 'item-1',
-			name: 'a.txt',
-			content: 'hi',
+			file: base64File('hi', 'a.txt'),
 			sectionId: 'docs',
 			fieldId: 'a',
 		});
@@ -757,17 +773,42 @@ describe('files', () => {
 		expect(sdkClient.items.files.attach.mock.calls[0]?.[0]).toBe(item);
 	});
 
-	it('files.attach refuses content that is not base64 when base64 is set', async () => {
+	it("files.attach names the file after the input's own name by default", async () => {
+		const item = sdkItem({ sections: [{ id: 'docs', title: 'Docs' }] });
+		sdkClient.items.get.mockResolvedValue(item);
+		sdkClient.items.files.attach.mockImplementation(async (passed) => passed);
+		await call(Files.attach, {
+			vaultId: 'vault-1',
+			itemId: 'item-1',
+			file: base64File('hi', 'report.csv'),
+			sectionId: 'docs',
+		});
+		const params = sdkClient.items.files.attach.mock.calls[0]?.[1] as {
+			name: string;
+			fieldId: string;
+		};
+		expect(params.name).toBe('report.csv');
+		expect(params.fieldId).toBe('report_csv');
+	});
+
+	it('files.attach removes the section it added when the attach fails', async () => {
+		sdkClient.items.get.mockResolvedValue(sdkItem());
+		sdkClient.items.put.mockImplementation(async (passed) => ({
+			...passed,
+			version: 2,
+		}));
+		sdkClient.items.files.attach.mockRejectedValue(new Error('too large'));
 		await expect(
 			call(Files.attach, {
 				vaultId: 'vault-1',
 				itemId: 'item-1',
-				name: 'a.bin',
-				content: 'not base64!',
-				encoding: 'base64',
+				file: base64File('hi', 'a.txt'),
 			}),
-		).rejects.toThrow(/not base64/);
-		expect(sdkClient.items.files.attach).not.toHaveBeenCalled();
+		).rejects.toThrow(/too large/);
+		expect(sdkClient.items.put).toHaveBeenCalledTimes(2);
+		expect(sdkClient.items.put.mock.calls[1]?.[0]).toEqual(
+			expect.objectContaining({ sections: [] }),
+		);
 	});
 
 	it("files.delete removes a file by id, and refuses a document's own file", async () => {
@@ -803,7 +844,7 @@ describe('files', () => {
 			vaultId: 'vault-1',
 			title: 'Deploy key file',
 			name: 'key.pem',
-			content: 'hello',
+			file: base64File('hello'),
 		})) as { item: { category: string }; file: unknown };
 		const params = sdkClient.items.create.mock.calls[0]?.[0] as {
 			category: string;
@@ -835,7 +876,7 @@ describe('files', () => {
 			vaultId: 'vault-1',
 			itemId: 'doc-1',
 			name: 'key2.pem',
-			content: 'bye',
+			file: base64File('bye'),
 		});
 		const [item, params] = sdkClient.items.files.replaceDocument.mock
 			.calls[0] as [unknown, { name: string; content: Uint8Array }];
@@ -849,7 +890,7 @@ describe('files', () => {
 				vaultId: 'vault-1',
 				itemId: 'item-1',
 				name: 'x',
-				content: 'y',
+				file: base64File('y'),
 			}),
 		).rejects.toThrow(/DOCUMENT items only/);
 	});

@@ -277,7 +277,7 @@ live('1Password added operations (live)', () => {
 			vaultId: vault.id,
 			itemId: noteItem.id,
 			name: 'live.txt',
-			content: text,
+			file: { base64: Buffer.from(text).toString('base64') },
 		});
 		expect(attached.file?.name).toBe('live.txt');
 		const listed = await call<FileInfo[]>(Files.list, {
@@ -286,13 +286,12 @@ live('1Password added operations (live)', () => {
 		});
 		const file = listed.find((f) => f.name === 'live.txt');
 		expect(file).toBeDefined();
-		const read = await call<{ content: string }>(Files.read, {
+		const read = await call<{ text?: string }>(Files.read, {
 			vaultId: vault.id,
 			itemId: noteItem.id,
 			fileId: file?.id,
-			encoding: 'utf8',
 		});
-		expect(read.content === text).toBe(true);
+		expect(read.text === text).toBe(true);
 		await expect(
 			call(Files.delete, {
 				vaultId: vault.id,
@@ -314,20 +313,21 @@ live('1Password added operations (live)', () => {
 				vaultId: vault.id,
 				title: `corsair-live-${stamp}-document`,
 				name: 'first.bin',
-				content: Buffer.from([0, 1, 2, 3, 254, 255]).toString('base64'),
-				encoding: 'base64',
+				file: {
+					base64: Buffer.from([0, 1, 2, 3, 254, 255]).toString('base64'),
+				},
 			},
 		);
 		documentItem = first.item;
 		created.add(documentItem.id);
 		expect(first.item.category).toBe('DOCUMENT');
 		expect(first.file?.document).toBe(true);
-		const firstRead = await call<{ content: string }>(Files.read, {
+		const firstRead = await call<{ contentBase64?: string }>(Files.read, {
 			vaultId: vault.id,
 			itemId: documentItem.id,
 			fileId: first.file?.id,
 		});
-		expect(Buffer.from(firstRead.content, 'base64')).toEqual(
+		expect(Buffer.from(firstRead.contentBase64 ?? '', 'base64')).toEqual(
 			Buffer.from([0, 1, 2, 3, 254, 255]),
 		);
 
@@ -337,17 +337,16 @@ live('1Password added operations (live)', () => {
 				vaultId: vault.id,
 				itemId: documentItem.id,
 				name: 'second.txt',
-				content: 'second version',
+				file: { base64: Buffer.from('second version').toString('base64') },
 			},
 		);
 		expect(replaced.file?.name).toBe('second.txt');
-		const secondRead = await call<{ content: string }>(Files.read, {
+		const secondRead = await call<{ text?: string }>(Files.read, {
 			vaultId: vault.id,
 			itemId: documentItem.id,
 			fileId: replaced.file?.id,
-			encoding: 'utf8',
 		});
-		expect(secondRead.content).toBe('second version');
+		expect(secondRead.text).toBe('second version');
 	});
 
 	it('shares.getAccountPolicy, shares.validateRecipients and shares.create', async () => {

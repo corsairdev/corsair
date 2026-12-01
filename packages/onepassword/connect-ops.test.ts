@@ -76,18 +76,23 @@ describe('service-account-only operations under Connect', () => {
 		[
 			'files.attach',
 			Files.attach,
-			{ vaultId: 'v', itemId: 'i', name: 'a.txt', content: 'x' },
+			{ vaultId: 'v', itemId: 'i', name: 'a.txt', file: { base64: 'eA==' } },
 		],
 		['files.delete', Files.delete, { vaultId: 'v', itemId: 'i', fileId: 'f' }],
 		[
 			'files.createDocument',
 			Files.createDocument,
-			{ vaultId: 'v', title: 't', name: 'a.txt', content: 'x' },
+			{
+				vaultId: 'v',
+				title: 't',
+				name: 'a.txt',
+				file: { base64: 'eA==' },
+			},
 		],
 		[
 			'files.replaceDocument',
 			Files.replaceDocument,
-			{ vaultId: 'v', itemId: 'i', name: 'a.txt', content: 'x' },
+			{ vaultId: 'v', itemId: 'i', name: 'a.txt', file: { base64: 'eA==' } },
 		],
 		['vaults.create', Vaults.create, { name: 'n' }],
 		['vaults.update', Vaults.update, { id: 'v', name: 'n' }],
@@ -159,7 +164,7 @@ describe('operations that work under Connect', () => {
 		);
 	});
 
-	it('files.read asks for inline content and decodes it', async () => {
+	it('files.read asks for inline content and returns a text file as text', async () => {
 		mockRequest.mockResolvedValue({
 			id: 'f1',
 			name: 'a.txt',
@@ -170,7 +175,6 @@ describe('operations that work under Connect', () => {
 			vaultId: 'v',
 			itemId: 'i',
 			fileId: 'f1',
-			encoding: 'utf8',
 		});
 		expect(mockRequest).toHaveBeenCalledWith(
 			CONNECT_URL,
@@ -182,8 +186,10 @@ describe('operations that work under Connect', () => {
 			id: 'f1',
 			name: 'a.txt',
 			size: 5,
-			encoding: 'utf8',
-			content: 'hello',
+			filename: 'a.txt',
+			contentType: 'application/octet-stream',
+			byteLength: 5,
+			text: 'hello',
 		});
 	});
 
@@ -377,8 +383,10 @@ describe('operations that work under Connect', () => {
 			id: 'f1',
 			name: 'big.bin',
 			size: 3,
-			encoding: 'base64',
-			content: Buffer.from([1, 2, 3]).toString('base64'),
+			filename: 'big.bin',
+			contentType: 'application/octet-stream',
+			byteLength: 3,
+			contentBase64: Buffer.from([1, 2, 3]).toString('base64'),
 		});
 	});
 
@@ -394,7 +402,6 @@ describe('operations that work under Connect', () => {
 			vaultId: 'v',
 			itemId: 'i',
 			fileId: 'f1',
-			encoding: 'utf8',
 		});
 		expect(requestTargets()).toEqual([
 			['GET', 'v1/vaults/v/items/i/files/f1'],
@@ -402,7 +409,7 @@ describe('operations that work under Connect', () => {
 			['GET', 'v1/vaults/v/items/i/files/f1/content'],
 		]);
 		expect(out).toEqual(
-			expect.objectContaining({ content: 'hi', encoding: 'utf8' }),
+			expect.objectContaining({ text: 'hi', contentType: 'text/plain' }),
 		);
 	});
 

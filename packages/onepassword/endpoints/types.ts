@@ -1,3 +1,4 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // ── Vault Schemas ────────────────────────────────────────────────────────────
@@ -426,8 +427,6 @@ export const FileInfoSchema = z.object({
 });
 export type FileInfo = z.infer<typeof FileInfoSchema>;
 
-const ContentEncodingSchema = z.enum(['base64', 'utf8']);
-
 export const FilesListInputSchema = z.object({
 	vaultId: z.string(),
 	itemId: z.string(),
@@ -441,25 +440,27 @@ export const FilesReadInputSchema = z.object({
 	vaultId: z.string(),
 	itemId: z.string(),
 	fileId: z.string(),
-	/** How to return the content: base64 (the default) or utf8 text. */
-	encoding: ContentEncodingSchema.optional(),
 });
 export type FilesReadInput = z.infer<typeof FilesReadInputSchema>;
 
-export const FilesReadResponseSchema = FileInfoSchema.extend({
-	encoding: ContentEncodingSchema,
-	content: z.string(),
-});
+/**
+ * The file's details and its content: `text` for a UTF-8 text file,
+ * `contentBase64` otherwise. A file over the inline limit comes back as a
+ * `fileId` (a Files id on Corsair) instead of its content.
+ */
+export const FilesReadResponseSchema = FileOutputSchema.extend(
+	FileInfoSchema.shape,
+);
 export type FilesReadResponse = z.infer<typeof FilesReadResponseSchema>;
 
 export const FilesAttachInputSchema = z.object({
 	vaultId: z.string(),
 	itemId: z.string(),
-	/** File name, e.g. config.json. */
-	name: z.string(),
-	content: z.string(),
-	/** How content is encoded: utf8 text (the default) or base64. */
-	encoding: ContentEncodingSchema.optional(),
+	file: FileInputSchema.describe(
+		'The file: a public URL, {url, filename?}, or {base64, filename?}. On Corsair, a Files id from upload_file works wherever a URL does.',
+	),
+	/** File name, e.g. config.json. Default: the file's own name. */
+	name: z.string().optional(),
 	/** Section to put the file in (default: attachments, created if missing). */
 	sectionId: z.string().optional(),
 	/** Title for a section this call creates (default: Attachments). */
@@ -493,11 +494,11 @@ export const FilesCreateDocumentInputSchema = z.object({
 	vaultId: z.string(),
 	/** Item title. */
 	title: z.string(),
-	/** File name, e.g. id_rsa.pem. */
-	name: z.string(),
-	content: z.string(),
-	/** How content is encoded: utf8 text (the default) or base64. */
-	encoding: ContentEncodingSchema.optional(),
+	file: FileInputSchema.describe(
+		'The file: a public URL, {url, filename?}, or {base64, filename?}. On Corsair, a Files id from upload_file works wherever a URL does.',
+	),
+	/** File name, e.g. id_rsa.pem. Default: the file's own name. */
+	name: z.string().optional(),
 });
 export type FilesCreateDocumentInput = z.infer<
 	typeof FilesCreateDocumentInputSchema
@@ -512,10 +513,11 @@ export const FilesReplaceDocumentInputSchema = z.object({
 	vaultId: z.string(),
 	/** A DOCUMENT item. */
 	itemId: z.string(),
-	name: z.string(),
-	content: z.string(),
-	/** How content is encoded: utf8 text (the default) or base64. */
-	encoding: ContentEncodingSchema.optional(),
+	file: FileInputSchema.describe(
+		'The file: a public URL, {url, filename?}, or {base64, filename?}. On Corsair, a Files id from upload_file works wherever a URL does.',
+	),
+	/** File name. Default: the new file's own name. */
+	name: z.string().optional(),
 });
 export type FilesReplaceDocumentInput = z.infer<
 	typeof FilesReplaceDocumentInputSchema

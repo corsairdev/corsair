@@ -488,30 +488,6 @@ export function toPermissionNames(bits: number): VaultPermission[] {
 
 // ── Files ────────────────────────────────────────────────────────────────────
 
-export function decodeContent(
-	content: string,
-	encoding: 'base64' | 'utf8' | undefined,
-): Uint8Array {
-	if ((encoding ?? 'utf8') === 'utf8') {
-		return new Uint8Array(Buffer.from(content, 'utf8'));
-	}
-	if (!/^[A-Za-z0-9+/=\s_-]*$/.test(content)) {
-		throw new OnePasswordAPIError(
-			'content is not base64. Send base64, or set encoding to utf8 for text.',
-		);
-	}
-	return new Uint8Array(Buffer.from(content, 'base64'));
-}
-
-export function encodeContent(
-	bytes: Uint8Array,
-	encoding: 'base64' | 'utf8' | undefined,
-): string {
-	return Buffer.from(bytes).toString(
-		(encoding ?? 'base64') === 'utf8' ? 'utf8' : 'base64',
-	);
-}
-
 /** An item's attached files and, for a DOCUMENT item, its document. */
 export function itemFiles(item: Item): FileInfo[] {
 	const files: FileInfo[] = (item.files ?? []).map((file) => ({
