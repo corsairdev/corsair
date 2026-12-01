@@ -32,21 +32,38 @@ function pathValues(
 // `unknown` because each route's query schema has a different validated shape.
 function queryValues(
 	value: unknown,
+	reservedQueryParams: readonly string[],
 ):
 	| Record<string, string | number | boolean | Array<string | number | boolean>>
 	| undefined {
 	if (!isRecord(value)) return undefined;
-	const result: Record<
-		string,
-		string | number | boolean | Array<string | number | boolean>
-	> = {};
+	const result: Array<
+		[string, string | number | boolean | Array<string | number | boolean>]
+	> = [];
+	const reserved = new Set(reservedQueryParams);
 	for (const [key, item] of Object.entries(value)) {
+		if (key === 'customFields') {
+			if (!isRecord(item)) continue;
+			for (const [label, customFieldValues] of Object.entries(item)) {
+				if (
+					!Array.isArray(customFieldValues) ||
+					customFieldValues.some(
+						(entry) => typeof entry !== 'string' && typeof entry !== 'number',
+					)
+				) {
+					continue;
+				}
+				const queryKey = reserved.has(label) ? `${label}__c` : label;
+				result.push([queryKey, customFieldValues]);
+			}
+			continue;
+		}
 		if (
 			typeof item === 'string' ||
 			typeof item === 'number' ||
 			typeof item === 'boolean'
 		) {
-			result[key] = item;
+			result.push([key, item]);
 			continue;
 		}
 		if (!Array.isArray(item)) continue;
@@ -63,9 +80,22 @@ function queryValues(
 			}
 			values.push(entry);
 		}
-		if (valid) result[key] = values;
+		if (valid) result.push([key, values]);
 	}
-	return result;
+	return Object.fromEntries(result);
+}
+
+function normalizedMediaType(contentType: string): string {
+	return contentType
+		.split(';')
+		.map((part, index) => {
+			const parameter = part.trim();
+			if (index === 0) return parameter.toLowerCase();
+			const equalsIndex = parameter.indexOf('=');
+			if (equalsIndex === -1) return parameter;
+			return `${parameter.slice(0, equalsIndex).trim().toLowerCase()}=${parameter.slice(equalsIndex + 1).trim()}`;
+		})
+		.join('; ');
 }
 
 // `unknown` because provider response JSON is untrusted until the route schema parses it.
@@ -110,7 +140,10 @@ export function createMaintainxEndpoint<
 		const inputRecord = parsedInput.data;
 		const route = MaintainxRoutes[key];
 		const path = pathValues(inputRecord.path);
-		const query = queryValues(inputRecord.query);
+		const query = queryValues(
+			inputRecord.query,
+			route.queryParams.filter((param) => param !== 'customFields'),
+		);
 		const headers: Record<string, string> = {};
 		if (
 			route.organizationId &&
@@ -144,7 +177,9 @@ export function createMaintainxEndpoint<
 			}
 			if (
 				!route.contentTypes.some(
-					(contentType) => contentType === file.contentType,
+					(contentType) =>
+						normalizedMediaType(contentType) ===
+						normalizedMediaType(file.contentType),
 				)
 			) {
 				throw new Error(
@@ -161,6 +196,7 @@ export function createMaintainxEndpoint<
 			{
 				method: route.method,
 				authRequired: route.authRequired,
+				...('baseUrl' in route ? { baseUrl: route.baseUrl } : {}),
 				...(path ? { path } : {}),
 				...(query ? { query } : {}),
 				...(Object.keys(headers).length > 0 ? { headers } : {}),

@@ -9,6 +9,9 @@ export const errorHandlers = {
 		// before the operation runs, so retrying it after the reset is safe.
 		handler: async (error: Error) => {
 			if (!(error instanceof ApiError)) return { maxRetries: 0 };
+			if (error.body?.maintainxQuota === 'manual_meter_reading_daily') {
+				return { maxRetries: 0 };
+			}
 			const waitMs = error.retryAfter ?? error.rateLimitReset;
 			if (waitMs === undefined || waitMs < 0) return { maxRetries: 0 };
 			return { maxRetries: 4, headersRetryAfterMs: waitMs + 1_000 };

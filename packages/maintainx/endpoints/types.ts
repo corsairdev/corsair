@@ -19,6 +19,13 @@ export const MaintainxFileInputSchema = z.union([
 		.strict(),
 ]);
 
+const MaintainxCustomFieldsFilterSchema = z
+	.record(z.string().min(1), z.array(z.union([z.string(), z.number()])).min(1))
+	.describe(
+		'Map custom field labels to one or more number or single-line text values. Values for one label are ORed; different labels are ANDed. Reserved query parameter labels receive the documented __c suffix.',
+	)
+	.optional();
+
 const MAINTAINX_CONTENT_TYPES_0 = [
 	'application/octet-stream',
 	'image/jpeg',
@@ -487,12 +494,7 @@ export const MaintainxEndpointInputSchemas = {
 							'Return records whose createdAt is at or before this ISO 8601 date-time (UTC).',
 						)
 						.optional(),
-					customFieldName: z
-						.array(z.string())
-						.describe(
-							'Filter assets by custom field value. Your query parameter should be your custom field name. (ie: To filter by a custom field named "Industry" with the value "Construction", you would do this "/assets?Industry=Construction").\n                    <br><br>Adding multiple instance of the same custom field act as an <code>OR</code> and adding a different custom field act as an <code>AND</code>. (ie: To filter by a custom field named <code>Industry</code> with the value <code>Construction</code> OR <code>Transportation</code> AND the custom field <code>Manufacturer</code> with the value <code>ACME</code>, you would do this <code>/assets?Industry=Construction&Industry=Transportation&Manufacturer=ACME</code>).\n                    <br><br>If your custom field label is the same as a reserved query parameter such as <code>limit</code>, <code>sort</code>, <code>expand</code>, etc, you can add <code>__c</code> to your custom field filtering (ie: To filter by a custom field named <code>limit</code> with the value <code>ten</code>, you would do this <code>/assets?limit__c=ten</code>).\n                    <br><br>Note that your custom field needs to be created beforehand. Only number and single line text custom field types are supported.',
-						)
-						.optional(),
+					customFields: MaintainxCustomFieldsFilterSchema,
 					sort: z
 						.union([
 							z.literal('id'),
@@ -1438,12 +1440,7 @@ export const MaintainxEndpointInputSchemas = {
 							'Will only show locations that have a name starting with this.',
 						)
 						.optional(),
-					customFieldName: z
-						.array(z.string())
-						.describe(
-							'Filter locations by custom field value. Your query parameter should be your custom field name. (ie: To filter by a custom field named "Industry" with the value "Construction", you would do this "/locations?Industry=Construction").\n                    <br><br>Adding multiple instance of the same custom field act as an <code>OR</code> and adding a different custom field act as an <code>AND</code>. (ie: To filter by a custom field named <code>Industry</code> with the value <code>Construction</code> OR <code>Transportation</code> AND the custom field <code>Manufacturer</code> with the value <code>ACME</code>, you would do this <code>/locations?Industry=Construction&Industry=Transportation&Manufacturer=ACME</code>).\n                    <br><br>If your custom field label is the same as a reserved query parameter such as <code>limit</code>, <code>sort</code>, <code>expand</code>, etc, you can add <code>__c</code> to your custom field filtering (ie: To filter by a custom field named <code>limit</code> with the value <code>ten</code>, you would do this <code>/locations?limit__c=ten</code>).\n                    <br><br>Note that your custom field needs to be created beforehand. Only number and single line text custom field types are supported.',
-						)
-						.optional(),
+					customFields: MaintainxCustomFieldsFilterSchema,
 					expand: z
 						.array(
 							z.union([
@@ -3666,12 +3663,7 @@ export const MaintainxEndpointInputSchemas = {
 							'Return records whose createdAt is at or before this ISO 8601 date-time (UTC).',
 						)
 						.optional(),
-					customFieldName: z
-						.array(z.string())
-						.describe(
-							'Filter parts by custom field value. Your query parameter should be your custom field name. (ie: To filter by a custom field named "Industry" with the value "Construction", you would do this "/parts?Industry=Construction").\n                    <br><br>Adding multiple instance of the same custom field act as an <code>OR</code> and adding a different custom field act as an <code>AND</code>. (ie: To filter by a custom field named <code>Industry</code> with the value <code>Construction</code> OR <code>Transportation</code> AND the custom field <code>Manufacturer</code> with the value <code>ACME</code>, you would do this <code>/parts?Industry=Construction&Industry=Transportation&Manufacturer=ACME</code>).\n                    <br><br>If your custom field label is the same as a reserved query parameter such as <code>limit</code>, <code>sort</code>, <code>expand</code>, etc, you can add <code>__c</code> to your custom field filtering (ie: To filter by a custom field named <code>limit</code> with the value <code>ten</code>, you would do this <code>/parts?limit__c=ten</code>).\n                    <br><br>Note that your custom field needs to be created beforehand. Only number and single line text custom field types are supported.',
-						)
-						.optional(),
+					customFields: MaintainxCustomFieldsFilterSchema,
 					sort: z
 						.union([
 							z.literal('id'),
@@ -4465,12 +4457,7 @@ export const MaintainxEndpointInputSchemas = {
 							'Return records whose createdAt is at or before this ISO 8601 date-time (UTC).',
 						)
 						.optional(),
-					customFieldName: z
-						.array(z.string())
-						.describe(
-							'Filter purchase orders by custom field value. Your query parameter should be your custom field name. (ie: To filter by a custom field named "Industry" with the value "Construction", you would do this "/purchaseorders?Industry=Construction").\n                    <br><br>Adding multiple instance of the same custom field act as an <code>OR</code> and adding a different custom field act as an <code>AND</code>. (ie: To filter by a custom field named <code>Industry</code> with the value <code>Construction</code> OR <code>Transportation</code> AND the custom field <code>Manufacturer</code> with the value <code>ACME</code>, you would do this <code>/purchaseorders?Industry=Construction&Industry=Transportation&Manufacturer=ACME</code>).\n                    <br><br>If your custom field label is the same as a reserved query parameter such as <code>limit</code>, <code>sort</code>, <code>expand</code>, etc, you can add <code>__c</code> to your custom field filtering (ie: To filter by a custom field named <code>limit</code> with the value <code>ten</code>, you would do this <code>/purchaseorders?limit__c=ten</code>).\n                    <br><br>Note that your custom field needs to be created beforehand. Only number and single line text custom field types are supported.',
-						)
-						.optional(),
+					customFields: MaintainxCustomFieldsFilterSchema,
 					statuses: z
 						.array(
 							z
@@ -6669,12 +6656,7 @@ export const MaintainxEndpointInputSchemas = {
 						.max(200)
 						.describe('max number of Vendors returned')
 						.optional(),
-					customFieldName: z
-						.array(z.string())
-						.describe(
-							'Filter vendors by custom field value. Your query parameter should be your custom field name. (ie: To filter by a custom field named "Industry" with the value "Construction", you would do this "/vendors?Industry=Construction").\n                    <br><br>Adding multiple instance of the same custom field act as an <code>OR</code> and adding a different custom field act as an <code>AND</code>. (ie: To filter by a custom field named <code>Industry</code> with the value <code>Construction</code> OR <code>Transportation</code> AND the custom field <code>Manufacturer</code> with the value <code>ACME</code>, you would do this <code>/vendors?Industry=Construction&Industry=Transportation&Manufacturer=ACME</code>).\n                    <br><br>If your custom field label is the same as a reserved query parameter such as <code>limit</code>, <code>sort</code>, <code>expand</code>, etc, you can add <code>__c</code> to your custom field filtering (ie: To filter by a custom field named <code>limit</code> with the value <code>ten</code>, you would do this <code>/vendors?limit__c=ten</code>).\n                    <br><br>Note that your custom field needs to be created beforehand. Only number and single line text custom field types are supported.',
-						)
-						.optional(),
+					customFields: MaintainxCustomFieldsFilterSchema,
 					expand: z.array(z.literal('extra_fields')).optional(),
 				})
 				.strict()

@@ -10,9 +10,9 @@ pnpm add @corsair-dev/maintainx
 
 ## Authentication and organizations
 
-Create a REST API key in MaintainX Settings > Organization Settings > Integrations > API Keys. All calls use `Authorization: Bearer <key>` against `https://api.getmaintainx.com/v1`. API access is available on Premium and Enterprise plans.
+Create a REST API key in MaintainX Settings > Organization Settings > Integrations > API Keys. Calls use `Authorization: Bearer <key>` against `https://api.getmaintainx.com/v1`, except `versions.list` and `workPermits.sign`, which send no API key. API access is available on Premium and Enterprise plans.
 
-Single-organization keys need no organization header. For multi-organization keys, pass `organizationId` on each call. List operations whose OpenAPI contract declares organization selection also accept comma-separated `organizationIds`. The two headers are mutually exclusive. API keys do not use OAuth.
+Single-organization keys need no organization header. `withTenant('acme')` selects the Corsair tenant, not the MaintainX organization. For multi-organization keys, pass `organizationId` as a top-level endpoint argument; it sets the `x-organization-id` header, for example `tenant.maintainx.api.locations.list({ organizationId: 123, query: {} })`. List operations whose OpenAPI contract declares organization selection also accept comma-separated `organizationIds`, sent as `x-organization-ids`. The headers are mutually exclusive. API keys do not use OAuth.
 
 ## Endpoint inputs and responses
 

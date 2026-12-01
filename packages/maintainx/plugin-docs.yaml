@@ -4,9 +4,9 @@ docsUrl: https://help.getmaintainx.com/build/getting-started
 description: Read and manage MaintainX work orders, assets, locations, inventory, teams, users, and maintenance data through its REST API.
 recommendedAuth: api_key
 overviewNote: |
-  Generate a REST API key in MaintainX Settings > Organization Settings > Integrations > API Keys. Requests use `Authorization: Bearer <key>` and `https://api.getmaintainx.com/v1`; API access is available on Premium and Enterprise plans.
+  Generate a REST API key in MaintainX Settings > Organization Settings > Integrations > API Keys. Calls use `Authorization: Bearer <key>` and `https://api.getmaintainx.com/v1`, except `versions.list` and `workPermits.sign`, which send no API key. API access is available on Premium and Enterprise plans.
 
-  For a multi-organization key, pass `organizationId` on each call; list operations whose OpenAPI contract declares organization selection also accept comma-separated `organizationIds`. The headers are mutually exclusive. Single-organization keys need neither.
+  The quickstart examples below assume a single-organization key. `withTenant('acme')` selects the Corsair tenant, not the MaintainX organization. For a multi-organization key, pass `organizationId` as a top-level endpoint argument; Corsair sends it as the `x-organization-id` header, for example `tenant.maintainx.api.locations.list({ organizationId: 123, query: {} })`. List operations whose OpenAPI contract declares organization selection also accept comma-separated `organizationIds`, sent as `x-organization-ids`. The headers are mutually exclusive. Single-organization keys need neither.
 
   List calls return the documented resource envelope, including `nextCursor` and `nextPageUrl` where present. Pass the returned cursor to fetch another page; the plugin does not flatten pages.
 
@@ -18,11 +18,11 @@ overviewNote: |
 examples:
   read:
     path: locations.list
-    title: List locations
+    title: List locations (single-organization key)
     args: {}
   write:
     path: workOrders.create
-    title: Create a work order
+    title: Create a work order (single-organization key)
     args: {"body":{"title":"Inspect the north pump"}}
 apiExamples:
   assets.create:

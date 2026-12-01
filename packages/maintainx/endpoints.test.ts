@@ -119,6 +119,17 @@ describe('MaintainX documented endpoint contracts', () => {
 		expect(mockedLogEvent).not.toHaveBeenCalled();
 	});
 
+	it('assets.list validates custom-field labels and non-empty scalar value lists', () => {
+		const result = MaintainxEndpointInputSchemas['assets.list'].safeParse({
+			query: {
+				customFields: {
+					Industry: ['Construction', null],
+				},
+			},
+		});
+		expect(result.success).toBe(false);
+	});
+
 	it('assets.getByExternalId sends the documented GET /assets/external/{externalId} request and validates its response', async () => {
 		const fixture = MaintainxOperationFixtures['assets.getByExternalId'];
 		const route = MaintainxRoutes['assets.getByExternalId'];
@@ -1185,6 +1196,7 @@ describe('MaintainX documented endpoint contracts', () => {
 		);
 		const requestOptions = mockedRequest.mock.calls[0]?.[2];
 		expect(requestOptions?.method).toBe(route.method);
+		expect(requestOptions?.baseUrl).toBe('https://api.getmaintainx.com');
 		expect(requestOptions?.path).toBeUndefined();
 		expect(requestOptions?.query).toBeUndefined();
 		expect(requestOptions?.body).toBeUndefined();

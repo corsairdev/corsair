@@ -7,6 +7,7 @@ function makeError(
 		retryAfter?: number;
 		rateLimitReset?: number;
 	},
+	body: Record<string, unknown> = {},
 ): ApiError {
 	return new ApiError(
 		{ method: 'GET', url: '/assets' },
@@ -15,7 +16,7 @@ function makeError(
 			ok: false,
 			status,
 			statusText: `HTTP ${status}`,
-			body: {},
+			body,
 		},
 		`HTTP ${status}`,
 		rateLimitInfo,
@@ -50,6 +51,16 @@ describe('MaintainX error handlers', () => {
 		});
 	});
 
+	it('does not retry a documented exhausted manual meter-reading quota', async () => {
+		const error = makeError(
+			429,
+			{ retryAfter: 86_400_000 },
+			{ maintainxQuota: 'manual_meter_reading_daily' },
+		);
+		const handler = errorHandlers.RATE_LIMIT_ERROR;
+		await expect(handler?.handler(error)).resolves.toEqual({ maxRetries: 0 });
+	});
+
 	it('classifies authentication, permission, not-found, validation, and server failures', () => {
 		const statusCases = [
 			{ status: 401, name: 'AUTH_ERROR' },
@@ -68,13 +79,37 @@ describe('MaintainX error handlers', () => {
 		}
 	});
 
-	it('does not retry non-rate-limit failures', async () => {
-		for (const status of [400, 401, 403, 404, 500, 503]) {
+	it('does not retry non-rate-limit failures through their matching handlers', async () => {
+		const statusCases = [
+			{ status: 400, name: 'VALIDATION_ERROR' },
+			{ status: 401, name: 'AUTH_ERROR' },
+			{ status: 403, name: 'PERMISSION_ERROR' },
+			{ status: 404, name: 'NOT_FOUND_ERROR' },
+			{ status: 422, name: 'VALIDATION_ERROR' },
+			{ status: 500, name: 'SERVER_ERROR' },
+			{ status: 503, name: 'SERVER_ERROR' },
+		] as const;
+
+		for (const { status, name } of statusCases) {
 			const error = makeError(status);
-			const handler = errorHandlers.DEFAULT;
+			const handler = errorHandlers[name];
+			expect(handler?.match(error)).toBe(true);
 			await expect(handler?.handler()).resolves.toEqual({
 				maxRetries: 0,
 			});
 		}
+	});
+
+	it('does not retry errors without a specific match through DEFAULT', async () => {
+		const error = makeError(418);
+		expect(errorHandlers.AUTH_ERROR.match(error)).toBe(false);
+		expect(errorHandlers.PERMISSION_ERROR.match(error)).toBe(false);
+		expect(errorHandlers.NOT_FOUND_ERROR.match(error)).toBe(false);
+		expect(errorHandlers.VALIDATION_ERROR.match(error)).toBe(false);
+		expect(errorHandlers.SERVER_ERROR.match(error)).toBe(false);
+		expect(errorHandlers.DEFAULT.match()).toBe(true);
+		await expect(errorHandlers.DEFAULT.handler()).resolves.toEqual({
+			maxRetries: 0,
+		});
 	});
 });

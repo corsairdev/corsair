@@ -7,6 +7,7 @@ import type {
 import { ApiError, request } from 'corsair/http';
 
 export const MAINTAINX_API_BASE = 'https://api.getmaintainx.com/v1';
+export const MAINTAINX_API_ROOT = 'https://api.getmaintainx.com';
 
 export type MaintainxQueryValue =
 	| string
@@ -18,6 +19,7 @@ export type MaintainxQueryValue =
 export type MaintainxRequestOptions = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	authRequired?: boolean;
+	baseUrl?: string;
 	path?: Record<string, string | number>;
 	query?: Record<string, MaintainxQueryValue>;
 	headers?: Record<string, string>;
@@ -25,6 +27,31 @@ export type MaintainxRequestOptions = {
 	body?: unknown;
 	mediaType?: string;
 };
+
+// `unknown` because MaintainX error response bodies are untrusted JSON.
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isManualMeterReadingDailyQuota(
+	error: ApiError,
+	endpoint: string,
+	method: MaintainxRequestOptions['method'],
+): boolean {
+	if (
+		error.status !== 429 ||
+		method !== 'POST' ||
+		endpoint !== '/meterreadings' ||
+		!isRecord(error.body) ||
+		typeof error.body.error !== 'string'
+	) {
+		return false;
+	}
+
+	return /^Too Many Requests\. Manual meter readings are limited to 10 every 24h\b/i.test(
+		error.body.error,
+	);
+}
 
 // Transport retries are disabled here; the endpoint error handler owns 429
 // retries so it can honor both Retry-After and MaintainX's relative reset value.
@@ -55,7 +82,7 @@ export async function makeMaintainxRequest(
 	}
 
 	const config: OpenAPIConfig = {
-		BASE: MAINTAINX_API_BASE,
+		BASE: options.baseUrl ?? MAINTAINX_API_BASE,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
@@ -87,11 +114,13 @@ export async function makeMaintainxRequest(
 			throw new ApiError(
 				{ method: options.method, url: endpoint },
 				{
-					url: `${MAINTAINX_API_BASE}${endpoint}`,
+					url: `${options.baseUrl ?? MAINTAINX_API_BASE}${endpoint}`,
 					ok: false,
 					status: error.status,
 					statusText: `HTTP ${error.status}`,
-					body: {},
+					body: isManualMeterReadingDailyQuota(error, endpoint, options.method)
+						? { maintainxQuota: 'manual_meter_reading_daily' }
+						: {},
 				},
 				`MaintainX API request failed with status ${error.status}`,
 				{

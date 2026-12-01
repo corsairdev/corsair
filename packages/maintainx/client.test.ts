@@ -1,6 +1,38 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { MAINTAINX_API_BASE, makeMaintainxRequest } from './client';
+import {
+	MAINTAINX_API_BASE,
+	MAINTAINX_API_ROOT,
+	makeMaintainxRequest,
+} from './client';
+import { MaintainxOperationFixtures, MaintainxOperations } from './endpoints';
+import type { MaintainxContext } from './index';
+
+jest.mock('corsair/core', () => ({
+	...jest.requireActual<typeof import('corsair/core')>('corsair/core'),
+	logEventFromContext: jest.fn(),
+}));
+
+type TestContext = Parameters<(typeof MaintainxOperations)['assets.list']>[0];
+
+function buildContext(): TestContext {
+	const context: MaintainxContext = {
+		endpoints: {},
+		$getAccountId: () => Promise.resolve('test-account'),
+		key: 'test-maintainx-key',
+		options: {},
+		keys: {
+			get_dek: () => Promise.resolve('test-dek'),
+			issue_new_dek: () => Promise.resolve('test-dek'),
+			get_api_key: () => Promise.resolve('test-maintainx-key'),
+			set_api_key: () => Promise.resolve(),
+			get_webhook_signature: () => Promise.resolve(null),
+			set_webhook_signature: () => Promise.resolve(),
+		},
+		db: {},
+	};
+	return context;
+}
 
 describe('MaintainX HTTP client', () => {
 	let fetchMock: jest.SpiedFunction<typeof fetch>;
@@ -69,21 +101,105 @@ describe('MaintainX HTTP client', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
-	it('keeps documented keyless endpoints unauthenticated', async () => {
+	it('requests versions.list from the documented root without authentication', async () => {
 		fetchMock.mockResolvedValue(
-			new Response(JSON.stringify({ versions: ['v1'] }), {
+			new Response(JSON.stringify([{ version: '1' }]), {
 				status: 200,
 				headers: { 'Content-Type': 'application/json' },
 			}),
 		);
 
-		await makeMaintainxRequest('/versions', undefined, {
-			method: 'GET',
-			authRequired: false,
+		const result = await MaintainxOperations['versions.list'](
+			buildContext(),
+			{},
+		);
+
+		expect(result).toEqual([{ version: '1' }]);
+		const [url, init] = fetchMock.mock.calls[0] ?? [];
+		expect(url).toBe(`${MAINTAINX_API_ROOT}/versions`);
+		expect(new Headers(init?.headers).get('Authorization')).toBeNull();
+	});
+
+	it('sends custom-field filters as repeated label query keys', async () => {
+		const fixture = MaintainxOperationFixtures['assets.list'];
+		fetchMock.mockResolvedValue(
+			new Response(JSON.stringify(fixture.output), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+
+		await MaintainxOperations['assets.list'](buildContext(), {
+			query: {
+				limit: 100,
+				customFields: {
+					Industry: ['Construction', 'Transportation'],
+					limit: ['ten'],
+				},
+			},
 		});
 
-		const [, init] = fetchMock.mock.calls[0] ?? [];
-		expect(new Headers(init?.headers).get('Authorization')).toBeNull();
+		const [url] = fetchMock.mock.calls[0] ?? [];
+		expect(url).toBe(
+			`${MAINTAINX_API_BASE}/assets?limit=100&Industry=Construction&Industry=Transportation&limit__c=ten`,
+		);
+	});
+
+	it('matches media type tokens case-insensitively without discarding parameters', async () => {
+		const thumbnailFixture =
+			MaintainxOperationFixtures['assets.updateThumbnail'];
+		fetchMock.mockResolvedValue(
+			new Response(JSON.stringify(thumbnailFixture.output), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+
+		await MaintainxOperations['assets.updateThumbnail'](buildContext(), {
+			path: { id: 1, filename: 'thumbnail.png' },
+			body: {
+				file: {
+					base64: 'Zg==',
+					contentType: 'Image/PNG',
+				},
+			},
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+
+		fetchMock.mockResolvedValue(
+			new Response(
+				JSON.stringify(
+					MaintainxOperationFixtures['assets.updateAttachment'].output,
+				),
+				{
+					status: 200,
+					headers: { 'Content-Type': 'application/json' },
+				},
+			),
+		);
+		await MaintainxOperations['assets.updateAttachment'](buildContext(), {
+			path: { id: 1, filename: 'audio.ogg' },
+			body: {
+				file: {
+					base64: 'Zg==',
+					contentType: 'Audio/OGG; CODECS=opus',
+				},
+			},
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+
+		await expect(
+			MaintainxOperations['assets.updateAttachment'](buildContext(), {
+				path: { id: 1, filename: 'audio.ogg' },
+				body: {
+					file: {
+						base64: 'Zg==',
+						contentType: 'audio/ogg; codecs=vorbis',
+					},
+				},
+			}),
+		).rejects.toThrow('does not document this file content type');
+		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 
 	it('preserves Retry-After and rate-limit reset metadata without transport replay', async () => {
@@ -142,6 +258,62 @@ describe('MaintainX HTTP client', () => {
 		if (error instanceof ApiError) {
 			expect(error.retryAfter).toBeUndefined();
 			expect(error.rateLimitReset).toBe(9_000);
+		}
+	});
+
+	it('redacts the documented exhausted manual meter-reading quota response', async () => {
+		const providerMessage =
+			'Too Many Requests. Manual meter readings are limited to 10 every 24h 00m 00s. For a higher recording frequency please use Meters of type IoT. Contact support@getmaintainx.com for help.';
+		fetchMock.mockResolvedValue(
+			new Response(JSON.stringify({ error: providerMessage }), {
+				status: 429,
+				headers: {
+					'Content-Type': 'application/json',
+					'X-Rate-Limit-Reset': '86400',
+					'Retry-After': '86400',
+				},
+			}),
+		);
+
+		// `unknown` because a rejected request has no statically declared error type.
+		const error = await makeMaintainxRequest(
+			'/meterreadings',
+			'sensitive-key',
+			{
+				method: 'POST',
+				body: [],
+			},
+		).catch((caught: unknown) => caught);
+
+		expect(error).toBeInstanceOf(ApiError);
+		if (error instanceof ApiError) {
+			expect(error.status).toBe(429);
+			expect(error.retryAfter).toBe(86_400_000);
+			expect(error.rateLimitReset).toBe(86_400_000);
+			expect(error.body).toEqual({
+				maintainxQuota: 'manual_meter_reading_daily',
+			});
+			expect(JSON.stringify(error)).not.toContain(providerMessage);
+			expect(JSON.stringify(error)).not.toContain('sensitive-key');
+		}
+
+		fetchMock.mockResolvedValue(
+			new Response(JSON.stringify({ error: providerMessage }), {
+				status: 429,
+				headers: {
+					'Content-Type': 'application/json',
+					'X-Rate-Limit-Reset': '86400',
+				},
+			}),
+		);
+		// `unknown` because a rejected request has no statically declared error type.
+		const nonQuotaError = await makeMaintainxRequest('/assets', 'key', {
+			method: 'GET',
+		}).catch((caught: unknown) => caught);
+		expect(nonQuotaError).toBeInstanceOf(ApiError);
+		if (nonQuotaError instanceof ApiError) {
+			expect(nonQuotaError.body).toEqual({});
+			expect(nonQuotaError.rateLimitReset).toBe(86_400_000);
 		}
 	});
 });
