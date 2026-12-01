@@ -1,5 +1,7 @@
 import type { Item, ItemCategory } from '@1password/sdk';
 import { logEventFromContext } from 'corsair/core';
+import type { BinaryResponse } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import type { OnePasswordEndpoints } from '..';
 import { makeOnePasswordRequest, OnePasswordAPIError } from '../client';
 import {
@@ -14,7 +16,8 @@ import {
 import type { FileInfo, OnePasswordEndpointOutputs } from './types';
 
 // Files attached to items, and DOCUMENT items. Connect can list and read
-// files; writing them needs a service account. Event logs never carry content.
+// files; writing them needs a service account. Event logs carry ids and
+// sizes only: never content, file names or titles (the caller's own text).
 
 type ConnectFile = {
 	id: string;
@@ -56,14 +59,39 @@ export const read: OnePasswordEndpoints['filesRead'] = async (ctx, input) => {
 	const encoding = input.encoding ?? 'base64';
 	let response: OnePasswordEndpointOutputs['filesRead'];
 	if (ctx.options.connectUrl) {
-		// inline_files puts the content in the reply, base64-encoded.
-		const file = await makeOnePasswordRequest<ConnectFile>(
-			ctx.options.connectUrl,
-			`v1/vaults/${input.vaultId}/items/${input.itemId}/files/${input.fileId}`,
-			ctx.key,
-			{ method: 'GET', query: { inline_files: true } },
-		);
-		const bytes = new Uint8Array(Buffer.from(file.content ?? '', 'base64'));
+		const connectUrl = ctx.options.connectUrl;
+		const path = `v1/vaults/${input.vaultId}/items/${input.itemId}/files/${input.fileId}`;
+		// inline_files puts the content in the reply, base64-encoded, but only
+		// up to the server's OP_MAX_INLINE_FILE_SIZE_KB: above it Connect leaves
+		// content out (or answers 413), and the bytes come from /content.
+		let file: ConnectFile;
+		try {
+			file = await makeOnePasswordRequest<ConnectFile>(
+				connectUrl,
+				path,
+				ctx.key,
+				{ method: 'GET', query: { inline_files: true } },
+			);
+		} catch (error) {
+			if (!(error instanceof ApiError && error.status === 413)) throw error;
+			file = await makeOnePasswordRequest<ConnectFile>(
+				connectUrl,
+				path,
+				ctx.key,
+				{ method: 'GET' },
+			);
+		}
+		const bytes =
+			typeof file.content === 'string'
+				? new Uint8Array(Buffer.from(file.content, 'base64'))
+				: (
+						await makeOnePasswordRequest<BinaryResponse>(
+							connectUrl,
+							`${path}/content`,
+							ctx.key,
+							{ method: 'GET', responseType: 'binary' },
+						)
+					).bytes;
 		response = {
 			...fromConnectFile(file),
 			encoding,
@@ -159,7 +187,6 @@ export const attach: OnePasswordEndpoints['filesAttach'] = async (
 		{
 			vaultId: input.vaultId,
 			itemId: input.itemId,
-			name: input.name,
 			size: content.byteLength,
 		},
 		'completed',
@@ -216,8 +243,7 @@ export const createDocument: OnePasswordEndpoints['filesCreateDocument'] =
 			'onepassword.files.createDocument',
 			{
 				vaultId: input.vaultId,
-				title: input.title,
-				name: input.name,
+				itemId: item.id,
 				size: content.byteLength,
 			},
 			'completed',
@@ -249,7 +275,6 @@ export const replaceDocument: OnePasswordEndpoints['filesReplaceDocument'] =
 			{
 				vaultId: input.vaultId,
 				itemId: input.itemId,
-				name: input.name,
 				size: content.byteLength,
 			},
 			'completed',

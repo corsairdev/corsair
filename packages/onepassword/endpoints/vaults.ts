@@ -66,7 +66,8 @@ export const create: OnePasswordEndpoints['vaultsCreate'] = async (
 	await logEventFromContext(
 		ctx,
 		'onepassword.vaults.create',
-		{ name: input.name },
+		// The name and description are the caller's text: the event keeps the id.
+		{ id: vault.id },
 		'completed',
 	);
 	return toConnectVault(vault);
@@ -94,7 +95,13 @@ export const update: OnePasswordEndpoints['vaultsUpdate'] = async (
 	await logEventFromContext(
 		ctx,
 		'onepassword.vaults.update',
-		input,
+		{
+			id: input.id,
+			changed: [
+				...(input.name !== undefined ? ['name'] : []),
+				...(input.description !== undefined ? ['description'] : []),
+			],
+		},
 		'completed',
 	);
 	return toConnectVault(vault);

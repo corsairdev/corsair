@@ -18,6 +18,7 @@ import {
 } from './endpoints/types';
 import { onepassword } from './index';
 import {
+	decodeContent,
 	resetServiceAccountClients,
 	VAULT_PERMISSION_BITS,
 } from './sdk-client';
@@ -87,7 +88,9 @@ const call = (fn: unknown, input: unknown) =>
 		input,
 	);
 const mockLog = jest.mocked(logEventFromContext);
-const loggedPayloads = () => JSON.stringify(mockLog.mock.calls);
+// The event payloads only (the third argument), not the context.
+const loggedPayloads = () =>
+	JSON.stringify(mockLog.mock.calls.map((args) => args[2]));
 
 const sdkItem = (over: Record<string, unknown> = {}) => ({
 	id: 'item-1',
@@ -129,7 +132,7 @@ beforeEach(() => {
 });
 
 describe('secrets', () => {
-	it('secrets.resolve returns the value and logs only the reference', async () => {
+	it('secrets.resolve returns the value and logs neither value nor reference', async () => {
 		sdkClient.secrets.resolve.mockResolvedValue('hunter2-value');
 		const out = await call(Secrets.resolve, {
 			reference: 'op://Dev/Stripe/credential',
@@ -138,8 +141,10 @@ describe('secrets', () => {
 		expect(sdkClient.secrets.resolve).toHaveBeenCalledWith(
 			'op://Dev/Stripe/credential',
 		);
-		expect(loggedPayloads()).toContain('op://Dev/Stripe/credential');
+		// A reference names a vault, item and field: the event keeps a count.
+		expect(loggedPayloads()).not.toContain('Stripe');
 		expect(loggedPayloads()).not.toContain('hunter2-value');
+		expect(mockLog.mock.calls[0]?.[2]).toEqual({ count: 1 });
 	});
 
 	it('secrets.resolveAll answers each reference in order, errors included', async () => {
@@ -169,6 +174,8 @@ describe('secrets', () => {
 			{ reference: 'op://Dev/B/password', error: { type: 'itemNotFound' } },
 		]);
 		expect(loggedPayloads()).not.toContain('a-value');
+		expect(loggedPayloads()).not.toContain('op://');
+		expect(mockLog.mock.calls[0]?.[2]).toEqual({ count: 3, resolved: 1 });
 	});
 
 	it('secrets.validateReference reports a bad reference without throwing', async () => {
@@ -191,6 +198,7 @@ describe('secrets', () => {
 			error: 'secret reference is not prefixed with "op://"',
 		});
 		expect(createClient).not.toHaveBeenCalled();
+		expect(loggedPayloads()).not.toContain('nope');
 	});
 });
 
@@ -455,7 +463,10 @@ describe('items.deleteAll with archived items', () => {
 			{ id: 'item-1', item: expect.objectContaining({ id: 'item-1' }) },
 			{
 				id: 'deleted-1',
-				error: { type: 'internal', message: 'item is not in an active state' },
+				error: {
+					type: 'itemNotActive',
+					message: 'item is not in an active state',
+				},
 			},
 		]);
 	});
@@ -472,6 +483,34 @@ describe('items.deleteAll with archived items', () => {
 			call(Items.deleteAll, { vaultId: 'vault-1', ids: ['a', 'b'] }),
 		).rejects.toThrow('too many requests');
 		expect(sdkClient.items.delete).toHaveBeenCalledTimes(1);
+	});
+
+	it('a rate limit after a delete in the fallback keeps that delete', async () => {
+		class RateLimitExceededError extends Error {}
+		sdkClient.items.deleteAll.mockRejectedValue(
+			new Error('item is not in an active state'),
+		);
+		sdkClient.items.delete
+			.mockResolvedValueOnce(undefined)
+			.mockRejectedValueOnce(new RateLimitExceededError('too many requests'));
+		const out = await call(Items.deleteAll, {
+			vaultId: 'vault-1',
+			ids: ['a', 'b', 'c'],
+		});
+		expect(out).toEqual([
+			{ id: 'a', success: true },
+			{
+				id: 'b',
+				success: false,
+				error: { type: 'stopped', message: 'too many requests' },
+			},
+			{
+				id: 'c',
+				success: false,
+				error: expect.objectContaining({ type: 'notAttempted' }),
+			},
+		]);
+		expect(sdkClient.items.delete).toHaveBeenCalledTimes(2);
 	});
 
 	it('other batch errors are not retried item by item', async () => {
@@ -728,8 +767,38 @@ describe('files', () => {
 				content: 'not base64!',
 				encoding: 'base64',
 			}),
-		).rejects.toThrow(/not base64/);
+		).rejects.toThrow(/not valid base64/);
 		expect(sdkClient.items.files.attach).not.toHaveBeenCalled();
+	});
+
+	it.each(['K', 'aGVsbG8==', 'a=b=', '+/-_'])(
+		'files.attach refuses malformed base64 %p before 1Password is called',
+		async (content) => {
+			await expect(
+				call(Files.attach, {
+					vaultId: 'vault-1',
+					itemId: 'item-1',
+					name: 'a.bin',
+					content,
+					encoding: 'base64',
+				}),
+			).rejects.toThrow(/not valid base64/);
+			expect(sdkClient.items.get).not.toHaveBeenCalled();
+		},
+	);
+
+	it('decodeContent takes padded, unpadded, URL-safe, spaced and empty base64', () => {
+		expect(Buffer.from(decodeContent('aGVsbG8=', 'base64')).toString()).toBe(
+			'hello',
+		);
+		expect(Buffer.from(decodeContent('aGVsbG8', 'base64')).toString()).toBe(
+			'hello',
+		);
+		expect(Buffer.from(decodeContent('aGVs\nbG8=', 'base64')).toString()).toBe(
+			'hello',
+		);
+		expect([...decodeContent('-_-_', 'base64')]).toEqual([251, 255, 191]);
+		expect(decodeContent('', 'base64')).toHaveLength(0);
 	});
 
 	it("files.delete removes a file by id, and refuses a document's own file", async () => {
@@ -775,6 +844,13 @@ describe('files', () => {
 		expect(params.document.name).toBe('key.pem');
 		expect(Buffer.from(params.document.content).toString('utf8')).toBe('hello');
 		expect(out.item.category).toBe('DOCUMENT');
+		// Titles and file names are the caller's text: kept out of the event.
+		expect(loggedPayloads()).not.toMatch(/Deploy key file|key\.pem/);
+		expect(mockLog.mock.calls[0]?.[2]).toEqual({
+			vaultId: 'vault-1',
+			itemId: 'doc-1',
+			size: 5,
+		});
 		expect(out.file).toEqual({
 			id: 'docfile-1',
 			name: 'key.pem',
@@ -855,6 +931,11 @@ describe('vault management', () => {
 			title: 'Renamed',
 		});
 		expect(updated).toEqual(expect.objectContaining({ name: 'Renamed' }));
+		expect(mockLog.mock.calls[1]?.[2]).toEqual({
+			id: 'vault-9',
+			changed: ['name'],
+		});
+		expect(loggedPayloads()).not.toMatch(/Scratch|Renamed|tmp/);
 	});
 
 	it('vaults.update needs something to change', async () => {

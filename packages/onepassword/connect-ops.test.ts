@@ -2,6 +2,7 @@
 // Connect's REST API covers file listing and reading, and batches run as one
 // request per item. Everything else needs a service account and must fail
 // before any request is made.
+import { logEventFromContext } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { makeOnePasswordRequest } from './client';
 import {
@@ -186,6 +187,12 @@ describe('operations that work under Connect', () => {
 		});
 	});
 
+	const requestTargets = () =>
+		mockRequest.mock.calls.map(([, path, , options]) => [
+			(options as { method?: string } | undefined)?.method,
+			path,
+		]);
+
 	it('items.getAll gets each item and records a missing one', async () => {
 		mockRequest
 			.mockResolvedValueOnce({
@@ -203,24 +210,22 @@ describe('operations that work under Connect', () => {
 			},
 			{ id: 'i2', error: { type: 'itemNotFound' } },
 		]);
-		expect(mockRequest).toHaveBeenNthCalledWith(
-			2,
-			CONNECT_URL,
-			'v1/vaults/v/items/i2',
-			'connect-token',
-			{ method: 'GET' },
-		);
+		expect(requestTargets()).toEqual([
+			['GET', 'v1/vaults/v/items/i1'],
+			['GET', 'v1/vaults/v/items/i2'],
+		]);
 	});
 
-	it('a rate limit stops a Connect batch', async () => {
-		mockRequest.mockRejectedValueOnce(apiError(429));
+	it('an error before anything succeeded is thrown unchanged', async () => {
+		const forbidden = apiError(403);
+		mockRequest.mockRejectedValueOnce(forbidden);
 		await expect(
 			call(Items.getAll, { vaultId: 'v', ids: ['i1', 'i2'] }),
-		).rejects.toBeInstanceOf(ApiError);
+		).rejects.toBe(forbidden);
 		expect(mockRequest).toHaveBeenCalledTimes(1);
 	});
 
-	it('items.createAll posts each item', async () => {
+	it('a rate limit after a success stops the batch and keeps the results so far', async () => {
 		mockRequest
 			.mockResolvedValueOnce({
 				id: 'n1',
@@ -228,7 +233,70 @@ describe('operations that work under Connect', () => {
 				vault: { id: 'v' },
 				category: 'PASSWORD',
 			})
-			.mockRejectedValueOnce(new Error('bad request'));
+			.mockRejectedValueOnce(apiError(429));
+		const out = await call(Items.createAll, {
+			vaultId: 'v',
+			items: [
+				{ title: 'One', category: 'PASSWORD' },
+				{ title: 'Two', category: 'PASSWORD' },
+				{ title: 'Three', category: 'PASSWORD' },
+			],
+		});
+		expect(out).toEqual([
+			{ item: expect.objectContaining({ id: 'n1' }) },
+			{ error: { type: 'stopped', message: 'status 429', status: 429 } },
+			{
+				error: {
+					type: 'notAttempted',
+					message: 'Not sent: the batch stopped at an earlier error.',
+				},
+			},
+		]);
+		// Three was never sent.
+		expect(mockRequest).toHaveBeenCalledTimes(2);
+	});
+
+	it('a 503 after a delete keeps that delete in the results', async () => {
+		mockRequest
+			.mockResolvedValueOnce(undefined)
+			.mockRejectedValueOnce(apiError(503));
+		const out = await call(Items.deleteAll, {
+			vaultId: 'v',
+			ids: ['i1', 'i2', 'i3'],
+		});
+		expect(out).toEqual([
+			{ id: 'i1', success: true },
+			{
+				id: 'i2',
+				success: false,
+				error: { type: 'stopped', message: 'status 503', status: 503 },
+			},
+			{
+				id: 'i3',
+				success: false,
+				error: expect.objectContaining({ type: 'notAttempted' }),
+			},
+		]);
+		expect(requestTargets()).toEqual([
+			['DELETE', 'v1/vaults/v/items/i1'],
+			['DELETE', 'v1/vaults/v/items/i2'],
+		]);
+	});
+
+	it('items.createAll posts each item in order', async () => {
+		mockRequest
+			.mockResolvedValueOnce({
+				id: 'n1',
+				title: 'One',
+				vault: { id: 'v' },
+				category: 'PASSWORD',
+			})
+			.mockResolvedValueOnce({
+				id: 'n2',
+				title: 'Two',
+				vault: { id: 'v' },
+				category: 'PASSWORD',
+			});
 		const out = await call(Items.createAll, {
 			vaultId: 'v',
 			items: [
@@ -238,25 +306,37 @@ describe('operations that work under Connect', () => {
 		});
 		expect(out).toEqual([
 			{ item: expect.objectContaining({ id: 'n1' }) },
-			{ error: { type: 'internal', message: 'bad request' } },
+			{ item: expect.objectContaining({ id: 'n2' }) },
 		]);
-		expect(mockRequest).toHaveBeenNthCalledWith(
-			1,
-			CONNECT_URL,
-			'v1/vaults/v/items',
-			'connect-token',
-			{
-				method: 'POST',
-				body: expect.objectContaining({
+		const bodies = mockRequest.mock.calls.map(([, path, , options]) => [
+			path,
+			(options as { body?: unknown }).body,
+		]);
+		expect(bodies).toEqual([
+			[
+				'v1/vaults/v/items',
+				expect.objectContaining({
 					title: 'One',
 					category: 'PASSWORD',
 					vault: { id: 'v' },
 				}),
-			},
-		);
+			],
+			[
+				'v1/vaults/v/items',
+				expect.objectContaining({
+					title: 'Two',
+					category: 'PASSWORD',
+					vault: { id: 'v' },
+				}),
+			],
+		]);
+		// The event keeps the vault and a count, not the titles.
+		expect(
+			JSON.stringify(jest.mocked(logEventFromContext).mock.calls),
+		).not.toMatch(/One|Two/);
 	});
 
-	it('items.deleteAll deletes each item', async () => {
+	it('items.deleteAll deletes each item in order', async () => {
 		mockRequest
 			.mockResolvedValueOnce(undefined)
 			.mockRejectedValueOnce(apiError(404));
@@ -268,12 +348,61 @@ describe('operations that work under Connect', () => {
 			{ id: 'i1', success: true },
 			{ id: 'i2', success: false, error: { type: 'itemNotFound' } },
 		]);
+		expect(requestTargets()).toEqual([
+			['DELETE', 'v1/vaults/v/items/i1'],
+			['DELETE', 'v1/vaults/v/items/i2'],
+		]);
+	});
+
+	it('files.read downloads a file Connect does not inline', async () => {
+		mockRequest
+			.mockResolvedValueOnce({ id: 'f1', name: 'big.bin', size: 3 })
+			.mockResolvedValueOnce({
+				bytes: new Uint8Array([1, 2, 3]),
+				contentType: 'application/octet-stream',
+			});
+		const out = await call(Files.read, {
+			vaultId: 'v',
+			itemId: 'i',
+			fileId: 'f1',
+		});
 		expect(mockRequest).toHaveBeenNthCalledWith(
-			1,
+			2,
 			CONNECT_URL,
-			'v1/vaults/v/items/i1',
+			'v1/vaults/v/items/i/files/f1/content',
 			'connect-token',
-			{ method: 'DELETE' },
+			{ method: 'GET', responseType: 'binary' },
+		);
+		expect(out).toEqual({
+			id: 'f1',
+			name: 'big.bin',
+			size: 3,
+			encoding: 'base64',
+			content: Buffer.from([1, 2, 3]).toString('base64'),
+		});
+	});
+
+	it('files.read falls back to /content when Connect answers 413', async () => {
+		mockRequest
+			.mockRejectedValueOnce(apiError(413))
+			.mockResolvedValueOnce({ id: 'f1', name: 'big.txt', size: 2 })
+			.mockResolvedValueOnce({
+				bytes: new Uint8Array(Buffer.from('hi')),
+				contentType: 'text/plain',
+			});
+		const out = await call(Files.read, {
+			vaultId: 'v',
+			itemId: 'i',
+			fileId: 'f1',
+			encoding: 'utf8',
+		});
+		expect(requestTargets()).toEqual([
+			['GET', 'v1/vaults/v/items/i/files/f1'],
+			['GET', 'v1/vaults/v/items/i/files/f1'],
+			['GET', 'v1/vaults/v/items/i/files/f1/content'],
+		]);
+		expect(out).toEqual(
+			expect.objectContaining({ content: 'hi', encoding: 'utf8' }),
 		);
 	});
 

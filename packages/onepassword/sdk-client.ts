@@ -488,6 +488,26 @@ export function toPermissionNames(bits: number): VaultPermission[] {
 
 // ── Files ────────────────────────────────────────────────────────────────────
 
+/**
+ * Strict base64: Buffer.from(…, 'base64') skips bad characters and drops a
+ * dangling group ('K' decodes to nothing), so the shape is checked first.
+ * Takes the standard and URL-safe alphabets (not mixed), with or without
+ * padding, and ignores whitespace. An empty string is an empty file.
+ */
+export function isBase64(content: string): boolean {
+	const compact = content.replace(/\s+/g, '');
+	if (compact === '') return true;
+	const standard = /^[A-Za-z0-9+/]*={0,2}$/.test(compact);
+	const urlSafe = /^[A-Za-z0-9_-]*={0,2}$/.test(compact);
+	if (!standard && !urlSafe) return false;
+	const data = compact.replace(/=+$/, '');
+	// A last group of one character can't encode a byte.
+	if (data.length % 4 === 1) return false;
+	// Padding, when present, completes the last group.
+	if (compact.length !== data.length && compact.length % 4 !== 0) return false;
+	return true;
+}
+
 export function decodeContent(
 	content: string,
 	encoding: 'base64' | 'utf8' | undefined,
@@ -495,12 +515,12 @@ export function decodeContent(
 	if ((encoding ?? 'utf8') === 'utf8') {
 		return new Uint8Array(Buffer.from(content, 'utf8'));
 	}
-	if (!/^[A-Za-z0-9+/=\s_-]*$/.test(content)) {
+	if (!isBase64(content)) {
 		throw new OnePasswordAPIError(
-			'content is not base64. Send base64, or set encoding to utf8 for text.',
+			'content is not valid base64. Send base64, or set encoding to utf8 for text.',
 		);
 	}
-	return new Uint8Array(Buffer.from(content, 'base64'));
+	return new Uint8Array(Buffer.from(content.replace(/\s+/g, ''), 'base64'));
 }
 
 export function encodeContent(

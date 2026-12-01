@@ -10,7 +10,8 @@ import type { OnePasswordEndpointOutputs } from './types';
 
 // Secret references (op://vault/item[/section]/field) are resolved by the SDK.
 // The Connect REST API has no endpoint for them, so these need a service
-// account token. Event logs carry the reference, never the value.
+// account token. Event logs carry neither values nor references: a reference
+// names a vault, item and field, which can hold customer data.
 
 export const resolve: OnePasswordEndpoints['secretsResolve'] = async (
 	ctx,
@@ -23,7 +24,7 @@ export const resolve: OnePasswordEndpoints['secretsResolve'] = async (
 	await logEventFromContext(
 		ctx,
 		'onepassword.secrets.resolve',
-		{ reference: input.reference },
+		{ count: 1 },
 		'completed',
 	);
 	return { value };
@@ -65,7 +66,10 @@ export const resolveAll: OnePasswordEndpoints['secretsResolveAll'] = async (
 	await logEventFromContext(
 		ctx,
 		'onepassword.secrets.resolveAll',
-		{ references: input.references },
+		{
+			count: input.references.length,
+			resolved: response.filter((result) => result.value !== undefined).length,
+		},
 		'completed',
 	);
 	return response;
@@ -86,7 +90,7 @@ export const validateReference: OnePasswordEndpoints['secretsValidateReference']
 		await logEventFromContext(
 			ctx,
 			'onepassword.secrets.validateReference',
-			{ reference: input.reference, valid: response.valid },
+			{ valid: response.valid },
 			'completed',
 		);
 		return response;

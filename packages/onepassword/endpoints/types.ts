@@ -147,8 +147,14 @@ export type ItemsDeleteResponse = z.infer<typeof ItemsDeleteResponseSchema>;
 
 /** Why one item in a batch failed: 1Password's error type and message. */
 export const BatchErrorSchema = z.object({
+	/**
+	 * 1Password's error type, or: stopped (this item hit an error that ended
+	 * the batch) and notAttempted (not sent because the batch stopped).
+	 */
 	type: z.string(),
 	message: z.string().optional(),
+	/** The HTTP status that stopped a Connect batch. */
+	status: z.number().optional(),
 });
 export type BatchError = z.infer<typeof BatchErrorSchema>;
 
