@@ -527,6 +527,7 @@ export const BaseProviders = [
 	'northflank',
 	'notion',
 	'ntfy',
+	'nusiiproposals',
 	'nutshell',
 	'ocrspace',
 	'ocrwebservice',
@@ -1373,6 +1374,7 @@ export const ProviderDisplayNames = {
 	northflank: 'Northflank',
 	notion: 'Notion',
 	ntfy: 'ntfy',
+	nusiiproposals: 'Nusii Proposals',
 	nutshell: 'Nutshell',
 	ocrspace: 'OCR.space',
 	ocrwebservice: 'OcrWebService',
@@ -2226,6 +2228,7 @@ export type AllProviders =
 	| 'northflank'
 	| 'notion'
 	| 'ntfy'
+	| 'nusiiproposals'
 	| 'nutshell'
 	| 'ocrspace'
 	| 'ocrwebservice'
