@@ -1,29 +1,44 @@
 import { z } from 'zod';
+import type { NocoDBOperationDefinitions } from './operations';
 
-const ExampleGetInputSchema = z.object({
-	id: z.string(),
-});
+export const NocoDBJsonSchema = z.json();
 
-export type ExampleGetInput = z.infer<typeof ExampleGetInputSchema>;
+export type NocoDBJson = z.infer<typeof NocoDBJsonSchema>;
 
-const ExampleGetResponseSchema = z.object({
-	id: z.string(),
-});
+export type NocoDBQueryValue =
+	| string
+	| number
+	| boolean
+	| NocoDBJson[]
+	| Record<string, NocoDBJson>;
 
-export type ExampleGetResponse = z.infer<typeof ExampleGetResponseSchema>;
-
-export type NocoDBEndpointInputs = {
-	exampleGet: ExampleGetInput;
+export type NocoDBOperationInput = {
+	path: object;
+	query?: object;
+	body?: NocoDBJson | object;
 };
 
-export type NocoDBEndpointOutputs = {
-	exampleGet: ExampleGetResponse;
+export type NocoDBOperationOutput = NocoDBJson | object | undefined;
+
+export type NocoDBOperationKey = keyof typeof NocoDBOperationDefinitions;
+
+export type NocoDBOperationInputFor<Key extends NocoDBOperationKey> = z.input<
+	(typeof NocoDBOperationDefinitions)[Key]['inputSchema']
+>;
+
+export type NocoDBOperationOutputFor<Key extends NocoDBOperationKey> = z.output<
+	(typeof NocoDBOperationDefinitions)[Key]['outputSchema']
+>;
+
+export type NocoDBEndpointInputSchemas = {
+	[Key in NocoDBOperationKey]: (typeof NocoDBOperationDefinitions)[Key]['inputSchema'];
 };
 
-export const NocoDBEndpointInputSchemas = {
-	exampleGet: ExampleGetInputSchema,
-} as const;
+export type NocoDBEndpointOutputSchemas = {
+	[Key in NocoDBOperationKey]: (typeof NocoDBOperationDefinitions)[Key]['outputSchema'];
+};
 
-export const NocoDBEndpointOutputSchemas = {
-	exampleGet: ExampleGetResponseSchema,
-} as const;
+export const NocoDBOperationOutputSchema = z.union([
+	NocoDBJsonSchema,
+	z.undefined(),
+]);

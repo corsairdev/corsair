@@ -1,0 +1,81 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import type { NocoDBRequestConfig } from '../client';
+import { makeNocoDBRequest } from '../client';
+import type { NocoDBContext } from '../index';
+import { NocoDBOperationDefinitions } from './operations';
+import type {
+	NocoDBOperationInput,
+	NocoDBOperationInputFor,
+	NocoDBOperationKey,
+	NocoDBOperationOutput,
+	NocoDBOperationOutputFor,
+} from './types';
+
+export type NocoDBCallContext = {
+	key?: string;
+	options?: NocoDBRequestConfig;
+};
+
+async function requestNocoDBOperation(
+	context: NocoDBCallContext,
+	key: NocoDBOperationKey,
+	input: NocoDBOperationInput,
+): Promise<NocoDBOperationOutput> {
+	const definition = NocoDBOperationDefinitions[key];
+	definition.inputSchema.parse(input);
+	const endpoint = definition.path.replace(
+		/\{([^}]+)\}/g,
+		(_match, name: string) => {
+			const value = Object.getOwnPropertyDescriptor(input.path, name)?.value;
+			if (typeof value !== 'string' || value.length === 0) {
+				throw new Error(`Missing NocoDB path parameter: ${name}`);
+			}
+			return encodeURIComponent(value);
+		},
+	);
+	const response = await makeNocoDBRequest<NocoDBOperationOutput>(
+		endpoint,
+		context.key,
+		{
+			method: definition.method,
+			baseUrl: context.options?.baseUrl,
+			authHeader: context.options?.authHeader,
+			body: input.body,
+			query: input.query,
+		},
+	);
+	return response;
+}
+
+export async function executeNocoDBOperation(
+	context: NocoDBCallContext,
+	key: NocoDBOperationKey,
+	input: NocoDBOperationInput,
+): Promise<NocoDBOperationOutput> {
+	const response = await requestNocoDBOperation(context, key, input);
+	NocoDBOperationDefinitions[key].outputSchema.parse(response);
+	return response;
+}
+
+export function createNocoDBOperation<Key extends NocoDBOperationKey>(
+	key: Key,
+): CorsairEndpoint<
+	NocoDBContext,
+	NocoDBOperationInputFor<Key>,
+	NocoDBOperationOutputFor<Key>
+>;
+export function createNocoDBOperation(
+	key: NocoDBOperationKey,
+): CorsairEndpoint<NocoDBContext, NocoDBOperationInput, NocoDBOperationOutput>;
+export function createNocoDBOperation(
+	key: NocoDBOperationKey,
+): CorsairEndpoint<NocoDBContext, NocoDBOperationInput, NocoDBOperationOutput> {
+	return async (context, input) => {
+		const response = await requestNocoDBOperation(
+			{ key: context.key, options: context.options },
+			key,
+			input,
+		);
+		return NocoDBOperationDefinitions[key].outputSchema.parse(response);
+	};
+}
