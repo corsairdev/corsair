@@ -17,6 +17,24 @@ describe('PLUGIN_DOCS_URLS', () => {
 		}
 	});
 
+	it('gives two plugins the same URL only when they are one product', () => {
+		// The MCP variant of a plugin, or the older key-based Cloudflare plugin.
+		const sameProduct = new Set([
+			'cloudflare cloudflareapikey',
+			'monday mondaymcp',
+			'tavily tavilymcp',
+		]);
+		const byUrl = new Map<string, string[]>();
+		for (const [id, url] of Object.entries(PLUGIN_DOCS_URLS)) {
+			byUrl.set(url, [...(byUrl.get(url) ?? []), id]);
+		}
+		for (const ids of byUrl.values()) {
+			if (ids.length > 1) {
+				assert.ok(sameProduct.has(ids.sort().join(' ')), ids.join(', '));
+			}
+		}
+	});
+
 	it('links no sign-in pages', () => {
 		for (const [id, url] of Object.entries(PLUGIN_DOCS_URLS)) {
 			assert.doesNotMatch(url, /\/(login|signin|sign-in)\b/i, id);
