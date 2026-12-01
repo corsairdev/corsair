@@ -118,22 +118,49 @@ export type VendorLink = { url: string; label: string; rel: string };
 const FOLLOWED_VENDOR_LINKS = new Set(['boxd']);
 
 let manifestDomains: Record<string, string> | null = null;
+let catalogDocsUrls: Record<string, string> | null = null;
+
+function readExplorerData(file: string): unknown {
+	try {
+		return JSON.parse(
+			readFileSync(join(process.cwd(), '..', 'explorer', 'data', file), 'utf8'),
+		);
+	} catch {
+		return null;
+	}
+}
 
 function iconManifestDomains(): Record<string, string> {
 	if (!manifestDomains) {
-		try {
-			const manifest = JSON.parse(
-				readFileSync(
-					join(process.cwd(), '..', 'explorer', 'data', 'icon-manifest.json'),
-					'utf8',
-				),
-			) as { domains?: Record<string, string> };
-			manifestDomains = manifest.domains ?? {};
-		} catch {
-			manifestDomains = {};
-		}
+		const manifest = readExplorerData('icon-manifest.json') as {
+			domains?: Record<string, string>;
+		} | null;
+		manifestDomains = manifest?.domains ?? {};
 	}
 	return manifestDomains;
+}
+
+/** `docsUrl` per plugin from the catalog (plugin-docs.yaml, else scripts/plugin-docs-urls.ts). */
+function docsUrlsFromCatalog(): Record<string, string> {
+	if (!catalogDocsUrls) {
+		const catalog = readExplorerData('catalog.json') as {
+			plugins?: Array<{ id?: unknown; docsUrl?: unknown }>;
+		} | null;
+		catalogDocsUrls = {};
+		for (const plugin of catalog?.plugins ?? []) {
+			if (typeof plugin.id !== 'string' || typeof plugin.docsUrl !== 'string') {
+				continue;
+			}
+			try {
+				if (new URL(plugin.docsUrl).protocol === 'https:') {
+					catalogDocsUrls[plugin.id] = plugin.docsUrl;
+				}
+			} catch {
+				// not a URL: no link
+			}
+		}
+	}
+	return catalogDocsUrls;
 }
 
 function linkFor(id: string, url: string): VendorLink {
@@ -156,4 +183,10 @@ export function vendorLink(id: string): VendorLink | undefined {
 	const domains = iconManifestDomains();
 	const domain = Object.hasOwn(domains, id) ? domains[id] : undefined;
 	return domain ? linkFor(id, `https://${domain}`) : undefined;
+}
+
+/** The vendor's developer docs for a plugin id, or undefined when the catalog has none. */
+export function vendorDocsLink(id: string): VendorLink | undefined {
+	const docs = docsUrlsFromCatalog();
+	return Object.hasOwn(docs, id) ? linkFor(id, docs[id]) : undefined;
 }
