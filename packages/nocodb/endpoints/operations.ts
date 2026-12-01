@@ -29177,7 +29177,7 @@ export const NocoDBOperationDefinitions = {
 		path: '/api/v3/meta/tokens',
 		operationId: 'tokens-list',
 		description:
-			'List API tokens. Note: \nAPI Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).',
+			'List API tokens. API Token APIs are available on all cloud-hosted plans, and on licensed self-hosted deployments (Business plan and above).',
 		source: 'https://nocodb.com/apis/v3/meta',
 		riskLevel: 'read',
 		inputSchema: z
