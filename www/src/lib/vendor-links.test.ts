@@ -98,6 +98,17 @@ describe('vendorDocsLink', () => {
 				assert.equal(docs, undefined, plugin.id);
 				continue;
 			}
+			if (
+				vendorLink(plugin.id)?.url.replace(/\/+$/, '') ===
+				plugin.docsUrl.replace(/\/+$/, '')
+			) {
+				assert.equal(
+					docs,
+					undefined,
+					`${plugin.id}: same URL as the site link`,
+				);
+				continue;
+			}
 			assert.equal(docs?.url, plugin.docsUrl, plugin.id);
 			assert.equal(
 				docs?.rel,
