@@ -51,7 +51,7 @@ export function IntegrationDetailHero({
 							<a
 								href={link.url}
 								target="_blank"
-								rel="noopener"
+								rel={link.rel}
 								className="mt-3 inline-flex items-center gap-1 font-[family-name:var(--landing-font-mono)] text-[12px] text-[#1c1c1c99] underline decoration-[#1c1c1c33] underline-offset-4 transition-colors hover:text-[#1c1c1c]"
 							>
 								{link.label} ↗

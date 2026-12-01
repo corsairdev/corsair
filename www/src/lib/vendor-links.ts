@@ -108,7 +108,14 @@ export const VENDOR_LINK_OVERRIDES: Record<string, string | null> = {
 	geokeo: null,
 };
 
-export type VendorLink = { url: string; label: string };
+/**
+ * `rel` for the link. Vendor links are `nofollow`, like Zapier's app pages, so
+ * 843 pages don't pass ranking signal out; partners in FOLLOWED_VENDOR_LINKS
+ * (they asked for the link) get a plain one.
+ */
+export type VendorLink = { url: string; label: string; rel: string };
+
+const FOLLOWED_VENDOR_LINKS = new Set(['boxd']);
 
 let manifestDomains: Record<string, string> | null = null;
 
@@ -129,12 +136,13 @@ function iconManifestDomains(): Record<string, string> {
 	return manifestDomains;
 }
 
-function linkFor(url: string): VendorLink {
+function linkFor(id: string, url: string): VendorLink {
 	const { hostname, pathname } = new URL(url);
 	const host = hostname.replace(/^www\./, '');
 	return {
 		url,
 		label: pathname === '/' ? host : `${host}${pathname.replace(/\/$/, '')}`,
+		rel: FOLLOWED_VENDOR_LINKS.has(id) ? 'noopener' : 'nofollow noopener',
 	};
 }
 
@@ -143,9 +151,9 @@ export function vendorLink(id: string): VendorLink | undefined {
 	// Own keys only: an id like "constructor" must not find Object.prototype's.
 	if (Object.hasOwn(VENDOR_LINK_OVERRIDES, id)) {
 		const url = VENDOR_LINK_OVERRIDES[id];
-		return url ? linkFor(url) : undefined;
+		return url ? linkFor(id, url) : undefined;
 	}
 	const domains = iconManifestDomains();
 	const domain = Object.hasOwn(domains, id) ? domains[id] : undefined;
-	return domain ? linkFor(`https://${domain}`) : undefined;
+	return domain ? linkFor(id, `https://${domain}`) : undefined;
 }

@@ -23,10 +23,11 @@ const domains = (
 ).domains;
 
 describe('vendorLink', () => {
-	it('keeps the ref tag a vendor asked for', () => {
+	it('keeps the ref tag and a followed link for a partner that asked', () => {
 		assert.deepEqual(vendorLink('boxd'), {
 			url: 'https://boxd.sh?ref=corsair',
 			label: 'boxd.sh',
+			rel: 'noopener',
 		});
 	});
 
@@ -35,6 +36,7 @@ describe('vendorLink', () => {
 		assert.deepEqual(vendorLink('slack'), {
 			url: `https://${domains.slack}`,
 			label: domains.slack,
+			rel: 'nofollow noopener',
 		});
 	});
 
@@ -42,6 +44,7 @@ describe('vendorLink', () => {
 		assert.deepEqual(vendorLink('gemini'), {
 			url: 'https://ai.google.dev',
 			label: 'ai.google.dev',
+			rel: 'nofollow noopener',
 		});
 		assert.equal(vendorLink('canvas')?.label, 'instructure.com/canvas');
 	});
