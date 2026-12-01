@@ -1,44 +1,69 @@
-import type { ApiRequestOptions } from 'corsair/http';
-import type { OpenAPIConfig } from 'corsair/http';
+import { AuthMissingError } from 'corsair/core';
+import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-export class MuralAPIError extends Error {
-	constructor(
-		message: string,
-		public readonly code?: string,
-	) {
-		super(message);
-		this.name = 'MuralAPIError';
-	}
-}
+export const MURAL_API_BASE = 'https://app.mural.co/api/public/v1';
+export const MURAL_REQUEST_TIMEOUT_MS = 20_000;
 
-// TODO: Update with your API base URL
-const MURAL_API_BASE = 'https://api.example.com';
+type MuralRequestOptions = {
+	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+	body?: object;
+	query?: object;
+	/** The access-info route is documented without OAuth and must not send a token. */
+	anonymous?: boolean;
+};
+
+function sanitizeApiError(error: ApiError): ApiError {
+	const safeRequest: ApiRequestOptions = {
+		method: error.request.method,
+		url: '/mural-api/[redacted]',
+	};
+	return new ApiError(
+		safeRequest,
+		{
+			url: `${MURAL_API_BASE}/[redacted]`,
+			ok: false,
+			status: error.status,
+			statusText: '',
+			body: undefined,
+		},
+		`Mural API request failed (${error.status})`,
+		{
+			...(error.retryAfter !== undefined
+				? { retryAfter: error.retryAfter }
+				: {}),
+			...(error.rateLimitReset !== undefined
+				? { rateLimitReset: error.rateLimitReset }
+				: {}),
+			...(error.rateLimitRemaining !== undefined
+				? { rateLimitRemaining: error.rateLimitRemaining }
+				: {}),
+			...(error.rateLimitLimit !== undefined
+				? { rateLimitLimit: error.rateLimitLimit }
+				: {}),
+		},
+	);
+}
 
 export async function makeMuralRequest<T>(
 	endpoint: string,
-	apiKey: string,
-	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
-	} = {},
+	accessToken: string,
+	options: MuralRequestOptions = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	const { method = 'GET', body, query, anonymous = false } = options;
+	if (!anonymous && accessToken.length === 0) {
+		throw new AuthMissingError('mural', 'oauth_2');
+	}
 
 	const config: OpenAPIConfig = {
 		BASE: MURAL_API_BASE,
-		VERSION: '1.0.0',
+		VERSION: 'v1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
-		HEADERS: {
-			'Content-Type': 'application/json',
-			// TODO: Add authentication headers
-			// 'Authorization': \`Bearer \${apiKey}\`
-		},
+		TIMEOUT: MURAL_REQUEST_TIMEOUT_MS,
+		TOKEN: anonymous ? undefined : accessToken,
+		HEADERS: { Accept: 'application/json' },
 	};
-
 	const requestOptions: ApiRequestOptions = {
 		method,
 		url: endpoint,
@@ -47,19 +72,29 @@ export async function makeMuralRequest<T>(
 				? body
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
+		query:
+			method === 'GET' || method === 'DELETE'
+				? query
+					? Object.fromEntries(Object.entries(query))
+					: undefined
+				: undefined,
 	};
 
 	try {
 		return await request<T>(config, requestOptions);
-	} catch (error) {
-		// Rethrow core's ApiError as is: its status and retryAfter are what the
-		// error handlers match (429 retries) and what core reads to refresh an
-		// OAuth token after a 401. Wrapping it in a new error loses both.
-		if (error instanceof ApiError) throw error;
+	} catch (error: unknown) {
+		// unknown because the shared transport may reject with ApiError or a platform error.
+		if (error instanceof ApiError) throw sanitizeApiError(error);
 		if (error instanceof Error) {
-			throw new MuralAPIError(error.message);
+			if (error.name === 'AbortError' || error.name === 'TimeoutError') {
+				throw new Error('Mural API request timed out');
+			}
+			throw new Error(
+				'Mural API request failed before an HTTP response was received',
+			);
 		}
-		throw new MuralAPIError('Unknown error');
+		throw new Error(
+			'Mural API request failed before an HTTP response was received',
+		);
 	}
 }
