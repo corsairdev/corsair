@@ -38,7 +38,7 @@ const validInputs = {
 } as const;
 
 describe('SmugMug endpoint schemas', () => {
-	it('accepts and strictly validates the documented inputs for all operations', () => {
+	it('accepts representative inputs and registers all 116 documented operations', () => {
 		expect(
 			SmugMugEndpointInputSchemas.userGet.parse(validInputs.userGet),
 		).toBeDefined();
@@ -113,7 +113,7 @@ describe('SmugMug endpoint schemas', () => {
 		expect(
 			SmugMugEndpointInputSchemas.imageUpload.parse(validInputs.imageUpload),
 		).toBeDefined();
-		expect(Object.keys(smugmugEndpointSchemas)).toHaveLength(22);
+		expect(Object.keys(smugmugEndpointSchemas)).toHaveLength(116);
 	});
 
 	it('rejects unknown request properties and invalid provider constraints', () => {

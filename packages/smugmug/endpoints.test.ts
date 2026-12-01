@@ -1,6 +1,27 @@
 import { logEventFromContext } from 'corsair/core';
 import * as client from './client';
-import { Album, Image, Node, Profile, User } from './endpoints';
+import {
+	Album,
+	AlbumImage,
+	AlbumTemplate,
+	Cart,
+	CatalogSku,
+	Comment,
+	Download,
+	Folder,
+	Guide,
+	Image,
+	Lookup,
+	Node,
+	Printmark,
+	Profile,
+	Search,
+	Status,
+	Task,
+	Template,
+	User,
+	Watermark,
+} from './endpoints';
 import type { SmugMugContext } from './index';
 import { smugmug, smugmugEndpointSchemas } from './index';
 
@@ -180,6 +201,590 @@ describe('documented request routes', () => {
 		expect(JSON.stringify(mockedLog.mock.calls)).not.toContain('aGVsbG8=');
 	});
 
+	it('covers search, legacy folders, AlbumImages, comments, downloads, commerce, and utilities', async () => {
+		await Search.albums(ctx, {
+			Scope: '/api/v2/user/ada',
+			Text: 'travel',
+			SortMethod: 'Rank',
+		});
+		await Search.nodes(ctx, {
+			Scope: '/api/v2/user/ada',
+			SortMethod: 'LastUpdated',
+			SortDirection: 'Ascending',
+		});
+		await Search.images(ctx, {
+			Scope: '/api/v2/user/ada',
+			Keywords: ['bird', 'nest'],
+			Relevance: true,
+			Type: 'Image',
+			SortMethod: 'DateTaken',
+			DateTakenStart: '2024-01-01T00:00:00Z',
+		});
+		await Folder.get(ctx, { nickname: 'ada', folderPath: 'Family/Photos' });
+		await Folder.byId(ctx, { folderId: 'folder1' });
+		await Folder.folders(ctx, {
+			nickname: 'ada',
+			folderPath: 'Family',
+			folderId: 'folder1',
+			count: 10,
+			start: 1,
+		});
+		await Folder.albums(ctx, { nickname: 'ada', folderPath: 'Family' });
+		await Folder.pages(ctx, { nickname: 'ada', folderPath: 'Family' });
+		await Folder.list(ctx, { nickname: 'ada' });
+		await Folder.albumList(ctx, { nickname: 'ada' });
+		await Folder.search(ctx, {
+			nickname: 'ada',
+			folderPath: 'Family',
+			Text: 'trip',
+			SortMethod: 'Rank',
+		});
+		await Folder.parent(ctx, { nickname: 'ada', folderPath: 'Family/Photos' });
+		await Folder.parents(ctx, { nickname: 'ada', folderPath: 'Family/Photos' });
+		await Folder.size(ctx, {
+			nickname: 'ada',
+			folderPath: 'Family',
+			depth: 'MAX',
+		});
+		await Folder.highlight(ctx, { nickname: 'ada', folderPath: 'Family' });
+		await Folder.create(ctx, {
+			nickname: 'ada',
+			folderPath: 'Family',
+			Name: 'New folder',
+			UrlName: 'New-folder',
+			Privacy: 'Public',
+		});
+		await Folder.createAlbum(ctx, {
+			nickname: 'ada',
+			folderPath: 'Family',
+			NiceName: 'New-album',
+			Title: 'New album',
+			Privacy: 'Public',
+		});
+		await Folder.update(ctx, {
+			nickname: 'ada',
+			folderPath: 'Family/Photos',
+			Description: 'Updated folder',
+		});
+		await Folder.delete(ctx, { nickname: 'ada', folderPath: 'Family/Photos' });
+		await Album.prices(ctx, { albumKey: 'album-1', Currency: 'USD' });
+		await Album.priceExclusions(ctx, { albumKey: 'album-1' });
+		await Album.downloads(ctx, { albumKey: 'album-1', count: 10, start: 1 });
+		await Album.requestDownload(ctx, {
+			albumKey: 'album-1',
+			Email: 'owner@example.test',
+		});
+		await Album.cancelDownloads(ctx, { albumKey: 'album-1' });
+		await AlbumImage.get(ctx, { albumKey: 'album-1', imageKey: 'image-1-0' });
+		await AlbumImage.update(ctx, {
+			albumKey: 'album-1',
+			imageKey: 'image-1-0',
+			Title: 'Updated',
+		});
+		await AlbumImage.delete(ctx, {
+			albumKey: 'album-1',
+			imageKey: 'image-1-0',
+		});
+		await AlbumImage.metadata(ctx, {
+			albumKey: 'album-1',
+			imageKey: 'image-1-0',
+		});
+		await AlbumImage.shareUris(ctx, {
+			albumKey: 'album-1',
+			imageKey: 'image-1-0',
+		});
+		await AlbumImage.download(ctx, {
+			albumKey: 'album-1',
+			imageKey: 'image-1-0',
+		});
+		await Image.prices(ctx, { imageKey: 'image-1', Currency: 'USD' });
+		await Image.priceExclusions(ctx, { imageKey: 'image-1' });
+		await Image.rotate(ctx, {
+			Degrees: 90,
+			Flip: 'None',
+			RotateUris: '/api/v2/image/image-1',
+		});
+		await Image.crop(ctx, {
+			TopLeftX: 0,
+			TopLeftY: 0,
+			Height: 100,
+			Width: 100,
+			ThumbOnly: false,
+			CropUris: '/api/v2/image/image-1',
+		});
+		await Image.color(ctx, {
+			Color: 'Sepia',
+			ColorUris: '/api/v2/image/image-1',
+		});
+		await Image.watermark(ctx, {
+			Mode: 'Add',
+			WatermarkUri: '/api/v2/watermark/watermark-1',
+			WatermarkUris: '/api/v2/image/image-1',
+		});
+		await Image.removeWatermark(ctx, {
+			WatermarkUris: '/api/v2/image/image-1',
+		});
+		await Image.addKeywords(ctx, {
+			Async: true,
+			ImageUris: ['/api/v2/image/image-1'],
+			Keywords: 'bird; nest',
+		});
+		await Image.removeKeywords(ctx, {
+			ImageUris: ['/api/v2/image/image-1'],
+			Keywords: 'old keyword',
+		});
+		await Comment.get(ctx, { commentId: '13193159' });
+		await Comment.delete(ctx, { commentId: '13193159' });
+		await Comment.lookupType(ctx, {
+			type: 'Image',
+			typeid: 1,
+			status: 'All',
+			count: 10,
+			start: 1,
+		});
+		await Comment.list(ctx, {
+			parentType: 'Image',
+			parentId: 'image-1',
+			count: 10,
+			start: 1,
+		});
+		await Comment.create(ctx, {
+			parentType: 'Node',
+			parentId: 'node-1',
+			Comment: 'A new comment',
+			Name: 'Guest',
+			Rating: 5,
+		});
+		await Download.get(ctx, { downloadId: 'download-1' });
+		await Template.get(ctx, { templateId: '3' });
+		await Template.list(ctx, {});
+		await AlbumTemplate.get(ctx, { albumTemplateId: 'template-1' });
+		await Guide.get(ctx, { guideId: 'guide-1' });
+		await Watermark.get(ctx, { watermarkId: 'watermark-1' });
+		await Watermark.create(ctx, {
+			Name: 'Logo',
+			ImageID: 1,
+			Dissolve: 50,
+			Pinned: 'Center',
+		});
+		await Printmark.get(ctx, { printmarkId: 'printmark-1' });
+		await Printmark.create(ctx, {
+			ImageUri: '/api/v2/image/image-1',
+			Name: 'Print',
+		});
+		await Status.get(ctx, {});
+		await Status.image(ctx, {});
+		await Status.colorTask(ctx, { statusId: 'task-1' });
+		await Status.cropTask(ctx, { statusId: 'task-1' });
+		await Status.rotateTask(ctx, { statusId: 'task-1' });
+		await Status.watermarkTask(ctx, { statusId: 'task-1' });
+		await Cart.get(ctx, {});
+		await Cart.items(ctx, {});
+		await Cart.coupons(ctx, { Currency: 'USD' });
+		await Cart.users(ctx, {});
+		await Cart.changeCurrency(ctx, { Currency: 'US Dollar' });
+		await Cart.empty(ctx, {});
+
+		expect(mockedRequest).toHaveBeenCalledTimes(65);
+		expect(mockedRequest.mock.calls.map(([, options]) => options)).toEqual([
+			{
+				method: 'GET',
+				path: '/api/v2/album!search',
+				query: {
+					Scope: '/api/v2/user/ada',
+					Text: 'travel',
+					SortMethod: 'Rank',
+				},
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/node!search',
+				query: {
+					Scope: '/api/v2/user/ada',
+					SortMethod: 'LastUpdated',
+					SortDirection: 'Ascending',
+				},
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/image!search',
+				query: {
+					Scope: '/api/v2/user/ada',
+					SortMethod: 'DateTaken',
+					Keywords: '["bird","nest"]',
+					Relevance: true,
+					DateTakenStart: '2024-01-01T00:00:00Z',
+					Type: 'Image',
+				},
+			},
+			{ method: 'GET', path: '/api/v2/folder/user/ada/Family/Photos' },
+			{ method: 'GET', path: '/api/v2/folder/id/folder1' },
+			{
+				method: 'GET',
+				path: '/api/v2/folder/user/ada/Family!folders',
+				query: { FolderID: 'folder1', count: 10, start: 1 },
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/folder/user/ada/Family!albums',
+				query: {},
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/folder/user/ada/Family!pages',
+				query: {},
+			},
+			{ method: 'GET', path: '/api/v2/folder/user/ada!folderlist', query: {} },
+			{ method: 'GET', path: '/api/v2/folder/user/ada!albumlist', query: {} },
+			{
+				method: 'GET',
+				path: '/api/v2/folder/user/ada/Family!search',
+				query: { Text: 'trip', SortMethod: 'Rank' },
+			},
+			{ method: 'GET', path: '/api/v2/folder/user/ada/Family/Photos!parent' },
+			{ method: 'GET', path: '/api/v2/folder/user/ada/Family/Photos!parents' },
+			{
+				method: 'GET',
+				path: '/api/v2/folder/user/ada/Family!size',
+				query: { depth: 'MAX' },
+			},
+			{ method: 'GET', path: '/api/v2/folder/user/ada/Family!highlightimage' },
+			{
+				method: 'POST',
+				path: '/api/v2/folder/user/ada/Family!folders',
+				body: { Name: 'New folder', UrlName: 'New-folder', Privacy: 'Public' },
+			},
+			{
+				method: 'POST',
+				path: '/api/v2/folder/user/ada/Family!albums',
+				body: { NiceName: 'New-album', Title: 'New album', Privacy: 'Public' },
+			},
+			{
+				method: 'PATCH',
+				path: '/api/v2/folder/user/ada/Family/Photos',
+				body: { Description: 'Updated folder' },
+			},
+			{ method: 'DELETE', path: '/api/v2/folder/user/ada/Family/Photos' },
+			{
+				method: 'GET',
+				path: '/api/v2/album/album-1!prices',
+				query: { Currency: 'USD' },
+			},
+			{ method: 'GET', path: '/api/v2/album/album-1!pricelistexclusions' },
+			{
+				method: 'GET',
+				path: '/api/v2/album/album-1!download',
+				query: { count: 10, start: 1 },
+			},
+			{
+				method: 'POST',
+				path: '/api/v2/album/album-1!download',
+				body: { Email: 'owner@example.test' },
+			},
+			{ method: 'DELETE', path: '/api/v2/album/album-1!download' },
+			{ method: 'GET', path: '/api/v2/album/album-1/image/image-1-0' },
+			{
+				method: 'PATCH',
+				path: '/api/v2/album/album-1/image/image-1-0',
+				body: { Title: 'Updated' },
+			},
+			{ method: 'DELETE', path: '/api/v2/album/album-1/image/image-1-0' },
+			{ method: 'GET', path: '/api/v2/album/album-1/image/image-1-0!metadata' },
+			{
+				method: 'GET',
+				path: '/api/v2/album/album-1/image/image-1-0!shareuris',
+			},
+			{ method: 'GET', path: '/api/v2/album/album-1/image/image-1-0!download' },
+			{
+				method: 'GET',
+				path: '/api/v2/image/image-1!prices',
+				query: { Currency: 'USD' },
+			},
+			{ method: 'GET', path: '/api/v2/image/image-1!pricelistexclusions' },
+			{
+				method: 'POST',
+				path: '/api/v2/image!rotate',
+				body: {
+					Degrees: 90,
+					Flip: 'None',
+					RotateUris: '/api/v2/image/image-1',
+				},
+			},
+			{
+				method: 'POST',
+				path: '/api/v2/image!crop',
+				body: {
+					TopLeftX: 0,
+					TopLeftY: 0,
+					Height: 100,
+					Width: 100,
+					ThumbOnly: false,
+					CropUris: '/api/v2/image/image-1',
+				},
+			},
+			{
+				method: 'POST',
+				path: '/api/v2/image!color',
+				body: { Color: 'Sepia', ColorUris: '/api/v2/image/image-1' },
+			},
+			{
+				method: 'POST',
+				path: '/api/v2/image!watermark',
+				body: {
+					Mode: 'Add',
+					WatermarkUri: '/api/v2/watermark/watermark-1',
+					WatermarkUris: '/api/v2/image/image-1',
+				},
+			},
+			{
+				method: 'DELETE',
+				path: '/api/v2/image!watermark',
+				query: { WatermarkUris: '/api/v2/image/image-1' },
+			},
+			{
+				method: 'POST',
+				path: '/api/v2/image!addkeywords',
+				body: {
+					Async: true,
+					ImageUris: ['/api/v2/image/image-1'],
+					Keywords: 'bird; nest',
+				},
+			},
+			{
+				method: 'POST',
+				path: '/api/v2/image!removekeywords',
+				body: { ImageUris: ['/api/v2/image/image-1'], Keywords: 'old keyword' },
+			},
+			{ method: 'GET', path: '/api/v2/comment/13193159' },
+			{ method: 'DELETE', path: '/api/v2/comment/13193159' },
+			{
+				method: 'GET',
+				path: '/api/v2/comment!lookuptype',
+				query: { type: 'Image', typeid: 1, status: 'All', count: 10, start: 1 },
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/image/image-1!comments',
+				query: { count: 10, start: 1 },
+			},
+			{
+				method: 'POST',
+				path: '/api/v2/node/node-1!comments',
+				body: { Comment: 'A new comment', Name: 'Guest', Rating: 5 },
+			},
+			{ method: 'GET', path: '/api/v2/download/download-1' },
+			{ method: 'GET', path: '/api/v2/template/3' },
+			{ method: 'GET', path: '/api/v2/template!templates' },
+			{ method: 'GET', path: '/api/v2/albumtemplate/template-1' },
+			{ method: 'GET', path: '/api/v2/guide/guide-1' },
+			{ method: 'GET', path: '/api/v2/watermark/watermark-1' },
+			{
+				method: 'POST',
+				path: '/api/v2/watermark',
+				body: { Name: 'Logo', ImageID: 1, Dissolve: 50, Pinned: 'Center' },
+			},
+			{ method: 'GET', path: '/api/v2/printmark/printmark-1' },
+			{
+				method: 'POST',
+				path: '/api/v2/printmark',
+				body: { ImageUri: '/api/v2/image/image-1', Name: 'Print' },
+			},
+			{ method: 'GET', path: '/api/v2/status' },
+			{ method: 'GET', path: '/api/v2/status/image' },
+			{ method: 'GET', path: '/api/v2/status/image/color/task-1' },
+			{ method: 'GET', path: '/api/v2/status/image/crop/task-1' },
+			{ method: 'GET', path: '/api/v2/status/image/rotate/task-1' },
+			{ method: 'GET', path: '/api/v2/status/image/watermark/task-1' },
+			{ method: 'GET', path: '/api/v2/cart' },
+			{ method: 'GET', path: '/api/v2/cart!items' },
+			{
+				method: 'GET',
+				path: '/api/v2/cart!coupons',
+				query: { Currency: 'USD' },
+			},
+			{ method: 'GET', path: '/api/v2/cart!users' },
+			{
+				method: 'POST',
+				path: '/api/v2/cart!changecurrency',
+				body: { Currency: 'US Dollar' },
+			},
+			{ method: 'POST', path: '/api/v2/cart!empty' },
+		]);
+	});
+
+	it('covers documented user and album resource links', async () => {
+		await Lookup.nicknameUrlPath(ctx, {
+			nickname: 'ada',
+			urlpath: '/Family/Photos',
+		});
+		await Lookup.webUri(ctx, {
+			WebUri: 'https://photos.example.test/Family/Photos',
+		});
+		await User.geoMedia(ctx, {
+			nickname: 'ada',
+			MediaType: 'Images',
+			SortMethod: 'Newest',
+			count: 10,
+			start: 1,
+		});
+		await User.popularMedia(ctx, {
+			nickname: 'ada',
+			MediaType: 'Videos',
+			count: 5,
+		});
+		await User.topKeywords(ctx, {
+			nickname: 'ada',
+			NodeURI: '/api/v2/node/node-1',
+			NumKeywords: 25,
+		});
+		await User.features(ctx, { nickname: 'ada' });
+		await User.siteSettings(ctx, { nickname: 'ada' });
+		await User.urlPathLookup(ctx, {
+			nickname: 'ada',
+			urlpath: '/Family/Photos',
+		});
+		await User.bioImage(ctx, { nickname: 'ada' });
+		await User.coverImage(ctx, { nickname: 'ada' });
+		await User.authUser(ctx, {});
+		await User.siteUser(ctx, {});
+		await Album.geoMedia(ctx, {
+			albumKey: 'album-1',
+			MediaType: 'All',
+			SortMethod: 'Popular',
+			count: 5,
+		});
+		await Album.popularMedia(ctx, {
+			albumKey: 'album-1',
+			MediaType: 'Images',
+			count: 5,
+		});
+		await Album.highlightImage(ctx, { albumKey: 'album-1' });
+		await Album.shareUris(ctx, { albumKey: 'album-1' });
+		await Node.parent(ctx, { nodeId: 'node-1' });
+		await Node.parents(ctx, { nodeId: 'node-1' });
+		await Node.cover(ctx, { nodeId: 'node-1' });
+		await Node.highlight(ctx, { nodeId: 'node-1' });
+		await Node.pricelist(ctx, { nodeId: 'node-1' });
+		await AlbumImage.priceExclusions(ctx, {
+			albumKey: 'album-1',
+			imageKey: 'image-1-0',
+		});
+		await Image.largest(ctx, {
+			imageKey: 'image-1',
+			MaxSize: 'ImageSizeLarge',
+		});
+		await Image.pointOfInterest(ctx, { imageKey: 'image-1' });
+		await Image.pointOfInterestCrops(ctx, {
+			imageKey: 'image-1',
+			count: 10,
+			start: 1,
+		});
+		await Image.regions(ctx, { imageKey: 'image-1', count: 10, start: 1 });
+		await CatalogSku.get(ctx, { skuId: '2535290' });
+		await CatalogSku.price(ctx, {
+			skuId: '2535290',
+			Image: '/api/v2/image/image-1',
+			Currency: 'USD',
+			PriceType: 'Base',
+			ApplyColorCorrection: true,
+		});
+		await Task.get(ctx, { taskId: 'task-1' });
+
+		expect(mockedRequest).toHaveBeenCalledTimes(29);
+		expect(mockedRequest.mock.calls.map(([, options]) => options)).toEqual([
+			{
+				method: 'GET',
+				path: '/api/v2!nicknameurlpathlookup',
+				query: { nickname: 'ada', urlpath: '/Family/Photos' },
+			},
+			{
+				method: 'GET',
+				path: '/api/v2!weburilookup',
+				query: { WebUri: 'https://photos.example.test/Family/Photos' },
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/user/ada!geomedia',
+				query: {
+					MediaType: 'Images',
+					SortMethod: 'Newest',
+					count: 10,
+					start: 1,
+				},
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/user/ada!popularmedia',
+				query: { MediaType: 'Videos', count: 5 },
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/user/ada!topkeywords',
+				query: { NodeURI: '/api/v2/node/node-1', NumKeywords: 25 },
+			},
+			{ method: 'GET', path: '/api/v2/user/ada!features' },
+			{ method: 'GET', path: '/api/v2/user/ada!sitesettings' },
+			{
+				method: 'GET',
+				path: '/api/v2/user/ada!urlpathlookup',
+				query: { urlpath: '/Family/Photos' },
+			},
+			{ method: 'GET', path: '/api/v2/user/ada!bioimage' },
+			{ method: 'GET', path: '/api/v2/user/ada!coverimage' },
+			{ method: 'GET', path: '/api/v2!authuser' },
+			{ method: 'GET', path: '/api/v2!siteuser' },
+			{
+				method: 'GET',
+				path: '/api/v2/album/album-1!geomedia',
+				query: { MediaType: 'All', SortMethod: 'Popular', count: 5 },
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/album/album-1!popularmedia',
+				query: { MediaType: 'Images', count: 5 },
+			},
+			{ method: 'GET', path: '/api/v2/album/album-1!highlightimage' },
+			{ method: 'GET', path: '/api/v2/album/album-1!shareuris' },
+			{ method: 'GET', path: '/api/v2/node/node-1!parent' },
+			{ method: 'GET', path: '/api/v2/node/node-1!parents' },
+			{ method: 'GET', path: '/api/v2/node/node-1!cover' },
+			{ method: 'GET', path: '/api/v2/highlight/node/node-1' },
+			{ method: 'GET', path: '/api/v2/node/node-1!pricelist' },
+			{
+				method: 'GET',
+				path: '/api/v2/album/album-1/image/image-1-0!pricelistexclusions',
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/image/image-1!largestimage',
+				query: { MaxSize: 'ImageSizeLarge' },
+			},
+			{ method: 'GET', path: '/api/v2/image/image-1!pointofinterest' },
+			{
+				method: 'GET',
+				path: '/api/v2/image/image-1!poicrops',
+				query: { count: 10, start: 1 },
+			},
+			{
+				method: 'GET',
+				path: '/api/v2/image/image-1!regions',
+				query: { count: 10, start: 1 },
+			},
+			{ method: 'GET', path: '/api/v2/catalog/sku/2535290' },
+			{
+				method: 'GET',
+				path: '/api/v2/catalog/sku/2535290!price',
+				query: {
+					Image: '/api/v2/image/image-1',
+					Currency: 'USD',
+					ApplyColorCorrection: true,
+					PriceType: 'Base',
+				},
+			},
+			{ method: 'GET', path: '/api/v2/task/task-1' },
+		]);
+	});
+
 	it('rejects unknown fields and invalid identifiers before network I/O', async () => {
 		const withUnknownField = { nickname: 'ada', password: 'nope' };
 		await expect(User.get(ctx, withUnknownField)).rejects.toThrow();
@@ -192,7 +797,7 @@ describe('documented request routes', () => {
 	it('keeps endpoint groups, schema registrations, and metadata synchronized', () => {
 		const plugin = smugmug();
 		const endpointIds = Object.keys(smugmugEndpointSchemas).sort();
-		expect(endpointIds).toHaveLength(22);
+		expect(endpointIds).toHaveLength(116);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(
 			endpointIds,
 		);

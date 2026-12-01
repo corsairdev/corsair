@@ -18,11 +18,16 @@ export const SmugMugCredentialsSchema = z
 
 export type SmugMugCredentials = z.infer<typeof SmugMugCredentialsSchema>;
 export type SmugMugMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export type SmugMugQueryValue =
+	| string
+	| number
+	| boolean
+	| (string | number | boolean)[];
 
 export type SmugMugRequestOptions = {
 	method: SmugMugMethod;
 	path: string;
-	query?: Record<string, string | number | boolean>;
+	query?: Record<string, SmugMugQueryValue>;
 	body?: Record<string, string | number | boolean | string[]>;
 	base?: string;
 	headers?: Record<string, string>;
@@ -41,7 +46,7 @@ export function oauthEncode(value: string): string {
 export function createOAuthAuthorization(
 	method: SmugMugMethod,
 	url: string,
-	query: Record<string, string | number | boolean>,
+	query: Record<string, SmugMugQueryValue>,
 	credentials: SmugMugCredentials,
 	now = Date.now(),
 	nonce = randomBytes(16).toString('hex'),
@@ -54,7 +59,12 @@ export function createOAuthAuthorization(
 		oauth_token: credentials.accessToken,
 		oauth_version: '1.0',
 	};
-	const params = Object.entries({ ...query, ...oauth })
+	const queryParams = Object.entries(query).flatMap(([key, value]) =>
+		Array.isArray(value)
+			? value.map((item) => [key, String(item)] as const)
+			: [[key, String(value)] as const],
+	);
+	const params = [...queryParams, ...Object.entries(oauth)]
 		.map(
 			([key, value]) => [oauthEncode(key), oauthEncode(String(value))] as const,
 		)
