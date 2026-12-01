@@ -571,4 +571,17 @@ describe('Nusii JSON:API response schemas', () => {
 		expect(parsed.data.attributes.amount).toBe(125000);
 		expect(outputs.lineItemGet.safeParse(lineItemResource).success).toBe(false);
 	});
+
+	it('accepts provider-defined JSON values in proposal activity additional fields', () => {
+		const resource = {
+			...activityResource,
+			attributes: {
+				...activityResource.attributes,
+				additional_fields: { context: { entries: ['sent', 1, true] } },
+			},
+		};
+		expect(
+			outputs.proposalActivityGet.safeParse({ data: resource }).success,
+		).toBe(true);
+	});
 });
