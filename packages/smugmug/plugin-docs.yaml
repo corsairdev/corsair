@@ -1,0 +1,165 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub.
+displayName: "SmugMug"
+description: Manage SmugMug users, legacy folders, albums, images, comments, media links, and catalog data through OAuth 1.0a.
+overviewNote: >-
+  SmugMug uses OAuth 1.0a with HMAC-SHA1. Create and authorize an API application
+  separately, then store JSON with consumerKey, consumerSecret, accessToken,
+  and accessTokenSecret in the tenant API key. Corsair does not run SmugMug's
+  OAuth 1.0a request-token and authorization flow.
+apiNotes:
+  "user.albums": List responses use 1-based count/start pagination and continuation links in Response.Pages.
+  "user.recentImages": List responses use 1-based count/start pagination and continuation links in Response.Pages.
+  "user.geoMedia": Geotagged image results can lag recent additions and deletions according to SmugMug's Live API Browser notes.
+  "user.popularMedia": Popular-media results can lag recent additions and deletions according to SmugMug's Live API Browser notes.
+  "user.authUser": Requires an OAuth session; the unauthenticated Live API Browser cannot verify this session-relative response.
+  "user.siteUser": Requires a SmugMug site-domain session; the unauthenticated Live API Browser cannot verify this session-relative response.
+  "lookup.nicknameUrlPath": Supply both nickname and URL path; the response resolves to a Folder, Album, or Page resource.
+  "lookup.webUri": Supply the full SmugMug WebUri; the response can resolve an AlbumImage only with its album context.
+  "search.images": Scope is required. Keywords accepts one keyword or a JSON-encoded array; an input array is JSON-encoded by the plugin.
+  "node.children": List responses use 1-based count/start pagination and return continuation links in Response.Pages.
+  "node.create": A node can be an album, folder, or page; folders have a documented maximum depth of five.
+  "node.pricelist": The Live API Browser exposes GET, POST, and DELETE, but only publishes GET parameters. Only GET is registered until mutation fields are verifiable.
+  "folder.get": Folder is for accounts that have not migrated to New SmugMug; migrated accounts should use Node.
+  "folder.create": POST requires the documented UrlName, Name, and Privacy fields. Folder creation is only valid where the resource exposes a Folders link.
+  "folder.createAlbum": POST requires the documented NiceName, Title, and Privacy fields. Album creation is only valid where the resource exposes a FolderAlbums link.
+  "folder.highlight": Uses the documented legacy FolderHighlightImage link; prefer node.highlight for a folder with a Node URI.
+  "folder.size": depth accepts the documented values 1 or MAX.
+  "album.images": List responses use 1-based count/start pagination and return continuation links in Response.Pages.
+  "album.requestDownload": The documented POST requires the verification-email address; this requests a download and does not purchase media.
+  "album.cancelDownloads": Uses the documented DELETE method on the album download endpoint.
+  "albumImage.get": AlbumImage is an album/image relationship, not an independent image. Its methods operate on the image in that album context.
+  "albumImage.delete": Removes the image from this album relationship; it does not delete the source Image resource.
+  "albumImage.download": Returns SmugMug's documented download-link JSON resource; it does not transfer the binary media bytes.
+  "image.sizeDetails": Returns raw media URLs and dimensions. Fetching the linked binary media is not part of this JSON API plugin.
+  "image.rotate": SmugMug documents rotation as modifying the original image and not being reversible.
+  "image.crop": SmugMug documents cropping as modifying the original image and not being reversible.
+  "image.color": SmugMug documents color changes as modifying the original image and not being reversible.
+  "image.addKeywords": Set Async to true to start a background task; poll its task URI with task.get.
+  "image.removeKeywords": Set Async to true to start a background task; poll its task URI with task.get.
+  "image.upload": Uploads base64-encoded bytes to upload.smugmug.com using the legacy uploader JSON response shape.
+  "task.get": Poll a background task returned by an asynchronous image-keyword operation.
+  "catalogSku.price": Price calculation accepts the documented Currency, Album, Image, ApplyColorCorrection, and PriceType fields.
+  "cart.changeCurrency": Currency uses SmugMug's documented currency names, not three-letter codes.
+  "cart.empty": This destructive action removes all items from the current cart.
+apiExamples:
+  "user.get": { nickname: "cmac" }
+  "user.rootNode": { nickname: "cmac" }
+  "user.albums": { nickname: "cmac", count: 10, start: 1 }
+  "user.recentImages": { nickname: "cmac", count: 10, start: 1 }
+  "user.geoMedia": { nickname: "cmac", MediaType: "Images", SortMethod: "Newest", count: 10, start: 1 }
+  "user.popularMedia": { nickname: "cmac", MediaType: "Images", count: 10, start: 1 }
+  "user.topKeywords": { nickname: "cmac", NumKeywords: 10 }
+  "user.features": { nickname: "cmac" }
+  "user.siteSettings": { nickname: "cmac" }
+  "user.urlPathLookup": { nickname: "cmac", urlpath: "/SmugMug" }
+  "user.bioImage": { nickname: "cmac" }
+  "user.coverImage": { nickname: "cmac" }
+  "user.authUser": {}
+  "user.siteUser": {}
+  "search.albums": { Scope: "/api/v2/user/cmac", Text: "travel", SortMethod: "Rank" }
+  "search.nodes": { Scope: "/api/v2/user/cmac", SortMethod: "LastUpdated", SortDirection: "Ascending" }
+  "search.images": { Scope: "/api/v2/user/cmac", Keywords: ["dogs", "puppies"], Type: "Image" }
+  "lookup.nicknameUrlPath": { nickname: "cmac", urlpath: "/SmugMug" }
+  "lookup.webUri": { WebUri: "https://cmac.smugmug.com/SmugMug" }
+  "node.get": { nodeId: "XWx8t" }
+  "node.children": { nodeId: "XWx8t", count: 10, start: 1 }
+  "node.create": { nodeId: "XWx8t", Type: "Album", Name: "Example Album" }
+  "node.update": { nodeId: "XWx8t", Name: "Example Node" }
+  "node.delete": { nodeId: "XWx8t" }
+  "node.parent": { nodeId: "XWx8t" }
+  "node.parents": { nodeId: "XWx8t" }
+  "node.cover": { nodeId: "XWx8t" }
+  "node.highlight": { nodeId: "XWx8t" }
+  "node.pricelist": { nodeId: "XWx8t" }
+  "folder.get": { nickname: "cmac", folderPath: "SmugMug/Heroes" }
+  "folder.byId": { folderId: "KP9T9" }
+  "folder.folders": { nickname: "cmac", folderPath: "SmugMug", count: 10, start: 1 }
+  "folder.albums": { nickname: "cmac", folderPath: "SmugMug", count: 10, start: 1 }
+  "folder.pages": { nickname: "cmac", folderPath: "SmugMug", count: 10, start: 1 }
+  "folder.list": { nickname: "cmac", count: 10, start: 1 }
+  "folder.albumList": { nickname: "cmac", folderPath: "SmugMug", count: 10, start: 1 }
+  "folder.search": { nickname: "cmac", folderPath: "SmugMug", Text: "hero", SortMethod: "Rank" }
+  "folder.parent": { nickname: "cmac", folderPath: "SmugMug/Heroes" }
+  "folder.parents": { nickname: "cmac", folderPath: "SmugMug/Heroes" }
+  "folder.size": { nickname: "cmac", folderPath: "SmugMug", depth: "MAX" }
+  "folder.highlight": { nickname: "cmac", folderPath: "SmugMug/Heroes" }
+  "folder.create": { nickname: "cmac", folderPath: "SmugMug", UrlName: "Big-Cats", Name: "Big Cats", Privacy: "Public" }
+  "folder.createAlbum": { nickname: "cmac", folderPath: "SmugMug", NiceName: "Big-Cats", Title: "Big Cats", Privacy: "Public" }
+  "folder.update": { nickname: "cmac", folderPath: "SmugMug/Heroes", Name: "Heroes" }
+  "folder.delete": { nickname: "cmac", folderPath: "SmugMug/Heroes" }
+  "album.get": { albumKey: "SJT3DX" }
+  "album.images": { albumKey: "SJT3DX", count: 10, start: 1 }
+  "album.geoMedia": { albumKey: "SJT3DX", MediaType: "Images", SortMethod: "Newest", count: 10, start: 1 }
+  "album.popularMedia": { albumKey: "SJT3DX", MediaType: "Images", count: 10, start: 1 }
+  "album.highlightImage": { albumKey: "SJT3DX" }
+  "album.shareUris": { albumKey: "SJT3DX" }
+  "album.update": { albumKey: "SJT3DX", Name: "Example Album" }
+  "album.delete": { albumKey: "SJT3DX" }
+  "album.prices": { albumKey: "SJT3DX", Currency: "USD" }
+  "album.priceExclusions": { albumKey: "SJT3DX" }
+  "album.downloads": { albumKey: "SJT3DX" }
+  "album.requestDownload": { albumKey: "SJT3DX", Email: "owner@example.test" }
+  "album.cancelDownloads": { albumKey: "SJT3DX" }
+  "albumImage.get": { albumKey: "SJT3DX", imageKey: "jPPKD2c-1" }
+  "albumImage.update": { albumKey: "SJT3DX", imageKey: "jPPKD2c-1", Title: "Example title" }
+  "albumImage.delete": { albumKey: "SJT3DX", imageKey: "jPPKD2c-1" }
+  "albumImage.metadata": { albumKey: "SJT3DX", imageKey: "jPPKD2c-1" }
+  "albumImage.shareUris": { albumKey: "SJT3DX", imageKey: "jPPKD2c-1" }
+  "albumImage.download": { albumKey: "SJT3DX", imageKey: "jPPKD2c-1" }
+  "albumImage.priceExclusions": { albumKey: "SJT3DX", imageKey: "jPPKD2c-1" }
+  "image.get": { imageKey: "jPPKD2c-1" }
+  "image.metadata": { imageKey: "jPPKD2c-1" }
+  "image.sizes": { imageKey: "jPPKD2c-1" }
+  "image.sizeDetails": { imageKey: "jPPKD2c-1" }
+  "image.largest": { imageKey: "jPPKD2c-1", MaxSize: "ImageSizeLarge" }
+  "image.pointOfInterest": { imageKey: "jPPKD2c-1" }
+  "image.pointOfInterestCrops": { imageKey: "jPPKD2c-1", count: 10, start: 1 }
+  "image.regions": { imageKey: "jPPKD2c-1", count: 10, start: 1 }
+  "image.update": { imageKey: "jPPKD2c-1", Title: "Example title" }
+  "image.delete": { imageKey: "jPPKD2c-1" }
+  "image.prices": { imageKey: "jPPKD2c-1", Currency: "USD" }
+  "image.priceExclusions": { imageKey: "jPPKD2c-1" }
+  "image.rotate": { Degrees: 90, Flip: "None", RotateUris: "/api/v2/image/jPPKD2c-1" }
+  "image.crop": { TopLeftX: 0, TopLeftY: 0, Height: 100, Width: 100, ThumbOnly: false, CropUris: "/api/v2/image/jPPKD2c-1" }
+  "image.color": { Color: "Sepia", ColorUris: "/api/v2/image/jPPKD2c-1" }
+  "image.watermark": { Mode: "Add", WatermarkUri: "/api/v2/watermark/123", WatermarkUris: "/api/v2/image/jPPKD2c-1" }
+  "image.removeWatermark": { WatermarkUris: "/api/v2/image/jPPKD2c-1" }
+  "image.addKeywords": { ImageUris: ["/api/v2/image/jPPKD2c-1"], Keywords: "dogs; puppies", Async: true }
+  "image.removeKeywords": { ImageUris: ["/api/v2/image/jPPKD2c-1"], Keywords: "old keyword" }
+  "image.upload":
+    args:
+      fileBase64: "aGVsbG8="
+      contentType: "image/jpeg"
+      fileName: "example.jpg"
+      albumUri: "/api/v2/album/SJT3DX"
+  "profile.get": { nickname: "cmac" }
+  "profile.update": { nickname: "cmac", BioText: "Example biography" }
+  "comment.get": { commentId: "13193159" }
+  "comment.delete": { commentId: "13193159" }
+  "comment.lookupType": { type: "Image", typeid: 1, status: "All", count: 10, start: 1 }
+  "comment.list": { parentType: "Image", parentId: "jPPKD2c-1", count: 10, start: 1 }
+  "comment.create": { parentType: "Image", parentId: "jPPKD2c-1", Comment: "Example comment", Name: "Guest" }
+  "download.get": { downloadId: "123" }
+  "task.get": { taskId: "123" }
+  "catalogSku.get": { skuId: "2535290" }
+  "catalogSku.price": { skuId: "2535290", Image: "/api/v2/image/jPPKD2c-1", Currency: "USD" }
+  "template.get": { templateId: "3" }
+  "template.list": {}
+  "guide.get": { guideId: "123" }
+  "albumTemplate.get": { albumTemplateId: "123" }
+  "watermark.get": { watermarkId: "123" }
+  "watermark.create": { Name: "Example watermark", ImageID: 1, Dissolve: 50, Pinned: "Center" }
+  "printmark.get": { printmarkId: "123" }
+  "printmark.create": { ImageUri: "/api/v2/image/jPPKD2c-1", Name: "Example printmark" }
+  "status.get": {}
+  "status.image": {}
+  "status.colorTask": { statusId: "123" }
+  "status.cropTask": { statusId: "123" }
+  "status.rotateTask": { statusId: "123" }
+  "status.watermarkTask": { statusId: "123" }
+  "cart.get": {}
+  "cart.items": {}
+  "cart.coupons": { Currency: "USD" }
+  "cart.users": {}
+  "cart.changeCurrency": { Currency: "US Dollar" }
+  "cart.empty": {}
