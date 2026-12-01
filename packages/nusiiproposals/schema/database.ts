@@ -1,9 +1,1 @@
-import { z } from 'zod';
-
-// TODO: Define your database entities here
-// export const NusiiProposalsExample = z.object({
-// 	id: z.string(),
-// 	name: z.string(),
-// 	created_at: z.coerce.date().nullable().optional(),
-// });
-// export type NusiiProposalsExample = z.infer<typeof NusiiProposalsExample>;
+// Nusii data is queried live; this integration does not persist provider data.

@@ -1,65 +1,75 @@
-import type { ApiRequestOptions } from 'corsair/http';
-import type { OpenAPIConfig } from 'corsair/http';
+import { AuthMissingError } from 'corsair/core';
+import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-export class NusiiProposalsAPIError extends Error {
-	constructor(
-		message: string,
-		public readonly code?: string,
-	) {
-		super(message);
-		this.name = 'NusiiProposalsAPIError';
-	}
-}
-
-// TODO: Update with your API base URL
-const NUSIIPROPOSALS_API_BASE = 'https://api.example.com';
+export const NUSIIPROPOSALS_API_BASE = 'https://app.nusii.com';
+export const NUSIIPROPOSALS_API_VERSION = 'v2';
 
 export async function makeNusiiProposalsRequest<T>(
 	endpoint: string,
 	apiKey: string,
 	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
+		method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+		body?: object;
+		query?: Record<
+			string,
+			string | number | boolean | Array<string | number> | undefined
+		>;
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	if (apiKey.length === 0) {
+		throw new AuthMissingError('nusiiproposals', 'api_key');
+	}
 
+	const { method = 'GET', body, query } = options;
 	const config: OpenAPIConfig = {
 		BASE: NUSIIPROPOSALS_API_BASE,
-		VERSION: '1.0.0',
+		VERSION: NUSIIPROPOSALS_API_VERSION,
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
 		HEADERS: {
+			Authorization: `Token token=${apiKey}`,
+			Accept: 'application/vnd.api+json, application/json',
 			'Content-Type': 'application/json',
-			// TODO: Add authentication headers
-			// 'Authorization': \`Bearer \${apiKey}\`
 		},
 	};
 
 	const requestOptions: ApiRequestOptions = {
 		method,
-		url: endpoint,
-		body:
-			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
-				: undefined,
-		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
+		url: `/api/v2${endpoint}`,
+		body: method === 'POST' || method === 'PUT' ? body : undefined,
+		mediaType: 'application/json',
+		query,
 	};
 
 	try {
 		return await request<T>(config, requestOptions);
-	} catch (error) {
-		// Rethrow core's ApiError as is: its status and retryAfter are what the
-		// error handlers match (429 retries) and what core reads to refresh an
-		// OAuth token after a 401. Wrapping it in a new error loses both.
-		if (error instanceof ApiError) throw error;
-		if (error instanceof Error) {
-			throw new NusiiProposalsAPIError(error.message);
+	} catch (error: unknown) {
+		// Provider error bodies and request bodies can contain client details, so
+		// rebuild ApiError with only safe transport facts before it leaves here.
+		if (error instanceof ApiError) {
+			const safeRequest: ApiRequestOptions = {
+				method: error.request.method,
+				url: '/api/v2/[redacted]',
+			};
+			throw new ApiError(
+				safeRequest,
+				{
+					url: `${NUSIIPROPOSALS_API_BASE}/api/v2/[redacted]`,
+					ok: false,
+					status: error.status,
+					statusText: 'Request failed',
+					body: undefined,
+				},
+				`Nusii API request failed with HTTP ${error.status}`,
+				{
+					retryAfter: error.retryAfter,
+					rateLimitReset: error.rateLimitReset,
+					rateLimitRemaining: error.rateLimitRemaining,
+					rateLimitLimit: error.rateLimitLimit,
+				},
+			);
 		}
-		throw new NusiiProposalsAPIError('Unknown error');
+		throw new Error('Nusii API request failed');
 	}
 }
