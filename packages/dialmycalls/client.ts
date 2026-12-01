@@ -1,65 +1,84 @@
-import type { ApiRequestOptions } from 'corsair/http';
-import type { OpenAPIConfig } from 'corsair/http';
+import { AuthMissingError } from 'corsair/core';
+import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-export class DialMyCallsAPIError extends Error {
-	constructor(
-		message: string,
-		public readonly code?: string,
-	) {
-		super(message);
-		this.name = 'DialMyCallsAPIError';
-	}
-}
+export const DIALMYCALLS_API_BASE = 'https://api.dialmycalls.com/2.0';
 
-// TODO: Update with your API base URL
-const DIALMYCALLS_API_BASE = 'https://api.example.com';
+type DialMyCallsRequestOptions = {
+	method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+	// Each endpoint sends validated JSON with different nested value types, so the shared body uses unknown values.
+	body?: Record<string, unknown>;
+	headers?: Record<string, string>;
+};
+
+function encodeBasicCredentials(apiKey: string): string {
+	const bytes = new TextEncoder().encode(`${apiKey}:`);
+	const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join(
+		'',
+	);
+	return btoa(binary);
+}
 
 export async function makeDialMyCallsRequest<T>(
 	endpoint: string,
-	apiKey: string,
-	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
-	} = {},
+	apiKey: string | undefined,
+	options: DialMyCallsRequestOptions = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	if (apiKey !== undefined && apiKey.length === 0) {
+		throw new AuthMissingError('dialmycalls', 'api_key');
+	}
+	if (!apiKey) {
+		throw new AuthMissingError('dialmycalls', 'api_key');
+	}
 
 	const config: OpenAPIConfig = {
 		BASE: DIALMYCALLS_API_BASE,
-		VERSION: '1.0.0',
+		VERSION: '2.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
 		HEADERS: {
+			Accept: 'application/json',
 			'Content-Type': 'application/json',
-			// TODO: Add authentication headers
-			// 'Authorization': \`Bearer \${apiKey}\`
+			Authorization: `Basic ${encodeBasicCredentials(apiKey)}`,
 		},
 	};
 
 	const requestOptions: ApiRequestOptions = {
-		method,
+		method: options.method ?? 'GET',
 		url: endpoint,
-		body:
-			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
-				: undefined,
+		body: options.body,
+		headers: options.headers,
 		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
 	};
 
 	try {
 		return await request<T>(config, requestOptions);
-	} catch (error) {
-		// Rethrow core's ApiError as is: its status and retryAfter are what the
-		// error handlers match (429 retries) and what core reads to refresh an
-		// OAuth token after a 401. Wrapping it in a new error loses both.
-		if (error instanceof ApiError) throw error;
-		if (error instanceof Error) {
-			throw new DialMyCallsAPIError(error.message);
+	} catch (error: unknown) {
+		// Rejections from the transport are untyped until narrowed to ApiError.
+		// Provider error bodies may echo customer data; retain status and retry metadata but not the body/message.
+		if (error instanceof ApiError) {
+			const sanitizedRequest: ApiRequestOptions = {
+				...error.request,
+				body: undefined,
+			};
+			throw new ApiError(
+				sanitizedRequest,
+				{
+					url: error.url,
+					ok: false,
+					status: error.status,
+					statusText: 'Request failed',
+					body: undefined,
+				},
+				`DialMyCalls API request failed with HTTP ${error.status}`,
+				{
+					retryAfter: error.retryAfter,
+					rateLimitReset: error.rateLimitReset,
+					rateLimitRemaining: error.rateLimitRemaining,
+					rateLimitLimit: error.rateLimitLimit,
+				},
+			);
 		}
-		throw new DialMyCallsAPIError('Unknown error');
+		throw error;
 	}
 }
