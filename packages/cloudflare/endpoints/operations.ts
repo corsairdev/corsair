@@ -8,6 +8,7 @@ import {
 	CLOUDFLARE_UPLOAD_MAX_BYTES,
 	cloudflareEnvelopeError,
 	isCloudflareFailure,
+	makeCloudflareHeaderRequest,
 	makeCloudflareRequest,
 } from '../client';
 import type { CloudflareContext } from '../index';
@@ -477,6 +478,9 @@ export function createCloudflareOperation<Id extends CloudflareOperationId>(
 					}
 				: {}),
 			...(authToken ? { authToken } : {}),
+			...(operation.singleAttempt ? { singleAttempt: true } : {}),
+			// Raw text (SQL, NDJSON): errors keep codes only (see opaqueBody).
+			...(operation.request === 'text' ? { opaqueBody: true } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
@@ -588,6 +592,18 @@ export function createCloudflareOperation<Id extends CloudflareOperationId>(
 					);
 				}
 			}
+		} else if (operation.response === 'empty' && operation.responseHeaders) {
+			// The answer is in response headers (Stream's TUS upload URL).
+			const names = Object.keys(operation.responseHeaders);
+			const answer = await makeCloudflareHeaderRequest(ctx, request, names);
+			if (isCloudflareFailure(answer.body)) {
+				throw await cloudflareEnvelopeError(ctx, request, answer.body);
+			}
+			const fields: Record<string, string | null> = {};
+			for (const [header, field] of Object.entries(operation.responseHeaders)) {
+				fields[field] = answer.headers[header] ?? null;
+			}
+			response = { success: true, ...fields };
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: an envelope that says success: false is an error, and
@@ -640,6 +656,7 @@ export function createCloudflareOperation<Id extends CloudflareOperationId>(
 			ctx,
 			{ ...pathParameters, ...scope },
 			parsedOutput.data,
+			query,
 		);
 		// Inputs and results hold DNS records, Worker code and secrets, tokens,
 		// keys and stored customer data: log only which operation ran.

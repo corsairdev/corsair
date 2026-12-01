@@ -69551,6 +69551,8 @@ export type CloudflareOperationInputs = {
 		networks?: string;
 	};
 	'k2.produce': {
+		/** The stream id: calls go to https://<stream_id>.k2.cloudflarestorage.com. */
+		stream_id: string;
 		records: Array<CloudflareCloudflareK2K2ProduceRecordInput>;
 	};
 	'k2.streams.create': {
@@ -69598,25 +69600,35 @@ export type CloudflareOperationInputs = {
 	'k2.subscriptions.batches.ack': {
 		subscription_id: CloudflareCloudflareK2WorkersK2SubscriptionIdInput;
 		batch_id: CloudflareCloudflareK2WorkersK2BatchIdInput;
+		/** The stream id: calls go to https://<stream_id>.k2.cloudflarestorage.com. */
+		stream_id: string;
 		worker_id: CloudflareCloudflareK2WorkersK2WorkerIdInput;
 	};
 	'k2.subscriptions.batches.extend': {
 		subscription_id: CloudflareCloudflareK2WorkersK2SubscriptionIdInput;
 		batch_id: CloudflareCloudflareK2WorkersK2BatchIdInput;
+		/** The stream id: calls go to https://<stream_id>.k2.cloudflarestorage.com. */
+		stream_id: string;
 		worker_id: CloudflareCloudflareK2WorkersK2WorkerIdInput;
 	};
 	'k2.subscriptions.batches.nack': {
 		subscription_id: CloudflareCloudflareK2WorkersK2SubscriptionIdInput;
 		batch_id: CloudflareCloudflareK2WorkersK2BatchIdInput;
+		/** The stream id: calls go to https://<stream_id>.k2.cloudflarestorage.com. */
+		stream_id: string;
 		worker_id: CloudflareCloudflareK2WorkersK2WorkerIdInput;
 	};
 	'k2.subscriptions.consume': {
 		subscription_id: CloudflareCloudflareK2WorkersK2SubscriptionIdInput;
+		/** The stream id: calls go to https://<stream_id>.k2.cloudflarestorage.com. */
+		stream_id: string;
 		/** Sets the maximum number of records to return. */
 		max_records: number;
 		worker_id: CloudflareCloudflareK2WorkersK2WorkerIdInput;
 	};
 	'k2.subscriptions.create': {
+		/** The stream id: calls go to https://<stream_id>.k2.cloudflarestorage.com. */
+		stream_id: string;
 		/** Specifies the name of the subscription. Creating a subscription with an existing name returns the existing subscription. */
 		name: string;
 		start_at: {
@@ -69626,13 +69638,19 @@ export type CloudflareOperationInputs = {
 	};
 	'k2.subscriptions.delete': {
 		subscription_id: CloudflareCloudflareK2WorkersK2SubscriptionIdInput;
+		/** The stream id: calls go to https://<stream_id>.k2.cloudflarestorage.com. */
+		stream_id: string;
 	};
 	'k2.subscriptions.get': {
 		subscription_id: CloudflareCloudflareK2WorkersK2SubscriptionIdInput;
+		/** The stream id: calls go to https://<stream_id>.k2.cloudflarestorage.com. */
+		stream_id: string;
 	};
 	'k2.subscriptions.list': {
 		/** Filters by the exact subscription name, so the list has at most one subscription. */
 		name?: string;
+		/** The stream id: calls go to https://<stream_id>.k2.cloudflarestorage.com. */
+		stream_id: string;
 	};
 	'keylessCertificates.create': {
 		zone_id: CloudflareTlsCertificatesAndHostnamesIdentifierInput;
@@ -83057,6 +83075,8 @@ export type CloudflareOperationInputs = {
 		account_id?: CloudflareWorkersIdentifierInput;
 		/** Whether the file contents are base64-encoded. Must be `true`. */
 		base64: true;
+		/** The Pages upload token from pages.projects.uploadToken.get (a JWT). Sent as the bearer token instead of the API token. */
+		upload_token: string;
 	};
 	'workers.builds.deployHooks': {
 		/** UUID of the deploy hook, as returned by deploy-hooks list. */
@@ -97973,8 +97993,12 @@ export type CloudflareOperationOutputs = {
 	'stream.clip': CloudflareStreamVideos | null;
 	'stream.copy': CloudflareStreamVideos | null;
 	'stream.create': {
-		/** Cloudflare accepted the call; it answered with no body. */
-		success: true;
+		/** Cloudflare accepted the call. */
+		success?: boolean | null;
+		/** The TUS upload URL: send the video there (PATCH with Upload-Offset). */
+		location?: string | null;
+		/** The video id. */
+		stream_media_id?: string | null;
 	};
 	'stream.createByIdentifier': CloudflareStreamVideos | null;
 	'stream.delete': {

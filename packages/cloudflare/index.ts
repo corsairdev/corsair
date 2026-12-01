@@ -41,6 +41,14 @@ export type CloudflarePluginOptions = CloudflareAuthOptions & {
 	 * precedence over the stored credentials of every auth type.
 	 */
 	key?: string;
+	/**
+	 * Scopes the sign-in link asks for with your own OAuth client (`oauth_2`).
+	 * Cloudflare refuses a sign-in that asks for a scope the client doesn't
+	 * have, so a client registered with fewer scopes lists them here (add
+	 * `offline_access` for a refresh token). Defaults to every scope
+	 * (`CLOUDFLARE_OAUTH_SCOPES`). Managed OAuth uses Hub's client and its list.
+	 */
+	oauthScopes?: readonly string[];
 	hooks?: InternalCloudflarePlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof cloudflareEndpointsNested>;
@@ -144,7 +152,9 @@ export function cloudflare<const T extends CloudflarePluginOptions>(
 		endpoints: cloudflareEndpointsNested,
 		webhooks: {},
 		authConfig: cloudflareAuthConfig,
-		oauthConfig: cloudflareOAuthConfig,
+		oauthConfig: options.oauthScopes
+			? { ...cloudflareOAuthConfig, scopes: [...options.oauthScopes] }
+			: cloudflareOAuthConfig,
 		endpointMeta: cloudflareEndpointMeta,
 		endpointSchemas: cloudflareEndpointSchemas,
 		pluginWebhookMatcher: () => false,
@@ -226,4 +236,55 @@ export {
 	CloudflareEndpointOutputSchemas,
 } from './endpoints/types';
 export { CLOUDFLARE_PERSISTED_OPERATIONS } from './legacy';
+export type {
+	DnsCreateInput,
+	DnsCreateResponse,
+	DnsDeleteInput,
+	DnsDeleteResponse,
+	DnsEditInput,
+	DnsEditResponse,
+	DnsGetInput,
+	DnsGetResponse,
+	DnsListInput,
+	DnsListResponse,
+	LegacyWorkerUploadInput,
+	RulesetsCreateInput,
+	RulesetsCreateResponse,
+	RulesetsDeleteInput,
+	RulesetsDeleteResponse,
+	RulesetsGetInput,
+	RulesetsGetResponse,
+	RulesetsListInput,
+	RulesetsListResponse,
+	RulesetsUpdateInput,
+	RulesetsUpdateResponse,
+	WorkerRoutesCreateInput,
+	WorkerRoutesCreateResponse,
+	WorkerRoutesDeleteInput,
+	WorkerRoutesDeleteResponse,
+	WorkerRoutesEditInput,
+	WorkerRoutesEditResponse,
+	WorkerRoutesGetInput,
+	WorkerRoutesGetResponse,
+	WorkerRoutesListInput,
+	WorkerRoutesListResponse,
+	WorkersDeleteInput,
+	WorkersDeleteResponse,
+	WorkersGetInput,
+	WorkersGetResponse,
+	WorkersListInput,
+	WorkersListResponse,
+	WorkersUploadInput,
+	WorkersUploadResponse,
+	ZonesCreateInput,
+	ZonesCreateResponse,
+	ZonesDeleteInput,
+	ZonesDeleteResponse,
+	ZonesEditInput,
+	ZonesEditResponse,
+	ZonesGetInput,
+	ZonesGetResponse,
+	ZonesListInput,
+	ZonesListResponse,
+} from './legacy-types';
 export { CLOUDFLARE_OAUTH_SCOPES } from './oauth-scopes';

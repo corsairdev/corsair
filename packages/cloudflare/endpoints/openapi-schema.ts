@@ -543,7 +543,8 @@ export function getCloudflareInputSchema(
 function buildOutputSchema(
 	operation: CloudflareOperationDefinition,
 ): z.ZodType {
-	if (operation.response === 'empty') return CloudflareEmptyResponseSchema;
+	if (operation.response === 'empty' && !operation.responseHeaders)
+		return CloudflareEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
@@ -689,27 +690,30 @@ export function customerMapKeys(
 	schema: unknown,
 	value: unknown,
 	depth = 0,
+	// One list for the whole walk: spreading a nested result into push() throws
+	// a RangeError past ~120k keys (a 10,000-entry KV bulk write with metadata).
+	keys: string[] = [],
 ): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
+	if (depth > 10 || value === null || typeof value !== 'object') return keys;
 	const options = alternatives(schema);
 	if (Array.isArray(value)) {
 		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
+		for (const item of value) customerMapKeys(items, item, depth + 1, keys);
+		return keys;
 	}
-	const keys: string[] = [];
 	for (const [key, inner] of Object.entries(value)) {
 		const declared = options.find(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			customerMapKeys(declared.properties[key], inner, depth + 1, keys);
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		customerMapKeys(map, inner, depth + 1, keys);
 	}
 	return keys;
 }

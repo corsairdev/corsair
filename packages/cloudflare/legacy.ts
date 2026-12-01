@@ -72,6 +72,8 @@ type After = (
 	ids: Ids,
 	// `unknown` because each operation's output differs.
 	output: unknown,
+	// `unknown` because query values are validated scalars or lists.
+	query: Record<string, unknown>,
 ) => Promise<void>;
 
 const zoneRulesets = (ids: Ids) =>
@@ -178,7 +180,9 @@ const AFTER: Record<string, After> = {
 		const ruleset = record(output);
 		if (zoneId && ruleset) await persistRuleset(ruleset, zoneId, ctx.db);
 	},
-	'rulesets.delete': async (ctx, ids) => {
+	'rulesets.delete': async (ctx, ids, _output, query) => {
+		// A dry run deletes nothing at Cloudflare, so nothing goes locally either.
+		if (query.dry_run === true || query.dry_run === 'true') return;
 		if (ids.ruleset_id) await deleteRuleset(ids.ruleset_id, ctx.db);
 	},
 };
@@ -197,8 +201,10 @@ export async function afterCloudflareCall(
 	ids: Ids,
 	// `unknown` because each operation's output differs.
 	output: unknown,
+	// `unknown` because query values are validated scalars or lists.
+	query: Record<string, unknown> = {},
 ): Promise<void> {
 	const after = AFTER[id];
 	if (!after || !ctx.db) return;
-	await after(ctx, ids, output);
+	await after(ctx, ids, output, query);
 }

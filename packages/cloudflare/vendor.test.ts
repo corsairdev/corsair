@@ -1,13 +1,23 @@
 import { ApiError } from 'corsair/http';
 import { cloudflareDefaultAccountId, resolveCloudflareTarget } from './auth';
-import { cloudflareErrorMessage, cloudflareErrorsText } from './client';
+import {
+	cloudflareErrorMessage,
+	cloudflareErrorsText,
+	cloudflareRequestUrl,
+} from './client';
 import {
 	cloudflareEndpointMeta,
 	cloudflareEndpointsNested,
 } from './endpoints/catalog';
 import { cloudflareManifestOperation } from './endpoints/manifest';
+import { customerMapKeys } from './endpoints/openapi-schema';
 import { unwrapEnvelope } from './endpoints/operations';
-import type { CloudflareContext } from './index';
+import type {
+	CloudflareContext,
+	WorkersUploadInput,
+	ZonesListResponse,
+} from './index';
+import { cloudflare } from './index';
 import { matchCloudflareTenantWebhook } from './webhooks/tenant-matcher';
 
 // Cloudflare specifics, through the real client and core transport; only fetch is fake.
@@ -788,6 +798,146 @@ describe('live-run fixes', () => {
 	});
 });
 
+describe('review fixes', () => {
+	it('returns the TUS upload URL stream.create sends in Location', async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+			calls.push({
+				url: String(input),
+				method: init?.method ?? 'GET',
+				headers: {},
+				body: init?.body,
+			});
+			return new Response(null, {
+				status: 201,
+				headers: {
+					location: 'https://upload.videodelivery.net/tus/abc',
+					'stream-media-id': 'abc',
+				},
+			});
+		});
+		const created = await endpoint('stream.create')(ctx(), {
+			tus_resumable: '1.0.0',
+			upload_length: 1024,
+		});
+		expect(created).toEqual({
+			success: true,
+			location: 'https://upload.videodelivery.net/tus/abc',
+			stream_media_id: 'abc',
+		});
+		expect(calls[0]?.method).toBe('POST');
+	});
+
+	it('sends the assets upload session JWT as the bearer token', async () => {
+		reply(201, ok({ jwt: 'completion-token' }));
+		await endpoint('workers.assets.upload')(ctx(), {
+			upload_token: 'assets.session.jwt',
+			base64: true,
+		});
+		expect(calls[0]?.headers.authorization).toBe('Bearer assets.session.jwt');
+	});
+
+	it('sends a Workers AI run once: its 429 can be the spent daily quota', async () => {
+		reply(429, {
+			success: false,
+			errors: [{ code: 3036, message: 'daily allocation exhausted' }],
+		});
+		const error = (await endpoint('ai.run')(ctx(), {
+			model_name: '@cf/meta/llama-3.1-8b-instruct',
+			prompt: 'hi',
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error.status).toBe(429);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('keeps the saved ruleset after a dry-run delete', async () => {
+		const db = makeDb();
+		reply(200, ok(null));
+		await endpoint('rulesets.delete')(ctx({}, ACCOUNT, db), {
+			zone_id: ZONE,
+			ruleset_id: '2f2feab2026849078ba485f918791bdc',
+			dry_run: true,
+		}).catch(() => undefined);
+		expect(db.rulesets?.deleteByEntityId).not.toHaveBeenCalled();
+	});
+
+	it("drops Cloudflare's free text from errors on raw SQL bodies", async () => {
+		reply(400, {
+			success: false,
+			errors: [
+				{ code: 7400, message: "unknown column near 'ada@example.com'" },
+			],
+		});
+		const error = (await endpoint('analyticsEngine.sql.create')(ctx(), {
+			body: "SELECT * FROM events WHERE email = 'ada@example.com'",
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error.status).toBe(400);
+		expect(error.message).toContain('[7400]');
+		expect(error.message).not.toContain('ada@example.com');
+		expect(JSON.stringify(error.body)).not.toContain('ada@example.com');
+	});
+
+	it('collects 150,000 metadata keys of a bulk write without a RangeError', () => {
+		const schema = {
+			type: 'object',
+			properties: {
+				body: {
+					type: 'array',
+					items: {
+						type: 'object',
+						properties: {
+							metadata: { type: 'object', additionalProperties: {} },
+						},
+					},
+				},
+			},
+		};
+		const metadata = Object.fromEntries(
+			Array.from({ length: 15 }, (_, i) => [`k${i}`, 'v']),
+		);
+		const body = Array.from({ length: 10_000 }, () => ({ metadata }));
+		expect(customerMapKeys(schema, { body })).toHaveLength(150_000);
+	});
+
+	it('sends K2 data-plane calls to the stream host', async () => {
+		reply(200, { results: [] });
+		await endpoint('k2.produce')(ctx(), {
+			stream_id: 'abc123',
+			records: [{ content: 'e30=' }],
+		}).catch(() => undefined);
+		expect(new URL(String(calls[0]?.url)).host).toBe(
+			'abc123.k2.cloudflarestorage.com',
+		);
+		expect(cloudflareEndpointMeta['k2.produce'].description).toContain(
+			'<stream_id>',
+		);
+	});
+
+	it('fills a route of many braces in linear time', () => {
+		const started = Date.now();
+		cloudflareRequestUrl(BASE, {
+			method: 'GET',
+			path: `/${'{'.repeat(50_000)}`,
+		});
+		expect(Date.now() - started).toBeLessThan(200);
+	});
+
+	it('asks a BYO OAuth client only for the scopes it is registered with', () => {
+		expect(
+			cloudflare({ oauthScopes: ['dns.read', 'offline_access'] }).oauthConfig
+				?.scopes,
+		).toEqual(['dns.read', 'offline_access']);
+	});
+
+	it('keeps the old named endpoint types', () => {
+		const legacy: WorkersUploadInput = {
+			script_name: 'w',
+			script_content: 'x',
+		};
+		const zones: ZonesListResponse = { result: [] };
+		expect([legacy.script_name, zones.result]).toEqual(['w', []]);
+	});
+});
+
 describe('risk levels', () => {
 	it('marks spending, credentials, purges and AI runs destructive', () => {
 		for (const id of [
@@ -801,6 +951,10 @@ describe('risk levels', () => {
 			'ai.run',
 			'd1.database.query',
 			'kv.namespaces.bulk.delete',
+			'aiGateway.loggingState.edit',
+			'dataSecurity.posture.webhooks.evaluate',
+			'dataSecurity.posture.webhooks.evaluateByWebhookId',
+			'r2.buckets.jobs.create',
 		] as const) {
 			expect([id, cloudflareEndpointMeta[id].riskLevel]).toEqual([
 				id,

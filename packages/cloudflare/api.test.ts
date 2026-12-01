@@ -49,10 +49,11 @@ import { cloudflare } from './index';
  * 300): Cloudflare allows 1,200 calls per 5 minutes per account and locks the
  * whole account's API for 5 minutes past that, for every client.
  *
- * Results fall in four buckets: ok, expected (a 4xx that says the plan,
- * the token's permissions or a missing record stop the call), vendor (a 5xx
- * after core's retries: Cloudflare's side, reported, not counted as a plugin
- * failure) and failed (anything else: the plugin is wrong).
+ * Results fall in five buckets: ok, expected (401/403/404/405/409/412: the
+ * token's permissions, the plan or a missing record stop the call), rejected
+ * (400/422: the plan, or a request the sweep sent without inputs the route
+ * needs; listed for review), vendor (a 5xx after core's retries: Cloudflare's
+ * side) and failed (anything else: the plugin is wrong).
  * CLOUDFLARE_LIVE_REPORT=<file> writes every result there.
  */
 const live = process.env.CLOUDFLARE_LIVE === '1';
@@ -72,7 +73,7 @@ const SWEEP_GAP_MS = Number(process.env.CLOUDFLARE_LIVE_GAP_MS ?? 300);
 /** R2 is off on accounts that never enabled it in the dashboard (403, code 10042). */
 const R2_OFF = /\[10042\]/;
 
-type Bucket = 'ok' | 'expected' | 'vendor' | 'failed';
+type Bucket = 'ok' | 'expected' | 'rejected' | 'vendor' | 'failed';
 type Result = { bucket: Bucket; detail?: string };
 // `any` because the live run walks responses of 3,000+ operations by field name.
 type Json = any;
@@ -81,7 +82,11 @@ type Json = any;
 function bucketOf(error: unknown): Bucket {
 	if (!(error instanceof ApiError)) return 'failed';
 	if (error.status >= 500) return 'vendor';
-	if ([400, 401, 403, 404, 405, 409, 412, 422].includes(error.status)) {
+	// A 400/422 can be the plan ("Customer not onboarded") or the request: the
+	// sweep sends no optional inputs, and Radar answers "You must send either
+	// range or start & end dates". Reported in their own bucket, not as expected.
+	if (error.status === 400 || error.status === 422) return 'rejected';
+	if ([401, 403, 404, 405, 409, 412].includes(error.status)) {
 		return 'expected';
 	}
 	return 'failed';
@@ -116,7 +121,7 @@ describeIfLive('cloudflare live', () => {
 
 	function record(id: string, result: Result) {
 		// A failure sticks: a later success of the same operation doesn't hide it.
-		const order: Bucket[] = ['ok', 'expected', 'vendor', 'failed'];
+		const order: Bucket[] = ['ok', 'expected', 'rejected', 'vendor', 'failed'];
 		const prior = results[id];
 		if (prior && order.indexOf(prior.bucket) >= order.indexOf(result.bucket)) {
 			return;
@@ -236,6 +241,7 @@ describeIfLive('cloudflare live', () => {
 			called: entries.length,
 			ok: entries.filter(([, r]) => r.bucket === 'ok').length,
 			expected: of('expected'),
+			rejected: of('rejected'),
 			vendor: of('vendor'),
 			failed: of('failed'),
 			writeFailures,
@@ -248,7 +254,7 @@ describeIfLive('cloudflare live', () => {
 			);
 		}
 		console.log(
-			`Cloudflare live: ${report.called} operations called, ${report.ok} ok, ${Object.keys(report.expected).length} expected, ${Object.keys(report.vendor).length} vendor 5xx, ${Object.keys(report.failed).length} failed (of ${report.total}); ${writeFailures.length} write failures, ${leftovers.length} left behind`,
+			`Cloudflare live: ${report.called} operations called, ${report.ok} ok, ${Object.keys(report.expected).length} expected, ${Object.keys(report.rejected).length} rejected 400/422, ${Object.keys(report.vendor).length} vendor 5xx, ${Object.keys(report.failed).length} failed (of ${report.total}); ${writeFailures.length} write failures, ${leftovers.length} left behind`,
 		);
 	});
 
@@ -667,8 +673,15 @@ describeIfLive('cloudflare live', () => {
 			list: (value: Json) => unknown = (value) =>
 				Array.isArray(value) ? value : value?.result,
 		) => {
+			// A list that can't be read leaves the cleanup unverified, not clean.
 			const items = list(await run(id, input));
-			for (const item of Array.isArray(items) ? items : []) {
+			if (results[id]?.bucket !== 'ok' || !Array.isArray(items)) {
+				found.push(
+					`${label}: could not list (${results[id]?.detail ?? 'unexpected shape'})`,
+				);
+				return;
+			}
+			for (const item of items) {
 				if (pick(item).some(named))
 					found.push(`${label}: ${JSON.stringify(pick(item))}`);
 			}
@@ -722,7 +735,7 @@ describeIfLive('cloudflare live', () => {
 				'r2.buckets.list',
 				{},
 				(r) => [r.name],
-				(v) => v?.buckets,
+				(v) => v?.result?.buckets,
 			);
 		}
 		leftovers = found;

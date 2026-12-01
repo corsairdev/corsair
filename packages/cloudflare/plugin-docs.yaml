@@ -9,9 +9,9 @@ overviewNote: |
   Create an API token in the Cloudflare dashboard (My Profile > API Tokens for a user token, or Manage Account > API Tokens for an account token) with the permissions you need, and connect it with your account id (the 32-character id on the account home page). An OAuth access token works the same way.
 
   - **Account and zone.** Routes under `/accounts/{account_id}` take `account_id`; leave it out to use the connected account. Zone routes take `zone_id` (find it with `zones.list`). Routes Cloudflare serves at both levels (rulesets, Access, custom pages, logpush, load balancers, tags...) take `account_id` or `zone_id`: pass `zone_id` for the zone's copy, or leave both out for the connected account.
-  - **Results.** Cloudflare wraps every answer in `{ success, errors, messages, result }`. The plugin returns `result`. Lists that page return `{ result, result_info }`: pass `page` (and `per_page`) or the `cursor` from `result_info` to read the next page. A call Cloudflare answers with `success: false` is an error, with Cloudflare's codes and messages.
+  - **Results.** JSON routes that use Cloudflare's envelope `{ success, errors, messages, result }` return `result`. Paged reads return `{ result, result_info }`: pass `page` (and `per_page`) or the `cursor` from `result_info` to read the next page. A `success: false` answer is an error with Cloudflare's codes and messages. Downloads return a file, text routes (the BIND export, SQL output) `{ text, contentType }`, and routes with no body `{ success: true }`.
   - **Files.** Worker uploads, Pages deployments, Images, Stream captions and DNS zone imports are multipart: file fields take a URL, `{ base64, filename, contentType }` or a Blob. Worker modules need `contentType: application/javascript+module`. R2 objects are uploaded as the raw body (`r2.buckets.objects.upload`) and downloaded as a file.
-  - **Risk.** Deletes, cache purges, token minting and rolling, billing and subscription changes, domain registration, running Workers AI models and D1 SQL are `destructive`.
+  - **Risk.** Deletes, cache purges, R2 prefix-delete jobs, token minting and rolling, billing and subscription changes, domain registration, running Workers AI models, D1 SQL and test webhooks are `destructive`. With a permission mode such as `cautious` or `strict`, Corsair asks before running them.
   - **Tokens.** `user.tokens.verify` checks a user token; account tokens (`cfat_...`) verify with `accounts.tokens.verify`.
 examples:
   read:
@@ -322,7 +322,7 @@ apiExamples:
   accounts.customNs.delete:
     args: {"custom_ns_id": "example"}
   accounts.delete:
-    args: {}
+    args: {"account_id": "00000000000000000000000000000000"}
   accounts.get:
     args: {}
   accounts.list:
@@ -2274,9 +2274,9 @@ apiExamples:
   d1.database.list:
     args: {}
   d1.database.query:
-    args: {"database_id": "c9c8b8e0-7c4d-4c3f-9f6b-1f2e3d4c5b6a"}
+    args: {"database_id": "c9c8b8e0-7c4d-4c3f-9f6b-1f2e3d4c5b6a", "sql": "SELECT 1 AS one"}
   d1.database.raw:
-    args: {"database_id": "c9c8b8e0-7c4d-4c3f-9f6b-1f2e3d4c5b6a"}
+    args: {"database_id": "c9c8b8e0-7c4d-4c3f-9f6b-1f2e3d4c5b6a", "sql": "SELECT 1 AS one"}
   d1.database.timeTravel.bookmark.get:
     args: {"database_id": "c9c8b8e0-7c4d-4c3f-9f6b-1f2e3d4c5b6a"}
   d1.database.timeTravel.restore:
@@ -2834,7 +2834,7 @@ apiExamples:
   dns.get:
     args: {"dns_record_id": "372e67954025e0ba6aaa6d586b9e0b59", "zone_id": "023e105f4ecef8ad9ca31a8372d0c353"}
   dns.import:
-    args: {"zone_id": "023e105f4ecef8ad9ca31a8372d0c353", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+    args: {"zone_id": "023e105f4ecef8ad9ca31a8372d0c353", "file": {"base64": "d3d3LmV4YW1wbGUuY29tLiAzMDAgSU4gQSAyMDMuMC4xMTMuMTAK", "filename": "zone.txt", "contentType": "text/plain"}}
   dns.list:
     args: {"zone_id": "023e105f4ecef8ad9ca31a8372d0c353"}
   dns.scan.review.create:
@@ -2954,7 +2954,7 @@ apiExamples:
   email.sending.reputation.get:
     args: {}
   email.sending.send:
-    args: {"from": "example", "subject": "example"}
+    args: {"from": "noreply@example.com", "to": "ada@example.com", "subject": "Hello from Corsair", "text": "This is a test message."}
   email.sending.sendRaw:
     args: {"from": "example", "mime_message": "example", "recipients": ["example"]}
   email.sending.subdomains.create:
@@ -3586,7 +3586,7 @@ apiExamples:
   ips.get:
     args: {}
   k2.produce:
-    args: {"records": [{"content": "example"}]}
+    args: {"stream_id": "023e105f4ecef8ad9ca31a8372d0c353", "records": [{"content": "eyJldmVudCI6InNpZ251cCJ9", "headers": {"source": "corsair"}}]}
   k2.streams.create:
     args: {"name": "example"}
   k2.streams.delete:
@@ -3600,21 +3600,21 @@ apiExamples:
   k2.streams.subscriptions.list:
     args: {"stream_id": "023e105f4ecef8ad9ca31a8372d0c353"}
   k2.subscriptions.batches.ack:
-    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "batch_id": "023e105f4ecef8ad9ca31a8372d0c353", "worker_id": "example"}
+    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "batch_id": "023e105f4ecef8ad9ca31a8372d0c353", "stream_id": "example", "worker_id": "example"}
   k2.subscriptions.batches.extend:
-    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "batch_id": "023e105f4ecef8ad9ca31a8372d0c353", "worker_id": "example"}
+    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "batch_id": "023e105f4ecef8ad9ca31a8372d0c353", "stream_id": "example", "worker_id": "example"}
   k2.subscriptions.batches.nack:
-    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "batch_id": "023e105f4ecef8ad9ca31a8372d0c353", "worker_id": "example"}
+    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "batch_id": "023e105f4ecef8ad9ca31a8372d0c353", "stream_id": "example", "worker_id": "example"}
   k2.subscriptions.consume:
-    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "max_records": 1, "worker_id": "example"}
+    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "stream_id": "example", "max_records": 1, "worker_id": "example"}
   k2.subscriptions.create:
-    args: {"name": "example", "start_at": {"type": "earliest"}}
+    args: {"stream_id": "example", "name": "example", "start_at": {"type": "earliest"}}
   k2.subscriptions.delete:
-    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353"}
+    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "stream_id": "example"}
   k2.subscriptions.get:
-    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353"}
+    args: {"subscription_id": "023e105f4ecef8ad9ca31a8372d0c353", "stream_id": "example"}
   k2.subscriptions.list:
-    args: {}
+    args: {"stream_id": "example"}
   keylessCertificates.create:
     args: {"zone_id": "023e105f4ecef8ad9ca31a8372d0c353", "certificate": "example", "host": "example", "port": 1}
   keylessCertificates.delete:
@@ -4648,7 +4648,7 @@ apiExamples:
   r2.buckets.get:
     args: {"bucket_name": "example-bucket"}
   r2.buckets.jobs.create:
-    args: {"bucket_name": "example-bucket", "jobType": "prefixDelete"}
+    args: {"bucket_name": "example-bucket", "jobType": "prefixDelete", "prefix": "test-fixtures/"}
   r2.buckets.jobs.get:
     args: {"bucket_name": "example-bucket"}
   r2.buckets.jobs.getByJobId:
@@ -6142,7 +6142,7 @@ apiExamples:
   workers.accountSettings.update:
     args: {}
   workers.assets.upload:
-    args: {"base64": true}
+    args: {"base64": true, "upload_token": "example"}
   workers.builds.deployHooks:
     args: {"deploy_hook_uuid": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
   workers.dispatch.namespaces.create:
@@ -6358,7 +6358,7 @@ apiExamples:
   workers.scripts.tails.get:
     args: {"script_name": "my-worker"}
   workers.scripts.upload:
-    args: {"script_name": "my-worker", "metadata": {}}
+    args: {"script_name": "my-worker", "metadata": {"main_module": "index.js", "compatibility_date": "2026-11-01"}, "files": [{"base64": "ZXhwb3J0IGRlZmF1bHQgeyBmZXRjaCgpIHsgcmV0dXJuIG5ldyBSZXNwb25zZSgiSGVsbG8gZnJvbSBDb3JzYWlyIikgfSB9", "filename": "index.js", "contentType": "application/javascript+module"}]}
   workers.scripts.usageModel.get:
     args: {"script_name": "my-worker"}
   workers.scripts.usageModel.update:

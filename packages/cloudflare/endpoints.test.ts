@@ -161,7 +161,15 @@ describe('every operation', () => {
 				reply(200, 'line one', type);
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
-				expected = { success: true };
+				// A route whose answer is in headers also returns them (null when absent).
+				expected = operation.responseHeaders
+					? {
+							success: true,
+							...Object.fromEntries(
+								Object.values(operation.responseHeaders).map((f) => [f, null]),
+							),
+						}
+					: { success: true };
 			} else if (operation.envelope === 'paged') {
 				const documented = resolveSchema(operation.output);
 				const shape = Array.isArray(documented.anyOf)

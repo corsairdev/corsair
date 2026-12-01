@@ -84,6 +84,12 @@ export type CloudflareRequest = {
 	host?: string;
 	/** A token this route takes instead of the account's (a Pages upload JWT). */
 	authToken?: string;
+	/**
+	 * The body is raw text (SQL, NDJSON) the scrubber can't read: an error
+	 * keeps its status and Cloudflare's codes, never the provider's free text,
+	 * which can quote the query back.
+	 */
+	opaqueBody?: boolean;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
@@ -199,13 +205,131 @@ export async function makeCloudflareRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, [
+			const clean = withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
 				...target.secrets,
 			]);
+			throw options.opaqueBody ? withoutProviderText(clean) : clean;
 		}
 		throw error;
 	}
+}
+
+/**
+ * The error with Cloudflare's free text dropped: status, retry fields and the
+ * numeric error codes stay. For calls whose raw body the scrubber can't read.
+ */
+export function withoutProviderText(error: ApiError): ApiError {
+	// `unknown` because the body is the already rebuilt provider JSON.
+	const errors = (error.body as { errors?: unknown })?.errors;
+	const codes = Array.isArray(errors)
+		? errors
+				.map((entry) => (entry as { code?: unknown })?.code)
+				.filter(
+					(code): code is number | string =>
+						typeof code === 'number' ||
+						(typeof code === 'string' && /^\d{1,8}$/.test(code)),
+				)
+				.slice(0, 5)
+		: [];
+	const message = `Cloudflare ${error.status}: ${
+		codes.length > 0
+			? codes.map((code) => `[${code}]`).join(' ')
+			: error.statusText || 'request failed'
+	} (details withheld: they can quote the raw request body)`;
+	return new ApiError(
+		error.request,
+		{
+			url: error.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: { errors: codes.map((code) => ({ code })) },
+		},
+		message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+/**
+ * A call whose answer is in response headers (Stream's TUS upload URL in
+ * `Location`). Core's `request()` returns the body only, so this sends the
+ * call with `fetch`: same URL, auth, timeout and scrubbed `ApiError` as
+ * `makeCloudflareRequest`, one attempt (a create is not replayed).
+ */
+export async function makeCloudflareHeaderRequest(
+	ctx: CloudflareCallContext,
+	options: CloudflareRequest,
+	names: readonly string[],
+): Promise<{ body: unknown; headers: Record<string, string | null> }> {
+	if (!ctx.key) {
+		throw new AuthMissingError('cloudflare', 'api_key');
+	}
+	if (options.body !== undefined) {
+		throw new Error('Cloudflare header calls send no body');
+	}
+	const target = await resolveCloudflareTarget(
+		ctx,
+		options.host,
+		options.authToken,
+	);
+	const config = configFor(
+		target.base,
+		target.headers,
+		options.timeoutMs,
+		options.rawPathValues,
+	);
+	const url = cloudflareRequestUrl(target.base, {
+		...options,
+		query: { ...options.query, ...target.query },
+	});
+	const response = await fetch(url, {
+		method: options.method,
+		headers: { ...config.HEADERS, ...options.headers },
+		signal: AbortSignal.timeout(config.TIMEOUT),
+	});
+	const text = await response.text();
+	// `unknown` because the body is untrusted provider JSON or text.
+	let body: unknown = text.trim().length === 0 ? undefined : text;
+	try {
+		if (typeof body === 'string') body = JSON.parse(body);
+	} catch {
+		// Not JSON: kept as text.
+	}
+	if (!response.ok) {
+		throw withoutRequestData(
+			new ApiError(
+				{
+					method: options.method,
+					url: options.path,
+					path: options.pathParameters,
+					query: options.query,
+				},
+				{
+					url,
+					ok: false,
+					status: response.status,
+					statusText: response.statusText,
+					body,
+				},
+				response.statusText || `HTTP ${response.status}`,
+			),
+			ctx.key,
+			target.base,
+			[...(options.sensitive ?? []), ...target.secrets],
+		);
+	}
+	return {
+		body,
+		headers: Object.fromEntries(
+			names.map((name) => [name, response.headers.get(name)]),
+		),
+	};
 }
 
 const REDACTED = '[REDACTED]';
@@ -634,7 +758,9 @@ export function cloudflareRequestUrl(
 	base: string,
 	options: CloudflareRequest,
 ): string {
-	const path = options.path.replace(/\{([^}]+)\}/g, (match, name: string) => {
+	// `[^{}]`, not `[^}]`: a placeholder can't contain `{`, so a route of many
+	// `{` without a `}` is scanned once instead of once per `{` (CodeQL ReDoS).
+	const path = options.path.replace(/\{([^{}]+)\}/g, (match, name: string) => {
 		const value = options.pathParameters?.[name];
 		if (value === undefined) return match;
 		return options.rawPathValues?.has(value)

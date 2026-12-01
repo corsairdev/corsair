@@ -10690,7 +10690,7 @@ export const cloudflareEndpointMeta = {
 	'accounts.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Delete a specific account. Delete a specific account (only available for tenant admins at this time). This is a permanent operation that will delete any zones or other resources under the account. Cannot be undone.",
+		description: "Delete a specific account. Delete a specific account (only available for tenant admins at this time). This is a permanent operation that will delete any zones or other resources under the account. Leave out account_id and this deletes the connected account: name the account to delete. Cannot be undone.",
 	},
 	'accounts.get': {
 		riskLevel: 'read',
@@ -11192,7 +11192,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'ai.run': {
 		riskLevel: 'destructive',
-		description: "Run a Workers AI model. Runs the Workers AI model specified in the URL path. Send the model's inputs directly in the request body, without a model/input/options wrapper. Accepts model-specific JSON or binary input.",
+		description: "Run a Workers AI model. Runs the Workers AI model specified in the URL path. Send the model's inputs directly in the request body, without a model/input/options wrapper. Accepts model-specific JSON or binary input. Sent once: a 429 can mean the daily Workers AI allocation is spent (code 3036), so it is not retried.",
 	},
 	'ai.runCreate': {
 		riskLevel: 'destructive',
@@ -11404,7 +11404,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'aiGateway.gateways.modelAliases.create': {
 		riskLevel: 'write',
-		description: "Create a model alias. Creates a model alias on a gateway: a named, ordered list of catalog models, each optionally restricted to providers. Requests address it as custom/.",
+		description: "Create a model alias. Creates a model alias on a gateway: a named, ordered list of catalog models, each optionally restricted to providers. Requests address it as custom/<name>.",
 	},
 	'aiGateway.gateways.modelAliases.delete': {
 		riskLevel: 'destructive',
@@ -11498,7 +11498,8 @@ export const cloudflareEndpointMeta = {
 		description: "Get Gateway URL. Retrieves the endpoint URL for an AI Gateway.",
 	},
 	'aiGateway.loggingState.edit': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: "Migrate AI Gateway logging to Workers Observability. Irreversibly migrates an eligible account to Workers Observability logging.",
 	},
 	'aiGateway.loggingState.get': {
@@ -11828,7 +11829,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'analytics.sql.queryGet': {
 		riskLevel: 'read',
-		description: "Query analytics datasets. Executes a SQL query against the analytics datasets available to the caller. SQL placeholders can be bound with query parameters named param_, such as param_status=404 for $status.",
+		description: "Query analytics datasets. Executes a SQL query against the analytics datasets available to the caller. SQL placeholders can be bound with query parameters named param_<name>, such as param_status=404 for $status.",
 	},
 	'analyticsEngine.sql.create': {
 		riskLevel: 'read',
@@ -14851,7 +14852,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'dataSecurity.posture.findings.instances.export': {
 		riskLevel: 'write',
-		description: "Create a finding instances export. Creates a CSV export for Finding instances and accepts optional filters in the payload. Identify the finding as -: join the integration.id and finding.id of the finding (from the List posture findings response) with a hyphen.",
+		description: "Create a finding instances export. Creates a CSV export for Finding instances and accepts optional filters in the payload.",
 	},
 	'dataSecurity.posture.findings.instances.get': {
 		riskLevel: 'read',
@@ -14929,11 +14930,11 @@ export const cloudflareEndpointMeta = {
 		description: "Delete a webhook configuration. Soft deletes a webhook configuration by its unique identifier. The webhook will be marked as deleted and will no longer be available for use. Cannot be undone.",
 	},
 	'dataSecurity.posture.webhooks.evaluate': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: "Test a webhook configuration before creating it. Sends a test webhook event to the specified destination URL to verify the webhook endpoint is reachable and properly configured.",
 	},
 	'dataSecurity.posture.webhooks.evaluateByWebhookId': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description: "Test an existing webhook configuration. Sends a test webhook event using an existing webhook configuration. This allows customers to verify their webhook endpoint is still reachable and properly configured after creating the webhook resource.",
 	},
 	'dataSecurity.posture.webhooks.get': {
@@ -17457,7 +17458,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'k2.produce': {
 		riskLevel: 'write',
-		description: "Produce records. Send to the stream's endpoint, https://.k2.cloudflarestorage.com. Appends a batch of records to the stream. The batch is written atomically, so either every record is stored or none are.",
+		description: "Produce records. Send to the stream's endpoint, https://<stream_id>.k2.cloudflarestorage.com. Appends a batch of records to the stream. The batch is written atomically, so either every record is stored or none are.",
 	},
 	'k2.streams.create': {
 		riskLevel: 'write',
@@ -17486,36 +17487,36 @@ export const cloudflareEndpointMeta = {
 	},
 	'k2.subscriptions.batches.ack': {
 		riskLevel: 'write',
-		description: "Acknowledge batch. Send to the stream's endpoint, https://.k2.cloudflarestorage.com. Confirm that the worker processed a batch, so K2 does not deliver it again. Acknowledging an unknown, already acknowledged, or reassigned batch also succeeds.",
+		description: "Acknowledge batch. Send to the stream's endpoint, https://<stream_id>.k2.cloudflarestorage.com. Confirm that the worker processed a batch, so K2 does not deliver it again. Acknowledging an unknown, already acknowledged, or reassigned batch also succeeds.",
 	},
 	'k2.subscriptions.batches.extend': {
 		riskLevel: 'write',
-		description: "Extend batch lease. Send to the stream's endpoint, https://.k2.cloudflarestorage.com. Extend the lease on a batch the worker still holds to 5 minutes from now.",
+		description: "Extend batch lease. Send to the stream's endpoint, https://<stream_id>.k2.cloudflarestorage.com. Extend the lease on a batch the worker still holds to 5 minutes from now.",
 	},
 	'k2.subscriptions.batches.nack': {
 		riskLevel: 'write',
-		description: "Release batch. Send to the stream's endpoint, https://.k2.cloudflarestorage.com. Returns a batch to the subscription for redelivery. The next Consume request from any worker receives them under a new batch_id. Releasing an unknown or already settled batch also succeeds.",
+		description: "Release batch. Send to the stream's endpoint, https://<stream_id>.k2.cloudflarestorage.com. Returns a batch to the subscription for redelivery. The next Consume request from any worker receives them under a new batch_id.",
 	},
 	'k2.subscriptions.consume': {
 		riskLevel: 'write',
-		description: "Consume records. Send to the stream's endpoint, https://.k2.cloudflarestorage.com. Returns the next batch of records and leases it to the worker for 5 minutes. ACK the batch after processing it, NACK it to have it redelivered, or extend the lease if processing takes longer.",
+		description: "Consume records. Send to the stream's endpoint, https://<stream_id>.k2.cloudflarestorage.com. Returns the next batch of records and leases it to the worker for 5 minutes.",
 	},
 	'k2.subscriptions.create': {
 		riskLevel: 'write',
-		description: "Create subscription. Send to the stream's endpoint, https://.k2.cloudflarestorage.com. Create a subscription, which reads the stream from its own position. Creating a subscription with an existing name returns the existing subscription. A stream can have up to 100 subscriptions.",
+		description: "Create subscription. Send to the stream's endpoint, https://<stream_id>.k2.cloudflarestorage.com. Create a subscription, which reads the stream from its own position. Creating a subscription with an existing name returns the existing subscription.",
 	},
 	'k2.subscriptions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Delete subscription. Send to the stream's endpoint, https://.k2.cloudflarestorage.com. Delete a subscription and its position in the stream. Requires an API token with K2 consume permission. Cannot be undone.",
+		description: "Delete subscription. Send to the stream's endpoint, https://<stream_id>.k2.cloudflarestorage.com. Delete a subscription and its position in the stream. Requires an API token with K2 consume permission. Cannot be undone.",
 	},
 	'k2.subscriptions.get': {
 		riskLevel: 'read',
-		description: "Get subscription. Send to the stream's endpoint, https://.k2.cloudflarestorage.com. Get a subscription. Requires an API token with K2 consume permission.",
+		description: "Get subscription. Send to the stream's endpoint, https://<stream_id>.k2.cloudflarestorage.com. Get a subscription. Requires an API token with K2 consume permission.",
 	},
 	'k2.subscriptions.list': {
 		riskLevel: 'read',
-		description: "List subscriptions. Send to the stream's endpoint, https://.k2.cloudflarestorage.com. List the subscriptions on the stream, oldest first. Requires an API token with K2 consume permission. To also see each subscription's consumer lag, use List subscriptions with consumer lag.",
+		description: "List subscriptions. Send to the stream's endpoint, https://<stream_id>.k2.cloudflarestorage.com. List the subscriptions on the stream, oldest first. Requires an API token with K2 consume permission.",
 	},
 	'keylessCertificates.create': {
 		riskLevel: 'write',
@@ -19670,8 +19671,9 @@ export const cloudflareEndpointMeta = {
 		description: "Get Bucket. Gets properties of an existing R2 bucket.",
 	},
 	'r2.buckets.jobs.create': {
-		riskLevel: 'write',
-		description: "Create Bucket Job. Creates a background job for an R2 bucket. The jobType field selects the job: - prefixDelete: deletes every object whose key begins with prefix. A non-empty prefix must end in /. An empty prefix (\"\") empties the entire bucket.",
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: "Create Bucket Job. Creates a background job for an R2 bucket. The jobType field selects the job: - prefixDelete: deletes every object whose key begins with prefix. A non-empty prefix must end in /. An empty prefix (\"\") empties the entire bucket. A prefixDelete job deletes every object under prefix (an empty prefix empties the bucket).",
 	},
 	'r2.buckets.jobs.get': {
 		riskLevel: 'read',
@@ -19734,7 +19736,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'r2.buckets.objects.upload': {
 		riskLevel: 'write',
-		description: "Upload Object. Uploads an object to an R2 bucket. The object body is provided as the request body. Returns metadata about the uploaded object. The maximum upload size for this endpoint is 300 MB.",
+		description: "Upload Object. Uploads an object to an R2 bucket. The object body is provided as the request body. Returns metadata about the uploaded object. The maximum upload size for this endpoint is 300 MB. The plugin sends objects up to 50 MiB in one request; use R2's S3 API (multipart upload) for larger ones.",
 	},
 	'r2.buckets.sippy.delete': {
 		riskLevel: 'destructive',
@@ -21695,7 +21697,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'stream.create': {
 		riskLevel: 'write',
-		description: "Initiate video uploads using TUS. Initiates a video upload using the TUS protocol. On success, the server responds with a status code 201 (created) and includes a location header to indicate where the content should be uploaded. Refer to https://tus.io for protocol details.",
+		description: "Initiate video uploads using TUS. Initiates a video upload using the TUS protocol. On success, the server responds with a status code 201 (created) and includes a location header to indicate where the content should be uploaded. Refer to https://tus.io for protocol details. Returns `location`, the TUS upload URL (from the Location header), and `stream_media_id`.",
 	},
 	'stream.createByIdentifier': {
 		riskLevel: 'write',
@@ -22640,7 +22642,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'waitingRooms.preview': {
 		riskLevel: 'read',
-		description: "Create a custom waiting room page preview. Creates a waiting room page preview. Upload a custom waiting room page for preview. You will receive a preview URL in the form http://waitingrooms.dev/preview/.",
+		description: "Create a custom waiting room page preview. Creates a waiting room page preview. Upload a custom waiting room page for preview. You will receive a preview URL in the form http://waitingrooms.dev/preview/<uuid>.",
 	},
 	'waitingRooms.rules.create': {
 		riskLevel: 'write',
@@ -22743,7 +22745,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'workers.assets.upload': {
 		riskLevel: 'write',
-		description: "Upload Worker Assets. Upload Worker assets ahead of creating a Worker version. To learn more about the direct uploads of assets, see https://developers.cloudflare.com/workers/static-assets/direct-upload/.",
+		description: "Upload Worker Assets. Upload Worker assets ahead of creating a Worker version. To learn more about the direct uploads of assets, see https://developers.cloudflare.com/workers/static-assets/direct-upload/. Pass the JWT from workers.scripts.assetsUploadSession as upload_token: it is sent as the bearer token instead of the API token.",
 	},
 	'workers.builds.deployHooks': {
 		riskLevel: 'write',
@@ -23192,7 +23194,7 @@ export const cloudflareEndpointMeta = {
 	},
 	'workers.scripts.upload': {
 		riskLevel: 'destructive',
-		description: "Upload Worker. Upload Worker code and configuration. For ES module and other module-based Workers, use multipart/form-data with a JSON metadata part whose main_module field names the entrypoint file. Uploads a Worker: multipart `metadata` (main_module, bindings, compatibility_date) plus the module files. The older `{ script_content, bindings, compatibility_date }` input still works and is sent as one ES module.",
+		description: "Upload Worker. Upload Worker code and configuration. For ES module and other module-based Workers, use multipart/form-data with a JSON metadata part whose main_module field names the entrypoint file. Uploads a Worker: multipart `metadata` (main_module, bindings, compatibility_date) plus the module files, named as in main_module. The older `{ script_content, bindings, compatibility_date }` input still works: it is sent as a Service Worker script (body_part `script`), not an ES module.",
 	},
 	'workers.scripts.usageModel.get': {
 		riskLevel: 'read',

@@ -64,6 +64,10 @@ const OperationSchema = z
 		serverSetFields: z.array(z.string()).optional(),
 		/** The input field holding a token the route takes instead of the API token. */
 		authField: z.string().optional(),
+		/** A route whose 429 can mean a spent daily quota (Workers AI): sent once, never retried. */
+		singleAttempt: z.literal(true).optional(),
+		/** A bodiless answer whose result is in response headers: header name -> output field. */
+		responseHeaders: z.record(z.string(), z.string()).optional(),
 		/** The API host the route lives on (`{stream_id}.k2.cloudflarestorage.com`). */
 		host: z.string().optional(),
 		input: OpenApiSchemaDocument,
