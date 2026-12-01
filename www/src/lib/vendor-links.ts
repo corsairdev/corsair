@@ -6,5 +6,6 @@ export const VENDOR_LINKS: Record<string, { url: string; label: string }> = {
 };
 
 export function vendorLink(id: string) {
-	return VENDOR_LINKS[id];
+	// Own keys only: an id like "constructor" must not find Object.prototype's.
+	return Object.hasOwn(VENDOR_LINKS, id) ? VENDOR_LINKS[id] : undefined;
 }
