@@ -311,6 +311,7 @@ export const BaseProviders = [
 	'fomo',
 	'forcemanager',
 	'formbricks',
+	'formcarry',
 	'formdesk',
 	'foursquare',
 	'freeagent',
@@ -1157,6 +1158,7 @@ export const ProviderDisplayNames = {
 	fomo: 'Fomo',
 	forcemanager: 'ForceManager',
 	formbricks: 'Formbricks',
+	formcarry: 'Formcarry',
 	formdesk: 'Formdesk',
 	foursquare: 'Foursquare',
 	freeagent: 'FreeAgent',
@@ -2010,6 +2012,7 @@ export type AllProviders =
 	| 'fomo'
 	| 'forcemanager'
 	| 'formbricks'
+	| 'formcarry'
 	| 'formdesk'
 	| 'foursquare'
 	| 'freeagent'
