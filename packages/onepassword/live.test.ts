@@ -10,10 +10,6 @@
 //   opa run --env-file /tmp/empty.env -- sh -c \
 //     'ONEPASSWORD_LIVE=1 ONEPASSWORD_SERVICE_ACCOUNT_TOKEN="$OP_SERVICE_ACCOUNT_TOKEN" pnpm exec jest --config jest.config.cjs live.test.ts'
 //
-// Run the whole file: the steps are one scenario, later steps use the items
-// earlier steps create, and a step picked alone with -t fails saying which
-// step it needs. The scratch vault is made in beforeAll and always deleted.
-//
 // `opa` exports the agents' service account token (corsair-machines) as
 // OP_SERVICE_ACCOUNT_TOKEN and `op run` passes it through; the empty env file
 // keeps `op run` from spending reads (the full corsair.env.tpl would spend one
@@ -81,72 +77,29 @@ live('1Password added operations (live)', () => {
 		(fn as AnyEndpoint)(ctx, input) as Promise<T>;
 	const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 
-	let vault: Vault | undefined;
-	let vaultCreation: Promise<Vault> | undefined;
+	let vault: Vault;
 	let vaultDeleted = false;
 	const created = new Set<string>();
 	let password = '';
-	let loginItem: Item | undefined;
-	let noteItem: Item | undefined;
-
-	// The steps are one scenario: later ones use what earlier ones create. Run
-	// the whole file; a step picked alone with -t fails here, naming the step
-	// it needs, instead of calling 1Password with half its inputs.
-	const needs = <T>(value: T | undefined, step: string): T => {
-		if (value === undefined) {
-			throw new Error(
-				`Run the whole file: this step uses what "${step}" creates.`,
-			);
-		}
-		return value;
-	};
-	const scratch = () => needs(vault, 'vaults.create');
-	const login = () => needs(loginItem, 'items.createAll');
-	const note = () => needs(noteItem, 'items.createAll');
-
-	// Every step works inside this vault, so it is made before any step runs
-	// (whichever steps are selected) and always deleted in afterAll.
-	beforeAll(async () => {
-		vaultCreation = call<Vault>(Vaults.create, {
-			name: `corsair-live-${stamp}`,
-			description: 'Corsair plugin live test; deleted at the end of the run',
-			allowAdminsAccess: true,
-		});
-		vault = await vaultCreation;
-	});
+	let loginItem: Item;
+	let noteItem: Item;
+	let documentItem: Item;
 
 	afterAll(async () => {
-		// A create that outlived beforeAll's timeout may still finish: wait for
-		// it (up to a minute) so its vault is deleted too.
-		if (!vault && vaultCreation) {
-			let timer: NodeJS.Timeout | undefined;
-			vault = await Promise.race([
-				vaultCreation.catch(() => undefined),
-				new Promise<undefined>((resolve) => {
-					timer = setTimeout(() => resolve(undefined), 60_000);
-				}),
-			]);
-			clearTimeout(timer);
-			if (!vault) {
-				console.warn(
-					`Cleanup: vault creation never finished. Check for a vault named corsair-live-${stamp} and delete it by hand.`,
-				);
-			}
-		}
-		const target = vault;
-		if (!target) return;
-		// Items one by one (an archived item fails a batch delete, and one
+		// Never leave anything behind, even after a failed step. Items are
+		// deleted one by one (an archived item fails a batch delete, and one
 		// already deleted is fine), then the scratch vault always goes.
+		if (!vault) return;
 		for (const id of created) {
-			await call(Items.delete, { vaultId: target.id, id }).catch(
+			await call(Items.delete, { vaultId: vault.id, id }).catch(
 				(error: Error) =>
 					console.warn(`Cleanup: item ${id} not deleted (${error.message})`),
 			);
 		}
 		if (!vaultDeleted) {
-			await call(Vaults.delete, { id: target.id }).catch((error: Error) => {
+			await call(Vaults.delete, { id: vault.id }).catch((error: Error) => {
 				throw new Error(
-					`Live cleanup failed: delete the scratch vault ${target.id} (corsair-live-${stamp}) by hand: ${error.message}`,
+					`Live cleanup failed: delete the scratch vault ${vault.id} (corsair-live-${stamp}) by hand: ${error.message}`,
 				);
 			});
 		}
@@ -181,13 +134,18 @@ live('1Password added operations (live)', () => {
 		expect(bad.valid).toBe(false);
 	});
 
-	it('vaults.create made the scratch vault every step works in', () => {
-		expect(scratch().name).toBe(`corsair-live-${stamp}`);
+	it('vaults.create makes the scratch vault every later step works in', async () => {
+		vault = await call<Vault>(Vaults.create, {
+			name: `corsair-live-${stamp}`,
+			description: 'Corsair plugin live test; deleted at the end of the run',
+			allowAdminsAccess: true,
+		});
+		expect(vault.name).toBe(`corsair-live-${stamp}`);
 	});
 
 	it('vaults.update renames the scratch vault', async () => {
 		const renamed = await call<Vault>(Vaults.update, {
-			id: scratch().id,
+			id: vault.id,
 			name: `corsair-live-${stamp}-renamed`,
 		});
 		expect(renamed.name).toBe(`corsair-live-${stamp}-renamed`);
@@ -201,8 +159,8 @@ live('1Password added operations (live)', () => {
 				accessorId: string;
 				permissionNames: string[];
 			}>;
-		}>(Vaults.getAccess, { id: scratch().id });
-		expect(details.id).toBe(scratch().id);
+		}>(Vaults.getAccess, { id: vault.id });
+		expect(details.id).toBe(vault.id);
 		expect(Array.isArray(details.access)).toBe(true);
 		// Only the administrators group (there with allowAdminsAccess) can be
 		// changed: the recovery group's RECOVER_VAULT and the owners group's
@@ -228,7 +186,7 @@ live('1Password added operations (live)', () => {
 			call(Vaults.updateGroupAccess, {
 				access: [
 					{
-						vaultId: scratch().id,
+						vaultId: vault.id,
 						groupId: group.accessorId,
 						permissions: original,
 					},
@@ -237,19 +195,19 @@ live('1Password added operations (live)', () => {
 		).resolves.toEqual({ success: true });
 		await expect(
 			call(Vaults.revokeGroupAccess, {
-				vaultId: scratch().id,
+				vaultId: vault.id,
 				groupId: group.accessorId,
 			}),
 		).resolves.toEqual({ success: true });
 		await expect(
 			call(Vaults.grantGroupAccess, {
-				vaultId: scratch().id,
+				vaultId: vault.id,
 				groups: [{ groupId: group.accessorId, permissions: original }],
 			}),
 		).resolves.toEqual({ success: true });
 		const after = await call<{ access: Array<{ accessorId: string }> }>(
 			Vaults.getAccess,
-			{ id: scratch().id },
+			{ id: vault.id },
 		);
 		expect(after.access.some((a) => a.accessorId === group.accessorId)).toBe(
 			true,
@@ -257,12 +215,10 @@ live('1Password added operations (live)', () => {
 	});
 
 	it('items.createAll', async () => {
-		// Normally the password passwords.generate made; any value works.
-		password ||= `corsair-live-${stamp}-password-value`;
 		const results = await call<Array<{ item?: Item; error?: unknown }>>(
 			Items.createAll,
 			{
-				vaultId: scratch().id,
+				vaultId: vault.id,
 				items: [
 					{
 						title: `corsair-live-${stamp}-password`,
@@ -288,24 +244,24 @@ live('1Password added operations (live)', () => {
 			if (result.item) created.add(result.item.id);
 		}
 		expect(results.map((r) => r.error)).toEqual([undefined, undefined]);
-		loginItem = results[0]?.item;
-		noteItem = results[1]?.item;
+		loginItem = results[0]?.item as Item;
+		noteItem = results[1]?.item as Item;
 	});
 
 	it('items.getAll', async () => {
 		const results = await call<
 			Array<{ id: string; item?: Item; error?: { type: string } }>
-		>(Items.getAll, { vaultId: scratch().id, ids: [login().id, note().id] });
-		expect(results.map((r) => r.item?.id)).toEqual([login().id, note().id]);
+		>(Items.getAll, { vaultId: vault.id, ids: [loginItem.id, noteItem.id] });
+		expect(results.map((r) => r.item?.id)).toEqual([loginItem.id, noteItem.id]);
 		const stored = results[0]?.item?.fields?.find((f) => f.id === 'password');
 		expect(stored?.value === password).toBe(true);
 	});
 
 	it('secrets.resolve and secrets.resolveAll', async () => {
-		const reference = `op://${scratch().id}/${login().id}/password`;
+		const reference = `op://${vault.id}/${loginItem.id}/password`;
 		const one = await call<{ value: string }>(Secrets.resolve, { reference });
 		expect(one.value === password).toBe(true);
-		const missing = `op://${scratch().id}/${login().id}/no-such-field`;
+		const missing = `op://${vault.id}/${loginItem.id}/no-such-field`;
 		const all = await call<
 			Array<{ reference: string; value?: string; error?: { type: string } }>
 		>(Secrets.resolveAll, { references: [reference, missing] });
@@ -318,35 +274,35 @@ live('1Password added operations (live)', () => {
 	it('files.attach, files.list, files.read and files.delete', async () => {
 		const text = `corsair live ${stamp}`;
 		const attached = await call<{ item: Item; file?: FileInfo }>(Files.attach, {
-			vaultId: scratch().id,
-			itemId: note().id,
+			vaultId: vault.id,
+			itemId: noteItem.id,
 			name: 'live.txt',
 			content: text,
 		});
 		expect(attached.file?.name).toBe('live.txt');
 		const listed = await call<FileInfo[]>(Files.list, {
-			vaultId: scratch().id,
-			itemId: note().id,
+			vaultId: vault.id,
+			itemId: noteItem.id,
 		});
 		const file = listed.find((f) => f.name === 'live.txt');
 		expect(file).toBeDefined();
 		const read = await call<{ content: string }>(Files.read, {
-			vaultId: scratch().id,
-			itemId: note().id,
+			vaultId: vault.id,
+			itemId: noteItem.id,
 			fileId: file?.id,
 			encoding: 'utf8',
 		});
 		expect(read.content === text).toBe(true);
 		await expect(
 			call(Files.delete, {
-				vaultId: scratch().id,
-				itemId: note().id,
+				vaultId: vault.id,
+				itemId: noteItem.id,
 				fileId: file?.id,
 			}),
 		).resolves.toEqual({ success: true });
 		const after = await call<FileInfo[]>(Files.list, {
-			vaultId: scratch().id,
-			itemId: note().id,
+			vaultId: vault.id,
+			itemId: noteItem.id,
 		});
 		expect(after.find((f) => f.id === file?.id)).toBeUndefined();
 	});
@@ -355,19 +311,19 @@ live('1Password added operations (live)', () => {
 		const first = await call<{ item: Item; file?: FileInfo }>(
 			Files.createDocument,
 			{
-				vaultId: scratch().id,
+				vaultId: vault.id,
 				title: `corsair-live-${stamp}-document`,
 				name: 'first.bin',
 				content: Buffer.from([0, 1, 2, 3, 254, 255]).toString('base64'),
 				encoding: 'base64',
 			},
 		);
-		const documentItem = first.item;
+		documentItem = first.item;
 		created.add(documentItem.id);
 		expect(first.item.category).toBe('DOCUMENT');
 		expect(first.file?.document).toBe(true);
 		const firstRead = await call<{ content: string }>(Files.read, {
-			vaultId: scratch().id,
+			vaultId: vault.id,
 			itemId: documentItem.id,
 			fileId: first.file?.id,
 		});
@@ -378,7 +334,7 @@ live('1Password added operations (live)', () => {
 		const replaced = await call<{ item: Item; file?: FileInfo }>(
 			Files.replaceDocument,
 			{
-				vaultId: scratch().id,
+				vaultId: vault.id,
 				itemId: documentItem.id,
 				name: 'second.txt',
 				content: 'second version',
@@ -386,7 +342,7 @@ live('1Password added operations (live)', () => {
 		);
 		expect(replaced.file?.name).toBe('second.txt');
 		const secondRead = await call<{ content: string }>(Files.read, {
-			vaultId: scratch().id,
+			vaultId: vault.id,
 			itemId: documentItem.id,
 			fileId: replaced.file?.id,
 			encoding: 'utf8',
@@ -398,14 +354,14 @@ live('1Password added operations (live)', () => {
 		const policy = await call<{
 			defaultExpiry: string;
 			allowedTypes: string[];
-		}>(Shares.getAccountPolicy, { vaultId: scratch().id, itemId: note().id });
+		}>(Shares.getAccountPolicy, { vaultId: vault.id, itemId: noteItem.id });
 		expect(policy.defaultExpiry).toBeTruthy();
 
 		const recipient = process.env.ONEPASSWORD_TEST_SHARE_RECIPIENT;
 		if (recipient) {
 			const valid = await call<unknown[]>(Shares.validateRecipients, {
-				vaultId: scratch().id,
-				itemId: note().id,
+				vaultId: vault.id,
+				itemId: noteItem.id,
 				recipients: [recipient],
 			});
 			expect(valid).toHaveLength(1);
@@ -419,8 +375,8 @@ live('1Password added operations (live)', () => {
 		const share = await call<{ url: string; oneTimeOnly: boolean }>(
 			Shares.create,
 			{
-				vaultId: scratch().id,
-				itemId: note().id,
+				vaultId: vault.id,
+				itemId: noteItem.id,
 				expireAfter: 'OneHour',
 				oneTimeOnly: true,
 				...(recipient ? { recipients: [recipient] } : {}),
@@ -432,15 +388,15 @@ live('1Password added operations (live)', () => {
 
 	it('items.archive and items.list state filter', async () => {
 		await expect(
-			call(Items.archive, { vaultId: scratch().id, id: note().id }),
+			call(Items.archive, { vaultId: vault.id, id: noteItem.id }),
 		).resolves.toEqual({ success: true });
 		const archived = await call<Item[]>(Items.list, {
-			vaultId: scratch().id,
+			vaultId: vault.id,
 			state: 'archived',
 		});
-		expect(archived.find((i) => i.id === note().id)?.state).toBe('ARCHIVED');
-		const active = await call<Item[]>(Items.list, { vaultId: scratch().id });
-		expect(active.find((i) => i.id === note().id)).toBeUndefined();
+		expect(archived.find((i) => i.id === noteItem.id)?.state).toBe('ARCHIVED');
+		const active = await call<Item[]>(Items.list, { vaultId: vault.id });
+		expect(active.find((i) => i.id === noteItem.id)).toBeUndefined();
 	});
 
 	it('environments.getVariables (only with ONEPASSWORD_TEST_ENVIRONMENT_ID)', async () => {
@@ -457,25 +413,25 @@ live('1Password added operations (live)', () => {
 		const ids = [...created];
 		const results = await call<Array<{ id: string; success: boolean }>>(
 			Items.deleteAll,
-			{ vaultId: scratch().id, ids },
+			{ vaultId: vault.id, ids },
 		);
 		expect(results).toEqual(ids.map((id) => ({ id, success: true })));
 		created.clear();
 		// A deleted item is not active: getAll reports it per item.
 		const gone = await call<Array<{ item?: Item; error?: { type: string } }>>(
 			Items.getAll,
-			{ vaultId: scratch().id, ids: [login().id] },
+			{ vaultId: vault.id, ids: [loginItem.id] },
 		);
 		expect(gone[0]?.item).toBeUndefined();
 		expect(gone[0]?.error).toBeDefined();
 	});
 
 	it('vaults.delete removes the scratch vault', async () => {
-		await expect(call(Vaults.delete, { id: scratch().id })).resolves.toEqual({
+		await expect(call(Vaults.delete, { id: vault.id })).resolves.toEqual({
 			success: true,
 		});
 		vaultDeleted = true;
 		const vaults = await call<Vault[]>(Vaults.list, {});
-		expect(vaults.find((v) => v.id === scratch().id)).toBeUndefined();
+		expect(vaults.find((v) => v.id === vault.id)).toBeUndefined();
 	});
 });

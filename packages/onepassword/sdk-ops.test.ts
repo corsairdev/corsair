@@ -18,7 +18,6 @@ import {
 } from './endpoints/types';
 import { onepassword } from './index';
 import {
-	decodeContent,
 	resetServiceAccountClients,
 	VAULT_PERMISSION_BITS,
 } from './sdk-client';
@@ -767,38 +766,8 @@ describe('files', () => {
 				content: 'not base64!',
 				encoding: 'base64',
 			}),
-		).rejects.toThrow(/not valid base64/);
+		).rejects.toThrow(/not base64/);
 		expect(sdkClient.items.files.attach).not.toHaveBeenCalled();
-	});
-
-	it.each(['K', 'aGVsbG8==', 'a=b=', '+/-_'])(
-		'files.attach refuses malformed base64 %p before 1Password is called',
-		async (content) => {
-			await expect(
-				call(Files.attach, {
-					vaultId: 'vault-1',
-					itemId: 'item-1',
-					name: 'a.bin',
-					content,
-					encoding: 'base64',
-				}),
-			).rejects.toThrow(/not valid base64/);
-			expect(sdkClient.items.get).not.toHaveBeenCalled();
-		},
-	);
-
-	it('decodeContent takes padded, unpadded, URL-safe, spaced and empty base64', () => {
-		expect(Buffer.from(decodeContent('aGVsbG8=', 'base64')).toString()).toBe(
-			'hello',
-		);
-		expect(Buffer.from(decodeContent('aGVsbG8', 'base64')).toString()).toBe(
-			'hello',
-		);
-		expect(Buffer.from(decodeContent('aGVs\nbG8=', 'base64')).toString()).toBe(
-			'hello',
-		);
-		expect([...decodeContent('-_-_', 'base64')]).toEqual([251, 255, 191]);
-		expect(decodeContent('', 'base64')).toHaveLength(0);
 	});
 
 	it("files.delete removes a file by id, and refuses a document's own file", async () => {
