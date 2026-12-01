@@ -1,65 +1,133 @@
-import type { ApiRequestOptions } from 'corsair/http';
-import type { OpenAPIConfig } from 'corsair/http';
+import { AuthMissingError } from 'corsair/core';
+import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
 export class IpdataCoAPIError extends Error {
-	constructor(
-		message: string,
-		public readonly code?: string,
-	) {
+	constructor(message: string) {
 		super(message);
 		this.name = 'IpdataCoAPIError';
 	}
 }
 
-// TODO: Update with your API base URL
-const IPDATACO_API_BASE = 'https://api.example.com';
+export const IPDATACO_API_BASE = 'https://api.ipdata.co';
+export const IPDATACO_EU_API_BASE = 'https://eu-api.ipdata.co';
+export const IPDATA_FREE_API_BASE = 'https://ipdata.free';
 
 export async function makeIpdataCoRequest<T>(
 	endpoint: string,
-	apiKey: string,
+	apiKey: string | undefined,
 	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
+		path?: Record<string, string>;
+		query?: Record<string, string | undefined>;
+		region?: 'global' | 'eu';
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	if (!apiKey) {
+		throw new AuthMissingError('ipdataco', 'api_key');
+	}
 
 	const config: OpenAPIConfig = {
-		BASE: IPDATACO_API_BASE,
-		VERSION: '1.0.0',
+		BASE: options.region === 'eu' ? IPDATACO_EU_API_BASE : IPDATACO_API_BASE,
+		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
-		HEADERS: {
-			'Content-Type': 'application/json',
-			// TODO: Add authentication headers
-			// 'Authorization': \`Bearer \${apiKey}\`
-		},
+		ENCODE_PATH: encodeURIComponent,
+		HEADERS: { Accept: 'application/json' },
 	};
 
 	const requestOptions: ApiRequestOptions = {
-		method,
+		method: 'GET',
 		url: endpoint,
-		body:
-			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
-				: undefined,
-		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
+		path: options.path,
+		query: { ...options.query, 'api-key': apiKey },
 	};
 
 	try {
-		return await request<T>(config, requestOptions);
-	} catch (error) {
-		// Rethrow core's ApiError as is: its status and retryAfter are what the
-		// error handlers match (429 retries) and what core reads to refresh an
-		// OAuth token after a 401. Wrapping it in a new error loses both.
-		if (error instanceof ApiError) throw error;
-		if (error instanceof Error) {
-			throw new IpdataCoAPIError(error.message);
+		return await request<T>(config, requestOptions, {
+			// Provider docs do not specify 429 retry policy. Preserve Retry-After
+			// for callers but do not invent automatic retries or quota semantics.
+			rateLimitConfig: {
+				enabled: true,
+				maxRetries: 0,
+				initialRetryDelay: 0,
+				backoffMultiplier: 1,
+				headerNames: { retryAfter: 'retry-after' },
+			},
+		});
+	} catch (error: unknown) {
+		// The transport rejection may be any value; only safe status metadata is retained.
+		if (error instanceof ApiError) {
+			return Promise.reject(
+				new ApiError(
+					{ method: 'GET', url: endpoint },
+					{
+						url: IPDATACO_API_BASE,
+						ok: false,
+						status: error.status,
+						statusText: `HTTP ${error.status}`,
+						body: {},
+					},
+					`IPdata.co request failed with HTTP ${error.status}`,
+					{
+						retryAfter: error.retryAfter,
+						rateLimitReset: error.rateLimitReset,
+						rateLimitRemaining: error.rateLimitRemaining,
+						rateLimitLimit: error.rateLimitLimit,
+					},
+				),
+			);
 		}
-		throw new IpdataCoAPIError('Unknown error');
+		throw new IpdataCoAPIError('IPdata.co request failed');
+	}
+}
+
+export async function makeIpdataFreeRequest<T>(path: string): Promise<T> {
+	const config: OpenAPIConfig = {
+		BASE: IPDATA_FREE_API_BASE,
+		VERSION: '1',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		ENCODE_PATH: encodeURIComponent,
+		HEADERS: { Accept: 'application/json' },
+	};
+
+	try {
+		return await request<T>(
+			config,
+			{ method: 'GET', url: path },
+			{
+				rateLimitConfig: {
+					enabled: true,
+					maxRetries: 0,
+					initialRetryDelay: 0,
+					backoffMultiplier: 1,
+					headerNames: { retryAfter: 'retry-after' },
+				},
+			},
+		);
+	} catch (error: unknown) {
+		// Provider errors may echo the queried address; retain only safe HTTP metadata.
+		if (error instanceof ApiError) {
+			return Promise.reject(
+				new ApiError(
+					{ method: 'GET', url: '/' },
+					{
+						url: IPDATA_FREE_API_BASE,
+						ok: false,
+						status: error.status,
+						statusText: `HTTP ${error.status}`,
+						body: {},
+					},
+					`IPdata.co free request failed with HTTP ${error.status}`,
+					{
+						retryAfter: error.retryAfter,
+						rateLimitReset: error.rateLimitReset,
+						rateLimitRemaining: error.rateLimitRemaining,
+						rateLimitLimit: error.rateLimitLimit,
+					},
+				),
+			);
+		}
+		throw new IpdataCoAPIError('IPdata.co free request failed');
 	}
 }

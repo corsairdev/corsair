@@ -1,7 +1,17 @@
-import { get as exampleGet } from './example';
+import { lookupAsn } from './asn';
+import { lookupFreeIp } from './free';
+import { lookupIp } from './ip';
 
-export const Example = {
-	get: exampleGet,
+export const Ip = {
+	lookup: lookupIp,
+};
+
+export const Asn = {
+	lookup: lookupAsn,
+};
+
+export const Free = {
+	lookup: lookupFreeIp,
 };
 
 export * from './types';
