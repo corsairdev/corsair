@@ -65,3 +65,14 @@ export function listShape(
 	const envelope = asRecord(raw) ?? {};
 	return { ...envelope, nextPageAfter: nextPageAfter(envelope.data) };
 }
+
+/**
+ * 204 answers no body; success is the 2xx itself, so an empty body becomes
+ * `{deleted: true}`. The docs' redacted body, when it does appear, passes
+ * through unchanged.
+ */
+export function removeShape(
+	raw: unknown, // undefined when the response has no body.
+): unknown {
+	return raw ?? { deleted: true };
+}

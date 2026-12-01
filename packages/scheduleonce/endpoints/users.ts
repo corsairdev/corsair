@@ -1,5 +1,5 @@
 import type { ScheduleonceEndpoints } from '..';
-import { call, listShape } from './call';
+import { call, listShape, removeShape } from './call';
 import {
 	ScheduleonceEndpointInputSchemas as Inputs,
 	ScheduleonceEndpointOutputSchemas as Outputs,
@@ -97,6 +97,7 @@ export const remove: ScheduleonceEndpoints['usersRemove'] = (ctx, input) =>
 			path: `/users/${id}`,
 		}),
 		{
+			shape: removeShape,
 			log: ({ id }) => ({ id, deleted: true }),
 		},
 	);

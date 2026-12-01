@@ -6,13 +6,16 @@ jest.mock('corsair/core', () => {
 import * as bookingCalendars from './endpoints/booking-calendars';
 import * as bookingPages from './endpoints/booking-pages';
 import * as bookings from './endpoints/bookings';
+import { removeShape } from './endpoints/call';
 import * as contacts from './endpoints/contacts';
 import * as eventTypes from './endpoints/event-types';
 import * as masterPages from './endpoints/master-pages';
 import * as teams from './endpoints/teams';
 import { validateKey } from './endpoints/test';
-import type { ScheduleonceEndpointOutputSchemas as Outputs } from './endpoints/types';
-import { SCHEDULEONCE_DEFAULT_LIMIT } from './endpoints/types';
+import {
+	ScheduleonceEndpointOutputSchemas as Outputs,
+	SCHEDULEONCE_DEFAULT_LIMIT,
+} from './endpoints/types';
 import * as users from './endpoints/users';
 import * as webhooks from './endpoints/webhooks';
 import type { ScheduleonceContext } from './index';
@@ -828,5 +831,71 @@ describe('Scheduleonce input validation', () => {
 				before: 'BKNG-NEXT0002',
 			}),
 		).rejects.toThrow(/not both/);
+	});
+
+	it('contacts.create rejects an input with no email and no mobile_phone', async () => {
+		mockFetch(ok(contact));
+
+		await expect(
+			endpoints.contacts.create(makeCtx(), {
+				first_name: 'Carrie',
+				last_name: 'Customer',
+			}),
+		).rejects.toThrow(/At least one of 'email' or 'mobile_phone' is required/);
+	});
+
+	it('contacts.create accepts an input with only first_name, last_name and email', async () => {
+		mockFetch(ok(contact));
+
+		const result = await endpoints.contacts.create(makeCtx(), {
+			first_name: 'Carrie',
+			last_name: 'Customer',
+			email: 'carrie.customer@gmail.com',
+		});
+
+		expect(result.id).toBe('CTC-J4FR05BKEW');
+	});
+});
+
+describe('Scheduleonce remove responses', () => {
+	// DELETE answers 204 with no body; removeShape turns that into
+	// `{deleted: true}` while a redacted body passes through.
+	it('contacts.remove reports deleted for an empty body and keeps a redacted one', () => {
+		const empty = Outputs.contactsRemove.parse(removeShape(undefined));
+		expect(empty.deleted).toBe(true);
+		expect(empty.id).toBeUndefined();
+
+		const redacted = Outputs.contactsRemove.parse(
+			removeShape({ id: 'CTC-J4FR05BKEW', object: 'contact', deleted: true }),
+		);
+		expect(redacted.id).toBe('CTC-J4FR05BKEW');
+		expect(redacted.object).toBe('contact');
+		expect(redacted.deleted).toBe(true);
+	});
+
+	it('users.remove reports deleted for an empty body and keeps a redacted one', () => {
+		const empty = Outputs.usersRemove.parse(removeShape(undefined));
+		expect(empty.deleted).toBe(true);
+		expect(empty.id).toBeUndefined();
+
+		const redacted = Outputs.usersRemove.parse(
+			removeShape({ id: 'USR-FSD423423', object: 'user', deleted: true }),
+		);
+		expect(redacted.id).toBe('USR-FSD423423');
+		expect(redacted.object).toBe('user');
+		expect(redacted.deleted).toBe(true);
+	});
+
+	it('webhooks.remove reports deleted for an empty body and keeps a redacted one', () => {
+		const empty = Outputs.webhooksRemove.parse(removeShape(undefined));
+		expect(empty.deleted).toBe(true);
+		expect(empty.id).toBeUndefined();
+
+		const redacted = Outputs.webhooksRemove.parse(
+			removeShape({ id: 'WHK-7JD9LBVZTQ', object: 'webhook', deleted: true }),
+		);
+		expect(redacted.id).toBe('WHK-7JD9LBVZTQ');
+		expect(redacted.object).toBe('webhook');
+		expect(redacted.deleted).toBe(true);
 	});
 });

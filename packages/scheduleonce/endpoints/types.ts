@@ -750,12 +750,13 @@ const UsersRemoveInputSchema = z.object({
 
 export type UsersRemoveInput = z.input<typeof UsersRemoveInputSchema>;
 
-// Redacted form per the deleted-resources doc.
+// Live probing: DELETE answers 204 with a zero-byte body, so no field is
+// guaranteed; the docs' redacted body, when it does appear, still validates.
 const RemovedSchema = z
 	.object({
-		id: z.string(),
+		id: z.string().nullish(),
 		object: z.string().nullish(),
-		deleted: z.literal(true),
+		deleted: z.boolean().nullish(),
 	})
 	.loose();
 
@@ -1032,55 +1033,67 @@ const ContactsListResponseSchema = listEnvelope(ContactSchema);
 
 export type ContactsListResponse = z.infer<typeof ContactsListResponseSchema>;
 
-const ContactsCreateInputSchema = z.object({
-	first_name: z.string().describe("The contact's first name."),
-	last_name: z.string().describe("The contact's last name."),
-	email: z.string().optional().describe("The contact's email address."),
-	phone: z.string().optional().describe('Phone number in E.164 format.'),
-	mobile_phone: z
-		.string()
-		.optional()
-		.describe('Mobile phone number in E.164 format.'),
-	job_title: z.string().optional(),
-	salutation: z.string().optional(),
-	company: z.string().optional(),
-	company_size: z.string().optional(),
-	employees: z.string().optional().describe("The company's employee count."),
-	street_address: z.string().optional(),
-	city: z.string().optional(),
-	state: z.string().optional().describe('State or province.'),
-	post_code: z.string().optional().describe('Postal code.'),
-	country: z.string().optional(),
-	timezone: z.string().optional(),
-	owner: z
-		.string()
-		.optional()
-		.describe('The ID of the user who owns the contact.'),
-	status: ContactStatusSchema.optional().describe(
-		'Any other value is stored as null by OnceHub.',
-	),
-	has_consent: z
-		.string()
-		.optional()
-		.describe('Whether the contact has given consent. Sent unchanged.'),
-	terms_of_sevice: z
-		.boolean()
-		.optional()
-		.describe('Whether terms of service were accepted.'),
-	custom_fields: z
-		.array(
-			// Custom questions use their own field names as keys, so extra keys
-			// must survive parsing.
-			z
-				.object({
-					name: z.string().optional(),
-					value: z.unknown().optional(), // unknown: caller-defined value.
-				})
-				.loose(),
-		)
-		.optional()
-		.describe('Custom fields associated with the contact.'),
-});
+const ContactsCreateInputSchema = z
+	.object({
+		first_name: z.string().describe("The contact's first name."),
+		last_name: z.string().describe("The contact's last name."),
+		email: z.string().optional().describe("The contact's email address."),
+		phone: z.string().optional().describe('Phone number in E.164 format.'),
+		mobile_phone: z
+			.string()
+			.optional()
+			.describe('Mobile phone number in E.164 format.'),
+		job_title: z.string().optional(),
+		salutation: z.string().optional(),
+		company: z.string().optional(),
+		company_size: z.string().optional(),
+		employees: z.string().optional().describe("The company's employee count."),
+		street_address: z.string().optional(),
+		city: z.string().optional(),
+		state: z.string().optional().describe('State or province.'),
+		post_code: z.string().optional().describe('Postal code.'),
+		country: z.string().optional(),
+		timezone: z.string().optional(),
+		owner: z
+			.string()
+			.optional()
+			.describe('The ID of the user who owns the contact.'),
+		status: ContactStatusSchema.optional().describe(
+			'Any other value is stored as null by OnceHub.',
+		),
+		has_consent: z
+			.string()
+			.optional()
+			.describe('Whether the contact has given consent. Sent unchanged.'),
+		terms_of_sevice: z
+			.boolean()
+			.optional()
+			.describe('Whether terms of service were accepted.'),
+		custom_fields: z
+			.array(
+				// Custom questions use their own field names as keys, so extra keys
+				// must survive parsing.
+				z
+					.object({
+						name: z.string().optional(),
+						value: z.unknown().optional(), // unknown: caller-defined value.
+					})
+					.loose(),
+			)
+			.optional()
+			.describe('Custom fields associated with the contact.'),
+	})
+	// OnceHub answers 400 invalid_request_error without either field, even
+	// though the field docs mark both optional.
+	.superRefine((value, ctx) => {
+		if (!value.email && !value.mobile_phone) {
+			ctx.addIssue({
+				code: 'custom',
+				message: "At least one of 'email' or 'mobile_phone' is required.",
+				path: ['email'],
+			});
+		}
+	});
 
 export type ContactsCreateInput = z.input<typeof ContactsCreateInputSchema>;
 

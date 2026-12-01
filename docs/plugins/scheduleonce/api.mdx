@@ -1002,7 +1002,7 @@ await corsair.scheduleonce.api.contacts.create({ first_name: 'Dana', last_name: 
 | `terms_of_sevice` | `boolean` | No | Whether terms of service were accepted. |
 | `custom_fields` | `object[]` | No | Custom fields associated with the contact. |
 
-`status` takes `Qualified`, `Sales qualified`, `Marketing qualified` or `Disqualified`; any other value is stored as null by OnceHub. `has_consent` is sent unchanged, since the OnceHub docs type it as a string. Custom fields use the question's own field name as the key.
+`status` takes `Qualified`, `Sales qualified`, `Marketing qualified` or `Disqualified`; any other value is stored as null by OnceHub. `has_consent` is sent unchanged, since the OnceHub docs type it as a string. Custom fields use the question's own field name as the key. OnceHub requires at least one of `email` or `mobile_phone`: a create with neither answers 400 invalid_request_error, even though both fields are optional.
 
 <AccordionGroup>
 <Accordion title="custom_fields full type">
@@ -1070,7 +1070,7 @@ await corsair.scheduleonce.api.contacts.create({ first_name: 'Dana', last_name: 
 
 `contacts.delete`
 
-Remove a contact; OnceHub redacts the record and reports deleted: true
+Remove a contact
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1090,9 +1090,13 @@ await corsair.scheduleonce.api.contacts.delete({ id: 'CTC-J4FR05BKEW' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
 | `object` | `string \| null` | No | — |
-| `deleted` | `true` | Yes | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+The API answers 204 with no body; a 2xx response means the contact was deleted, and Corsair reports `deleted: true`.
 
 
 
@@ -1610,7 +1614,7 @@ await corsair.scheduleonce.api.users.create({ email: 'jordan.lee@example.com', f
 
 `users.delete`
 
-Remove a user from the account; OnceHub redacts the record and reports deleted: true
+Remove a user from the account
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1624,7 +1628,7 @@ await corsair.scheduleonce.api.users.delete({ id: 'USR-FSD423423' });
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The user ID, such as USR-FSD423423. |
 
-OnceHub redacts the record and the answer reports `deleted: true`; there is no restore call.
+The API answers 204 with no body; a 2xx response means the user was deleted, and Corsair reports `deleted: true`. There is no restore call.
 
 
 
@@ -1632,9 +1636,9 @@ OnceHub redacts the record and the answer reports `deleted: true`; there is no r
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
 | `object` | `string \| null` | No | — |
-| `deleted` | `true` | Yes | — |
+| `deleted` | `boolean \| null` | No | — |
 
 
 
@@ -2030,9 +2034,13 @@ await corsair.scheduleonce.api.webhooks.delete({ id: 'WHK-7JD9LBVZTQ' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| null` | No | — |
 | `object` | `string \| null` | No | — |
-| `deleted` | `true` | Yes | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+The API answers 204 with no body; a 2xx response means the webhook was deleted, and Corsair reports `deleted: true`.
 
 
 

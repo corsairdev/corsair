@@ -1,5 +1,5 @@
 import type { ScheduleonceEndpoints } from '..';
-import { call, listShape } from './call';
+import { call, listShape, removeShape } from './call';
 import {
 	ScheduleonceEndpointInputSchemas as Inputs,
 	ScheduleonceEndpointOutputSchemas as Outputs,
@@ -79,6 +79,7 @@ export const remove: ScheduleonceEndpoints['webhooksRemove'] = (ctx, input) =>
 			path: `/webhooks/${id}`,
 		}),
 		{
+			shape: removeShape,
 			log: ({ id }) => ({ id, deleted: true }),
 		},
 	);
