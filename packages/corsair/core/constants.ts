@@ -575,6 +575,7 @@ export const BaseProviders = [
 	'penpot',
 	'perigon',
 	'pipelinecrm',
+	'placekey',
 	'placid',
 	'persistiq',
 	'plain',
@@ -1421,6 +1422,7 @@ export const ProviderDisplayNames = {
 	penpot: 'Penpot',
 	perigon: 'Perigon',
 	pipelinecrm: 'Pipeline CRM',
+	placekey: 'Placekey',
 	placid: 'Placid',
 	persistiq: 'PersistIQ',
 	plain: 'Plain',
@@ -2274,6 +2276,7 @@ export type AllProviders =
 	| 'penpot'
 	| 'perigon'
 	| 'pipelinecrm'
+	| 'placekey'
 	| 'placid'
 	| 'persistiq'
 	| 'plain'
