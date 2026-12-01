@@ -130,6 +130,29 @@ describe('IPinfo Lite endpoints', () => {
 		);
 	});
 
+	it('sanitizes invalid batch response errors and does not log response keys', async () => {
+		const ip = '203.0.113.1';
+		mockedRequest.mockResolvedValue({ [ip]: { ip: 42 } });
+
+		let validationError: unknown;
+		try {
+			await Lite.batch(ctx, { ips: [ip] });
+		} catch (error) {
+			validationError = error;
+		}
+
+		expect(validationError).toBeInstanceOf(Error);
+		if (!(validationError instanceof Error)) {
+			throw new Error('Expected malformed batch response to be rejected');
+		}
+		expect(validationError.message).toBe('Invalid IPinfo Lite batch response');
+		expect(validationError.cause).toBeUndefined();
+		expect(
+			`${validationError.message}\n${validationError.stack ?? ''}`,
+		).not.toContain(ip);
+		expect(mockedLogEvent).not.toHaveBeenCalled();
+	});
+
 	it('rejects invalid input before network or event activity', async () => {
 		await expect(Lite.lookup(ctx, { ip: 'not-an-ip' })).rejects.toThrow();
 		await expect(

@@ -48,7 +48,11 @@ export const liteBatch: IpinfoIoEndpoints['liteBatch'] = async (ctx, input) => {
 		method: 'POST',
 		body: parsedInput.ips,
 	});
-	const parsed = IpinfoIoEndpointOutputSchemas.liteBatch.parse(response);
+	const result = IpinfoIoEndpointOutputSchemas.liteBatch.safeParse(response);
+	if (!result.success) {
+		throw new Error('Invalid IPinfo Lite batch response');
+	}
+	const parsed = result.data;
 	await logEventFromContext(
 		ctx,
 		'ipinfoio.lite.batch',

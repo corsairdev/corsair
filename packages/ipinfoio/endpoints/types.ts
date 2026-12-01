@@ -96,9 +96,19 @@ const CoreLookupBaseShape = {
 	is_satellite: z.boolean().optional(),
 };
 
+const BogonLookupResponseSchema = z
+	.object({
+		ip: z.string(),
+		bogon: z.literal(true),
+	})
+	.strict();
+
 // Core is intentionally a separate schema: it does not advertise Plus/Max
 // carrier, place-detail, or anonymity sub-objects.
-export const CoreLookupResponseSchema = z.object(CoreLookupBaseShape).strict();
+export const CoreLookupResponseSchema = z.union([
+	z.object(CoreLookupBaseShape).strict(),
+	BogonLookupResponseSchema,
+]);
 
 const PlusGeoSchema = CoreGeoSchema.extend({
 	dma_code: z.string().optional(),
@@ -154,7 +164,10 @@ const PlusLookupBaseShape = {
 
 // Plus is separate from Core and Max because its geography, carrier, place,
 // and anonymous payloads have their own documented tier contract.
-export const PlusLookupResponseSchema = z.object(PlusLookupBaseShape).strict();
+export const PlusLookupResponseSchema = z.union([
+	z.object(PlusLookupBaseShape).strict(),
+	BogonLookupResponseSchema,
+]);
 
 const MaxPlaceSchema = PlusPlaceSchema.extend({
 	ssid: z.string().optional(),
@@ -186,7 +199,10 @@ const MaxLookupBaseShape = {
 
 // Max adds residential-proxy activity fields and building-level place data;
 // callers with Plus tokens should use PlusLookupResponseSchema instead.
-export const MaxLookupResponseSchema = z.object(MaxLookupBaseShape).strict();
+export const MaxLookupResponseSchema = z.union([
+	z.object(MaxLookupBaseShape).strict(),
+	BogonLookupResponseSchema,
+]);
 
 export const LiteBatchResponseSchema = z.record(
 	z.string(),

@@ -132,14 +132,22 @@ describe('IPinfo.io response schemas', () => {
 		expect(CoreLookupResponseSchema.safeParse(plusResponse).success).toBe(
 			false,
 		);
-		expect(
-			CoreLookupResponseSchema.safeParse({ ...coreResponse, bogon: true })
-				.success,
-		).toBe(false);
+		const bogonResponse = { ip: '127.0.0.1', bogon: true };
+		expect(CoreLookupResponseSchema.safeParse(bogonResponse).success).toBe(
+			true,
+		);
 		expect(PlusLookupResponseSchema.safeParse(plusResponse).success).toBe(true);
 		expect(PlusLookupResponseSchema.safeParse(maxResponse).success).toBe(false);
+		expect(PlusLookupResponseSchema.safeParse(bogonResponse).success).toBe(
+			true,
+		);
 		expect(MaxLookupResponseSchema.safeParse(maxResponse).success).toBe(true);
 		expect(MaxLookupResponseSchema.safeParse(plusResponse).success).toBe(true);
+		expect(MaxLookupResponseSchema.safeParse(bogonResponse).success).toBe(true);
+		expect(
+			CoreLookupResponseSchema.safeParse({ ...bogonResponse, city: 'x' })
+				.success,
+		).toBe(false);
 		expect(MaxLookupResponseSchema.safeParse({ ip: '8.8.8.8' }).success).toBe(
 			false,
 		);
