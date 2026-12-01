@@ -78,7 +78,7 @@ function readPackages(root) {
 // passing as if every version were already marked.
 async function registryMessages(name) {
 	const res = await fetch(
-		`https://registry.npmjs.org/${name.replace('/', '%2f')}`,
+		`https://registry.npmjs.org/${encodeURIComponent(name)}`,
 		{ headers: { accept: 'application/json' } },
 	);
 	if (res.status === 404) return [];
