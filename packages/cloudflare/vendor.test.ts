@@ -827,6 +827,22 @@ describe('review fixes', () => {
 		expect(calls[0]?.method).toBe('POST');
 	});
 
+	it("keeps Cloudflare's Retry-After when stream.create is rate limited", async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(
+			async () =>
+				new Response(JSON.stringify({ success: false, errors: [] }), {
+					status: 429,
+					headers: { 'retry-after': '120' },
+				}),
+		);
+		await expect(
+			endpoint('stream.create')(ctx(), {
+				tus_resumable: '1.0.0',
+				upload_length: 1024,
+			}),
+		).rejects.toMatchObject({ status: 429, retryAfter: 120_000 });
+	});
+
 	it('sends the assets upload session JWT as the bearer token', async () => {
 		reply(201, ok({ jwt: 'completion-token' }));
 		await endpoint('workers.assets.upload')(ctx(), {

@@ -318,6 +318,7 @@ export async function makeCloudflareHeaderRequest(
 					body,
 				},
 				response.statusText || `HTTP ${response.status}`,
+				retryAfterMs(response.headers.get('retry-after')),
 			),
 			ctx.key,
 			target.base,
@@ -330,6 +331,14 @@ export async function makeCloudflareHeaderRequest(
 			names.map((name) => [name, response.headers.get(name)]),
 		),
 	};
+}
+
+/** `Retry-After` in seconds, as core's transport reads it, kept on the error. */
+function retryAfterMs(
+	value: string | null,
+): { retryAfter?: number } | undefined {
+	const seconds = value === null ? Number.NaN : Number.parseInt(value, 10);
+	return Number.isNaN(seconds) ? undefined : { retryAfter: seconds * 1000 };
 }
 
 const REDACTED = '[REDACTED]';
