@@ -1,4 +1,65 @@
 # Display copy for the docs, the catalog, corsair.dev and Hub.
-# `pnpm validate:plugins` fails until the TODO is replaced.
-displayName: "IpinfoIo"
-description: TODO one sentence on what the API is and what this plugin can do with it.
+displayName: "IPinfo.io"
+domain: ipinfo.io
+description: "Look up IP addresses with tier-specific IPinfo Lite, Core, Plus, and Max contracts, including Lite batch enrichment and field lookups."
+recommendedAuth: api_key
+overviewNote: >-
+  Connect an IPinfo API token. The plugin sends it only as the documented
+  `Authorization: Bearer` header; it never uses the token query parameter.
+  `lite.lookup`, `lite.field`, and `lite.batch` use IPinfo Lite, which is
+  available to every user and has unlimited requests. The shared
+  `/lookup/{ip}` route returns the shape associated with your token's plan:
+  call `core.lookup`, `plus.lookup`, or `max.lookup` to validate the
+  corresponding contract. Core, Plus, and Max are paid tiers; a Lite token
+  cannot use `/lookup`. Pass `ip: "me"` or omit `ip` to look up the caller's
+  address. Paid plan quotas are monthly; a 429 retains `Retry-After` but is not
+  automatically retried because IPinfo documents 429 for quota exhaustion.
+apiExamples:
+  lite.lookup:
+    args:
+      ip: "8.8.8.8"
+  lite.field:
+    args:
+      ip: "8.8.8.8"
+      field: country_code
+  lite.batch:
+    args:
+      ips: ["8.8.8.8", "1.1.1.1"]
+  core.lookup:
+    args:
+      ip: "8.8.8.8"
+  plus.lookup:
+    args:
+      ip: "8.8.8.8"
+  max.lookup:
+    args:
+      ip: "8.8.8.8"
+apiNotes:
+  lite.lookup: >-
+    GET https://api.ipinfo.io/lite/{ip}. The response is the Lite country,
+    continent, and ASN shape (or the documented bogon response), not a paid
+    geolocation response. See https://ipinfo.io/developers/lite-api.
+  lite.field: >-
+    GET https://api.ipinfo.io/lite/{ip}/{field}; the documented field set is
+    restricted to `ip`, `asn`, `as_name`, `as_domain`, `country_code`,
+    `country`, `continent_code`, and `continent`. Successful field responses
+    are plaintext. See https://ipinfo.io/developers/lite-api.
+  lite.batch: >-
+    POST https://api.ipinfo.io/batch/lite with a JSON array of 1–1000 IP
+    addresses. Results are keyed by the submitted IP strings. See
+    https://ipinfo.io/developers/batch-enrichment-api.
+  core.lookup: >-
+    GET https://api.ipinfo.io/lookup/{ip}; this operation requires an IPinfo
+    Core token and validates the Core response only. Do not select it for a
+    Plus or Max token: the shared route returns that token's tier-specific
+    shape. See https://ipinfo.io/developers/core-api.
+  plus.lookup: >-
+    GET https://api.ipinfo.io/lookup/{ip}; this operation requires an IPinfo
+    Plus token and validates Plus geography, carrier, privacy, and place
+    fields. See https://ipinfo.io/developers/plus-api.
+  max.lookup: >-
+    GET https://api.ipinfo.io/lookup/{ip}; this operation requires an IPinfo
+    Max token and validates Max residential-proxy signals and full place
+    fields. The OpenAPI response requires `geo`, `as`, and `anonymous` objects;
+    their nested fields may be omitted. Places data is opt-in in the IPinfo
+    dashboard. See https://ipinfo.io/developers/max-api.

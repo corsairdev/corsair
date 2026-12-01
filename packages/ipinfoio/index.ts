@@ -1,40 +1,34 @@
 import type {
+	AuthTypes,
 	BindEndpoints,
-	BindWebhooks,
 	CorsairEndpoint,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
-	CorsairWebhook,
 	KeyBuilderContext,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
-	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
-import type { AuthTypes } from 'corsair/core';
-import type { IpinfoIoEndpointInputs, IpinfoIoEndpointOutputs } from './endpoints/types';
-import { IpinfoIoEndpointInputSchemas, IpinfoIoEndpointOutputSchemas } from './endpoints/types';
+import { AuthMissingError } from 'corsair/core';
+import { Core, Lite, Max, Plus } from './endpoints';
 import type {
-	IpinfoIoWebhookOutputs,
-	ExampleEvent,
-} from './webhooks/types';
-import { ExampleEventSchema } from './webhooks/types';
-import { Example } from './endpoints';
-import { IpinfoIoSchema } from './schema';
-import { ExampleWebhooks } from './webhooks';
+	IpinfoIoEndpointInputs,
+	IpinfoIoEndpointOutputs,
+} from './endpoints/types';
+import {
+	IpinfoIoEndpointInputSchemas,
+	IpinfoIoEndpointOutputSchemas,
+} from './endpoints/types';
 import { errorHandlers } from './error-handlers';
-import { matchIpinfoIoTenantWebhook } from './webhooks/tenant-matcher';
-import { resolveIpinfoIoOAuthWebhookTenantLink } from './webhooks/oauth-tenant-link';
+import { IpinfoIoSchema } from './schema';
 
 export type IpinfoIoPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key'>;
 	key?: string;
-	webhookSecret?: string;
 	hooks?: InternalIpinfoIoPlugin['hooks'];
-	webhookHooks?: InternalIpinfoIoPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof ipinfoIoEndpointsNested>;
 };
@@ -44,83 +38,115 @@ export type IpinfoIoContext = CorsairPluginContext<
 	IpinfoIoPluginOptions
 >;
 
-export type IpinfoIoKeyBuilderContext = KeyBuilderContext<IpinfoIoPluginOptions>;
+export type IpinfoIoKeyBuilderContext =
+	KeyBuilderContext<IpinfoIoPluginOptions>;
 
-export type IpinfoIoBoundEndpoints = BindEndpoints<typeof ipinfoIoEndpointsNested>;
-
-type IpinfoIoEndpoint<
-	K extends keyof IpinfoIoEndpointOutputs,
-> = CorsairEndpoint<
-	IpinfoIoContext,
-	IpinfoIoEndpointInputs[K],
-	IpinfoIoEndpointOutputs[K]
+export type IpinfoIoBoundEndpoints = BindEndpoints<
+	typeof ipinfoIoEndpointsNested
 >;
 
+type IpinfoIoEndpoint<K extends keyof IpinfoIoEndpointOutputs> =
+	CorsairEndpoint<
+		IpinfoIoContext,
+		IpinfoIoEndpointInputs[K],
+		IpinfoIoEndpointOutputs[K]
+	>;
+
 export type IpinfoIoEndpoints = {
-	exampleGet: IpinfoIoEndpoint<'exampleGet'>;
+	liteLookup: IpinfoIoEndpoint<'liteLookup'>;
+	liteField: IpinfoIoEndpoint<'liteField'>;
+	liteBatch: IpinfoIoEndpoint<'liteBatch'>;
+	coreLookup: IpinfoIoEndpoint<'coreLookup'>;
+	plusLookup: IpinfoIoEndpoint<'plusLookup'>;
+	maxLookup: IpinfoIoEndpoint<'maxLookup'>;
 };
-
-type IpinfoIoWebhook<
-	K extends keyof IpinfoIoWebhookOutputs,
-	TEvent,
-> = CorsairWebhook<IpinfoIoContext, TEvent, IpinfoIoWebhookOutputs[K]>;
-
-export type IpinfoIoWebhooks = {
-	example: IpinfoIoWebhook<'example', ExampleEvent>;
-};
-
-export type IpinfoIoBoundWebhooks = BindWebhooks<IpinfoIoWebhooks>;
 
 const ipinfoIoEndpointsNested = {
-	example: {
-		get: Example.get,
+	lite: {
+		lookup: Lite.lookup,
+		field: Lite.field,
+		batch: Lite.batch,
 	},
-} as const;
-
-const ipinfoIoWebhooksNested = {
-	example: {
-		example: ExampleWebhooks.example,
+	core: {
+		lookup: Core.lookup,
+	},
+	plus: {
+		lookup: Plus.lookup,
+	},
+	max: {
+		lookup: Max.lookup,
 	},
 } as const;
 
 export const ipinfoIoEndpointSchemas = {
-	'example.get': {
-		input: IpinfoIoEndpointInputSchemas.exampleGet,
-		output: IpinfoIoEndpointOutputSchemas.exampleGet,
+	'lite.lookup': {
+		input: IpinfoIoEndpointInputSchemas.liteLookup,
+		output: IpinfoIoEndpointOutputSchemas.liteLookup,
 	},
-} as const satisfies RequiredPluginEndpointSchemas<typeof ipinfoIoEndpointsNested>;
-
-const ipinfoIoWebhookSchemas = {
-	'example.example': {
-		description: 'An example webhook event',
-		payload: ExampleEventSchema,
-		response: ExampleEventSchema,
+	'lite.field': {
+		input: IpinfoIoEndpointInputSchemas.liteField,
+		output: IpinfoIoEndpointOutputSchemas.liteField,
 	},
-} as const satisfies RequiredPluginWebhookSchemas<typeof ipinfoIoWebhooksNested>;
+	'lite.batch': {
+		input: IpinfoIoEndpointInputSchemas.liteBatch,
+		output: IpinfoIoEndpointOutputSchemas.liteBatch,
+	},
+	'core.lookup': {
+		input: IpinfoIoEndpointInputSchemas.coreLookup,
+		output: IpinfoIoEndpointOutputSchemas.coreLookup,
+	},
+	'plus.lookup': {
+		input: IpinfoIoEndpointInputSchemas.plusLookup,
+		output: IpinfoIoEndpointOutputSchemas.plusLookup,
+	},
+	'max.lookup': {
+		input: IpinfoIoEndpointInputSchemas.maxLookup,
+		output: IpinfoIoEndpointOutputSchemas.maxLookup,
+	},
+} as const satisfies RequiredPluginEndpointSchemas<
+	typeof ipinfoIoEndpointsNested
+>;
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
 const ipinfoIoEndpointMeta = {
-	'example.get': {
+	'lite.lookup': {
 		riskLevel: 'read',
-		description: 'Get an example resource by ID',
+		description: 'Look up country, continent, and ASN data with IPinfo Lite',
+	},
+	'lite.field': {
+		riskLevel: 'read',
+		description: 'Read one documented field from the IPinfo Lite response',
+	},
+	'lite.batch': {
+		riskLevel: 'read',
+		description: 'Batch up to 1000 IPinfo Lite lookups in one request',
+	},
+	'core.lookup': {
+		riskLevel: 'read',
+		description:
+			'Look up an IP address using the IPinfo Core response contract',
+	},
+	'plus.lookup': {
+		riskLevel: 'read',
+		description:
+			'Look up an IP address using the IPinfo Plus response contract',
+	},
+	'max.lookup': {
+		riskLevel: 'read',
+		description: 'Look up an IP address using the IPinfo Max response contract',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof ipinfoIoEndpointsNested>;
 
 export const ipinfoIoAuthConfig = {
-	api_key: {
-		account: ['tenant_external_id'] as const,
-	},
-	oauth_2: {
-		account: ['tenant_external_id'] as const,
-	},
+	api_key: {},
 } as const satisfies PluginAuthConfig;
 
 export type BaseIpinfoIoPlugin<T extends IpinfoIoPluginOptions> = CorsairPlugin<
 	'ipinfoio',
 	typeof IpinfoIoSchema,
 	typeof ipinfoIoEndpointsNested,
-	typeof ipinfoIoWebhooksNested,
+	Record<string, never>,
 	T,
 	typeof defaultAuthType
 >;
@@ -137,66 +163,42 @@ export function ipinfoio<const T extends IpinfoIoPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+
 	return {
 		id: 'ipinfoio',
 		authConfig: ipinfoIoAuthConfig,
 		schema: IpinfoIoSchema,
-		options: options,
+		options,
 		hooks: options.hooks,
-		webhookHooks: options.webhookHooks,
 		endpoints: ipinfoIoEndpointsNested,
-		webhooks: ipinfoIoWebhooksNested,
+		// IPinfo documents no inbound webhook contract for these lookup APIs.
+		webhooks: {},
 		endpointMeta: ipinfoIoEndpointMeta,
 		endpointSchemas: ipinfoIoEndpointSchemas,
-		webhookSchemas: ipinfoIoWebhookSchemas,
-		pluginWebhookMatcher: (request) => {
-			const headers = request.headers;
-			// TODO: Update to match your webhook signature headers
-			return 'x-ipinfoio-signature' in headers;
-		},
-		pluginTenantWebhookMatcher: matchIpinfoIoTenantWebhook,
-		oauthWebhookTenantLinkResolver: resolveIpinfoIoOAuthWebhookTenantLink,
 		errorHandlers: {
 			...errorHandlers,
 			...options.errorHandlers,
 		},
 		keyBuilder: async (ctx: IpinfoIoKeyBuilderContext, source) => {
-			if (source === 'webhook' && options.webhookSecret) {
-				return options.webhookSecret;
-			}
-
-			if (source === 'webhook') {
-				const res = await ctx.keys.get_webhook_signature();
-				return res ?? '';
-			}
-
-			if (source === 'endpoint' && options.key) {
-				return options.key;
-			}
-
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
-				const res = await ctx.keys.get_api_key();
-				return res ?? '';
-			}
-
-			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
-				const res = await ctx.keys.get_access_token();
-				return res ?? '';
-			}
-
-			return '';
+			if (source !== 'endpoint') return '';
+			if (options.key) return options.key;
+			if (!ctx.keys) throw new AuthMissingError('ipinfoio', 'api_key');
+			const apiKey = await ctx.keys.get_api_key();
+			if (!apiKey) throw new AuthMissingError('ipinfoio', 'api_key');
+			return apiKey;
 		},
 	} satisfies InternalIpinfoIoPlugin;
 }
 
 export type {
-	ExampleEvent,
-	IpinfoIoWebhookOutputs,
-} from './webhooks/types';
-
-export type {
+	CoreLookupResponse,
 	IpinfoIoEndpointInputs,
 	IpinfoIoEndpointOutputs,
-	ExampleGetInput,
-	ExampleGetResponse,
+	IpLookupInput,
+	LiteBatchInput,
+	LiteBatchResponse,
+	LiteFieldInput,
+	LiteLookupResponse,
+	MaxLookupResponse,
+	PlusLookupResponse,
 } from './endpoints/types';
