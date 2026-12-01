@@ -45,6 +45,7 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import { resolvePluginDocsUrl } from './plugin-docs-urls.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -70,6 +71,8 @@ type PluginDocsFile = {
 	description?: string;
 	/** Brand website hostname for plugin icons (see scripts/plugin-icon-domains.ts). */
 	domain?: string;
+	/** The vendor's developer docs (see scripts/plugin-docs-urls.ts). */
+	docsUrl?: string;
 };
 
 type PackageJson = { name?: string; description?: string; version?: string };
@@ -286,6 +289,10 @@ async function buildPluginEntry(
 		humanizePluginId(pluginId);
 	const description =
 		docsConfig.description?.trim() ?? pkg.description?.trim() ?? undefined;
+	const docsUrl = resolvePluginDocsUrl(
+		pluginId,
+		typeof docsConfig.docsUrl === 'string' ? docsConfig.docsUrl : undefined,
+	);
 
 	const webhooks = hidesPlaceholderWebhooks(data.webhooks, pluginId)
 		? []
@@ -321,6 +328,7 @@ async function buildPluginEntry(
 		authTypes,
 		...(defaultAuthType ? { defaultAuthType } : {}),
 		counts: { api: api.length, webhooks: webhooks.length, db: db.length },
+		...(docsUrl ? { docsUrl } : {}),
 		auth,
 		api,
 		webhooks,
@@ -337,6 +345,7 @@ function toSummary(entry: PluginEntry) {
 		authTypes,
 		defaultAuthType,
 		counts,
+		docsUrl,
 	} = entry;
 	return {
 		id,
@@ -346,6 +355,7 @@ function toSummary(entry: PluginEntry) {
 		authTypes,
 		defaultAuthType,
 		counts,
+		...(docsUrl ? { docsUrl } : {}),
 	};
 }
 
