@@ -80,6 +80,15 @@ describe('IP lookup schemas', () => {
 	it('matches a documented full response and nullable location fields', () => {
 		expect(IpLookupResponseSchema.safeParse(response).success).toBe(true);
 		expect(
+			IpLookupResponseSchema.safeParse({ ...response, carrier: null }).success,
+		).toBe(true);
+		expect(
+			IpLookupResponseSchema.safeParse({
+				...response,
+				carrier: { name: 'Verizon', mcc: '310', mnc: '004' },
+			}).success,
+		).toBe(true);
+		expect(
 			IpLookupResponseSchema.safeParse({ city: 'Mountain View' }).success,
 		).toBe(true);
 		expect(IpLookupResponseSchema.safeParse({}).success).toBe(false);
@@ -95,7 +104,20 @@ describe('IP lookup schemas', () => {
 
 	it('allows only documented field names in the filtering query', () => {
 		expect(IPDATA_FIELDS).toContain('threat');
-		expect(IPDATA_FIELDS).not.toContain('is_satellite');
+		expect(IPDATA_FIELDS).toContain('is_satellite');
+		expect(IPDATA_FIELDS).toContain('is_leased');
+		expect(
+			IpLookupInputSchema.safeParse({
+				ip: '8.8.8.8',
+				fields: 'is_satellite,is_leased',
+			}).success,
+		).toBe(true);
+		expect(
+			IpLookupInputSchema.safeParse({
+				ip: '8.8.8.8',
+				fields: 'is_satellite,unknown',
+			}).success,
+		).toBe(false);
 		expect(IPDATA_FIELDS).not.toContain('region_type');
 	});
 });

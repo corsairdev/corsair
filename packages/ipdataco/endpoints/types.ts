@@ -27,6 +27,8 @@ export const IPDATA_FIELDS = [
 	'threat',
 	'count',
 	'is_anycast',
+	'is_satellite',
+	'is_leased',
 ] as const;
 
 const IPDATA_FIELD_SET = new Set<string>(IPDATA_FIELDS);
@@ -168,7 +170,7 @@ const IpResponseFieldsSchema = z
 		emoji_unicode: z.string().optional(),
 		asn: BasicAsnSchema.optional(),
 		company: CompanySchema.optional(),
-		carrier: CarrierSchema.optional(),
+		carrier: CarrierSchema.nullable().optional(),
 		languages: z.array(LanguageSchema).optional(),
 		currency: CurrencySchema.optional(),
 		time_zone: TimeZoneSchema.optional(),
