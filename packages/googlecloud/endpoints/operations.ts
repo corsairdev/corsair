@@ -5,6 +5,7 @@ import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { GoogleCloudRequest } from '../client';
 import {
 	encodeGoogleCloudPathValue,
+	GOOGLECLOUD_DOWNLOAD_MAX_BYTES,
 	GOOGLECLOUD_UPLOAD_MAX_BYTES,
 	GOOGLECLOUD_UPLOAD_TIMEOUT_MS,
 	makeGoogleCloudRequest,
@@ -142,6 +143,62 @@ export function fileNameFor(
 }
 
 /**
+ * A multipart/related upload body: the JSON metadata, then the bytes
+ * (https://cloud.google.com/storage/docs/uploading-objects#uploading-an-object).
+ */
+// `unknown` because the metadata is the operation's validated body.
+export function multipartRelated(metadata: unknown, media: Blob): Blob {
+	// Blob lower-cases its type, so the boundary is lower-case hex.
+	const boundary = `corsair-${crypto.randomUUID().replace(/-/g, '')}`;
+	return new Blob(
+		[
+			`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
+			JSON.stringify(metadata),
+			`\r\n--${boundary}\r\nContent-Type: ${media.type || 'application/octet-stream'}\r\n\r\n`,
+			media,
+			`\r\n--${boundary}--`,
+		],
+		{ type: `multipart/related; boundary=${boundary}` },
+	);
+}
+
+function tooLargeToDownload(id: string): Error {
+	return new Error(
+		`Google Cloud ${id}: the object is larger than the ${GOOGLECLOUD_DOWNLOAD_MAX_BYTES / (1024 * 1024)} MB download limit; read it with a signed URL instead`,
+	);
+}
+
+/**
+ * Reads the object's metadata first: refuses one over the download limit
+ * before any bytes are buffered, and pins the download to that generation
+ * so a larger object written in between isn't fetched instead.
+ */
+async function pinDownloadSize(
+	ctx: Parameters<typeof makeGoogleCloudRequest>[0],
+	id: string,
+	request: GoogleCloudRequest,
+): Promise<void> {
+	const { alt: _alt, ...query } = request.query ?? {};
+	const meta = await makeGoogleCloudRequest(ctx, {
+		...request,
+		query: { ...query, fields: 'size,generation' },
+	});
+	const fields =
+		typeof meta === 'object' && meta !== null
+			? // `unknown` because the metadata is untrusted JSON until checked.
+				(meta as Record<string, unknown>)
+			: {};
+	const size = Number(fields.size);
+	if (!Number.isFinite(size)) {
+		throw new Error(`Google Cloud ${id}: the object's size could not be read`);
+	}
+	if (size > GOOGLECLOUD_DOWNLOAD_MAX_BYTES) throw tooLargeToDownload(id);
+	if (typeof fields.generation === 'string' && request.query) {
+		request.query.generation = fields.generation;
+	}
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path or query string as the spec says, and
  * everything else is the request body.
@@ -213,18 +270,17 @@ export function createGoogleCloudOperation<Id extends GoogleCloudOperationId>(
 		const api = googlecloudApis[operation.api];
 		let base = api?.baseUrl ?? '';
 		let path = operation.path.replace(/\{\+/g, '{');
+		// Body fields sent with a file (an object's contentType, an artifact's
+		// packageId and versionId) go up with the bytes in one multipart request.
+		const metadata = hasBodyRoot ? bodyRoot : body;
+		const hasMetadata = hasBodyRoot
+			? bodyRoot !== undefined && bodyRoot !== null
+			: Object.keys(body).length > 0;
 		if (upload !== undefined && operation.uploadPath) {
 			// Upload paths start at the host root (/upload/storage/v1/...).
 			base = api?.rootUrl ?? '';
 			path = operation.uploadPath.replace(/\{\+/g, '{');
-			query.uploadType = 'media';
-			if (Object.keys(body).length > 0) {
-				// A media upload carries only the bytes: metadata sent along would
-				// be dropped without a word, so it is refused instead.
-				throw new Error(
-					`Google Cloud ${id} with \`file\` takes only the bytes and the query fields; set ${Object.keys(body).join(', ')} afterwards with the matching patch operation (storage.objects.patch for an object)`,
-				);
-			}
+			query.uploadType = hasMetadata ? 'multipart' : 'media';
 		}
 
 		const request: GoogleCloudRequest = {
@@ -246,9 +302,10 @@ export function createGoogleCloudOperation<Id extends GoogleCloudOperationId>(
 				maxBytes: GOOGLECLOUD_UPLOAD_MAX_BYTES,
 				fallbackName: 'file',
 			});
-			request.body = new Blob([resolved.file], {
+			const media = new Blob([resolved.file], {
 				type: resolved.file.type || 'application/octet-stream',
 			});
+			request.body = hasMetadata ? multipartRelated(metadata, media) : media;
 			request.timeoutMs = GOOGLECLOUD_UPLOAD_TIMEOUT_MS;
 		} else if (operation.request === 'json') {
 			request.body = hasBodyRoot ? bodyRoot : body;
@@ -257,10 +314,17 @@ export function createGoogleCloudOperation<Id extends GoogleCloudOperationId>(
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (operation.response === 'file') {
+			if (operation.forcedQuery?.alt === 'media') {
+				await pinDownloadSize(ctx, id, request);
+			}
 			request.responseType = 'binary';
 			const binary = await makeGoogleCloudRequest(ctx, request);
 			if (!isBinaryResponse(binary))
 				throw new Error('Google Cloud returned no file');
+			// The size was checked first; this guards a server that answers more.
+			if (binary.bytes.byteLength > GOOGLECLOUD_DOWNLOAD_MAX_BYTES) {
+				throw tooLargeToDownload(id);
+			}
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(parsedInput.data, binary.contentType),
 			});

@@ -320,12 +320,15 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.aptArtifac
 
 `artifactRegistry.locations.repositories.aptArtifacts.upload`
 
-Directly uploads an Apt artifact. The returned Operation will complete once the resources are uploaded; pass `file` to upload the bytes
+Directly uploads an Apt artifact. The returned Operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)
 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.artifactRegistry.locations.repositories.aptArtifacts.upload({ parent: 'projects/demo-project/locations/us-central1/repositories/docker' });
+await corsair.googlecloud.api.artifactRegistry.locations.repositories.aptArtifacts.upload({
+	parent: 'projects/demo-project/locations/us-central1/repositories/docker',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'hello.txt', contentType: 'text/plain' },
+});
 ```
 
 **Input**
@@ -334,7 +337,7 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.aptArtifac
 |------|------|----------|-------------|
 | `parent` | `string` | Yes | The name of the parent resource where the artifacts will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. |
 | `body` | `object` | No | The request to upload an artifact. |
-| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+| `file` | `string \| object \| custom` | Yes | The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -643,7 +646,12 @@ Creates a repository. The returned Operation will finish once the repository has
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.artifactRegistry.locations.repositories.create({ parent: 'projects/demo-project/locations/us-central1' });
+await corsair.googlecloud.api.artifactRegistry.locations.repositories.create({
+	parent: 'projects/demo-project/locations/us-central1',
+	repositoryId: 'docker',
+	format: 'DOCKER',
+	description: 'Container images',
+});
 ```
 
 **Input**
@@ -1298,12 +1306,15 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.files.patc
 
 `artifactRegistry.locations.repositories.files.upload`
 
-Directly uploads a file to a repository. The returned Operation will complete once the resources are uploaded; pass `file` to upload the bytes
+Directly uploads a file to a repository. The returned Operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)
 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.artifactRegistry.locations.repositories.files.upload({ parent: 'projects/demo-project/locations/us-central1/repositories/docker' });
+await corsair.googlecloud.api.artifactRegistry.locations.repositories.files.upload({
+	parent: 'projects/demo-project/locations/us-central1/repositories/docker',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'hello.txt', contentType: 'text/plain' },
+});
 ```
 
 **Input**
@@ -1313,7 +1324,7 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.files.uplo
 | `parent` | `string` | Yes | Required. The resource name of the repository where the file will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. |
 | `fileType` | `ATTACHMENT \| ARTIFACT` | No | Optional. The type of the file to upload. Defaulting to ATTACHMENT if not specified. |
 | `fileId` | `string` | No | Optional. The ID of the file. If left empty will default to sha256 digest of the content uploaded. |
-| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+| `file` | `string \| object \| custom` | Yes | The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -1367,12 +1378,15 @@ string | {
 
 `artifactRegistry.locations.repositories.genericArtifacts.upload`
 
-Directly uploads a Generic artifact. The returned operation will complete once the resources are uploaded; pass `file` to upload the bytes
+Directly uploads a Generic artifact. The returned operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)
 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.artifactRegistry.locations.repositories.genericArtifacts.upload({ parent: 'projects/demo-project/locations/us-central1/repositories/docker' });
+await corsair.googlecloud.api.artifactRegistry.locations.repositories.genericArtifacts.upload({
+	parent: 'projects/demo-project/locations/us-central1/repositories/docker',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'hello.txt', contentType: 'text/plain' },
+});
 ```
 
 **Input**
@@ -1384,7 +1398,7 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.genericArt
 | `packageId` | `string` | No | The ID of the package of the generic artifact. If the package does not exist, a new package will be created. The `package_id` should start and end with a letter or number, only contain letters, numbers, hyphens, underscores, and periods, and not exceed 256 characters. |
 | `versionId` | `string` | No | The ID of the version of the generic artifact. If the version does not exist, a new version will be created. The version_id must start and end with a letter or number, can only contain lowercase letters, numbers, the following characters [-.+~:], i.e.[a-z0-9-.+~:] and cannot exceed a total of 128 characters. Creating a version called `latest` is not allowed. |
 | `filename` | `string` | No | The name of the file of the generic artifact to be uploaded. E.g. `example-file.zip` The filename is limited to letters, numbers, and url safe characters, i.e. [a-zA-Z0-9-_.~@]. |
-| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+| `file` | `string \| object \| custom` | Yes | The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -1680,12 +1694,15 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.getIamPoli
 
 `artifactRegistry.locations.repositories.goModules.upload`
 
-Directly uploads a Go module. The returned Operation will complete once the Go module is uploaded; pass `file` to upload the bytes
+Directly uploads a Go module. The returned Operation will complete once the Go module is uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)
 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.artifactRegistry.locations.repositories.goModules.upload({ parent: 'projects/demo-project/locations/us-central1/repositories/docker' });
+await corsair.googlecloud.api.artifactRegistry.locations.repositories.goModules.upload({
+	parent: 'projects/demo-project/locations/us-central1/repositories/docker',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'hello.txt', contentType: 'text/plain' },
+});
 ```
 
 **Input**
@@ -1694,7 +1711,7 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.goModules.
 |------|------|----------|-------------|
 | `parent` | `string` | Yes | The resource name of the repository where the Go module will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. |
 | `body` | `object` | No | The request to upload a Go module. |
-| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+| `file` | `string \| object \| custom` | Yes | The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -1816,12 +1833,15 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.googetArti
 
 `artifactRegistry.locations.repositories.googetArtifacts.upload`
 
-Directly uploads a GooGet artifact. The returned Operation will complete once the resources are uploaded; pass `file` to upload the bytes
+Directly uploads a GooGet artifact. The returned Operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)
 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.artifactRegistry.locations.repositories.googetArtifacts.upload({ parent: 'projects/demo-project/locations/us-central1/repositories/docker' });
+await corsair.googlecloud.api.artifactRegistry.locations.repositories.googetArtifacts.upload({
+	parent: 'projects/demo-project/locations/us-central1/repositories/docker',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'hello.txt', contentType: 'text/plain' },
+});
 ```
 
 **Input**
@@ -1830,7 +1850,7 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.googetArti
 |------|------|----------|-------------|
 | `parent` | `string` | Yes | The name of the parent resource where the artifacts will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. |
 | `body` | `object` | No | The request to upload an artifact. |
-| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+| `file` | `string \| object \| custom` | Yes | The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -1892,12 +1912,15 @@ string | {
 
 `artifactRegistry.locations.repositories.kfpArtifacts.upload`
 
-Directly uploads a KFP artifact. The returned Operation will complete once the resource is uploaded; pass `file` to upload the bytes
+Directly uploads a KFP artifact. The returned Operation will complete once the resource is uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)
 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.artifactRegistry.locations.repositories.kfpArtifacts.upload({ parent: 'projects/demo-project/locations/us-central1/repositories/docker' });
+await corsair.googlecloud.api.artifactRegistry.locations.repositories.kfpArtifacts.upload({
+	parent: 'projects/demo-project/locations/us-central1/repositories/docker',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'hello.txt', contentType: 'text/plain' },
+});
 ```
 
 **Input**
@@ -1907,7 +1930,7 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.kfpArtifac
 | `parent` | `string` | Yes | The resource name of the repository where the KFP artifact will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. |
 | `tags` | `string[]` | No | Tags to be created with the version. |
 | `description` | `string` | No | Description of the package version. |
-| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+| `file` | `string \| object \| custom` | Yes | The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -2635,7 +2658,7 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.packages.t
 
 Deletes multiple versions across a repository. The returned operation will complete once the versions have been deleted
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.googlecloud.api.artifactRegistry.locations.repositories.packages.versions.batchDelete({ parent: 'projects/demo-project/locations/us-central1/repositories/docker/packages/api' });
@@ -3954,12 +3977,15 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.yumArtifac
 
 `artifactRegistry.locations.repositories.yumArtifacts.upload`
 
-Directly uploads a Yum artifact. The returned Operation will complete once the resources are uploaded; pass `file` to upload the bytes
+Directly uploads a Yum artifact. The returned Operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)
 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.artifactRegistry.locations.repositories.yumArtifacts.upload({ parent: 'projects/demo-project/locations/us-central1/repositories/docker' });
+await corsair.googlecloud.api.artifactRegistry.locations.repositories.yumArtifacts.upload({
+	parent: 'projects/demo-project/locations/us-central1/repositories/docker',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'hello.txt', contentType: 'text/plain' },
+});
 ```
 
 **Input**
@@ -3968,7 +3994,7 @@ await corsair.googlecloud.api.artifactRegistry.locations.repositories.yumArtifac
 |------|------|----------|-------------|
 | `parent` | `string` | Yes | The name of the parent resource where the artifacts will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. |
 | `body` | `object` | No | The request to upload an artifact. |
-| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+| `file` | `string \| object \| custom` | Yes | The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -4806,7 +4832,7 @@ await corsair.googlecloud.api.billing.organizations.billingAccounts.list({ paren
 
 Changes which parent organization a billing account belongs to
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.billing.organizations.billingAccounts.move({ destinationParent: 'organizations/123456789012', name: 'billingAccounts/000000-000000-000000' });
@@ -5752,7 +5778,7 @@ Cancels a build in progress. Note: This method only cancels builds in the "globa
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.build.builds.cancel({ projectId: 'demo-project', id: 'x1' });
+await corsair.googlecloud.api.build.builds.cancel({ projectId: 'demo-project', id: '1' });
 ```
 
 **Input**
@@ -6251,7 +6277,7 @@ Record<string, {
 
 Starts a build with the specified configuration. This method returns a long-running `Operation`, which includes the build ID
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.build.builds.create({ projectId: 'demo-project' });
@@ -6532,7 +6558,7 @@ Returns information about a previously requested build. The `Build` that is retu
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.build.builds.get({ projectId: 'demo-project', id: 'x1' });
+await corsair.googlecloud.api.build.builds.get({ projectId: 'demo-project', id: '1' });
 ```
 
 **Input**
@@ -7443,10 +7469,10 @@ await corsair.googlecloud.api.build.builds.list({ projectId: 'demo-project' });
 
 Creates a new build based on the specified build. Note: This method only creates builds in the "global" region when using the legacy resource path projects/&#123;project_id&#125;/builds/&#123;id&#125;:retry
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.build.builds.retry({ id: 'x1', projectId: 'demo-project' });
+await corsair.googlecloud.api.build.builds.retry({ id: '1', projectId: 'demo-project' });
 ```
 
 **Input**
@@ -8845,7 +8871,7 @@ Record<string, {
 
 Starts a build with the specified configuration. This method returns a long-running `Operation`, which includes the build ID
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.build.locations.builds.create({ parent: 'projects/demo-project/locations/us-central1' });
@@ -10037,7 +10063,7 @@ await corsair.googlecloud.api.build.locations.builds.list({ parent: 'projects/de
 
 Creates a new build based on the specified build. Note: This method only creates builds in the "global" region when using the legacy resource path projects/&#123;project_id&#125;/builds/&#123;id&#125;:retry
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.build.locations.builds.retry({ name: 'projects/demo-project/locations/us-central1/builds/b1a2c3' });
@@ -13681,7 +13707,7 @@ await corsair.googlecloud.api.build.locations.triggers.patch({ resourceName: 'pr
 
 Runs a `BuildTrigger` at a particular source revision. To run a regional or global trigger, use the POST request that includes the location endpoint in the path (ex. v1/projects/&#123;projectId&#125;/locations/&#123;region&#125;/triggers/&#123;triggerId&#125;:run)
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.build.locations.triggers.run({ name: 'projects/demo-project/locations/us-central1/triggers/deploy-main' });
@@ -15164,7 +15190,7 @@ Deletes a `BuildTrigger` by its project ID and trigger ID. Note: This method onl
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.build.triggers.delete({ projectId: 'demo-project', triggerId: 'x1' });
+await corsair.googlecloud.api.build.triggers.delete({ projectId: 'demo-project', triggerId: 'deploy-main' });
 ```
 
 **Input**
@@ -15196,7 +15222,7 @@ Returns information about a `BuildTrigger`. Note: This method only gets triggers
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.build.triggers.get({ projectId: 'demo-project', triggerId: 'x1' });
+await corsair.googlecloud.api.build.triggers.get({ projectId: 'demo-project', triggerId: 'deploy-main' });
 ```
 
 **Input**
@@ -16364,7 +16390,7 @@ Updates a `BuildTrigger` by its project ID and trigger ID. Note: This method onl
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.build.triggers.patch({ projectId: 'demo-project', triggerId: 'x1' });
+await corsair.googlecloud.api.build.triggers.patch({ projectId: 'demo-project', triggerId: 'deploy-main' });
 ```
 
 **Input**
@@ -17341,10 +17367,10 @@ await corsair.googlecloud.api.build.triggers.patch({ projectId: 'demo-project', 
 
 Runs a `BuildTrigger` at a particular source revision. To run a regional or global trigger, use the POST request that includes the location endpoint in the path (ex. v1/projects/&#123;projectId&#125;/locations/&#123;region&#125;/triggers/&#123;triggerId&#125;:run)
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.build.triggers.run({ projectId: 'demo-project', triggerId: 'x1' });
+await corsair.googlecloud.api.build.triggers.run({ projectId: 'demo-project', triggerId: 'deploy-main' });
 ```
 
 **Input**
@@ -17403,7 +17429,7 @@ Retrieves an aggregated list of accelerator types. To prevent failure, it is rec
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.acceleratorTypes.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.acceleratorTypes.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -17499,7 +17525,7 @@ Returns the specified accelerator type
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.acceleratorTypes.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', acceleratorType: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.acceleratorTypes.get({ project: 'demo-project', acceleratorType: 'nvidia-l4', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -17565,7 +17591,7 @@ Retrieves a list of accelerator types that are available to the specified projec
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.acceleratorTypes.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.acceleratorTypes.list({ project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -17649,7 +17675,7 @@ Retrieves an aggregated list of addresses. To prevent failure, it is recommended
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.addresses.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.addresses.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -17747,7 +17773,7 @@ Deletes the specified address resource
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.addresses.delete({ address: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.addresses.delete({ address: 'web-ip', project: 'demo-project', region: 'us-central1' });
 ```
 
 **Input**
@@ -17920,7 +17946,7 @@ Returns the specified address resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.addresses.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', address: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.addresses.get({ project: 'demo-project', region: 'us-central1', address: 'web-ip' });
 ```
 
 **Input**
@@ -17972,7 +17998,7 @@ Creates an address resource in the specified project by using the data included 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.addresses.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.addresses.insert({ project: 'demo-project', region: 'us-central1' });
 ```
 
 **Input**
@@ -18160,7 +18186,7 @@ Retrieves a list of addresses contained within the specified region (paged with 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.addresses.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.addresses.list({ project: 'demo-project', region: 'us-central1' });
 ```
 
 **Input**
@@ -18246,7 +18272,7 @@ Moves the specified address resource
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.addresses.move({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', address: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.addresses.move({ region: 'us-central1', project: 'demo-project', address: 'web-ip' });
 ```
 
 **Input**
@@ -18421,7 +18447,7 @@ Sets the labels on an Address. To learn more about labels, read theLabeling Reso
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.addresses.setLabels({ resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.addresses.setLabels({ resource: 'projects/demo-project', region: 'us-central1', project: 'demo-project' });
 ```
 
 **Input**
@@ -18596,7 +18622,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.addresses.testIamPermissions({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.addresses.testIamPermissions({ project: 'demo-project', region: 'us-central1', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -18629,7 +18655,7 @@ Adds existing resource policies to a disk. You can only add one policy which wil
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.addResourcePolicies({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', disk: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.disks.addResourcePolicies({ project: 'demo-project', zone: 'us-central1-a', disk: 'web-1' });
 ```
 
 **Input**
@@ -18803,7 +18829,7 @@ Retrieves an aggregated list of persistent disks. To prevent failure, it is reco
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.disks.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -18971,7 +18997,7 @@ Bulk create a set of disks
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.bulkInsert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.disks.bulkInsert({ project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -19168,7 +19194,7 @@ Sets the labels on many disks at once. To learn more about labels, read theLabel
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.bulkSetLabels({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.disks.bulkSetLabels({ zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -19354,7 +19380,7 @@ Creates a snapshot of a specified persistent disk. For regular snapshot creation
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.createSnapshot({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', disk: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.disks.createSnapshot({ project: 'demo-project', zone: 'us-central1-a', disk: 'web-1' });
 ```
 
 **Input**
@@ -19594,7 +19620,7 @@ Deletes the specified persistent disk. Deleting a disk removes its data permanen
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.disks.delete({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', disk: 'S{1,66}' });
+await corsair.googlecloud.api.compute.disks.delete({ zone: 'us-central1-a', project: 'demo-project', disk: 'web-1' });
 ```
 
 **Input**
@@ -19767,7 +19793,7 @@ Returns the specified persistent disk
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.get({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', disk: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.disks.get({ zone: 'us-central1-a', disk: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -19947,7 +19973,7 @@ Gets the access control policy for a resource. May be empty if no such policy or
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.getIamPolicy({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.disks.getIamPolicy({ project: 'demo-project', resource: 'projects/demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -20014,7 +20040,7 @@ Creates a persistent disk in the specified project using the data in the request
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.insert({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.disks.insert({ zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -20285,7 +20311,7 @@ Retrieves a list of persistent disks contained within the specified zone (paged 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.disks.list({ project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -20441,7 +20467,7 @@ Removes resource policies from a disk
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.disks.removeResourcePolicies({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', disk: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.disks.removeResourcePolicies({ zone: 'us-central1-a', project: 'demo-project', disk: 'web-1' });
 ```
 
 **Input**
@@ -20615,7 +20641,7 @@ Resizes the specified persistent disk. You can only increase the size of the dis
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.resize({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', disk: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.disks.resize({ zone: 'us-central1-a', project: 'demo-project', disk: 'web-1' });
 ```
 
 **Input**
@@ -20789,7 +20815,7 @@ Sets the access control policy on the specified resource. Replaces any existing 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.setIamPolicy({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.disks.setIamPolicy({ zone: 'us-central1-a', project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -20903,7 +20929,7 @@ Sets the labels on a disk. To learn more about labels, read theLabeling Resource
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.setLabels({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.disks.setLabels({ zone: 'us-central1-a', resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -21078,7 +21104,7 @@ Starts asynchronous replication. Must be invoked on the primary disk
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.startAsyncReplication({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', disk: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.disks.startAsyncReplication({ zone: 'us-central1-a', disk: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -21252,7 +21278,7 @@ Stops asynchronous replication. Can be invoked either on the primary or on the s
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.stopAsyncReplication({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', disk: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.disks.stopAsyncReplication({ zone: 'us-central1-a', project: 'demo-project', disk: 'web-1' });
 ```
 
 **Input**
@@ -21425,7 +21451,7 @@ Stops asynchronous replication for a consistency group of disks. Can be invoked 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.stopGroupAsyncReplication({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.disks.stopGroupAsyncReplication({ zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -21598,7 +21624,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.testIamPermissions({ resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.disks.testIamPermissions({ resource: 'projects/demo-project', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -21631,7 +21657,7 @@ Updates the specified disk with the data included in the request. The update is 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.update({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', disk: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.disks.update({ project: 'demo-project', zone: 'us-central1-a', disk: 'web-1' });
 ```
 
 **Input**
@@ -21904,7 +21930,7 @@ Rotates the customer-managed encryption key to the latest version for the specif
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.disks.updateKmsKey({ disk: 'web-1', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.disks.updateKmsKey({ disk: 'web-1', project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -22078,7 +22104,7 @@ Retrieves an aggregated list of disk types. To prevent failure, it is recommende
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.diskTypes.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.diskTypes.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -22172,7 +22198,7 @@ Returns the specified disk type
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.diskTypes.get({ diskType: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.diskTypes.get({ diskType: 'pd-balanced', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -22229,7 +22255,7 @@ Retrieves a list of disk types available to the specified project (paged with pa
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.diskTypes.list({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.diskTypes.list({ zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -22311,7 +22337,7 @@ Deletes the specified firewall
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.firewalls.delete({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', firewall: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.firewalls.delete({ project: 'demo-project', firewall: 'allow-https' });
 ```
 
 **Input**
@@ -22483,7 +22509,7 @@ Returns the specified firewall
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.firewalls.get({ firewall: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.firewalls.get({ firewall: 'allow-https', project: 'demo-project' });
 ```
 
 **Input**
@@ -22574,7 +22600,7 @@ Creates a firewall rule in the specified project using the data included in the 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.firewalls.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.firewalls.insert({ project: 'demo-project' });
 ```
 
 **Input**
@@ -22803,7 +22829,7 @@ Retrieves the list of firewall rules available to the specified project (paged w
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.firewalls.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.firewalls.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -22898,7 +22924,7 @@ Updates the specified firewall rule with the data included in the request. This 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.firewalls.patch({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', firewall: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.firewalls.patch({ project: 'demo-project', firewall: 'allow-https' });
 ```
 
 **Input**
@@ -23128,7 +23154,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.firewalls.testIamPermissions({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.firewalls.testIamPermissions({ project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -23160,7 +23186,7 @@ Updates the specified firewall rule with the data included in the request. Note 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.firewalls.update({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', firewall: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.firewalls.update({ project: 'demo-project', firewall: 'allow-https' });
 ```
 
 **Input**
@@ -23390,7 +23416,7 @@ Deletes the specified address resource
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.globalAddresses.delete({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', address: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.globalAddresses.delete({ project: 'demo-project', address: 'web-ip' });
 ```
 
 **Input**
@@ -23562,7 +23588,7 @@ Returns the specified address resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.globalAddresses.get({ address: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.globalAddresses.get({ address: 'web-ip', project: 'demo-project' });
 ```
 
 **Input**
@@ -23613,7 +23639,7 @@ Creates an address resource in the specified project by using the data included 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.globalAddresses.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.globalAddresses.insert({ project: 'demo-project' });
 ```
 
 **Input**
@@ -23800,7 +23826,7 @@ Retrieves a list of global addresses (paged with pageToken / nextPageToken)
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.globalAddresses.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.globalAddresses.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -23885,7 +23911,7 @@ Moves the specified address resource from one project to another project
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.globalAddresses.move({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', address: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.globalAddresses.move({ project: 'demo-project', address: 'web-ip' });
 ```
 
 **Input**
@@ -24059,7 +24085,7 @@ Sets the labels on a GlobalAddress. To learn more about labels, read theLabeling
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.globalAddresses.setLabels({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.globalAddresses.setLabels({ project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -24232,7 +24258,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.globalAddresses.testIamPermissions({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.globalAddresses.testIamPermissions({ project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -24264,7 +24290,7 @@ Retrieves an aggregated list of all operations. To prevent failure, Google recom
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.globalOperations.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.globalOperations.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -24438,7 +24464,7 @@ Deletes the specified Operations resource
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.globalOperations.delete({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', operation: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.globalOperations.delete({ project: 'demo-project', operation: 'operation-123' });
 ```
 
 **Input**
@@ -24469,7 +24495,7 @@ Retrieves the specified Operations resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.globalOperations.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', operation: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.globalOperations.get({ project: 'demo-project', operation: 'operation-123' });
 ```
 
 **Input**
@@ -24640,7 +24666,7 @@ Retrieves a list of Operation resources contained within the specified project (
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.globalOperations.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.globalOperations.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -24801,7 +24827,7 @@ Waits for the specified Operation resource to return as `DONE` or for the reques
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.globalOperations.wait({ operation: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.globalOperations.wait({ operation: 'operation-123', project: 'demo-project' });
 ```
 
 **Input**
@@ -24972,7 +24998,7 @@ Returns the latest image that is part of an image family, is not deprecated and 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.imageFamilyViews.get({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', family: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.imageFamilyViews.get({ zone: 'us-central1-a', project: 'demo-project', family: 'debian-12' });
 ```
 
 **Input**
@@ -25104,7 +25130,7 @@ Deletes the specified image
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.images.delete({ image: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.images.delete({ image: 'debian-12', project: 'demo-project' });
 ```
 
 **Input**
@@ -25276,7 +25302,7 @@ Sets the deprecation status of an image. If an empty request body is given, clea
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.images.deprecate({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', image: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.images.deprecate({ project: 'demo-project', image: 'debian-12' });
 ```
 
 **Input**
@@ -25453,7 +25479,7 @@ Returns the specified image
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.images.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', image: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.images.get({ project: 'demo-project', image: 'debian-12' });
 ```
 
 **Input**
@@ -25638,7 +25664,7 @@ Returns the latest image that is part of an image family and is not deprecated. 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.images.getFromFamily({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', family: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.images.getFromFamily({ project: 'demo-project', family: 'debian-12' });
 ```
 
 **Input**
@@ -25823,7 +25849,7 @@ Gets the access control policy for a resource. May be empty if no such policy or
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.images.getIamPolicy({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.images.getIamPolicy({ project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -25889,7 +25915,7 @@ Creates an image in the specified project using the data included in the request
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.images.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.images.insert({ project: 'demo-project' });
 ```
 
 **Input**
@@ -26191,7 +26217,7 @@ Retrieves the list of custom images available to the specified project. Custom i
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.images.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.images.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -26345,7 +26371,7 @@ Patches the specified image with the data included in the request. Only the foll
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.images.patch({ image: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.images.patch({ image: 'debian-12', project: 'demo-project' });
 ```
 
 **Input**
@@ -26647,7 +26673,7 @@ Sets the access control policy on the specified resource. Replaces any existing 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.images.setIamPolicy({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.images.setIamPolicy({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -26760,7 +26786,7 @@ Sets the labels on an image. To learn more about labels, read theLabeling Resour
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.images.setLabels({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.images.setLabels({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -26933,7 +26959,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.images.testIamPermissions({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.images.testIamPermissions({ project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -26965,7 +26991,7 @@ Flags the specified instances to be removed from the managed instance group. Aba
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.abandonInstances({ zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroupManager: 'x1' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.abandonInstances({ zone: 'us-central1-a', project: 'demo-project', instanceGroupManager: 'web-mig' });
 ```
 
 **Input**
@@ -27139,7 +27165,7 @@ Retrieves the list of managed instance groups and groups them by zone. To preven
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -27521,7 +27547,7 @@ Applies changes to selected instances on the managed instance group. This method
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.applyUpdatesToInstances({ zone: 'us-central1-a', instanceGroupManager: 'x1', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.applyUpdatesToInstances({ zone: 'us-central1-a', instanceGroupManager: 'web-mig', project: 'demo-project' });
 ```
 
 **Input**
@@ -27697,7 +27723,7 @@ Creates instances with per-instance configurations in this managed instance grou
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.createInstances({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroupManager: 'x1', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.createInstances({ project: 'demo-project', instanceGroupManager: 'web-mig', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -27906,7 +27932,7 @@ Deletes the specified managed instance group and all of the instances in that gr
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.delete({ zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroupManager: 'x1' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.delete({ zone: 'us-central1-a', project: 'demo-project', instanceGroupManager: 'web-mig' });
 ```
 
 **Input**
@@ -28080,7 +28106,7 @@ Flags the specified instances in the managed instance group for immediate deleti
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.deleteInstances({ zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroupManager: 'x1' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.deleteInstances({ zone: 'us-central1-a', project: 'demo-project', instanceGroupManager: 'web-mig' });
 ```
 
 **Input**
@@ -28256,7 +28282,7 @@ Deletes selected per-instance configurations for the managed instance group
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.deletePerInstanceConfigs({ zone: 'us-central1-a', instanceGroupManager: 'x1', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.deletePerInstanceConfigs({ zone: 'us-central1-a', instanceGroupManager: 'web-mig', project: 'demo-project' });
 ```
 
 **Input**
@@ -28429,7 +28455,7 @@ Returns all of the details about the specified managed instance group
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.get({ instanceGroupManager: 'x1', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.get({ instanceGroupManager: 'web-mig', project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -28865,7 +28891,7 @@ Creates a managed instance group using the information that you specify in the r
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.insert({ project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -29269,7 +29295,7 @@ Retrieves a list of managed instance groups that are contained within the specif
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.list({ zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.list({ zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -29639,7 +29665,7 @@ Lists all errors thrown by actions on instances for a given managed instance gro
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.listErrors({ zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroupManager: 'x1' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.listErrors({ zone: 'us-central1-a', project: 'demo-project', instanceGroupManager: 'web-mig' });
 ```
 
 **Input**
@@ -29700,7 +29726,7 @@ Lists all of the instances in the managed instance group. Each instance in the l
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.listManagedInstances({ instanceGroupManager: 'x1', zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.listManagedInstances({ instanceGroupManager: 'web-mig', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -29932,7 +29958,7 @@ Lists all of the per-instance configurations defined for the managed instance gr
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.listPerInstanceConfigs({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: 'us-central1-a', instanceGroupManager: 'x1' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.listPerInstanceConfigs({ project: 'demo-project', zone: 'us-central1-a', instanceGroupManager: 'web-mig' });
 ```
 
 **Input**
@@ -30020,7 +30046,7 @@ Updates a managed instance group using the information that you specify in the r
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.patch({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: 'us-central1-a', instanceGroupManager: 'x1' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.patch({ project: 'demo-project', zone: 'us-central1-a', instanceGroupManager: 'web-mig' });
 ```
 
 **Input**
@@ -30425,7 +30451,7 @@ Inserts or patches per-instance configurations for the managed instance group. p
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.patchPerInstanceConfigs({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroupManager: 'x1', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.patchPerInstanceConfigs({ project: 'demo-project', instanceGroupManager: 'web-mig', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -30634,7 +30660,7 @@ Flags the specified VM instances in the managed instance group to be immediately
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.recreateInstances({ zone: 'us-central1-a', instanceGroupManager: 'x1', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.recreateInstances({ zone: 'us-central1-a', instanceGroupManager: 'web-mig', project: 'demo-project' });
 ```
 
 **Input**
@@ -30810,8 +30836,8 @@ Resizes the managed instance group. If you increase the size, the group creates 
 
 ```ts
 await corsair.googlecloud.api.compute.instanceGroupManagers.resize({
-	project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))',
-	instanceGroupManager: 'x1',
+	project: 'demo-project',
+	instanceGroupManager: 'web-mig',
 	size: 1,
 	zone: 'us-central1-a',
 });
@@ -30988,7 +31014,7 @@ Flags the specified instances in the managed instance group to be resumed. This 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.resumeInstances({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroupManager: 'x1', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.resumeInstances({ project: 'demo-project', instanceGroupManager: 'web-mig', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -31162,7 +31188,7 @@ Specifies the instance template to use when creating new instances in this group
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.setInstanceTemplate({ instanceGroupManager: 'x1', zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.setInstanceTemplate({ instanceGroupManager: 'web-mig', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -31336,7 +31362,7 @@ Modifies the target pools to which all instances in this managed instance group 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.setTargetPools({ instanceGroupManager: 'x1', zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.setTargetPools({ instanceGroupManager: 'web-mig', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -31511,7 +31537,7 @@ Flags the specified instances in the managed instance group to be started. This 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.startInstances({ zone: 'us-central1-a', instanceGroupManager: 'x1', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.startInstances({ zone: 'us-central1-a', instanceGroupManager: 'web-mig', project: 'demo-project' });
 ```
 
 **Input**
@@ -31682,10 +31708,10 @@ await corsair.googlecloud.api.compute.instanceGroupManagers.startInstances({ zon
 
 Flags the specified instances in the managed instance group to be immediately stopped. You can only specify instances that are running in this request
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.stopInstances({ zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroupManager: 'x1' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.stopInstances({ zone: 'us-central1-a', project: 'demo-project', instanceGroupManager: 'web-mig' });
 ```
 
 **Input**
@@ -31861,7 +31887,7 @@ Flags the specified instances in the managed instance group to be immediately su
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.suspendInstances({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroupManager: 'x1', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.suspendInstances({ project: 'demo-project', instanceGroupManager: 'web-mig', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -32036,7 +32062,7 @@ Inserts or updates per-instance configurations for the managed instance group. p
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroupManagers.updatePerInstanceConfigs({ instanceGroupManager: 'x1', zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroupManagers.updatePerInstanceConfigs({ instanceGroupManager: 'web-mig', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -32245,7 +32271,7 @@ Adds a list of instances to the specified instance group. All of the instances i
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.addInstances({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroup: 'x1', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroups.addInstances({ project: 'demo-project', instanceGroup: 'web-group', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -32430,7 +32456,7 @@ Retrieves the list of instance groups and sorts them by zone. To prevent failure
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroups.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -32523,7 +32549,7 @@ Deletes the specified instance group. The instances in the group are not deleted
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.delete({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: 'us-central1-a', instanceGroup: 'x1' });
+await corsair.googlecloud.api.compute.instanceGroups.delete({ project: 'demo-project', zone: 'us-central1-a', instanceGroup: 'web-group' });
 ```
 
 **Input**
@@ -32696,7 +32722,7 @@ Returns the specified zonal instance group. Get a list of available zonal instan
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.get({ instanceGroup: 'x1', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroups.get({ instanceGroup: 'web-group', project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -32752,7 +32778,7 @@ Creates an instance group in the specified project using the parameters that are
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroups.insert({ project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -32940,7 +32966,7 @@ Retrieves the list of zonal instance group resources contained within the specif
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.list({ zone: 'us-central1-a', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceGroups.list({ zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -33021,7 +33047,7 @@ Lists the instances in the specified instance group. The orderBy query parameter
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.listInstances({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroup: 'x1', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroups.listInstances({ project: 'demo-project', instanceGroup: 'web-group', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -33094,7 +33120,7 @@ Removes one or more instances from the specified instance group, but does not de
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.removeInstances({ instanceGroup: 'x1', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroups.removeInstances({ instanceGroup: 'web-group', project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -33279,7 +33305,7 @@ Sets the named ports for the specified instance group
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.setNamedPorts({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceGroup: 'x1', zone: 'us-central1-a' });
+await corsair.googlecloud.api.compute.instanceGroups.setNamedPorts({ project: 'demo-project', instanceGroup: 'web-group', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -33466,7 +33492,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceGroups.testIamPermissions({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instanceGroups.testIamPermissions({ project: 'demo-project', resource: 'projects/demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -33501,9 +33527,9 @@ Adds an access config to an instance's network interface
 ```ts
 await corsair.googlecloud.api.compute.instances.addAccessConfig({
 	networkInterface: 'example',
-	project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))',
-	instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}',
-	zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?',
+	project: 'demo-project',
+	instance: 'web-1',
+	zone: 'us-central1-a',
 });
 ```
 
@@ -33687,7 +33713,7 @@ Adds one dynamic network interface to an active instance
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.addNetworkInterface({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: 'web-1' });
+await corsair.googlecloud.api.compute.instances.addNetworkInterface({ project: 'demo-project', zone: 'us-central1-a', instance: 'web-1' });
 ```
 
 **Input**
@@ -33936,7 +33962,7 @@ Adds existing resource policies to an instance. You can only add one policy righ
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.addResourcePolicies({ instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.addResourcePolicies({ instance: 'web-1', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -34110,7 +34136,7 @@ Retrieves an aggregated list of all of the instances in your project across all 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -34514,7 +34540,7 @@ Attaches an existing Disk resource to an instance. You must first create the dis
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.attachDisk({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.attachDisk({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -34763,7 +34789,7 @@ Creates multiple instances. Count specifies the number of instances to create
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.bulkInsert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.bulkInsert({ project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -35248,7 +35274,7 @@ Deletes the specified Instance resource. For more information, seeDeleting an in
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.instances.delete({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instances.delete({ zone: 'us-central1-a', project: 'demo-project', instance: 'web-1' });
 ```
 
 **Input**
@@ -35425,9 +35451,9 @@ Deletes an access config from an instance's network interface
 await corsair.googlecloud.api.compute.instances.deleteAccessConfig({
 	networkInterface: 'example',
 	accessConfig: 'example',
-	instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}',
-	zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?',
-	project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))',
+	instance: 'web-1',
+	zone: 'us-central1-a',
+	project: 'demo-project',
 });
 ```
 
@@ -35605,9 +35631,9 @@ Deletes one dynamic network interface from an active instance. InstancesDeleteNe
 ```ts
 await corsair.googlecloud.api.compute.instances.deleteNetworkInterface({
 	networkInterfaceName: 'example',
-	zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?',
+	zone: 'us-central1-a',
 	instance: 'web-1',
-	project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))',
+	project: 'demo-project',
 });
 ```
 
@@ -35783,10 +35809,10 @@ Detaches a disk from an instance
 
 ```ts
 await corsair.googlecloud.api.compute.instances.detachDisk({
-	project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))',
-	instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}',
+	project: 'demo-project',
+	instance: 'web-1',
 	deviceName: 'example',
-	zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?',
+	zone: 'us-central1-a',
 });
 ```
 
@@ -35961,7 +35987,7 @@ Returns the specified Instance resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.get({ instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.get({ instance: 'web-1', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -36456,9 +36482,9 @@ Returns effective firewalls applied to an interface of the instance
 ```ts
 await corsair.googlecloud.api.compute.instances.getEffectiveFirewalls({
 	networkInterface: 'example',
-	zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?',
-	instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?',
-	project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))',
+	zone: 'us-central1-a',
+	instance: 'web-1',
+	project: 'demo-project',
 });
 ```
 
@@ -36639,7 +36665,7 @@ Returns the specified guest attributes entry
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.getGuestAttributes({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.getGuestAttributes({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -36693,7 +36719,7 @@ Gets the access control policy for a resource. May be empty if no such policy or
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.getIamPolicy({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.getIamPolicy({ zone: 'us-central1-a', resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -36760,7 +36786,7 @@ Returns the screenshot from the specified instance
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.getScreenshot({ instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.getScreenshot({ instance: 'web-1', project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -36793,7 +36819,7 @@ Returns the last 1 MB of serial port output from the specified instance
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.getSerialPortOutput({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.getSerialPortOutput({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -36831,7 +36857,7 @@ Returns the Shielded Instance Identity of an instance
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.getShieldedInstanceIdentity({ instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.getShieldedInstanceIdentity({ instance: 'web-1', project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -36909,7 +36935,7 @@ Creates an instance resource in the specified project using the data included in
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.insert({ project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -37836,7 +37862,7 @@ Retrieves a list of resources that refer to the VM instance specified in the req
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.listReferrers({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '-|[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.listReferrers({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -37903,10 +37929,10 @@ await corsair.googlecloud.api.compute.instances.listReferrers({ project: '(?:(?:
 
 Perform a manual maintenance on the instance
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.performMaintenance({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.performMaintenance({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -38079,7 +38105,7 @@ Removes resource policies from an instance
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.instances.removeResourcePolicies({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instances.removeResourcePolicies({ zone: 'us-central1-a', project: 'demo-project', instance: 'web-1' });
 ```
 
 **Input**
@@ -38253,7 +38279,7 @@ Mark the host as faulty and try to restart the instance on a new host
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.reportHostAsFaulty({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.reportHostAsFaulty({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -38440,7 +38466,7 @@ Performs a reset on the instance. This is a hard reset
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.reset({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.reset({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -38613,7 +38639,7 @@ Resumes an instance that was suspended using theinstances().suspend method
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.resume({ instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.resume({ instance: 'web-1', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -38783,10 +38809,10 @@ await corsair.googlecloud.api.compute.instances.resume({ instance: '[a-z](?:[-a-
 
 Sends diagnostic interrupt to the instance
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.sendDiagnosticInterrupt({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.sendDiagnosticInterrupt({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -38818,7 +38844,7 @@ Sets deletion protection on the instance
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setDeletionProtection({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instances.setDeletionProtection({ zone: 'us-central1-a', project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -38994,10 +39020,10 @@ Sets the auto-delete flag for a disk attached to an instance
 ```ts
 await corsair.googlecloud.api.compute.instances.setDiskAutoDelete({
 	autoDelete: true,
-	project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))',
-	instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}',
-	zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?',
-	deviceName: 'w[w.-]{0,254}',
+	project: 'demo-project',
+	instance: 'web-1',
+	zone: 'us-central1-a',
+	deviceName: 'device-name-1',
 });
 ```
 
@@ -39173,7 +39199,7 @@ Sets the access control policy on the specified resource. Replaces any existing 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setIamPolicy({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.setIamPolicy({ zone: 'us-central1-a', resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -39287,7 +39313,7 @@ Sets labels on an instance. To learn more about labels, read theLabeling Resourc
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setLabels({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instances.setLabels({ project: 'demo-project', zone: 'us-central1-a', instance: 'web-1' });
 ```
 
 **Input**
@@ -39462,7 +39488,7 @@ Changes the number and/or type of accelerator for a stopped instance to the valu
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setMachineResources({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.setMachineResources({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -39648,7 +39674,7 @@ Changes the machine type for a stopped instance to the machine type specified in
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setMachineType({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instances.setMachineType({ project: 'demo-project', zone: 'us-central1-a', instance: 'web-1' });
 ```
 
 **Input**
@@ -39822,7 +39848,7 @@ Sets metadata for the specified instance to the data included in the request
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setMetadata({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.setMetadata({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -40009,7 +40035,7 @@ Changes the minimum CPU platform that this instance should use. This method can 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setMinCpuPlatform({ instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.setMinCpuPlatform({ instance: 'web-1', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -40183,7 +40209,7 @@ Sets name of an instance
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setName({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instances.setName({ zone: 'us-central1-a', project: 'demo-project', instance: 'web-1' });
 ```
 
 **Input**
@@ -40358,7 +40384,7 @@ Sets an instance's scheduling options. You can only call this method on astopped
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setScheduling({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.setScheduling({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -40614,7 +40640,7 @@ Sets the Google Cloud Armor security policy for the specified instance. For more
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setSecurityPolicy({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: 'web-1' });
+await corsair.googlecloud.api.compute.instances.setSecurityPolicy({ project: 'demo-project', zone: 'us-central1-a', instance: 'web-1' });
 ```
 
 **Input**
@@ -40789,7 +40815,7 @@ Sets the service account on the instance. For more information, readChanging the
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setServiceAccount({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instances.setServiceAccount({ zone: 'us-central1-a', project: 'demo-project', instance: 'web-1' });
 ```
 
 **Input**
@@ -40964,7 +40990,7 @@ Sets the Shielded Instance integrity policy for an instance. You can only use th
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setShieldedInstanceIntegrityPolicy({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.setShieldedInstanceIntegrityPolicy({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -41138,7 +41164,7 @@ Sets network tags for the specified instance to the data included in the request
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.setTags({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.setTags({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -41313,7 +41339,7 @@ Simulates a host maintenance event on a VM. For more information, see Simulate a
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.simulateMaintenanceEvent({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.simulateMaintenanceEvent({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -41487,7 +41513,7 @@ Starts an instance that was stopped using theinstances().stop method. For more i
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.start({ instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.start({ instance: 'web-1', project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -41660,7 +41686,7 @@ Starts an instance that was stopped using theinstances().stop method. For more i
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.startWithEncryptionKey({ instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.instances.startWithEncryptionKey({ instance: 'web-1', project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -42027,7 +42053,7 @@ This method suspends a running instance, saving its state to persistent storage,
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.suspend({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.suspend({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -42201,7 +42227,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.testIamPermissions({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.testIamPermissions({ zone: 'us-central1-a', resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -42234,7 +42260,7 @@ Updates an instance only if the necessary resources are available. This method c
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.update({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instances.update({ zone: 'us-central1-a', project: 'demo-project', instance: 'web-1' });
 ```
 
 **Input**
@@ -42773,9 +42799,9 @@ Updates the specified access config from an instance's network interface with th
 ```ts
 await corsair.googlecloud.api.compute.instances.updateAccessConfig({
 	networkInterface: 'example',
-	zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?',
-	project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))',
-	instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}',
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	instance: 'web-1',
 });
 ```
 
@@ -42959,7 +42985,7 @@ Updates the Display config for a VM instance. You can only use this method on a 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.updateDisplayDevice({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.updateDisplayDevice({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -43134,10 +43160,10 @@ Updates an instance's network interface. This method can only update an interfac
 
 ```ts
 await corsair.googlecloud.api.compute.instances.updateNetworkInterface({
-	zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?',
-	project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))',
+	zone: 'us-central1-a',
+	project: 'demo-project',
 	networkInterface: 'example',
-	instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}',
+	instance: 'web-1',
 });
 ```
 
@@ -43388,7 +43414,7 @@ Updates the Shielded Instance config for an instance. You can only use this meth
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instances.updateShieldedInstanceConfig({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', instance: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instances.updateShieldedInstanceConfig({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -43564,7 +43590,7 @@ Retrieves the list of all InstanceTemplates resources, regional and global, avai
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceTemplates.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceTemplates.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -43887,7 +43913,7 @@ Deletes the specified instance template. Deleting an instance template is perman
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.instanceTemplates.delete({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceTemplate: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instanceTemplates.delete({ project: 'demo-project', instanceTemplate: 'web-template' });
 ```
 
 **Input**
@@ -44059,7 +44085,7 @@ Returns the specified instance template
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceTemplates.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', instanceTemplate: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.instanceTemplates.get({ project: 'demo-project', instanceTemplate: 'web-template' });
 ```
 
 **Input**
@@ -44352,7 +44378,7 @@ Gets the access control policy for a resource. May be empty if no such policy or
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceTemplates.getIamPolicy({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceTemplates.getIamPolicy({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -44418,7 +44444,7 @@ Creates an instance template in the specified project using the data that is inc
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceTemplates.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceTemplates.insert({ project: 'demo-project' });
 ```
 
 **Input**
@@ -44819,7 +44845,7 @@ Retrieves a list of instance templates that are contained within the specified p
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceTemplates.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceTemplates.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -45130,7 +45156,7 @@ Sets the access control policy on the specified resource. Replaces any existing 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceTemplates.setIamPolicy({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceTemplates.setIamPolicy({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -45243,7 +45269,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.instanceTemplates.testIamPermissions({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.instanceTemplates.testIamPermissions({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -45275,7 +45301,7 @@ Deletes the specified machine image. Deleting a machine image is permanent and c
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.machineImages.delete({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', machineImage: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.machineImages.delete({ project: 'demo-project', machineImage: 'web-1-image' });
 ```
 
 **Input**
@@ -45447,7 +45473,7 @@ Returns the specified machine image
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.machineImages.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', machineImage: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.machineImages.get({ project: 'demo-project', machineImage: 'web-1-image' });
 ```
 
 **Input**
@@ -45943,7 +45969,7 @@ Gets the access control policy for a resource. May be empty if no such policy or
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.machineImages.getIamPolicy({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.machineImages.getIamPolicy({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -46009,7 +46035,7 @@ Creates a machine image in the specified project using the data that is included
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.machineImages.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.machineImages.insert({ project: 'demo-project' });
 ```
 
 **Input**
@@ -46441,7 +46467,7 @@ Retrieves a list of machine images that are contained within the specified proje
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.machineImages.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.machineImages.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -46927,7 +46953,7 @@ Sets the access control policy on the specified resource. Replaces any existing 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.machineImages.setIamPolicy({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.machineImages.setIamPolicy({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -47040,7 +47066,7 @@ Sets the labels on a machine image. To learn more about labels, read theLabeling
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.machineImages.setLabels({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.machineImages.setLabels({ project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -47213,7 +47239,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.machineImages.testIamPermissions({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.machineImages.testIamPermissions({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -47245,7 +47271,7 @@ Retrieves an aggregated list of machine types. To prevent failure, Google recomm
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.machineTypes.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.machineTypes.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -47351,7 +47377,7 @@ Returns the specified machine type
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.machineTypes.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', machineType: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.machineTypes.get({ project: 'demo-project', zone: 'us-central1-a', machineType: 'e2-medium' });
 ```
 
 **Input**
@@ -47434,7 +47460,7 @@ Retrieves a list of machine types available to the specified project (paged with
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.machineTypes.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.machineTypes.list({ project: 'demo-project', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -47528,7 +47554,7 @@ Adds a peering to the specified network
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.addPeering({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.addPeering({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -47724,7 +47750,7 @@ Cancel requests to remove a peering from the specified network. Applicable only 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.cancelRequestRemovePeering({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.cancelRequestRemovePeering({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -47897,7 +47923,7 @@ Deletes the specified network
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.networks.delete({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.delete({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -48069,7 +48095,7 @@ Returns the specified network
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.get({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.get({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -48179,7 +48205,7 @@ Returns the effective firewalls on a given network
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.getEffectiveFirewalls({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.getEffectiveFirewalls({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -48357,7 +48383,7 @@ Creates a network in the specified project using the data included in the reques
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.insert({ project: 'demo-project' });
 ```
 
 **Input**
@@ -48565,7 +48591,7 @@ Retrieves the list of networks available to the specified project (paged with pa
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -48686,7 +48712,7 @@ Lists the peering routes exchanged over peering connection (paged with pageToken
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.listPeeringRoutes({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.listPeeringRoutes({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -48759,7 +48785,7 @@ Patches the specified network with the data included in the request. Only routin
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.patch({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.patch({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -48968,7 +48994,7 @@ Removes a peering from the specified network
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.networks.removePeering({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.removePeering({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -49141,7 +49167,7 @@ Requests to remove a peering from the specified network. Applicable only for Pee
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.requestRemovePeering({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.requestRemovePeering({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -49314,7 +49340,7 @@ Switches the network mode from auto subnet mode to custom subnet mode
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.switchToCustomMode({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.switchToCustomMode({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -49486,7 +49512,7 @@ Updates the specified network peering with the data included in the request. You
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.networks.updatePeering({ network: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.networks.updatePeering({ network: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -49679,7 +49705,7 @@ Disable this project as a shared VPC host project
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.disableXpnHost({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.disableXpnHost({ project: 'demo-project' });
 ```
 
 **Input**
@@ -49850,7 +49876,7 @@ Disable a service resource (also known as service project) associated with this 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.disableXpnResource({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.disableXpnResource({ project: 'demo-project' });
 ```
 
 **Input**
@@ -50034,7 +50060,7 @@ Enable this project as a shared VPC host project
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.enableXpnHost({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.enableXpnHost({ project: 'demo-project' });
 ```
 
 **Input**
@@ -50205,7 +50231,7 @@ Enable service resource (a.k.a service project) for a host project, so that subn
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.enableXpnResource({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.enableXpnResource({ project: 'demo-project' });
 ```
 
 **Input**
@@ -50384,12 +50410,12 @@ await corsair.googlecloud.api.compute.projects.enableXpnResource({ project: '(?:
 
 `compute.projects.get`
 
-Returns the specified Project resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask
+Returns the specified Project resource: its common instance metadata, quotas and default service account
 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.get({ project: 'demo-project' });
 ```
 
 **Input**
@@ -50471,7 +50497,7 @@ Gets the shared VPC host project that this project links to. May be empty if no 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.getXpnHost({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.getXpnHost({ project: 'demo-project' });
 ```
 
 **Input**
@@ -50553,7 +50579,7 @@ Gets service resources (a.k.a service project) associated with this host project
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.getXpnResources({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.getXpnResources({ project: 'demo-project' });
 ```
 
 **Input**
@@ -50602,7 +50628,7 @@ Lists all shared VPC host projects visible to the user in an organization
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.listXpnHosts({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.listXpnHosts({ project: 'demo-project' });
 ```
 
 **Input**
@@ -50697,7 +50723,7 @@ Moves a persistent disk from one zone to another. *Note*: The moveDisk API will 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.moveDisk({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.moveDisk({ project: 'demo-project' });
 ```
 
 **Input**
@@ -50870,7 +50896,7 @@ Moves an instance and its attached persistent disks from one zone to another. *N
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.moveInstance({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.moveInstance({ project: 'demo-project' });
 ```
 
 **Input**
@@ -51043,7 +51069,7 @@ Sets the Cloud Armor tier of the project. To set ENTERPRISE or above the billing
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.setCloudArmorTier({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.setCloudArmorTier({ project: 'demo-project' });
 ```
 
 **Input**
@@ -51215,7 +51241,7 @@ Sets metadata common to all instances within the specified project using the dat
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.setCommonInstanceMetadata({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.setCommonInstanceMetadata({ project: 'demo-project' });
 ```
 
 **Input**
@@ -51400,7 +51426,7 @@ Sets the default network tier of the project. The default network tier is used w
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.setDefaultNetworkTier({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.setDefaultNetworkTier({ project: 'demo-project' });
 ```
 
 **Input**
@@ -51572,7 +51598,7 @@ Enables the usage export feature and sets theusage export bucket where reports a
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.projects.setUsageExportBucket({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.projects.setUsageExportBucket({ project: 'demo-project' });
 ```
 
 **Input**
@@ -51745,7 +51771,7 @@ Deletes the specified region-specific Operations resource
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.regionOperations.delete({ operation: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.regionOperations.delete({ operation: 'operation-123', region: 'us-central1', project: 'demo-project' });
 ```
 
 **Input**
@@ -51777,7 +51803,7 @@ Retrieves the specified region-specific Operations resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.regionOperations.get({ operation: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.regionOperations.get({ operation: 'operation-123', region: 'us-central1', project: 'demo-project' });
 ```
 
 **Input**
@@ -51949,7 +51975,7 @@ Retrieves a list of Operation resources contained within the specified region (p
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.regionOperations.list({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.regionOperations.list({ region: 'us-central1', project: 'demo-project' });
 ```
 
 **Input**
@@ -52111,7 +52137,7 @@ Waits for the specified Operation resource to return as `DONE` or for the reques
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.regionOperations.wait({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', operation: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.regionOperations.wait({ region: 'us-central1', project: 'demo-project', operation: 'operation-123' });
 ```
 
 **Input**
@@ -52278,12 +52304,12 @@ await corsair.googlecloud.api.compute.regionOperations.wait({ region: '[a-z](?:[
 
 `compute.regions.get`
 
-Returns the specified Region resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask
+Returns the specified Region resource: its zones, quotas and status
 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.regions.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.regions.get({ project: 'demo-project', region: 'us-central1' });
 ```
 
 **Input**
@@ -52361,12 +52387,12 @@ await corsair.googlecloud.api.compute.regions.get({ project: '(?:(?:[-a-z0-9]{1,
 
 `compute.regions.list`
 
-Retrieves the list of region resources available to the specified project. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask (paged with pageToken / nextPageToken)
+Retrieves the list of region resources available to the specified project (paged with pageToken / nextPageToken)
 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.regions.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.regions.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -52460,7 +52486,7 @@ Retrieves an aggregated list of resource policies. To prevent failure, Google re
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.resourcePolicies.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.resourcePolicies.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -52609,7 +52635,7 @@ Deletes the specified resource policy
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.resourcePolicies.delete({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resourcePolicy: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.resourcePolicies.delete({ region: 'us-central1', resourcePolicy: 'daily-snapshots', project: 'demo-project' });
 ```
 
 **Input**
@@ -52782,7 +52808,7 @@ Retrieves all information of the specified resource policy
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.resourcePolicies.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resourcePolicy: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.resourcePolicies.get({ project: 'demo-project', region: 'us-central1', resourcePolicy: 'daily-snapshots' });
 ```
 
 **Input**
@@ -52928,7 +52954,7 @@ Gets the access control policy for a resource. May be empty if no such policy or
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.resourcePolicies.getIamPolicy({ resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.resourcePolicies.getIamPolicy({ resource: 'projects/demo-project', project: 'demo-project', region: 'us-central1' });
 ```
 
 **Input**
@@ -52995,7 +53021,7 @@ Creates a new resource policy
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.resourcePolicies.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.resourcePolicies.insert({ project: 'demo-project', region: 'us-central1' });
 ```
 
 **Input**
@@ -53260,7 +53286,7 @@ A list all the resource policies that have been configured for the specified pro
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.resourcePolicies.list({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.resourcePolicies.list({ region: 'us-central1', project: 'demo-project' });
 ```
 
 **Input**
@@ -53397,7 +53423,7 @@ Modify the specified resource policy
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.resourcePolicies.patch({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resourcePolicy: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.resourcePolicies.patch({ region: 'us-central1', project: 'demo-project', resourcePolicy: 'daily-snapshots' });
 ```
 
 **Input**
@@ -53664,7 +53690,7 @@ Sets the access control policy on the specified resource. Replaces any existing 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.resourcePolicies.setIamPolicy({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.resourcePolicies.setIamPolicy({ project: 'demo-project', region: 'us-central1', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -53778,7 +53804,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.resourcePolicies.testIamPermissions({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.resourcePolicies.testIamPermissions({ region: 'us-central1', resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -53811,7 +53837,7 @@ Deletes the specified Route resource
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.routes.delete({ route: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.routes.delete({ route: 'default-route', project: 'demo-project' });
 ```
 
 **Input**
@@ -53983,7 +54009,7 @@ Returns the specified Route resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.routes.get({ route: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.routes.get({ route: 'default-route', project: 'demo-project' });
 ```
 
 **Input**
@@ -54075,7 +54101,7 @@ Creates a Route resource in the specified project using the data included in the
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.routes.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.routes.insert({ project: 'demo-project' });
 ```
 
 **Input**
@@ -54272,7 +54298,7 @@ Retrieves the list of Route resources available to the specified project (paged 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.routes.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.routes.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -54375,7 +54401,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.routes.testIamPermissions({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.routes.testIamPermissions({ project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -54407,7 +54433,7 @@ Deletes the specified Snapshot resource. Keep in mind that deleting a single sna
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.snapshots.delete({ snapshot: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.snapshots.delete({ snapshot: 'web-1-snap', project: 'demo-project' });
 ```
 
 **Input**
@@ -54579,7 +54605,7 @@ Returns the specified Snapshot resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.snapshots.get({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', snapshot: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.snapshots.get({ project: 'demo-project', snapshot: 'web-1-snap' });
 ```
 
 **Input**
@@ -54709,7 +54735,7 @@ Gets the access control policy for a resource. May be empty if no such policy or
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.snapshots.getIamPolicy({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.snapshots.getIamPolicy({ project: 'demo-project', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -54775,7 +54801,7 @@ Creates a snapshot in the specified project using the data included in the reque
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.snapshots.insert({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.snapshots.insert({ project: 'demo-project' });
 ```
 
 **Input**
@@ -55012,7 +55038,7 @@ Retrieves the list of Snapshot resources contained within the specified project 
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.snapshots.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.snapshots.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -55139,7 +55165,7 @@ Sets the access control policy on the specified resource. Replaces any existing 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.snapshots.setIamPolicy({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.snapshots.setIamPolicy({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -55252,7 +55278,7 @@ Sets the labels on a snapshot. To learn more about labels, read theLabeling Reso
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.snapshots.setLabels({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.snapshots.setLabels({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -55425,7 +55451,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.snapshots.testIamPermissions({ resource: '[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.snapshots.testIamPermissions({ resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -55457,7 +55483,7 @@ Rotates the customer-managed encryption key to the latest version for the specif
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.snapshots.updateKmsKey({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', snapshot: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.snapshots.updateKmsKey({ project: 'demo-project', snapshot: 'web-1-snap' });
 ```
 
 **Input**
@@ -55630,7 +55656,7 @@ Retrieves an aggregated list of subnetworks. To prevent failure, Google recommen
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.aggregatedList({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.subnetworks.aggregatedList({ project: 'demo-project' });
 ```
 
 **Input**
@@ -55792,7 +55818,7 @@ Deletes the specified subnetwork
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.delete({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', subnetwork: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.subnetworks.delete({ region: 'us-central1', project: 'demo-project', subnetwork: 'default' });
 ```
 
 **Input**
@@ -55965,7 +55991,7 @@ Expands the IP CIDR range of the subnetwork to a specified value
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.expandIpCidrRange({ subnetwork: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.subnetworks.expandIpCidrRange({ subnetwork: 'default', project: 'demo-project', region: 'us-central1' });
 ```
 
 **Input**
@@ -56139,7 +56165,7 @@ Returns the specified subnetwork
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.get({ subnetwork: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.subnetworks.get({ subnetwork: 'default', project: 'demo-project', region: 'us-central1' });
 ```
 
 **Input**
@@ -56285,7 +56311,7 @@ Gets the access control policy for a resource. May be empty if no such policy or
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.getIamPolicy({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.subnetworks.getIamPolicy({ project: 'demo-project', region: 'us-central1', resource: 'projects/demo-project' });
 ```
 
 **Input**
@@ -56352,7 +56378,7 @@ Creates a subnetwork in the specified project using the data included in the req
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.insert({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.subnetworks.insert({ region: 'us-central1', project: 'demo-project' });
 ```
 
 **Input**
@@ -56585,7 +56611,7 @@ Retrieves a list of subnetworks available to the specified project (paged with p
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.subnetworks.list({ project: 'demo-project', region: 'us-central1' });
 ```
 
 **Input**
@@ -56735,7 +56761,7 @@ Retrieves an aggregated list of all usable subnetworks in the project (paged wit
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.listUsable({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.subnetworks.listUsable({ project: 'demo-project' });
 ```
 
 **Input**
@@ -56832,7 +56858,7 @@ Patches the specified subnetwork with the data included in the request. Only cer
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.patch({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', subnetwork: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.subnetworks.patch({ region: 'us-central1', subnetwork: 'default', project: 'demo-project' });
 ```
 
 **Input**
@@ -57067,7 +57093,7 @@ Sets the access control policy on the specified resource. Replaces any existing 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.setIamPolicy({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.subnetworks.setIamPolicy({ region: 'us-central1', resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -57181,7 +57207,7 @@ Set whether VMs in this subnet can access Google services without assigning exte
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.setPrivateIpGoogleAccess({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', subnetwork: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.subnetworks.setPrivateIpGoogleAccess({ region: 'us-central1', project: 'demo-project', subnetwork: 'default' });
 ```
 
 **Input**
@@ -57355,7 +57381,7 @@ Returns permissions that a caller has on the specified resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.subnetworks.testIamPermissions({ region: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', resource: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.subnetworks.testIamPermissions({ region: 'us-central1', resource: 'projects/demo-project', project: 'demo-project' });
 ```
 
 **Input**
@@ -57388,7 +57414,7 @@ Deletes the specified zone-specific Operations resource
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.compute.zoneOperations.delete({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', operation: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?' });
+await corsair.googlecloud.api.compute.zoneOperations.delete({ project: 'demo-project', operation: 'operation-123', zone: 'us-central1-a' });
 ```
 
 **Input**
@@ -57420,7 +57446,7 @@ Retrieves the specified zone-specific Operations resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.zoneOperations.get({ operation: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.zoneOperations.get({ operation: 'operation-123', zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -57592,7 +57618,7 @@ Retrieves a list of Operation resources contained within the specified zone (pag
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.zoneOperations.list({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.zoneOperations.list({ zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -57754,7 +57780,7 @@ Waits for the specified Operation resource to return as `DONE` or for the reques
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.compute.zoneOperations.wait({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))', operation: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}' });
+await corsair.googlecloud.api.compute.zoneOperations.wait({ zone: 'us-central1-a', project: 'demo-project', operation: 'operation-123' });
 ```
 
 **Input**
@@ -57926,7 +57952,7 @@ Returns the specified Zone resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.zones.get({ zone: '[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}', project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.zones.get({ zone: 'us-central1-a', project: 'demo-project' });
 ```
 
 **Input**
@@ -58024,7 +58050,7 @@ Retrieves the list of Zone resources available to the specified project (paged w
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.compute.zones.list({ project: '(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))' });
+await corsair.googlecloud.api.compute.zones.list({ project: 'demo-project' });
 ```
 
 **Input**
@@ -58197,7 +58223,7 @@ await corsair.googlecloud.api.functions.locations.functions.abortFunctionUpgrade
 
 Finalizes the upgrade after which function upgrade can not be rolled back. This is the last step of the multi step process to upgrade 1st Gen functions to 2nd Gen
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.googlecloud.api.functions.locations.functions.commitFunctionUpgrade({ name: 'projects/demo-project/locations/us-central1/functions/resize-image' });
@@ -58255,7 +58281,7 @@ await corsair.googlecloud.api.functions.locations.functions.commitFunctionUpgrad
 
 Commits a function upgrade from GCF Gen1 to GCF Gen2. This action deletes the Gen1 function, leaving the Gen2 function active and manageable by the GCFv2 API
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.googlecloud.api.functions.locations.functions.commitFunctionUpgradeAsGen2({ name: 'projects/demo-project/locations/us-central1/functions/resize-image' });
@@ -64563,7 +64589,11 @@ Generates an OAuth 2.0 access token for a service account
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.iamCredentials.serviceAccounts.generateAccessToken({ name: 'projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com' });
+await corsair.googlecloud.api.iamCredentials.serviceAccounts.generateAccessToken({
+	name: 'projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com',
+	scope: ['https://www.googleapis.com/auth/cloud-platform'],
+	lifetime: '3600s',
+});
 ```
 
 **Input**
@@ -64597,7 +64627,7 @@ Generates an OpenID Connect ID token for a service account
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.iamCredentials.serviceAccounts.generateIdToken({ name: 'projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com' });
+await corsair.googlecloud.api.iamCredentials.serviceAccounts.generateIdToken({ name: 'projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com', audience: 'https://api-abc123-uc.a.run.app', includeEmail: true });
 ```
 
 **Input**
@@ -64631,7 +64661,7 @@ Returns the trust boundary info for a given service account
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.iamCredentials.serviceAccounts.getAllowedLocations({ name: 'projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com' });
+await corsair.googlecloud.api.iamCredentials.serviceAccounts.getAllowedLocations({ name: 'projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com' });
 ```
 
 **Input**
@@ -64662,7 +64692,7 @@ Signs a blob using a service account's system-managed private key
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.iamCredentials.serviceAccounts.signBlob({ name: 'projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com' });
+await corsair.googlecloud.api.iamCredentials.serviceAccounts.signBlob({ name: 'projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com', payload: 'SGVsbG8gZnJvbSBDb3JzYWly' });
 ```
 
 **Input**
@@ -64695,7 +64725,7 @@ Signs a JWT using a service account's system-managed private key
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.iamCredentials.serviceAccounts.signJwt({ name: 'projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com' });
+await corsair.googlecloud.api.iamCredentials.serviceAccounts.signJwt({ name: 'projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com', payload: '{"sub":"deployer@demo-project.iam.gserviceaccount.com","aud":"https://example.com","exp":1764720000}' });
 ```
 
 **Input**
@@ -65037,7 +65067,7 @@ Creates a new exclusion in the _Default sink in a specified parent resource. Onl
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.exclusions.create({ parent: 'x1/x1' });
+await corsair.googlecloud.api.logging.exclusions.create({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -65076,7 +65106,7 @@ Deletes an exclusion in the _Default sink
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.logging.exclusions.delete({ name: 'x1/x1/exclusions/no-debug' });
+await corsair.googlecloud.api.logging.exclusions.delete({ name: 'projects/demo-project/exclusions/no-debug' });
 ```
 
 **Input**
@@ -65106,7 +65136,7 @@ Gets the description of an exclusion in the _Default sink
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.exclusions.get({ name: 'x1/x1/exclusions/no-debug' });
+await corsair.googlecloud.api.logging.exclusions.get({ name: 'projects/demo-project/exclusions/no-debug' });
 ```
 
 **Input**
@@ -65141,7 +65171,7 @@ Lists all the exclusions on the _Default sink in a parent resource (paged with p
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.exclusions.list({ parent: 'x1/x1' });
+await corsair.googlecloud.api.logging.exclusions.list({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -65190,7 +65220,7 @@ Changes one or more properties of an existing exclusion in the _Default sink
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.exclusions.patch({ name: 'x1/x1/exclusions/no-debug' });
+await corsair.googlecloud.api.logging.exclusions.patch({ name: 'projects/demo-project/exclusions/no-debug' });
 ```
 
 **Input**
@@ -65230,7 +65260,7 @@ Gets the Logging CMEK settings for the given resource.Note: CMEK for the Log Rou
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.getCmekSettings({ name: 'x1/x1' });
+await corsair.googlecloud.api.logging.getCmekSettings({ name: 'projects/demo-project' });
 ```
 
 **Input**
@@ -65263,7 +65293,7 @@ Gets the settings for the given resource.Note: Settings can be retrieved for Goo
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.getSettings({ name: 'x1/x1' });
+await corsair.googlecloud.api.logging.getSettings({ name: 'projects/demo-project' });
 ```
 
 **Input**
@@ -65319,7 +65349,7 @@ Creates a log bucket that can be used to store log entries. After a bucket has b
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.create({ parent: 'x1/x1/locations/us-central1' });
+await corsair.googlecloud.api.logging.locations.buckets.create({ parent: 'projects/demo-project/locations/us-central1' });
 ```
 
 **Input**
@@ -65413,7 +65443,7 @@ Creates a log bucket asynchronously that can be used to store log entries.After 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.createAsync({ parent: 'x1/x1/locations/us-central1' });
+await corsair.googlecloud.api.logging.locations.buckets.createAsync({ parent: 'projects/demo-project/locations/us-central1' });
 ```
 
 **Input**
@@ -65489,7 +65519,7 @@ Deletes a log bucket.Changes the bucket's lifecycle_state to the DELETE_REQUESTE
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.delete({ name: 'x1/x1/locations/us-central1/buckets/_Default' });
+await corsair.googlecloud.api.logging.locations.buckets.delete({ name: 'projects/demo-project/locations/us-central1/buckets/_Default' });
 ```
 
 **Input**
@@ -65519,7 +65549,7 @@ Gets a log bucket
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.get({ name: 'x1/x1/locations/us-central1/buckets/_Default' });
+await corsair.googlecloud.api.logging.locations.buckets.get({ name: 'projects/demo-project/locations/us-central1/buckets/_Default' });
 ```
 
 **Input**
@@ -65584,7 +65614,7 @@ Asynchronously creates a linked dataset in BigQuery which makes it possible to u
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.links.create({ parent: 'x1/x1/locations/us-central1/buckets/_Default' });
+await corsair.googlecloud.api.logging.locations.buckets.links.create({ parent: 'projects/demo-project/locations/us-central1/buckets/_Default' });
 ```
 
 **Input**
@@ -65644,7 +65674,7 @@ Deletes a link. This will also delete the corresponding BigQuery linked dataset
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.links.delete({ name: 'x1/x1/locations/us-central1/buckets/_Default/links/analytics' });
+await corsair.googlecloud.api.logging.locations.buckets.links.delete({ name: 'projects/demo-project/locations/us-central1/buckets/_Default/links/analytics' });
 ```
 
 **Input**
@@ -65691,7 +65721,7 @@ Gets a link
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.links.get({ name: 'x1/x1/locations/us-central1/buckets/_Default/links/analytics' });
+await corsair.googlecloud.api.logging.locations.buckets.links.get({ name: 'projects/demo-project/locations/us-central1/buckets/_Default/links/analytics' });
 ```
 
 **Input**
@@ -65736,7 +65766,7 @@ Lists links (paged with pageToken / nextPageToken)
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.links.list({ parent: 'x1/x1/locations/us-central1/buckets/_Default' });
+await corsair.googlecloud.api.logging.locations.buckets.links.list({ parent: 'projects/demo-project/locations/us-central1/buckets/_Default' });
 ```
 
 **Input**
@@ -65786,7 +65816,7 @@ Lists log buckets (paged with pageToken / nextPageToken)
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.list({ parent: 'x1/x1/locations/us-central1' });
+await corsair.googlecloud.api.logging.locations.buckets.list({ parent: 'projects/demo-project/locations/us-central1' });
 ```
 
 **Input**
@@ -65849,7 +65879,7 @@ Updates a log bucket.If the bucket has a lifecycle_state of DELETE_REQUESTED, th
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.patch({ name: 'x1/x1/locations/us-central1/buckets/_Default' });
+await corsair.googlecloud.api.logging.locations.buckets.patch({ name: 'projects/demo-project/locations/us-central1/buckets/_Default' });
 ```
 
 **Input**
@@ -65943,7 +65973,7 @@ Undeletes a log bucket. A bucket that has been deleted can be undeleted within t
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.undelete({ name: 'x1/x1/locations/us-central1/buckets/_Default' });
+await corsair.googlecloud.api.logging.locations.buckets.undelete({ name: 'projects/demo-project/locations/us-central1/buckets/_Default' });
 ```
 
 **Input**
@@ -65984,7 +66014,7 @@ Updates a log bucket asynchronously.If the bucket has a lifecycle_state of DELET
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.updateAsync({ name: 'x1/x1/locations/us-central1/buckets/_Default' });
+await corsair.googlecloud.api.logging.locations.buckets.updateAsync({ name: 'projects/demo-project/locations/us-central1/buckets/_Default' });
 ```
 
 **Input**
@@ -66060,7 +66090,7 @@ Creates a view over log entries in a log bucket. A bucket may contain a maximum 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.views.create({ parent: 'x1/x1/locations/us-central1/buckets/_Default' });
+await corsair.googlecloud.api.logging.locations.buckets.views.create({ parent: 'projects/demo-project/locations/us-central1/buckets/_Default' });
 ```
 
 **Input**
@@ -66097,7 +66127,7 @@ Deletes a view on a log bucket. If an UNAVAILABLE error is returned, this indica
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.views.delete({ name: 'x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs' });
+await corsair.googlecloud.api.logging.locations.buckets.views.delete({ name: 'projects/demo-project/locations/us-central1/buckets/_Default/views/_AllLogs' });
 ```
 
 **Input**
@@ -66127,7 +66157,7 @@ Gets a view on a log bucket
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.views.get({ name: 'x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs' });
+await corsair.googlecloud.api.logging.locations.buckets.views.get({ name: 'projects/demo-project/locations/us-central1/buckets/_Default/views/_AllLogs' });
 ```
 
 **Input**
@@ -66161,7 +66191,7 @@ Gets the access control policy for a resource. Returns an empty policy if the re
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.views.getIamPolicy({ resource: 'x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs' });
+await corsair.googlecloud.api.logging.locations.buckets.views.getIamPolicy({ resource: 'projects/demo-project/locations/us-central1/buckets/_Default/views/_AllLogs' });
 ```
 
 **Input**
@@ -66223,7 +66253,7 @@ Lists views on a log bucket (paged with pageToken / nextPageToken)
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.views.list({ parent: 'x1/x1/locations/us-central1/buckets/_Default' });
+await corsair.googlecloud.api.logging.locations.buckets.views.list({ parent: 'projects/demo-project/locations/us-central1/buckets/_Default' });
 ```
 
 **Input**
@@ -66271,7 +66301,7 @@ Updates a view on a log bucket. This method replaces the value of the filter fie
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.views.patch({ name: 'x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs' });
+await corsair.googlecloud.api.logging.locations.buckets.views.patch({ name: 'projects/demo-project/locations/us-central1/buckets/_Default/views/_AllLogs' });
 ```
 
 **Input**
@@ -66308,7 +66338,7 @@ Sets the access control policy on the specified resource. Replaces any existing 
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.views.setIamPolicy({ resource: 'x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs' });
+await corsair.googlecloud.api.logging.locations.buckets.views.setIamPolicy({ resource: 'projects/demo-project/locations/us-central1/buckets/_Default/views/_AllLogs' });
 ```
 
 **Input**
@@ -66382,7 +66412,7 @@ Returns permissions that a caller has on the specified resource. If the resource
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.buckets.views.testIamPermissions({ resource: 'x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs' });
+await corsair.googlecloud.api.logging.locations.buckets.views.testIamPermissions({ resource: 'projects/demo-project/locations/us-central1/buckets/_Default/views/_AllLogs' });
 ```
 
 **Input**
@@ -66413,7 +66443,7 @@ Gets information about a location
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.get({ name: 'x1/x1/locations/us-central1' });
+await corsair.googlecloud.api.logging.locations.get({ name: 'projects/demo-project/locations/us-central1' });
 ```
 
 **Input**
@@ -66447,7 +66477,7 @@ Lists information about the supported locations for this service.This method lis
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.list({ name: 'x1/x1' });
+await corsair.googlecloud.api.logging.locations.list({ name: 'projects/demo-project' });
 ```
 
 **Input**
@@ -66497,7 +66527,7 @@ Starts asynchronous cancellation on a long-running operation. The server makes a
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.operations.cancel({ name: 'x1/x1/locations/us-central1/operations/operation-123' });
+await corsair.googlecloud.api.logging.locations.operations.cancel({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
 ```
 
 **Input**
@@ -66538,7 +66568,7 @@ Gets the latest state of a long-running operation. Clients can use this method t
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.operations.get({ name: 'x1/x1/locations/us-central1/operations/operation-123' });
+await corsair.googlecloud.api.logging.locations.operations.get({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
 ```
 
 **Input**
@@ -66585,7 +66615,7 @@ Lists operations that match the specified filter in the request. If the server d
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.locations.operations.list({ name: 'x1/x1/locations/us-central1' });
+await corsair.googlecloud.api.logging.locations.operations.list({ name: 'projects/demo-project/locations/us-central1' });
 ```
 
 **Input**
@@ -66640,7 +66670,7 @@ Deletes all the log entries in a log for the global _Default Log Bucket. The log
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.logging.logs.delete({ logName: 'x1/x1/logs/run.googleapis.com%2Frequests' });
+await corsair.googlecloud.api.logging.logs.delete({ logName: 'projects/demo-project/logs/run.googleapis.com%2Frequests' });
 ```
 
 **Input**
@@ -66670,7 +66700,7 @@ Lists the logs in projects, organizations, folders, or billing accounts. Only lo
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.logs.list({ parent: 'x1/x1' });
+await corsair.googlecloud.api.logging.logs.list({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -67278,7 +67308,7 @@ Creates a sink that exports specified log entries to a destination. The export b
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.sinks.create({ parent: 'x1/x1' });
+await corsair.googlecloud.api.logging.sinks.create({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -67382,7 +67412,7 @@ Deletes a sink. If the sink has a unique writer_identity, then that service acco
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.logging.sinks.delete({ sinkName: 'x1/x1/sinks/to-bucket' });
+await corsair.googlecloud.api.logging.sinks.delete({ sinkName: 'projects/demo-project/sinks/to-bucket' });
 ```
 
 **Input**
@@ -67412,7 +67442,7 @@ Gets a sink
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.sinks.get({ sinkName: 'x1/x1/sinks/to-bucket' });
+await corsair.googlecloud.api.logging.sinks.get({ sinkName: 'projects/demo-project/sinks/to-bucket' });
 ```
 
 **Input**
@@ -67481,7 +67511,7 @@ Lists sinks (paged with pageToken / nextPageToken)
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.logging.sinks.list({ parent: 'x1/x1' });
+await corsair.googlecloud.api.logging.sinks.list({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -67549,7 +67579,7 @@ Updates a sink. This method replaces the values of the destination and filter fi
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.sinks.update({ sinkName: 'x1/x1/sinks/to-bucket' });
+await corsair.googlecloud.api.logging.sinks.update({ sinkName: 'projects/demo-project/sinks/to-bucket' });
 ```
 
 **Input**
@@ -67654,7 +67684,7 @@ Updates the Log Router CMEK settings for the given resource.Note: CMEK for the L
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.updateCmekSettings({ name: 'x1/x1' });
+await corsair.googlecloud.api.logging.updateCmekSettings({ name: 'projects/demo-project' });
 ```
 
 **Input**
@@ -67689,7 +67719,7 @@ Updates the settings for the given resource. This method applies to all feature 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.logging.updateSettings({ name: 'x1/x1' });
+await corsair.googlecloud.api.logging.updateSettings({ name: 'projects/demo-project' });
 ```
 
 **Input**
@@ -70195,7 +70225,7 @@ await corsair.googlecloud.api.monitoring.notificationChannels.patch({ name: 'pro
 
 Causes a verification code to be delivered to the channel. The code can then be supplied in VerifyNotificationChannel to verify the channel
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.monitoring.notificationChannels.sendVerificationCode({ name: 'projects/demo-project/notificationChannels/ops-email' });
@@ -70301,7 +70331,7 @@ Create a Service
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.create({ parent: 'x1/x1' });
+await corsair.googlecloud.api.monitoring.services.create({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -70618,7 +70648,7 @@ Soft delete this Service
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.delete({ name: 'x1/x1/services/run.googleapis.com' });
+await corsair.googlecloud.api.monitoring.services.delete({ name: 'projects/demo-project/services/run.googleapis.com' });
 ```
 
 **Input**
@@ -70648,7 +70678,7 @@ Get the named Service
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.get({ name: 'x1/x1/services/run.googleapis.com' });
+await corsair.googlecloud.api.monitoring.services.get({ name: 'projects/demo-project/services/run.googleapis.com' });
 ```
 
 **Input**
@@ -70822,7 +70852,7 @@ List Services for this Metrics Scope (paged with pageToken / nextPageToken)
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.list({ parent: 'x1/x1' });
+await corsair.googlecloud.api.monitoring.services.list({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -70925,7 +70955,7 @@ Update this Service
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.patch({ name: 'x1/x1/services/run.googleapis.com' });
+await corsair.googlecloud.api.monitoring.services.patch({ name: 'projects/demo-project/services/run.googleapis.com' });
 ```
 
 **Input**
@@ -71242,7 +71272,7 @@ Create a ServiceLevelObjective for the given Service
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.create({ parent: 'x1/x1/services/run.googleapis.com' });
+await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.create({ parent: 'projects/demo-project/services/run.googleapis.com' });
 ```
 
 **Input**
@@ -71444,7 +71474,7 @@ Delete the given ServiceLevelObjective
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.delete({ name: 'x1/x1/services/run.googleapis.com/serviceLevelObjectives/availability' });
+await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.delete({ name: 'projects/demo-project/services/run.googleapis.com/serviceLevelObjectives/availability' });
 ```
 
 **Input**
@@ -71474,7 +71504,7 @@ Get a ServiceLevelObjective by name
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.get({ name: 'x1/x1/services/run.googleapis.com/serviceLevelObjectives/availability' });
+await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.get({ name: 'projects/demo-project/services/run.googleapis.com/serviceLevelObjectives/availability' });
 ```
 
 **Input**
@@ -71590,7 +71620,7 @@ List the ServiceLevelObjectives for the given Service (paged with pageToken / ne
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.list({ parent: 'x1/x1/services/run.googleapis.com' });
+await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.list({ parent: 'projects/demo-project/services/run.googleapis.com' });
 ```
 
 **Input**
@@ -71712,7 +71742,7 @@ Update the given ServiceLevelObjective
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.patch({ name: 'x1/x1/services/run.googleapis.com/serviceLevelObjectives/availability' });
+await corsair.googlecloud.api.monitoring.services.serviceLevelObjectives.patch({ name: 'projects/demo-project/services/run.googleapis.com/serviceLevelObjectives/availability' });
 ```
 
 **Input**
@@ -74545,7 +74575,10 @@ Acknowledges the messages associated with the `ack_ids` in the `AcknowledgeReque
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.pubsub.subscriptions.acknowledge({ subscription: 'projects/demo-project/subscriptions/orders-worker' });
+await corsair.googlecloud.api.pubsub.subscriptions.acknowledge({
+	subscription: 'projects/demo-project/subscriptions/orders-worker',
+	ackIds: ['ack-id-from-pull'],
+});
 ```
 
 **Input**
@@ -76775,7 +76808,7 @@ await corsair.googlecloud.api.pubsub.topics.patch({ name: 'projects/demo-project
 
 Publish messages to a topic: each message has `data` (base64) and optional `attributes`
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.pubsub.topics.publish({
@@ -82288,7 +82321,7 @@ Deletes an Instance
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.run.locations.instances.delete({ name: 'projects/demo-project/locations/us-central1/instances/x1' });
+await corsair.googlecloud.api.run.locations.instances.delete({ name: 'projects/demo-project/locations/us-central1/instances/worker-1' });
 ```
 
 **Input**
@@ -82337,7 +82370,7 @@ Gets an Instance
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.run.locations.instances.get({ name: 'projects/demo-project/locations/us-central1/instances/x1' });
+await corsair.googlecloud.api.run.locations.instances.get({ name: 'projects/demo-project/locations/us-central1/instances/worker-1' });
 ```
 
 **Input**
@@ -82706,7 +82739,7 @@ Gets the IAM Access Control policy currently in effect for the given Instance. T
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.run.locations.instances.getIamPolicy({ resource: 'projects/demo-project/locations/us-central1/instances/x1' });
+await corsair.googlecloud.api.run.locations.instances.getIamPolicy({ resource: 'projects/demo-project/locations/us-central1/instances/worker-1' });
 ```
 
 **Input**
@@ -83090,7 +83123,7 @@ Updates an Instance
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.run.locations.instances.patch({ name: 'projects/demo-project/locations/us-central1/instances/x1' });
+await corsair.googlecloud.api.run.locations.instances.patch({ name: 'projects/demo-project/locations/us-central1/instances/worker-1' });
 ```
 
 **Input**
@@ -83411,7 +83444,7 @@ Sets the IAM Access control policy for the specified Instance. Overwrites any ex
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.run.locations.instances.setIamPolicy({ resource: 'projects/demo-project/locations/us-central1/instances/x1' });
+await corsair.googlecloud.api.run.locations.instances.setIamPolicy({ resource: 'projects/demo-project/locations/us-central1/instances/worker-1' });
 ```
 
 **Input**
@@ -83506,7 +83539,7 @@ Starts an Instance
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.run.locations.instances.start({ name: 'projects/demo-project/locations/us-central1/instances/x1' });
+await corsair.googlecloud.api.run.locations.instances.start({ name: 'projects/demo-project/locations/us-central1/instances/worker-1' });
 ```
 
 **Input**
@@ -83555,7 +83588,7 @@ Stops an Instance
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.run.locations.instances.stop({ name: 'projects/demo-project/locations/us-central1/instances/x1' });
+await corsair.googlecloud.api.run.locations.instances.stop({ name: 'projects/demo-project/locations/us-central1/instances/worker-1' });
 ```
 
 **Input**
@@ -83604,7 +83637,7 @@ Returns permissions that a caller has on the specified Instance. There are no pe
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.run.locations.instances.testIamPermissions({ resource: 'projects/demo-project/locations/us-central1/instances/x1' });
+await corsair.googlecloud.api.run.locations.instances.testIamPermissions({ resource: 'projects/demo-project/locations/us-central1/instances/worker-1' });
 ```
 
 **Input**
@@ -86444,7 +86477,7 @@ await corsair.googlecloud.api.run.locations.jobs.patch({ name: 'projects/demo-pr
 
 Triggers creation of a new Execution of this Job
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.run.locations.jobs.run({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
@@ -89438,12 +89471,15 @@ await corsair.googlecloud.api.run.locations.services.testIamPermissions({ resour
 
 `run.locations.sourceUploads.upload`
 
-Uploads a source archive to a Google Cloud Storage bucket through Cloud Run. The uploaded source object should be used for Cloud Run resource deployments; pass `file` to upload the bytes
+Uploads a source archive to a Google Cloud Storage bucket through Cloud Run. The uploaded source object should be used for Cloud Run resource deployments; pass the bytes in `file` (body fields go up with them in one multipart request)
 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.run.locations.sourceUploads.upload({ parent: 'projects/demo-project/locations/us-central1' });
+await corsair.googlecloud.api.run.locations.sourceUploads.upload({
+	parent: 'projects/demo-project/locations/us-central1',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'hello.txt', contentType: 'text/plain' },
+});
 ```
 
 **Input**
@@ -89452,7 +89488,7 @@ await corsair.googlecloud.api.run.locations.sourceUploads.upload({ parent: 'proj
 |------|------|----------|-------------|
 | `parent` | `string` | Yes | Required. The project and location in which the source archive should be uploaded to, specified in the format `projects/*/locations/*`. Format: `projects/<id>/locations/<id>`. |
 | `service` | `string` | No | The name of Cloud Run Service upload source archive will be used for. |
-| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+| `file` | `string \| object \| custom` | Yes | The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -92823,7 +92859,7 @@ await corsair.googlecloud.api.scheduler.locations.jobs.resume({ name: 'projects/
 
 Forces a job to run now. When this method is called, Cloud Scheduler will dispatch the job, even if the job is already running
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.scheduler.locations.jobs.run({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
@@ -95779,7 +95815,7 @@ await corsair.googlecloud.api.secretManager.secrets.testIamPermissions({ resourc
 
 `secretManager.secrets.versions.access`
 
-Read a secret version's value (payload.data is base64); `latest` reads the newest enabled version
+Read a secret version's value (payload.data is base64); `latest` reads the most recently created version, and fails if that one is disabled or destroyed
 
 **Risk:** `read`
 
@@ -96355,7 +96391,7 @@ Turn up to 20 APIs on for a project in one call (serviceIds like pubsub.googleap
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.serviceUsage.services.batchEnable({ parent: 'x1/x1' });
+await corsair.googlecloud.api.serviceUsage.services.batchEnable({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -96403,7 +96439,7 @@ Returns the service configurations and enabled states for a given list of servic
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.serviceUsage.services.batchGet({ parent: 'x1/x1' });
+await corsair.googlecloud.api.serviceUsage.services.batchGet({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -96596,7 +96632,7 @@ Turn an API off for a project; calls to it start failing
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.serviceUsage.services.disable({ name: 'x1/x1/services/run.googleapis.com' });
+await corsair.googlecloud.api.serviceUsage.services.disable({ name: 'projects/demo-project/services/run.googleapis.com' });
 ```
 
 **Input**
@@ -96703,7 +96739,7 @@ Returns the service configuration and enabled state for a given service
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.serviceUsage.services.get({ name: 'x1/x1/services/run.googleapis.com' });
+await corsair.googlecloud.api.serviceUsage.services.get({ name: 'projects/demo-project/services/run.googleapis.com' });
 ```
 
 **Input**
@@ -96893,7 +96929,7 @@ List all services available to the specified project, and the current state of t
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.serviceUsage.services.list({ parent: 'x1/x1' });
+await corsair.googlecloud.api.serviceUsage.services.list({ parent: 'projects/demo-project' });
 ```
 
 **Input**
@@ -97091,7 +97127,7 @@ Deletes the backup taken by a backup run
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.sql.backupRuns.delete({ id: 'x1', project: 'demo-project', instance: 'web-1' });
+await corsair.googlecloud.api.sql.backupRuns.delete({ id: '1', project: 'demo-project', instance: 'web-1' });
 ```
 
 **Input**
@@ -97355,7 +97391,7 @@ Retrieves a resource containing information about a backup run
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.sql.backupRuns.get({ id: 'x1', instance: 'web-1', project: 'demo-project' });
+await corsair.googlecloud.api.sql.backupRuns.get({ id: '1', instance: 'web-1', project: 'demo-project' });
 ```
 
 **Input**
@@ -103504,7 +103540,7 @@ await corsair.googlecloud.api.sql.instances.delete({ instance: 'web-1', project:
 
 Demotes an existing standalone instance to be a Cloud SQL read replica for an external database server
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.sql.instances.demote({ project: 'demo-project', instance: 'web-1' });
@@ -103781,7 +103817,7 @@ await corsair.googlecloud.api.sql.instances.demote({ project: 'demo-project', in
 
 Demotes the stand-alone instance to be a Cloud SQL read replica for an external database server
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.sql.instances.demoteMaster({ project: 'demo-project', instance: 'web-1' });
@@ -104071,7 +104107,7 @@ await corsair.googlecloud.api.sql.instances.demoteMaster({ project: 'demo-projec
 
 Execute SQL statements
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.sql.instances.executeSql({ instance: 'web-1', project: 'demo-project' });
@@ -107563,7 +107599,7 @@ await corsair.googlecloud.api.sql.instances.patch({ project: 'demo-project', ins
 
 Perform Disk Shrink on primary instance
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.sql.instances.performDiskShrink({ project: 'demo-project', instance: 'web-1' });
@@ -109795,7 +109831,7 @@ await corsair.googlecloud.api.sql.instances.resetReplicaSize({ project: 'demo-pr
 
 Deletes all client certificates and generates a new server SSL certificate for the instance
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.googlecloud.api.sql.instances.resetSslConfig({ instance: 'web-1', project: 'demo-project' });
@@ -112816,7 +112852,7 @@ await corsair.googlecloud.api.sql.instances.switchover({ instance: 'web-1', proj
 
 Truncate MySQL general and slow query log tables MySQL only
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.googlecloud.api.sql.instances.truncateLog({ project: 'demo-project', instance: 'web-1' });
@@ -117165,7 +117201,7 @@ Disables an Anywhere Cache instance
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.storage.anywhereCaches.disable({ bucket: 'demo-bucket', anywhereCacheId: 'x1' });
+await corsair.googlecloud.api.storage.anywhereCaches.disable({ bucket: 'demo-bucket', anywhereCacheId: 'us-central1-a' });
 ```
 
 **Input**
@@ -117208,7 +117244,7 @@ Returns the metadata of an Anywhere Cache instance
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.storage.anywhereCaches.get({ bucket: 'demo-bucket', anywhereCacheId: 'x1' });
+await corsair.googlecloud.api.storage.anywhereCaches.get({ bucket: 'demo-bucket', anywhereCacheId: 'us-central1-a' });
 ```
 
 **Input**
@@ -117370,7 +117406,7 @@ Resumes a disabled Anywhere Cache instance
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.anywhereCaches.resume({ bucket: 'demo-bucket', anywhereCacheId: 'x1' });
+await corsair.googlecloud.api.storage.anywhereCaches.resume({ bucket: 'demo-bucket', anywhereCacheId: 'us-central1-a' });
 ```
 
 **Input**
@@ -117413,7 +117449,7 @@ Updates the config of an Anywhere Cache instance
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.anywhereCaches.update({ bucket: 'demo-bucket', anywhereCacheId: 'x1' });
+await corsair.googlecloud.api.storage.anywhereCaches.update({ bucket: 'demo-bucket', anywhereCacheId: 'us-central1-a' });
 ```
 
 **Input**
@@ -117476,7 +117512,7 @@ Permanently deletes the ACL entry for the specified entity on the specified buck
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.storage.bucketAccessControls.delete({ bucket: 'demo-bucket', entity: 'x1' });
+await corsair.googlecloud.api.storage.bucketAccessControls.delete({ bucket: 'demo-bucket', entity: 'allUsers' });
 ```
 
 **Input**
@@ -117508,7 +117544,7 @@ Returns the ACL entry for the specified entity on the specified bucket
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.storage.bucketAccessControls.get({ bucket: 'demo-bucket', entity: 'x1' });
+await corsair.googlecloud.api.storage.bucketAccessControls.get({ bucket: 'demo-bucket', entity: 'allUsers' });
 ```
 
 **Input**
@@ -117694,7 +117730,7 @@ Patches an ACL entry on the specified bucket
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.bucketAccessControls.patch({ bucket: 'demo-bucket', entity: 'x1' });
+await corsair.googlecloud.api.storage.bucketAccessControls.patch({ bucket: 'demo-bucket', entity: 'allUsers' });
 ```
 
 **Input**
@@ -117771,7 +117807,7 @@ Updates an ACL entry on the specified bucket
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.bucketAccessControls.update({ bucket: 'demo-bucket', entity: 'x1' });
+await corsair.googlecloud.api.storage.bucketAccessControls.update({ bucket: 'demo-bucket', entity: 'allUsers' });
 ```
 
 **Input**
@@ -119503,7 +119539,7 @@ Starts asynchronous advancement of the relocate bucket operation in the case of 
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.buckets.operations.advanceRelocateBucket({ bucket: 'demo-bucket', operationId: 'x1' });
+await corsair.googlecloud.api.storage.buckets.operations.advanceRelocateBucket({ bucket: 'demo-bucket', operationId: 'operation-123' });
 ```
 
 **Input**
@@ -119536,7 +119572,7 @@ Starts asynchronous cancellation on a long-running operation. The server makes a
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.buckets.operations.cancel({ bucket: 'demo-bucket', operationId: 'x1' });
+await corsair.googlecloud.api.storage.buckets.operations.cancel({ bucket: 'demo-bucket', operationId: 'operation-123' });
 ```
 
 **Input**
@@ -119567,7 +119603,7 @@ Gets the latest state of a long-running operation
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.storage.buckets.operations.get({ bucket: 'demo-bucket', operationId: 'x1' });
+await corsair.googlecloud.api.storage.buckets.operations.get({ bucket: 'demo-bucket', operationId: 'operation-123' });
 ```
 
 **Input**
@@ -121431,7 +121467,7 @@ Permanently deletes the default object ACL entry for the specified entity on the
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.storage.defaultObjectAccessControls.delete({ bucket: 'demo-bucket', entity: 'x1' });
+await corsair.googlecloud.api.storage.defaultObjectAccessControls.delete({ bucket: 'demo-bucket', entity: 'allUsers' });
 ```
 
 **Input**
@@ -121463,7 +121499,7 @@ Returns the default object ACL entry for the specified entity on the specified b
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.storage.defaultObjectAccessControls.get({ bucket: 'demo-bucket', entity: 'x1' });
+await corsair.googlecloud.api.storage.defaultObjectAccessControls.get({ bucket: 'demo-bucket', entity: 'allUsers' });
 ```
 
 **Input**
@@ -121659,7 +121695,7 @@ Patches a default object ACL entry on the specified bucket
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.defaultObjectAccessControls.patch({ bucket: 'demo-bucket', entity: 'x1' });
+await corsair.googlecloud.api.storage.defaultObjectAccessControls.patch({ bucket: 'demo-bucket', entity: 'allUsers' });
 ```
 
 **Input**
@@ -121740,7 +121776,7 @@ Updates a default object ACL entry on the specified bucket
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.defaultObjectAccessControls.update({ bucket: 'demo-bucket', entity: 'x1' });
+await corsair.googlecloud.api.storage.defaultObjectAccessControls.update({ bucket: 'demo-bucket', entity: 'allUsers' });
 ```
 
 **Input**
@@ -122194,7 +122230,7 @@ Deletes an HMAC key
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.storage.hmacKeys.delete({ accessId: 'x1', projectId: 'demo-project' });
+await corsair.googlecloud.api.storage.hmacKeys.delete({ accessId: 'GOOG1EXAMPLE', projectId: 'demo-project' });
 ```
 
 **Input**
@@ -122226,7 +122262,7 @@ Retrieves an HMAC key's metadata
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.storage.hmacKeys.get({ accessId: 'x1', projectId: 'demo-project' });
+await corsair.googlecloud.api.storage.hmacKeys.get({ accessId: 'GOOG1EXAMPLE', projectId: 'demo-project' });
 ```
 
 **Input**
@@ -122324,7 +122360,7 @@ Updates the state of an HMAC key. See the [HMAC Key resource descriptor](https:/
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.hmacKeys.update({ accessId: 'x1', projectId: 'demo-project' });
+await corsair.googlecloud.api.storage.hmacKeys.update({ accessId: 'GOOG1EXAMPLE', projectId: 'demo-project' });
 ```
 
 **Input**
@@ -122375,7 +122411,7 @@ Permanently deletes a managed folder
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.storage.managedFolders.delete({ bucket: 'demo-bucket', managedFolder: 'x1' });
+await corsair.googlecloud.api.storage.managedFolders.delete({ bucket: 'demo-bucket', managedFolder: 'uploads' });
 ```
 
 **Input**
@@ -122409,7 +122445,7 @@ Returns metadata of the specified managed folder
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.storage.managedFolders.get({ bucket: 'demo-bucket', managedFolder: 'x1' });
+await corsair.googlecloud.api.storage.managedFolders.get({ bucket: 'demo-bucket', managedFolder: 'uploads' });
 ```
 
 **Input**
@@ -122464,7 +122500,7 @@ Returns an IAM policy for the specified managed folder
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.storage.managedFolders.getIamPolicy({ bucket: 'demo-bucket', managedFolder: 'x1' });
+await corsair.googlecloud.api.storage.managedFolders.getIamPolicy({ bucket: 'demo-bucket', managedFolder: 'uploads' });
 ```
 
 **Input**
@@ -122653,7 +122689,7 @@ Updates an IAM policy for the specified managed folder
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.storage.managedFolders.setIamPolicy({ bucket: 'demo-bucket', managedFolder: 'x1' });
+await corsair.googlecloud.api.storage.managedFolders.setIamPolicy({ bucket: 'demo-bucket', managedFolder: 'uploads' });
 ```
 
 **Input**
@@ -122732,7 +122768,7 @@ Tests a set of permissions on the given managed folder to see which, if any, are
 ```ts
 await corsair.googlecloud.api.storage.managedFolders.testIamPermissions({
 	bucket: 'demo-bucket',
-	managedFolder: 'x1',
+	managedFolder: 'uploads',
 	permissions: ['example'],
 });
 ```
@@ -122768,7 +122804,7 @@ Updates a managed folder using patch semantics
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.managedFolders.update({ bucket: 'demo-bucket', managedFolder: 'x1' });
+await corsair.googlecloud.api.storage.managedFolders.update({ bucket: 'demo-bucket', managedFolder: 'uploads' });
 ```
 
 **Input**
@@ -122846,7 +122882,7 @@ Permanently deletes a notification subscription
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.storage.notifications.delete({ bucket: 'demo-bucket', notification: 'x1' });
+await corsair.googlecloud.api.storage.notifications.delete({ bucket: 'demo-bucket', notification: '1' });
 ```
 
 **Input**
@@ -122878,7 +122914,7 @@ View a notification configuration
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.storage.notifications.get({ bucket: 'demo-bucket', notification: 'x1' });
+await corsair.googlecloud.api.storage.notifications.get({ bucket: 'demo-bucket', notification: '1' });
 ```
 
 **Input**
@@ -123017,7 +123053,7 @@ Permanently deletes the ACL entry for the specified entity on the specified obje
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.googlecloud.api.storage.objectAccessControls.delete({ bucket: 'demo-bucket', entity: 'x1', object: 'reports/2026-12.csv' });
+await corsair.googlecloud.api.storage.objectAccessControls.delete({ bucket: 'demo-bucket', entity: 'allUsers', object: 'reports/2026-12.csv' });
 ```
 
 **Input**
@@ -123051,7 +123087,7 @@ Returns the ACL entry for the specified entity on the specified object
 **Risk:** `read`
 
 ```ts
-await corsair.googlecloud.api.storage.objectAccessControls.get({ bucket: 'demo-bucket', entity: 'x1', object: 'reports/2026-12.csv' });
+await corsair.googlecloud.api.storage.objectAccessControls.get({ bucket: 'demo-bucket', entity: 'allUsers', object: 'reports/2026-12.csv' });
 ```
 
 **Input**
@@ -123251,7 +123287,7 @@ Patches an ACL entry on the specified object
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.objectAccessControls.patch({ bucket: 'demo-bucket', entity: 'x1', object: 'reports/2026-12.csv' });
+await corsair.googlecloud.api.storage.objectAccessControls.patch({ bucket: 'demo-bucket', entity: 'allUsers', object: 'reports/2026-12.csv' });
 ```
 
 **Input**
@@ -123334,7 +123370,7 @@ Updates an ACL entry on the specified object
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.objectAccessControls.update({ bucket: 'demo-bucket', entity: 'x1', object: 'reports/2026-12.csv' });
+await corsair.googlecloud.api.storage.objectAccessControls.update({ bucket: 'demo-bucket', entity: 'allUsers', object: 'reports/2026-12.csv' });
 ```
 
 **Input**
@@ -123473,7 +123509,7 @@ Concatenates a list of existing objects into a new object in the same bucket
 **Risk:** `write`
 
 ```ts
-await corsair.googlecloud.api.storage.objects.compose({ destinationBucket: 'x1', destinationObject: 'x1' });
+await corsair.googlecloud.api.storage.objects.compose({ destinationBucket: 'demo-archive', destinationObject: 'copies/report.csv' });
 ```
 
 **Input**
@@ -123729,10 +123765,10 @@ Copies a source object to a destination object. Optionally overrides metadata
 
 ```ts
 await corsair.googlecloud.api.storage.objects.copy({
-	destinationBucket: 'x1',
-	destinationObject: 'x1',
-	sourceBucket: 'x1',
-	sourceObject: 'x1',
+	destinationBucket: 'demo-archive',
+	destinationObject: 'copies/report.csv',
+	sourceBucket: 'demo-bucket',
+	sourceObject: 'reports/2026-12.csv',
 });
 ```
 
@@ -124304,7 +124340,7 @@ await corsair.googlecloud.api.storage.objects.getIamPolicy({ bucket: 'demo-bucke
 
 `storage.objects.insert`
 
-Upload an object to a bucket (`file` with the bytes and `name`), or create it from metadata only
+Upload an object to a bucket: `file` with the bytes and `name`. Object fields sent next to `file` (contentType, metadata, cacheControl) go up with it in one multipart request; change an existing object's metadata with storage.objects.patch
 
 **Risk:** `write`
 
@@ -124370,7 +124406,7 @@ await corsair.googlecloud.api.storage.objects.insert({
 | `timeStorageClassUpdated` | `string` | No | The time at which the object's storage class was last changed. When the object is initially created, it will be set to timeCreated. |
 | `updated` | `string` | No | The modification time of the object metadata in RFC 3339 format. Set initially to object creation time and then updated whenever any metadata of the object changes. This includes changes made by a requester, such as modifying custom metadata, as well as changes made by Cloud Storage on behalf of a requester, such as changing the storage class based on an Object Lifecycle Configuration. |
 | `zonalAvailabilityInfo` | `object` | No | Information about the object's availability in Rapid Cache Ultra (RCU) zonal caches. This field will only populate once the object is loaded into the cache. |
-| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+| `file` | `string \| object \| custom` | Yes | The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. |
 
 <AccordionGroup>
 <Accordion title="acl full type">
@@ -124735,7 +124771,7 @@ Moves the source object to the destination object in the same bucket
 **Risk:** `destructive`
 
 ```ts
-await corsair.googlecloud.api.storage.objects.move({ bucket: 'demo-bucket', sourceObject: 'x1', destinationObject: 'x1' });
+await corsair.googlecloud.api.storage.objects.move({ bucket: 'demo-bucket', sourceObject: 'reports/2026-12.csv', destinationObject: 'copies/report.csv' });
 ```
 
 **Input**
@@ -125327,10 +125363,10 @@ Rewrites a source object to a destination object. Optionally overrides metadata
 
 ```ts
 await corsair.googlecloud.api.storage.objects.rewrite({
-	destinationBucket: 'x1',
-	destinationObject: 'x1',
-	sourceBucket: 'x1',
-	sourceObject: 'x1',
+	destinationBucket: 'demo-archive',
+	destinationObject: 'copies/report.csv',
+	sourceBucket: 'demo-bucket',
+	sourceObject: 'reports/2026-12.csv',
 });
 ```
 
@@ -127804,7 +127840,7 @@ await corsair.googlecloud.api.tasks.locations.queues.tasks.batchCreate({ parent:
 
 Deletes a batch of tasks. This is a non-atomic operation: if deletion fails for some tasks, it can still succeed for others
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.googlecloud.api.tasks.locations.queues.tasks.batchDelete({ parent: 'projects/demo-project/locations/us-central1/queues/emails' });
@@ -128428,7 +128464,7 @@ await corsair.googlecloud.api.tasks.locations.queues.tasks.list({ parent: 'proje
 
 Forces a task to run now. When this method is called, Cloud Tasks will dispatch the task, even if the task is already running, the queue has reached its RateLimits or is PAUSED
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.googlecloud.api.tasks.locations.queues.tasks.run({ name: 'projects/demo-project/locations/us-central1/queues/emails/tasks/task-1' });

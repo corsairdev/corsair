@@ -4646,7 +4646,7 @@ export const googlecloudEndpointMeta = {
 	'artifactRegistry.locations.repositories.aptArtifacts.upload': {
 		riskLevel: 'write',
 		description:
-			'Directly uploads an Apt artifact. The returned Operation will complete once the resources are uploaded; pass `file` to upload the bytes',
+			'Directly uploads an Apt artifact. The returned Operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)',
 	},
 	'artifactRegistry.locations.repositories.attachments.create': {
 		riskLevel: 'write',
@@ -4719,12 +4719,12 @@ export const googlecloudEndpointMeta = {
 	'artifactRegistry.locations.repositories.files.upload': {
 		riskLevel: 'write',
 		description:
-			'Directly uploads a file to a repository. The returned Operation will complete once the resources are uploaded; pass `file` to upload the bytes',
+			'Directly uploads a file to a repository. The returned Operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)',
 	},
 	'artifactRegistry.locations.repositories.genericArtifacts.upload': {
 		riskLevel: 'write',
 		description:
-			'Directly uploads a Generic artifact. The returned operation will complete once the resources are uploaded; pass `file` to upload the bytes',
+			'Directly uploads a Generic artifact. The returned operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)',
 	},
 	'artifactRegistry.locations.repositories.get': {
 		riskLevel: 'read',
@@ -4737,7 +4737,7 @@ export const googlecloudEndpointMeta = {
 	'artifactRegistry.locations.repositories.goModules.upload': {
 		riskLevel: 'write',
 		description:
-			'Directly uploads a Go module. The returned Operation will complete once the Go module is uploaded; pass `file` to upload the bytes',
+			'Directly uploads a Go module. The returned Operation will complete once the Go module is uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)',
 	},
 	'artifactRegistry.locations.repositories.googetArtifacts.import': {
 		riskLevel: 'write',
@@ -4747,12 +4747,12 @@ export const googlecloudEndpointMeta = {
 	'artifactRegistry.locations.repositories.googetArtifacts.upload': {
 		riskLevel: 'write',
 		description:
-			'Directly uploads a GooGet artifact. The returned Operation will complete once the resources are uploaded; pass `file` to upload the bytes',
+			'Directly uploads a GooGet artifact. The returned Operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)',
 	},
 	'artifactRegistry.locations.repositories.kfpArtifacts.upload': {
 		riskLevel: 'write',
 		description:
-			'Directly uploads a KFP artifact. The returned Operation will complete once the resource is uploaded; pass `file` to upload the bytes',
+			'Directly uploads a KFP artifact. The returned Operation will complete once the resource is uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)',
 	},
 	'artifactRegistry.locations.repositories.list': {
 		riskLevel: 'read',
@@ -4814,7 +4814,8 @@ export const googlecloudEndpointMeta = {
 		description: 'Updates a tag',
 	},
 	'artifactRegistry.locations.repositories.packages.versions.batchDelete': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Deletes multiple versions across a repository. The returned operation will complete once the versions have been deleted',
 	},
@@ -4899,7 +4900,7 @@ export const googlecloudEndpointMeta = {
 	'artifactRegistry.locations.repositories.yumArtifacts.upload': {
 		riskLevel: 'write',
 		description:
-			'Directly uploads a Yum artifact. The returned Operation will complete once the resources are uploaded; pass `file` to upload the bytes',
+			'Directly uploads a Yum artifact. The returned Operation will complete once the resources are uploaded; pass the bytes in `file` (body fields go up with them in one multipart request)',
 	},
 	'artifactRegistry.locations.updateProjectConfig': {
 		riskLevel: 'write',
@@ -4983,7 +4984,7 @@ export const googlecloudEndpointMeta = {
 			'Lists the billing accounts that the current authenticated user has permission to [view](https://cloud.google.com/billing/docs/how-to/billing-access) (paged with pageToken / nextPageToken)',
 	},
 	'billing.organizations.billingAccounts.move': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			'Changes which parent organization a billing account belongs to',
 	},
@@ -5043,7 +5044,7 @@ export const googlecloudEndpointMeta = {
 			'Cancels a build in progress. Note: This method only cancels builds in the "global" region when using the legacy resource path projects/{project_id}/builds/{id}:cancel',
 	},
 	'build.builds.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Starts a build with the specified configuration. This method returns a long-running `Operation`, which includes the build ID',
 	},
@@ -5058,7 +5059,7 @@ export const googlecloudEndpointMeta = {
 			'Lists previously requested builds. Previously requested builds may still be in-progress, or may have finished successfully or unsuccessfully (paged with pageToken / nextPageToken)',
 	},
 	'build.builds.retry': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a new build based on the specified build. Note: This method only creates builds in the "global" region when using the legacy resource path projects/{project_id}/builds/{id}:retry',
 	},
@@ -5138,7 +5139,7 @@ export const googlecloudEndpointMeta = {
 			'Cancels a build in progress. Note: This method only cancels builds in the "global" region when using the legacy resource path projects/{project_id}/builds/{id}:cancel',
 	},
 	'build.locations.builds.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Starts a build with the specified configuration. This method returns a long-running `Operation`, which includes the build ID',
 	},
@@ -5153,7 +5154,7 @@ export const googlecloudEndpointMeta = {
 			'Lists previously requested builds. Previously requested builds may still be in-progress, or may have finished successfully or unsuccessfully (paged with pageToken / nextPageToken)',
 	},
 	'build.locations.builds.retry': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a new build based on the specified build. Note: This method only creates builds in the "global" region when using the legacy resource path projects/{project_id}/builds/{id}:retry',
 	},
@@ -5222,7 +5223,7 @@ export const googlecloudEndpointMeta = {
 			'Updates a `BuildTrigger` by its project ID and trigger ID. Note: This method only updates triggers in the "global" region when using the legacy resource path projects/{project_id}/triggers/{trigger_id}',
 	},
 	'build.locations.triggers.run': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Runs a `BuildTrigger` at a particular source revision. To run a regional or global trigger, use the POST request that includes the location endpoint in the path (ex. v1/projects/{projectId}/locations/{region}/triggers/{triggerId}:run)',
 	},
@@ -5284,7 +5285,7 @@ export const googlecloudEndpointMeta = {
 			'Updates a `BuildTrigger` by its project ID and trigger ID. Note: This method only updates triggers in the "global" region when using the legacy resource path projects/{project_id}/triggers/{trigger_id}',
 	},
 	'build.triggers.run': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Runs a `BuildTrigger` at a particular source revision. To run a regional or global trigger, use the POST request that includes the location endpoint in the path (ex. v1/projects/{projectId}/locations/{region}/triggers/{triggerId}:run)',
 	},
@@ -5713,7 +5714,7 @@ export const googlecloudEndpointMeta = {
 			'Flags the specified instances in the managed instance group to be started. This method increases thetargetSize and decreases the targetStoppedSize of the managed instance group by the number of instances that you start',
 	},
 	'compute.instanceGroupManagers.stopInstances': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Flags the specified instances in the managed instance group to be immediately stopped. You can only specify instances that are running in this request',
 	},
@@ -5915,7 +5916,7 @@ export const googlecloudEndpointMeta = {
 			'Retrieves a list of resources that refer to the VM instance specified in the request. For example, if the VM instance is part of a managed or unmanaged instance group, the referrers list includes the instance group (paged with pageToken / nextPageToken)',
 	},
 	'compute.instances.performMaintenance': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Perform a manual maintenance on the instance',
 	},
 	'compute.instances.removeResourcePolicies': {
@@ -5938,7 +5939,7 @@ export const googlecloudEndpointMeta = {
 			'Resumes an instance that was suspended using theinstances().suspend method',
 	},
 	'compute.instances.sendDiagnosticInterrupt': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Sends diagnostic interrupt to the instance',
 	},
 	'compute.instances.setDeletionProtection': {
@@ -6200,7 +6201,7 @@ export const googlecloudEndpointMeta = {
 	'compute.projects.get': {
 		riskLevel: 'read',
 		description:
-			'Returns the specified Project resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask',
+			'Returns the specified Project resource: its common instance metadata, quotas and default service account',
 	},
 	'compute.projects.getXpnHost': {
 		riskLevel: 'read',
@@ -6269,12 +6270,12 @@ export const googlecloudEndpointMeta = {
 	'compute.regions.get': {
 		riskLevel: 'read',
 		description:
-			'Returns the specified Region resource. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask',
+			'Returns the specified Region resource: its zones, quotas and status',
 	},
 	'compute.regions.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the list of region resources available to the specified project. To decrease latency for this method, you can optionally omit any unneeded information from the response by using a field mask (paged with pageToken / nextPageToken)',
+			'Retrieves the list of region resources available to the specified project (paged with pageToken / nextPageToken)',
 	},
 	'compute.resourcePolicies.aggregatedList': {
 		riskLevel: 'read',
@@ -6480,12 +6481,14 @@ export const googlecloudEndpointMeta = {
 			'Aborts generation upgrade process for a function with the given name from the specified project. Deletes all 2nd Gen copy related configuration and resources which were created during the upgrade process',
 	},
 	'functions.locations.functions.commitFunctionUpgrade': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Finalizes the upgrade after which function upgrade can not be rolled back. This is the last step of the multi step process to upgrade 1st Gen functions to 2nd Gen',
 	},
 	'functions.locations.functions.commitFunctionUpgradeAsGen2': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Commits a function upgrade from GCF Gen1 to GCF Gen2. This action deletes the Gen1 function, leaving the Gen2 function active and manageable by the GCFv2 API',
 	},
@@ -7392,7 +7395,7 @@ export const googlecloudEndpointMeta = {
 			'Updates a notification channel. Fields not specified in the field mask remain unchanged.Design your application to single-thread API calls that modify the state of notification channels in a single project',
 	},
 	'monitoring.notificationChannels.sendVerificationCode': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Causes a verification code to be delivered to the channel. The code can then be supplied in VerifyNotificationChannel to verify the channel',
 	},
@@ -7714,7 +7717,7 @@ export const googlecloudEndpointMeta = {
 			'Updates an existing topic by updating the fields specified in the update mask. Note that certain properties of a topic are not modifiable',
 	},
 	'pubsub.topics.publish': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Publish messages to a topic: each message has `data` (base64) and optional `attributes`',
 	},
@@ -8323,7 +8326,7 @@ export const googlecloudEndpointMeta = {
 		description: 'Updates a Job',
 	},
 	'run.locations.jobs.run': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Triggers creation of a new Execution of this Job',
 	},
 	'run.locations.jobs.setIamPolicy': {
@@ -8416,7 +8419,7 @@ export const googlecloudEndpointMeta = {
 	'run.locations.sourceUploads.upload': {
 		riskLevel: 'write',
 		description:
-			'Uploads a source archive to a Google Cloud Storage bucket through Cloud Run. The uploaded source object should be used for Cloud Run resource deployments; pass `file` to upload the bytes',
+			'Uploads a source archive to a Google Cloud Storage bucket through Cloud Run. The uploaded source object should be used for Cloud Run resource deployments; pass the bytes in `file` (body fields go up with them in one multipart request)',
 	},
 	'run.locations.workerPools.create': {
 		riskLevel: 'write',
@@ -8509,7 +8512,7 @@ export const googlecloudEndpointMeta = {
 			'Resume a job. This method reenables a job after it has been Job.State.PAUSED',
 	},
 	'scheduler.locations.jobs.run': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Forces a job to run now. When this method is called, Cloud Scheduler will dispatch the job, even if the job is already running',
 	},
@@ -8688,7 +8691,7 @@ export const googlecloudEndpointMeta = {
 	'secretManager.secrets.versions.access': {
 		riskLevel: 'read',
 		description:
-			"Read a secret version's value (payload.data is base64); `latest` reads the newest enabled version",
+			"Read a secret version's value (payload.data is base64); `latest` reads the most recently created version, and fails if that one is disabled or destroyed",
 	},
 	'secretManager.secrets.versions.destroy': {
 		riskLevel: 'destructive',
@@ -8911,17 +8914,17 @@ export const googlecloudEndpointMeta = {
 		description: 'Deletes a Cloud SQL instance',
 	},
 	'sql.instances.demote': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Demotes an existing standalone instance to be a Cloud SQL read replica for an external database server',
 	},
 	'sql.instances.demoteMaster': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Demotes the stand-alone instance to be a Cloud SQL read replica for an external database server',
 	},
 	'sql.instances.executeSql': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Execute SQL statements',
 	},
 	'sql.instances.export': {
@@ -8983,7 +8986,7 @@ export const googlecloudEndpointMeta = {
 			'Partially updates settings of a Cloud SQL instance by merging the request with the current configuration. This method supports patch semantics',
 	},
 	'sql.instances.performDiskShrink': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Perform Disk Shrink on primary instance',
 	},
 	'sql.instances.pointInTimeRestore': {
@@ -9018,7 +9021,8 @@ export const googlecloudEndpointMeta = {
 		description: 'Reset Replica Size to primary instance disk size',
 	},
 	'sql.instances.resetSslConfig': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Deletes all client certificates and generates a new server SSL certificate for the instance',
 	},
@@ -9065,7 +9069,8 @@ export const googlecloudEndpointMeta = {
 			'Switches over from the primary instance to the DR replica instance',
 	},
 	'sql.instances.truncateLog': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Truncate MySQL general and slow query log tables MySQL only',
 	},
 	'sql.instances.update': {
@@ -9498,7 +9503,7 @@ export const googlecloudEndpointMeta = {
 	'storage.objects.insert': {
 		riskLevel: 'write',
 		description:
-			'Upload an object to a bucket (`file` with the bytes and `name`), or create it from metadata only',
+			"Upload an object to a bucket: `file` with the bytes and `name`. Object fields sent next to `file` (contentType, metadata, cacheControl) go up with it in one multipart request; change an existing object's metadata with storage.objects.patch",
 	},
 	'storage.objects.list': {
 		riskLevel: 'read',
@@ -9643,7 +9648,8 @@ export const googlecloudEndpointMeta = {
 			'Creates a batch of tasks and adds them to a queue. All tasks must be for the same queue',
 	},
 	'tasks.locations.queues.tasks.batchDelete': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Deletes a batch of tasks. This is a non-atomic operation: if deletion fails for some tasks, it can still succeed for others',
 	},
@@ -9674,7 +9680,7 @@ export const googlecloudEndpointMeta = {
 			'Lists the tasks in a queue. By default, only the BASIC view is retrieved due to performance considerations; response_view controls the subset of information which is returned (paged with pageToken / nextPageToken)',
 	},
 	'tasks.locations.queues.tasks.run': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Forces a task to run now. When this method is called, Cloud Tasks will dispatch the task, even if the task is already running, the queue has reached its RateLimits or is PAUSED',
 	},

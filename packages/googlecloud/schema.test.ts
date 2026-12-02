@@ -151,7 +151,7 @@ describe('catalog', () => {
 		}
 		for (const id of [
 			'pubsub.topics.create',
-			'pubsub.topics.publish',
+			'pubsub.subscriptions.create',
 			'serviceUsage.services.enable',
 			'run.locations.services.patch',
 			'storage.objects.insert',
@@ -169,8 +169,36 @@ describe('catalog', () => {
 			'billing.projects.updateBillingInfo',
 			'secretManager.secrets.versions.destroy',
 			'storage.buckets.lockRetentionPolicy',
+			// Sends, runs, deletes in bulk and resets.
+			'pubsub.topics.publish',
+			'monitoring.notificationChannels.sendVerificationCode',
+			'run.locations.jobs.run',
+			'build.triggers.run',
+			'build.builds.create',
+			'scheduler.locations.jobs.run',
+			'tasks.locations.queues.tasks.run',
+			'tasks.locations.queues.tasks.batchDelete',
+			'artifactRegistry.locations.repositories.packages.versions.batchDelete',
+			'functions.locations.functions.commitFunctionUpgrade',
+			'functions.locations.functions.commitFunctionUpgradeAsGen2',
+			'sql.instances.resetSslConfig',
+			'sql.instances.executeSql',
+			'sql.instances.truncateLog',
+			// A GET that changes data.
+			'billing.organizations.billingAccounts.move',
 		]) {
 			expect([id, risk(id)]).toEqual([id, 'destructive']);
+		}
+		for (const id of [
+			'tasks.locations.queues.tasks.batchDelete',
+			'artifactRegistry.locations.repositories.packages.versions.batchDelete',
+			'functions.locations.functions.commitFunctionUpgrade',
+			'functions.locations.functions.commitFunctionUpgradeAsGen2',
+			'sql.instances.resetSslConfig',
+		]) {
+			expect(
+				googlecloudEndpointMeta[id as keyof typeof googlecloudEndpointMeta],
+			).toMatchObject({ riskLevel: 'destructive', irreversible: true });
 		}
 		expect(
 			googlecloudOperations

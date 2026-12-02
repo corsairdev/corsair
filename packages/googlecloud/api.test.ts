@@ -73,7 +73,11 @@ describeIfLive('googlecloud live', () => {
 		await sleep(15_000);
 	}
 
-	/** Retries a call that fails while a just-enabled API or a new resource settles. */
+	/**
+	 * Retries a call that fails while a just-enabled API or a new resource
+	 * settles; a new service account key can be refused (invalid_grant) for
+	 * up to a minute.
+	 */
 	async function settle<T>(fn: () => Promise<T>, tries = 8): Promise<T> {
 		for (let i = 1; ; i++) {
 			try {
@@ -82,7 +86,7 @@ describeIfLive('googlecloud live', () => {
 				const message = error instanceof Error ? error.message : '';
 				if (
 					i >= tries ||
-					!/has not been used|is disabled|NOT_FOUND|does not exist|not found|PERMISSION_DENIED|403|404|409/.test(
+					!/has not been used|is disabled|NOT_FOUND|does not exist|not found|PERMISSION_DENIED|invalid_grant|403|404|409/.test(
 						message,
 					)
 				) {
@@ -118,12 +122,22 @@ describeIfLive('googlecloud live', () => {
 		const policy = await api.resourceManager.projects.getIamPolicy({
 			resource: projectName,
 		});
-		expect(policy.bindings?.some((b) => b.role === 'roles/owner')).toBe(true);
+		// The caller's own role can be inherited from a folder or organization,
+		// which a project policy doesn't list: check the policy's shape and
+		// what the caller may do, not a project-level Owner binding.
+		expect(Array.isArray(policy.bindings)).toBe(true);
+		expect(policy.etag).toBeTruthy();
+		const needed = [
+			'resourcemanager.projects.get',
+			'resourcemanager.projects.setIamPolicy',
+			'iam.serviceAccounts.create',
+			'pubsub.topics.create',
+		];
 		const perms = await api.resourceManager.projects.testIamPermissions({
 			resource: projectName,
-			permissions: ['resourcemanager.projects.get'],
+			permissions: needed,
 		});
-		expect(perms.permissions).toEqual(['resourcemanager.projects.get']);
+		expect([...(perms.permissions ?? [])].sort()).toEqual([...needed].sort());
 		const billing = await api.billing.projects.getBillingInfo({
 			name: projectName,
 		});
@@ -368,7 +382,8 @@ describeIfLive('googlecloud live', () => {
 	});
 
 	it('writes a log entry and reads it back, and lists metric descriptors', async () => {
-		const logName = `${projectName}/logs/corsair-live`;
+		// A log name per run: the cleanup deletes the whole log.
+		const logName = `${projectName}/logs/corsair-live-${STAMP}`;
 		const since = new Date(Date.now() - 600_000).toISOString();
 		await api.logging.entries.write({
 			entries: [
@@ -380,6 +395,8 @@ describeIfLive('googlecloud live', () => {
 				},
 			],
 		});
+		// Registered before the reads below, so a failing one still cleans up.
+		later('log', () => api.logging.logs.delete({ logName }));
 		let found = false;
 		for (let i = 0; i < 12 && !found; i++) {
 			await sleep(5000);
@@ -392,11 +409,6 @@ describeIfLive('googlecloud live', () => {
 			found = (listed.entries ?? []).length > 0;
 		}
 		expect(found).toBe(true);
-		later('log', () =>
-			api.logging.logs.delete({
-				logName: `${projectName}/logs/corsair-live`,
-			}),
-		);
 		const descriptors = await api.monitoring.metricDescriptors.list({
 			name: projectName,
 			filter: 'metric.type = starts_with("logging.googleapis.com/")',

@@ -23,12 +23,36 @@ describe('error handlers', () => {
 		});
 	});
 
-	it('never retries auth, missing or invalid requests', () => {
+	it('never retries auth, missing or invalid requests', async () => {
 		expect(errorHandlers.AUTH_ERROR.match(apiError(401))).toBe(true);
 		expect(errorHandlers.AUTH_ERROR.match(apiError(403))).toBe(true);
 		expect(errorHandlers.NOT_FOUND_ERROR.match(apiError(404))).toBe(true);
 		expect(errorHandlers.BAD_REQUEST_ERROR.match(apiError(422))).toBe(true);
 		expect(errorHandlers.BAD_REQUEST_ERROR.match(apiError(409))).toBe(true);
+		for (const handler of [
+			errorHandlers.AUTH_ERROR,
+			errorHandlers.NOT_FOUND_ERROR,
+			errorHandlers.BAD_REQUEST_ERROR,
+		]) {
+			await expect(handler.handler()).resolves.toEqual({ maxRetries: 0 });
+		}
+	});
+
+	it("doesn't retry the GET that moves a billing account", async () => {
+		const move = new ApiError(
+			{ method: 'GET', url: '/v1/{destinationParent}/{name}:move' },
+			{
+				url: 'https://cloudbilling.googleapis.com/v1/o/b:move',
+				ok: false,
+				status: 503,
+				statusText: '',
+				body: {},
+			},
+			'Google Cloud 503',
+		);
+		await expect(errorHandlers.SERVER_ERROR.handler(move)).resolves.toEqual({
+			maxRetries: 0,
+		});
 	});
 
 	it('retries a 5xx for reads only', async () => {

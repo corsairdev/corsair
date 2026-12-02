@@ -23628,8 +23628,8 @@ export type GoogleCloudOperationInputs = {
 		/** The name of the parent resource where the artifacts will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. */
 		parent: string;
 		body?: GoogleCloudUploadAptArtifactRequestInput;
-		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. */
-		file?: FileInput;
+		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. */
+		file: FileInput;
 	};
 	'artifactRegistry.locations.repositories.attachments.create': {
 		/** Required. The attachment id to use for this attachment. */
@@ -23788,8 +23788,8 @@ export type GoogleCloudOperationInputs = {
 		fileType?: "ATTACHMENT" | "ARTIFACT";
 		/** Optional. The ID of the file. If left empty will default to sha256 digest of the content uploaded. */
 		fileId?: string;
-		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. */
-		file?: FileInput;
+		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. */
+		file: FileInput;
 	};
 	'artifactRegistry.locations.repositories.genericArtifacts.upload': {
 		/** The resource name of the repository where the generic artifact will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. */
@@ -23802,8 +23802,8 @@ export type GoogleCloudOperationInputs = {
 		versionId?: string;
 		/** The name of the file of the generic artifact to be uploaded. E.g. `example-file.zip` The filename is limited to letters, numbers, and url safe characters, i.e. [a-zA-Z0-9-_.~@]. */
 		filename?: string;
-		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. */
-		file?: FileInput;
+		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. */
+		file: FileInput;
 	};
 	'artifactRegistry.locations.repositories.get': {
 		/** Required. The name of the repository to retrieve. Format: `projects/<id>/locations/<id>/repositories/<id>`. */
@@ -23819,8 +23819,8 @@ export type GoogleCloudOperationInputs = {
 		/** The resource name of the repository where the Go module will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. */
 		parent: string;
 		body?: GoogleCloudUploadGoModuleRequestInput;
-		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. */
-		file?: FileInput;
+		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. */
+		file: FileInput;
 	};
 	'artifactRegistry.locations.repositories.googetArtifacts.import': {
 		/** The name of the parent resource where the artifacts will be imported. Format: `projects/<id>/locations/<id>/repositories/<id>`. */
@@ -23832,8 +23832,8 @@ export type GoogleCloudOperationInputs = {
 		/** The name of the parent resource where the artifacts will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. */
 		parent: string;
 		body?: GoogleCloudUploadGoogetArtifactRequestInput;
-		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. */
-		file?: FileInput;
+		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. */
+		file: FileInput;
 	};
 	'artifactRegistry.locations.repositories.kfpArtifacts.upload': {
 		/** The resource name of the repository where the KFP artifact will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. */
@@ -23842,8 +23842,8 @@ export type GoogleCloudOperationInputs = {
 		tags?: Array<string>;
 		/** Description of the package version. */
 		description?: string;
-		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. */
-		file?: FileInput;
+		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. */
+		file: FileInput;
 	};
 	'artifactRegistry.locations.repositories.list': {
 		/** The next_page_token value returned from a previous list request, if any. */
@@ -24159,8 +24159,8 @@ export type GoogleCloudOperationInputs = {
 		/** The name of the parent resource where the artifacts will be uploaded. Format: `projects/<id>/locations/<id>/repositories/<id>`. */
 		parent: string;
 		body?: GoogleCloudUploadYumArtifactRequestInput;
-		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. */
-		file?: FileInput;
+		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. */
+		file: FileInput;
 	};
 	'artifactRegistry.locations.updateProjectConfig': {
 		/** Optional. Field mask to support partial updates. See https://protobuf.dev/reference/protobuf/google.protobuf/#field-mask for more details. */
@@ -32806,8 +32806,8 @@ export type GoogleCloudOperationInputs = {
 		parent: string;
 		/** The name of Cloud Run Service upload source archive will be used for. */
 		service?: string;
-		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. */
-		file?: FileInput;
+		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. */
+		file: FileInput;
 	};
 	'run.locations.workerPools.create': {
 		/** Required. The location and project in which this worker pool should be created. Format: `projects/{project}/locations/{location}`, where `{project}` can be project id or number. Only lowercase characters, digits, and hyphens. Format: `projects/<id>/locations/<id>`. */
@@ -36888,8 +36888,8 @@ export type GoogleCloudOperationInputs = {
 			/** A list of zones where the object has a zonal copy. The zone names are expected to be in lower-dash case format (e.g., 'us-central1-a'). */
 			availableZones?: Array<string>;
 		};
-		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. */
-		file?: FileInput;
+		/** The bytes to upload (a URL, `{ base64 }` or a Blob). Body fields sent with it go up in the same multipart request. */
+		file: FileInput;
 	};
 	'storage.objects.list': {
 		/** Name of the bucket in which to look for objects. */

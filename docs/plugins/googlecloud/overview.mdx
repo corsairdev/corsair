@@ -39,7 +39,9 @@ minute.
 - **Long-running operations.** Creates and deletes on Cloud Run, Functions,
 Service Usage, Cloud SQL and Compute return an operation; read it with the
 same API's `operations.get` (Compute: `zoneOperations.get`,
-`regionOperations.get`, `globalOperations.get`) until `done` is true.
+`regionOperations.get`, `globalOperations.get`). Most APIs mark a finished
+operation with `done: true` (check `error` too); Compute Engine and Cloud
+SQL operations use `status: "DONE"` instead.
 - **IAM policies.** `setIamPolicy` replaces the whole policy: read it with
 `getIamPolicy`, add the binding, and send it back with its `etag`, so a
 change made in between is refused instead of overwritten.
@@ -53,10 +55,12 @@ next page.
 `getIamPolicy`, `testIamPermissions`, searches and `logging.entries.list`)
 are `read`. Deletes and destroys, replacing an IAM policy, turning an API or
 a service account off, stopping or resetting VMs and databases, changing a
-project's billing account, moving a project, seeking a Pub/Sub
-subscription, minting credentials (service account keys, signed JWTs,
-access and ID tokens) and locking a bucket's retention policy are
-`destructive`; other writes are `write`.
+project's billing account, moving a project or billing account, publishing
+a Pub/Sub message or seeking a subscription, sending a verification code,
+running a job, build, trigger or task now, running SQL, minting credentials
+(service account keys, signed JWTs, access and ID tokens), committing a
+function upgrade and locking a bucket's retention policy are `destructive`;
+other writes are `write`.
 - Not wrapped: Compute Engine's load balancing, VPN, interconnect, security
 policy and reservation APIs; Cloud Logging's folder, organization and
 billing-account copies of its config API (the top-level calls take any

@@ -14,8 +14,16 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
+/**
+ * A GET that only reads. Google's `GET .../{name}:move` for a billing
+ * account changes data, so it is never retried as a read.
+ */
 function isRead(error: Error): boolean {
-	return error instanceof ApiError && error.request?.method === 'GET';
+	return (
+		error instanceof ApiError &&
+		error.request?.method === 'GET' &&
+		!/:move$/.test(error.request.url ?? '')
+	);
 }
 
 export const errorHandlers = {

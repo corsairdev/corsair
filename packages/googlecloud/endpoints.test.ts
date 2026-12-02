@@ -183,6 +183,18 @@ describe('auth', () => {
 		).rejects.toMatchObject({ name: 'AuthMissingError' });
 	});
 
+	it("treats Google's token endpoint failing as an outage, not a revoked key", async () => {
+		reply(503, { error: 'backend_error' });
+		const error = (await endpointFor('resourceManager.projects.get')(
+			ctx(SERVICE_ACCOUNT),
+			{ name: 'projects/demo-project' },
+		).catch((e: unknown) => e)) as Error;
+		expect(error.name).not.toBe('AuthMissingError');
+		expect(error.message).toContain(
+			'token exchange with Google failed (HTTP 503)',
+		);
+	});
+
 	it('keys the cached token by the private key and keeps OAuth text out of errors', async () => {
 		const other = generateKeyPairSync('rsa', {
 			modulusLength: 2048,
@@ -354,25 +366,99 @@ describe('requests', () => {
 		expect(await (calls[0]?.body as Blob).text()).toBe('hi');
 		jest.restoreAllMocks();
 		calls = [];
-		reply(200, 'hi', 'text/plain');
+		replies(
+			{ status: 200, body: { size: '2', generation: '1733150000000000' } },
+			{ status: 200, body: 'hi', contentType: 'text/plain' },
+		);
 		const file = (await endpointFor('storage.objects.download')(ctx(), {
 			bucket: 'demo-bucket',
 			object: 'a/b.txt',
 		})) as { filename: string; byteLength: number };
-		expect(url().pathname).toBe('/storage/v1/b/demo-bucket/o/a%2Fb.txt');
-		expect(url().searchParams.get('alt')).toBe('media');
+		// The size and generation first, then that generation's bytes.
+		expect(url(0).pathname).toBe('/storage/v1/b/demo-bucket/o/a%2Fb.txt');
+		expect(url(0).searchParams.get('alt')).toBeNull();
+		expect(url(0).searchParams.get('fields')).toBe('size,generation');
+		expect(url(1).pathname).toBe('/storage/v1/b/demo-bucket/o/a%2Fb.txt');
+		expect(url(1).searchParams.get('alt')).toBe('media');
+		expect(url(1).searchParams.get('generation')).toBe('1733150000000000');
 		expect(file).toMatchObject({ filename: 'b.txt', byteLength: 2 });
 	});
 
-	it('refuses metadata next to a file', async () => {
+	it('refuses a download over the limit before fetching any bytes', async () => {
+		reply(200, { size: String(5 * 1024 ** 4), generation: '1' });
+		await expect(
+			endpointFor('storage.objects.download')(ctx(), {
+				bucket: 'demo-bucket',
+				object: 'backups/huge.tar',
+			}),
+		).rejects.toThrow(/larger than the 100 MB download limit/);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('sends metadata and bytes together as one multipart upload', async () => {
+		reply(200, { name: 'a/b.txt', bucket: 'demo-bucket' });
+		await endpointFor('storage.objects.insert')(ctx(), {
+			bucket: 'demo-bucket',
+			name: 'a/b.txt',
+			contentType: 'text/plain',
+			metadata: { owner: 'ops' },
+			file: { base64: Buffer.from('hi').toString('base64') },
+		});
+		expect(url().searchParams.get('uploadType')).toBe('multipart');
+		const type = calls[0]?.headers['content-type'] ?? '';
+		expect(type).toMatch(/^multipart\/related; boundary=corsair-[0-9a-f]+$/);
+		const boundary = type.split('boundary=')[1];
+		const sent = await (calls[0]?.body as Blob).text();
+		expect(sent).toBe(
+			`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+				JSON.stringify({
+					contentType: 'text/plain',
+					metadata: { owner: 'ops' },
+				}) +
+				`\r\n--${boundary}\r\nContent-Type: application/octet-stream\r\n\r\nhi\r\n--${boundary}--`,
+		);
+		jest.restoreAllMocks();
+		calls = [];
+		// A generic artifact needs its package, version and filename with the bytes.
+		reply(200, { name: `${RUN}/operations/op-1` });
+		await endpointFor(
+			'artifactRegistry.locations.repositories.genericArtifacts.upload',
+		)(ctx(), {
+			parent: `${RUN}/repositories/files`,
+			packageId: 'cli',
+			versionId: '1.2.0',
+			filename: 'cli.tar.gz',
+			file: { base64: Buffer.from('tar').toString('base64') },
+		});
+		expect(url().origin + url().pathname).toBe(
+			`https://artifactregistry.googleapis.com/upload/v1/${RUN}/repositories/files/genericArtifacts:create`,
+		);
+		expect(url().searchParams.get('uploadType')).toBe('multipart');
+		expect(await (calls[0]?.body as Blob).text()).toContain(
+			'{"packageId":"cli","versionId":"1.2.0","filename":"cli.tar.gz"}',
+		);
+	});
+
+	it('needs the bytes on an upload route', async () => {
 		await expect(
 			endpointFor('storage.objects.insert')(ctx(), {
 				bucket: 'demo-bucket',
 				name: 'a/b.txt',
-				metadata: { owner: 'ada' },
-				file: { base64: Buffer.from('hi').toString('base64') },
 			}),
-		).rejects.toThrow(/takes only the bytes/);
+		).rejects.toThrow(/Invalid input .*file/);
+		expect(calls).toHaveLength(0);
+	});
+
+	it('puts both names of a billing account move in the path (a GET)', async () => {
+		reply(200, { name: 'billingAccounts/000000-000000-000000' });
+		await endpointFor('billing.organizations.billingAccounts.move')(ctx(), {
+			destinationParent: 'organizations/123456789012',
+			name: 'billingAccounts/000000-000000-000000',
+		});
+		expect(calls[0]?.method).toBe('GET');
+		expect(url().pathname).toBe(
+			'/v1/organizations/123456789012/billingAccounts/000000-000000-000000:move',
+		);
 	});
 
 	it('answers an Empty response with success', async () => {
@@ -456,6 +542,73 @@ describe('errors', () => {
 		expect(JSON.stringify((error as { body?: unknown }).body)).not.toContain(
 			'ada@example.com',
 		);
+	});
+
+	it('keeps email addresses out, the caller named by Cloud Storage included', async () => {
+		reply(403, {
+			error: {
+				code: 403,
+				message:
+					'pranay@example.com does not have storage.objects.get access to the Google Cloud Storage object.',
+				errors: [
+					{
+						message: 'pranay@example.com does not have access',
+						reason: 'forbidden',
+					},
+				],
+			},
+		});
+		const error = (await endpointFor('storage.objects.get')(ctx(), {
+			bucket: 'demo-bucket',
+			object: 'a.txt',
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error.status).toBe(403);
+		expect(error.message).toContain('does not have storage.objects.get access');
+		expect(JSON.stringify(error)).not.toContain('pranay@example.com');
+		expect(JSON.stringify(error.body)).not.toContain('pranay@example.com');
+	});
+
+	it('scrubs a value sent deep inside a log entry', async () => {
+		let payload: Record<string, unknown> = { card: 'secret-at-depth-12' };
+		for (let i = 0; i < 10; i++) payload = { nested: payload };
+		reply(400, {
+			error: { code: 400, message: 'Bad value secret-at-depth-12 in entry.' },
+		});
+		const error = (await endpointFor('logging.entries.write')(ctx(), {
+			logName: 'projects/demo-project/logs/app',
+			resource: { type: 'global' },
+			entries: [{ jsonPayload: payload }],
+		}).catch((e: unknown) => e)) as Error;
+		expect(error.message).toContain('Bad value [REDACTED] in entry.');
+		expect(JSON.stringify(error)).not.toContain('secret-at-depth-12');
+	});
+
+	it('keeps the failed entry indexes of a partial log write', async () => {
+		reply(400, {
+			error: {
+				code: 400,
+				message: 'Log entry with index 1 is invalid.',
+				details: [
+					{
+						'@type':
+							'type.googleapis.com/google.logging.v2.WriteLogEntriesPartialErrors',
+						logEntryErrors: { '1': { code: 3, message: 'bad severity' } },
+					},
+				],
+			},
+		});
+		const error = (await endpointFor('logging.entries.write')(ctx(), {
+			logName: 'projects/demo-project/logs/app',
+			resource: { type: 'global' },
+			partialSuccess: true,
+			entries: [{ textPayload: 'ok' }, { textPayload: 'bad' }],
+		}).catch((e: unknown) => e)) as ApiError;
+		const body = error.body as {
+			error: { details: Array<{ logEntryErrors: Record<string, unknown> }> };
+		};
+		expect(Object.keys(body.error.details[0]?.logEntryErrors ?? {})).toEqual([
+			'1',
+		]);
 	});
 
 	it("keeps the envelope's keys when a sent value matches one", async () => {

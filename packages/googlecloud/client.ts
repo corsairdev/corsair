@@ -18,6 +18,12 @@ import { ApiError, request } from 'corsair/http';
 export const GOOGLECLOUD_DEFAULT_TIMEOUT_MS = 30_000;
 export const GOOGLECLOUD_UPLOAD_TIMEOUT_MS = 120_000;
 export const GOOGLECLOUD_UPLOAD_MAX_BYTES = 500 * 1024 * 1024;
+/**
+ * The largest Cloud Storage object `storage.objects.download` reads. The
+ * object's size is checked before the bytes are fetched: core buffers a
+ * response whole, and an object can be 5 TiB.
+ */
+export const GOOGLECLOUD_DOWNLOAD_MAX_BYTES = 100 * 1024 * 1024;
 
 /** Google's token endpoint; the signed JWT is only ever sent here. */
 export const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -194,6 +200,13 @@ export async function googlecloudAccessToken(key: string): Promise<string> {
 		!Array.isArray(parsedBody)
 			? (parsedBody as Record<string, unknown>)
 			: {};
+	if (status >= 500) {
+		// Google's token endpoint is down, not the key revoked: a plain error,
+		// so core doesn't ask the tenant to connect again.
+		throw new Error(
+			`[googlecloud] the token exchange with Google failed (HTTP ${status})`,
+		);
+	}
 	if (status < 200 || status >= 300 || typeof body.access_token !== 'string') {
 		// error_description can name the account (its email): only a known
 		// OAuth error code goes in the message.
@@ -540,7 +553,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because a sent value is any JSON value.
 	const visit = (value: unknown, depth: number, secret: boolean) => {
-		if (depth > 8 || value === undefined || value === null) return;
+		// Deep enough for any JSON a call sends (a Cloud Logging jsonPayload
+		// nests freely); the bound only stops a cycle.
+		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
@@ -596,11 +611,24 @@ function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Replaces every sent string inside an error body with [REDACTED]. */
+/** An email address (a person's or a service account's) inside error text. */
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
+
+/**
+ * Cloud Logging's partial-write error maps each failed entry's index to its
+ * status (`WriteLogEntriesPartialErrors.logEntryErrors`); the index says which
+ * entry to fix, so it is kept.
+ */
+const INDEX_KEYED = new Set(['logEntryErrors']);
+
+/** Replaces every sent string and email inside an error body with [REDACTED]. */
 // `unknown` because an error body is whatever JSON (or text) Google Cloud sent.
-function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	// Nothing sent to look for in text; object keys are still checked below.
-	if (sent.length === 0 && typeof value === 'string') return value;
+function scrubSent(
+	value: unknown,
+	sent: SentString[],
+	depth = 0,
+	parentKey?: string,
+): unknown {
 	// A sent value echoed deeper than this is dropped with its subtree.
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
@@ -616,7 +644,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		// Google names the caller in some refusals ("ada@example.com does not
+		// have storage.objects.get access"): no email leaves in an error.
+		return text.replace(EMAIL, REDACTED);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
@@ -632,11 +662,14 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 			// message builder reads them, even when a sent value matches one.
 			const key =
 				ENVELOPE_KEYS.has(rawKey) ||
+				(parentKey !== undefined &&
+					INDEX_KEYED.has(parentKey) &&
+					/^\d{1,6}$/.test(rawKey)) ||
 				(FIELD_NAME.test(rawKey) &&
 					scrubSent(rawKey, sent, depth + 1) === rawKey)
 					? rawKey
 					: `${REDACTED}${index++}`;
-			result[key] = scrubSent(inner, sent, depth + 1);
+			result[key] = scrubSent(inner, sent, depth + 1, rawKey);
 		}
 		return result;
 	}
