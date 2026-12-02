@@ -61,6 +61,45 @@ const RESERVED_HEADERS =
 const KEPT_RESPONSE_HEADERS =
 	/^(content-type|content-length|etag|last-modified|location|x-amzn-requestid|x-amz-request-id|x-amzn-errortype|x-amz-version-id|retry-after)$/i;
 
+/** Largest answer a signed request reads; past it the body is cancelled, not buffered. */
+export const SIGNED_RESPONSE_MAX_BYTES = 100 * 1024 * 1024;
+
+async function readBounded(
+	response: Response,
+	max: number,
+): Promise<Uint8Array> {
+	const declared = Number(response.headers.get('content-length'));
+	const tooLarge = () =>
+		new Error(
+			'[aws] the answer is larger than 100 MB; for an S3 object use s3.getObject, which returns a file',
+		);
+	if (Number.isFinite(declared) && declared > max) {
+		await response.body?.cancel().catch(() => undefined);
+		throw tooLarge();
+	}
+	if (!response.body) return new Uint8Array(0);
+	const reader = response.body.getReader();
+	const chunks: Uint8Array[] = [];
+	let total = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		total += value.byteLength;
+		if (total > max) {
+			await reader.cancel().catch(() => undefined);
+			throw tooLarge();
+		}
+		chunks.push(value);
+	}
+	const out = new Uint8Array(total);
+	let offset = 0;
+	for (const chunk of chunks) {
+		out.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return out;
+}
+
 let fetchForTests: typeof fetch | undefined;
 export function setAwsFetchForTests(fn: typeof fetch | undefined) {
 	fetchForTests = fn;
@@ -144,7 +183,7 @@ export async function signedFetch(
 		redirect: 'manual',
 		signal: AbortSignal.timeout(120_000),
 	});
-	const bytes = new Uint8Array(await response.arrayBuffer());
+	const bytes = await readBounded(response, SIGNED_RESPONSE_MAX_BYTES);
 	const kept: Record<string, string> = {};
 	response.headers.forEach((value, name) => {
 		if (KEPT_RESPONSE_HEADERS.test(name)) kept[name.toLowerCase()] = value;

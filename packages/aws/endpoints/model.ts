@@ -39,7 +39,8 @@ export type AwsShapeRef = string;
 export type AwsMember = [string, AwsShapeRef, number, string?];
 
 export type AwsShape =
-	| { m: AwsMember[] }
+	// `df`: required members with a default, sent with it when left out.
+	| { m: AwsMember[]; df?: Record<string, string | number | boolean | null> }
 	| { u: AwsMember[] }
 	| { l: AwsShapeRef }
 	| { k: AwsShapeRef; v: AwsShapeRef }

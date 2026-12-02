@@ -52,9 +52,13 @@ function scalar(ref: AwsShapeRef, mode: Mode): z.ZodType | undefined {
 				? AwsTimestampInputSchema
 				: z.string().describe('ISO 8601 date-time.');
 		case 'B':
+			// Out as { base64 }, the form an input takes, so a value read back
+			// (a DynamoDB key with a binary attribute) can be sent again as it is.
 			return mode === 'request'
 				? AwsBlobInputSchema
-				: z.string().describe('Base64-encoded bytes.');
+				: z
+						.object({ base64: z.string() })
+						.describe('The bytes, base64-encoded.');
 		case 'S':
 			return mode === 'request' ? AwsBodyInputSchema : FileOutputSchema;
 		case 'd':

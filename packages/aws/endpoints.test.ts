@@ -336,6 +336,10 @@ describe('errors and retries', () => {
 			'Email address is not verified. The following identities failed the check in region US-EAST-1: <email>, <access key id>',
 		);
 		expect(maskAwsMessage('a\n  b')).toBe('a b');
-		expect(maskAwsMessage('x'.repeat(1000)).length).toBe(400);
+		expect(maskAwsMessage('ab '.repeat(400)).length).toBe(400);
+		// A long opaque run (a token an API echoed back) is cut out.
+		expect(maskAwsMessage(`bad token ${'Zx9'.repeat(20)} given`)).toBe(
+			'bad token <redacted> given',
+		);
 	});
 });

@@ -45,9 +45,22 @@ function fromBase64(value: string, path: string): Uint8Array {
 	return new Uint8Array(Buffer.from(clean, 'base64'));
 }
 
+/** UTF-8 bytes of a string, refused before encoding when it can't fit. */
+function utf8(value: string, path: string): Uint8Array {
+	// A UTF-16 code unit is at most 3 UTF-8 bytes.
+	if (value.length > AWS_UPLOAD_MAX_BYTES) fail(path, 'larger than 100 MB');
+	const bytes = new TextEncoder().encode(value);
+	return withinLimit(bytes, path);
+}
+
+function withinLimit(bytes: Uint8Array, path: string): Uint8Array {
+	if (bytes.byteLength > AWS_UPLOAD_MAX_BYTES) fail(path, 'larger than 100 MB');
+	return bytes;
+}
+
 function toBlob(value: unknown, path: string): Uint8Array {
-	if (value instanceof Uint8Array) return value;
-	if (typeof value === 'string') return new TextEncoder().encode(value);
+	if (value instanceof Uint8Array) return withinLimit(value, path);
+	if (typeof value === 'string') return utf8(value, path);
 	if (value && typeof value === 'object' && 'base64' in value) {
 		return fromBase64(String((value as { base64: unknown }).base64), path);
 	}
@@ -61,13 +74,12 @@ export async function toBody(
 	value: unknown,
 	path: string,
 ): Promise<ResolvedBody> {
-	if (value instanceof Uint8Array) return { bytes: value };
-	if (typeof value === 'string')
-		return { bytes: new TextEncoder().encode(value) };
+	if (value instanceof Uint8Array) return { bytes: withinLimit(value, path) };
+	if (typeof value === 'string') return { bytes: utf8(value, path) };
 	if (typeof Blob !== 'undefined' && value instanceof Blob) {
+		// Checked before reading: a Blob says its size.
+		if (value.size > AWS_UPLOAD_MAX_BYTES) fail(path, 'larger than 100 MB');
 		const bytes = new Uint8Array(await value.arrayBuffer());
-		if (bytes.byteLength > AWS_UPLOAD_MAX_BYTES)
-			fail(path, 'larger than 100 MB');
 		return { bytes, contentType: value.type || undefined };
 	}
 	if (value && typeof value === 'object') {
@@ -75,12 +87,14 @@ export async function toBody(
 		const contentType =
 			typeof record.contentType === 'string' ? record.contentType : undefined;
 		if (typeof record.text === 'string') {
-			return { bytes: new TextEncoder().encode(record.text), contentType };
+			return { bytes: utf8(record.text, path), contentType };
 		}
 		if (typeof record.base64 === 'string') {
-			const bytes = fromBase64(record.base64, path);
-			if (bytes.byteLength > AWS_UPLOAD_MAX_BYTES)
+			// Every 4 base64 characters are 3 bytes: refused before decoding.
+			if ((record.base64.length / 4) * 3 > AWS_UPLOAD_MAX_BYTES + 3) {
 				fail(path, 'larger than 100 MB');
+			}
+			const bytes = withinLimit(fromBase64(record.base64, path), path);
 			return { bytes, contentType };
 		}
 		if (typeof record.url === 'string') {
@@ -137,8 +151,14 @@ export async function toSdkInput(
 			const members = 'm' in shape ? shape.m : shape.u;
 			const record = v as Record<string, unknown>;
 			const out: Record<string, unknown> = {};
+			const defaults = 'df' in shape ? shape.df : undefined;
 			for (const [name, memberRef] of members) {
-				if (record[name] === undefined) continue;
+				if (record[name] === undefined) {
+					// A required member with a default goes with it, as Smithy has clients do.
+					if (defaults && Object.hasOwn(defaults, name))
+						out[name] = defaults[name];
+					continue;
+				}
 				out[name] = await walk(
 					memberRef,
 					record[name],
@@ -210,7 +230,7 @@ export async function fromSdkOutput(
 		if (v instanceof Date) return v.toISOString();
 		if (v instanceof Uint8Array) {
 			if (top && textMembers.has(top)) return new TextDecoder().decode(v);
-			return Buffer.from(v).toString('base64');
+			return { base64: Buffer.from(v).toString('base64') };
 		}
 		if (isSdkStream(v)) {
 			if ((options.contentLength ?? 0) > AWS_DOWNLOAD_MAX_BYTES) {

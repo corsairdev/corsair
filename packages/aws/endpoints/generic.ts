@@ -41,7 +41,6 @@ function norm(value: string): string {
 const TYPED_ALIASES: Record<string, AwsServiceKey> = {
 	s3api: 's3',
 	cloudwatchlogs: 'logs',
-	ses: 'sesv2',
 	ce: 'costExplorer',
 	costexplorer: 'costExplorer',
 	secretsmanager: 'secretsManager',
@@ -78,6 +77,31 @@ const CLI_ALIASES: Record<string, string> = {
 	ds: 'directory-service',
 	cur: 'cost-and-usage-report-service',
 	pricing: 'pricing',
+};
+
+/**
+ * Services with one global endpoint (outside the China regions), by model id:
+ * the host and the region requests are signed for.
+ */
+const GLOBAL_ENDPOINTS: Record<string, { host: string; region: string }> = {
+	organizations: {
+		host: 'organizations.us-east-1.amazonaws.com',
+		region: 'us-east-1',
+	},
+	budgets: { host: 'budgets.amazonaws.com', region: 'us-east-1' },
+	'route-53-domains': {
+		host: 'route53domains.us-east-1.amazonaws.com',
+		region: 'us-east-1',
+	},
+	support: { host: 'support.us-east-1.amazonaws.com', region: 'us-east-1' },
+	shield: { host: 'shield.us-east-1.amazonaws.com', region: 'us-east-1' },
+	'global-accelerator': {
+		host: 'globalaccelerator.us-west-2.amazonaws.com',
+		region: 'us-west-2',
+	},
+	health: { host: 'health.us-east-1.amazonaws.com', region: 'us-east-1' },
+	waf: { host: 'waf.amazonaws.com', region: 'us-east-1' },
+	pricing: { host: 'api.pricing.us-east-1.amazonaws.com', region: 'us-east-1' },
 };
 
 let rowIndex: Map<string, AwsServiceRow> | undefined;
@@ -187,7 +211,7 @@ export const AwsCallInputSchema = z
 			.min(1)
 			.max(64)
 			.describe(
-				'The service: its CLI or SDK name (s3, ec2, stepfunctions, events, cognito-idp, autoscaling, elbv2 as elasticloadbalancing).',
+				'The service: its CLI or SDK name (s3, ec2, stepfunctions, events, cognito-idp, autoscaling, elbv2; ses is SES v1, sesv2 the typed SES v2).',
 			),
 		operation: z
 			.string()
@@ -275,8 +299,11 @@ async function callBySignedRequest(
 	region: string,
 ): Promise<unknown> {
 	const [id, sdkId, protocol, endpointPrefix, signingName, target] = row;
-	const host = defaultHost(endpointPrefix, region);
-	const where = { service: id, operation, region };
+	// Global services answer at one endpoint and sign for its region, whatever the default region is.
+	const global = region.startsWith('cn-') ? undefined : GLOBAL_ENDPOINTS[id];
+	const host = global?.host ?? defaultHost(endpointPrefix, region);
+	const signingRegion = global?.region ?? region;
+	const where = { service: id, operation, region: signingRegion };
 	let response: SignedResponse;
 	try {
 		response = await sendWithRetries(
@@ -293,10 +320,16 @@ async function callBySignedRequest(
 						},
 						body: JSON.stringify(input),
 						signingName,
-						region,
+						region: signingRegion,
 					});
 				} else if (protocol === 'query' || protocol === 'ec2') {
 					const form = flattenQuery(input, '', protocol === 'ec2', {});
+					// Action and Version come from the call, not from the input.
+					if ('Action' in form || 'Version' in form) {
+						throw new Error(
+							'[aws] input must not set Action or Version: they come from operation and the service',
+						);
+					}
 					const body = new URLSearchParams({
 						Action: operation,
 						Version: target,
@@ -312,7 +345,7 @@ async function callBySignedRequest(
 						},
 						body,
 						signingName,
-						region,
+						region: signingRegion,
 					});
 				} else {
 					throw new Error(
@@ -492,11 +525,8 @@ export const requestOperation: CorsairEndpoint<
 			headers['content-type'] = 'application/json';
 		}
 	}
-	const where = {
-		service: request.service,
-		operation: `${request.method} ${request.path.split('?')[0]?.slice(0, 80)}`,
-		region,
-	};
+	// The method only: a path can hold the caller's own identifiers.
+	const where = { service: request.service, operation: request.method, region };
 	let response: SignedResponse;
 	try {
 		response = await sendWithRetries(

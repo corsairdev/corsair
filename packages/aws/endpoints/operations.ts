@@ -54,24 +54,45 @@ export function describeIssues(
 				issue.path.map((part) => safeName(String(part))).join('.') ||
 				(mode === 'input' ? 'input' : 'response');
 			if (issue.code === 'unrecognized_keys' && issue.keys) {
-				const named = issue.keys.slice(0, 5).map((key) => {
+				// Only a case slip of a real member is named back: any other key
+				// the caller sent could be their own data (a name used as a key).
+				const slips: string[] = [];
+				let others = 0;
+				for (const key of issue.keys) {
 					const match =
 						issue.path.length === 0
 							? byLower.get(key.toLowerCase())
 							: undefined;
-					return match && match !== key
-						? `${safeName(key)} (did you mean ${match}?)`
-						: safeName(key);
-				});
+					if (match && match !== key) {
+						slips.push(`${safeName(key)} (did you mean ${match}?)`);
+					} else {
+						others++;
+					}
+				}
+				const parts = [
+					...slips.slice(0, 5),
+					...(others > 0
+						? [`${others} unknown member${others === 1 ? '' : 's'}`]
+						: []),
+				];
 				const takes =
 					issue.path.length === 0 && mode === 'input'
 						? `; this operation takes ${known.join(', ')}`
 						: '';
-				return `${where}: unknown member${named.length === 1 ? '' : 's'} ${named.join(', ')}${takes}`;
+				return `${where}: ${slips.length > 0 ? 'unknown member ' : ''}${parts.join(', ')}${takes}`;
 			}
 			return `${where}: ${issue.message}`;
 		})
 		.join('; ');
+}
+
+/** Whether a JSON value has an own `__proto__` key anywhere. */
+export function hasProtoKey(value: unknown, depth = 0): boolean {
+	if (!value || typeof value !== 'object' || depth > 64) return false;
+	if (value instanceof Uint8Array || value instanceof Date) return false;
+	if (Object.hasOwn(value, '__proto__')) return true;
+	const items = Array.isArray(value) ? value : Object.values(value);
+	return items.some((item) => hasProtoKey(item, depth + 1));
 }
 
 export type AwsOperationEndpoint<Id extends keyof AwsEndpointOutputs> =
@@ -96,6 +117,13 @@ export async function runAwsOperation(
 	input: unknown,
 ): Promise<{ region: string; output: Record<string, unknown> }> {
 	const ref = operationFor(id);
+	if (hasProtoKey(input)) {
+		// Zod drops an own `__proto__` key without a word; the call would go
+		// without it (a DynamoDB attribute, a KMS encryption context entry).
+		throw new Error(
+			`Invalid input for aws ${id}: a key named __proto__ isn't supported`,
+		);
+	}
 	const parsed = getAwsInputSchema(id).safeParse(input ?? {});
 	if (!parsed.success) {
 		throw new Error(

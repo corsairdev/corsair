@@ -211,14 +211,24 @@ async function clientFor(
 		maxAttempts: 1,
 		// S3: a bucket in another region is followed there instead of failing.
 		...(key === 's3' ? { followRegionRedirects: true } : {}),
-		requestHandler: { requestTimeout: 120_000, connectionTimeout: 10_000 },
+		// SQS: the endpoint comes from the region, never from a QueueUrl's host.
+		// Otherwise a QueueUrl naming another host would get the signed request.
+		...(key === 'sqs' ? { useQueueUrlAsEndpoint: false } : {}),
+		// throwOnRequestTimeout: without it the SDK only warns at the deadline.
+		requestHandler: {
+			requestTimeout: 120_000,
+			connectionTimeout: 10_000,
+			throwOnRequestTimeout: true,
+		},
 		...clientConfigForTests,
 	});
 	clients.set(cacheKey, client);
 	while (clients.size > MAX_CLIENTS) {
 		const oldest = clients.keys().next().value as string;
-		clients.get(oldest)?.destroy();
+		const evicted = clients.get(oldest);
 		clients.delete(oldest);
+		// Closed once any request it is serving has had its full deadline.
+		if (evicted) setTimeout(() => evicted.destroy(), 150_000).unref?.();
 	}
 	return { client, module };
 }
@@ -292,6 +302,27 @@ function errorCode(error: SdkError): string {
 		: (error.Code ?? error.code ?? 'Error');
 }
 
+/** A throttle that means a spent daily or monthly quota (SES): retrying won't help (R8). */
+export function isQuotaExhausted(error: unknown): boolean {
+	const message = error instanceof Error ? error.message : '';
+	return /\b(daily|monthly|24[- ]hour)\b.*\bquota\b|\bquota\b.*\b(exhausted|exceeded)\b/i.test(
+		message,
+	);
+}
+
+/** Seconds AWS asked to wait (Lambda's retryAfterSeconds, a Retry-After header), when given. */
+export function retryAfterOf(error: unknown): number | undefined {
+	const e = error as SdkError & {
+		retryAfterSeconds?: unknown;
+		$response?: { headers?: Record<string, string | undefined> };
+	};
+	const raw = e?.retryAfterSeconds ?? e?.$response?.headers?.['retry-after'];
+	const seconds = Number(raw);
+	return Number.isFinite(seconds) && seconds > 0
+		? Math.min(seconds, 3600)
+		: undefined;
+}
+
 export function isThrottling(error: unknown): boolean {
 	const e = error as SdkError;
 	return (
@@ -330,6 +361,7 @@ const STATUS_TEXT: Record<number, string> = {
 };
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const OPAQUE = /[A-Za-z0-9+/=_]{32,}/g;
 const KEY_ID = /\b(?:AKIA|ASIA|AROA|AIDA)[A-Z0-9]{12,}\b/g;
 
 /**
@@ -342,7 +374,9 @@ export function maskAwsMessage(message: string | undefined): string {
 	const line = message.replace(/\s+/g, ' ').trim();
 	const masked = line
 		.replace(EMAIL, '<email>')
-		.replace(KEY_ID, '<access key id>');
+		.replace(KEY_ID, '<access key id>')
+		// A long opaque run (a token, a signature, an encoded blob) an API echoed back.
+		.replace(OPAQUE, '<redacted>');
 	return masked.length > 400 ? `${masked.slice(0, 399)}…` : masked;
 }
 
@@ -403,7 +437,7 @@ export function toApiError(
 			},
 		},
 		`AWS ${where.service}.${where.operation} (${where.region}) answered ${status} ${statusText}: ${code}${message ? `: ${message}` : ''}`,
-		status === 429 ? { retryAfter: 1 } : undefined,
+		status === 429 ? { retryAfter: retryAfterOf(e) ?? 1 } : undefined,
 	);
 }
 
@@ -428,11 +462,16 @@ export async function sendWithRetries<T>(
 		try {
 			return await attempt();
 		} catch (error) {
+			const asked = retryAfterOf(error);
 			const retry =
 				index < retryDelays.length &&
-				(isThrottling(error) || (options.read && isTransient(error)));
+				// A longer wait than this plugin's own goes back to the caller with retryAfter.
+				(asked === undefined || asked <= 5) &&
+				((isThrottling(error) && !isQuotaExhausted(error)) ||
+					(options.read && isTransient(error)));
 			if (!retry) throw error;
-			const base = retryDelays[index] ?? 0;
+			const base =
+				asked !== undefined ? asked * 1000 : (retryDelays[index] ?? 0);
 			await sleep(base + Math.floor(Math.random() * (base / 2)));
 		}
 	}

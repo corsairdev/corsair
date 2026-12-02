@@ -163,8 +163,14 @@ describeLive('aws live', () => {
 		expect(item.Item).toEqual({
 			pk: { S: 'order#1' },
 			total: { N: '42.5' },
-			raw: { B: 'AAEC' },
+			raw: { B: { base64: 'AAEC' } },
 		});
+		// A binary key read back goes in again as it is (pagination keys do this).
+		const again = await wrapRun('dynamodb.getItem', {
+			TableName,
+			Key: { pk: item.Item.pk },
+		});
+		expect(again.Item.raw).toEqual({ B: { base64: 'AAEC' } });
 		const query = await wrapRun('dynamodb.query', {
 			TableName,
 			KeyConditionExpression: 'pk = :pk',

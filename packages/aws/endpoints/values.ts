@@ -10,10 +10,14 @@ import { z } from 'zod';
  * - Timestamps go in as an ISO 8601 string, epoch seconds or a Date, and
  *   come back as ISO 8601 strings.
  * - Binary fields (a KMS plaintext, a DynamoDB `B` attribute) go in as a
- *   string, sent as its UTF-8 bytes, or `{ base64 }`, and come back base64.
+ *   string, sent as its UTF-8 bytes, or `{ base64 }`, and come back as
+ *   `{ base64 }`, so a value read back (a DynamoDB `LastEvaluatedKey`) can be
+ *   passed in again unchanged.
  * - Streamed bodies (an S3 object) go in as a string, `{ text }`,
  *   `{ base64 }` or `{ url }`, and come back as a file (`contentBase64`
- *   or `text`, or a Files id when large).
+ *   or `text`, or a Files id when the host keeps large files). A body over
+ *   100 MB is not read at all: it comes back with `contentOmitted:
+ *   'over_limit'` and no Files id.
  */
 
 /** An ISO 8601 date-time, epoch seconds, or (in TypeScript) a Date. */
@@ -21,6 +25,9 @@ export type AwsTimestampInput = string | number | Date;
 
 /** Binary data: a string (sent as UTF-8), or `{ base64 }` for raw bytes. */
 export type AwsBlobInput = string | { base64: string } | Uint8Array;
+
+/** Binary data as it comes back: base64, in the same form an input takes. */
+export type AwsBlobOutput = { base64: string };
 
 /** A streamed body: a string (sent as UTF-8), `{ text }`, `{ base64 }`, `{ url }`, or a Blob. */
 export type AwsBodyInput =
@@ -46,7 +53,6 @@ export type AwsCallOptions = {
 	region?: string;
 };
 
-export type AwsEmptyInput = Record<string, never>;
 export type AwsEmptyOutput = Record<string, unknown>;
 
 /** An output whose named blob fields come back as UTF-8 text instead of base64. */
@@ -77,7 +83,10 @@ export const AwsBodyInputSchema = z
 	.union([
 		z.string(),
 		z.object({ text: z.string(), contentType: z.string().optional() }).strict(),
-		z.object({ base64: z.string().min(1), ...named }).strict(),
+		// An empty string is a zero-byte object.
+		z
+			.object({ base64: z.string(), ...named })
+			.strict(),
 		z.object({ url: z.string().min(1), ...named }).strict(),
 		z.instanceof(Uint8Array),
 		z.instanceof(Blob),
@@ -97,8 +106,8 @@ export const AwsDocumentSchema: z.ZodType<AwsDocument> = z.lazy(() =>
 	]),
 );
 
-/** AWS region names: `us-east-1`, `eu-central-2`, `us-gov-west-1`, `cn-north-1`. */
-export const AWS_REGION = /^[a-z]{2}(-[a-z]+)+-\d{1,2}$/;
+/** AWS region names: `us-east-1`, `eu-central-2`, `us-gov-west-1`, `cn-north-1`, `eusc-de-east-1`. */
+export const AWS_REGION = /^[a-z]{2,4}(-[a-z]+)+-\d{1,2}$/;
 
 export const AwsRegionSchema = z
 	.string()
