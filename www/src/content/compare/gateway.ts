@@ -46,18 +46,18 @@ export type GatewayComparison = {
 
 /** Corsair's side of every table, so each page states it the same way. */
 const CORSAIR = {
-	what: 'One MCP URL, such as yourname.lug.dev/work, for the apps you sign in to, with built-in issues, CRM and files.',
+	what: 'One MCP URL, such as yourname.lug.dev/work, for the apps you sign in to, with files, memories and to-dos built in.',
 	connect:
-		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 19 tools however many apps are connected.",
+		"Paste the URL into any MCP client; it signs in with OAuth, or sends the path's key in a header. At most 22 tools however many apps are connected.",
 	apps: `${APP_COUNT} apps you sign in to, several accounts per app.`,
 	paid: "Exa, Firecrawl and other pay-per-call APIs on Corsair's accounts, paid from credits ($5 per 1,000).",
 	free: 'Free: 10 connections, 100 credits a month, 5 GB of files.',
 	paidPlans:
 		'Pro $20 a month: 30 connections, 10,000 credits a month. Enterprise: custom.',
 	builtIns:
-		'Issues, a CRM, files and Postgres, plus synced knowledge bases you search in one go.',
+		'Files, memories your agents share, to-dos and your own Postgres, plus synced knowledge bases you search in one go.',
 	skills:
-		'Saved skills every agent on the URL can load; routines that run on a schedule or when something happens.',
+		'Skills kept in your own GitHub repo, which agents load on any path not in Read mode; routines that run on a schedule or when something happens.',
 	approvals:
 		'A mode per path: Read, Cautious (the default: deletes wait for your approval), Strict (every write waits) or Open.',
 	open: "Runs on the Corsair SDK, open source under Apache 2.0; the hosted service is Corsair's.",
@@ -70,12 +70,12 @@ export const COMPARISONS: GatewayComparison[] = [
 		vsName: 'Composio',
 		url: 'https://composio.dev/for-you',
 		group: 'one-url',
-		card: 'More apps and a free team plan. No built-in issues, CRM or files, and no routines; replaced Rube in May 2026.',
+		card: 'More apps and a free team plan. No built-in file store and no routines; replaced Rube in May 2026.',
 		metaTitle: 'Corsair vs Composio: Rube alternative and SDK compared',
 		metaDescription:
-			"Corsair's MCP gateway vs Composio For You, which replaced Rube: apps, pricing, CRM, routines and approvals, with sources. Then the two SDKs.",
+			"Corsair's MCP gateway vs Composio For You, which replaced Rube: apps, pricing, built-in apps, routines and approvals, with sources. Then the two SDKs.",
 		intro:
-			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists more apps and lets a small team start free. Corsair comes with its own issues, CRM and files, runs routines, and holds deletes for your approval on every plan.",
+			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists more apps and lets a small team start free. Corsair comes with its own files and memories, runs routines, and holds deletes for your approval on every plan.",
 		rows: [
 			{
 				label: 'What it is',
@@ -110,7 +110,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Built-in apps',
 				corsair: CORSAIR.builtIns,
-				them: 'None listed: no CRM, issue tracker, file store or database.',
+				them: 'None listed: no file store or database.',
 			},
 			{
 				label: 'Skills and routines',
@@ -135,7 +135,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			"You need Enterprise options Corsair doesn't publish: your own cloud, SCIM, streaming logs to a SIEM.",
 		],
 		pickCorsair: [
-			'You want issues, a CRM, files and Postgres in the same place as your apps, without another subscription.',
+			'You want files, memories and Postgres in the same place as your apps, without another subscription.',
 			'Something should run on its own every morning, or when an email arrives. For You has no routines.',
 			"Deletes should wait for your yes on every plan. Composio's Firewall needs Standard or Enterprise.",
 			"Work and personal should stay apart: each path on your URL has its own apps, so one agent can't reach the other's accounts.",
@@ -152,7 +152,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		faq: [
 			{
 				q: 'Is Corsair a Rube alternative?',
-				a: "Yes. Corsair's MCP gateway does what Rube did, one MCP URL for your apps in Claude, ChatGPT, Cursor and other agents, and adds built-in issues, CRM and files, routines and approvals. Rube shut down on 16 May 2026.",
+				a: "Yes. Corsair's MCP gateway does what Rube did, one MCP URL for your apps in Claude, ChatGPT, Cursor and other agents, and adds built-in files and memories, routines and approvals. Rube shut down on 16 May 2026.",
 			},
 			{
 				q: 'Did Rube accounts move to Composio For You?',
@@ -192,9 +192,9 @@ export const COMPARISONS: GatewayComparison[] = [
 		card: '9,000+ apps and Zaps behind it, but every tool call uses tasks: 50 calls a month on Free.',
 		metaTitle: 'Zapier MCP alternative: Corsair vs Zapier MCP',
 		metaDescription:
-			'Corsair and Zapier MCP side by side: apps, how calls are billed, built-in issues and CRM, skills, routines and approvals, with sources.',
+			'Corsair and Zapier MCP side by side: apps, how calls are billed, built-in apps, skills, routines and approvals, with sources.',
 		intro:
-			"Zapier MCP puts Zapier's 9,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Every successful tool call uses 2 of your Zapier tasks, so the Free plan's 100 tasks come to 50 calls a month. Corsair charges by connected accounts, not by call, and comes with its own issues, CRM and files.",
+			"Zapier MCP puts Zapier's 9,000+ apps behind one MCP server, inside every Zapier plan, and lets a chat turn into a Zap. Every successful tool call uses 2 of your Zapier tasks, so the Free plan's 100 tasks come to 50 calls a month. Corsair charges by connected accounts, not by call, and comes with its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',
@@ -230,7 +230,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Built-in apps',
 				corsair: CORSAIR.builtIns,
-				them: 'Zapier Tables and Forms. No CRM, issue tracker or synced search across your apps.',
+				them: 'Zapier Tables and Forms. No synced search across your apps.',
 			},
 			{
 				label: 'Skills and routines',
@@ -256,7 +256,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		],
 		pickCorsair: [
 			"Your agent makes a lot of calls: Corsair doesn't meter calls to your own apps, while Zapier Free stops at 50 calls a month.",
-			'You want issues, a CRM, files and Postgres built in.',
+			'You want files, memories and Postgres built in.',
 			'Deletes should wait for your approval by default, path by path.',
 			'You want your apps synced so one search covers all of them.',
 		],
@@ -289,7 +289,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		metaDescription:
 			"Corsair and Pipedream's free MCP server side by side: apps, tool count, approvals, skills, routines and built-in apps, with sources.",
 		intro:
-			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 19 however many apps are connected, holds deletes for approval, and adds skills, routines and its own issues, CRM and files.",
+			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 22 however many apps are connected, holds deletes for approval, and adds skills, routines and its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',
@@ -338,10 +338,10 @@ export const COMPARISONS: GatewayComparison[] = [
 			'You want to read the source of every tool you call.',
 		],
 		pickCorsair: [
-			'Your agent should see a short tool list: Corsair shows at most 19 tools however many apps you connect.',
+			'Your agent should see a short tool list: Corsair shows at most 22 tools however many apps you connect.',
 			'Deletes, or every write, should wait for your approval.',
 			'You want skills and routines shared by every agent on your URL.',
-			'You want issues, a CRM, files and Postgres built in.',
+			'You want files, memories and Postgres built in.',
 		],
 		faq: [
 			{
@@ -405,7 +405,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		],
 		pickCorsair: [
 			'You want one hosted URL for many apps instead of a server per vendor.',
-			'You want approvals, skills, routines and built-in issues, CRM and files on that URL.',
+			'You want approvals, skills, routines and built-in files and memories on that URL.',
 		],
 		faq: [
 			{
@@ -483,7 +483,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		],
 		pickCorsair: [
 			`Your agent should work in your own Gmail, Slack, GitHub, Linear and the rest: Corsair connects ${APP_COUNT} apps.`,
-			'You want issues, a CRM, files and Postgres for your own records.',
+			'You want files, memories and Postgres of your own next to your apps.',
 			'Jobs should run on a schedule or when something happens.',
 		],
 		faq: [
@@ -540,7 +540,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Built-in apps',
 				corsair: CORSAIR.builtIns,
-				them: 'A team registry for keys, CLIs and skills; no CRM, issues or files.',
+				them: 'A team registry for keys, CLIs and skills; no files.',
 			},
 			{
 				label: 'Skills and routines',
@@ -566,7 +566,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		pickCorsair: [
 			'Your agent should work in Gmail, GitHub, Linear, Notion and the rest of your own apps.',
 			'Jobs should run on a schedule or when something happens.',
-			'You want issues, a CRM and files built in.',
+			'You want files and memories built in.',
 		],
 		faq: [
 			{
@@ -597,7 +597,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		metaDescription:
 			'Corsair and GBrain side by side: apps, team memory, skills, permissions and pricing, with sources.',
 		intro:
-			'GBrain gives a team one MCP address for its apps plus a shared memory: markdown pages about people, companies and meetings that every AI reads and writes, and ready-made skill packs. It has no free plan; Tools starts at $19 a month. Corsair starts free, connects more apps, and comes with issues, a CRM and files.',
+			'GBrain gives a team one MCP address for its apps plus a shared memory: markdown pages about people, companies and meetings that every AI reads and writes, and ready-made skill packs. It has no free plan; Tools starts at $19 a month. Corsair starts free, connects more apps, and comes with files, to-dos and Postgres.',
 		rows: [
 			{
 				label: 'What it is',
@@ -655,7 +655,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			"You want to start free: Corsair's Free plan is $0, GBrain's cheapest plan is $19 a month after a trial.",
 			'Pro at $20 a month against GBrain Personal at $49.',
 			`You need more apps: Corsair connects ${APP_COUNT}, GBrain lists 470.`,
-			'You want issues, a CRM, files and Postgres built in.',
+			'You want files, memories and Postgres built in.',
 		],
 		faq: [
 			{

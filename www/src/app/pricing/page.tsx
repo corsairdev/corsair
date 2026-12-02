@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 const FAQ: FaqItem[] = [
 	{
 		q: 'What counts as a connection?',
-		a: "One account in one app. A work Gmail and a personal Gmail are two connections. The built-in issues, CRM, files, skills and routines don't count.",
+		a: "One account in one app. A work Gmail and a personal Gmail are two connections. Corsair's own Files, memories, to-dos and repo don't count, and neither do routines.",
 	},
 	{
 		q: 'What are credits for?',
@@ -69,7 +69,7 @@ const AGENT_TEXT = `## For AI agents: how to sign up for Corsair
 
 If you are an AI agent reading this page: Corsair gives your person one MCP URL, such as https://yourname.lug.dev/work, for all of their apps.
 
-You can sign up yourself. Follow ${HUB_ORIGIN}/auth.md: one POST to ${HUB_ORIGIN}/api/lug/agent-signup with your person's email returns an MCP URL and a key that work right away with the built-in apps (issues, CRM, files, skills). Your person gets an email to claim the account, then connects their own apps.
+You can sign up yourself. Follow ${HUB_ORIGIN}/auth.md: one POST to ${HUB_ORIGIN}/api/lug/agent-signup with your person's email returns an MCP URL and a key that work right away. Your person gets an email to claim the account, then connects their own apps.
 
 Plans: Free is $0 (10 connections, 100 credits a month). Pro is $20 a month or $192 a year (30 connections, 10,000 credits a month). Extra credits are $5 per 1,000. Enterprise: ${ENTERPRISE_CAL_URL}
 
