@@ -1,0 +1,384 @@
+---
+title: "IPinfo.io API reference"
+sidebarTitle: "API"
+description: "API reference for the IPinfo.io plugin in Corsair: every `ipinfoio.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Core
+
+### lookup
+
+`core.lookup`
+
+Look up an IP address using the IPinfo Core response contract
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfoio.api.core.lookup({ ip: '8.8.8.8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `me \| string` | No | — |
+
+GET https://api.ipinfo.io/lookup/&#123;ip&#125;; this operation requires an IPinfo Core token and validates the Core response only. Do not select it for a Plus or Max token: the shared route returns that token's tier-specific shape. See https://ipinfo.io/developers/core-api.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ip: string,
+  hostname?: string,
+  geo?: {
+    city?: string,
+    region?: string,
+    region_code?: string,
+    country?: string,
+    country_code?: string,
+    continent?: string,
+    continent_code?: string,
+    latitude?: number,
+    longitude?: number,
+    timezone?: string,
+    postal_code?: string
+  },
+  as?: {
+    asn?: string,
+    name?: string,
+    domain?: string,
+    type?: hosting | isp | education | government | business
+  },
+  is_place?: boolean,
+  is_anonymous?: boolean,
+  is_anycast?: boolean,
+  is_hosting?: boolean,
+  is_mobile?: boolean,
+  is_satellite?: boolean
+} | {
+  ip: string,
+  bogon: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Lite
+
+### batch
+
+`lite.batch`
+
+Batch up to 1000 IPinfo Lite lookups in one request
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfoio.api.lite.batch({
+	ips: ['8.8.8.8', '1.1.1.1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ips` | `string[]` | Yes | — |
+
+POST https://api.ipinfo.io/batch/lite with a JSON array of 1–1000 IP addresses. Results are keyed by the submitted IP strings. See https://ipinfo.io/developers/batch-enrichment-api.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+Record<string, {
+  ip: string,
+  asn?: string,
+  as_name?: string,
+  as_domain?: string,
+  country_code?: string,
+  country?: string,
+  continent_code?: string,
+  continent?: string,
+  bogon?: boolean,
+  anycast?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### field
+
+`lite.field`
+
+Read one documented field from the IPinfo Lite response
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfoio.api.lite.field({ ip: '8.8.8.8', field: 'country_code' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `me \| string` | No | — |
+| `field` | `ip \| asn \| as_name \| as_domain \| country_code \| country \| continent_code \| continent` | Yes | — |
+
+GET https://api.ipinfo.io/lite/&#123;ip&#125;/&#123;field&#125;; the documented field set is restricted to `ip`, `asn`, `as_name`, `as_domain`, `country_code`, `country`, `continent_code`, and `continent`. Successful field responses are plaintext. See https://ipinfo.io/developers/lite-api.
+
+
+
+**Output:** `string`
+
+
+---
+
+### lookup
+
+`lite.lookup`
+
+Look up country, continent, and ASN data with IPinfo Lite
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfoio.api.lite.lookup({ ip: '8.8.8.8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `me \| string` | No | — |
+
+GET https://api.ipinfo.io/lite/&#123;ip&#125;. The response is the Lite country, continent, and ASN shape (or the documented bogon response), not a paid geolocation response. See https://ipinfo.io/developers/lite-api.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `asn` | `string` | No | — |
+| `as_name` | `string` | No | — |
+| `as_domain` | `string` | No | — |
+| `country_code` | `string` | No | — |
+| `country` | `string` | No | — |
+| `continent_code` | `string` | No | — |
+| `continent` | `string` | No | — |
+| `bogon` | `boolean` | No | — |
+| `anycast` | `boolean` | No | — |
+
+
+
+---
+
+## Max
+
+### lookup
+
+`max.lookup`
+
+Look up an IP address using the IPinfo Max response contract
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfoio.api.max.lookup({ ip: '8.8.8.8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `me \| string` | No | — |
+
+GET https://api.ipinfo.io/lookup/&#123;ip&#125;; this operation requires an IPinfo Max token and validates Max residential-proxy signals and full place fields. The OpenAPI response requires `geo`, `as`, and `anonymous` objects; their nested fields may be omitted. Places data is opt-in in the IPinfo dashboard. See https://ipinfo.io/developers/max-api.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ip: string,
+  hostname?: string,
+  geo: {
+    city?: string,
+    region?: string,
+    region_code?: string,
+    country?: string,
+    country_code?: string,
+    continent?: string,
+    continent_code?: string,
+    latitude?: number,
+    longitude?: number,
+    timezone?: string,
+    postal_code?: string,
+    dma_code?: string,
+    geoname_id?: string,
+    radius?: number,
+    last_changed?: string
+  },
+  place?: {
+    name?: string,
+    category?: string,
+    ssid?: string,
+    latitude?: number,
+    longitude?: number
+  },
+  as: {
+    asn?: string,
+    name?: string,
+    domain?: string,
+    type?: hosting | isp | education | government | business,
+    last_changed?: string
+  },
+  mobile?: {
+    name?: string,
+    mcc?: string,
+    mnc?: string
+  },
+  anonymous: {
+    name?: string,
+    is_proxy?: boolean,
+    is_relay?: boolean,
+    is_tor?: boolean,
+    is_vpn?: boolean,
+    last_seen?: string,
+    percent_days_seen?: number,
+    is_res_proxy?: boolean
+  },
+  is_place?: boolean,
+  is_anonymous?: boolean,
+  is_anycast?: boolean,
+  is_hosting?: boolean,
+  is_mobile?: boolean,
+  is_satellite?: boolean
+} | {
+  ip: string,
+  bogon: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Plus
+
+### lookup
+
+`plus.lookup`
+
+Look up an IP address using the IPinfo Plus response contract
+
+**Risk:** `read`
+
+```ts
+await corsair.ipinfoio.api.plus.lookup({ ip: '8.8.8.8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `me \| string` | No | — |
+
+GET https://api.ipinfo.io/lookup/&#123;ip&#125;; this operation requires an IPinfo Plus token and validates Plus geography, carrier, privacy, and place fields. See https://ipinfo.io/developers/plus-api.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ip: string,
+  hostname?: string,
+  geo?: {
+    city?: string,
+    region?: string,
+    region_code?: string,
+    country?: string,
+    country_code?: string,
+    continent?: string,
+    continent_code?: string,
+    latitude?: number,
+    longitude?: number,
+    timezone?: string,
+    postal_code?: string,
+    dma_code?: string,
+    geoname_id?: string,
+    radius?: number,
+    last_changed?: string
+  },
+  place?: {
+    name?: string,
+    category?: string
+  },
+  as?: {
+    asn?: string,
+    name?: string,
+    domain?: string,
+    type?: hosting | isp | education | government | business,
+    last_changed?: string
+  },
+  mobile?: {
+    name?: string,
+    mcc?: string,
+    mnc?: string
+  },
+  anonymous?: {
+    name?: string,
+    is_proxy?: boolean,
+    is_relay?: boolean,
+    is_tor?: boolean,
+    is_vpn?: boolean
+  },
+  is_place?: boolean,
+  is_anonymous?: boolean,
+  is_anycast?: boolean,
+  is_hosting?: boolean,
+  is_mobile?: boolean,
+  is_satellite?: boolean
+} | {
+  ip: string,
+  bogon: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
