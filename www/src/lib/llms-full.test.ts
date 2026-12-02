@@ -141,6 +141,30 @@ describe('buildLlmsFull', () => {
 	});
 });
 
+describe('review fixes', () => {
+	it('fences code with more backticks than the code contains', () => {
+		const md = portableTextToMarkdown([
+			{ _type: 'codeBlock', language: 'md', code: '```ts\nconst a = 1;\n```' },
+		]);
+		assert.equal(md, '````md\n```ts\nconst a = 1;\n```\n````');
+	});
+
+	it('keeps the whole file, link list included, within the byte limit', () => {
+		const home = '# Home\n';
+		const posts = Array.from({ length: 30 }, (_, i) =>
+			post(`p${i}`, 'y'.repeat(300)),
+		);
+		for (const limit of [2000, 5000, 9000, 20000]) {
+			const out = buildLlmsFull(home, posts, limit);
+			assert.ok(
+				new TextEncoder().encode(out).length <= limit,
+				`over ${limit}: ${out.length}`,
+			);
+			assert.equal(out.split('https://corsair.dev/blog/p29').length, 2);
+		}
+	});
+});
+
 describe('llms.txt', () => {
 	it('links to llms-full.txt', () => {
 		const llms = readFileSync(

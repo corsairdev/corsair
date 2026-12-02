@@ -75,7 +75,16 @@ export function portableTextToMarkdown(blocks: PortableBlock[]): string {
 		if (block._type === 'codeBlock') {
 			if (!block.code) continue;
 			const title = block.filename ? `${block.filename}:\n\n` : '';
-			out.push(`${title}\`\`\`${block.language ?? ''}\n${block.code}\n\`\`\``);
+			// A fence one backtick longer than any run inside the code, so a code
+			// sample that itself shows a fence can't close this one.
+			const longestRun = Math.max(
+				0,
+				...(block.code.match(/`+/g) ?? []).map((run) => run.length),
+			);
+			const fence = '`'.repeat(Math.max(3, longestRun + 1));
+			out.push(
+				`${title}${fence}${block.language ?? ''}\n${block.code}\n${fence}`,
+			);
 			continue;
 		}
 		if (block._type === 'image') {
@@ -165,32 +174,37 @@ export function buildLlmsFull(
 	const sections = [
 		`Source: ${SITE}/\n\n${stripFrontMatter(homeMarkdown).trim()}`,
 	];
-	const linkedOnly: LlmsFullPost[] = [];
 	const encoder = new TextEncoder();
-	let size = encoder.encode(header + sections[0]).length;
+	const bytesOf = (text: string) => encoder.encode(text).length;
+	const SEPARATOR = '\n\n---\n\n';
+	const linkLine = (post: LlmsFullPost) =>
+		`- [${post.title}](${SITE}/blog/${post.slug}): ${post.description}`;
+	const MORE_HEADING = '# More posts\n';
 
+	// laterLinks[i]: bytes of the link list if posts i.. end up as links.
+	const laterLinks = new Array<number>(posts.length + 1).fill(0);
+	for (let i = posts.length - 1; i >= 0; i--) {
+		laterLinks[i] = laterLinks[i + 1] + bytesOf(linkLine(posts[i])) + 1;
+	}
+	const linkListBytes = (from: number) =>
+		from < posts.length
+			? bytesOf(SEPARATOR + MORE_HEADING) + laterLinks[from]
+			: 0;
+
+	let size = bytesOf(`${header}\n${sections[0]}\n`);
+	let inlined = 0;
 	for (const post of posts) {
-		const section = postToMarkdown(post);
-		const bytes = encoder.encode(section).length + 7;
-		if (linkedOnly.length > 0 || size + bytes > maxBytes) {
-			linkedOnly.push(post);
-			continue;
-		}
-		sections.push(section);
-		size += bytes;
+		const section = SEPARATOR + postToMarkdown(post);
+		// Inline this post only if it and the links for every later post still fit.
+		if (size + bytesOf(section) + linkListBytes(inlined + 1) > maxBytes) break;
+		sections.push(section.slice(SEPARATOR.length));
+		size += bytesOf(section);
+		inlined++;
 	}
 
+	const linkedOnly = posts.slice(inlined);
 	if (linkedOnly.length > 0) {
-		sections.push(
-			[
-				'# More posts',
-				'',
-				...linkedOnly.map(
-					(post) =>
-						`- [${post.title}](${SITE}/blog/${post.slug}): ${post.description}`,
-				),
-			].join('\n'),
-		);
+		sections.push([MORE_HEADING, ...linkedOnly.map(linkLine)].join('\n'));
 	}
 
 	return `${header}\n${sections.join('\n\n---\n\n')}\n`;
