@@ -10747,9 +10747,6 @@ export type GoogleCloudDocumentationRule = {
 	disableReplacementWords?: string | null;
 };
 
-/** The response to download a file. */
-export type GoogleCloudDownloadFileResponse = Record<string, GoogleCloudJsonValue>;
-
 /** A Duration represents a fixed-length span of time represented as a count of seconds and fractions of seconds at nanosecond resolution. It is independent of any calendar and concepts like "day" or "month". Range is approximately 10,000 years. */
 export type GoogleCloudDuration = {
 	/** Span of time that's a fraction of a second at nanosecond resolution. Durations less than one second are represented with a 0 `seconds` field and a positive `nanos` field. Must be from 0 to 999,999,999 inclusive. */
@@ -37715,7 +37712,7 @@ export type GoogleCloudOperationOutputs = {
 	'artifactRegistry.locations.repositories.dockerImages.list': GoogleCloudListDockerImagesResponse;
 	'artifactRegistry.locations.repositories.exportArtifact': GoogleCloudArtifactRegistryOperation;
 	'artifactRegistry.locations.repositories.files.delete': GoogleCloudArtifactRegistryOperation;
-	'artifactRegistry.locations.repositories.files.download': GoogleCloudDownloadFileResponse;
+	'artifactRegistry.locations.repositories.files.download': FileOutput;
 	'artifactRegistry.locations.repositories.files.get': GoogleCloudGoogleDevtoolsArtifactregistryV1File;
 	'artifactRegistry.locations.repositories.files.list': GoogleCloudListFilesResponse;
 	'artifactRegistry.locations.repositories.files.patch': GoogleCloudGoogleDevtoolsArtifactregistryV1File;

@@ -1,4 +1,9 @@
 import { createVerify, generateKeyPairSync } from 'node:crypto';
+import { once } from 'node:events';
+import type { RequestListener } from 'node:http';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { gzipSync } from 'node:zlib';
 import { ApiError } from 'corsair/http';
 import {
 	clearGoogleCloudTokenCache,
@@ -274,6 +279,35 @@ describe('auth', () => {
 	});
 });
 
+const download = () =>
+	endpointFor('storage.objects.download')(ctx(), {
+		bucket: 'demo-bucket',
+		object: 'backups/huge.tar',
+	});
+
+/** Sends the plugin's calls to a local server, through the real fetch. */
+async function withServer(
+	handler: RequestListener,
+	run: () => Promise<void>,
+): Promise<void> {
+	const server = createServer(handler).listen(0, '127.0.0.1');
+	await once(server, 'listening');
+	const { port } = server.address() as AddressInfo;
+	const realFetch = globalThis.fetch;
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation((_url, init) =>
+			realFetch(`http://127.0.0.1:${port}/`, init),
+		);
+	try {
+		await run();
+	} finally {
+		spy.mockRestore();
+		server.closeAllConnections();
+		server.close();
+	}
+}
+
 describe('requests', () => {
 	it('keeps the slashes of a full resource name, segment by segment', async () => {
 		reply(200, { name: `${RUN}/services/api` });
@@ -366,33 +400,146 @@ describe('requests', () => {
 		expect(await (calls[0]?.body as Blob).text()).toBe('hi');
 		jest.restoreAllMocks();
 		calls = [];
-		replies(
-			{ status: 200, body: { size: '2', generation: '1733150000000000' } },
-			{ status: 200, body: 'hi', contentType: 'text/plain' },
-		);
+		reply(200, 'hi', 'text/plain');
 		const file = (await endpointFor('storage.objects.download')(ctx(), {
 			bucket: 'demo-bucket',
 			object: 'a/b.txt',
 		})) as { filename: string; byteLength: number };
-		// The size and generation first, then that generation's bytes.
-		expect(url(0).pathname).toBe('/storage/v1/b/demo-bucket/o/a%2Fb.txt');
-		expect(url(0).searchParams.get('alt')).toBeNull();
-		expect(url(0).searchParams.get('fields')).toBe('size,generation');
-		expect(url(1).pathname).toBe('/storage/v1/b/demo-bucket/o/a%2Fb.txt');
-		expect(url(1).searchParams.get('alt')).toBe('media');
-		expect(url(1).searchParams.get('generation')).toBe('1733150000000000');
+		expect(calls).toHaveLength(1);
+		expect(url().pathname).toBe('/storage/v1/b/demo-bucket/o/a%2Fb.txt');
+		expect(url().searchParams.get('alt')).toBe('media');
 		expect(file).toMatchObject({ filename: 'b.txt', byteLength: 2 });
 	});
 
-	it('refuses a download over the limit before fetching any bytes', async () => {
-		reply(200, { size: String(5 * 1024 ** 4), generation: '1' });
-		await expect(
-			endpointFor('storage.objects.download')(ctx(), {
-				bucket: 'demo-bucket',
-				object: 'backups/huge.tar',
+	it('asks Artifact Registry for the bytes of a file', async () => {
+		reply(200, 'bytes', 'application/octet-stream');
+		expect(
+			await endpointFor(
+				'artifactRegistry.locations.repositories.files.download',
+			)(ctx(), {
+				name: `${RUN}/repositories/files/files/cli:1.2.0:cli.tar.gz`,
 			}),
-		).rejects.toThrow(/larger than the 100 MB download limit/);
-		expect(calls).toHaveLength(1);
+		).toMatchObject({ byteLength: 5 });
+		expect(url().pathname).toBe(
+			`/v1/${RUN}/repositories/files/files/cli:1.2.0:cli.tar.gz:download`,
+		);
+		expect(url().searchParams.get('alt')).toBe('media');
+	});
+
+	it('refuses a download whose declared size is over the limit, unread', async () => {
+		let cancelled = false;
+		let pulled = 0;
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(
+				new ReadableStream(
+					{
+						pull() {
+							pulled++;
+						},
+						cancel() {
+							cancelled = true;
+						},
+					},
+					{ highWaterMark: 0 },
+				),
+				{ headers: { 'content-length': String(5 * 1024 ** 4) } },
+			),
+		);
+		await expect(download()).rejects.toThrow(
+			/larger than the 100 MB download limit/,
+		);
+		expect(cancelled).toBe(true);
+		expect(pulled).toBe(0);
+	});
+
+	it('stops reading a small gzip object that expands past the limit', async () => {
+		// About 150 KB on the wire, 150 MB once fetch has expanded it.
+		const packed = gzipSync(Buffer.alloc(150 * 1024 * 1024));
+		expect(packed.byteLength).toBeLessThan(1024 * 1024);
+		await withServer(
+			(_request, response) => {
+				response.writeHead(200, {
+					'content-type': 'text/plain',
+					'content-encoding': 'gzip',
+					'content-length': packed.byteLength,
+				});
+				response.end(packed);
+			},
+			async () => {
+				await expect(download()).rejects.toThrow(
+					/larger than the 100 MB download limit/,
+				);
+			},
+		);
+	});
+
+	it('expands a gzip object under the limit', async () => {
+		const packed = gzipSync('hello '.repeat(1000));
+		await withServer(
+			(_request, response) => {
+				response.writeHead(200, {
+					'content-type': 'text/plain',
+					'content-encoding': 'gzip',
+				});
+				response.end(packed);
+			},
+			async () => {
+				expect(await download()).toMatchObject({ byteLength: 6000 });
+			},
+		);
+	});
+
+	it('retries a 429 download after Retry-After', async () => {
+		let hits = 0;
+		await withServer(
+			(_request, response) => {
+				hits++;
+				if (hits === 1) response.writeHead(429, { 'retry-after': '0' }).end();
+				else
+					response.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
+			},
+			async () => {
+				expect(await download()).toMatchObject({ byteLength: 2 });
+			},
+		);
+		expect(hits).toBe(2);
+	});
+
+	it('keeps the status of a refused download, without what was sent', async () => {
+		reply(403, {
+			error: {
+				code: 403,
+				message:
+					'ada@example.com does not have storage.objects.get access to demo-bucket/backups/huge.tar.',
+			},
+		});
+		const error = (await download().catch((thrown) => thrown)) as ApiError;
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(403);
+		expect(error.message).toContain('storage.objects.get access');
+		expect(JSON.stringify(error) + error.message).not.toMatch(
+			/ada@|huge\.tar|demo-bucket|ya29/,
+		);
+	});
+
+	it.each([
+		['an empty Blob', new Blob([], { type: 'text/plain' }), 'text/plain'],
+		['an empty data URL', 'data:text/plain;charset=utf-8,', 'text/plain'],
+		[
+			'an empty base64 data URL',
+			{ url: 'data:;base64,' },
+			'application/octet-stream',
+		],
+	])('uploads a zero-byte object from %s', async (_name, file, type) => {
+		reply(200, { name: 'folder/', bucket: 'demo-bucket' });
+		await endpointFor('storage.objects.insert')(ctx(), {
+			bucket: 'demo-bucket',
+			name: 'folder/',
+			file,
+		});
+		const sent = calls[0]?.body as Blob;
+		expect(sent.size).toBe(0);
+		expect(calls[0]?.headers['content-type']).toBe(type);
 	});
 
 	it('sends metadata and bytes together as one multipart upload', async () => {
@@ -566,6 +713,45 @@ describe('errors', () => {
 		expect(error.message).toContain('does not have storage.objects.get access');
 		expect(JSON.stringify(error)).not.toContain('pranay@example.com');
 		expect(JSON.stringify(error.body)).not.toContain('pranay@example.com');
+	});
+
+	it("scrubs a multipart upload's metadata", async () => {
+		reply(400, {
+			error: {
+				code: 400,
+				message: 'Invalid metadata value Ada Lovelace',
+				errors: [{ message: 'Ada Lovelace is not allowed', reason: 'invalid' }],
+			},
+		});
+		const error = (await endpointFor('storage.objects.insert')(ctx(), {
+			bucket: 'demo-bucket',
+			name: 'a/b.txt',
+			metadata: { customer: 'Ada Lovelace' },
+			file: { base64: Buffer.from('hi').toString('base64') },
+		}).catch((thrown) => thrown)) as ApiError;
+		expect(error.status).toBe(400);
+		expect(error.message).toContain('Invalid metadata value [REDACTED]');
+		expect(JSON.stringify(error)).not.toContain('Ada');
+	});
+
+	it('takes out values Google quotes that were not sent, and keeps its diagnostics', async () => {
+		reply(403, {
+			error: {
+				code: 403,
+				message:
+					"Permission 'pubsub.topics.get' denied on service `pubsub.googleapis.com` for customer 'Ada Lovelace' (see \"acme-corp-orders\"); it doesn't have role 'roles/pubsub.viewer'.",
+				status: 'PERMISSION_DENIED',
+				details: [{ reason: "'IAM_PERMISSION_DENIED' for 'Ada'" }],
+			},
+		});
+		const error = (await endpointFor('pubsub.topics.get')(ctx(), {
+			topic: 'projects/demo/topics/orders',
+		}).catch((thrown) => thrown)) as ApiError;
+		expect(error.message).toBe(
+			"Google Cloud 403: Permission 'pubsub.topics.get' denied on service `pubsub.googleapis.com` for customer '[REDACTED]' (see \"[REDACTED]\"); it doesn't have role 'roles/pubsub.viewer'.",
+		);
+		expect(JSON.stringify(error.body)).toContain('IAM_PERMISSION_DENIED');
+		expect(JSON.stringify(error)).not.toMatch(/Ada|acme/);
 	});
 
 	it('scrubs a value sent deep inside a log entry', async () => {

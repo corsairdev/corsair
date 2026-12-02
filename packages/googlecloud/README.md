@@ -31,7 +31,7 @@ pnpm add @corsair-dev/googlecloud
 | `artifactRegistry.locations.repositories.dockerImages.list` | `googlecloud.api.artifactRegistry.locations.repositories.dockerImages.list` | `read` | Lists docker images (paged with pageToken / nextPageToken) |
 | `artifactRegistry.locations.repositories.exportArtifact` | `googlecloud.api.artifactRegistry.locations.repositories.exportArtifact` | `write` | Exports an artifact to a Cloud Storage bucket |
 | `artifactRegistry.locations.repositories.files.delete` | `googlecloud.api.artifactRegistry.locations.repositories.files.delete` | `destructive` | Deletes a file and all of its content. It is only allowed on generic repositories |
-| `artifactRegistry.locations.repositories.files.download` | `googlecloud.api.artifactRegistry.locations.repositories.files.download` | `read` | Download a file |
+| `artifactRegistry.locations.repositories.files.download` | `googlecloud.api.artifactRegistry.locations.repositories.files.download` | `read` | Download a repository file's bytes (returned as a file) |
 | `artifactRegistry.locations.repositories.files.get` | `googlecloud.api.artifactRegistry.locations.repositories.files.get` | `read` | Gets a file |
 | `artifactRegistry.locations.repositories.files.list` | `googlecloud.api.artifactRegistry.locations.repositories.files.list` | `read` | Lists files (paged with pageToken / nextPageToken) |
 | `artifactRegistry.locations.repositories.files.patch` | `googlecloud.api.artifactRegistry.locations.repositories.files.patch` | `write` | Updates a file |
@@ -1030,7 +1030,7 @@ pnpm add @corsair-dev/googlecloud
 | `storage.objects.download` | `googlecloud.api.storage.objects.download` | `read` | Download an object's bytes (returned as a file) |
 | `storage.objects.get` | `googlecloud.api.storage.objects.get` | `read` | Retrieves an object or its metadata |
 | `storage.objects.getIamPolicy` | `googlecloud.api.storage.objects.getIamPolicy` | `read` | Returns an IAM policy for the specified object |
-| `storage.objects.insert` | `googlecloud.api.storage.objects.insert` | `write` | Upload an object to a bucket: `file` with the bytes and `name`. Object fields sent next to `file` (contentType, metadata, cacheControl) go up with it in one multipart request; change an existing object's metadata with storage.objects.patch |
+| `storage.objects.insert` | `googlecloud.api.storage.objects.insert` | `write` | Upload an object to a bucket: `file` with the bytes and `name`. Object fields sent next to `file` (contentType, metadata, cacheControl) go up with it in one multipart request; for an empty object pass `data:,` as `file`; change an existing object's metadata with storage.objects.patch |
 | `storage.objects.list` | `googlecloud.api.storage.objects.list` | `read` | Retrieves a list of objects matching the criteria (paged with pageToken / nextPageToken) |
 | `storage.objects.move` | `googlecloud.api.storage.objects.move` | `destructive` | Moves the source object to the destination object in the same bucket |
 | `storage.objects.patch` | `googlecloud.api.storage.objects.patch` | `write` | Patches an object's metadata |

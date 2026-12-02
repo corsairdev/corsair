@@ -2,6 +2,7 @@ import { createHash, createSign } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
+	BinaryResponse,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
@@ -17,11 +18,11 @@ import { ApiError, request } from 'corsair/http';
  */
 export const GOOGLECLOUD_DEFAULT_TIMEOUT_MS = 30_000;
 export const GOOGLECLOUD_UPLOAD_TIMEOUT_MS = 120_000;
+export const GOOGLECLOUD_DOWNLOAD_TIMEOUT_MS = 120_000;
 export const GOOGLECLOUD_UPLOAD_MAX_BYTES = 500 * 1024 * 1024;
 /**
- * The largest Cloud Storage object `storage.objects.download` reads. The
- * object's size is checked before the bytes are fetched: core buffers a
- * response whole, and an object can be 5 TiB.
+ * The most bytes `storage.objects.download` reads, counted after any gzip
+ * encoding is undone: a small stored object can expand to far more.
  */
 export const GOOGLECLOUD_DOWNLOAD_MAX_BYTES = 100 * 1024 * 1024;
 
@@ -283,6 +284,12 @@ export type GoogleCloudRequest = {
 	headers?: Record<string, string>;
 	// `unknown` because a JSON body is validated per operation.
 	body?: unknown;
+	/**
+	 * The JSON part of a multipart upload, which `body` holds as a Blob: it is
+	 * scrubbed from errors like a JSON body, and not sent again.
+	 */
+	// `unknown` because the metadata is validated per operation.
+	metadata?: unknown;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	/** Return this response header's value instead of the body. */
@@ -310,6 +317,44 @@ function mediaTypeFor(body: unknown): string | undefined {
 	return 'application/json';
 }
 
+async function callHeaders(
+	ctx: GoogleCloudCallContext,
+): Promise<{ token: string; headers: Record<string, string> }> {
+	if (!ctx.key) {
+		throw new AuthMissingError('googlecloud', 'api_key');
+	}
+	const token = await googlecloudAccessToken(ctx.key);
+	return {
+		token,
+		headers: {
+			Accept: 'application/json',
+			Authorization: `Bearer ${token}`,
+			...(ctx.options.quotaProject
+				? { 'x-goog-user-project': ctx.options.quotaProject }
+				: {}),
+		},
+	};
+}
+
+/** The call's error without the data it sent; anything else as it is. */
+// `unknown` because anything can be thrown.
+function scrubbed(
+	error: unknown,
+	ctx: GoogleCloudCallContext,
+	token: string,
+	base: string,
+	options: GoogleCloudRequest,
+): unknown {
+	if (!(error instanceof ApiError)) return error;
+	return withoutRequestData(error, ctx.key, {
+		token,
+		route: `${base}/${options.path.replace(/^\/+/, '')}`,
+		query: options.query,
+		path: options.pathParameters,
+		body: options.body instanceof Blob ? options.metadata : options.body,
+	});
+}
+
 /**
  * Sends one call through core's transport, which retries a 429 three times
  * and raises `ApiError` with the status.
@@ -318,10 +363,7 @@ export async function makeGoogleCloudRequest(
 	ctx: GoogleCloudCallContext,
 	options: GoogleCloudRequest,
 ): Promise<unknown> {
-	if (!ctx.key) {
-		throw new AuthMissingError('googlecloud', 'api_key');
-	}
-	const token = await googlecloudAccessToken(ctx.key);
+	const { token, headers } = await callHeaders(ctx);
 	const config = {
 		BASE: options.base.replace(/\/+$/, ''),
 		VERSION: '1',
@@ -330,13 +372,7 @@ export async function makeGoogleCloudRequest(
 		// Values arrive encoded (encodeGoogleCloudPathValue).
 		ENCODE_PATH: (value: string) => value,
 		TIMEOUT: Math.ceil(options.timeoutMs ?? GOOGLECLOUD_DEFAULT_TIMEOUT_MS),
-		HEADERS: {
-			Accept: 'application/json',
-			Authorization: `Bearer ${token}`,
-			...(ctx.options.quotaProject
-				? { 'x-goog-user-project': ctx.options.quotaProject }
-				: {}),
-		},
+		HEADERS: headers,
 	} satisfies OpenAPIConfig;
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
@@ -356,16 +392,151 @@ export async function makeGoogleCloudRequest(
 			rateLimitConfig: GOOGLECLOUD_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, {
-				token,
-				route: `${config.BASE}/${options.path.replace(/^\/+/, '')}`,
-				query: options.query,
-				path: options.pathParameters,
-				body: options.body instanceof Blob ? undefined : options.body,
-			});
+		throw scrubbed(error, ctx, token, config.BASE, options);
+	}
+}
+
+/** The body passed `GOOGLECLOUD_DOWNLOAD_MAX_BYTES`. */
+export class GoogleCloudDownloadTooLargeError extends Error {
+	constructor() {
+		super(
+			`the object is larger than the ${GOOGLECLOUD_DOWNLOAD_MAX_BYTES / (1024 * 1024)} MB download limit; read it with a signed URL instead`,
+		);
+		this.name = 'GoogleCloudDownloadTooLargeError';
+	}
+}
+
+/** Reads a body, stopping as soon as it passes the limit. */
+async function readWithin(
+	response: Response,
+	maxBytes: number,
+): Promise<Uint8Array<ArrayBuffer>> {
+	const reader = response.body?.getReader();
+	if (!reader) return new Uint8Array(0);
+	const chunks: Uint8Array[] = [];
+	let length = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		length += value.byteLength;
+		if (length > maxBytes) {
+			await reader.cancel().catch(() => undefined);
+			throw new GoogleCloudDownloadTooLargeError();
 		}
-		throw error;
+		chunks.push(value);
+	}
+	const bytes = new Uint8Array(length);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return bytes;
+}
+
+/** Google's error for a download: JSON or text, small either way. */
+// `unknown` because an error body is whatever JSON (or text) Google Cloud sent.
+async function readErrorBody(response: Response): Promise<unknown> {
+	const text = new TextDecoder().decode(
+		await readWithin(response, 1024 * 1024).catch(() => new Uint8Array(0)),
+	);
+	try {
+		return JSON.parse(text);
+	} catch {
+		return text;
+	}
+}
+
+function retryAfterMs(response: Response): number | undefined {
+	const seconds = Number.parseInt(
+		response.headers.get('retry-after') ?? '',
+		10,
+	);
+	return Number.isNaN(seconds) ? undefined : seconds * 1000;
+}
+
+/**
+ * Downloads a file. Core buffers a whole response before its size is known,
+ * and `fetch` expands a gzip-encoded object on the way, so this reads the
+ * body itself and stops at the limit. Errors, the 429 retries and the scrub
+ * match `makeGoogleCloudRequest`.
+ */
+export async function downloadGoogleCloudFile(
+	ctx: GoogleCloudCallContext,
+	options: GoogleCloudRequest,
+): Promise<BinaryResponse> {
+	const { token, headers } = await callHeaders(ctx);
+	const base = options.base.replace(/\/+$/, '');
+	const path = options.path
+		.replace(/^\/+/, '')
+		.replace(
+			/{(.*?)}/g,
+			(placeholder, name: string) =>
+				options.pathParameters?.[name] ?? placeholder,
+		);
+	const search = new URLSearchParams();
+	for (const [name, value] of Object.entries(options.query ?? {})) {
+		for (const item of Array.isArray(value) ? value : [value]) {
+			if (item !== undefined && item !== null) search.append(name, `${item}`);
+		}
+	}
+	const query = search.toString();
+	const url = `${base}/${path}${query ? `?${query}` : ''}`;
+	const limits = GOOGLECLOUD_RATE_LIMIT_CONFIG;
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(url, {
+			method: options.method,
+			headers: { ...headers, ...options.headers },
+			signal: AbortSignal.timeout(
+				options.timeoutMs ?? GOOGLECLOUD_DOWNLOAD_TIMEOUT_MS,
+			),
+		});
+		if (response.ok) {
+			// The stored size, so a plain object over the limit is refused unread.
+			if (
+				Number(response.headers.get('content-length')) >
+				GOOGLECLOUD_DOWNLOAD_MAX_BYTES
+			) {
+				await response.body?.cancel().catch(() => undefined);
+				throw new GoogleCloudDownloadTooLargeError();
+			}
+			return {
+				bytes: await readWithin(response, GOOGLECLOUD_DOWNLOAD_MAX_BYTES),
+				contentType: response.headers.get('content-type'),
+			};
+		}
+		const retryAfter = retryAfterMs(response);
+		const body = await readErrorBody(response);
+		if (response.status === 429 && attempt < limits.maxRetries) {
+			const wait =
+				retryAfter ??
+				limits.initialRetryDelay * limits.backoffMultiplier ** attempt;
+			await new Promise((resolve) => setTimeout(resolve, wait));
+			continue;
+		}
+		throw scrubbed(
+			new ApiError(
+				{
+					method: options.method,
+					url: options.path,
+					path: options.pathParameters,
+					query: options.query,
+				},
+				{
+					url,
+					ok: false,
+					status: response.status,
+					statusText: response.statusText,
+					body,
+				},
+				response.statusText,
+				{ retryAfter },
+			),
+			ctx,
+			token,
+			base,
+			options,
+		);
 	}
 }
 
@@ -614,6 +785,29 @@ function escapeRegExp(text: string): string {
 /** An email address (a person's or a service account's) inside error text. */
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
 
+/** A quoted value in Google's prose: 'x', "x" or `x`, not an apostrophe. */
+const QUOTED = /(?<![A-Za-z0-9])(['"`])([^'"`\n]{1,300})\1(?![A-Za-z0-9])/g;
+
+/**
+ * What Google quotes that says why a call failed rather than whose data it
+ * was: a permission (`pubsub.topics.create`), a host
+ * (`pubsub.googleapis.com`), a predefined role (`roles/viewer`), a
+ * constraint (`constraints/iam.disableServiceAccountKeyCreation`), an enum
+ * value (`RESOURCE_EXHAUSTED`) or a camelCase field path
+ * (`policy.bindings[0].role`, `ackDeadlineSeconds`).
+ */
+const DIAGNOSTIC =
+	/^(?:[a-z][a-z0-9-]*\.googleapis\.com|(?:roles|constraints)\/[A-Za-z0-9.]+|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+|[a-z][A-Za-z]*(?:\.[a-z][A-Za-z]*){2,}|[a-z][A-Za-z]*(?:\.[a-z][A-Za-z]*)*\[\d+\](?:\.[a-z][A-Za-z]*)*|[a-z]+(?:[A-Z][a-z]+)+)$/;
+
+/** Takes out quoted values Google adds that the call itself did not send. */
+function withoutQuotedValues(text: string): string {
+	return text.replace(QUOTED, (match, quote: string, inner: string) =>
+		DIAGNOSTIC.test(inner) || inner === REDACTED
+			? match
+			: `${quote}${REDACTED}${quote}`,
+	);
+}
+
 /**
  * Cloud Logging's partial-write error maps each failed entry's index to its
  * status (`WriteLogEntriesPartialErrors.logEntryErrors`); the index says which
@@ -646,7 +840,7 @@ function scrubSent(
 		}
 		// Google names the caller in some refusals ("ada@example.com does not
 		// have storage.objects.get access"): no email leaves in an error.
-		return text.replace(EMAIL, REDACTED);
+		return withoutQuotedValues(text.replace(EMAIL, REDACTED));
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));

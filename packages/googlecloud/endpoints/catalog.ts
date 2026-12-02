@@ -4702,7 +4702,7 @@ export const googlecloudEndpointMeta = {
 	},
 	'artifactRegistry.locations.repositories.files.download': {
 		riskLevel: 'read',
-		description: 'Download a file',
+		description: "Download a repository file's bytes (returned as a file)",
 	},
 	'artifactRegistry.locations.repositories.files.get': {
 		riskLevel: 'read',
@@ -9503,7 +9503,7 @@ export const googlecloudEndpointMeta = {
 	'storage.objects.insert': {
 		riskLevel: 'write',
 		description:
-			"Upload an object to a bucket: `file` with the bytes and `name`. Object fields sent next to `file` (contentType, metadata, cacheControl) go up with it in one multipart request; change an existing object's metadata with storage.objects.patch",
+			"Upload an object to a bucket: `file` with the bytes and `name`. Object fields sent next to `file` (contentType, metadata, cacheControl) go up with it in one multipart request; for an empty object pass `data:,` as `file`; change an existing object's metadata with storage.objects.patch",
 	},
 	'storage.objects.list': {
 		riskLevel: 'read',

@@ -417,6 +417,36 @@ describeIfLive('googlecloud live', () => {
 		expect((descriptors.metricDescriptors ?? []).length).toBeGreaterThan(0);
 	});
 
+	it('downloads a public Cloud Storage object, and refuses one over the limit', async () => {
+		// Google's own public buckets; a quota project would need billing.
+		const storage = createCorsair({
+			plugins: [googlecloud({ key: key ?? '', permissions: { mode: 'open' } })],
+		}).googlecloud.api.storage;
+		const listed = await storage.objects.list({
+			bucket: 'cloud-samples-data',
+			prefix: 'adc/',
+		});
+		const object = listed.items?.find((item) => Number(item.size) > 0);
+		const file = await storage.objects.download({
+			bucket: 'cloud-samples-data',
+			object: object?.name ?? '',
+		});
+		expect(file.byteLength).toBe(Number(object?.size));
+		// 124 MB.
+		await expect(
+			storage.objects.download({
+				bucket: 'chromium-browser-snapshots',
+				object: 'Android/1000000/chrome-android.zip',
+			}),
+		).rejects.toThrow(/larger than the 100 MB download limit/);
+		await expect(
+			storage.objects.download({
+				bucket: 'cloud-samples-data',
+				object: `adc/missing-${STAMP}`,
+			}),
+		).rejects.toMatchObject({ status: 404 });
+	});
+
 	it('uploads, lists, downloads and deletes a Cloud Storage object (needs billing)', async () => {
 		if (!billed) return;
 		const bucket = `corsair-live-${project}-${STAMP}`.slice(0, 63);
