@@ -351,3 +351,34 @@ it.each([401, 429])(
 		});
 	},
 );
+
+it('can retry local cleanup after a successful provider delete', async () => {
+	const ctx = context();
+	const absent = new ApiError(
+		{ method: 'DELETE', url: formPath },
+		{
+			url: 'https://api.formcarry.com/v1/forms/form1',
+			status: 404,
+			statusText: 'Not found',
+			ok: false,
+			body: undefined,
+		},
+		'Not found',
+	);
+	mockRequest
+		.mockResolvedValueOnce({ id: 'form1', deleted: true })
+		.mockRejectedValueOnce(absent);
+	jest
+		.mocked(ctx.db.records.deleteByEntityId)
+		.mockRejectedValueOnce(new Error('Test DB failure'));
+	await expect(
+		v1Operations['forms.delete'].endpoint(ctx, form),
+	).rejects.toThrow('local record could not be removed');
+	await expect(
+		v1Operations['forms.delete'].endpoint(ctx, form),
+	).rejects.toMatchObject({ status: 404 });
+	expect(ctx.db.records.deleteByEntityId).toHaveBeenNthCalledWith(
+		2,
+		'form:form1',
+	);
+});

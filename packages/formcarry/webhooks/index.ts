@@ -52,7 +52,7 @@ const created: CorsairWebhook<
 > = {
 	match: isFormcarryWebhook,
 	handler: async (ctx, request) => {
-		if (!validSignature(request, ctx.key)) {
+		if (request.hubVerified !== true && !validSignature(request, ctx.key)) {
 			return {
 				success: false,
 				statusCode: 401,

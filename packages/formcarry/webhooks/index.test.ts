@@ -41,3 +41,16 @@ it.each([
 		formcarryWebhooks.submission.created.handler(ctx, delivery),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
+
+it('accepts a delivery authenticated upstream by Hub', async () => {
+	await expect(
+		formcarryWebhooks.submission.created.handler(
+			{ ...ctx, key: '' },
+			{
+				payload: {},
+				headers: {},
+				hubVerified: true,
+			},
+		),
+	).resolves.toEqual({ success: true, data: { received: true } });
+});
