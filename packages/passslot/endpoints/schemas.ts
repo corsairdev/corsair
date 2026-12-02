@@ -33,6 +33,33 @@ export const pass = object.extend({
 	url: z.string().nullish(),
 });
 export const passList = z.array(pass);
+export const typedPass = pass.refine(
+	(row) => Boolean(row.passTypeIdentifier || row.passType),
+	'PassSlot must supply the pass type',
+);
+export const typedPassList = z.array(typedPass);
+export const passJson = object
+	.extend({
+		serialNumber: z.string().nullish(),
+		passTypeIdentifier: z.string().nullish(),
+		generic: object.nullish(),
+		coupon: object.nullish(),
+		storeCard: object.nullish(),
+		eventTicket: object.nullish(),
+		boardingPass: object.nullish(),
+	})
+	.refine(
+		(row) =>
+			Boolean(
+				row.generic ||
+					row.coupon ||
+					row.storeCard ||
+					row.eventTicket ||
+					row.boardingPass ||
+					(row.serialNumber && row.passTypeIdentifier),
+			),
+		'Expected a Wallet pass description',
+	);
 
 // Scanner tokens, authorization links, and pins should not appear in results or storage.
 export const scanner = z.object({
@@ -85,7 +112,9 @@ export const binary = z.object({
 	contentType: z.string().nullable(),
 });
 export const empty = z
-	.union([z.undefined(), z.null(), z.literal('')])
+	.object({
+		bytes: z.instanceof(Uint8Array).refine((bytes) => bytes.length === 0),
+	})
 	.transform(() => ({ acknowledged: true as const }));
 
 export const scannerName = z.string().min(1);
@@ -135,7 +164,7 @@ export const restrictionsBody = z.object({
 	quantityRestriction: z.number().int().nonnegative().optional(),
 	redemptionRestriction: z.number().int().nonnegative().optional(),
 	passwordProtection: z.string().optional(),
-	dateRestriction: z.string().optional(),
+	dateRestriction: z.iso.datetime({ offset: true }).optional(),
 	sharingRestriction: z.boolean().optional(),
 });
 export const paymentBody = z.object({

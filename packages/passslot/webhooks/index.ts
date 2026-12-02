@@ -62,7 +62,7 @@ function createWebhook<E extends string>(event: E, label: string) {
 	> = {
 		match: (request) => eventOf(request.body) === event,
 		handler: async (ctx, request) => {
-			if (!signed(request, ctx.key)) {
+			if (request.hubVerified !== true && !signed(request, ctx.key)) {
 				return {
 					success: false,
 					statusCode: 401,

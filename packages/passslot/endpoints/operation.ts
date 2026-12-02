@@ -1,6 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { ApiRequestOptions } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { passslotRequest } from '../client';
 import type { PassslotContext } from '../context';
@@ -13,6 +14,7 @@ type Options = {
 	bodyFields?: readonly string[];
 	multipart?: 'pass' | 'image';
 	binary?: boolean;
+	empty?: boolean;
 	store?: Kind;
 	remove?: Kind;
 };
@@ -123,6 +125,26 @@ export function operation<I extends z.ZodObject, O extends z.ZodType>(
 		z.output<O>
 	> = async (ctx, args) => {
 		const fields: Record<string, unknown> = input.parse(args);
+		const passType =
+			typeof fields.passTypeIdentifier === 'string'
+				? fields.passTypeIdentifier
+				: undefined;
+		const removeKind = options.remove;
+		const id = fields[removeKind === 'pass' ? 'serialNumber' : 'id'];
+		const entityId =
+			removeKind && (typeof id === 'string' || typeof id === 'number')
+				? recordKey(removeKind, id, passType)
+				: undefined;
+		const removeLocal = async () => {
+			if (!entityId || !ctx.database) return;
+			try {
+				await ctx.db.records.deleteByEntityId(entityId);
+			} catch {
+				throw new Error(
+					'PassSlot confirms the resource is absent, but the local record could not be removed. Retry the delete to retry local cleanup.',
+				);
+			}
+		};
 		const raw = await passslotRequest(ctx.key, {
 			method,
 			url,
@@ -139,31 +161,20 @@ export function operation<I extends z.ZodObject, O extends z.ZodType>(
 			...(options.multipart
 				? { formData: multipart(fields.body, options.multipart) }
 				: {}),
-			...(options.binary ? { responseType: 'binary' } : {}),
+			...(options.binary || options.empty ? { responseType: 'binary' } : {}),
+		}).catch(async (error: unknown) => {
+			if (entityId && error instanceof ApiError && error.status === 404)
+				await removeLocal();
+			throw error;
 		});
 		const result = output.safeParse(
 			options.binary ? toPortableBinary(raw) : raw,
 		);
 		if (!result.success)
 			throw new Error(`PassSlot returned an invalid response for ${name}`);
-		const passType =
-			typeof fields.passTypeIdentifier === 'string'
-				? fields.passTypeIdentifier
-				: undefined;
 		if (options.store)
 			await saveRecords(ctx, options.store, result.data, passType);
-		if (options.remove && ctx.database) {
-			const id = fields[options.remove === 'pass' ? 'serialNumber' : 'id'];
-			if (typeof id === 'string' || typeof id === 'number') {
-				try {
-					await ctx.db.records.deleteByEntityId(
-						recordKey(options.remove, id, passType),
-					);
-				} catch {
-					console.warn('Failed to remove PassSlot record');
-				}
-			}
-		}
+		await removeLocal();
 		await logEventFromContext(ctx, `passslot.${name}`, {}, 'completed');
 		return result.data;
 	};

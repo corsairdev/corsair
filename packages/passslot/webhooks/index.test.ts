@@ -60,3 +60,16 @@ it('returns the signed registration challenge token to the HTTP adapter', async 
 		returnToSender: { validationToken: 'test-challenge' },
 	});
 });
+
+it('accepts a delivery authenticated upstream by Hub', async () => {
+	await expect(
+		passslotWebhooks.pass.created.handler(
+			{ ...ctx, key: '' },
+			{
+				payload: { type: 'pass.created' },
+				headers: {},
+				hubVerified: true,
+			},
+		),
+	).resolves.toEqual({ success: true, data: { received: true } });
+});

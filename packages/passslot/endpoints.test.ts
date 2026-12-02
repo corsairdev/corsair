@@ -38,7 +38,8 @@ const sample = {
 	passType: { id: 'pass.test', organizationName: 'Test' },
 	passTypeList: [{ id: 'pass.test', organizationName: 'Test' }],
 	object: { logoText: 'Test' },
-	empty: undefined,
+	passJson: { logoText: 'Test', generic: {} },
+	empty: { bytes: new Uint8Array(), contentType: null },
 	binary: { bytes: Uint8Array.from([1, 2, 3]), contentType: 'image/png' },
 	image: { type: 'icon', urls: { normal: 'https://example.com/test.png' } },
 	imageList: [
@@ -103,7 +104,7 @@ const cases: ReadonlyArray<
 	['passes.byPassType', 'GET', '/v1/passes/{passTypeIdentifier}', 'passList'],
 	['passes.download', 'GET', `${passPath}`, 'binary'],
 	['passes.getUrl', 'GET', `${passPath}/url`, 'url'],
-	['passes.getJson', 'GET', `${passPath}/passjson`, 'object'],
+	['passes.getJson', 'GET', `${passPath}/passjson`, 'passJson'],
 	['passes.email', 'POST', `${passPath}/email`, 'empty', 'email'],
 	['passes.push', 'POST', `${passPath}/push`, 'empty'],
 	['passes.delete', 'DELETE', `${passPath}`, 'empty'],
@@ -338,7 +339,8 @@ it.each(
 		} else {
 			expect(opts?.body).toEqual('body' in body ? body.body : undefined);
 		}
-		if (result === 'binary') expect(opts?.responseType).toBe('binary');
+		if (result === 'binary' || result === 'empty')
+			expect(opts?.responseType).toBe('binary');
 	},
 );
 
@@ -417,4 +419,84 @@ it('keeps the core HTTP error status and retry timing while removing request dat
 		request: undefined,
 	});
 	expect(mockRequest.mock.calls[0]?.[2]).toBeUndefined();
+});
+
+it('keeps local records until a delete has an empty response', async () => {
+	const ctx = context();
+	mockRequest.mockResolvedValue({
+		bytes: Uint8Array.from([123]),
+		contentType: 'application/json',
+	});
+	await expect(endpoints.templates.delete(ctx, { id: 1 })).rejects.toThrow(
+		'invalid response',
+	);
+	expect(ctx.db.records.deleteByEntityId).not.toHaveBeenCalled();
+});
+
+it('can retry local cleanup after a successful provider delete', async () => {
+	const ctx = context();
+	const absent = Object.assign(
+		new ApiError(
+			{ method: 'DELETE', url: '/v1/templates/{id}' },
+			{
+				url: 'https://api.passslot.com/v1/templates/1',
+				status: 404,
+				statusText: 'Not found',
+				ok: false,
+				body: undefined,
+			},
+			'Not found',
+		),
+	);
+	mockRequest.mockResolvedValueOnce(sample.empty).mockRejectedValueOnce(absent);
+	jest
+		.mocked(ctx.db.records.deleteByEntityId)
+		.mockRejectedValueOnce(new Error('Test DB failure'));
+	await expect(endpoints.templates.delete(ctx, { id: 1 })).rejects.toThrow(
+		'local record could not be removed',
+	);
+	await expect(
+		endpoints.templates.delete(ctx, { id: 1 }),
+	).rejects.toMatchObject({ status: 404 });
+	expect(ctx.db.records.deleteByEntityId).toHaveBeenNthCalledWith(
+		2,
+		'template:1',
+	);
+});
+
+it('requires the pass type only when it is missing from the request path', async () => {
+	mockRequest.mockResolvedValue([{ serialNumber: 'p1' }]);
+	await expect(endpoints.passes.list(context(), {})).rejects.toThrow(
+		'invalid response',
+	);
+	await expect(
+		endpoints.passes.byPassType(context(), { passTypeIdentifier: 'pass.test' }),
+	).resolves.toEqual([{ serialNumber: 'p1' }]);
+	mockRequest.mockResolvedValue({ serialNumber: 'p1' });
+	await expect(
+		endpoints.passes.createFromTemplate(context(), { id: 1, body: {} }),
+	).rejects.toThrow('invalid response');
+});
+
+it('accepts the documented Wallet description without duplicate identity fields', async () => {
+	const ids = { passTypeIdentifier: 'pass.test', serialNumber: 'p1' };
+	mockRequest
+		.mockResolvedValueOnce({ message: 'unavailable' })
+		.mockResolvedValueOnce({ generic: {} });
+	await expect(endpoints.passes.getJson(context(), ids)).rejects.toThrow(
+		'invalid response',
+	);
+	await expect(endpoints.passes.getJson(context(), ids)).resolves.toEqual({
+		generic: {},
+	});
+});
+
+it('validates restriction timestamps before making a request', async () => {
+	await expect(
+		endpoints.templates.updateRestrictions(context(), {
+			id: 1,
+			body: { dateRestriction: 'tomorrow' },
+		}),
+	).rejects.toThrow();
+	expect(mockRequest).not.toHaveBeenCalled();
 });
