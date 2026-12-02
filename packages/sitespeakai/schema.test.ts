@@ -157,7 +157,7 @@ describe('SiteSpeakAI schema and contract edge cases', () => {
 		).toEqual({ text: 'answer', urls: [] });
 	});
 
-	it('marks credit purchases destructive and chatbot queries as writes', () => {
+	it('marks credit purchases and paid chatbot answers destructive', () => {
 		const meta = sitespeakai().endpointMeta as Record<
 			string,
 			{ riskLevel: string }
@@ -167,7 +167,7 @@ describe('SiteSpeakAI schema and contract edge cases', () => {
 		);
 		expect(meta['agency.webhooks.delete']?.riskLevel).toBe('destructive');
 		expect(meta['updatedAnswers.delete']?.riskLevel).toBe('destructive');
-		expect(meta['query.ask']?.riskLevel).toBe('write');
+		expect(meta['query.ask']?.riskLevel).toBe('destructive');
 		expect(meta['user.get']?.riskLevel).toBe('read');
 	});
 

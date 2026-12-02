@@ -401,7 +401,7 @@ const meta = {
 		description: endpointDescriptions['prompts.list'],
 	},
 	'query.ask': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: endpointDescriptions['query.ask'],
 	},
 	'sources.list': {
