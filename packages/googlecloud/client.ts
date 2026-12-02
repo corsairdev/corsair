@@ -257,15 +257,23 @@ export function encodeGoogleCloudPathValue(
 	slashes = false,
 ): string {
 	const parts = slashes ? value.replace(/^\/+|\/+$/g, '').split('/') : [value];
-	if (parts.some((part) => part === '.' || part === '..')) {
+	const segments = slashes
+		? parts.flatMap((part) => part.split(/%2F/i))
+		: parts;
+	if (segments.some((part) => part === '.' || part === '..')) {
 		throw new Error('Invalid Google Cloud path value');
 	}
 	if (!slashes && value === '')
 		throw new Error('Invalid Google Cloud path value');
 	return parts
-		.map((part) =>
-			encodeURIComponent(part).replace(/%3A/gi, ':').replace(/%40/g, '@'),
-		)
+		.map((part) => {
+			const encoded = encodeURIComponent(part)
+				.replace(/%3A/gi, ':')
+				.replace(/%40/g, '@');
+			// An id Google hands out with its slashes escaped (`files/a%2Fb.txt`,
+			// `logs/run.googleapis.com%2Frequests`) goes out escaped once.
+			return slashes ? encoded.replace(/%252F/gi, '%2F') : encoded;
+		})
 		.join('/');
 }
 
@@ -448,11 +456,11 @@ async function readErrorBody(response: Response): Promise<unknown> {
 }
 
 function retryAfterMs(response: Response): number | undefined {
-	const seconds = Number.parseInt(
-		response.headers.get('retry-after') ?? '',
-		10,
-	);
-	return Number.isNaN(seconds) ? undefined : seconds * 1000;
+	const header = response.headers.get('retry-after')?.trim() ?? '';
+	if (/^\d+$/.test(header)) return Number(header) * 1000;
+	// RFC 9110 also allows an HTTP date.
+	const date = Date.parse(header);
+	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
 
 /**

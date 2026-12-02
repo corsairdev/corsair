@@ -417,6 +417,43 @@ describeIfLive('googlecloud live', () => {
 		expect((descriptors.metricDescriptors ?? []).length).toBeGreaterThan(0);
 	});
 
+	it('addresses a log, a metric and tags by names with slashes', async () => {
+		const logName = `${projectName}/logs/corsair%2Flive-${STAMP}`;
+		await api.logging.entries.write({
+			logName,
+			resource: { type: 'global' },
+			entries: [{ textPayload: 'slash' }],
+		});
+		let deleted = false;
+		for (let n = 0; n < 10 && !deleted; n++) {
+			await sleep(3000);
+			deleted = await api.logging.logs
+				.delete({ logName })
+				.then(() => true)
+				.catch((error) => {
+					if (error.status === 404) return false;
+					throw error;
+				});
+		}
+		expect(deleted).toBe(true);
+		const type = 'compute.googleapis.com/instance/cpu/utilization';
+		const metric = await api.monitoring.metricDescriptors.get({
+			name: `${projectName}/metricDescriptors/${type}`,
+		});
+		expect(metric.type).toBe(type);
+		const number = (
+			await api.resourceManager.projects.get({ name: projectName })
+		).name?.split('/')[1];
+		const resource = encodeURIComponent(
+			`//cloudresourcemanager.googleapis.com/projects/${number}`,
+		);
+		const tags =
+			await api.resourceManager.locations.effectiveTagBindingCollections.get({
+				name: `locations/global/effectiveTagBindingCollections/${resource}`,
+			});
+		expect(tags.fullResourceName).toContain(`projects/${number}`);
+	});
+
 	it('downloads a public Cloud Storage object, and refuses one over the limit', async () => {
 		// Google's own public buckets; a quota project would need billing.
 		const storage = createCorsair({

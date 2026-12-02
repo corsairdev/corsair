@@ -505,6 +505,34 @@ describe('requests', () => {
 		expect(hits).toBe(2);
 	});
 
+	it('reads an HTTP date in Retry-After', async () => {
+		reply(503, { error: { code: 503, message: 'Try later' } });
+		const spy = globalThis.fetch as jest.MockedFunction<typeof fetch>;
+		spy.mockResolvedValue(
+			new Response('{}', {
+				status: 503,
+				headers: {
+					'retry-after': new Date(Date.now() + 60_000).toUTCString(),
+				},
+			}),
+		);
+		const error = (await download().catch((thrown) => thrown)) as ApiError;
+		expect(error.retryAfter).toBeGreaterThan(50_000);
+		expect(error.retryAfter).toBeLessThanOrEqual(60_000);
+	});
+
+	it('calls the region host for a regional secret', async () => {
+		reply(200, { name: `${RUN}/secrets/stripe-key` });
+		await endpointFor('secretManager.locations.secrets.get')(ctx(), {
+			name: `${RUN}/secrets/stripe-key`,
+		});
+		expect(url().host).toBe('secretmanager.us-central1.rep.googleapis.com');
+		await endpointFor('secretManager.secrets.get')(ctx(), {
+			name: 'projects/demo-project/secrets/stripe-key',
+		});
+		expect(url(1).host).toBe('secretmanager.googleapis.com');
+	});
+
 	it('keeps the status of a refused download, without what was sent', async () => {
 		reply(403, {
 			error: {
@@ -831,5 +859,18 @@ describe('errors', () => {
 		).toBe('projects/p/serviceAccounts/sa@p.iam.gserviceaccount.com');
 		expect(encodeGoogleCloudPathValue('a/b')).toBe('a%2Fb');
 		expect(() => encodeGoogleCloudPathValue('a/../b', true)).toThrow();
+		expect(() => encodeGoogleCloudPathValue('a/x%2F..%2Fb', true)).toThrow();
+	});
+
+	it('sends an id with escaped slashes escaped once', () => {
+		expect(encodeGoogleCloudPathValue('files/a%2Fb%2fc.txt', true)).toBe(
+			'files/a%2Fb%2Fc.txt',
+		);
+		// Any other percent sign is part of the name.
+		expect(encodeGoogleCloudPathValue('topics/50%25off', true)).toBe(
+			'topics/50%2525off',
+		);
+		// A plain parameter (an object name) is the literal text.
+		expect(encodeGoogleCloudPathValue('a%2Fb')).toBe('a%252Fb');
 	});
 });

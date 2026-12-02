@@ -188,6 +188,22 @@ export function emptyUpload(upload: unknown): Blob | undefined {
 }
 
 /**
+ * Regional secrets are served by their region's host only
+ * (https://cloud.google.com/secret-manager/regional-secrets/create-regional-secret).
+ */
+function regionalSecretsBase(base: string, names: string[]): string {
+	const location = names
+		.map((name) => /\/locations\/([a-z0-9-]+)(?:\/|$)/.exec(name)?.[1])
+		.find((found) => found !== undefined);
+	return location
+		? base.replace(
+				'secretmanager.googleapis.com',
+				`secretmanager.${location}.rep.googleapis.com`,
+			)
+		: base;
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path or query string as the spec says, and
  * everything else is the request body.
@@ -258,6 +274,9 @@ export function createGoogleCloudOperation<Id extends GoogleCloudOperationId>(
 		// Each API has its own host (pubsub.googleapis.com, run.googleapis.com ...).
 		const api = googlecloudApis[operation.api];
 		let base = api?.baseUrl ?? '';
+		if (id.startsWith('secretManager.locations.secrets.')) {
+			base = regionalSecretsBase(base, Object.values(pathParameters));
+		}
 		let path = operation.path.replace(/\{\+/g, '{');
 		// Body fields sent with a file (an object's contentType, an artifact's
 		// packageId and versionId) go up with the bytes in one multipart request.
