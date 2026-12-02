@@ -1,0 +1,37 @@
+displayName: Semrush
+description: Semrush API v4 integration covering the SEO API (Keyword Reports, Backlinks, Domain Analytics), Projects, Position Tracking, Site Audit, Traffic & Market, Local (Listing Management, Review Management, Google Business Profile), Map Rank Tracker, and Enterprise AI visibility (Prompt Tracking, Content Optimizer).
+domain: semrush.com
+overviewNote: |
+  Requires a Semrush Version 4 API key (sent via `Authorization: Apikey <key>`) on a qualifying Semrush plan with available API units. Semrush limits all API methods to 10 requests per second and 10 simultaneous requests per account. Array query parameters (`fields`, `urls`, `change_types`) are serialized as comma-separated lists. Array query parameters on the other areas (`tags`, `update_mask`, `statuses`, `ratings`, `location_ids`) are sent the same way.
+
+  Access differs by area, all with the same Version 4 key: the SEO, Projects, Position Tracking and Site Audit APIs spend API units from the account's shared balance (each operation's description gives its price); Traffic & Market needs the Traffic & Market API add-on; the Local operations (`localLocations`, `localReviews`, `localGbp`) need a Semrush Local subscription and don't use API units; Map Rank Tracker spends its own credits; the Enterprise operations (`enterprise`, `promptTracking`) need a Semrush Enterprise workspace.
+examples:
+  read:
+    path: keywords.metrics
+    title: Get monthly SEO and PPC metrics for a keyword
+    args:
+      keyword: seo tools
+      country: US
+      month: 2024-01
+  write:
+    path: projects.create
+    title: Create a Semrush project
+    args:
+      domain: example.com
+      project_name: My project
+apiNotes:
+  projects.create: "`domain` must not include a protocol (use `example.com`). `project_name` cannot contain `~`, `` ` ``, `!`, `#`, `%`, `'`, `^`, `&`, `*`, `=`, `[`, `]`, `\\`, `/`, `{`, `}`, `|`, `\"`, `:`, `<`, `>`, or `?`."
+  projects.delete: "Returns HTTP 200 with `{ meta, data: { project_id } }` and permanently deletes the project along with its tools, settings, and history."
+  keywords.broadMatch: "Requires `order_by` and `direction` to be provided together when sorting. Deep pagination caps `offset + limit` at `50000`."
+  backlinks.comparison: "Supports up to 10 target URLs (`ROOT_DOMAIN`, `SUBDOMAIN`, or `PAGE` scope)."
+  backlinks.matrix: "Supports up to 6 target URLs (`ROOT_DOMAIN`, `SUBDOMAIN`, or `PAGE` scope)."
+  organicSearch.keywordsMonthly: "Monthly snapshots support `limit` up to `5000` with `offset + limit <= 500000`."
+  positionTracking.createCampaign: "Spends 100 API units per keyword in `keywords`. Use `positionTracking.lookupLocations` (free) to find `location_id`."
+  positionTracking.addKeywords: "Spends 100 API units per keyword added; at most 10,000 keywords per request."
+  siteAudit.startAudit: "Spends 100 API units and starts an asynchronous crawl. Poll `siteAudit.getProgress` (free) until it finishes."
+  siteAudit.updateSettings: "Only the fields named in `update_mask` are written; array and object fields are replaced as a whole."
+  localLocations.create: "Uses a prepaid Semrush Local Pro location slot. A 200 response does not mean the location exists yet: poll `localLocations.get` until `location_status` is `COMPLETED`. Pass `validate_only: true` to check the data without creating anything."
+  localLocations.update: "`update_mask` lists the fields to write; a field must appear in both `update_mask` and the input to change."
+  localReviews.addComment: "Publishes a public reply on the review site (Google, Facebook...). Check the review's `supports_reply` first."
+  localGbp.createPost: "Publishes or schedules a public Google Business Profile post unless `status` is `DRAFT`."
+  mapRankTracker.collect: "Spends Map Rank Tracker credits: grid points multiplied by the campaign's keywords. `mapRankTracker.limits` shows the remaining credits."
