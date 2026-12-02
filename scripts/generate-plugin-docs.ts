@@ -38,6 +38,7 @@ import {
 } from './doc-type-match.ts';
 import { navInsertIndex } from './docs-nav-order.ts';
 import { escapeMdxText } from './mdx-escape.ts';
+import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 
 /** Optional per-plugin overrides for the doc generator (next to package.json). */
 const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
@@ -73,6 +74,14 @@ type PluginDocsFile = {
 	docsUrl?: string;
 	/** Markdown inserted after the intro paragraph on the overview page. */
 	overviewNote?: string;
+	/**
+	 * The plugin is kept for existing connections only. The overview page opens
+	 * with a warning that links `replacedBy`; put the migration table in
+	 * `overviewNote` (.github/PLUGIN_PR_RULES.md, R10).
+	 */
+	deprecated?: boolean;
+	/** The plugin id to use instead of a deprecated one. */
+	replacedBy?: string;
 	/**
 	 * Auth type to label Recommended and use in the setup `createCorsair` snippet.
 	 * Falls back to `managed` when offered, else the plugin's `defaultAuthType`.
@@ -326,6 +335,25 @@ const KNOWN_AUTH_TYPES = [
 	'api_key',
 	'bot_token',
 ] as const;
+
+/** Title and npm name of the plugin a deprecated one points to. */
+function replacementInfo(
+	packageDir: string,
+	replacedBy: unknown,
+): { id: string; title: string; npmPackageName: string } | undefined {
+	if (typeof replacedBy !== 'string' || !replacedBy.trim()) return undefined;
+	const id = replacedBy.trim();
+	const dir = join(dirname(packageDir), id);
+	if (!existsSync(join(dir, 'package.json'))) return undefined;
+	return {
+		id,
+		title:
+			readPluginDocsConfig(dir).displayName?.trim() ??
+			titleFromPackageDir(dir) ??
+			humanizePluginId(id),
+		npmPackageName: readPackageMeta(dir).npmName,
+	};
+}
 
 function readPackageMeta(packageDir: string): {
 	npmName: string;
@@ -1047,6 +1075,8 @@ function buildMainMdx(opts: {
 	defaultAuthType: string | undefined;
 	docsConfig: PluginDocsFile;
 	hasGetCredentials: boolean;
+	/** `<Warning>` block for a deprecated plugin, or ''. */
+	deprecationWarning: string;
 }): string {
 	const {
 		pluginId,
@@ -1059,6 +1089,7 @@ function buildMainMdx(opts: {
 		defaultAuthType,
 		docsConfig,
 		hasGetCredentials,
+		deprecationWarning,
 	} = opts;
 
 	const base = `/plugins/${pluginId}`;
@@ -1291,7 +1322,7 @@ ${pageTitleFrontmatter(`${title} plugin`, 'Overview')}
 description: ${yamlDoubleQuotedScalar(frontmatterDescription)}
 ---
 
-${intro}
+${deprecationWarning ? `${deprecationWarning}\n` : ''}${intro}
 ${overviewNote ? `\n${escapeMdxText(overviewNote)}\n` : ''}
 **What you get:**
 
@@ -2181,6 +2212,10 @@ async function generatePluginDocsForEntry(
 				defaultAuthType,
 				docsConfig,
 				hasGetCredentials: pluginMdxExists(outDir, 'get-credentials'),
+				deprecationWarning: deprecationWarningMdx(
+					docsConfig,
+					replacementInfo(packageDir, docsConfig.replacedBy),
+				),
 			}),
 			'utf8',
 		);
