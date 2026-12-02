@@ -95,7 +95,6 @@ export const creditsExhausted: SiteSpeakAIWebhooks['creditsExhausted'] = {
 			{
 				delivery_id: event.id,
 				team_id: event.team_id,
-				external_reference: event.external_reference,
 			},
 			'completed',
 		);

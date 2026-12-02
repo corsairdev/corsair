@@ -1,4 +1,5 @@
 import type { RawWebhookRequest, WebhookRequest } from 'corsair/core';
+import { logEventFromContext } from 'corsair/core';
 import crypto from 'crypto';
 import { sitespeakai } from './index';
 import {
@@ -133,6 +134,23 @@ describe('SiteSpeakAI webhooks', () => {
 		);
 		expect(credits.data?.chatbot_id).toBeNull();
 		expect(credits.data?.data.topup_credits_remaining).toBe(0);
+	});
+
+	it('logs only ids: no external_reference or visitor details', async () => {
+		const logged = logEventFromContext as jest.Mock;
+		logged.mockClear();
+		for (const event of Object.keys(handlers) as (keyof typeof handlers)[]) {
+			const result = await handlers[event].handler(ctx, request(event));
+			expect(result.success).toBe(true);
+		}
+		expect(logged).toHaveBeenCalledTimes(4);
+		for (const [, , payload] of logged.mock.calls) {
+			const text = JSON.stringify(payload);
+			expect(payload).not.toHaveProperty('external_reference');
+			expect(text).not.toContain('your-billing-id-123');
+			expect(text).not.toContain('customer@example.com');
+			expect(payload).toHaveProperty('delivery_id', envelope.id);
+		}
 	});
 
 	it('rejects a wrong, truncated or missing signature with 401', async () => {
