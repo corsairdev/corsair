@@ -36,13 +36,3 @@ export const allPostSlugsQuery = defineQuery(/* groq */ `
     "slug": slug.current
   }
 `);
-
-/** Every post with its body and FAQs, newest first, for /llms-full.txt. */
-export const allPostsFullQuery = defineQuery(/* groq */ `
-  *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
-    ${postFields},
-    "updatedAt": _updatedAt,
-    faqs[]{ _key, question, answer },
-    jsonLd
-  }
-`);

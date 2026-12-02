@@ -86,13 +86,10 @@ const post = (slug: string, text: string): LlmsFullPost => ({
 	publishedAt: '2026-11-01T10:00:00Z',
 	updatedAt: '2026-11-20T08:00:00Z',
 	body: [block(text)],
-	faqs: [
-		{ id: 'f1', question: 'Is it free?', answer: 'There is a free tier.' },
-	],
 });
 
 describe('postToMarkdown', () => {
-	it('gives the title, URL, dates, description, body and FAQs', () => {
+	it('gives the title, URL, dates, description and body', () => {
 		assert.equal(
 			postToMarkdown(post('mcp-vs-api', 'Body text.')),
 			[
@@ -100,8 +97,6 @@ describe('postToMarkdown', () => {
 				'Source: https://corsair.dev/blog/mcp-vs-api\nPublished 2026-11-01, updated 2026-11-20.',
 				'About mcp-vs-api',
 				'Body text.',
-				'## FAQ',
-				'### Is it free?\n\nThere is a free tier.',
 			].join('\n\n'),
 		);
 	});
@@ -141,7 +136,7 @@ describe('buildLlmsFull', () => {
 	});
 });
 
-describe('review fixes', () => {
+describe('fences and byte limit', () => {
 	it('fences code with more backticks than the code contains', () => {
 		const md = portableTextToMarkdown([
 			{ _type: 'codeBlock', language: 'md', code: '```ts\nconst a = 1;\n```' },
@@ -162,6 +157,86 @@ describe('review fixes', () => {
 			);
 			assert.equal(out.split('https://corsair.dev/blog/p29').length, 2);
 		}
+	});
+});
+
+describe('inline marks', () => {
+	const inline = (children: unknown[], markDefs: unknown[] = []) =>
+		portableTextToMarkdown([
+			{ _type: 'block', style: 'normal', children, markDefs } as never,
+		]);
+
+	it('keeps spaces at the edge of a mark outside it', () => {
+		assert.equal(
+			inline([
+				{ text: 'a ' },
+				{ text: '401 Unauthorized ', marks: ['strong'] },
+				{ text: 'means' },
+			]),
+			'a **401 Unauthorized** means',
+		);
+	});
+
+	it('puts a link outside code whatever order the marks come in', () => {
+		const defs = [{ _key: 'l', _type: 'link', href: 'https://x.dev' }];
+		for (const marks of [
+			['code', 'l'],
+			['l', 'code'],
+		]) {
+			assert.equal(
+				inline([{ text: 'withTenant()', marks }], defs),
+				'[`withTenant()`](https://x.dev)',
+			);
+		}
+	});
+
+	it('wraps neighbouring spans that share a mark once', () => {
+		assert.equal(
+			inline([
+				{ text: 'Teams using ', marks: ['strong'] },
+				{ text: 'gws', marks: ['strong', 'code'] },
+				{ text: ' today', marks: ['strong'] },
+				{ text: '.' },
+			]),
+			'**Teams using `gws` today**.',
+		);
+	});
+
+	it('fences inline code that holds a backtick', () => {
+		assert.equal(inline([{ text: 'a`b', marks: ['code'] }]), '`` a`b ``');
+	});
+
+	it('keeps a soft line break inside a heading or quote', () => {
+		assert.equal(
+			portableTextToMarkdown([
+				block('one\ntwo', { style: 'h2' }),
+				block('one\ntwo', { style: 'blockquote' }),
+			]),
+			'## one two\n\n> one\n> two',
+		);
+	});
+});
+
+describe('dates and limits', () => {
+	it('does not show an update date before the publish date', () => {
+		const out = postToMarkdown({
+			...post('a', 'Body.'),
+			publishedAt: '2026-12-03T14:00:00Z',
+			updatedAt: '2026-12-02T17:45:00Z',
+		});
+		assert.ok(out.includes('Published 2026-12-03.'));
+		assert.ok(!out.includes('updated'));
+	});
+
+	it('refuses a limit below the homepage and the links', () => {
+		assert.throws(
+			() => buildLlmsFull('# Home\n', [], 100),
+			/over the 100 limit/,
+		);
+		assert.throws(
+			() => buildLlmsFull('# Home\n', [post('a', 'A body.')], 380),
+			/over the 380 limit/,
+		);
 	});
 });
 
