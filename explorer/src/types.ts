@@ -98,6 +98,8 @@ export type PluginSummary = {
 	authTypes: PluginAuthType[];
 	defaultAuthType?: PluginAuthType;
 	counts: PluginCounts;
+	/** The vendor's developer docs (plugin-docs.yaml `docsUrl`, else scripts/plugin-docs-urls.ts). */
+	docsUrl?: string;
 };
 
 export type PluginEntry = PluginSummary & {

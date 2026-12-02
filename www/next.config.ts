@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
 			'../explorer/icons/**/*',
 			'../explorer/data/icon-manifest.json',
 		],
+		// The vendor links in each page's header: the icon manifest's domains and
+		// the catalog's docsUrl.
+		'/integrations/[slug]': [
+			'../explorer/data/icon-manifest.json',
+			'../explorer/data/catalog.json',
+		],
 		// /start's app list when there's no database (previews, local runs).
 		'/start': ['../explorer/data/catalog.json'],
 	},
@@ -23,6 +29,20 @@ const nextConfig: NextConfig = {
 				pathname: '/corsairdev/awesome-corsair/main/data/shots/**',
 			},
 		],
+	},
+	// Discovery files that registries (integrations.sh, agents) fetch: JSON, cacheable for an hour.
+	async headers() {
+		return [
+			'/.well-known/integrations.json',
+			'/.well-known/mcp/server-card.json',
+		].map((source) => ({
+			source,
+			headers: [
+				{ key: 'Content-Type', value: 'application/json; charset=utf-8' },
+				{ key: 'Cache-Control', value: 'public, max-age=3600' },
+				{ key: 'Access-Control-Allow-Origin', value: '*' },
+			],
+		}));
 	},
 	async redirects() {
 		return [
