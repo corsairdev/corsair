@@ -664,6 +664,7 @@ export const BaseProviders = [
 	'sapsuccessfactors',
 	'satismeter',
 	'scaleai',
+	'scheduleonce',
 	'scrapecreators',
 	'scrapedo',
 	'scrapegraphai',
@@ -1521,6 +1522,7 @@ export const ProviderDisplayNames = {
 	sapsuccessfactors: 'SAP SuccessFactors',
 	satismeter: 'SatisMeter',
 	scaleai: 'Scale AI',
+	scheduleonce: 'ScheduleOnce',
 	scrapecreators: 'ScrapeCreators',
 	scrapedo: 'Scrape.do',
 	scrapegraphai: 'ScrapeGraphAI',
@@ -2385,6 +2387,7 @@ export type AllProviders =
 	| 'sapsuccessfactors'
 	| 'satismeter'
 	| 'scaleai'
+	| 'scheduleonce'
 	| 'scrapecreators'
 	| 'scrapedo'
 	| 'scrapegraphai'
