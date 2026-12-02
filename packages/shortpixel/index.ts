@@ -146,7 +146,7 @@ const shortpixelEndpointMeta = {
 	),
 	'images.optimize': meta(
 		'destructive',
-		'Optimize up to 100 public image or PDF URLs (Reducer API): lossy, glossy or lossless, resize or AI smart crop, AI upscale, AI background removal, WebP/AVIF conversion. Spends one credit per image that shrinks by more than 5%. Status.Code 1 means still processing: call again with the same URLs; 2 means done, with download URLs and sizes.',
+		'Optimize up to 100 public image or PDF URLs (Reducer API): lossy, glossy or lossless, resize or AI smart crop, AI upscale, AI background removal, WebP/AVIF conversion. Spends one credit per image that shrinks by more than 5%; each extra WebP/AVIF copy (convertto +webp/+avif) and the AI options (upscale, background removal) use more credits. Status.Code 1 means still processing: call again with the same URLs; 2 means done, with download URLs and sizes.',
 	),
 	'images.optimizeSync': meta(
 		'destructive',

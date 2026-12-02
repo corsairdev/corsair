@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair';
+import { domainsRead } from './endpoints/operations';
 import { shortpixel, shortpixelEndpointSchemas } from './index';
 
 const KEY = 'sp_test_key_12345678';
@@ -201,6 +202,29 @@ describe('Reducer API', () => {
 		);
 	});
 
+	it.each([
+		['a data: URL', 'data:image/png;base64,AQID'],
+		['text that is not base64', 'not base64!!'],
+		['a truncated value', 'AQIDB'],
+	])('images.upload refuses %s before spending a credit', async (_, value) => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			client().images.upload({
+				files: [{ filename: 'a.png', contentBase64: value }],
+			}),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('images.upload accepts URL-safe and line-wrapped base64', async () => {
+		mockFetch([OPTIMIZED]);
+		await expect(
+			client().images.upload({
+				files: [{ filename: 'a.png', contentBase64: 'AQID\nBAUG-_8=' }],
+			}),
+		).resolves.toBeDefined();
+	});
+
 	it('images.checkUpload polls by OriginalURL with file_urls', async () => {
 		const fetchMock = mockFetch([OPTIMIZED], 'text/html; charset=UTF-8');
 		const temp = 'https://api.shortpixel.com/u/abc/def.jpg';
@@ -307,6 +331,46 @@ describe('CDN domain API', () => {
 		expect(lastCall(fetchMock).url).toBe(
 			`https://no-cdn.shortpixel.ai/${path.replace('KEY', KEY)}`,
 		);
+	});
+
+	it('refuses an HTML page sent with HTTP 200 instead of a status object', async () => {
+		mockFetch('<html><body>Service unavailable</body></html>', 'text/html');
+		await expect(
+			client().domains.revoke({ domain: 'example.com' }),
+		).rejects.toThrow(/unexpected response/);
+	});
+
+	it('domains.read stores the numeric status even when ShortPixel sends strings', async () => {
+		jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+		mockFetch(
+			{ Status: '2', CDNQuota: '100', UsedCDN: '0', HasAccount: true },
+			'text/html',
+		);
+		const upsertByEntityId = jest.fn(async () => undefined);
+		const ctx = {
+			key: KEY,
+			database: {},
+			db: { domains: { upsertByEntityId } },
+			$getAccountId: async () => {
+				throw new Error('no account in this test');
+			},
+		} as unknown as Parameters<typeof domainsRead>[0];
+		await domainsRead(ctx, { domain: 'example.com' });
+		expect(upsertByEntityId).toHaveBeenCalledWith(
+			'example.com',
+			expect.objectContaining({
+				status: 2,
+				cdnQuota: 100,
+				usedCdn: 0,
+				hasAccount: true,
+			}),
+		);
+
+		upsertByEntityId.mockRejectedValueOnce(new Error('db down'));
+		mockFetch({ Status: 2 }, 'text/html');
+		await expect(
+			domainsRead(ctx, { domain: 'example.com' }),
+		).resolves.toMatchObject({ Status: 2 });
 	});
 
 	it('domains.usage keeps the daily breakdowns, or [] when empty', async () => {

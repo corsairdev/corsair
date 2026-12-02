@@ -85,13 +85,15 @@ export const DomainStatusSchema = z
 	})
 	.passthrough();
 
-/** add/set/revoke-domain and the purge routes answer a small status object. */
+/**
+ * add/set/revoke-domain, the purge routes and cleanup answer a JSON status
+ * object (live 12-02: { Status, Message, Details? }). Anything that is not
+ * JSON, such as an HTML error page sent with HTTP 200, is refused rather than
+ * returned as a success.
+ */
 export const DomainActionSchema = z.union([
 	z.object({}).passthrough(),
 	z.array(z.unknown()),
-	z.string(),
-	z.number(),
-	z.boolean(),
 ]);
 
 /**
@@ -245,6 +247,16 @@ export const ImagesOptimizeSyncInputSchema = OptimizeOptionsSchema.extend({
 		.describe('Return the image as base64 (default true).'),
 });
 
+/**
+ * Buffer.from(value, 'base64') skips characters it can't read instead of
+ * failing, so a data: URL or stray text would upload a broken file and still
+ * spend a credit. Accepts standard or URL-safe base64, padded or not, with line breaks.
+ */
+function isBase64(value: string): boolean {
+	const compact = value.replace(/\s+/g, '');
+	return /^[A-Za-z0-9+/_-]+={0,2}$/.test(compact) && compact.length % 4 !== 1;
+}
+
 export const ImagesUploadInputSchema = OptimizeOptionsSchema.extend({
 	files: z
 		.array(
@@ -254,7 +266,11 @@ export const ImagesUploadInputSchema = OptimizeOptionsSchema.extend({
 					.min(1)
 					.max(255)
 					.describe('File name with extension, e.g. photo.jpg.'),
-				contentBase64: z.string().min(1).describe('File bytes, base64.'),
+				contentBase64: z
+					.string()
+					.min(1)
+					.refine(isBase64, 'Must be plain base64 (no data: prefix)')
+					.describe('File bytes, base64.'),
 				path: z
 					.string()
 					.max(1024)

@@ -165,27 +165,36 @@ live(
 		);
 		const added = await api.domains.add({ domain });
 		log('domains.add', `ok   ${JSON.stringify(added).slice(0, 100)}`);
-		const owned = await api.domains.read({ domain });
-		log(
-			'domains.read (added)',
-			`ok   status ${owned.Status} hasAccount=${owned.HasAccount}`,
-		);
-		const set = await api.domains.set({ domain });
-		log('domains.set', `ok   ${JSON.stringify(set).slice(0, 100)}`);
-		const usage = await api.domains.usage({ domain });
-		log(
-			'domains.usage',
-			`ok   keys ${Object.keys(usage).slice(0, 6).join(',')}`,
-		);
-		const purgeStorage = await api.domains.purgeStorage({ domain });
-		log(
-			'domains.purgeStorage',
-			`ok   ${JSON.stringify(purgeStorage).slice(0, 100)}`,
-		);
-		const purgeCdn = await api.domains.purgeCdn({ domain });
-		log('domains.purgeCdn', `ok   ${JSON.stringify(purgeCdn).slice(0, 100)}`);
-		const revoked = await api.domains.revoke({ domain });
-		log('domains.revoke', `ok   ${JSON.stringify(revoked).slice(0, 100)}`);
+		let revokedOk = false;
+		try {
+			const owned = await api.domains.read({ domain });
+			log(
+				'domains.read (added)',
+				`ok   status ${owned.Status} hasAccount=${owned.HasAccount}`,
+			);
+			const set = await api.domains.set({ domain });
+			log('domains.set', `ok   ${JSON.stringify(set).slice(0, 100)}`);
+			const usage = await api.domains.usage({ domain });
+			log(
+				'domains.usage',
+				`ok   keys ${Object.keys(usage).slice(0, 6).join(',')}`,
+			);
+			const purgeStorage = await api.domains.purgeStorage({ domain });
+			log(
+				'domains.purgeStorage',
+				`ok   ${JSON.stringify(purgeStorage).slice(0, 100)}`,
+			);
+			const purgeCdn = await api.domains.purgeCdn({ domain });
+			log('domains.purgeCdn', `ok   ${JSON.stringify(purgeCdn).slice(0, 100)}`);
+			const revoked = await api.domains.revoke({ domain });
+			log('domains.revoke', `ok   ${JSON.stringify(revoked).slice(0, 100)}`);
+			revokedOk = true;
+		} finally {
+			// A failed step above must not leave the test domain on the account.
+			if (!revokedOk) {
+				await api.domains.revoke({ domain }).catch(() => undefined);
+			}
+		}
 		const gone = await api.domains.read({ domain });
 		log(
 			'domains.read (revoked)',
