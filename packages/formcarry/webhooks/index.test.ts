@@ -54,3 +54,30 @@ it('accepts a delivery authenticated upstream by Hub', async () => {
 		),
 	).resolves.toEqual({ success: true, data: { received: true } });
 });
+
+it('accepts deliveries signed by any of several stored form secrets', async () => {
+	const timestamp = Math.floor(Date.now() / 1000);
+	const stored = { key: 'first-form-secret\nsecond-form-secret\n' };
+	for (const secret of ['first-form-secret', 'second-form-secret']) {
+		const mac = createHmac('sha256', secret)
+			.update(`${timestamp}.${raw}`)
+			.digest('hex');
+		await expect(
+			formcarryWebhooks.submission.created.handler(stored as FormcarryContext, {
+				headers: { 'x-formcarry-signature': `t=${timestamp},v1=${mac}` },
+				payload,
+				rawBody: raw,
+			}),
+		).resolves.toEqual({ success: true, data: { received: true } });
+	}
+	const other = createHmac('sha256', 'other-secret')
+		.update(`${timestamp}.${raw}`)
+		.digest('hex');
+	await expect(
+		formcarryWebhooks.submission.created.handler(stored as FormcarryContext, {
+			headers: { 'x-formcarry-signature': `t=${timestamp},v1=${other}` },
+			payload,
+			rawBody: raw,
+		}),
+	).resolves.toMatchObject({ success: false, statusCode: 401 });
+});

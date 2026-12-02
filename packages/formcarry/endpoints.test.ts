@@ -382,3 +382,28 @@ it('can retry local cleanup after a successful provider delete', async () => {
 		'form:form1',
 	);
 });
+
+it('keeps the provider 404 when local cleanup also fails', async () => {
+	const ctx = context();
+	const absent = new ApiError(
+		{ method: 'DELETE', url: formPath },
+		{
+			url: 'https://api.formcarry.com/v1/forms/form1',
+			status: 404,
+			statusText: 'Not found',
+			ok: false,
+			body: undefined,
+		},
+		'Not found',
+	);
+	mockRequest.mockRejectedValueOnce(absent);
+	jest
+		.mocked(ctx.db.records.deleteByEntityId)
+		.mockRejectedValueOnce(new Error('Test DB failure'));
+	const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+	await expect(v1Operations['forms.delete'].endpoint(ctx, form)).rejects.toBe(
+		absent,
+	);
+	expect(ctx.db.records.deleteByEntityId).toHaveBeenCalledWith('form:form1');
+	warn.mockRestore();
+});

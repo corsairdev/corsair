@@ -112,7 +112,10 @@ export function operation<I extends z.ZodObject, O extends z.ZodType>(
 			options.legacy,
 		).catch(async (error: unknown) => {
 			if (entityId && error instanceof ApiError && error.status === 404)
-				await removeLocal();
+				// The caller still gets the provider's ApiError (status, retry timing) if cleanup fails.
+				await removeLocal().catch(() =>
+					console.warn('Failed to remove the local Formcarry record'),
+				);
 			throw error;
 		});
 		const result = output.safeParse(raw);

@@ -34,14 +34,24 @@ function validSignature(
 	)
 		return false;
 
-	const expected = createHmac('sha256', secret)
-		.update(`${timestamp}.`)
-		.update(request.rawBody)
-		.digest();
+	// Each Formcarry webhook has its own secret. Several forms' secrets can be stored as one value, one per line.
+	const rawBody = request.rawBody;
+	const expected = secret
+		.split('\n')
+		.map((value) => value.trim())
+		.filter(Boolean)
+		.map((value) =>
+			createHmac('sha256', value)
+				.update(`${timestamp}.`)
+				.update(rawBody)
+				.digest(),
+		);
 	return parts.some(
 		(part) =>
 			/^v1=[a-f\d]{64}$/i.test(part) &&
-			timingSafeEqual(expected, Buffer.from(part.slice(3), 'hex')),
+			expected.some((digest) =>
+				timingSafeEqual(digest, Buffer.from(part.slice(3), 'hex')),
+			),
 	);
 }
 
