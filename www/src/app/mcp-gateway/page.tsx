@@ -141,11 +141,11 @@ const ADD: {
 	},
 ];
 
-// Screenshots of our listings, taken 2026-11-23 (public/listings). Retake when a listing changes.
+// Screenshots of our listings (public/listings): ChatGPT taken 2026-12-02 (plugin 0.1.13), cursor.directory 2026-11-23. Retake when a listing changes.
 const LISTINGS = [
 	{
 		src: '/listings/chatgpt-corsair-dev.webp',
-		alt: "The corsair.dev plugin page in ChatGPT's plugin directory: By Corsair Dev, Projects, CRM and routines, with example prompts.",
+		alt: "The corsair.dev plugin page in ChatGPT's plugin directory: By Corsair Dev, Memories, files and routines, with example prompts.",
 		caption: "corsair.dev in ChatGPT's plugin directory",
 		href: CHATGPT_LISTING_URL,
 	},
