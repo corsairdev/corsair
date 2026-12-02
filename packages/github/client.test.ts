@@ -260,6 +260,50 @@ describe('makeGithubRequest error messages', () => {
 		expect((error as Error).message).toBe('fetch failed');
 	});
 
+	it('points a token without access at the token, not an app install', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(403, 'Forbidden', {
+				message: 'Resource not accessible by personal access token',
+			}),
+		);
+
+		const error = (await makeGithubRequest('/repos/o/r/issues', 'token', {
+			method: 'POST',
+		}).catch((caught: unknown) => caught)) as GithubAPIError;
+
+		expect(error.message).toMatch(
+			/^GitHub 403 Forbidden: Resource not accessible by personal access token\. The access token /,
+		);
+		expect(error.message).not.toContain('Installed GitHub Apps');
+	});
+
+	it('keeps the echoed input of a validation error out of the body', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(422, 'Unprocessable Entity', {
+				message: 'Validation Failed',
+				errors: [
+					{
+						resource: 'User',
+						field: 'email',
+						code: 'invalid',
+						value: 'someone@example.com',
+					},
+				],
+			}),
+		);
+
+		const error = (await makeGithubRequest('/user', 'token', {
+			method: 'PATCH',
+		}).catch((caught: unknown) => caught)) as GithubAPIError;
+
+		expect(error.body).toEqual({
+			message: 'Validation Failed',
+			errors: [{ resource: 'User', field: 'email', code: 'invalid' }],
+		});
+		expect(JSON.stringify(error)).not.toContain('someone@example.com');
+		expect(error.message).not.toContain('someone@example.com');
+	});
+
 	it('lists the field errors of a 422', async () => {
 		mockRequest.mockRejectedValueOnce(
 			apiError(422, 'Unprocessable Entity', {

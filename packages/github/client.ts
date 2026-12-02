@@ -44,10 +44,36 @@ const GITHUB_API_BASE = 'https://api.github.com';
 // "Resource not accessible by integration" (a GitHub App) or "... by personal
 // access token". Alone it reads as a bare "Forbidden", which leaves an agent
 // nothing to tell the person.
-const NOT_ACCESSIBLE =
-	/resource not accessible by (integration|personal access token)/i;
-const NOT_ACCESSIBLE_HINT =
-	"The GitHub App or token behind this connection can't do this on this repository: it isn't installed on the account that owns the repository, its installation leaves this repository out, or it lacks the permission this call needs. Add the repository to the app's installation (GitHub Settings → Applications → Installed GitHub Apps → Configure, or the organization's settings), then try again.";
+const NOT_ACCESSIBLE_HINTS: Array<[RegExp, string]> = [
+	[
+		/resource not accessible by integration/i,
+		"The GitHub App behind this connection can't do this on this repository: it isn't installed on the account that owns the repository, its installation leaves this repository out, or it lacks the permission this call needs. Add the repository to the app's installation (GitHub Settings → Applications → Installed GitHub Apps → Configure, or the organization's settings), then try again.",
+	],
+	[
+		/resource not accessible by personal access token/i,
+		"The access token behind this connection can't do this on this repository: its repository access leaves this repository out, or it lacks the permission this call needs. Give the token access to the repository and that permission (GitHub Settings → Developer settings → Personal access tokens), or use a token that has them, then try again.",
+	],
+];
+
+/**
+ * GitHub's body without the `value` its validation errors echo back: that is
+ * the caller's own input (an email address, say), which stays out of errors.
+ */
+function withoutEchoedValues(body: unknown): unknown {
+	if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+	const record = body as Record<string, unknown>;
+	if (!Array.isArray(record.errors)) return body;
+	return {
+		...record,
+		errors: record.errors.map((entry) => {
+			if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+				return entry;
+			}
+			const { value: _value, ...rest } = entry as Record<string, unknown>;
+			return rest;
+		}),
+	};
+}
 
 function describeFieldError(entry: unknown): string | undefined {
 	if (typeof entry === 'string') return entry;
@@ -89,9 +115,11 @@ export function describeGithubError(
 	let message = `GitHub ${status}${statusText ? ` ${statusText}` : ''}`;
 	if (detail) message += `: ${detail}`;
 	if (fieldErrors.length > 0) message += ` (${fieldErrors.join('; ')})`;
-	if (status === 403 && NOT_ACCESSIBLE.test(detail)) {
-		message += `. ${NOT_ACCESSIBLE_HINT}`;
-	}
+	const hint =
+		status === 403
+			? NOT_ACCESSIBLE_HINTS.find(([pattern]) => pattern.test(detail))?.[1]
+			: undefined;
+	if (hint) message += `. ${hint}`;
 
 	const documentationUrl =
 		typeof record?.documentation_url === 'string'
@@ -170,7 +198,9 @@ async function makeGithubRequestWithToken<T>(
 					: error instanceof Error
 						? error.message
 						: undefined;
-			const body = 'body' in error ? error.body : undefined;
+			const body = withoutEchoedValues(
+				'body' in error ? error.body : undefined,
+			);
 			const { message, documentationUrl } = describeGithubError(
 				error.status,
 				statusText,
