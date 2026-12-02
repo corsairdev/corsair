@@ -613,6 +613,7 @@ export const BaseProviders = [
 	'raisely',
 	'railway',
 	'ramp',
+	'rawg',
 	'razorpay',
 	'realphonevalidation',
 	'reamaze',
@@ -1459,6 +1460,7 @@ export const ProviderDisplayNames = {
 	raisely: 'Raisely',
 	railway: 'Railway',
 	ramp: 'Ramp',
+	rawg: 'RAWG',
 	razorpay: 'Razorpay',
 	realphonevalidation: 'RealPhoneValidation',
 	reamaze: 'Re:amaze',
@@ -2312,6 +2314,7 @@ export type AllProviders =
 	| 'raisely'
 	| 'railway'
 	| 'ramp'
+	| 'rawg'
 	| 'razorpay'
 	| 'realphonevalidation'
 	| 'reamaze'
