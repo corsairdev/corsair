@@ -483,7 +483,7 @@ export const AwsRequestInputSchema = z
 			.max(253)
 			.optional()
 			.describe(
-				'The host, when it is not <service>.<region>.amazonaws.com (bedrock-runtime.us-east-1.amazonaws.com).',
+				'The host, when it is not <service>.<region>.amazonaws.com (.amazonaws.com.cn in China, .amazonaws.eu in the European Sovereign Cloud), e.g. bedrock-runtime.us-east-1.amazonaws.com.',
 			),
 		region: AwsRegionSchema.optional(),
 	})
