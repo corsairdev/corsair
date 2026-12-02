@@ -1,5 +1,5 @@
 import type { OpenAPIConfig } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 export const RAWG_API_BASE = 'https://api.rawg.io/api';
 
@@ -31,11 +31,51 @@ export async function rawgRequest(
 	path: string,
 	query: Record<string, string | number | boolean> = {},
 ): Promise<unknown> {
-	return request<unknown>(CONFIG, {
-		method: 'GET',
-		url: path,
-		query: { ...query, key: apiKey ?? '' },
-	});
+	try {
+		return await request<unknown>(CONFIG, {
+			method: 'GET',
+			url: path,
+			query: { ...query, key: apiKey ?? '' },
+		});
+	} catch (error) {
+		throw error instanceof ApiError ? withReason(error) : error;
+	}
+}
+
+/**
+ * Core's message is the bare status text ("Not Found"). RAWG's body says
+ * why (`{ "error": "The key parameter is not provided" }`,
+ * `{ "detail": "Not found." }`), so the error is rebuilt with that reason.
+ * Status, rate-limit fields, the (already redacted) request and the body
+ * are kept as they were.
+ */
+export function withReason(error: ApiError): ApiError {
+	const body: unknown = error.body;
+	const fields =
+		body && typeof body === 'object' && !Array.isArray(body)
+			? (body as Record<string, unknown>)
+			: {};
+	const reason = [fields.error, fields.detail]
+		.filter((part): part is string => typeof part === 'string' && !!part)
+		.join(' ');
+	if (!reason) return error;
+	return new ApiError(
+		error.request,
+		{
+			url: error.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: error.body,
+		},
+		`RAWG ${error.status}: ${reason.slice(0, 300)}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
 }
 
 /**

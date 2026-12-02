@@ -115,6 +115,8 @@ live('RAWG live', () => {
 		).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(401);
+		expect((error as ApiError).message).toMatch(/^RAWG 401: /);
 		expect(JSON.stringify(error)).not.toContain('not-a-real-key-123');
+		expect((error as ApiError).message).not.toContain('not-a-real-key-123');
 	});
 });

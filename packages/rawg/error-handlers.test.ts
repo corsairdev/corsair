@@ -1,4 +1,5 @@
 import { ApiError } from 'corsair/http';
+import { withReason } from './client';
 import { errorHandlers } from './error-handlers';
 
 function httpError(status: number): Error {
@@ -36,5 +37,27 @@ describe('rawg error handlers', () => {
 		const error = httpError(401) as ApiError;
 		expect(error.url).not.toContain('secret_key');
 		expect(JSON.stringify(error.request)).not.toContain('secret_key');
+	});
+
+	it("puts RAWG's reason in the message and keeps the status", () => {
+		const error = new ApiError(
+			{ method: 'GET', url: '/games/x' },
+			{
+				url: 'https://api.rawg.io/api/games/x',
+				ok: false,
+				status: 404,
+				statusText: 'Not Found',
+				body: { detail: 'Not found.' },
+			},
+			'Not Found',
+			{ retryAfter: 3 },
+		);
+		const rebuilt = withReason(error);
+		expect(rebuilt).toBeInstanceOf(ApiError);
+		expect(rebuilt.message).toBe('RAWG 404: Not found.');
+		expect(rebuilt.status).toBe(404);
+		expect(rebuilt.retryAfter).toBe(3);
+		const bare = httpError(500) as ApiError;
+		expect(withReason(bare)).toBe(bare);
 	});
 });
