@@ -1395,7 +1395,7 @@ export const semrushExtendedEndpointMeta = {
 	'mapRankTracker.createCampaign': {
 		riskLevel: 'write',
 		description:
-			'Create a new Map Rank Tracker campaign to track a business’s visibility across a specific geographic area. Jump to Tracking Area ConfigurationTracking Area ConfigurationThere are three ways to configure the tracking area.',
+			'Create a new Map Rank Tracker campaign to track a business’s visibility across a specific geographic area.',
 	},
 	'mapRankTracker.updateCampaign': {
 		riskLevel: 'write',

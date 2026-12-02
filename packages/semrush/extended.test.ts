@@ -1,4 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
+import { SEMRUSH_FORBIDDEN_HINT } from './client';
 import {
 	semrushExtendedEndpointMeta,
 	semrushExtendedEndpointSchemas,
@@ -202,8 +203,20 @@ describe('Semrush v4 extended areas at the fetch boundary', () => {
 			limit: 5,
 		}).catch((e: unknown) => e);
 		expect(err).toMatchObject({ status: 403 });
+		expect((err as Error).message).toContain(SEMRUSH_FORBIDDEN_HINT);
 		expect(JSON.stringify(err)).not.toContain('semrush-v4-key');
 		expect(String((err as { url?: string }).url)).not.toContain('limit=5');
+	});
+
+	it('adds the plan hint only to 403, not to a 401 bad key', async () => {
+		fetchMock.mockResolvedValueOnce(
+			jsonResponse({ meta: { success: false, status_code: 401 } }, 401),
+		);
+		const err = await handlerFor('enterprise.listWorkspaces')(ctx, {
+			limit: 5,
+		}).catch((e: unknown) => e);
+		expect(err).toMatchObject({ status: 401 });
+		expect((err as Error).message).not.toContain(SEMRUSH_FORBIDDEN_HINT);
 	});
 
 	it('marks spending, publishing and deleting operations destructive', () => {

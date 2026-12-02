@@ -105,6 +105,13 @@ export function serializeSemrushQuery(
 	return Object.keys(serialized).length > 0 ? serialized : undefined;
 }
 
+// Semrush answers a bare "403 Forbidden" when the key is valid but its plan has
+// no access to the area (seen live on a trial key: SEO, Projects, Position
+// Tracking, Site Audit, Traffic & Market and Enterprise all 403 while Local and
+// Map Rank Tracker answer). Say what each area needs.
+export const SEMRUSH_FORBIDDEN_HINT =
+	'The key is valid but its Semrush plan has no access to this API area. SEO, Projects, Position Tracking and Site Audit need API units (Business plan); Traffic & Market needs the Traffic & Market API add-on; Local needs a Semrush Local subscription; Enterprise needs an Enterprise workspace.';
+
 // Strip request query/body/URL query-string before rethrowing ApiError so
 // caller inputs are never leaked through error snapshots while keeping status,
 // provider error body, message, and rate-limit headers intact.
@@ -126,7 +133,9 @@ function withoutRequestData(error: ApiError, base: string): ApiError {
 			statusText: error.statusText,
 			body: error.body,
 		},
-		error.message,
+		error.status === 403
+			? `${error.message}. ${SEMRUSH_FORBIDDEN_HINT}`
+			: error.message,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
