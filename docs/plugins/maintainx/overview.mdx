@@ -1,0 +1,141 @@
+---
+title: "MaintainX plugin"
+sidebarTitle: "Overview"
+description: "Read and manage MaintainX work orders, assets, locations, inventory, teams, users, and maintenance data through its REST API."
+---
+
+Use **MaintainX** through Corsair: one client, typed API calls.
+
+Generate a REST API key in MaintainX Settings &gt; Organization Settings &gt; Integrations &gt; API Keys. Calls use `Authorization: Bearer <key>` and `https://api.getmaintainx.com/v1`, except `versions.list` and `workPermits.sign`, which send no API key. API access is available on Premium and Enterprise plans.
+
+The quickstart examples below assume a single-organization key. `withTenant('acme')` selects the Corsair tenant, not the MaintainX organization. For a multi-organization key, pass `organizationId` as a top-level endpoint argument; Corsair sends it as the `x-organization-id` header, for example `tenant.maintainx.api.locations.list({ organizationId: 123, query: {} })`. List operations whose OpenAPI contract declares organization selection also accept comma-separated `organizationIds`, sent as `x-organization-ids`. The headers are mutually exclusive. Single-organization keys need neither.
+
+List calls return the documented resource envelope, including `nextCursor` and `nextPageUrl` where present. Pass the returned cursor to fetch another page; the plugin does not flatten pages.
+
+MaintainX rate-limit headers are `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining`, and `X-Rate-Limit-Reset` (seconds until reset). On 429, the plugin honors `Retry-After` when supplied or falls back to the documented reset duration, then waits an additional second before retrying.
+
+File attachments and thumbnails accept Corsair URL/base64 file inputs, use the media types listed in the OpenAPI contract, and send raw bytes. A 25 MiB input cap is Corsair file-transfer safety policy, not a MaintainX-published file limit.
+
+Subscription-management REST operations are included. Inbound webhook callback receivers and signature verification are out of scope.
+
+**What you get:**
+
+- 196 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/maintainx better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/maintainx better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/maintainx better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/maintainx better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { maintainx } from '@corsair-dev/maintainx';
+
+export const corsair = createCorsair({
+	plugins: [
+		maintainx(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the MaintainX API key before the first call: `pnpm corsair setup --plugin=maintainx --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+maintainx()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'maintainx',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List locations (single-organization key)**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.maintainx.api.locations.list({});
+```
+
+
+**Create a work order (single-organization key)**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.maintainx.api.workOrders.create({
+	body: { title: 'Inspect the north pump' },
+});
+```
+
+
+See the full list on the [API](/plugins/maintainx/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/maintainx/api">
+    Every `maintainx.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

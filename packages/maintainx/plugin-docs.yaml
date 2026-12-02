@@ -1,0 +1,419 @@
+displayName: MaintainX
+domain: getmaintainx.com
+docsUrl: https://help.getmaintainx.com/build/getting-started
+description: Read and manage MaintainX work orders, assets, locations, inventory, teams, users, and maintenance data through its REST API.
+recommendedAuth: api_key
+overviewNote: |
+  Generate a REST API key in MaintainX Settings > Organization Settings > Integrations > API Keys. Calls use `Authorization: Bearer <key>` and `https://api.getmaintainx.com/v1`, except `versions.list` and `workPermits.sign`, which send no API key. API access is available on Premium and Enterprise plans.
+
+  The quickstart examples below assume a single-organization key. `withTenant('acme')` selects the Corsair tenant, not the MaintainX organization. For a multi-organization key, pass `organizationId` as a top-level endpoint argument; Corsair sends it as the `x-organization-id` header, for example `tenant.maintainx.api.locations.list({ organizationId: 123, query: {} })`. List operations whose OpenAPI contract declares organization selection also accept comma-separated `organizationIds`, sent as `x-organization-ids`. The headers are mutually exclusive. Single-organization keys need neither.
+
+  List calls return the documented resource envelope, including `nextCursor` and `nextPageUrl` where present. Pass the returned cursor to fetch another page; the plugin does not flatten pages.
+
+  MaintainX rate-limit headers are `X-Rate-Limit-Limit`, `X-Rate-Limit-Remaining`, and `X-Rate-Limit-Reset` (seconds until reset). On 429, the plugin honors `Retry-After` when supplied or falls back to the documented reset duration, then waits an additional second before retrying.
+
+  File attachments and thumbnails accept Corsair URL/base64 file inputs, use the media types listed in the OpenAPI contract, and send raw bytes. A 25 MiB input cap is Corsair file-transfer safety policy, not a MaintainX-published file limit.
+
+  Subscription-management REST operations are included. Inbound webhook callback receivers and signature verification are out of scope.
+examples:
+  read:
+    path: locations.list
+    title: List locations (single-organization key)
+    args: {}
+  write:
+    path: workOrders.create
+    title: Create a work order (single-organization key)
+    args: {"body":{"title":"Inspect the north pump"}}
+apiExamples:
+  assets.create:
+    args: {"body":{"name":"x"}}
+  assets.list:
+    args: {}
+  assets.getByExternalId:
+    args: {"path":{"externalId":"x"}}
+  assets.upsertByExternalId:
+    args: {"path":{"externalId":"x"},"body":{}}
+  assets.deleteByExternalId:
+    args: {"path":{"externalId":"x"}}
+  assets.get:
+    args: {"path":{"id":1}}
+  assets.update:
+    args: {"path":{"id":1},"body":{}}
+  assets.delete:
+    args: {"path":{"id":1}}
+  assets.updateAttachment:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  assets.removeAttachment:
+    args: {"path":{"id":1,"filename":"x"}}
+  assets.updateThumbnail:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  assets.createStatus:
+    args: {"path":{"assetId":1},"body":{}}
+  assetStatuses.list:
+    args: {}
+  assetStatuses.update:
+    args: {"path":{"id":1},"body":{}}
+  assetCriticalities.list:
+    args: {}
+  assetCriticalities.get:
+    args: {"path":{"id":1}}
+  assetCustomStatuses.createAssetCustomStatusType:
+    args: {"body":{"baseAssetStatus":"IGNORE","label":"x"}}
+  assetCustomStatuses.list:
+    args: {}
+  assetCustomStatuses.get:
+    args: {"path":{"id":1}}
+  assetCustomStatuses.update:
+    args: {"path":{"id":1},"body":{"label":"x"}}
+  assetCustomStatuses.delete:
+    args: {"path":{"id":1}}
+  categories.create:
+    args: {"body":{"label":"x"}}
+  categories.list:
+    args: {}
+  categories.get:
+    args: {"path":{"id":1}}
+  categories.update:
+    args: {"path":{"id":1},"body":{}}
+  categories.delete:
+    args: {"path":{"id":1}}
+  conversations.list:
+    args: {}
+  conversations.listMembers:
+    args: {"path":{"id":"x"}}
+  conversations.createMessageInConversation:
+    args: {"path":{"id":1},"body":{"content":"x"}}
+  versions.list:
+    args: {}
+  locations.create:
+    args: {"body":{"name":"x"}}
+  locations.list:
+    args: {}
+  locations.getByExternalId:
+    args: {"path":{"externalId":"x"}}
+  locations.upsertByExternalId:
+    args: {"path":{"externalId":"x"},"body":{}}
+  locations.deleteByExternalId:
+    args: {"path":{"externalId":"x"}}
+  locations.get:
+    args: {"path":{"id":1}}
+  locations.update:
+    args: {"path":{"id":1},"body":{}}
+  locations.delete:
+    args: {"path":{"id":1}}
+  locations.updateAttachment:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  locations.removeAttachment:
+    args: {"path":{"id":1,"filename":"x"}}
+  locations.updateThumbnail:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  maintenancePlans.create:
+    args: {"body":{"name":"x","recurrence":{"type":"DAILY"},"workOrderBlueprintId":1,"planningHorizon":{"value":1,"unit":"DAY"}}}
+  maintenancePlans.list:
+    args: {}
+  maintenancePlans.createWorkOrderBlueprint:
+    args: {"body":{"title":"x"}}
+  maintenancePlans.get:
+    args: {"path":{"id":1}}
+  maintenancePlans.update:
+    args: {"path":{"id":1},"body":{}}
+  maintenancePlans.delete:
+    args: {"path":{"id":1}}
+  meterReadings.batchCreateMeterReadings:
+    args: {"body":[]}
+  meterReadings.get:
+    args: {"path":{"id":1}}
+  meters.create:
+    args: {"body":{"name":"x","unit":"x"}}
+  meters.list:
+    args: {}
+  meters.get:
+    args: {"path":{"id":1}}
+  meters.update:
+    args: {"path":{"id":1},"body":{}}
+  meters.delete:
+    args: {"path":{"id":1}}
+  meterTriggers.create:
+    args: {"body":{"meterTrigger":{"meterId":1,"amount":1,"condition":"DECREMENTED_BY","name":"x"}}}
+  meterTriggers.list:
+    args: {}
+  meterTriggers.get:
+    args: {"path":{"id":1}}
+  meterTriggers.update:
+    args: {"path":{"id":1},"body":{}}
+  meterTriggers.delete:
+    args: {"path":{"id":1}}
+  meterTriggers.updateWorkOrderTemplatesThumbnail:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  meterTriggers.updateWorkOrderTemplate:
+    args: {"path":{"id":1}}
+  meterTriggers.updateWorkOrderTemplateAttachment:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  meterTriggers.removeWorkOrderTemplateAttachment:
+    args: {"path":{"id":1,"filename":"x"}}
+  manufacturers.list:
+    args: {}
+  manufacturers.create:
+    args: {"body":{"name":"x"}}
+  manufacturers.get:
+    args: {"path":{"id":1}}
+  manufacturers.listModels:
+    args: {}
+  manufacturers.createModel:
+    args: {"body":{"name":"x","manufacturerId":1}}
+  manufacturers.getModel:
+    args: {"path":{"id":1}}
+  organizations.list:
+    args: {}
+  parts.create:
+    args: {"body":{"name":"x"}}
+  parts.list:
+    args: {}
+  parts.getByExternalId:
+    args: {"path":{"externalId":"x"}}
+  parts.upsertByExternalId:
+    args: {"path":{"externalId":"x"},"body":{}}
+  parts.deleteByExternalId:
+    args: {"path":{"externalId":"x"}}
+  parts.get:
+    args: {"path":{"id":1}}
+  parts.update:
+    args: {"path":{"id":1},"body":{}}
+  parts.delete:
+    args: {"path":{"id":1}}
+  parts.updateAttachment:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  parts.removeAttachment:
+    args: {"path":{"id":1,"filename":"x"}}
+  parts.updateThumbnail:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  partTransferRequests.create:
+    args: {"body":{"quantityRequested":1,"sourcePartId":1,"destinationPartId":1}}
+  partTransferRequests.list:
+    args: {}
+  partTransferRequests.get:
+    args: {"path":{"id":1}}
+  partTransferRequests.update:
+    args: {"path":{"id":1},"body":{"status":"APPROVED"}}
+  purchaseOrders.create:
+    args: {"body":{"vendorId":1,"items":[]}}
+  purchaseOrders.list:
+    args: {}
+  purchaseOrders.get:
+    args: {"path":{"id":1}}
+  purchaseOrders.update:
+    args: {"path":{"id":1},"body":{}}
+  purchaseOrders.delete:
+    args: {"path":{"id":1}}
+  purchaseOrders.updateAttachment:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  purchaseOrders.removeAttachment:
+    args: {"path":{"id":1,"filename":"x"}}
+  purchaseOrders.createCommentOnPurchaseOrder:
+    args: {"path":{"id":1},"body":{"content":"x"}}
+  purchaseOrders.listComments:
+    args: {"path":{"id":"x"}}
+  purchaseOrders.sendAsEmail:
+    args: {"path":{"id":1}}
+  purchaseOrders.fulfillFulfillment:
+    args: {"path":{"id":1},"body":{"items":[]}}
+  purchaseOrders.updateStatus:
+    args: {"path":{"id":1},"body":{"status":"APPROVED"}}
+  purchaseOrders.updateThumbnail:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  procedureTemplates.create:
+    args: {"body":{"title":"x","fields":[]}}
+  procedureTemplates.list:
+    args: {}
+  procedureTemplates.get:
+    args: {"path":{"id":1}}
+  procedureTemplates.update:
+    args: {"path":{"id":1},"body":{}}
+  procedureTemplates.delete:
+    args: {"path":{"id":1}}
+  procedureTemplateRows.update:
+    args: {"path":{"id":1},"body":{}}
+  procedureTemplateRows.delete:
+    args: {"path":{"id":1}}
+  procedureTemplateRows.removeAttachment:
+    args: {"path":{"id":1}}
+  procedureTemplateRows.updateAttachment:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  subscriptionsWebhooks.createSubscription:
+    args: {"body":{"type":"API_TOKEN_CREATED","url":"x"}}
+  subscriptionsWebhooks.getSubscription:
+    args: {"path":{"id":1}}
+  subscriptionsWebhooks.updateSubscription:
+    args: {"path":{"id":1},"body":{}}
+  subscriptionsWebhooks.removeSubscription:
+    args: {"path":{"id":1}}
+  subscriptionsWebhooks.getSecretInformation:
+    args: {"path":{"id":1}}
+  teams.create:
+    args: {"body":{"name":"x"}}
+  teams.list:
+    args: {}
+  teams.get:
+    args: {"path":{"id":1}}
+  teams.update:
+    args: {"path":{"id":1},"body":{}}
+  teams.delete:
+    args: {"path":{"id":1}}
+  teams.addUserToTeam:
+    args: {"path":{"id":1},"body":{"id":1}}
+  teams.listMembers:
+    args: {"path":{"id":1}}
+  teams.updateMember:
+    args: {"path":{"teamId":1,"userId":1},"body":{}}
+  teams.removeUserFromTeam:
+    args: {"path":{"teamId":1,"userId":1}}
+  users.create:
+    args: {"body":{"firstName":"x","lastName":"x"}}
+  users.list:
+    args: {}
+  users.get:
+    args: {"path":{"id":1}}
+  users.update:
+    args: {"path":{"id":1},"body":{}}
+  users.delete:
+    args: {"path":{"id":1}}
+  users.createDirectMessageToUser:
+    args: {"path":{"id":1},"body":{"content":"x"}}
+  vendors.create:
+    args: {"body":{"name":"x"}}
+  vendors.list:
+    args: {}
+  vendors.get:
+    args: {"path":{"id":1}}
+  vendors.update:
+    args: {"path":{"id":1},"body":{}}
+  vendors.delete:
+    args: {"path":{"id":1}}
+  vendors.updateAttachment:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  vendors.removeAttachment:
+    args: {"path":{"id":1,"filename":"x"}}
+  vendors.createContact:
+    args: {"path":{"id":1},"body":{"name":"x"}}
+  vendors.listContacts:
+    args: {"path":{"id":1}}
+  vendors.getContact:
+    args: {"path":{"id":1,"contactId":1}}
+  vendors.updateContact:
+    args: {"path":{"id":1,"contactId":1},"body":{}}
+  vendors.deleteContact:
+    args: {"path":{"id":1,"contactId":1}}
+  vendors.updateThumbnail:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  workOrders.create:
+    args: {"body":{"title":"x"}}
+  workOrders.list:
+    args: {}
+  workOrders.getByExternalId:
+    args: {"path":{"externalId":"x"}}
+  workOrders.upsertByExternalId:
+    args: {"path":{"externalId":"x"},"body":{}}
+  workOrders.deleteByExternalId:
+    args: {"path":{"externalId":"x"}}
+  workOrders.get:
+    args: {"path":{"id":1}}
+  workOrders.update:
+    args: {"path":{"id":1},"body":{}}
+  workOrders.delete:
+    args: {"path":{"id":1}}
+  workOrders.updateAttachment:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  workOrders.removeAttachment:
+    args: {"path":{"id":1,"filename":"x"}}
+  workOrders.createCommentOnWorkOrder:
+    args: {"path":{"id":1},"body":{"content":"x"}}
+  workOrders.listComments:
+    args: {"path":{"id":"x"}}
+  workOrders.createCostOnWorkOrder:
+    args: {"path":{"id":1},"body":{"type":"EXPENSE","costType":"LABOR","costPerUnit":1}}
+  workOrders.getCostsInformation:
+    args: {"path":{"id":1}}
+  workOrders.sendAsEmail:
+    args: {"path":{"id":1},"body":{}}
+  workOrders.updatePartStatus:
+    args: {"path":{"id":1},"body":{"partStatus":"NO_PARTS"}}
+  workOrders.detachProcedureFromWorkOrder:
+    args: {"path":{"id":1}}
+  workOrders.deleteProcedureFieldAttachment:
+    args: {"path":{"id":1,"index":1}}
+  workOrders.updateProcedureFieldAttachment:
+    args: {"path":{"id":1,"index":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  workOrders.updateStatus:
+    args: {"path":{"id":1},"body":{"status":"OPEN"}}
+  workOrders.listSubWorkOrders:
+    args: {"path":{"id":"x"}}
+  workOrders.updateThumbnail:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  workPermits.sign:
+    args: {"path":{"id":1},"body":{"externalLinkUuid":"x","signerName":"x"}}
+  workRequests.create:
+    args: {"body":{"title":"x"}}
+  workRequests.list:
+    args: {}
+  workRequests.getByExternalId:
+    args: {"path":{"externalId":"x"}}
+  workRequests.upsertByExternalId:
+    args: {"path":{"externalId":"x"},"body":{}}
+  workRequests.deleteByExternalId:
+    args: {"path":{"externalId":"x"}}
+  workRequests.get:
+    args: {"path":{"id":1}}
+  workRequests.delete:
+    args: {"path":{"id":1}}
+  workRequests.update:
+    args: {"path":{"id":1},"body":{}}
+  workRequests.updateAttachment:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  workRequests.removeAttachment:
+    args: {"path":{"id":1,"filename":"x"}}
+  workRequests.updateThumbnail:
+    args: {"path":{"id":1,"filename":"x"},"body":{"file":{"base64":"Zg==","filename":"maintainx-fixture.bin","contentType":"application/octet-stream"}}}
+  users.setWorkShifts:
+    args: {"body":{"workShifts":[]}}
+  customFields.create:
+    args: {"path":{"entity":"assets"},"body":{"fields":[]}}
+  customFields.get:
+    args: {"path":{"entity":"assets"}}
+  customFields.updateEditCustomField:
+    args: {"path":{"id":1,"entity":"assets"},"body":{"field":{}}}
+  customFields.delete:
+    args: {"path":{"id":1,"entity":"assets"}}
+  rootCauseAnalysisReports.list:
+    args: {}
+  rootCauseAnalysisReports.get:
+    args: {"path":{"id":1}}
+  rotationSchedules.list:
+    args: {}
+  rotationSchedules.create:
+    args: {"body":{"name":"x","startDate":"2024-01-01T00:00:00.000Z","days":[{"dayIndex":1,"dayType":"WORKING","seconds":1}],"userIds":[]}}
+  rotationSchedules.get:
+    args: {"path":{"id":1}}
+  rotationSchedules.delete:
+    args: {"path":{"id":1}}
+  rotationSchedules.update:
+    args: {"path":{"id":1},"body":{}}
+  rotationSchedules.listAssignedUsers:
+    args: {"path":{"id":1}}
+  workRequestPortals.create:
+    args: {"body":{"title":"x"}}
+  workRequestPortals.list:
+    args: {}
+  workRequestPortals.get:
+    args: {"path":{"id":1}}
+  workRequestPortals.update:
+    args: {"path":{"id":1},"body":{}}
+  workRequestPortals.delete:
+    args: {"path":{"id":1}}
+  customers.list:
+    args: {}
+  customers.create:
+    args: {"body":{"name":"x"}}
+  customers.get:
+    args: {"path":{"id":1}}
+  customers.update:
+    args: {"path":{"id":1},"body":{}}

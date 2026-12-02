@@ -472,6 +472,7 @@ export const BaseProviders = [
 	'mailcoach',
 	'mailsso',
 	'mailtrap',
+	'maintainx',
 	'make',
 	'mapbox',
 	'maritime',
@@ -1330,6 +1331,7 @@ export const ProviderDisplayNames = {
 	mailcoach: 'Mailcoach',
 	mailsso: 'Mails.so',
 	mailtrap: 'Mailtrap',
+	maintainx: 'MaintainX',
 	make: 'Make',
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
@@ -2195,6 +2197,7 @@ export type AllProviders =
 	| 'mailcoach'
 	| 'mailsso'
 	| 'mailtrap'
+	| 'maintainx'
 	| 'make'
 	| 'mapbox'
 	| 'maritime'
