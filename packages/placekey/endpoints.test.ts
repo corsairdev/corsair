@@ -223,6 +223,32 @@ describe('placekeys.bulk', () => {
 		).rejects.toThrow();
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
+
+	it('refuses queries from two countries in one batch', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			client().placekeys.bulk({
+				queries: [
+					{ ...ADDRESS, isoCountryCode: 'us' },
+					{ ...ADDRESS, isoCountryCode: 'CA' },
+				],
+			}),
+		).rejects.toThrow(/one isoCountryCode/);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('accepts one country in any case, mixed with coordinate-only queries', async () => {
+		mockFetch([]);
+		await expect(
+			client().placekeys.bulk({
+				queries: [
+					{ ...ADDRESS, isoCountryCode: 'us' },
+					{ ...ADDRESS, isoCountryCode: 'US' },
+					{ latitude: 37.7371, longitude: -122.44283 },
+				],
+			}),
+		).resolves.toEqual([]);
+	});
 });
 
 describe('errors', () => {

@@ -149,8 +149,22 @@ export const PlacekeysBulkInputSchema = z.object({
 		.min(1)
 		.max(100)
 		.describe(
-			'Up to 100 queries. Placekey asks that they share one isoCountryCode.',
-		),
+			'Up to 100 queries, all with the same isoCountryCode (queries without one are fine).',
+		)
+		.superRefine((queries, issue) => {
+			// The bulk route takes one country per batch.
+			const countries = new Set(
+				queries
+					.map((query) => query.isoCountryCode?.toUpperCase())
+					.filter((code): code is string => code !== undefined),
+			);
+			if (countries.size > 1) {
+				issue.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: `Placekey takes one isoCountryCode per bulk call; split these queries by country (${[...countries].join(', ')}).`,
+				});
+			}
+		}),
 	fields: FieldsSchema,
 });
 
