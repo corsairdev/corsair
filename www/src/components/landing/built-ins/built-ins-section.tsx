@@ -1,7 +1,7 @@
 import { BUILT_INS } from '@/lib/home-content';
 import { PlusCorner } from '../icons';
 
-/** Issues, CRM, files and Postgres: apps every MCP URL comes with (lug.dev's "Built-in apps"). */
+/** Files and Postgres: apps every MCP URL comes with (lug.dev's "Built-in apps"). */
 export function BuiltInsSection() {
 	return (
 		<section
@@ -19,17 +19,17 @@ export function BuiltInsSection() {
 						className="text-[clamp(1.75rem,3.8vw,2.75rem)] font-light leading-[1.12] tracking-[-0.02em] text-[#1c1c1c]"
 					>
 						<span className="font-[family-name:var(--landing-font-serif)]">
-							Issues, a CRM and files,
+							Your files and databases,
 						</span>{' '}
-						<span className="text-[#4a38f5]">no extra seats</span>
+						<span className="text-[#4a38f5]">in one place</span>
 					</h2>
 					<p className="max-w-[560px] text-base leading-relaxed text-[#1c1c1c99] md:text-[17px]">
-						Every MCP URL comes with them, and your agents keep them up to date.
-						Add your own Postgres and files too.
+						Every MCP URL comes with a file store your agents read and save to.
+						Add your own Postgres too.
 					</p>
 				</div>
 
-				<div className="relative mx-auto grid max-w-[1100px] border border-[#1c1c1c1a] bg-white sm:grid-cols-2 lg:grid-cols-4">
+				<div className="relative mx-auto grid max-w-[760px] border border-[#1c1c1c1a] bg-white sm:grid-cols-2">
 					{(
 						[
 							'-left-[7px] -top-[7px]',
@@ -45,7 +45,7 @@ export function BuiltInsSection() {
 					{BUILT_INS.map((item, i) => (
 						<div
 							key={item.id}
-							className={`flex flex-col gap-2 p-6 ${i > 0 ? 'border-t border-[#1c1c1c1a] sm:border-t-0 sm:border-l' : ''} ${i === 2 ? 'sm:border-l-0 sm:border-t lg:border-t-0 lg:border-l' : ''} ${i === 3 ? 'sm:border-t lg:border-t-0' : ''}`}
+							className={`flex flex-col gap-2 p-6 ${i > 0 ? 'border-t border-[#1c1c1c1a] sm:border-t-0 sm:border-l' : ''}`}
 						>
 							<p className="font-[family-name:var(--landing-font-mono)] text-[11px] font-medium uppercase tracking-[0.06em] text-[#4a38f5]">
 								{item.name}
