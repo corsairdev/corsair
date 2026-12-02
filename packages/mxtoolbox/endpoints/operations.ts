@@ -27,14 +27,17 @@ async function saveLookup(
 	ctx: MxtoolboxContext,
 	command: string,
 	argument: string,
+	port: string | undefined,
 	result: LookupResult,
 ) {
 	const table = ctx.database ? ctx.db?.lookups : undefined;
 	if (!table) return;
 	const row = MxLookupEntity.safeParse({
-		id: `${command}:${argument}`,
+		// '#' never appears in a host, IP or dkim selector, so ids can't collide.
+		id: port ? `${command}:${argument}#${port}` : `${command}:${argument}`,
 		command,
 		argument,
+		port,
 		failed: count(result.Failed),
 		warnings: count(result.Warnings),
 		passed: count(result.Passed),
@@ -87,7 +90,7 @@ async function runLookup(
 		{ argument, port },
 		LookupResultSchema,
 	);
-	await saveLookup(ctx, command, argument, result);
+	await saveLookup(ctx, command, argument, port, result);
 	await logEventFromContext(
 		ctx,
 		`mxtoolbox.lookup.${command}`,

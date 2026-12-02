@@ -116,6 +116,7 @@ live(
 		} catch (error) {
 			const status = (error as { status?: number }).status;
 			log('lookup.tcp', `HTTP ${status} ${(error as Error).message}`);
+			expect([400, 401, 403, 429]).toContain(status);
 		}
 
 		const monitors = await api.monitors.list({});

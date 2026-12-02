@@ -173,7 +173,25 @@ export const LookupArgumentInputSchema = z.object({
 });
 
 export const LookupRunInputSchema = LookupArgumentInputSchema.extend({
-	command: LookupCommandSchema.describe('Lookup type, e.g. mx, spf, dns.'),
+	command: LookupCommandSchema.describe(
+		'Lookup type, e.g. mx, spf, dns. tcp needs port; dkim needs argument domain:selector.',
+	),
+}).superRefine((value, issue) => {
+	// MXToolbox can't run these without the extra value, but still counts the call.
+	if (value.command === 'tcp' && !value.port) {
+		issue.addIssue({
+			code: z.ZodIssueCode.custom,
+			path: ['port'],
+			message: 'tcp needs a port, e.g. 25 or 443.',
+		});
+	}
+	if (value.command === 'dkim' && !/^[^:]+:[^:]+$/.test(value.argument)) {
+		issue.addIssue({
+			code: z.ZodIssueCode.custom,
+			path: ['argument'],
+			message: 'dkim needs domain:selector, e.g. example.com:google.',
+		});
+	}
 });
 
 export const LookupDkimInputSchema = z.object({

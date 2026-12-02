@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair';
+import { lookupTcp } from './endpoints/operations';
 import { mxtoolbox, mxtoolboxEndpointSchemas } from './index';
 
 const KEY = '00000000-1111-2222-3333-444444444444';
@@ -82,7 +83,7 @@ afterEach(() => jest.restoreAllMocks());
 function mockFetch(body: unknown, status = 200) {
 	return jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValue(Response.json(body, { status }));
+		.mockImplementation(async () => Response.json(body, { status }));
 }
 
 function lastCall(fetchMock: jest.SpyInstance) {
@@ -186,6 +187,69 @@ describe('mxtoolbox lookups', () => {
 		await expect(
 			client().lookup.run({ command: 'nope', argument: 'x' } as never),
 		).rejects.toThrow();
+	});
+});
+
+describe('mxtoolbox lookup.run checks command-specific values', () => {
+	it('refuses tcp without a port and dkim without a selector, before any call', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			client().lookup.run({ command: 'tcp', argument: 'mail.example.com' }),
+		).rejects.toThrow(/port/);
+		await expect(
+			client().lookup.run({ command: 'dkim', argument: 'example.com' }),
+		).rejects.toThrow(/domain:selector/);
+		expect(fetchMock).not.toHaveBeenCalled();
+		fetchMock.mockRestore();
+	});
+
+	it('sends tcp with a port and dkim as domain:selector', async () => {
+		const fetchMock = mockFetch(MX_RESULT);
+		await client().lookup.run({
+			command: 'tcp',
+			argument: 'mail.example.com',
+			port: '587',
+		});
+		expect(lastCall(fetchMock).url.searchParams.get('port')).toBe('587');
+		await client().lookup.run({
+			command: 'dkim',
+			argument: 'example.com:google',
+		});
+		expect(lastCall(fetchMock).url.searchParams.get('argument')).toBe(
+			'example.com:google',
+		);
+	});
+});
+
+describe('mxtoolbox lookup rows', () => {
+	it('keeps one row per host and port for tcp', async () => {
+		jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+		const upsertByEntityId = jest.fn(
+			async (_id: string, _row: Record<string, unknown>) => undefined,
+		);
+		const ctx = {
+			key: KEY,
+			database: {},
+			db: { lookups: { upsertByEntityId } },
+			$getAccountId: async () => {
+				throw new Error('no account in this test');
+			},
+		} as unknown as Parameters<typeof lookupTcp>[0];
+		mockFetch(MX_RESULT);
+		await lookupTcp(ctx, { argument: 'mail.example.com', port: '25' });
+		await lookupTcp(ctx, { argument: 'mail.example.com', port: '587' });
+		await lookupTcp(ctx, { argument: 'mail.example.com', port: '25' });
+		const ids = upsertByEntityId.mock.calls.map((call) => call[0]);
+		expect(ids).toEqual([
+			'tcp:mail.example.com#25',
+			'tcp:mail.example.com#587',
+			'tcp:mail.example.com#25',
+		]);
+		expect(upsertByEntityId).toHaveBeenLastCalledWith(
+			'tcp:mail.example.com#25',
+			expect.objectContaining({ argument: 'mail.example.com', port: '25' }),
+		);
+		jest.restoreAllMocks();
 	});
 });
 
