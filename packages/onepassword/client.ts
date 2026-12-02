@@ -25,9 +25,11 @@ export async function makeOnePasswordRequest<T>(
 		// heterogeneous field shapes (strings, objects, arrays) that vary by item category.
 		body?: Record<string, unknown>;
 		query?: Record<string, string | number | boolean | undefined>;
+		/** Resolve with the raw bytes ({ bytes, contentType }) instead of JSON. */
+		responseType?: 'binary';
 	} = {},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	const { method = 'GET', body, query, responseType } = options;
 
 	// Only called with a Connect server URL; without one the plugin uses the
 	// service account path (sdk-client.ts) instead.
@@ -59,6 +61,7 @@ export async function makeOnePasswordRequest<T>(
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
 		query: method === 'GET' ? query : undefined,
+		...(responseType ? { responseType } : {}),
 	};
 
 	try {
