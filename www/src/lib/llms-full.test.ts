@@ -257,11 +257,15 @@ describe('inline marks', () => {
 		const defs = [{ _key: 'l', _type: 'link', href: 'https://x.dev' }];
 		assert.equal(
 			inline([{ text: 'one\n\ntwo', marks: ['code', 'l'] }], defs),
-			'[`one two`](https://x.dev)',
+			'[`one  two`](https://x.dev)',
 		);
 		assert.equal(
 			inline([{ text: 'a\n2. b', marks: ['code'] }, { text: ' suffix' }]),
 			'`a 2. b` suffix',
+		);
+		assert.equal(
+			inline([{ text: 'a\n b', marks: ['code'] }, { text: ' suffix' }]),
+			'`a  b` suffix',
 		);
 	});
 

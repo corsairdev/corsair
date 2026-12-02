@@ -48,7 +48,7 @@ function wrap(text: string, mark: (inner: string) => string): string {
 function codeSpan(code: string): string {
 	// Markdown reads a line break in a code span as a space, and a blank line or
 	// a list marker at a line start would end the span.
-	const text = code.replace(/\s*\n\s*/g, ' ');
+	const text = code.replace(/\r?\n/g, ' ');
 	if (!text.includes('`')) return `\`${text}\``;
 	const fence = '`'.repeat(longestBacktickRun(text) + 1);
 	return `${fence} ${text} ${fence}`;
