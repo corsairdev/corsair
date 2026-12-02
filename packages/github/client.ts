@@ -7,16 +7,98 @@ import {
 } from './utils';
 
 export class GithubAPIError extends Error {
+	// The HTTP status, status text, GitHub's body and Retry-After, the fields
+	// corsair/http's ApiError carries, so a host that sorts errors by them (the
+	// provider refused, not the host failed) can tell this one apart. Set only
+	// for an HTTP answer; `code` keeps the status for existing callers.
+	declare readonly status?: number;
+	declare readonly statusText?: string;
+	declare readonly body?: unknown;
+	declare readonly retryAfter?: number;
+
 	constructor(
 		message: string,
 		public readonly code?: number,
+		/** GitHub's documentation link for this error, when it sent one. */
+		public readonly documentationUrl?: string,
+		response?: { statusText?: string; body?: unknown; retryAfter?: number },
 	) {
 		super(message);
 		this.name = 'GithubAPIError';
+		if (code !== undefined) {
+			Object.assign(this, {
+				status: code,
+				statusText: response?.statusText,
+				body: response?.body,
+				...(response?.retryAfter !== undefined
+					? { retryAfter: response.retryAfter }
+					: {}),
+			});
+		}
 	}
 }
 
 const GITHUB_API_BASE = 'https://api.github.com';
+
+// GitHub answers a call the app or token cannot make with 403 and this message:
+// "Resource not accessible by integration" (a GitHub App) or "... by personal
+// access token". Alone it reads as a bare "Forbidden", which leaves an agent
+// nothing to tell the person.
+const NOT_ACCESSIBLE =
+	/resource not accessible by (integration|personal access token)/i;
+const NOT_ACCESSIBLE_HINT =
+	"The GitHub App or token behind this connection can't do this on this repository: it isn't installed on the account that owns the repository, its installation leaves this repository out, or it lacks the permission this call needs. Add the repository to the app's installation (GitHub Settings → Applications → Installed GitHub Apps → Configure, or the organization's settings), then try again.";
+
+function describeFieldError(entry: unknown): string | undefined {
+	if (typeof entry === 'string') return entry;
+	if (!entry || typeof entry !== 'object') return undefined;
+	const { message, field, code } = entry as Record<string, unknown>;
+	if (typeof message === 'string' && message.trim()) return message.trim();
+	const parts = [field, code].filter(
+		(part): part is string => typeof part === 'string' && part.length > 0,
+	);
+	return parts.length ? parts.join(' ') : undefined;
+}
+
+/**
+ * Builds the error message from GitHub's own body, `{ message, errors?,
+ * documentation_url? }`, so the reason reaches the caller and not only the
+ * status text.
+ */
+export function describeGithubError(
+	status: number,
+	statusText: string | undefined,
+	body: unknown,
+): { message: string; documentationUrl?: string } {
+	const record =
+		body && typeof body === 'object'
+			? (body as Record<string, unknown>)
+			: undefined;
+	const detail =
+		typeof record?.message === 'string'
+			? record.message.trim()
+			: typeof body === 'string'
+				? body.trim().slice(0, 300)
+				: '';
+	const fieldErrors = Array.isArray(record?.errors)
+		? record.errors
+				.map(describeFieldError)
+				.filter((entry): entry is string => Boolean(entry))
+		: [];
+
+	let message = `GitHub ${status}${statusText ? ` ${statusText}` : ''}`;
+	if (detail) message += `: ${detail}`;
+	if (fieldErrors.length > 0) message += ` (${fieldErrors.join('; ')})`;
+	if (status === 403 && NOT_ACCESSIBLE.test(detail)) {
+		message += `. ${NOT_ACCESSIBLE_HINT}`;
+	}
+
+	const documentationUrl =
+		typeof record?.documentation_url === 'string'
+			? record.documentation_url
+			: undefined;
+	return { message, documentationUrl };
+}
 
 type GithubRequestOptions = {
 	method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -82,10 +164,27 @@ async function makeGithubRequestWithToken<T>(
 			'status' in error &&
 			typeof error.status === 'number'
 		) {
-			throw new GithubAPIError(
-				error instanceof Error ? error.message : 'GitHub API error',
+			const statusText =
+				'statusText' in error && typeof error.statusText === 'string'
+					? error.statusText
+					: error instanceof Error
+						? error.message
+						: undefined;
+			const body = 'body' in error ? error.body : undefined;
+			const { message, documentationUrl } = describeGithubError(
 				error.status,
+				statusText,
+				body,
 			);
+			const retryAfter =
+				'retryAfter' in error && typeof error.retryAfter === 'number'
+					? error.retryAfter
+					: undefined;
+			throw new GithubAPIError(message, error.status, documentationUrl, {
+				statusText,
+				body,
+				retryAfter,
+			});
 		}
 		throw new GithubAPIError(
 			error instanceof Error ? error.message : 'Unknown error',
