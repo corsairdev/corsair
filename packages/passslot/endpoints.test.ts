@@ -2,6 +2,7 @@ import { ApiError, request } from 'corsair/http';
 import type { PassslotContext } from './context';
 import {
 	passslotEndpointsNested as endpoints,
+	passslotEndpointMeta,
 	passslotEndpointSchemas,
 } from './endpoints';
 
@@ -461,6 +462,50 @@ it('can retry local cleanup after a successful provider delete', async () => {
 	expect(ctx.db.records.deleteByEntityId).toHaveBeenNthCalledWith(
 		2,
 		'template:1',
+	);
+});
+
+it('keeps the provider 404 when local cleanup also fails', async () => {
+	const ctx = context();
+	const absent = new ApiError(
+		{ method: 'DELETE', url: '/v1/templates/{id}' },
+		{
+			url: 'https://api.passslot.com/v1/templates/1',
+			status: 404,
+			statusText: 'Not found',
+			ok: false,
+			body: undefined,
+		},
+		'Not found',
+	);
+	mockRequest.mockRejectedValueOnce(absent);
+	jest
+		.mocked(ctx.db.records.deleteByEntityId)
+		.mockRejectedValueOnce(new Error('Test DB failure'));
+	const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+	await expect(endpoints.templates.delete(ctx, { id: 1 })).rejects.toBe(absent);
+	expect(ctx.db.records.deleteByEntityId).toHaveBeenCalledWith('template:1');
+	warn.mockRestore();
+});
+
+it('saves a pass under the request type when the response type is empty', async () => {
+	const ctx = context();
+	mockRequest.mockResolvedValue([
+		{ serialNumber: 'S', passType: '', passTypeIdentifier: '' },
+	]);
+	await endpoints.passes.byPassType(ctx, { passTypeIdentifier: 'pass.test' });
+	expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith(
+		'pass:pass.test:S',
+		{ id: 'S', name: undefined },
+	);
+});
+
+it('marks template changes that PassSlot pushes to passes as destructive', () => {
+	expect(passslotEndpointMeta['templates.update'].riskLevel).toBe(
+		'destructive',
+	);
+	expect(passslotEndpointMeta['templateImages.set'].riskLevel).toBe(
+		'destructive',
 	);
 });
 

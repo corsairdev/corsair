@@ -93,10 +93,11 @@ async function saveRecords(
 		if (!row.success) continue;
 		const id = kind === 'pass' ? row.data.serialNumber : row.data.id;
 		if (id === undefined) continue;
+		// An empty type string is treated like a missing one, so the row keeps the request's type.
 		const entityId = recordKey(
 			kind,
 			id,
-			row.data.passTypeIdentifier ?? row.data.passType ?? passType,
+			row.data.passTypeIdentifier || row.data.passType || passType,
 		);
 		try {
 			await table.upsertByEntityId(entityId, {
@@ -164,7 +165,10 @@ export function operation<I extends z.ZodObject, O extends z.ZodType>(
 			...(options.binary || options.empty ? { responseType: 'binary' } : {}),
 		}).catch(async (error: unknown) => {
 			if (entityId && error instanceof ApiError && error.status === 404)
-				await removeLocal();
+				// The caller still gets the provider's ApiError (status, retry timing) if cleanup fails.
+				await removeLocal().catch(() =>
+					console.warn('Failed to remove the local PassSlot record'),
+				);
 			throw error;
 		});
 		const result = output.safeParse(
