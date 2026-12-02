@@ -1,0 +1,38 @@
+displayName: MXToolbox
+description: MXToolbox DNS, email authentication, blacklist and network lookups, plus the monitors and usage of an MXToolbox account.
+domain: mxtoolbox.com
+recommendedAuth: api_key
+overviewNote: |
+  Get the API key at mxtoolbox.com > Account > API. It is a UUID sent as the plain Authorization header (no Bearer). Limits are per day and reset at 00:00 UTC: a Free key has 64 DNS lookups a day. Network lookups (blacklist, http, https, ping, smtp, tcp, trace) use a separate network quota: on 12-02 a Free key ran blacklist, ping and trace but got 429 for http, https, smtp and tcp. Monitors need a paid plan. When a quota runs out MXToolbox answers HTTP 429 "API limit exceeded"; the plugin does not retry it. Every lookup returns the full result: passed, warning, failed and timed-out checks, the records found (Information) and the DNS transcript. The local database keeps only the counts per command and argument, and the monitors list.
+examples:
+  read:
+    path: lookup.mx
+    title: Find the mail servers of a domain
+    args:
+      argument: example.com
+apiNotes:
+  lookup.run: |
+    GET /api/v1/Lookup/{command}/?argument=... Use it for any command; the per-command operations below call the same route.
+  lookup.dkim: |
+    Sends argument=domain:selector. Both parts are required.
+  lookup.tcp: |
+    Sends argument and port; MXToolbox needs the port for tcp.
+  lookup.arin: |
+    Listed in the MXToolbox command list, but a Free key gets HTTP 400 "Command is not allowed - arin".
+  monitors.list: |
+    GET /api/v1/Monitor with optional command, name and tag filters. A Free account has no monitors and gets [].
+  monitors.get: |
+    GET /api/v1/Monitor/{MonitorUID}. Answers an array with the one monitor; an unknown id is HTTP 404.
+  usage.get: |
+    GET /api/v1/Usage. DnsRequests/DnsMax and NetworkRequests/NetworkMax for the day.
+apiExamples:
+  lookup.mx:
+    call: "{ argument: 'example.com' }"
+  lookup.dkim:
+    call: "{ domain: 'google.com', selector: '20230601' }"
+  lookup.run:
+    call: "{ command: 'spf', argument: 'example.com' }"
+  monitors.list:
+    call: "{ tag: 'production' }"
+  usage.get:
+    call: "{}"
