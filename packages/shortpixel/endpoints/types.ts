@@ -254,7 +254,12 @@ export const ImagesOptimizeSyncInputSchema = OptimizeOptionsSchema.extend({
  */
 function isBase64(value: string): boolean {
 	const compact = value.replace(/\s+/g, '');
-	return /^[A-Za-z0-9+/_-]+={0,2}$/.test(compact) && compact.length % 4 !== 1;
+	if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(compact)) return false;
+	// Padded values come in whole groups of four; unpadded ones can't end
+	// with a single leftover character.
+	return compact.endsWith('=')
+		? compact.length % 4 === 0
+		: compact.length % 4 !== 1;
 }
 
 export const ImagesUploadInputSchema = OptimizeOptionsSchema.extend({

@@ -206,6 +206,7 @@ describe('Reducer API', () => {
 		['a data: URL', 'data:image/png;base64,AQID'],
 		['text that is not base64', 'not base64!!'],
 		['a truncated value', 'AQIDB'],
+		['a truncated value with padding', 'AQIDB='],
 	])('images.upload refuses %s before spending a credit', async (_, value) => {
 		const fetchMock = jest.spyOn(globalThis, 'fetch');
 		await expect(
@@ -216,11 +217,15 @@ describe('Reducer API', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
-	it('images.upload accepts URL-safe and line-wrapped base64', async () => {
+	it.each([
+		['URL-safe, line-wrapped', 'AQID\nBAUG-_8='],
+		['unpadded', 'AQ'],
+		['padded', 'AQ=='],
+	])('images.upload accepts %s base64', async (_, value) => {
 		mockFetch([OPTIMIZED]);
 		await expect(
 			client().images.upload({
-				files: [{ filename: 'a.png', contentBase64: 'AQID\nBAUG-_8=' }],
+				files: [{ filename: 'a.png', contentBase64: value }],
 			}),
 		).resolves.toBeDefined();
 	});
