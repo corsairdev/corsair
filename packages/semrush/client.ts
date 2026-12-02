@@ -14,7 +14,7 @@ import { ApiError, request } from 'corsair/http';
 export const SEMRUSH_API_BASE = 'https://api.semrush.com/apis/v4';
 export const SEMRUSH_PROJECTS_API_BASE = `${SEMRUSH_API_BASE}/projects/v1`;
 
-export type SemrushHttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export type SemrushHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type SemrushQueryPrimitive = string | number | boolean;
 export type SemrushQueryValue =
@@ -39,7 +39,9 @@ export class SemrushAPIError extends Error {
 export type SemrushRequestOptions = {
 	base?: string;
 	method?: SemrushHttpMethod;
-	body?: { domain: string; project_name: string } | { project_name?: string };
+	// JSON body; some v4 DELETE routes (Position Tracking keywords/competitors/tags,
+	// GBP posts) take one too.
+	body?: Record<string, unknown>;
 	query?: SemrushQueryParams;
 };
 
@@ -159,8 +161,9 @@ export async function makeSemrushRequest<T>(
 	const requestOptions: ApiRequestOptions = {
 		method,
 		url: endpoint,
-		body: method === 'GET' || method === 'DELETE' ? undefined : options.body,
-		query: method === 'GET' ? serializeSemrushQuery(options.query) : undefined,
+		body: method === 'GET' ? undefined : options.body,
+		// Writes take query parameters too (update_mask, validate_only, project_id).
+		query: serializeSemrushQuery(options.query),
 		mediaType:
 			options.body === undefined
 				? undefined

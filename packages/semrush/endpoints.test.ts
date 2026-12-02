@@ -6,6 +6,7 @@ import {
 	SEMRUSH_PROJECTS_API_BASE,
 	SemrushAPIError,
 } from './client';
+import { semrushExtendedEndpointMeta } from './endpoints/extended-registry';
 import { SemrushValidationError } from './endpoints/helpers';
 import { errorHandlers } from './error-handlers';
 import type { SemrushContext } from './index';
@@ -93,7 +94,7 @@ const sampleDeleteResponse = {
 };
 
 describe('Semrush plugin metadata and shape', () => {
-	it('exposes all 69 documented Semrush API v4 operations and no webhooks', () => {
+	it('exposes all 211 documented Semrush API v4 operations and no webhooks', () => {
 		const plugin = semrush();
 		const meta = plugin.endpointMeta;
 		expect(meta).toBeDefined();
@@ -101,7 +102,7 @@ describe('Semrush plugin metadata and shape', () => {
 		const entries = Object.entries(meta);
 		const paths = entries.map(([path]) => path);
 
-		expect(paths).toHaveLength(69);
+		expect(paths).toHaveLength(211);
 		expect(paths).toEqual(
 			expect.arrayContaining([
 				'projects.list',
@@ -127,6 +128,8 @@ describe('Semrush plugin metadata and shape', () => {
 		const writePaths = new Set(['projects.create', 'projects.update']);
 		const destructivePaths = new Set(['projects.delete']);
 		for (const [path, info] of entries) {
+			// Risk levels of the generated areas are checked in extended.test.ts.
+			if (path in semrushExtendedEndpointMeta) continue;
 			if (destructivePaths.has(path)) {
 				expect(info.riskLevel).toBe('destructive');
 				expect(info.irreversible).toBe(true);
@@ -389,7 +392,19 @@ describe('Semrush schema boundary and validation regressions', () => {
 		});
 		expect(parsed.data).toMatchObject({ extra_field: 'kept' });
 
-		mockRequest.mockResolvedValue({ meta: { success: true }, data: {} });
+		// Missing or null fields are accepted; a field of the wrong type is not.
+		mockRequest.mockResolvedValue({
+			meta: { success: true },
+			data: { project_id: null, domain_unicode: null },
+		});
+		await expect(
+			endpoints.projects.get(mockCtx, { project_id: 643526670283248 }),
+		).resolves.toMatchObject({ data: { project_id: null } });
+
+		mockRequest.mockResolvedValue({
+			meta: { success: true },
+			data: { project_id: 'not-a-number' },
+		});
 		await expect(
 			endpoints.projects.get(mockCtx, { project_id: 643526670283248 }),
 		).rejects.toBeInstanceOf(SemrushValidationError);
@@ -2145,7 +2160,7 @@ describe('Semrush v4 Keyword, Backlinks, and Domain Analytics endpoints', () => 
 	});
 
 	it('rejects malformed v4 responses with kind=output while accepting documented empty keyword arrays and sparse fields', async () => {
-		mockRequest.mockResolvedValueOnce({ meta: baseMeta, data: {} });
+		mockRequest.mockResolvedValueOnce({ meta: baseMeta, data: [] });
 		const caught = await endpoints.keywords
 			.metrics(mockCtx, { keyword: 'seo', country: 'US' })
 			.catch((e: unknown) => e);

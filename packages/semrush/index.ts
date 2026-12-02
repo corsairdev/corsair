@@ -24,6 +24,11 @@ import {
 	Projects,
 	ShoppingAds,
 } from './endpoints';
+import {
+	semrushExtendedEndpointMeta,
+	semrushExtendedEndpointSchemas,
+	semrushExtendedEndpointsNested,
+} from './endpoints/extended-registry';
 import type {
 	SemrushEndpointInputs,
 	SemrushEndpointKey,
@@ -152,6 +157,7 @@ const semrushEndpointsNested = {
 		keywordMonthly: ShoppingAds.keywordMonthly,
 		keywordMonthlyTotal: ShoppingAds.keywordMonthlyTotal,
 	},
+	...semrushExtendedEndpointsNested,
 } as const;
 
 const semrushWebhooksNested = {} as const;
@@ -456,6 +462,8 @@ export const semrushEndpointSchemas = {
 		input: SemrushEndpointInputSchemas.shoppingAdsKeywordMonthlyTotal,
 		output: SemrushEndpointOutputSchemas.shoppingAdsKeywordMonthlyTotal,
 	},
+
+	...semrushExtendedEndpointSchemas,
 } as const satisfies RequiredPluginEndpointSchemas<
 	typeof semrushEndpointsNested
 >;
@@ -821,6 +829,8 @@ const semrushEndpointMeta = {
 		description:
 			'Get the total count of monthly Shopping product ads for a keyword',
 	},
+
+	...semrushExtendedEndpointMeta,
 } as const satisfies RequiredPluginEndpointMeta<typeof semrushEndpointsNested>;
 
 const defaultAuthType = 'api_key' satisfies AuthTypes;

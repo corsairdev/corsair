@@ -1,4 +1,8 @@
 import type { z } from 'zod';
+import {
+	SemrushExtendedInputSchemas,
+	SemrushExtendedOutputSchemas,
+} from './extended-types';
 import * as backlinks from './schemas/backlinks';
 import * as common from './schemas/common';
 import * as domainAnalytics from './schemas/domain-analytics';
@@ -142,6 +146,9 @@ export const SemrushEndpointInputSchemas = {
 	shoppingAdsKeywordMonthly: shoppingAds.ShoppingAdsKeywordMonthlyInputSchema,
 	shoppingAdsKeywordMonthlyTotal:
 		shoppingAds.ShoppingAdsKeywordMonthlyTotalInputSchema,
+
+	// Position Tracking, Site Audit, Traffic & Market, Local, Map Rank Tracker, Enterprise (142)
+	...SemrushExtendedInputSchemas,
 } as const;
 
 export const SemrushEndpointOutputSchemas = {
@@ -251,6 +258,8 @@ export const SemrushEndpointOutputSchemas = {
 		shoppingAds.ShoppingAdsOverviewTrendMonthlyOutputSchema,
 	shoppingAdsKeywordMonthly: shoppingAds.ShoppingAdsKeywordMonthlyOutputSchema,
 	shoppingAdsKeywordMonthlyTotal: common.SemrushTotalOutputSchema,
+
+	...SemrushExtendedOutputSchemas,
 } as const;
 
 export type SemrushEndpointKey = keyof typeof SemrushEndpointInputSchemas;

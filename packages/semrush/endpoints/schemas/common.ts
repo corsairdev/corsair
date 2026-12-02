@@ -47,16 +47,16 @@ export type ResponseFormat = z.infer<typeof ResponseFormatSchema>;
 export const SemrushStringListSchema = z.array(NonEmptyStringSchema).min(1);
 
 export const MoneyValueSchema = z.looseObject({
-	value: z.number(),
-	currency: z.string(),
+	value: z.number().nullish(),
+	currency: z.string().nullish(),
 });
 
 export type MoneyValue = z.infer<typeof MoneyValueSchema>;
 
 export const SemrushResponseMetaSchema = z.looseObject({
-	request_id: z.string(),
-	status_code: z.number().int(),
-	success: z.boolean(),
+	request_id: z.string().nullish(),
+	status_code: z.number().int().nullish(),
+	success: z.boolean().nullish(),
 });
 
 export type SemrushResponseMeta = z.infer<typeof SemrushResponseMetaSchema>;
@@ -70,7 +70,7 @@ export function semrushEnvelope<TData extends z.ZodType>(dataSchema: TData) {
 
 export const SemrushTotalOutputSchema = semrushEnvelope(
 	z.looseObject({
-		total: z.number(),
+		total: z.number().nullish(),
 	}),
 );
 
@@ -80,3 +80,21 @@ export function checkPaginationDepth(maxDepth: number) {
 	return (val: { limit?: number; offset?: number }) =>
 		(val.offset ?? 0) + (val.limit ?? 100) <= maxDepth;
 }
+
+// Path identifiers: non-empty and never a dot segment, so an encoded value can't
+// walk up the URL path.
+export const SemrushPathSegmentSchema = z
+	.string()
+	.trim()
+	.min(1)
+	.refine((v) => v !== '.' && v !== '..', 'must not be "." or ".."');
+
+export const SemrushIdSchema = z.union([
+	z.number().int().positive(),
+	z.string().regex(/^[1-9]\d*$/, 'must be a positive integer'),
+]);
+
+// Routes that answer 204 No Content (or an empty body) return this.
+export const SemrushEmptyOutputSchema = z.looseObject({
+	success: z.boolean().nullish(),
+});
