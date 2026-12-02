@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+import type { LlmsFullPost } from './llms-full';
+import {
+	buildLlmsFull,
+	portableTextToMarkdown,
+	postToMarkdown,
+} from './llms-full';
+
+const block = (text: string, extra: Record<string, unknown> = {}) => ({
+	_type: 'block',
+	style: 'normal',
+	children: [{ _type: 'span', text, marks: [] }],
+	markDefs: [],
+	...extra,
+});
+
+describe('portableTextToMarkdown', () => {
+	it('writes headings, paragraphs, quotes and marks', () => {
+		const md = portableTextToMarkdown([
+			block('Setup', { style: 'h2' }),
+			{
+				_type: 'block',
+				style: 'normal',
+				markDefs: [
+					{ _key: 'l1', _type: 'link', href: 'https://docs.corsair.dev' },
+				],
+				children: [
+					{ text: 'Read ' },
+					{ text: 'the docs', marks: ['l1'] },
+					{ text: ', run ' },
+					{ text: 'pnpm i', marks: ['code'] },
+					{ text: ' and ' },
+					{ text: 'stop', marks: ['strong'] },
+					{ text: '.' },
+				],
+			},
+			block('A quote', { style: 'blockquote' }),
+		]);
+		assert.equal(
+			md,
+			'## Setup\n\nRead [the docs](https://docs.corsair.dev), run `pnpm i` and **stop**.\n\n> A quote',
+		);
+	});
+
+	it('keeps list items together and numbers them per list', () => {
+		const md = portableTextToMarkdown([
+			block('one', { listItem: 'number', level: 1 }),
+			block('two', { listItem: 'number', level: 1 }),
+			block('nested', { listItem: 'bullet', level: 2 }),
+			block('three', { listItem: 'number', level: 1 }),
+			block('Between'),
+			block('again', { listItem: 'number', level: 1 }),
+		]);
+		assert.equal(
+			md,
+			'1. one\n2. two\n  - nested\n3. three\n\nBetween\n\n1. again',
+		);
+	});
+
+	it('writes code blocks and image text, skips empty blocks', () => {
+		const md = portableTextToMarkdown([
+			{
+				_type: 'codeBlock',
+				language: 'bash',
+				filename: 'setup.sh',
+				code: 'pnpm add corsair',
+			},
+			{ _type: 'codeBlock', language: 'bash' },
+			{ _type: 'image', alt: 'Diagram of the gateway' },
+			{ _type: 'image' },
+			block('   '),
+		]);
+		assert.equal(
+			md,
+			'setup.sh:\n\n```bash\npnpm add corsair\n```\n\n[Image: Diagram of the gateway]',
+		);
+	});
+});
+
+const post = (slug: string, text: string): LlmsFullPost => ({
+	slug,
+	title: `Post ${slug}`,
+	description: `About ${slug}`,
+	publishedAt: '2026-11-01T10:00:00Z',
+	updatedAt: '2026-11-20T08:00:00Z',
+	body: [block(text)],
+	faqs: [
+		{ id: 'f1', question: 'Is it free?', answer: 'There is a free tier.' },
+	],
+});
+
+describe('postToMarkdown', () => {
+	it('gives the title, URL, dates, description, body and FAQs', () => {
+		assert.equal(
+			postToMarkdown(post('mcp-vs-api', 'Body text.')),
+			[
+				'# Post mcp-vs-api',
+				'Source: https://corsair.dev/blog/mcp-vs-api\nPublished 2026-11-01, updated 2026-11-20.',
+				'About mcp-vs-api',
+				'Body text.',
+				'## FAQ',
+				'### Is it free?\n\nThere is a free tier.',
+			].join('\n\n'),
+		);
+	});
+});
+
+describe('buildLlmsFull', () => {
+	const home = '---\ntitle: Corsair\n---\n\n# One URL\n\nHome text.\n';
+
+	it('starts with the homepage, without its front matter, then the posts', () => {
+		const out = buildLlmsFull(home, [
+			post('a', 'A body.'),
+			post('b', 'B body.'),
+		]);
+		assert.match(out, /^# Corsair: full text of corsair\.dev\n/);
+		assert.ok(
+			out.includes('Source: https://corsair.dev/\n\n# One URL\n\nHome text.'),
+		);
+		assert.ok(!out.includes('title: Corsair'));
+		assert.ok(out.indexOf('A body.') < out.indexOf('B body.'));
+		assert.ok(!out.includes('# More posts'));
+	});
+
+	it('lists posts as links once the size limit is reached', () => {
+		const big = 'x'.repeat(600);
+		const out = buildLlmsFull(
+			home,
+			[post('a', big), post('b', big), post('c', 'small')],
+			1400,
+		);
+		assert.ok(out.includes(big));
+		assert.equal(out.split(big).length, 2, 'only the first post is inlined');
+		assert.ok(
+			out.includes(
+				'# More posts\n\n- [Post b](https://corsair.dev/blog/b): About b\n- [Post c](https://corsair.dev/blog/c): About c',
+			),
+		);
+	});
+});
+
+describe('llms.txt', () => {
+	it('links to llms-full.txt', () => {
+		const llms = readFileSync(
+			new URL('../../public/llms.txt', import.meta.url),
+			'utf8',
+		);
+		assert.ok(llms.includes('https://corsair.dev/llms-full.txt'));
+	});
+});

@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
 		if (body?._type === 'post') {
 			revalidateTag('blog');
 			revalidatePath('/blog');
+			revalidatePath('/llms-full.txt');
 
 			if (body.slug?.current) {
 				revalidatePath(`/blog/${body.slug.current}`);

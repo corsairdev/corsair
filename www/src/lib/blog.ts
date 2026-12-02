@@ -4,6 +4,7 @@ import { faqsFromJsonLd } from '@/lib/blog-seo';
 import { getSanityClient } from '@/lib/sanity/client';
 import {
 	allPostSlugsQuery,
+	allPostsFullQuery,
 	allPostsQuery,
 	postBySlugQuery,
 } from '@/lib/sanity/queries';
@@ -105,6 +106,28 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
 	return records
 		.map(toPostMeta)
 		.filter((post): post is BlogPostMeta => post !== null);
+}
+
+/** Every post with its body and FAQs, newest first (for /llms-full.txt). */
+export async function getAllPostsWithBody(): Promise<
+	Array<BlogPostMeta & { body: PortableTextBlock[]; faqs: BlogFaq[] }>
+> {
+	const sanityClient = getSanityClient();
+
+	if (!sanityProjectId || !sanityClient) return [];
+
+	const records = await sanityClient.fetch<SanityPostDetailRecord[]>(
+		allPostsFullQuery,
+		{},
+		fetchOptions,
+	);
+
+	return records.flatMap((record) => {
+		const meta = toPostMeta(record);
+		return meta && record.body
+			? [{ ...meta, body: record.body, faqs: toFaqs(record) }]
+			: [];
+	});
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
