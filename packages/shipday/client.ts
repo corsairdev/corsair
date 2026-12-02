@@ -1,0 +1,169 @@
+/**
+ * Shipday REST API client.
+ * Official docs: https://docs.shipday.com/reference/
+ * Authentication: Raw API key sent as `Authorization: Basic <API_KEY>`.
+ */
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+
+export const SHIPDAY_API_BASE = 'https://api.shipday.com';
+
+export type ShipdayHttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
+
+export type ShipdayQueryPrimitive = string | number | boolean;
+export type ShipdayQueryParams = Record<
+	string,
+	ShipdayQueryPrimitive | undefined
+>;
+
+export class ShipdayAPIError extends Error {
+	public readonly method?: ShipdayHttpMethod;
+
+	constructor(
+		message: string,
+		options?: { cause?: Error; method?: ShipdayHttpMethod },
+	) {
+		super(message, options?.cause ? { cause: options.cause } : undefined);
+		this.name = 'ShipdayAPIError';
+		this.method = options?.method;
+	}
+}
+
+export type ShipdayRequestOptions = {
+	base?: string;
+	method?: ShipdayHttpMethod;
+	body?: unknown;
+	query?: ShipdayQueryParams;
+};
+
+// corsair/http retries 429 responses on its own. Reads may be replayed safely,
+// but writes (POST/PUT/DELETE) must never be replayed by the transport.
+const READ_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 3,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: { retryAfter: 'retry-after' },
+};
+
+const WRITE_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: { retryAfter: 'retry-after' },
+};
+
+function config(apiKey: string, base: string): OpenAPIConfig {
+	// TOKEN is intentionally omitted: corsair/http overwrites Authorization with
+	// `Bearer <TOKEN>` whenever TOKEN is non-empty, whereas Shipday requires
+	// `Authorization: Basic <API_KEY>` with the raw unencoded API key.
+	return {
+		BASE: base,
+		VERSION: '1',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		HEADERS: {
+			Accept: 'application/json',
+			Authorization: `Basic ${apiKey}`,
+		},
+	};
+}
+
+export function serializeShipdayQuery(
+	query: ShipdayQueryParams | undefined,
+): Record<string, ShipdayQueryPrimitive> | undefined {
+	if (!query) return undefined;
+	const serialized: Record<string, ShipdayQueryPrimitive> = {};
+	for (const [key, value] of Object.entries(query)) {
+		if (value !== undefined) {
+			serialized[key] = value;
+		}
+	}
+	return Object.keys(serialized).length > 0 ? serialized : undefined;
+}
+
+// Strip request query/body/URL query-string before rethrowing ApiError so
+// caller inputs are never leaked through error snapshots while keeping status,
+// provider error body, message, and rate-limit headers intact.
+function withoutRequestData(error: ApiError, base: string): ApiError {
+	const url = new URL(error.url, base);
+	url.search = '';
+	const rebuilt = new ApiError(
+		{
+			...error.request,
+			url: error.request.url.split('?')[0] ?? error.request.url,
+			body: undefined,
+			formData: undefined,
+			query: undefined,
+		},
+		{
+			url: url.toString(),
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: error.body,
+		},
+		error.message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+	if (error.stack) rebuilt.stack = error.stack;
+	return rebuilt;
+}
+
+export async function makeShipdayRequest<T>(
+	endpoint: string,
+	apiKey: string,
+	options: ShipdayRequestOptions = {},
+): Promise<T> {
+	const base = options.base ?? SHIPDAY_API_BASE;
+	const method = options.method ?? 'GET';
+	const normalizedKey = apiKey.trim();
+	if (!normalizedKey) {
+		throw new ShipdayAPIError('Shipday API key is required', { method });
+	}
+	// Reject whitespace/control chars before new Headers() throws an unredacted
+	// TypeError that echoes the header value.
+	if (/[\s\x00-\x1f\x7f]/.test(normalizedKey)) {
+		throw new ShipdayAPIError(
+			'Shipday API key contains whitespace or control characters',
+			{ method },
+		);
+	}
+
+	const hasBody =
+		method !== 'GET' && method !== 'DELETE' && options.body !== undefined;
+
+	const requestOptions: ApiRequestOptions = {
+		method,
+		url: endpoint,
+		body: hasBody ? options.body : undefined,
+		query: method === 'GET' ? serializeShipdayQuery(options.query) : undefined,
+		mediaType: hasBody ? 'application/json; charset=utf-8' : undefined,
+	};
+
+	try {
+		return await request<T>(config(normalizedKey, base), requestOptions, {
+			rateLimitConfig:
+				method === 'GET' ? READ_RATE_LIMIT_CONFIG : WRITE_RATE_LIMIT_CONFIG,
+		});
+	} catch (error) {
+		if (error instanceof ApiError) throw withoutRequestData(error, base);
+		if (error instanceof Error) {
+			throw new ShipdayAPIError(error.message, {
+				cause: error,
+				method,
+			});
+		}
+		throw new ShipdayAPIError('Unknown Shipday API error', { method });
+	}
+}
