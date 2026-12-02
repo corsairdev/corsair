@@ -558,6 +558,7 @@ export const BaseProviders = [
 	'parseur',
 	'parsio',
 	'passcreator',
+	'passslot',
 	'payhere',
 	'payhip',
 	'paypal',
@@ -1410,6 +1411,7 @@ export const ProviderDisplayNames = {
 	parseur: 'Parseur',
 	parsio: 'Parsio',
 	passcreator: 'Passcreator',
+	passslot: 'PassSlot',
 	payhere: 'Payhere',
 	payhip: 'Payhip',
 	paypal: 'PayPal',
@@ -2269,6 +2271,7 @@ export type AllProviders =
 	| 'parseur'
 	| 'parsio'
 	| 'passcreator'
+	| 'passslot'
 	| 'payhere'
 	| 'payhip'
 	| 'paypal'
