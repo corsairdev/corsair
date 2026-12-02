@@ -5,7 +5,7 @@ recommendedAuth: api_key
 overviewNote: |
   Create an app key in the PassSlot dashboard. Use a full-access app key for scanner operations. Corsair sends the app key as the HTTP Basic username with an empty password.
 
-  PassSlot sends signed events for passes, device registrations, and scans. For webhook routing, store the subscription's signing secret with keys.set_webhook_signature and forward the raw request body. PassSlot verifies a new webhook URL by sending a signed webhook.verify event. Hub doesn't route PassSlot deliveries yet, so point the webhook at a callback you host. There, a successful webhook.verify result carries the challenge token at result.returnToSender.validationToken: send that value alone as the plain-text HTTP 200 body, and the normal response for other events and for errors.
+  PassSlot sends signed events for passes, device registrations, and scans. For webhook routing, store the subscription's signing secret with keys.set_webhook_signature and forward the raw request body. PassSlot verifies a new webhook URL by sending a signed webhook.verify event. If you host the callback, a successful webhook.verify result carries the challenge token at result.response.validationToken: send that value alone as the plain-text HTTP 200 body. Send the normal response for other events and for errors. Use a custom callback for verification because the default Hub tunnel serializes the response as JSON.
 
   Pass and image downloads return base64 data and the provider's content type. The records table stores only an ID and optional name under resource-specific keys. Scanner authorization tokens and pins are omitted from results.
 examples:
