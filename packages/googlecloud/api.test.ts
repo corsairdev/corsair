@@ -57,6 +57,18 @@ describeIfLive('googlecloud live', () => {
 	const cleanups: Array<[string, () => Promise<unknown>]> = [];
 	const later = (what: string, fn: () => Promise<unknown>) =>
 		cleanups.unshift([what, fn]);
+	/** Deletes it now, so a delete Google refuses fails the test. */
+	const removeNow = async (what: string) => {
+		const at = cleanups.findIndex(([name]) => name === what);
+		const [cleanup] = cleanups.splice(at, 1);
+		if (!cleanup) throw new Error(`nothing to clean up: ${what}`);
+		try {
+			await settle(cleanup[1]);
+		} catch (error) {
+			cleanups.unshift(cleanup);
+			throw error;
+		}
+	};
 
 	/** Turns the APIs on and waits for the operation (new projects have most off). */
 	async function enable(...services: string[]) {
@@ -99,7 +111,7 @@ describeIfLive('googlecloud live', () => {
 
 	afterAll(async () => {
 		for (const [what, fn] of cleanups) {
-			await fn().catch((error: unknown) =>
+			await settle(fn, 4).catch((error: unknown) =>
 				console.warn(
 					`cleanup ${what}: ${error instanceof Error ? error.message : error}`,
 				),
@@ -541,6 +553,75 @@ describeIfLive('googlecloud live', () => {
 		await api.secretManager.secrets.versions.destroy({
 			name: version.name ?? '',
 		});
+		await removeNow('secret');
+	});
+
+	it('keeps a regional secret at its regional endpoint (needs billing)', async () => {
+		if (!billed) return;
+		const parent = `${projectName}/locations/us-central1`;
+		const secret = `${parent}/secrets/corsair-live-${STAMP}`;
+		await settle(() =>
+			api.secretManager.locations.secrets.create({
+				parent,
+				secretId: `corsair-live-${STAMP}`,
+			}),
+		);
+		later('regional secret', () =>
+			api.secretManager.locations.secrets.delete({ name: secret }),
+		);
+		const payload = Buffer.from(`regional ${STAMP}`).toString('base64');
+		await api.secretManager.locations.secrets.addVersion({
+			parent: secret,
+			payload: { data: payload },
+		});
+		const read = await api.secretManager.locations.secrets.versions.access({
+			name: `${secret}/versions/latest`,
+		});
+		expect(read.payload?.data).toBe(payload);
+		await removeNow('regional secret');
+	});
+
+	it('uploads a generic artifact with its metadata and downloads the same bytes (needs billing)', async () => {
+		if (!billed) return;
+		await enable('artifactregistry.googleapis.com');
+		const parent = `${projectName}/locations/us-central1`;
+		const repositoryId = `corsair-live-${STAMP}`;
+		const repository = `${parent}/repositories/${repositoryId}`;
+		let op = await settle(() =>
+			api.artifactRegistry.locations.repositories.create({
+				parent,
+				repositoryId,
+				format: 'GENERIC',
+			}),
+		);
+		later('artifact repository', () =>
+			api.artifactRegistry.locations.repositories.delete({ name: repository }),
+		);
+		for (let i = 0; i < 30 && !op.done; i++) {
+			await sleep(4000);
+			op = await api.artifactRegistry.locations.operations.get({
+				name: op.name ?? '',
+			});
+		}
+		const text = `artifact ${STAMP}`;
+		await settle(() =>
+			api.artifactRegistry.locations.repositories.genericArtifacts.upload({
+				parent: repository,
+				packageId: 'hello',
+				versionId: '1.0.0',
+				filename: 'hello.txt',
+				file: {
+					base64: Buffer.from(text).toString('base64'),
+					contentType: 'text/plain',
+				},
+			}),
+		);
+		const name = `${repository}/files/hello:1.0.0:hello.txt`;
+		const file = await settle(() =>
+			api.artifactRegistry.locations.repositories.files.download({ name }),
+		);
+		expect(file.byteLength).toBe(text.length);
+		await removeNow('artifact repository');
 	});
 
 	it('creates, pauses and deletes a Cloud Scheduler job (needs billing)', async () => {
@@ -563,6 +644,8 @@ describeIfLive('googlecloud live', () => {
 		later('scheduler job', () => api.scheduler.locations.jobs.delete({ name }));
 		const paused = await api.scheduler.locations.jobs.pause({ name });
 		expect(paused.state).toBe('PAUSED');
+		// Google answers 409 to a delete sent while the pause settles.
+		await removeNow('scheduler job');
 	});
 
 	it('deploys a Cloud Run service from a public image, reads its revision, then deletes it (needs billing)', async () => {
@@ -592,6 +675,7 @@ describeIfLive('googlecloud live', () => {
 			parent: name,
 		});
 		expect((revisions.revisions ?? []).length).toBeGreaterThan(0);
+		await removeNow('run service');
 	});
 
 	it('lists zones and machine types on Compute Engine (needs billing)', async () => {
