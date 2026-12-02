@@ -253,6 +253,18 @@ describe('inline marks', () => {
 		assert.equal(inline([{ text: plain }]), plain);
 	});
 
+	it('keeps code over several lines in one span when it has a link or text beside it', () => {
+		const defs = [{ _key: 'l', _type: 'link', href: 'https://x.dev' }];
+		assert.equal(
+			inline([{ text: 'one\n\ntwo', marks: ['code', 'l'] }], defs),
+			'[`one two`](https://x.dev)',
+		);
+		assert.equal(
+			inline([{ text: 'a\n2. b', marks: ['code'] }, { text: ' suffix' }]),
+			'`a 2. b` suffix',
+		);
+	});
+
 	it('emphasizes whole words and parts of words', () => {
 		assert.equal(
 			inline([

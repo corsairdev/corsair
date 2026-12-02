@@ -45,7 +45,10 @@ function wrap(text: string, mark: (inner: string) => string): string {
 	return text.slice(0, start) + mark(inner) + text.slice(start + inner.length);
 }
 
-function codeSpan(text: string): string {
+function codeSpan(code: string): string {
+	// Markdown reads a line break in a code span as a space, and a blank line or
+	// a list marker at a line start would end the span.
+	const text = code.replace(/\s*\n\s*/g, ' ');
 	if (!text.includes('`')) return `\`${text}\``;
 	const fence = '`'.repeat(longestBacktickRun(text) + 1);
 	return `${fence} ${text} ${fence}`;
@@ -180,7 +183,7 @@ export function portableTextToMarkdown(blocks: PortableBlock[]): string {
 		if (
 			!block.listItem &&
 			literal.includes('\n') &&
-			spans.every((span) => span.marks?.includes('code'))
+			spans.every((span) => span.marks?.join() === 'code')
 		) {
 			out.push(codeFence(literal));
 			continue;
