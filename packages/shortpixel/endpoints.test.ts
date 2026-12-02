@@ -400,3 +400,23 @@ describe('Adaptive Images', () => {
 		expect(lastCall(fetchMock).url).toBe(result.url);
 	});
 });
+
+describe('retries', () => {
+	it('lets core retry a real HTTP 429 but not a quota code inside a 200', async () => {
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response('{}', {
+					status: 429,
+					headers: { 'content-type': 'application/json', 'retry-after': '0' },
+				}),
+			)
+			.mockResolvedValueOnce(
+				Response.json({ Status: { Code: '-403', Message: 'Quota exceeded' } }),
+			);
+		await expect(client().account.status({})).rejects.toMatchObject({
+			status: 402,
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+});

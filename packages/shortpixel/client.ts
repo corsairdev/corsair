@@ -1,8 +1,4 @@
-import type {
-	ApiRequestOptions,
-	BinaryResponse,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { ApiRequestOptions, BinaryResponse } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import type { z } from 'zod';
 
@@ -10,16 +6,10 @@ export const API_BASE = 'https://api.shortpixel.com';
 export const CDN_API_BASE = 'https://no-cdn.shortpixel.ai';
 export const CDN_BASE = 'https://cdn.shortpixel.ai';
 
-// ShortPixel's 429-like answers (-404 queue full, -403 quota exceeded) come
-// back as HTTP 200 with a negative Status.Code and are turned into ApiErrors
-// below. A real HTTP 429 from the CDN is retried by core as usual.
-const QUOTA_NO_RETRY: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-};
+// ShortPixel reports a used-up quota (-403) and a full queue (-404) as HTTP
+// 200 with a negative Status.Code. Those become ApiErrors after core has
+// returned, so core never retries them, and the plugin's error handlers
+// return maxRetries 0. A real HTTP 429 keeps core's bounded retries.
 
 /**
  * Account-level Status.Code values that mean the call as a whole failed, with
@@ -146,7 +136,6 @@ async function send(
 				HEADERS: { Accept: responseType ? '*/*' : 'application/json' },
 			},
 			options,
-			{ rateLimitConfig: QUOTA_NO_RETRY },
 		);
 	} catch (error) {
 		if (error instanceof ApiError) throw sanitizeError(error, safeUrl, key);
