@@ -111,7 +111,7 @@ Release the replacement first. Then, in one PR scoped to the old plugin:
 - `packages/<plugin>/plugin-docs.yaml`: `deprecated: true`, `replacedBy: <replacement plugin id>`, `(deprecated)` after the `displayName`, and a `description` that starts "Deprecated: use …".
 - `package.json`: the same opening in `description`, and `deprecated` in `keywords`.
 - `index.ts`: a `@deprecated` JSDoc tag on the plugin factory that names the replacement, so editors strike it through.
-- `docs/plugins/<plugin>/overview.mdx`: a warning that names the replacement, a table mapping each operation to its new name, and the input or output shapes that change.
+- `plugin-docs.yaml` `overviewNote`: a table mapping each operation to its new name, and the input or output shapes that change. Then run `pnpm generate:docs -- --plugin=<plugin>`: the generator opens the overview page with a warning that links `replacedBy` and puts the note under the intro. Don't edit `overview.mdx` by hand; the next regeneration overwrites it.
 - A test that maps every operation to one in the replacement and checks that the plugin id is unchanged (see `packages/cloudflareapikey/deprecation.test.ts`).
 
 Keep the plugin id, its auth types and its operations as they are, so existing connections keep working.
