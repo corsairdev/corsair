@@ -1,23 +1,47 @@
 import type {
+	BindWebhooks,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
+	CorsairWebhook,
 	KeyBuilderContext,
 	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
+	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { Endpoints } from './endpoints';
 import { agencySchemas } from './endpoints/schemas/agency';
 import { coreSchemas } from './endpoints/schemas/core';
 import { errorHandlers } from './error-handlers';
 import { SiteSpeakAISchema } from './schema';
+import type {
+	CreditsExhaustedEvent,
+	EscalationCreatedEvent,
+	LeadCapturedEvent,
+	PingEvent,
+	SiteSpeakAIWebhookOutputs,
+} from './webhooks';
+import {
+	ClientWebhooks,
+	CreditsExhaustedEventSchema,
+	EscalationCreatedEventSchema,
+	EscalationWebhooks,
+	LeadCapturedEventSchema,
+	LeadWebhooks,
+	matchSiteSpeakAIPluginWebhook,
+	PingEventSchema,
+	PingWebhooks,
+} from './webhooks';
 
 export type SiteSpeakAIPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
+	/** Signing secret returned by `agency.webhooks.create`. */
+	webhookSecret?: string;
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 };
@@ -66,6 +90,60 @@ const endpoints = {
 	sources: { list: Endpoints.getSources },
 	user: { get: Endpoints.getUser, listChatbots: Endpoints.getChatbots },
 } as const;
+
+type SiteSpeakAIWebhook<
+	K extends keyof SiteSpeakAIWebhookOutputs,
+	TEvent,
+> = CorsairWebhook<SiteSpeakAIContext, TEvent, SiteSpeakAIWebhookOutputs[K]>;
+
+export type SiteSpeakAIWebhooks = {
+	leadCaptured: SiteSpeakAIWebhook<'leadCaptured', LeadCapturedEvent>;
+	escalationCreated: SiteSpeakAIWebhook<
+		'escalationCreated',
+		EscalationCreatedEvent
+	>;
+	creditsExhausted: SiteSpeakAIWebhook<
+		'creditsExhausted',
+		CreditsExhaustedEvent
+	>;
+	ping: SiteSpeakAIWebhook<'ping', PingEvent>;
+};
+
+const webhooks = {
+	leads: { captured: LeadWebhooks.captured },
+	escalations: { created: EscalationWebhooks.created },
+	clients: { creditsExhausted: ClientWebhooks.creditsExhausted },
+	ping: { received: PingWebhooks.received },
+} as const;
+
+export type SiteSpeakAIBoundWebhooks = BindWebhooks<typeof webhooks>;
+
+const webhookSchemas = {
+	'leads.captured': {
+		description:
+			'A visitor left contact details in a client workspace agent for the first time (lead.captured)',
+		payload: LeadCapturedEventSchema,
+		response: LeadCapturedEventSchema,
+	},
+	'escalations.created': {
+		description:
+			'A visitor asked to talk to a human; carries the last message and inbox URL (escalation.created)',
+		payload: EscalationCreatedEventSchema,
+		response: EscalationCreatedEventSchema,
+	},
+	'clients.creditsExhausted': {
+		description:
+			'A client workspace ran out of its own message credits (client.credits_exhausted)',
+		payload: CreditsExhaustedEventSchema,
+		response: CreditsExhaustedEventSchema,
+	},
+	'ping.received': {
+		description:
+			'A test delivery sent from the dashboard or agency.webhooks.test (ping)',
+		payload: PingEventSchema,
+		response: PingEventSchema,
+	},
+} as const satisfies RequiredPluginWebhookSchemas<typeof webhooks>;
 
 export type SiteSpeakAIEndpointInputs = Record<string, unknown>;
 export type SiteSpeakAIEndpointOutputs = Record<string, unknown>;
@@ -193,7 +271,7 @@ const endpointDescriptions = {
 	'agency.clients.update':
 		'Update client workspace limits, access, or credit reset settings',
 	'agency.clients.addTopupCredits':
-		'Add top-up message credits to a client workspace',
+		'Add top-up message credits to a client workspace (the credits cannot be taken back and never expire)',
 	'agency.clients.listChatbots': 'List AI agents in a client workspace',
 	'agency.clients.createChatbot': 'Create an AI agent in a client workspace',
 	'agency.clients.pause': 'Pause a client workspace with a hard or soft stop',
@@ -220,7 +298,7 @@ const endpointDescriptions = {
 	'leads.list': 'List leads captured by a chatbot',
 	'prompts.list': 'List suggested messages for a chatbot',
 	'query.ask':
-		'Ask a question using a chatbot and return its answer and source URLs',
+		'Ask a chatbot a question and return its answer and source URLs (uses one message credit and records a conversation)',
 	'sources.list': 'List chatbot training sources and their statuses',
 	'user.get': 'Retrieve the authenticated user account',
 	'user.listChatbots': 'List chatbots in the authenticated account',
@@ -243,7 +321,7 @@ const meta = {
 		description: endpointDescriptions['agency.clients.update'],
 	},
 	'agency.clients.addTopupCredits': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: endpointDescriptions['agency.clients.addTopupCredits'],
 	},
 	'agency.clients.listChatbots': {
@@ -323,7 +401,7 @@ const meta = {
 		description: endpointDescriptions['prompts.list'],
 	},
 	'query.ask': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description: endpointDescriptions['query.ask'],
 	},
 	'sources.list': {
@@ -348,7 +426,7 @@ export function sitespeakai<const T extends SiteSpeakAIPluginOptions>(
 	'sitespeakai',
 	typeof SiteSpeakAISchema,
 	typeof endpoints,
-	Record<string, never>,
+	typeof webhooks,
 	T,
 	'api_key'
 > {
@@ -358,20 +436,36 @@ export function sitespeakai<const T extends SiteSpeakAIPluginOptions>(
 		authConfig: siteSpeakAIAuthConfig,
 		options: { ...options, authType: options.authType ?? 'api_key' },
 		endpoints,
-		webhooks: {},
+		webhooks,
 		endpointMeta: meta,
 		endpointSchemas: siteSpeakAIEndpointSchemas,
+		webhookSchemas,
+		pluginWebhookMatcher: matchSiteSpeakAIPluginWebhook,
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
-		keyBuilder: async (ctx: SiteSpeakAIKeyBuilderContext, source) =>
-			source === 'endpoint'
-				? (options.key ?? (await ctx.keys.get_api_key()) ?? '')
-				: '',
+		keyBuilder: async (ctx: SiteSpeakAIKeyBuilderContext, source) => {
+			if (source === 'webhook') {
+				if (options.webhookSecret) return options.webhookSecret;
+				return (await ctx.keys.get_webhook_signature()) ?? '';
+			}
+			if (options.key) return options.key;
+			const key = await ctx.keys.get_api_key();
+			if (!key) throw new AuthMissingError('sitespeakai', 'api_key');
+			return key;
+		},
 	} as CorsairPlugin<
 		'sitespeakai',
 		typeof SiteSpeakAISchema,
 		typeof endpoints,
-		Record<string, never>,
+		typeof webhooks,
 		T,
 		'api_key'
 	>;
 }
+
+export type {
+	CreditsExhaustedEvent,
+	EscalationCreatedEvent,
+	LeadCapturedEvent,
+	PingEvent,
+	SiteSpeakAIWebhookOutputs,
+} from './webhooks';

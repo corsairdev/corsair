@@ -2,7 +2,9 @@ import { z } from 'zod';
 import {
 	ChatbotSchema,
 	ClientSchema,
+	NullableString,
 	PageQuerySchema,
+	WebhookEventName,
 	WebhookSchema,
 } from './common';
 
@@ -29,7 +31,13 @@ const feature = z.enum([
 ]);
 const clientId = z.string().min(1);
 const webhookId = z.string().min(1);
-const idem = z.string().min(1);
+const idem = z
+	.string()
+	.min(1)
+	.describe(
+		'Sent as the Idempotency-Key header. Retrying with the same key (and body) returns the original response instead of repeating the action.',
+	);
+const ClientResponse = z.object({ client: ClientSchema }).loose();
 const limits = {
 	message_limit: z.number().int().nonnegative().nullable().optional(),
 	source_limit: z.number().int().nonnegative().nullable().optional(),
@@ -46,11 +54,11 @@ const limits = {
 export const agencySchemas = {
 	listClients: {
 		input: z.object({ external_reference: z.string().optional() }),
-		output: z.object({ clients: z.array(ClientSchema) }),
+		output: z.object({ clients: z.array(ClientSchema) }).loose(),
 	},
 	getClient: {
 		input: z.object({ client_id: clientId }),
-		output: z.object({ client: ClientSchema }),
+		output: ClientResponse,
 	},
 	createClient: {
 		input: z.object({
@@ -71,13 +79,20 @@ export const agencySchemas = {
 			invite_role: z.enum(['admin', 'editor', 'member']).optional(),
 			idempotency_key: idem,
 		}),
-		output: z.object({
-			client: ClientSchema,
-			chatbot: ChatbotSchema.optional(),
-			invitation: z
-				.object({ accept_url: z.string(), email: z.string(), role: z.string() })
-				.optional(),
-		}),
+		output: z
+			.object({
+				client: ClientSchema,
+				chatbot: ChatbotSchema.nullish(),
+				invitation: z
+					.object({
+						accept_url: NullableString,
+						email: NullableString,
+						role: NullableString,
+					})
+					.loose()
+					.nullish(),
+			})
+			.loose(),
 	},
 	updateClient: {
 		input: z.object({
@@ -91,7 +106,7 @@ export const agencySchemas = {
 			reset_credits: z.boolean().optional(),
 			idempotency_key: idem.optional(),
 		}),
-		output: z.object({ client: ClientSchema }),
+		output: ClientResponse,
 	},
 	addTopupCredits: {
 		input: z.object({
@@ -99,11 +114,11 @@ export const agencySchemas = {
 			amount: z.number().int().min(1).max(1000000),
 			idempotency_key: idem,
 		}),
-		output: z.object({ client: ClientSchema }),
+		output: ClientResponse,
 	},
 	listClientChatbots: {
 		input: z.object({ client_id: clientId }),
-		output: z.object({ chatbots: z.array(ChatbotSchema) }),
+		output: z.object({ chatbots: z.array(ChatbotSchema) }).loose(),
 	},
 	createClientChatbot: {
 		input: z.object({
@@ -113,7 +128,7 @@ export const agencySchemas = {
 			accent_color: z.string().optional(),
 			idempotency_key: idem,
 		}),
-		output: z.object({ chatbot: ChatbotSchema }),
+		output: z.object({ chatbot: ChatbotSchema }).loose(),
 	},
 	pauseClient: {
 		input: z.object({
@@ -121,22 +136,25 @@ export const agencySchemas = {
 			mode: z.enum(['soft', 'hard']),
 			idempotency_key: idem,
 		}),
-		output: z.object({ client: ClientSchema }),
+		output: ClientResponse,
 	},
 	resumeClient: {
 		input: z.object({ client_id: clientId, idempotency_key: idem }),
-		output: z.object({ client: ClientSchema }),
+		output: ClientResponse,
 	},
 	suspendClient: {
 		input: z.object({ client_id: clientId, idempotency_key: idem }),
-		output: z.object({ client: ClientSchema }),
+		output: ClientResponse,
 	},
 	listWebhooks: {
 		input: z.object({}),
-		output: z.object({
-			webhooks: z.array(WebhookSchema),
-			events: z.array(z.enum(['lead.captured', 'escalation.created'])),
-		}),
+		output: z
+			.object({
+				webhooks: z.array(WebhookSchema),
+				/** Event types the account can subscribe to. */
+				events: z.array(z.string()).nullish(),
+			})
+			.loose(),
 	},
 	createWebhook: {
 		input: z.object({
@@ -145,11 +163,20 @@ export const agencySchemas = {
 				.url()
 				.refine((url) => url.startsWith('https://')),
 			events: z
-				.array(z.enum(['lead.captured', 'escalation.created']))
+				.array(WebhookEventName)
 				.nullable()
-				.optional(),
+				.optional()
+				.describe(
+					'Events to subscribe to. Omit or null to receive every event, including ones added later.',
+				),
 		}),
-		output: z.object({ webhook: WebhookSchema, secret: z.string() }),
+		output: z
+			.object({
+				webhook: WebhookSchema,
+				/** Signing secret, returned once. Store it to verify deliveries. */
+				secret: NullableString,
+			})
+			.loose(),
 	},
 	updateWebhook: {
 		input: z.object({
@@ -160,42 +187,50 @@ export const agencySchemas = {
 				.refine((url) => url.startsWith('https://'))
 				.optional(),
 			events: z
-				.array(z.enum(['lead.captured', 'escalation.created']))
+				.array(WebhookEventName)
 				.nullable()
-				.optional(),
+				.optional()
+				.describe('Events to subscribe to, or null for every event'),
 			active: z.boolean().optional(),
 			idempotency_key: idem,
 		}),
-		output: z.object({ webhook: WebhookSchema }),
+		output: z.object({ webhook: WebhookSchema }).loose(),
 	},
 	deleteWebhook: {
 		input: z.object({ webhook_id: webhookId }),
-		output: z.object({ message: z.string().optional() }),
+		output: z.object({ message: NullableString }).loose(),
 	},
 	testWebhook: {
 		input: z.object({ webhook_id: webhookId }),
-		output: z.object({ delivery_id: z.string() }),
+		output: z.object({ delivery_id: NullableString }).loose(),
 	},
 	listWebhookDeliveries: {
 		input: z.object({ webhook_id: webhookId }).merge(PageQuerySchema),
-		output: z.object({
-			current_page: z.number(),
-			data: z.array(
-				z.object({
-					id: z.string(),
-					agency_webhook_id: z.string(),
-					event: z.string(),
-					payload: z.record(z.string(), z.unknown()),
-					response_status: z.number().nullable(),
-					attempts: z.number(),
-					last_error: z.string().nullable(),
-					delivered_at: z.string().nullable(),
-					created_at: z.string(),
-					updated_at: z.string(),
-				}),
-			),
-			per_page: z.number(),
-			total: z.number(),
-		}),
+		output: z
+			.object({
+				current_page: z.number().nullish(),
+				data: z.array(
+					z
+						.object({
+							id: z.string(),
+							agency_webhook_id: NullableString,
+							event: NullableString,
+							payload: z.record(z.string(), z.unknown()).nullish(),
+							response_status: z.number().nullish(),
+							attempts: z.number().nullish(),
+							/** Ends with `(retries exhausted)` or `(not sent)` when terminal. */
+							last_error: NullableString,
+							delivered_at: NullableString,
+							created_at: NullableString,
+							updated_at: NullableString,
+						})
+						.loose(),
+				),
+				per_page: z.number().nullish(),
+				total: z.number().nullish(),
+				last_page: z.number().nullish(),
+				next_page_url: NullableString,
+			})
+			.loose(),
 	},
 } as const;

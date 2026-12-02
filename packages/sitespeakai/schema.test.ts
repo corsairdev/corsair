@@ -1,6 +1,7 @@
 import { agencySchemas } from './endpoints/schemas/agency';
 import { ChatbotSchema } from './endpoints/schemas/common';
 import { coreSchemas } from './endpoints/schemas/core';
+import { sitespeakai } from './index';
 import { SiteSpeakAISchema } from './schema';
 
 describe('SiteSpeakAI schema and contract edge cases', () => {
@@ -80,18 +81,49 @@ describe('SiteSpeakAI schema and contract edge cases', () => {
 		).toBe(false);
 	});
 
-	it('rejects insecure webhook URLs and unknown webhook events', () => {
+	it('rejects insecure webhook URLs and keeps the event list open', () => {
 		expect(
 			agencySchemas.createWebhook.input.safeParse({
 				url: 'http://example.com/hook',
 			}).success,
 		).toBe(false);
+		// SiteSpeak adds event types over time (client.credits_exhausted came
+		// after the first two), so any event name is accepted.
 		expect(
 			agencySchemas.createWebhook.input.safeParse({
 				url: 'https://example.com/hook',
-				events: ['unknown.event'],
+				events: ['client.credits_exhausted', 'some.future_event'],
+			}).success,
+		).toBe(true);
+		expect(
+			agencySchemas.createWebhook.input.safeParse({
+				url: 'https://example.com/hook',
+				events: [''],
 			}).success,
 		).toBe(false);
+		expect(
+			agencySchemas.listWebhooks.output.parse({
+				webhooks: [],
+				events: [
+					'lead.captured',
+					'escalation.created',
+					'client.credits_exhausted',
+				],
+			}).events,
+		).toHaveLength(3);
+	});
+
+	it('keeps unknown response fields and accepts missing optional ones', () => {
+		const parsed = coreSchemas.getLeads.output.parse([
+			{ id: 'lead-1', new_field: 'kept' },
+		]);
+		expect(parsed[0]).toEqual({ id: 'lead-1', new_field: 'kept' });
+		expect(
+			coreSchemas.queryChatbot.output.parse({
+				text: 'answer',
+				urls: ['/relative/page'],
+			}).urls,
+		).toEqual(['/relative/page']);
 	});
 
 	it('preserves documented chatbot updated_at', () => {
@@ -123,5 +155,19 @@ describe('SiteSpeakAI schema and contract edge cases', () => {
 		expect(
 			coreSchemas.queryChatbot.output.parse({ text: 'answer', urls: [] }),
 		).toEqual({ text: 'answer', urls: [] });
+	});
+
+	it('marks credit purchases destructive and chatbot queries as writes', () => {
+		const meta = sitespeakai().endpointMeta as Record<
+			string,
+			{ riskLevel: string }
+		>;
+		expect(meta['agency.clients.addTopupCredits']?.riskLevel).toBe(
+			'destructive',
+		);
+		expect(meta['agency.webhooks.delete']?.riskLevel).toBe('destructive');
+		expect(meta['updatedAnswers.delete']?.riskLevel).toBe('destructive');
+		expect(meta['query.ask']?.riskLevel).toBe('write');
+		expect(meta['user.get']?.riskLevel).toBe('read');
 	});
 });
