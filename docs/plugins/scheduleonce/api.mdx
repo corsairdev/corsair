@@ -14,9 +14,9 @@ description: "API reference for the ScheduleOnce plugin in Corsair: every `sched
 
 `bookingCalendars.book`
 
-Book an open time slot on a booking calendar for a guest; OnceHub answers with only the new booking ID
+Book an open time slot on a booking calendar for a guest, which emails the guest and host; OnceHub answers with only the new booking ID
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.scheduleonce.api.bookingCalendars.book({ id: 'BKC-LDJ878496X', start_time: '2026-12-02T06:30:00Z', guest_time_zone: 'America/New_York', booking_form: { name: 'Dana Reed', email: 'dana.reed@example.com' }, location: { type: 'virtual', value: 'google_meet' } });
@@ -31,6 +31,7 @@ await corsair.scheduleonce.api.bookingCalendars.book({ id: 'BKC-LDJ878496X', sta
 | `guest_time_zone` | `string` | Yes | The guest's IANA time zone, such as America/New_York. |
 | `booking_form` | `object` | Yes | Information about the guest; custom question keys use the question's `mapped_field_name`. |
 | `location` | `object` | No | Where to meet. Omitted, a virtual location is selected. |
+| `duration` | `number` | No | Meeting length in minutes; must be one of the durations set on the booking calendar. Defaults to the calendar's default duration. |
 
 Books an open slot and answers with only the new booking ID; read the full booking back with `bookings.get`. `location.type` takes `physical`, `virtual`, `virtual_static` or `guest_phone`, and its `value` differs per type: a provider name such as `google_meet` for virtual, a phone number in E.164 for calls, an address ID for in-person.
 
@@ -180,7 +181,8 @@ await corsair.scheduleonce.api.bookingCalendars.oneTimeLink({ id: 'BKC-LDJ878496
 | `id` | `string` | Yes | The booking calendar ID, such as BKC-LDJ878496X. |
 | `hide_url_params` | `boolean` | No | True generates a short one-time link with no visible query parameters. Defaults to false. |
 | `booking_form` | `object` | No | Prefilled guest information. |
-| `utm_params` | `string` | No | Captured values for the 5 standard UTM parameters. Sent unchanged. |
+| `utm_params` | `object \| string` | No | Values for the 5 standard UTM parameters (source, medium, campaign, term, content). Sent unchanged. |
+| `booking_settings` | `object` | No | Booking calendar settings applied when the link is used. |
 
 The returned `url` is a single-use credential: whoever holds it can book that calendar once without signing in. Deliver it to the guest rather than logging it. `hide_url_params: true` returns a short link with no visible query parameters.
 
@@ -194,6 +196,31 @@ The returned `url` is a single-use credential: whoever holds it can book that ca
   phone?: string,
   string_custom_field?: string,
   array_custom_field?: string
+}
+```
+</Accordion>
+
+<Accordion title="utm_params full type">
+
+```ts
+{
+  source?: string,
+  medium?: string,
+  campaign?: string,
+  term?: string,
+  content?: string
+} | string
+```
+</Accordion>
+
+<Accordion title="booking_settings full type">
+
+```ts
+{
+  host?: string,
+  co_hosts?: string,
+  duration_minutes?: number,
+  skip?: string[]
 }
 ```
 </Accordion>
@@ -232,6 +259,7 @@ await corsair.scheduleonce.api.bookingCalendars.timeSlots({ id: 'BKC-LDJ878496X'
 | `id` | `string` | Yes | The booking calendar ID, such as BKC-LDJ878496X. |
 | `start_time` | `string` | No | Earliest slot to return, such as 2024-12-02T06:30:00Z. |
 | `end_time` | `string` | No | Latest slot to return, such as 2024-12-06T20:00:00Z. |
+| `duration` | `number` | No | Meeting length in minutes; must be one of the durations set on the booking calendar. Defaults to the calendar's default duration. |
 
 
 
@@ -244,7 +272,7 @@ await corsair.scheduleonce.api.bookingCalendars.timeSlots({ id: 'BKC-LDJ878496X'
 {
   start_time?: string | null,
   locations?: {
-    type?: physical | virtual | virtual_static | guest_phone | null,
+    type?: string | null,
     value?: string | null,
     id?: string | null
   }[] | null
@@ -387,7 +415,7 @@ Destructive and irreversible: OnceHub has no un-cancel call, so the meeting must
 | `starting_time` | `string \| null` | No | — |
 | `customer_timezone` | `string \| null` | No | — |
 | `last_updated_time` | `string \| null` | No | — |
-| `owner` | `string \| null` | No | — |
+| `owner` | `string \| Record<string, any> \| null` | No | — |
 | `duration_minutes` | `number \| null` | No | — |
 | `virtual_conferencing` | `object \| null` | No | — |
 | `location_description` | `string \| null` | No | — |
@@ -395,15 +423,21 @@ Destructive and irreversible: OnceHub has no un-cancel call, so the meeting must
 | `cancel_reschedule_information` | `object \| null` | No | — |
 | `attendees` | `string[] \| null` | No | — |
 | `form_submission` | `object \| null` | No | — |
-| `booking_page` | `string \| null` | No | — |
-| `master_page` | `string \| null` | No | — |
-| `event_type` | `string \| null` | No | — |
+| `booking_page` | `string \| Record<string, any> \| null` | No | — |
+| `master_page` | `string \| Record<string, any> \| null` | No | — |
+| `event_type` | `string \| Record<string, any> \| null` | No | — |
 | `external_calendar` | `object \| null` | No | — |
 | `utm_params` | `object \| null` | No | — |
-| `contact` | `string \| null` | No | — |
-| `booking_calendar` | `string \| null` | No | — |
+| `contact` | `string \| Record<string, any> \| null` | No | — |
+| `booking_calendar` | `string \| Record<string, any> \| null` | No | — |
+| `conversation` | `string \| Record<string, any> \| null` | No | — |
+| `in_trash` | `boolean \| null` | No | — |
+| `ics_url` | `string \| null` | No | — |
 | `cancel_url` | `string \| null` | No | — |
 | `reschedule_url` | `string \| null` | No | — |
+| `cancel_reschedule_url` | `string \| null` | No | — |
+| `payment_information` | `Record<string, any> \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="virtual_conferencing full type">
@@ -432,14 +466,14 @@ Destructive and irreversible: OnceHub has no un-cancel call, so the meeting must
 {
   name?: string | null,
   email?: string | null,
-  phone?: unknown | null,
+  phone?: any | null,
   mobile_phone?: string | null,
   note?: string | null,
-  company?: unknown | null,
-  guests?: unknown[] | null,
+  company?: any | null,
+  guests?: any[] | null,
   custom_fields?: {
     name?: string | null,
-    value?: unknown | null
+    value?: any | null
   }[] | null
 } | null
 ```
@@ -463,10 +497,20 @@ Destructive and irreversible: OnceHub has no un-cancel call, so the meeting must
 {
   source?: string | null,
   medium?: string | null,
-  campaign?: unknown | null,
-  term?: unknown | null,
-  content?: unknown | null
+  campaign?: any | null,
+  term?: any | null,
+  content?: any | null
 } | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```ts
+{
+  name?: string | null,
+  value?: any | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -484,7 +528,7 @@ Fetch one booking by ID, optionally expanding related objects such as its event 
 **Risk:** `read`
 
 ```ts
-await corsair.scheduleonce.api.bookings.get({ id: 'BKNG-J4FR05BKEWEX', expand: 'event_type' });
+await corsair.scheduleonce.api.bookings.get({ id: 'BKNG-J4FR05BKEWEX', expand: 'owner,contact' });
 ```
 
 **Input**
@@ -492,9 +536,9 @@ await corsair.scheduleonce.api.bookings.get({ id: 'BKNG-J4FR05BKEWEX', expand: '
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The booking ID, such as BKNG-J4FR05BKEWEX. |
-| `expand` | `string` | No | Objects to expand, comma-separated, such as `booking_page,event_type`; prefix a list filter with `data.`. Maximum depth two levels. |
+| `expand` | `string` | No | Objects to expand, comma-separated: `owner`, `contact` and/or `conversation` (OnceHub answers 400 for any other field). Lists take the same names, with no `data.` prefix. |
 
-Pass `expand` with a comma-separated list such as `booking_page,event_type` to embed related objects in the answer.
+Pass `expand` with `owner`, `contact` and/or `conversation` (comma-separated) to embed those objects in the answer; OnceHub answers 400 for any other field.
 
 
 
@@ -511,7 +555,7 @@ Pass `expand` with a comma-separated list such as `booking_page,event_type` to e
 | `starting_time` | `string \| null` | No | — |
 | `customer_timezone` | `string \| null` | No | — |
 | `last_updated_time` | `string \| null` | No | — |
-| `owner` | `string \| null` | No | — |
+| `owner` | `string \| Record<string, any> \| null` | No | — |
 | `duration_minutes` | `number \| null` | No | — |
 | `virtual_conferencing` | `object \| null` | No | — |
 | `location_description` | `string \| null` | No | — |
@@ -519,15 +563,21 @@ Pass `expand` with a comma-separated list such as `booking_page,event_type` to e
 | `cancel_reschedule_information` | `object \| null` | No | — |
 | `attendees` | `string[] \| null` | No | — |
 | `form_submission` | `object \| null` | No | — |
-| `booking_page` | `string \| null` | No | — |
-| `master_page` | `string \| null` | No | — |
-| `event_type` | `string \| null` | No | — |
+| `booking_page` | `string \| Record<string, any> \| null` | No | — |
+| `master_page` | `string \| Record<string, any> \| null` | No | — |
+| `event_type` | `string \| Record<string, any> \| null` | No | — |
 | `external_calendar` | `object \| null` | No | — |
 | `utm_params` | `object \| null` | No | — |
-| `contact` | `string \| null` | No | — |
-| `booking_calendar` | `string \| null` | No | — |
+| `contact` | `string \| Record<string, any> \| null` | No | — |
+| `booking_calendar` | `string \| Record<string, any> \| null` | No | — |
+| `conversation` | `string \| Record<string, any> \| null` | No | — |
+| `in_trash` | `boolean \| null` | No | — |
+| `ics_url` | `string \| null` | No | — |
 | `cancel_url` | `string \| null` | No | — |
 | `reschedule_url` | `string \| null` | No | — |
+| `cancel_reschedule_url` | `string \| null` | No | — |
+| `payment_information` | `Record<string, any> \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="virtual_conferencing full type">
@@ -556,14 +606,14 @@ Pass `expand` with a comma-separated list such as `booking_page,event_type` to e
 {
   name?: string | null,
   email?: string | null,
-  phone?: unknown | null,
+  phone?: any | null,
   mobile_phone?: string | null,
   note?: string | null,
-  company?: unknown | null,
-  guests?: unknown[] | null,
+  company?: any | null,
+  guests?: any[] | null,
   custom_fields?: {
     name?: string | null,
-    value?: unknown | null
+    value?: any | null
   }[] | null
 } | null
 ```
@@ -587,10 +637,20 @@ Pass `expand` with a comma-separated list such as `booking_page,event_type` to e
 {
   source?: string | null,
   medium?: string | null,
-  campaign?: unknown | null,
-  term?: unknown | null,
-  content?: unknown | null
+  campaign?: any | null,
+  term?: any | null,
+  content?: any | null
 } | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```ts
+{
+  name?: string | null,
+  value?: any | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -629,7 +689,7 @@ await corsair.scheduleonce.api.bookings.list({ status: 'scheduled', limit: 25 })
 | `starting_time.lt` | `string` | No | Only bookings starting before this date, YYYY-MM-DD. |
 | `last_updated_time.gt` | `string` | No | Only bookings updated after this date, YYYY-MM-DD. |
 | `last_updated_time.lt` | `string` | No | Only bookings updated before this date, YYYY-MM-DD. |
-| `expand` | `string` | No | Objects to expand, comma-separated, such as `booking_page,event_type`; prefix a list filter with `data.`. Maximum depth two levels. |
+| `expand` | `string` | No | Objects to expand, comma-separated: `owner`, `contact` and/or `conversation` (OnceHub answers 400 for any other field). Lists take the same names, with no `data.` prefix. |
 | `limit` | `number` | No | Defaults to 10. |
 | `after` | `string` | No | List results after this object ID. |
 | `before` | `string` | No | List results before this object ID. Cannot be combined with `after`. |
@@ -660,7 +720,7 @@ Paging works the same on every list operation: `limit` defaults to 10 and caps a
   starting_time?: string | null,
   customer_timezone?: string | null,
   last_updated_time?: string | null,
-  owner?: string | null,
+  owner?: string | Record<string, any> | null,
   duration_minutes?: number | null,
   virtual_conferencing?: {
     join_url?: string | null
@@ -676,19 +736,19 @@ Paging works the same on every list operation: `limit` defaults to 10 and caps a
   form_submission?: {
     name?: string | null,
     email?: string | null,
-    phone?: unknown | null,
+    phone?: any | null,
     mobile_phone?: string | null,
     note?: string | null,
-    company?: unknown | null,
-    guests?: unknown[] | null,
+    company?: any | null,
+    guests?: any[] | null,
     custom_fields?: {
       name?: string | null,
-      value?: unknown | null
+      value?: any | null
     }[] | null
   } | null,
-  booking_page?: string | null,
-  master_page?: string | null,
-  event_type?: string | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
   external_calendar?: {
     type?: string | null,
     name?: string | null,
@@ -698,14 +758,23 @@ Paging works the same on every list operation: `limit` defaults to 10 and caps a
   utm_params?: {
     source?: string | null,
     medium?: string | null,
-    campaign?: unknown | null,
-    term?: unknown | null,
-    content?: unknown | null
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
   } | null,
-  contact?: string | null,
-  booking_calendar?: string | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
   cancel_url?: string | null,
-  reschedule_url?: string | null
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
 }[]
 ```
 </Accordion>
@@ -721,7 +790,7 @@ Paging works the same on every list operation: `limit` defaults to 10 and caps a
 
 Mark a booking as a no-show; the flag cannot be cleared through the API
 
-**Risk:** `write` · **Irreversible**
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.scheduleonce.api.bookings.noShow({ id: 'BKNG-J4FR05BKEWEX' });
@@ -750,7 +819,7 @@ Irreversible: the no-show flag cannot be cleared through the API.
 | `starting_time` | `string \| null` | No | — |
 | `customer_timezone` | `string \| null` | No | — |
 | `last_updated_time` | `string \| null` | No | — |
-| `owner` | `string \| null` | No | — |
+| `owner` | `string \| Record<string, any> \| null` | No | — |
 | `duration_minutes` | `number \| null` | No | — |
 | `virtual_conferencing` | `object \| null` | No | — |
 | `location_description` | `string \| null` | No | — |
@@ -758,15 +827,21 @@ Irreversible: the no-show flag cannot be cleared through the API.
 | `cancel_reschedule_information` | `object \| null` | No | — |
 | `attendees` | `string[] \| null` | No | — |
 | `form_submission` | `object \| null` | No | — |
-| `booking_page` | `string \| null` | No | — |
-| `master_page` | `string \| null` | No | — |
-| `event_type` | `string \| null` | No | — |
+| `booking_page` | `string \| Record<string, any> \| null` | No | — |
+| `master_page` | `string \| Record<string, any> \| null` | No | — |
+| `event_type` | `string \| Record<string, any> \| null` | No | — |
 | `external_calendar` | `object \| null` | No | — |
 | `utm_params` | `object \| null` | No | — |
-| `contact` | `string \| null` | No | — |
-| `booking_calendar` | `string \| null` | No | — |
+| `contact` | `string \| Record<string, any> \| null` | No | — |
+| `booking_calendar` | `string \| Record<string, any> \| null` | No | — |
+| `conversation` | `string \| Record<string, any> \| null` | No | — |
+| `in_trash` | `boolean \| null` | No | — |
+| `ics_url` | `string \| null` | No | — |
 | `cancel_url` | `string \| null` | No | — |
 | `reschedule_url` | `string \| null` | No | — |
+| `cancel_reschedule_url` | `string \| null` | No | — |
+| `payment_information` | `Record<string, any> \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="virtual_conferencing full type">
@@ -795,14 +870,14 @@ Irreversible: the no-show flag cannot be cleared through the API.
 {
   name?: string | null,
   email?: string | null,
-  phone?: unknown | null,
+  phone?: any | null,
   mobile_phone?: string | null,
   note?: string | null,
-  company?: unknown | null,
-  guests?: unknown[] | null,
+  company?: any | null,
+  guests?: any[] | null,
   custom_fields?: {
     name?: string | null,
-    value?: unknown | null
+    value?: any | null
   }[] | null
 } | null
 ```
@@ -826,10 +901,20 @@ Irreversible: the no-show flag cannot be cleared through the API.
 {
   source?: string | null,
   medium?: string | null,
-  campaign?: unknown | null,
-  term?: unknown | null,
-  content?: unknown | null
+  campaign?: any | null,
+  term?: any | null,
+  content?: any | null
 } | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```ts
+{
+  name?: string | null,
+  value?: any | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -838,16 +923,16 @@ Irreversible: the no-show flag cannot be cleared through the API.
 
 ---
 
-### requestReschedule
+### reassign
 
-`bookings.requestReschedule`
+`bookings.reassign`
 
-Ask the guest to reschedule a booking, with an optional reason they will see
+Move a booking to another host; OnceHub replaces the calendar event and notifies the guest and both hosts
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.scheduleonce.api.bookings.requestReschedule({ id: 'BKNG-J4FR05BKEWEX', reschedule_reason: 'The host is out that week' });
+await corsair.scheduleonce.api.bookings.reassign({ id: 'BKNG-J4FR05BKEWEX', new_host: 'USR-FSD423423', location: { type: 'virtual', value: 'zoom' } });
 ```
 
 **Input**
@@ -855,9 +940,22 @@ await corsair.scheduleonce.api.bookings.requestReschedule({ id: 'BKNG-J4FR05BKEW
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The booking ID, such as BKNG-J4FR05BKEWEX. |
-| `reschedule_reason` | `string` | No | Reason for asking the customer to reschedule the meeting. |
+| `new_host` | `string` | Yes | User ID of the new host: same account, an active seat, and not the current host. |
+| `location` | `object` | No | Omitted, OnceHub keeps in-person and phone locations and picks the new host's video service for online ones. |
 
-Asks the guest to pick a new time; `reschedule_reason` is shown to them.
+Moves the booking to `new_host`, who must hold an active seat in the same account (an invited user without a seat answers 422 "The new host requires an assigned seat."). OnceHub deletes the original calendar event, creates one for the new host and notifies the guest and both hosts. `location` can only set a `virtual` video service; omit it to keep an in-person or phone location.
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```ts
+{
+  type: virtual,
+  value: google_meet | microsoft_teams | webex | gotomeeting | zoom
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -874,7 +972,7 @@ Asks the guest to pick a new time; `reschedule_reason` is shown to them.
 | `starting_time` | `string \| null` | No | — |
 | `customer_timezone` | `string \| null` | No | — |
 | `last_updated_time` | `string \| null` | No | — |
-| `owner` | `string \| null` | No | — |
+| `owner` | `string \| Record<string, any> \| null` | No | — |
 | `duration_minutes` | `number \| null` | No | — |
 | `virtual_conferencing` | `object \| null` | No | — |
 | `location_description` | `string \| null` | No | — |
@@ -882,15 +980,21 @@ Asks the guest to pick a new time; `reschedule_reason` is shown to them.
 | `cancel_reschedule_information` | `object \| null` | No | — |
 | `attendees` | `string[] \| null` | No | — |
 | `form_submission` | `object \| null` | No | — |
-| `booking_page` | `string \| null` | No | — |
-| `master_page` | `string \| null` | No | — |
-| `event_type` | `string \| null` | No | — |
+| `booking_page` | `string \| Record<string, any> \| null` | No | — |
+| `master_page` | `string \| Record<string, any> \| null` | No | — |
+| `event_type` | `string \| Record<string, any> \| null` | No | — |
 | `external_calendar` | `object \| null` | No | — |
 | `utm_params` | `object \| null` | No | — |
-| `contact` | `string \| null` | No | — |
-| `booking_calendar` | `string \| null` | No | — |
+| `contact` | `string \| Record<string, any> \| null` | No | — |
+| `booking_calendar` | `string \| Record<string, any> \| null` | No | — |
+| `conversation` | `string \| Record<string, any> \| null` | No | — |
+| `in_trash` | `boolean \| null` | No | — |
+| `ics_url` | `string \| null` | No | — |
 | `cancel_url` | `string \| null` | No | — |
 | `reschedule_url` | `string \| null` | No | — |
+| `cancel_reschedule_url` | `string \| null` | No | — |
+| `payment_information` | `Record<string, any> \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="virtual_conferencing full type">
@@ -919,14 +1023,14 @@ Asks the guest to pick a new time; `reschedule_reason` is shown to them.
 {
   name?: string | null,
   email?: string | null,
-  phone?: unknown | null,
+  phone?: any | null,
   mobile_phone?: string | null,
   note?: string | null,
-  company?: unknown | null,
-  guests?: unknown[] | null,
+  company?: any | null,
+  guests?: any[] | null,
   custom_fields?: {
     name?: string | null,
-    value?: unknown | null
+    value?: any | null
   }[] | null
 } | null
 ```
@@ -950,10 +1054,160 @@ Asks the guest to pick a new time; `reschedule_reason` is shown to them.
 {
   source?: string | null,
   medium?: string | null,
-  campaign?: unknown | null,
-  term?: unknown | null,
-  content?: unknown | null
+  campaign?: any | null,
+  term?: any | null,
+  content?: any | null
 } | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```ts
+{
+  name?: string | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### requestReschedule
+
+`bookings.requestReschedule`
+
+Cancel a booking and email the guest a link to pick a new time, with an optional reason they will see
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scheduleonce.api.bookings.requestReschedule({ id: 'BKNG-J4FR05BKEWEX', reschedule_reason: 'The host is out that week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The booking ID, such as BKNG-J4FR05BKEWEX. |
+| `reschedule_reason` | `string` | No | Reason for asking the customer to reschedule the meeting. |
+
+Cancels the booking and emails the guest a link to pick a new time; `reschedule_reason` is shown to them.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `tracking_id` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `creation_time` | `string \| null` | No | — |
+| `starting_time` | `string \| null` | No | — |
+| `customer_timezone` | `string \| null` | No | — |
+| `last_updated_time` | `string \| null` | No | — |
+| `owner` | `string \| Record<string, any> \| null` | No | — |
+| `duration_minutes` | `number \| null` | No | — |
+| `virtual_conferencing` | `object \| null` | No | — |
+| `location_description` | `string \| null` | No | — |
+| `rescheduled_booking_id` | `string \| null` | No | — |
+| `cancel_reschedule_information` | `object \| null` | No | — |
+| `attendees` | `string[] \| null` | No | — |
+| `form_submission` | `object \| null` | No | — |
+| `booking_page` | `string \| Record<string, any> \| null` | No | — |
+| `master_page` | `string \| Record<string, any> \| null` | No | — |
+| `event_type` | `string \| Record<string, any> \| null` | No | — |
+| `external_calendar` | `object \| null` | No | — |
+| `utm_params` | `object \| null` | No | — |
+| `contact` | `string \| Record<string, any> \| null` | No | — |
+| `booking_calendar` | `string \| Record<string, any> \| null` | No | — |
+| `conversation` | `string \| Record<string, any> \| null` | No | — |
+| `in_trash` | `boolean \| null` | No | — |
+| `ics_url` | `string \| null` | No | — |
+| `cancel_url` | `string \| null` | No | — |
+| `reschedule_url` | `string \| null` | No | — |
+| `cancel_reschedule_url` | `string \| null` | No | — |
+| `payment_information` | `Record<string, any> \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="virtual_conferencing full type">
+
+```ts
+{
+  join_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cancel_reschedule_information full type">
+
+```ts
+{
+  reason?: string | null,
+  actioned_by?: string | null,
+  user_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="form_submission full type">
+
+```ts
+{
+  name?: string | null,
+  email?: string | null,
+  phone?: any | null,
+  mobile_phone?: string | null,
+  note?: string | null,
+  company?: any | null,
+  guests?: any[] | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="external_calendar full type">
+
+```ts
+{
+  type?: string | null,
+  name?: string | null,
+  id?: string | null,
+  event_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="utm_params full type">
+
+```ts
+{
+  source?: string | null,
+  medium?: string | null,
+  campaign?: any | null,
+  term?: any | null,
+  content?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```ts
+{
+  name?: string | null,
+  value?: any | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -998,7 +1252,7 @@ await corsair.scheduleonce.api.contacts.create({ first_name: 'Dana', last_name: 
 | `timezone` | `string` | No | — |
 | `owner` | `string` | No | The ID of the user who owns the contact. |
 | `status` | `Qualified \| Sales qualified \| Marketing qualified \| Disqualified` | No | Any other value is stored as null by OnceHub. |
-| `has_consent` | `string` | No | Whether the contact has given consent. Sent unchanged. |
+| `has_consent` | `boolean \| string` | No | Whether the contact has given consent. The current docs type it as a boolean, older ones as a string; sent unchanged. |
 | `terms_of_sevice` | `boolean` | No | Whether terms of service were accepted. |
 | `custom_fields` | `object[]` | No | Custom fields associated with the contact. |
 
@@ -1010,7 +1264,7 @@ await corsair.scheduleonce.api.contacts.create({ first_name: 'Dana', last_name: 
 ```ts
 {
   name?: string,
-  value?: unknown
+  value?: any
 }[]
 ```
 </Accordion>
@@ -1046,7 +1300,7 @@ await corsair.scheduleonce.api.contacts.create({ first_name: 'Dana', last_name: 
 | `timezone` | `string \| null` | No | — |
 | `has_consent` | `boolean \| null` | No | — |
 | `terms_of_sevice` | `boolean \| null` | No | — |
-| `status` | `Qualified \| Sales qualified \| Marketing qualified \| Disqualified \| null` | No | — |
+| `status` | `string \| null` | No | — |
 | `source` | `string \| null` | No | — |
 | `custom_fields` | `object[] \| null` | No | — |
 
@@ -1056,7 +1310,7 @@ await corsair.scheduleonce.api.contacts.create({ first_name: 'Dana', last_name: 
 ```ts
 {
   name?: string | null,
-  value?: unknown | null
+  value?: any | null
 }[] | null
 ```
 </Accordion>
@@ -1070,7 +1324,7 @@ await corsair.scheduleonce.api.contacts.create({ first_name: 'Dana', last_name: 
 
 `contacts.delete`
 
-Remove a contact
+Remove a contact; OnceHub redacts the record and reports deleted: true
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1084,6 +1338,8 @@ await corsair.scheduleonce.api.contacts.delete({ id: 'CTC-J4FR05BKEW' });
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The contact ID, such as CTC-J4FR05BKEW. |
 
+The API answers 204 with no body; a 2xx response means the contact was deleted, and Corsair reports `deleted: true`.
+
 
 
 **Output**
@@ -1093,10 +1349,6 @@ await corsair.scheduleonce.api.contacts.delete({ id: 'CTC-J4FR05BKEW' });
 | `id` | `string \| null` | No | — |
 | `object` | `string \| null` | No | — |
 | `deleted` | `boolean \| null` | No | — |
-
-
-
-The API answers 204 with no body; a 2xx response means the contact was deleted, and Corsair reports `deleted: true`.
 
 
 
@@ -1150,7 +1402,7 @@ await corsair.scheduleonce.api.contacts.get({ id: 'CTC-J4FR05BKEW' });
 | `timezone` | `string \| null` | No | — |
 | `has_consent` | `boolean \| null` | No | — |
 | `terms_of_sevice` | `boolean \| null` | No | — |
-| `status` | `Qualified \| Sales qualified \| Marketing qualified \| Disqualified \| null` | No | — |
+| `status` | `string \| null` | No | — |
 | `source` | `string \| null` | No | — |
 | `custom_fields` | `object[] \| null` | No | — |
 
@@ -1160,7 +1412,7 @@ await corsair.scheduleonce.api.contacts.get({ id: 'CTC-J4FR05BKEW' });
 ```ts
 {
   name?: string | null,
-  value?: unknown | null
+  value?: any | null
 }[] | null
 ```
 </Accordion>
@@ -1234,13 +1486,114 @@ await corsair.scheduleonce.api.contacts.list({ email: 'dana.reed@example.com' })
   timezone?: string | null,
   has_consent?: boolean | null,
   terms_of_sevice?: boolean | null,
-  status?: Qualified | Sales qualified | Marketing qualified | Disqualified | null,
+  status?: string | null,
   source?: string | null,
   custom_fields?: {
     name?: string | null,
-    value?: unknown | null
+    value?: any | null
   }[] | null
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`contacts.update`
+
+Change contact fields, owner, status or custom fields; email and mobile phone cannot change
+
+**Risk:** `write`
+
+```ts
+await corsair.scheduleonce.api.contacts.update({ id: 'CTC-J4FR05BKEW', company: 'Acme Corp', status: 'Sales qualified' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact ID, such as CTC-J4FR05BKEW. |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `owner` | `string` | No | The ID of the user who owns the contact. |
+| `status` | `Qualified \| Sales qualified \| Marketing qualified \| Disqualified` | No | Any other value is stored as null by OnceHub. |
+| `phone` | `string` | No | Phone number in E.164 format. |
+| `job_title` | `string` | No | — |
+| `salutation` | `string` | No | — |
+| `company` | `string` | No | — |
+| `company_size` | `string` | No | — |
+| `employees` | `number` | No | — |
+| `street_address` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | State or province. |
+| `post_code` | `string` | No | Postal code. |
+| `country` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `has_consent` | `boolean` | No | — |
+| `terms_of_sevice` | `boolean` | No | Whether terms of service were accepted (OnceHub spells it this way). |
+| `custom_fields` | `object[]` | No | Only the custom fields given are changed. |
+
+Only the fields given change, and at least one is required. `email` and `mobile_phone` identify the contact and cannot be changed here.
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```ts
+{
+  name?: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `creation_time` | `string \| null` | No | — |
+| `last_updated_time` | `string \| null` | No | — |
+| `last_interacted_time` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `mobile_phone` | `string \| null` | No | — |
+| `job_title` | `string \| null` | No | — |
+| `salutation` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `company_size` | `string \| null` | No | — |
+| `employees` | `string \| number \| null` | No | — |
+| `street_address` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `post_code` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `has_consent` | `boolean \| null` | No | — |
+| `terms_of_sevice` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```ts
+{
+  name?: string | null,
+  value?: any | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1453,6 +1806,67 @@ Same as the booking-calendar one-time link: a single-use booking URL, so treat i
 
 ---
 
+## Sms Notifications
+
+### list
+
+`smsNotifications.list`
+
+List SMS notifications the account sent, filtered by recipient or time, with paging
+
+**Risk:** `read`
+
+```ts
+await corsair.scheduleonce.api.smsNotifications.list({ recipient_type: 'contact', expand: 'recipient', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient` | `string` | No | Only SMS sent to this contact or user ID. |
+| `recipient_type` | `contact \| user` | No | Only SMS sent to contacts or to users. |
+| `creation_time.gt` | `string` | No | Only SMS created after this time, such as 2026-12-01T00:00:00Z. |
+| `creation_time.lt` | `string` | No | Only SMS created before this time. |
+| `expand` | `string` | No | `recipient` embeds the full contact or user. |
+| `limit` | `number` | No | Defaults to 10. |
+| `after` | `string` | No | List results after this object ID. |
+| `before` | `string` | No | List results before this object ID. Cannot be combined with `after`. |
+
+Lists SMS notifications the account sent. `recipient` is a contact or user ID, or the whole object with `expand: recipient`. `creation_time.gt` and `creation_time.lt` take full ISO date-times.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `nextPageAfter` | `string \| null` | Yes | The `after` cursor for the next page, from the last item's ID; null when this page is empty. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: string | null,
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  creation_time?: string | null,
+  recipient?: string | Record<string, any> | null,
+  recipient_type?: string | null,
+  details?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Teams
 
 ### get
@@ -1570,9 +1984,9 @@ The cheapest way to check a key: a valid key answers with a message naming the a
 
 `users.create`
 
-Invite a user to the ScheduleOnce account with a role and optional team memberships
+Invite a user to the account by email, with a role and optional teams; the invite is emailed and the user may take a paid seat
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.scheduleonce.api.users.create({ email: 'jordan.lee@example.com', first_name: 'Jordan', last_name: 'Lee', role_name: 'Member', teams: ['TM-GCJU8DLBTPY1'] });
@@ -1614,7 +2028,7 @@ await corsair.scheduleonce.api.users.create({ email: 'jordan.lee@example.com', f
 
 `users.delete`
 
-Remove a user from the account
+Remove a user from the account; OnceHub redacts the record and reports deleted: true
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1721,7 +2135,7 @@ await corsair.scheduleonce.api.users.getAvailability({ id: 'USR-FSD423423' });
     start_time?: string | null,
     end_time?: string | null,
     locations?: {
-      type?: in_person_by_host | online_dynamic_link | online_static_link | phone_by_guest | null,
+      type?: string | null,
       id?: string | null,
       value?: string | null
     }[] | null
@@ -1740,7 +2154,7 @@ await corsair.scheduleonce.api.users.getAvailability({ id: 'USR-FSD423423' });
     start_time?: string | null,
     end_time?: string | null,
     locations?: {
-      type?: in_person_by_host | online_dynamic_link | online_static_link | phone_by_guest | null,
+      type?: string | null,
       id?: string | null,
       value?: string | null
     }[] | null
@@ -1884,7 +2298,7 @@ Each weekday or date given is completely overwritten, so send the user's full we
     start_time: string,
     end_time: string,
     locations: {
-      type?: in_person_by_host | online_dynamic_link | online_static_link | phone_by_guest | null,
+      type?: in_person_by_host | in_person_by_guest | online_dynamic_link | online_static_link | phone_by_guest | null,
       id?: string | null,
       value?: string | null
     }[]
@@ -1902,7 +2316,7 @@ Each weekday or date given is completely overwritten, so send the user's full we
     start_time: string,
     end_time: string,
     locations: {
-      type?: in_person_by_host | online_dynamic_link | online_static_link | phone_by_guest | null,
+      type?: in_person_by_host | in_person_by_guest | online_dynamic_link | online_static_link | phone_by_guest | null,
       id?: string | null,
       value?: string | null
     }[]
@@ -1933,7 +2347,7 @@ Each weekday or date given is completely overwritten, so send the user's full we
     start_time?: string | null,
     end_time?: string | null,
     locations?: {
-      type?: in_person_by_host | online_dynamic_link | online_static_link | phone_by_guest | null,
+      type?: string | null,
       id?: string | null,
       value?: string | null
     }[] | null
@@ -1952,7 +2366,7 @@ Each weekday or date given is completely overwritten, so send the user's full we
     start_time?: string | null,
     end_time?: string | null,
     locations?: {
-      type?: in_person_by_host | online_dynamic_link | online_static_link | phone_by_guest | null,
+      type?: string | null,
       id?: string | null,
       value?: string | null
     }[] | null
@@ -1988,7 +2402,7 @@ await corsair.scheduleonce.api.webhooks.create({ url: 'https://myapp.com/webhook
 | `name` | `string` | No | A unique reference name, only used by you. |
 | `events` | `string[]` | No | Trigger types, such as `booking.scheduled` or `booking.canceled`. |
 
-The response carries this webhook's signing secret, shown once (`secret` in the OnceHub examples, `signing_secret` in the signature docs; both are read here). Store it with `webhookSecret` or `set_webhook_signature` right away; `webhooks.list` and `webhooks.get` never return it. `events` takes trigger types such as `booking.scheduled` or `conversation.started`. Deliveries are signed with HMAC-SHA256 over `<t>.<raw body>` in the `Oncehub-Signature` header and are rejected outside a 300-second window.
+The response carries this webhook's signing secret as `secret` (`webhooks.get` and `webhooks.list` return it too). Store it with `webhookSecret` or `set_webhook_signature`. A name already in use answers 409. `events` takes trigger types such as `booking.scheduled` or `conversation.started`. Deliveries are signed with HMAC-SHA256 over `<t>.<raw body>` in the `Oncehub-Signature` header and are rejected outside a 300-second window.
 
 
 
@@ -2003,7 +2417,8 @@ The response carries this webhook's signing secret, shown once (`secret` in the 
 | `url` | `string \| null` | No | — |
 | `events` | `string[] \| null` | No | — |
 | `creation_time` | `string \| null` | No | — |
-| `secret` | `string \| null` | No | The webhook signing secret (OnceHub examples name it `secret`). |
+| `status` | `boolean \| number \| null` | No | — |
+| `secret` | `string \| null` | No | The signing secret for Oncehub-Signature checks. Treat it as a credential. |
 | `signing_secret` | `string \| null` | No | The webhook signing secret (the signature docs name it `signing_secret`). |
 
 
@@ -2028,6 +2443,8 @@ await corsair.scheduleonce.api.webhooks.delete({ id: 'WHK-7JD9LBVZTQ' });
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The webhook ID, such as WHK-7JD9LBVZTQ. |
 
+The API answers 204 with no body; a 2xx response means the webhook was deleted, and Corsair reports `deleted: true`.
+
 
 
 **Output**
@@ -2037,10 +2454,6 @@ await corsair.scheduleonce.api.webhooks.delete({ id: 'WHK-7JD9LBVZTQ' });
 | `id` | `string \| null` | No | — |
 | `object` | `string \| null` | No | — |
 | `deleted` | `boolean \| null` | No | — |
-
-
-
-The API answers 204 with no body; a 2xx response means the webhook was deleted, and Corsair reports `deleted: true`.
 
 
 
@@ -2077,6 +2490,8 @@ await corsair.scheduleonce.api.webhooks.get({ id: 'WHK-7JD9LBVZTQ' });
 | `url` | `string \| null` | No | — |
 | `events` | `string[] \| null` | No | — |
 | `creation_time` | `string \| null` | No | — |
+| `status` | `boolean \| number \| null` | No | — |
+| `secret` | `string \| null` | No | The signing secret for Oncehub-Signature checks. Treat it as a credential. |
 
 
 
@@ -2123,7 +2538,9 @@ await corsair.scheduleonce.api.webhooks.list({ limit: 25 });
   name?: string | null,
   url?: string | null,
   events?: string[] | null,
-  creation_time?: string | null
+  creation_time?: string | null,
+  status?: boolean | number | null,
+  secret?: string | null
 }[]
 ```
 </Accordion>

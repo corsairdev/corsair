@@ -19,6 +19,7 @@ The ScheduleOnce plugin handles incoming webhooks. Point your provider’s subsc
   - `canceledThenRescheduled` (`bookings.canceledThenRescheduled`)
   - `completed` (`bookings.completed`)
   - `noShow` (`bookings.noShow`)
+  - `reassigned` (`bookings.reassigned`)
   - `rescheduled` (`bookings.rescheduled`)
   - `scheduled` (`bookings.scheduled`)
 - `conversations`
@@ -35,20 +36,25 @@ import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    const body = await request.text();
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
     const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
     const result = await processWebhook(corsair, headers, body, query);
-    return Response.json(result.response ?? { success: false }, {
-        status: !result.plugin ? 404 : result.response?.success === false ? 500 : 200,
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
     });
 }
 ```
-
-Three things this handler gets right, each a common defect in webhook routes:
-
-- **The body is read with `request.text()`.** OnceHub signs the exact bytes it sent. `request.json()` parses and re-serializes the body, and the reprinted bytes can differ (key order, spacing), so the `Oncehub-Signature` check fails on a legitimate delivery. The raw string goes to `processWebhook`, which verifies the HMAC over it as received.
-- **The handler returns a real `Response`.** Returning `result.response` returns a plain object, which many frameworks render as an empty 200, telling OnceHub the delivery succeeded no matter what happened inside. `Response.json` builds a `Response` with an explicit status: 404 when the delivery matches no plugin, 500 when the handler reported failure (a thrown verification error surfaces as 500, so OnceHub retries it), 200 on success.
-- **The query is parsed and passed through.** With multi-tenancy, the tenant arrives as `?tenantId=` on the subscription URL. A route that drops the query makes `processWebhook` route every delivery to the `default` tenant, with that tenant's stored webhook secret, so each delivery fails verification. Give each tenant its own URL (`/api/webhook?tenantId=acme`) and pass the query along.
 
 ## Events
 
@@ -58,7 +64,7 @@ Three things this handler gets right, each a common defect in webhook routes:
 
 `bookings.booking`
 
-A booking was created, or any booking lifecycle event (all-events trigger)
+Any booking event with no specific handler here, such as a type OnceHub adds later (the all-booking-events trigger)
 
 **Payload**
 
@@ -67,7 +73,7 @@ A booking was created, or any booking lifecycle event (all-events trigger)
 | `id` | `string \| null` | No | — |
 | `object` | `event \| null` | No | — |
 | `creation_time` | `string \| null` | No | — |
-| `type` | `booking` | Yes | — |
+| `type` | `string` | Yes | — |
 | `api_version` | `string \| null` | No | — |
 | `data` | `object` | Yes | — |
 
@@ -85,7 +91,7 @@ A booking was created, or any booking lifecycle event (all-events trigger)
   starting_time?: string | null,
   customer_timezone?: string | null,
   last_updated_time?: string | null,
-  owner?: string | null,
+  owner?: string | Record<string, any> | null,
   duration_minutes?: number | null,
   virtual_conferencing?: {
     join_url?: string | null
@@ -101,19 +107,19 @@ A booking was created, or any booking lifecycle event (all-events trigger)
   form_submission?: {
     name?: string | null,
     email?: string | null,
-    phone?: unknown | null,
+    phone?: any | null,
     mobile_phone?: string | null,
     note?: string | null,
-    company?: unknown | null,
-    guests?: unknown[] | null,
+    company?: any | null,
+    guests?: any[] | null,
     custom_fields?: {
       name?: string | null,
-      value?: unknown | null
+      value?: any | null
     }[] | null
   } | null,
-  booking_page?: string | null,
-  master_page?: string | null,
-  event_type?: string | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
   external_calendar?: {
     type?: string | null,
     name?: string | null,
@@ -123,14 +129,23 @@ A booking was created, or any booking lifecycle event (all-events trigger)
   utm_params?: {
     source?: string | null,
     medium?: string | null,
-    campaign?: unknown | null,
-    term?: unknown | null,
-    content?: unknown | null
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
   } | null,
-  contact?: string | null,
-  booking_calendar?: string | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
   cancel_url?: string | null,
-  reschedule_url?: string | null
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -146,7 +161,7 @@ A booking was created, or any booking lifecycle event (all-events trigger)
   id?: string | null,
   object?: event | null,
   creation_time?: string | null,
-  type: booking,
+  type: string,
   api_version?: string | null,
   data: {
     object?: string | null,
@@ -158,7 +173,7 @@ A booking was created, or any booking lifecycle event (all-events trigger)
     starting_time?: string | null,
     customer_timezone?: string | null,
     last_updated_time?: string | null,
-    owner?: string | null,
+    owner?: string | Record<string, any> | null,
     duration_minutes?: number | null,
     virtual_conferencing?: {
       join_url?: string | null
@@ -174,19 +189,19 @@ A booking was created, or any booking lifecycle event (all-events trigger)
     form_submission?: {
       name?: string | null,
       email?: string | null,
-      phone?: unknown | null,
+      phone?: any | null,
       mobile_phone?: string | null,
       note?: string | null,
-      company?: unknown | null,
-      guests?: unknown[] | null,
+      company?: any | null,
+      guests?: any[] | null,
       custom_fields?: {
         name?: string | null,
-        value?: unknown | null
+        value?: any | null
       }[] | null
     } | null,
-    booking_page?: string | null,
-    master_page?: string | null,
-    event_type?: string | null,
+    booking_page?: string | Record<string, any> | null,
+    master_page?: string | Record<string, any> | null,
+    event_type?: string | Record<string, any> | null,
     external_calendar?: {
       type?: string | null,
       name?: string | null,
@@ -196,14 +211,23 @@ A booking was created, or any booking lifecycle event (all-events trigger)
     utm_params?: {
       source?: string | null,
       medium?: string | null,
-      campaign?: unknown | null,
-      term?: unknown | null,
-      content?: unknown | null
+      campaign?: any | null,
+      term?: any | null,
+      content?: any | null
     } | null,
-    contact?: string | null,
-    booking_calendar?: string | null,
+    contact?: string | Record<string, any> | null,
+    booking_calendar?: string | Record<string, any> | null,
+    conversation?: string | Record<string, any> | null,
+    in_trash?: boolean | null,
+    ics_url?: string | null,
     cancel_url?: string | null,
-    reschedule_url?: string | null
+    reschedule_url?: string | null,
+    cancel_reschedule_url?: string | null,
+    payment_information?: Record<string, any> | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
   }
 }
 ```
@@ -261,7 +285,7 @@ A booking was canceled
   starting_time?: string | null,
   customer_timezone?: string | null,
   last_updated_time?: string | null,
-  owner?: string | null,
+  owner?: string | Record<string, any> | null,
   duration_minutes?: number | null,
   virtual_conferencing?: {
     join_url?: string | null
@@ -277,19 +301,19 @@ A booking was canceled
   form_submission?: {
     name?: string | null,
     email?: string | null,
-    phone?: unknown | null,
+    phone?: any | null,
     mobile_phone?: string | null,
     note?: string | null,
-    company?: unknown | null,
-    guests?: unknown[] | null,
+    company?: any | null,
+    guests?: any[] | null,
     custom_fields?: {
       name?: string | null,
-      value?: unknown | null
+      value?: any | null
     }[] | null
   } | null,
-  booking_page?: string | null,
-  master_page?: string | null,
-  event_type?: string | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
   external_calendar?: {
     type?: string | null,
     name?: string | null,
@@ -299,14 +323,23 @@ A booking was canceled
   utm_params?: {
     source?: string | null,
     medium?: string | null,
-    campaign?: unknown | null,
-    term?: unknown | null,
-    content?: unknown | null
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
   } | null,
-  contact?: string | null,
-  booking_calendar?: string | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
   cancel_url?: string | null,
-  reschedule_url?: string | null
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -334,7 +367,7 @@ A booking was canceled
     starting_time?: string | null,
     customer_timezone?: string | null,
     last_updated_time?: string | null,
-    owner?: string | null,
+    owner?: string | Record<string, any> | null,
     duration_minutes?: number | null,
     virtual_conferencing?: {
       join_url?: string | null
@@ -350,19 +383,19 @@ A booking was canceled
     form_submission?: {
       name?: string | null,
       email?: string | null,
-      phone?: unknown | null,
+      phone?: any | null,
       mobile_phone?: string | null,
       note?: string | null,
-      company?: unknown | null,
-      guests?: unknown[] | null,
+      company?: any | null,
+      guests?: any[] | null,
       custom_fields?: {
         name?: string | null,
-        value?: unknown | null
+        value?: any | null
       }[] | null
     } | null,
-    booking_page?: string | null,
-    master_page?: string | null,
-    event_type?: string | null,
+    booking_page?: string | Record<string, any> | null,
+    master_page?: string | Record<string, any> | null,
+    event_type?: string | Record<string, any> | null,
     external_calendar?: {
       type?: string | null,
       name?: string | null,
@@ -372,14 +405,23 @@ A booking was canceled
     utm_params?: {
       source?: string | null,
       medium?: string | null,
-      campaign?: unknown | null,
-      term?: unknown | null,
-      content?: unknown | null
+      campaign?: any | null,
+      term?: any | null,
+      content?: any | null
     } | null,
-    contact?: string | null,
-    booking_calendar?: string | null,
+    contact?: string | Record<string, any> | null,
+    booking_calendar?: string | Record<string, any> | null,
+    conversation?: string | Record<string, any> | null,
+    in_trash?: boolean | null,
+    ics_url?: string | null,
     cancel_url?: string | null,
-    reschedule_url?: string | null
+    reschedule_url?: string | null,
+    cancel_reschedule_url?: string | null,
+    payment_information?: Record<string, any> | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
   }
 }
 ```
@@ -437,7 +479,7 @@ A booking was canceled and the guest was asked to pick a new time
   starting_time?: string | null,
   customer_timezone?: string | null,
   last_updated_time?: string | null,
-  owner?: string | null,
+  owner?: string | Record<string, any> | null,
   duration_minutes?: number | null,
   virtual_conferencing?: {
     join_url?: string | null
@@ -453,19 +495,19 @@ A booking was canceled and the guest was asked to pick a new time
   form_submission?: {
     name?: string | null,
     email?: string | null,
-    phone?: unknown | null,
+    phone?: any | null,
     mobile_phone?: string | null,
     note?: string | null,
-    company?: unknown | null,
-    guests?: unknown[] | null,
+    company?: any | null,
+    guests?: any[] | null,
     custom_fields?: {
       name?: string | null,
-      value?: unknown | null
+      value?: any | null
     }[] | null
   } | null,
-  booking_page?: string | null,
-  master_page?: string | null,
-  event_type?: string | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
   external_calendar?: {
     type?: string | null,
     name?: string | null,
@@ -475,14 +517,23 @@ A booking was canceled and the guest was asked to pick a new time
   utm_params?: {
     source?: string | null,
     medium?: string | null,
-    campaign?: unknown | null,
-    term?: unknown | null,
-    content?: unknown | null
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
   } | null,
-  contact?: string | null,
-  booking_calendar?: string | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
   cancel_url?: string | null,
-  reschedule_url?: string | null
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -510,7 +561,7 @@ A booking was canceled and the guest was asked to pick a new time
     starting_time?: string | null,
     customer_timezone?: string | null,
     last_updated_time?: string | null,
-    owner?: string | null,
+    owner?: string | Record<string, any> | null,
     duration_minutes?: number | null,
     virtual_conferencing?: {
       join_url?: string | null
@@ -526,19 +577,19 @@ A booking was canceled and the guest was asked to pick a new time
     form_submission?: {
       name?: string | null,
       email?: string | null,
-      phone?: unknown | null,
+      phone?: any | null,
       mobile_phone?: string | null,
       note?: string | null,
-      company?: unknown | null,
-      guests?: unknown[] | null,
+      company?: any | null,
+      guests?: any[] | null,
       custom_fields?: {
         name?: string | null,
-        value?: unknown | null
+        value?: any | null
       }[] | null
     } | null,
-    booking_page?: string | null,
-    master_page?: string | null,
-    event_type?: string | null,
+    booking_page?: string | Record<string, any> | null,
+    master_page?: string | Record<string, any> | null,
+    event_type?: string | Record<string, any> | null,
     external_calendar?: {
       type?: string | null,
       name?: string | null,
@@ -548,14 +599,23 @@ A booking was canceled and the guest was asked to pick a new time
     utm_params?: {
       source?: string | null,
       medium?: string | null,
-      campaign?: unknown | null,
-      term?: unknown | null,
-      content?: unknown | null
+      campaign?: any | null,
+      term?: any | null,
+      content?: any | null
     } | null,
-    contact?: string | null,
-    booking_calendar?: string | null,
+    contact?: string | Record<string, any> | null,
+    booking_calendar?: string | Record<string, any> | null,
+    conversation?: string | Record<string, any> | null,
+    in_trash?: boolean | null,
+    ics_url?: string | null,
     cancel_url?: string | null,
-    reschedule_url?: string | null
+    reschedule_url?: string | null,
+    cancel_reschedule_url?: string | null,
+    payment_information?: Record<string, any> | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
   }
 }
 ```
@@ -613,7 +673,7 @@ A canceled booking was booked again
   starting_time?: string | null,
   customer_timezone?: string | null,
   last_updated_time?: string | null,
-  owner?: string | null,
+  owner?: string | Record<string, any> | null,
   duration_minutes?: number | null,
   virtual_conferencing?: {
     join_url?: string | null
@@ -629,19 +689,19 @@ A canceled booking was booked again
   form_submission?: {
     name?: string | null,
     email?: string | null,
-    phone?: unknown | null,
+    phone?: any | null,
     mobile_phone?: string | null,
     note?: string | null,
-    company?: unknown | null,
-    guests?: unknown[] | null,
+    company?: any | null,
+    guests?: any[] | null,
     custom_fields?: {
       name?: string | null,
-      value?: unknown | null
+      value?: any | null
     }[] | null
   } | null,
-  booking_page?: string | null,
-  master_page?: string | null,
-  event_type?: string | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
   external_calendar?: {
     type?: string | null,
     name?: string | null,
@@ -651,14 +711,23 @@ A canceled booking was booked again
   utm_params?: {
     source?: string | null,
     medium?: string | null,
-    campaign?: unknown | null,
-    term?: unknown | null,
-    content?: unknown | null
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
   } | null,
-  contact?: string | null,
-  booking_calendar?: string | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
   cancel_url?: string | null,
-  reschedule_url?: string | null
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -686,7 +755,7 @@ A canceled booking was booked again
     starting_time?: string | null,
     customer_timezone?: string | null,
     last_updated_time?: string | null,
-    owner?: string | null,
+    owner?: string | Record<string, any> | null,
     duration_minutes?: number | null,
     virtual_conferencing?: {
       join_url?: string | null
@@ -702,19 +771,19 @@ A canceled booking was booked again
     form_submission?: {
       name?: string | null,
       email?: string | null,
-      phone?: unknown | null,
+      phone?: any | null,
       mobile_phone?: string | null,
       note?: string | null,
-      company?: unknown | null,
-      guests?: unknown[] | null,
+      company?: any | null,
+      guests?: any[] | null,
       custom_fields?: {
         name?: string | null,
-        value?: unknown | null
+        value?: any | null
       }[] | null
     } | null,
-    booking_page?: string | null,
-    master_page?: string | null,
-    event_type?: string | null,
+    booking_page?: string | Record<string, any> | null,
+    master_page?: string | Record<string, any> | null,
+    event_type?: string | Record<string, any> | null,
     external_calendar?: {
       type?: string | null,
       name?: string | null,
@@ -724,14 +793,23 @@ A canceled booking was booked again
     utm_params?: {
       source?: string | null,
       medium?: string | null,
-      campaign?: unknown | null,
-      term?: unknown | null,
-      content?: unknown | null
+      campaign?: any | null,
+      term?: any | null,
+      content?: any | null
     } | null,
-    contact?: string | null,
-    booking_calendar?: string | null,
+    contact?: string | Record<string, any> | null,
+    booking_calendar?: string | Record<string, any> | null,
+    conversation?: string | Record<string, any> | null,
+    in_trash?: boolean | null,
+    ics_url?: string | null,
     cancel_url?: string | null,
-    reschedule_url?: string | null
+    reschedule_url?: string | null,
+    cancel_reschedule_url?: string | null,
+    payment_information?: Record<string, any> | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
   }
 }
 ```
@@ -789,7 +867,7 @@ A booking took place
   starting_time?: string | null,
   customer_timezone?: string | null,
   last_updated_time?: string | null,
-  owner?: string | null,
+  owner?: string | Record<string, any> | null,
   duration_minutes?: number | null,
   virtual_conferencing?: {
     join_url?: string | null
@@ -805,19 +883,19 @@ A booking took place
   form_submission?: {
     name?: string | null,
     email?: string | null,
-    phone?: unknown | null,
+    phone?: any | null,
     mobile_phone?: string | null,
     note?: string | null,
-    company?: unknown | null,
-    guests?: unknown[] | null,
+    company?: any | null,
+    guests?: any[] | null,
     custom_fields?: {
       name?: string | null,
-      value?: unknown | null
+      value?: any | null
     }[] | null
   } | null,
-  booking_page?: string | null,
-  master_page?: string | null,
-  event_type?: string | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
   external_calendar?: {
     type?: string | null,
     name?: string | null,
@@ -827,14 +905,23 @@ A booking took place
   utm_params?: {
     source?: string | null,
     medium?: string | null,
-    campaign?: unknown | null,
-    term?: unknown | null,
-    content?: unknown | null
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
   } | null,
-  contact?: string | null,
-  booking_calendar?: string | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
   cancel_url?: string | null,
-  reschedule_url?: string | null
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -862,7 +949,7 @@ A booking took place
     starting_time?: string | null,
     customer_timezone?: string | null,
     last_updated_time?: string | null,
-    owner?: string | null,
+    owner?: string | Record<string, any> | null,
     duration_minutes?: number | null,
     virtual_conferencing?: {
       join_url?: string | null
@@ -878,19 +965,19 @@ A booking took place
     form_submission?: {
       name?: string | null,
       email?: string | null,
-      phone?: unknown | null,
+      phone?: any | null,
       mobile_phone?: string | null,
       note?: string | null,
-      company?: unknown | null,
-      guests?: unknown[] | null,
+      company?: any | null,
+      guests?: any[] | null,
       custom_fields?: {
         name?: string | null,
-        value?: unknown | null
+        value?: any | null
       }[] | null
     } | null,
-    booking_page?: string | null,
-    master_page?: string | null,
-    event_type?: string | null,
+    booking_page?: string | Record<string, any> | null,
+    master_page?: string | Record<string, any> | null,
+    event_type?: string | Record<string, any> | null,
     external_calendar?: {
       type?: string | null,
       name?: string | null,
@@ -900,14 +987,23 @@ A booking took place
     utm_params?: {
       source?: string | null,
       medium?: string | null,
-      campaign?: unknown | null,
-      term?: unknown | null,
-      content?: unknown | null
+      campaign?: any | null,
+      term?: any | null,
+      content?: any | null
     } | null,
-    contact?: string | null,
-    booking_calendar?: string | null,
+    contact?: string | Record<string, any> | null,
+    booking_calendar?: string | Record<string, any> | null,
+    conversation?: string | Record<string, any> | null,
+    in_trash?: boolean | null,
+    ics_url?: string | null,
     cancel_url?: string | null,
-    reschedule_url?: string | null
+    reschedule_url?: string | null,
+    cancel_reschedule_url?: string | null,
+    payment_information?: Record<string, any> | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
   }
 }
 ```
@@ -965,7 +1061,7 @@ A booking was marked as a no-show
   starting_time?: string | null,
   customer_timezone?: string | null,
   last_updated_time?: string | null,
-  owner?: string | null,
+  owner?: string | Record<string, any> | null,
   duration_minutes?: number | null,
   virtual_conferencing?: {
     join_url?: string | null
@@ -981,19 +1077,19 @@ A booking was marked as a no-show
   form_submission?: {
     name?: string | null,
     email?: string | null,
-    phone?: unknown | null,
+    phone?: any | null,
     mobile_phone?: string | null,
     note?: string | null,
-    company?: unknown | null,
-    guests?: unknown[] | null,
+    company?: any | null,
+    guests?: any[] | null,
     custom_fields?: {
       name?: string | null,
-      value?: unknown | null
+      value?: any | null
     }[] | null
   } | null,
-  booking_page?: string | null,
-  master_page?: string | null,
-  event_type?: string | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
   external_calendar?: {
     type?: string | null,
     name?: string | null,
@@ -1003,14 +1099,23 @@ A booking was marked as a no-show
   utm_params?: {
     source?: string | null,
     medium?: string | null,
-    campaign?: unknown | null,
-    term?: unknown | null,
-    content?: unknown | null
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
   } | null,
-  contact?: string | null,
-  booking_calendar?: string | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
   cancel_url?: string | null,
-  reschedule_url?: string | null
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -1038,7 +1143,7 @@ A booking was marked as a no-show
     starting_time?: string | null,
     customer_timezone?: string | null,
     last_updated_time?: string | null,
-    owner?: string | null,
+    owner?: string | Record<string, any> | null,
     duration_minutes?: number | null,
     virtual_conferencing?: {
       join_url?: string | null
@@ -1054,19 +1159,19 @@ A booking was marked as a no-show
     form_submission?: {
       name?: string | null,
       email?: string | null,
-      phone?: unknown | null,
+      phone?: any | null,
       mobile_phone?: string | null,
       note?: string | null,
-      company?: unknown | null,
-      guests?: unknown[] | null,
+      company?: any | null,
+      guests?: any[] | null,
       custom_fields?: {
         name?: string | null,
-        value?: unknown | null
+        value?: any | null
       }[] | null
     } | null,
-    booking_page?: string | null,
-    master_page?: string | null,
-    event_type?: string | null,
+    booking_page?: string | Record<string, any> | null,
+    master_page?: string | Record<string, any> | null,
+    event_type?: string | Record<string, any> | null,
     external_calendar?: {
       type?: string | null,
       name?: string | null,
@@ -1076,14 +1181,23 @@ A booking was marked as a no-show
     utm_params?: {
       source?: string | null,
       medium?: string | null,
-      campaign?: unknown | null,
-      term?: unknown | null,
-      content?: unknown | null
+      campaign?: any | null,
+      term?: any | null,
+      content?: any | null
     } | null,
-    contact?: string | null,
-    booking_calendar?: string | null,
+    contact?: string | Record<string, any> | null,
+    booking_calendar?: string | Record<string, any> | null,
+    conversation?: string | Record<string, any> | null,
+    in_trash?: boolean | null,
+    ics_url?: string | null,
     cancel_url?: string | null,
-    reschedule_url?: string | null
+    reschedule_url?: string | null,
+    cancel_reschedule_url?: string | null,
+    payment_information?: Record<string, any> | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
   }
 }
 ```
@@ -1097,6 +1211,200 @@ scheduleonce({
     webhookHooks: {
         bookings: {
             noShow: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reassigned
+
+`bookings.reassigned`
+
+A booking was reassigned to a different host
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `event \| null` | No | — |
+| `creation_time` | `string \| null` | No | — |
+| `type` | `booking.reassigned` | Yes | — |
+| `api_version` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: string | null,
+  id?: string | null,
+  tracking_id?: string | null,
+  subject?: string | null,
+  status?: string | null,
+  creation_time?: string | null,
+  starting_time?: string | null,
+  customer_timezone?: string | null,
+  last_updated_time?: string | null,
+  owner?: string | Record<string, any> | null,
+  duration_minutes?: number | null,
+  virtual_conferencing?: {
+    join_url?: string | null
+  } | null,
+  location_description?: string | null,
+  rescheduled_booking_id?: string | null,
+  cancel_reschedule_information?: {
+    reason?: string | null,
+    actioned_by?: string | null,
+    user_id?: string | null
+  } | null,
+  attendees?: string[] | null,
+  form_submission?: {
+    name?: string | null,
+    email?: string | null,
+    phone?: any | null,
+    mobile_phone?: string | null,
+    note?: string | null,
+    company?: any | null,
+    guests?: any[] | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
+  } | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
+  external_calendar?: {
+    type?: string | null,
+    name?: string | null,
+    id?: string | null,
+    event_id?: string | null
+  } | null,
+  utm_params?: {
+    source?: string | null,
+    medium?: string | null,
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
+  } | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
+  cancel_url?: string | null,
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  id?: string | null,
+  object?: event | null,
+  creation_time?: string | null,
+  type: booking.reassigned,
+  api_version?: string | null,
+  data: {
+    object?: string | null,
+    id?: string | null,
+    tracking_id?: string | null,
+    subject?: string | null,
+    status?: string | null,
+    creation_time?: string | null,
+    starting_time?: string | null,
+    customer_timezone?: string | null,
+    last_updated_time?: string | null,
+    owner?: string | Record<string, any> | null,
+    duration_minutes?: number | null,
+    virtual_conferencing?: {
+      join_url?: string | null
+    } | null,
+    location_description?: string | null,
+    rescheduled_booking_id?: string | null,
+    cancel_reschedule_information?: {
+      reason?: string | null,
+      actioned_by?: string | null,
+      user_id?: string | null
+    } | null,
+    attendees?: string[] | null,
+    form_submission?: {
+      name?: string | null,
+      email?: string | null,
+      phone?: any | null,
+      mobile_phone?: string | null,
+      note?: string | null,
+      company?: any | null,
+      guests?: any[] | null,
+      custom_fields?: {
+        name?: string | null,
+        value?: any | null
+      }[] | null
+    } | null,
+    booking_page?: string | Record<string, any> | null,
+    master_page?: string | Record<string, any> | null,
+    event_type?: string | Record<string, any> | null,
+    external_calendar?: {
+      type?: string | null,
+      name?: string | null,
+      id?: string | null,
+      event_id?: string | null
+    } | null,
+    utm_params?: {
+      source?: string | null,
+      medium?: string | null,
+      campaign?: any | null,
+      term?: any | null,
+      content?: any | null
+    } | null,
+    contact?: string | Record<string, any> | null,
+    booking_calendar?: string | Record<string, any> | null,
+    conversation?: string | Record<string, any> | null,
+    in_trash?: boolean | null,
+    ics_url?: string | null,
+    cancel_url?: string | null,
+    reschedule_url?: string | null,
+    cancel_reschedule_url?: string | null,
+    payment_information?: Record<string, any> | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scheduleonce({
+    webhookHooks: {
+        bookings: {
+            reassigned: {
                 before(ctx, args) {
                     return { ctx, args };
                 },
@@ -1141,7 +1449,7 @@ A booking was rescheduled
   starting_time?: string | null,
   customer_timezone?: string | null,
   last_updated_time?: string | null,
-  owner?: string | null,
+  owner?: string | Record<string, any> | null,
   duration_minutes?: number | null,
   virtual_conferencing?: {
     join_url?: string | null
@@ -1157,19 +1465,19 @@ A booking was rescheduled
   form_submission?: {
     name?: string | null,
     email?: string | null,
-    phone?: unknown | null,
+    phone?: any | null,
     mobile_phone?: string | null,
     note?: string | null,
-    company?: unknown | null,
-    guests?: unknown[] | null,
+    company?: any | null,
+    guests?: any[] | null,
     custom_fields?: {
       name?: string | null,
-      value?: unknown | null
+      value?: any | null
     }[] | null
   } | null,
-  booking_page?: string | null,
-  master_page?: string | null,
-  event_type?: string | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
   external_calendar?: {
     type?: string | null,
     name?: string | null,
@@ -1179,14 +1487,23 @@ A booking was rescheduled
   utm_params?: {
     source?: string | null,
     medium?: string | null,
-    campaign?: unknown | null,
-    term?: unknown | null,
-    content?: unknown | null
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
   } | null,
-  contact?: string | null,
-  booking_calendar?: string | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
   cancel_url?: string | null,
-  reschedule_url?: string | null
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -1214,7 +1531,7 @@ A booking was rescheduled
     starting_time?: string | null,
     customer_timezone?: string | null,
     last_updated_time?: string | null,
-    owner?: string | null,
+    owner?: string | Record<string, any> | null,
     duration_minutes?: number | null,
     virtual_conferencing?: {
       join_url?: string | null
@@ -1230,19 +1547,19 @@ A booking was rescheduled
     form_submission?: {
       name?: string | null,
       email?: string | null,
-      phone?: unknown | null,
+      phone?: any | null,
       mobile_phone?: string | null,
       note?: string | null,
-      company?: unknown | null,
-      guests?: unknown[] | null,
+      company?: any | null,
+      guests?: any[] | null,
       custom_fields?: {
         name?: string | null,
-        value?: unknown | null
+        value?: any | null
       }[] | null
     } | null,
-    booking_page?: string | null,
-    master_page?: string | null,
-    event_type?: string | null,
+    booking_page?: string | Record<string, any> | null,
+    master_page?: string | Record<string, any> | null,
+    event_type?: string | Record<string, any> | null,
     external_calendar?: {
       type?: string | null,
       name?: string | null,
@@ -1252,14 +1569,23 @@ A booking was rescheduled
     utm_params?: {
       source?: string | null,
       medium?: string | null,
-      campaign?: unknown | null,
-      term?: unknown | null,
-      content?: unknown | null
+      campaign?: any | null,
+      term?: any | null,
+      content?: any | null
     } | null,
-    contact?: string | null,
-    booking_calendar?: string | null,
+    contact?: string | Record<string, any> | null,
+    booking_calendar?: string | Record<string, any> | null,
+    conversation?: string | Record<string, any> | null,
+    in_trash?: boolean | null,
+    ics_url?: string | null,
     cancel_url?: string | null,
-    reschedule_url?: string | null
+    reschedule_url?: string | null,
+    cancel_reschedule_url?: string | null,
+    payment_information?: Record<string, any> | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
   }
 }
 ```
@@ -1317,7 +1643,7 @@ A booking was scheduled
   starting_time?: string | null,
   customer_timezone?: string | null,
   last_updated_time?: string | null,
-  owner?: string | null,
+  owner?: string | Record<string, any> | null,
   duration_minutes?: number | null,
   virtual_conferencing?: {
     join_url?: string | null
@@ -1333,19 +1659,19 @@ A booking was scheduled
   form_submission?: {
     name?: string | null,
     email?: string | null,
-    phone?: unknown | null,
+    phone?: any | null,
     mobile_phone?: string | null,
     note?: string | null,
-    company?: unknown | null,
-    guests?: unknown[] | null,
+    company?: any | null,
+    guests?: any[] | null,
     custom_fields?: {
       name?: string | null,
-      value?: unknown | null
+      value?: any | null
     }[] | null
   } | null,
-  booking_page?: string | null,
-  master_page?: string | null,
-  event_type?: string | null,
+  booking_page?: string | Record<string, any> | null,
+  master_page?: string | Record<string, any> | null,
+  event_type?: string | Record<string, any> | null,
   external_calendar?: {
     type?: string | null,
     name?: string | null,
@@ -1355,14 +1681,23 @@ A booking was scheduled
   utm_params?: {
     source?: string | null,
     medium?: string | null,
-    campaign?: unknown | null,
-    term?: unknown | null,
-    content?: unknown | null
+    campaign?: any | null,
+    term?: any | null,
+    content?: any | null
   } | null,
-  contact?: string | null,
-  booking_calendar?: string | null,
+  contact?: string | Record<string, any> | null,
+  booking_calendar?: string | Record<string, any> | null,
+  conversation?: string | Record<string, any> | null,
+  in_trash?: boolean | null,
+  ics_url?: string | null,
   cancel_url?: string | null,
-  reschedule_url?: string | null
+  reschedule_url?: string | null,
+  cancel_reschedule_url?: string | null,
+  payment_information?: Record<string, any> | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -1390,7 +1725,7 @@ A booking was scheduled
     starting_time?: string | null,
     customer_timezone?: string | null,
     last_updated_time?: string | null,
-    owner?: string | null,
+    owner?: string | Record<string, any> | null,
     duration_minutes?: number | null,
     virtual_conferencing?: {
       join_url?: string | null
@@ -1406,19 +1741,19 @@ A booking was scheduled
     form_submission?: {
       name?: string | null,
       email?: string | null,
-      phone?: unknown | null,
+      phone?: any | null,
       mobile_phone?: string | null,
       note?: string | null,
-      company?: unknown | null,
-      guests?: unknown[] | null,
+      company?: any | null,
+      guests?: any[] | null,
       custom_fields?: {
         name?: string | null,
-        value?: unknown | null
+        value?: any | null
       }[] | null
     } | null,
-    booking_page?: string | null,
-    master_page?: string | null,
-    event_type?: string | null,
+    booking_page?: string | Record<string, any> | null,
+    master_page?: string | Record<string, any> | null,
+    event_type?: string | Record<string, any> | null,
     external_calendar?: {
       type?: string | null,
       name?: string | null,
@@ -1428,14 +1763,23 @@ A booking was scheduled
     utm_params?: {
       source?: string | null,
       medium?: string | null,
-      campaign?: unknown | null,
-      term?: unknown | null,
-      content?: unknown | null
+      campaign?: any | null,
+      term?: any | null,
+      content?: any | null
     } | null,
-    contact?: string | null,
-    booking_calendar?: string | null,
+    contact?: string | Record<string, any> | null,
+    booking_calendar?: string | Record<string, any> | null,
+    conversation?: string | Record<string, any> | null,
+    in_trash?: boolean | null,
+    ics_url?: string | null,
     cancel_url?: string | null,
-    reschedule_url?: string | null
+    reschedule_url?: string | null,
+    cancel_reschedule_url?: string | null,
+    payment_information?: Record<string, any> | null,
+    custom_fields?: {
+      name?: string | null,
+      value?: any | null
+    }[] | null
   }
 }
 ```
@@ -1608,7 +1952,7 @@ scheduleonce({
 
 `conversations.conversation`
 
-A conversation was created, or any conversation lifecycle event (all-events trigger)
+Any conversation event with no specific handler here, such as a type OnceHub adds later (the all-conversation-events trigger)
 
 **Payload**
 
@@ -1617,7 +1961,7 @@ A conversation was created, or any conversation lifecycle event (all-events trig
 | `id` | `string \| null` | No | — |
 | `object` | `event \| null` | No | — |
 | `creation_time` | `string \| null` | No | — |
-| `type` | `conversation` | Yes | — |
+| `type` | `string` | Yes | — |
 | `api_version` | `string \| null` | No | — |
 | `data` | `object` | Yes | — |
 
@@ -1643,7 +1987,7 @@ A conversation was created, or any conversation lifecycle event (all-events trig
   id?: string | null,
   object?: event | null,
   creation_time?: string | null,
-  type: conversation,
+  type: string,
   api_version?: string | null,
   data: {
     id?: string | null,
