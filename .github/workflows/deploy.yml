@@ -53,6 +53,14 @@ jobs:
           NPM_CORSAIR_DEV_TOKEN: ${{ secrets.NPM_CORSAIR_DEV_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_CORSAIR_DEV_TOKEN }}
 
+      # Packages whose plugin-docs.yaml says `deprecated: true` get npm's
+      # deprecation notice. One `npm view` each when nothing has changed.
+      - name: Mark deprecated packages on npm
+        if: ${{ !cancelled() }}
+        run: node scripts/deprecate-packages.mjs
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_CORSAIR_DEV_TOKEN }}
+
       # release-on-merge.yml leaves a version npm doesn't have yet alone, so a
       # change merged while this was publishing waits. Now that the versions
       # are on npm, it can release that change.
