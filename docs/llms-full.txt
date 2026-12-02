@@ -11737,11 +11737,12 @@ Every plugin shares the same endpoint. You never write routing logic.
 
 `processWebhook` returns `plugin` and `action` for the webhook that matched (`plugin` is `null` when none did), and a `response` to send back:
 
-| `response`                                       | Meaning                                                                      | Answer with                                                          |
-| ------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `{ success: true, ... }`                         | Handled. Some providers expect fields back, like Slack's `challenge`.        | 200                                                                  |
-| `{ success: false, error }` with no `statusCode` | The plugin refused the delivery: a failed signature check or a wrong secret. | 400, so the sender doesn't redeliver a forged or misdirected request |
-| `{ success: false, error, statusCode: 500 }`     | Your hook or the plugin's handler threw, or the tenant lookup failed.        | 500, so the sender retries it                                        |
+| `response`                                                                                        | Meaning                                                                      | Answer with                                                                 |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `{ success: true, ... }`                                                                          | Handled. Some providers expect fields back, like Slack's `challenge`.        | 200                                                                         |
+| `{ success: true, validationToken }`, with `result.returnToSender` holding only `validationToken` | A verification handshake (Microsoft Graph, Instagram, PassSlot).             | 200 with `result.returnToSender.validationToken` alone as a plain-text body |
+| `{ success: false, error }` with no `statusCode`                                                  | The plugin refused the delivery: a failed signature check or a wrong secret. | 400, so the sender doesn't redeliver a forged or misdirected request        |
+| `{ success: false, error, statusCode: 500 }`                                                      | Your hook or the plugin's handler threw, or the tenant lookup failed.        | 500, so the sender retries it                                               |
 
 Set `responseHeaders` on the HTTP response too: a few providers (Asana's `X-Hook-Secret` handshake) need them.
 

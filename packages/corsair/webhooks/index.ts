@@ -32,6 +32,15 @@ export type WebhookFilterResult = {
 	response?: WebhookResponse<unknown>;
 	/** HTTP response headers to set on the outgoing HTTP response (e.g. for Asana X-Hook-Secret handshake) */
 	responseHeaders?: Record<string, string>;
+	/**
+	 * What the handler asked to send back to the provider, unchanged (a
+	 * challenge or verification handshake). `response` carries the same fields
+	 * spread in; this keeps them apart so a caller can tell a bare
+	 * `{ validationToken }`, which the provider wants as a plain-text body
+	 * (Microsoft Graph, Instagram, PassSlot), from a JSON answer like Slack's
+	 * `{ challenge }`.
+	 */
+	returnToSender?: Record<string, string>;
 };
 
 /**
@@ -401,6 +410,9 @@ export async function processWebhook(
 				response: returnToSenderObjectExists
 					? { ...response?.returnToSender, success: true }
 					: { success: true },
+				...(returnToSenderObjectExists && {
+					returnToSender: response.returnToSender,
+				}),
 				...(response.responseHeaders && {
 					responseHeaders: response.responseHeaders,
 				}),
