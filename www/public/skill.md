@@ -86,7 +86,7 @@ The server's own instructions say this too. Follow them when they differ.
 | See what routines exist and whether they ran | `view_routines` |
 | Give an app a file | `upload_file` first, then pass its id wherever the app takes a file URL. Never put a file's bytes in a script. |
 | Run a saved job (a morning brief, meeting prep) | Read the skill from the `skills/` folder of your person's repo with `repo`. Starter skills: https://corsair.dev/skills |
-| Save a note, document or draft | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until you run `corsair commit`, so commit, then tell your person the path you wrote. |
+| Save a note, document or draft | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. |
 | Answer something personal, or act on a preference | `memory_search` first |
 | Keep a fact, preference or correction your person states | `memory_create`. Search first, and `memory_update` a memory that already covers it. |
 | See what your person needs to do, or work an item queued for you | `my_items`. To work one, `claim_item`, do it, then `report_result`. |
