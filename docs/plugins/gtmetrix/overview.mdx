@@ -1,17 +1,42 @@
 ---
 title: "GTmetrix plugin"
 sidebarTitle: "Overview"
-description: "GTmetrix page tests, reports, browsers, and locations. Report files are not stored."
+description: "GTmetrix page speed testing: start Lighthouse or metrics-only tests from 20+ locations and browsers, read reports (grade, Core Web Vitals, timings, page size), download screenshots, HAR files, videos and PDFs, and manage pages, monitoring, alert conditions and page tags (34 operations)."
 ---
 
 Use **GTmetrix** through Corsair: one client, typed API calls, local DB sync.
 
-The API key is the HTTP Basic username and the password is empty. GET /api/2.0/status with no key returned HTTP 401 and error code E40100. Page URLs and report files are not stored.
+Get a key at https://gtmetrix.com/dashboard/account (API Usage &gt; Generate
+API Key). The key is the HTTP Basic username; the password is empty.
+
+- **Credits**: tests spend API credits. A Lighthouse report costs 1, a
+legacy PageSpeed/YSlow report 0.7, both 1.1 and a metrics-only report
+(`report: "none"`) 0.6; video adds 0.9 and longer retention up to 1.8.
+`reports.retest` and `pages.retest` cost the same as `tests.start`, and
+`reports.resource` with `report.pdf` costs 0.2 (0.3 full). A free Basic
+account gets a few one-off credits; `status.get` shows the balance.
+- **Running a test**: `tests.start` answers at once with a queued test.
+Poll `tests.get` every few seconds; when the test is done GTmetrix
+redirects to the report and `tests.get` returns the report itself
+(`data.type` is `report`).
+- **Files**: `reports.resource` returns the file as `text` (JSON, HAR) or
+`contentBase64` (images, video, PDF, tar). The documented
+`resource-summary` is served as `resource-summary.json`; both names work.
+`analysis-options` includes the cookies and HTTP auth the test used.
+- **Lists** take `page`, `pageSize` (up to 500), `sort` (`-created`) and
+`filter` (`{ "state": "completed" }`, `{ "created:gt": 1764600000 }`).
+Each answer carries `next_page`, null on the last page.
+- **Risk levels**: reads are `read`; starting tests, retests, monitoring,
+alert conditions and tag changes are `write`; deleting reports, pages,
+tags and alert conditions is `destructive`.
+- `status.get` drops `data.id`, which GTmetrix fills with the API key.
+With a database, tests, reports, pages and tags are kept in their own
+tables; report files never are.
 
 **What you get:**
 
-- 20 typed API operations
-- 1 synced entity (`resources`) for fast `.search()` / `.list()`
+- 34 typed API operations
+- 4 synced entities (`pages`, `reports`, `tags`, `tests`) for fast `.search()` / `.list()`
 
 ## Setup
 
@@ -97,19 +122,19 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**Get account status**
+**`browsers.get`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.gtmetrix.api.status.get({});
+await tenant.gtmetrix.api.browsers.get({});
 ```
 
 
-**`pages.delete`**
+**`pages.attachTags`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.gtmetrix.api.pages.delete({});
+await tenant.gtmetrix.api.pages.attachTags({});
 ```
 
 
@@ -117,7 +142,7 @@ See the full list on the [API](/plugins/gtmetrix/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.gtmetrix.db.<entity>.search()` and `.list()`: `resources`.
+Synced entities support `tenant.gtmetrix.db.<entity>.search()` and `.list()`: `pages`, `reports`, `tags`, `tests`.
 
 See [Database](/plugins/gtmetrix/database) for filters and operators.
 

@@ -1,6 +1,16 @@
-import { GtResourceEntity } from './database';
+import {
+	GtmetrixPageEntity,
+	GtmetrixReportEntity,
+	GtmetrixTagEntity,
+	GtmetrixTestEntity,
+} from './database';
 
 export const GtmetrixSchema = {
 	version: '1.0.0',
-	entities: { resources: GtResourceEntity },
+	entities: {
+		tests: GtmetrixTestEntity,
+		reports: GtmetrixReportEntity,
+		pages: GtmetrixPageEntity,
+		tags: GtmetrixTagEntity,
+	},
 } as const;
