@@ -4,126 +4,132 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { z } from 'zod';
+import type { PlacekeyQuery } from './endpoints/types';
 
 export const PLACEKEY_API_BASE = 'https://api.placekey.io';
 
-const NO_TRANSPORT_RETRIES: RateLimitConfig = {
+// A 429 is either the short burst limit (5,000 queries per 5 s) or the rolling
+// 24-hour lookup quota (10,000 on Free), and the answer does not say which.
+// Waiting out a quota could take hours, so 429s are not retried; the error
+// carries retryAfter (RateLimit-Reset, in seconds) for the caller.
+const NO_RETRY: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 0,
 	initialRetryDelay: 0,
 	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
+	headerNames: { retryAfter: 'ratelimit-reset' },
 };
 
-function config(apiKey: string | undefined): OpenAPIConfig {
+function config(apiKey: string): OpenAPIConfig {
 	return {
 		BASE: PLACEKEY_API_BASE,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		HEADERS: {
-			Accept: 'application/json',
-			'Content-Type': 'application/json',
-			apikey: apiKey ?? '',
-		},
+		HEADERS: { Accept: 'application/json', apikey: apiKey },
 	};
 }
 
-function strip(error: unknown): never {
-	if (error instanceof ApiError) {
-		throw Object.assign(error, {
-			body: undefined,
-			request: undefined,
-			url: '',
-			statusText: '',
-			stack: '',
-		});
+/** The error text Placekey sent: {message} on 401, {title, detail} on 400. */
+function detailOf(body: unknown): string {
+	if (typeof body === 'string') {
+		return body.trimStart().startsWith('<') ? '' : body.trim();
 	}
-	throw error;
+	if (!body || typeof body !== 'object') return '';
+	const b = body as Record<string, unknown>;
+	const parts = [b.message, b.title, b.detail, b.error].filter(
+		(part): part is string => typeof part === 'string' && part.length > 0,
+	);
+	return [...new Set(parts)].join(': ');
 }
 
-export async function placekeyRequest(
+/**
+ * Rebuilds core's ApiError without the request (its body holds the queried
+ * addresses) and with the key removed from the text.
+ */
+function sanitizeError(error: ApiError, path: string, key: string): ApiError {
+	const raw = detailOf(error.body);
+	const detail = (key ? raw.split(key).join('[api key]') : raw).slice(0, 300);
+	const url = `${PLACEKEY_API_BASE}${path}`;
+	return new ApiError(
+		{ method: 'POST', url },
+		{
+			url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: detail || undefined,
+		},
+		`Placekey request failed (HTTP ${error.status})${detail ? `: ${detail}` : ''}`,
+		{ retryAfter: error.retryAfter },
+	);
+}
+
+export async function placekeyRequest<Output>(
 	apiKey: string | undefined,
-	url: string,
-	body: unknown,
-): Promise<unknown> {
-	const requestOptions: ApiRequestOptions = { method: 'POST', url, body };
+	path: '/v1/placekey' | '/v1/placekeys',
+	body: Record<string, unknown>,
+	output: z.ZodType<Output>,
+): Promise<Output> {
+	const key = apiKey ?? '';
+	const options: ApiRequestOptions = {
+		method: 'POST',
+		url: path,
+		body,
+		mediaType: 'application/json',
+	};
+	let response: unknown;
 	try {
-		return await request(config(apiKey), requestOptions, {
-			rateLimitConfig: NO_TRANSPORT_RETRIES,
+		response = await request<unknown>(config(key), options, {
+			rateLimitConfig: NO_RETRY,
 		});
 	} catch (error) {
-		strip(error);
+		if (error instanceof ApiError) throw sanitizeError(error, path, key);
+		throw error;
 	}
+	const parsed = output.safeParse(response);
+	if (!parsed.success) {
+		const where = parsed.error.issues
+			.slice(0, 3)
+			.map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+			.join('; ');
+		throw new Error(`Placekey returned an unexpected response (${where})`);
+	}
+	return parsed.data;
 }
 
-function text(value: unknown): string | undefined {
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
-}
-
-function coordinate(value: unknown): number | undefined {
-	return typeof value === 'number' && Number.isFinite(value)
-		? value
-		: undefined;
-}
-
-export type PlaceRecord = { id: string; latitude?: number; longitude?: number };
-
-function recordOf(value: Record<string, unknown>): PlaceRecord | undefined {
-	const id = text(value.placekey);
-	if (!id) return undefined;
-	const geo = value.geocode;
-	const source =
-		geo && typeof geo === 'object' && !Array.isArray(geo)
-			? (geo as Record<string, unknown>)
-			: undefined;
-	const latitude = coordinate(source?.latitude);
-	const longitude = coordinate(source?.longitude);
-	return {
-		id,
-		...(latitude !== undefined ? { latitude } : {}),
-		...(longitude !== undefined ? { longitude } : {}),
+/** Turns the camelCase query into the snake_case body Placekey expects. */
+export function toApiQuery(query: PlacekeyQuery): Record<string, unknown> {
+	const out: Record<string, unknown> = {};
+	const set = (name: string, value: unknown) => {
+		if (value !== undefined) out[name] = value;
 	};
+	set('query_id', query.queryId);
+	set('location_name', query.locationName);
+	set('street_address', query.streetAddress);
+	set('city', query.city);
+	set('region', query.region);
+	set('postal_code', query.postalCode);
+	set('iso_country_code', query.isoCountryCode?.toUpperCase());
+	set('latitude', query.latitude);
+	set('longitude', query.longitude);
+	const m = query.placeMetadata;
+	if (m) {
+		const meta: Record<string, string> = {};
+		if (m.phoneNumber) meta.phone_number = m.phoneNumber;
+		if (m.naicsCode) meta.naics_code = m.naicsCode;
+		if (m.website) meta.website = m.website;
+		if (m.mccCode) meta.mcc_code = m.mccCode;
+		if (m.storeId) meta.store_id = m.storeId;
+		if (Object.keys(meta).length) out.place_metadata = meta;
+	}
+	return out;
 }
 
-export function toPublicResult(body: unknown): { places: PlaceRecord[] } {
-	const list = Array.isArray(body)
-		? body
-		: body && typeof body === 'object'
-			? [body]
-			: [];
-	const places = list
-		.filter((item) => item && typeof item === 'object' && !Array.isArray(item))
-		.map((item) => recordOf(item as Record<string, unknown>))
-		.filter((item): item is PlaceRecord => item !== undefined);
-	return { places };
-}
-
-type QueryInput = {
-	streetAddress?: string;
-	city?: string;
-	region?: string;
-	postalCode?: string;
-	isoCountryCode?: string;
-	locationName?: string;
-	latitude?: number;
-	longitude?: number;
-};
-
-export function queryFields(
-	input: QueryInput,
-): Record<string, string | number> {
-	const query: Record<string, string | number> = {};
-	if (input.streetAddress !== undefined)
-		query.street_address = input.streetAddress;
-	if (input.city !== undefined) query.city = input.city;
-	if (input.region !== undefined) query.region = input.region;
-	if (input.postalCode !== undefined) query.postal_code = input.postalCode;
-	if (input.isoCountryCode !== undefined)
-		query.iso_country_code = input.isoCountryCode;
-	if (input.locationName !== undefined)
-		query.location_name = input.locationName;
-	if (input.latitude !== undefined) query.latitude = input.latitude;
-	if (input.longitude !== undefined) query.longitude = input.longitude;
-	return query;
+export function withOptions(
+	body: Record<string, unknown>,
+	fields: readonly string[] | undefined,
+) {
+	return fields?.length ? { ...body, options: { fields: [...fields] } } : body;
 }

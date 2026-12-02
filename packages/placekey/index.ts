@@ -64,21 +64,23 @@ export const placekeyEndpointSchemas = {
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
 
+// Every operation is a metered read: each query is one lookup against the
+// daily quota (10,000 a rolling day on Free), and geocode is one more.
 const placekeyEndpointMeta = {
 	'placekey.get': read(
-		'Get a Placekey for an address, a location name, or coordinates. The query is not stored.',
+		'Get the Placekey for one place from any mix of name, address, coordinates and business details (phone, website, NAICS/MCC code, store id). fields adds address/building Placekeys, confidence, normalized address, geocode, parcel ids and GERS. A query that cannot be matched comes back with error instead of placekey.',
 	),
 	'placekey.fromAddress': read(
-		'Get a Placekey for a street address. The address is not stored.',
+		'Get the Placekey for a street address, optionally with a place name for a point of interest. Needs region and country plus city or postal code.',
 	),
 	'placekey.fromCoordinates': read(
-		'Get a Placekey for a latitude and longitude. The coordinates are not stored.',
+		'Get the Where part of a Placekey (the hexagon, e.g. @5vg-82n-kzz) for a latitude and longitude.',
 	),
 	'placekeys.bulk': read(
-		'Get Placekeys for up to 100 queries. Queries are not stored.',
+		'Get Placekeys for up to 100 places in one request. Each query counts as a lookup; answers come back in order with query_id.',
 	),
 	'geocode.fromAddress': read(
-		'Get a Placekey and coordinates for a street address. The address is not stored.',
+		'Get the Placekey plus latitude/longitude and precision (geocode.location, geocode.location_type) for an address. Uses two lookups.',
 	),
 } as const satisfies RequiredPluginEndpointMeta<typeof placekeyEndpointsNested>;
 

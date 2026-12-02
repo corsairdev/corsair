@@ -1,155 +1,287 @@
-import { ApiError, request } from 'corsair/http';
-import type { PlacekeyContext } from './context';
-import {
-	geocodeFromAddress,
-	placekeyFromAddress,
-	placekeyFromCoordinates,
-	placekeyGet,
-	placekeysBulk,
-} from './endpoints';
+import { createCorsair } from 'corsair';
+import { placekey, placekeyEndpointSchemas } from './index';
 
-jest.mock('corsair/core', () => {
-	const actual = jest.requireActual('corsair/core');
-	return {
-		...actual,
-		logEventFromContext: jest.fn().mockResolvedValue(undefined),
-	};
-});
+const KEY = 'pk_test_key_12345678';
 
-jest.mock('corsair/http', () => {
-	const actual = jest.requireActual('corsair/http');
-	return { ...actual, request: jest.fn() };
-});
-
-const mockRequest = jest.mocked(request);
-
-function context(): PlacekeyContext {
-	return {
-		key: 'sk_test',
-		database: {},
-		db: {
-			places: { upsertByEntityId: jest.fn().mockResolvedValue(undefined) },
-		},
-	} as unknown as PlacekeyContext;
+function client() {
+	return createCorsair({
+		encryptDataAtRest: false,
+		plugins: [placekey({ key: KEY, permissions: { mode: 'open' } })],
+	}).placekey.api;
 }
 
-const calls = [
-	{
-		id: 'placekey.get',
-		path: '/v1/placekey',
-		sample: { streetAddress: '1 Main St' },
-		body: { query: { street_address: '1 Main St' } },
-		fn: placekeyGet,
-	},
-	{
-		id: 'placekey.fromAddress',
-		path: '/v1/placekey',
-		sample: { streetAddress: '1 Main St', city: 'Austin' },
-		body: { query: { street_address: '1 Main St', city: 'Austin' } },
-		fn: placekeyFromAddress,
-	},
-	{
-		id: 'placekey.fromCoordinates',
-		path: '/v1/placekey',
-		sample: { latitude: 30.2, longitude: -97.7 },
-		body: { query: { latitude: 30.2, longitude: -97.7 } },
-		fn: placekeyFromCoordinates,
-	},
-	{
-		id: 'placekeys.bulk',
-		path: '/v1/placekeys',
-		sample: { queries: [{ queryId: 'q1', streetAddress: '1 Main St' }] },
-		body: { queries: [{ query_id: 'q1', street_address: '1 Main St' }] },
-		fn: placekeysBulk,
-	},
-	{
-		id: 'geocode.fromAddress',
-		path: '/v1/placekey',
-		sample: { streetAddress: '1 Main St' },
-		body: {
-			query: { street_address: '1 Main St' },
-			options: { fields: ['geocode'] },
-		},
-		fn: geocodeFromAddress,
-	},
-];
+afterEach(() => jest.restoreAllMocks());
 
-describe('placekey endpoints', () => {
-	beforeEach(() => jest.clearAllMocks());
+function mockFetch(body: unknown, status = 200, headers = {}) {
+	return jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response(JSON.stringify(body), {
+			status,
+			headers: { 'content-type': 'application/json', ...headers },
+		}),
+	);
+}
 
-	it('covers all 5 catalog operations', () => {
-		expect(calls).toHaveLength(5);
-	});
+function lastCall(fetchMock: jest.SpyInstance) {
+	const [url, init] = fetchMock.mock.calls.at(-1) ?? [];
+	const headers = new Headers((init as RequestInit).headers);
+	return {
+		url: String(url),
+		headers,
+		body: JSON.parse(String((init as RequestInit).body)),
+	};
+}
 
-	it.each(calls)('$id posts $path and drops place metadata', async (call) => {
-		mockRequest.mockResolvedValue({
-			placekey: 'pk1',
-			query_id: '0',
-			place_metadata: {
-				phone: 'hidden@example.com',
-				website: 'https://secret.example',
+// A live answer from 12-02 with every optional field.
+const FULL = {
+	query_id: '0',
+	placekey: '227-223@5vg-82n-pgk',
+	address_placekey: '227@5vg-82n-pgk',
+	building_placekey: '227@5vg-82n-pgk',
+	confidence_score: 'HIGH',
+	normalized_address: {
+		primary_number: '598',
+		street_name: 'Portola',
+		street_suffix: 'Dr',
+		formatted_street: 'Portola Dr',
+		city: 'San Francisco',
+		region: 'CA',
+		postal_code: '94131',
+		iso_country_code: 'US',
+	},
+	gers: null,
+	upi: null,
+	parcel: null,
+	geoid: null,
+	geocode: {
+		location: { lat: 37.745826, lng: -122.451806 },
+		location_type: 'APPROXIMATE',
+	},
+};
+
+const ADDRESS = {
+	locationName: 'Twin Peaks Petroleum',
+	streetAddress: '598 Portola Dr',
+	city: 'San Francisco',
+	region: 'CA',
+	postalCode: '94131',
+	isoCountryCode: 'us',
+};
+const API_ADDRESS = {
+	location_name: 'Twin Peaks Petroleum',
+	street_address: '598 Portola Dr',
+	city: 'San Francisco',
+	region: 'CA',
+	postal_code: '94131',
+	iso_country_code: 'US',
+};
+
+it('registers 5 operations', () => {
+	expect(Object.keys(placekeyEndpointSchemas).sort()).toEqual([
+		'geocode.fromAddress',
+		'placekey.fromAddress',
+		'placekey.fromCoordinates',
+		'placekey.get',
+		'placekeys.bulk',
+	]);
+});
+
+describe('single lookups', () => {
+	it('placekey.get sends every query field and fields, and returns the full answer', async () => {
+		const fetchMock = mockFetch(FULL);
+		const result = await client().placekey.get({
+			...ADDRESS,
+			queryId: 'q1',
+			latitude: 37.74,
+			longitude: -122.45,
+			placeMetadata: {
+				phoneNumber: '4152826400',
+				naicsCode: '447110',
+				website: 'example.com',
+				mccCode: '5541',
+				storeId: '12',
 			},
-			geocode: { latitude: 1.5, longitude: 2.5 },
+			fields: ['address_placekey', 'confidence_score', 'geocode', 'gers'],
 		});
-		const run = call.fn as unknown as (
-			ctx: PlacekeyContext,
-			input: unknown,
-		) => Promise<{
-			places: { id: string; latitude?: number; longitude?: number }[];
-		}>;
-		const result = await run(context(), call.sample);
-		expect(JSON.stringify(result)).not.toContain('hidden@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret.example');
-		expect(result.places[0]).toEqual({
-			id: 'pk1',
-			latitude: 1.5,
-			longitude: 2.5,
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'Content-Type': 'application/json',
-			apikey: 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'POST',
-			url: call.path,
-			body: call.body,
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-
-	it('stores only the placekey id', async () => {
-		mockRequest.mockResolvedValue({
-			placekey: 'pk1',
-			geocode: { latitude: 1.5, longitude: 2.5 },
-		});
-		const ctx = context();
-		await placekeyGet(ctx, { streetAddress: '1 Main St' });
-		expect(ctx.db.places.upsertByEntityId).toHaveBeenCalledWith('pk1', {
-			id: 'pk1',
-		});
-	});
-
-	it('strips the provider body from an HTTP 401', async () => {
-		mockRequest.mockRejectedValue(
-			new ApiError(
-				{ method: 'POST', url: '/v1/placekey' },
-				{
-					url: 'https://api.placekey.io/v1/placekey',
-					ok: false,
-					status: 401,
-					statusText: 'Unauthorized',
-					body: { message: 'secret' },
+		expect(result).toEqual(FULL);
+		const call = lastCall(fetchMock);
+		expect(call.url).toBe('https://api.placekey.io/v1/placekey');
+		expect(call.headers.get('apikey')).toBe(KEY);
+		expect(call.headers.get('authorization')).toBeNull();
+		expect(call.body).toEqual({
+			query: {
+				query_id: 'q1',
+				...API_ADDRESS,
+				latitude: 37.74,
+				longitude: -122.45,
+				place_metadata: {
+					phone_number: '4152826400',
+					naics_code: '447110',
+					website: 'example.com',
+					mcc_code: '5541',
+					store_id: '12',
 				},
-				'unauthorized',
-			),
-		);
-		await expect(
-			placekeyGet(context(), { streetAddress: '1 Main St' }),
-		).rejects.toMatchObject({
-			status: 401,
-			body: undefined,
+			},
+			options: {
+				fields: ['address_placekey', 'confidence_score', 'geocode', 'gers'],
+			},
 		});
+	});
+
+	it('placekey.get refuses a query Placekey cannot match before sending it', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
+		await expect(client().placekey.get({ city: 'Austin' })).rejects.toThrow();
+		await expect(client().placekey.get({ latitude: 1 })).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('placekey.fromAddress sends no options when no fields are asked for', async () => {
+		const fetchMock = mockFetch({ query_id: '0', placekey: '227@5vg-82n-pgk' });
+		await client().placekey.fromAddress(ADDRESS);
+		expect(lastCall(fetchMock).body).toEqual({ query: API_ADDRESS });
+	});
+
+	it('placekey.fromCoordinates returns the Where part', async () => {
+		const fetchMock = mockFetch({ query_id: '0', placekey: '@5vg-82n-kzz' });
+		await expect(
+			client().placekey.fromCoordinates({
+				latitude: 37.7371,
+				longitude: -122.44283,
+			}),
+		).resolves.toEqual({ query_id: '0', placekey: '@5vg-82n-kzz' });
+		expect(lastCall(fetchMock).body).toEqual({
+			query: { latitude: 37.7371, longitude: -122.44283 },
+		});
+	});
+
+	it('placekey.fromCoordinates refuses out-of-range coordinates', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			client().placekey.fromCoordinates({ latitude: 95, longitude: 0 }),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('geocode.fromAddress always asks for geocode and returns lat/lng', async () => {
+		const fetchMock = mockFetch(FULL);
+		const result = await client().geocode.fromAddress({
+			...ADDRESS,
+			fields: ['confidence_score'],
+		});
+		expect(result.geocode?.location).toEqual({
+			lat: 37.745826,
+			lng: -122.451806,
+		});
+		expect(lastCall(fetchMock).body.options).toEqual({
+			fields: ['confidence_score', 'geocode'],
+		});
+	});
+
+	it('keeps a query-level error (HTTP 200) in the answer', async () => {
+		mockFetch({ query_id: '0', error: 'Invalid address' });
+		await expect(
+			client().placekey.fromAddress({ streetAddress: 'nowhere' }),
+		).resolves.toEqual({ query_id: '0', error: 'Invalid address' });
+	});
+});
+
+describe('placekeys.bulk', () => {
+	it('sends up to 100 queries with shared options and returns every answer', async () => {
+		const answers = [
+			{ query_id: '0', error: 'Not enough fields provided' },
+			{ query_id: 'c', placekey: '@5vg-82n-kzz', confidence_score: 'HIGH' },
+		];
+		const fetchMock = mockFetch(answers);
+		await expect(
+			client().placekeys.bulk({
+				queries: [
+					{ streetAddress: 'nowhere', isoCountryCode: 'US' },
+					{ queryId: 'c', latitude: 37.7371, longitude: -122.44283 },
+				],
+				fields: ['confidence_score'],
+			}),
+		).resolves.toEqual(answers);
+		const call = lastCall(fetchMock);
+		expect(call.url).toBe('https://api.placekey.io/v1/placekeys');
+		expect(call.body).toEqual({
+			queries: [
+				{ street_address: 'nowhere', iso_country_code: 'US' },
+				{ query_id: 'c', latitude: 37.7371, longitude: -122.44283 },
+			],
+			options: { fields: ['confidence_score'] },
+		});
+	});
+
+	it('refuses more than 100 queries', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
+		await expect(
+			client().placekeys.bulk({
+				queries: Array.from({ length: 101 }, () => ({
+					latitude: 1,
+					longitude: 1,
+				})),
+			}),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});
+
+describe('errors', () => {
+	type Failure = Error & {
+		status?: number;
+		retryAfter?: number;
+		body?: unknown;
+	};
+	const failure = (p: Promise<unknown>) =>
+		p.then(
+			() => undefined,
+			(e: unknown) => e as Failure,
+		);
+
+	it('keeps the 401 message and drops the queried address', async () => {
+		mockFetch({ message: 'Unauthorized', request_id: 'abc' }, 401);
+		const error = await failure(client().placekey.fromAddress(ADDRESS));
+		expect(error?.status).toBe(401);
+		expect(error?.message).toBe(
+			'Placekey request failed (HTTP 401): Unauthorized',
+		);
+		expect(JSON.stringify({ ...error })).not.toContain('Portola');
+		expect(JSON.stringify({ ...error })).not.toContain(KEY);
+	});
+
+	it('reports a 400 problem body', async () => {
+		mockFetch(
+			{
+				type: 'about:blank',
+				title: 'Bad Request',
+				status: 400,
+				detail: 'Failed to read request',
+			},
+			400,
+		);
+		const error = await failure(
+			client().placekey.fromCoordinates({ latitude: 1, longitude: 1 }),
+		);
+		expect(error?.message).toBe(
+			'Placekey request failed (HTTP 400): Bad Request: Failed to read request',
+		);
+	});
+
+	it('does not retry a 429 and passes RateLimit-Reset on', async () => {
+		const fetchMock = mockFetch({ message: 'API rate limit exceeded' }, 429, {
+			'ratelimit-reset': '30',
+		});
+		const error = await failure(
+			client().placekey.fromCoordinates({ latitude: 1, longitude: 1 }),
+		);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(error?.status).toBe(429);
+		expect(error?.retryAfter).toBe(30_000);
+	});
+
+	it('names the field of an unexpected response', async () => {
+		mockFetch({ query_id: '0', placekey: 42 });
+		await expect(
+			client().placekey.fromCoordinates({ latitude: 1, longitude: 1 }),
+		).rejects.toThrow('placekey');
 	});
 });
