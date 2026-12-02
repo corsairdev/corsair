@@ -6,6 +6,8 @@ import { formcarryRequest } from '../client';
 import type { FormcarryContext } from '../context';
 import { FormcarryRecordEntity } from '../schema/database';
 
+type RecordKind = 'form' | 'submission';
+
 type Options = {
 	path?: readonly string[];
 	query?: readonly string[];
@@ -13,8 +15,8 @@ type Options = {
 	multipart?: boolean;
 	public?: boolean;
 	legacy?: boolean;
-	store?: 'form' | 'submission';
-	remove?: 'form' | 'submission';
+	store?: RecordKind;
+	remove?: RecordKind;
 };
 
 const collection = z.object({ data: z.array(z.unknown()) });
@@ -41,7 +43,11 @@ function imageParts(body: unknown) {
 	return { file: new File([bytes], 'image'), use, name };
 }
 
-async function saveRecords(ctx: FormcarryContext, kind: string, data: unknown) {
+async function saveRecords(
+	ctx: FormcarryContext,
+	kind: RecordKind,
+	data: unknown,
+) {
 	const table = ctx.database ? ctx.db.records : undefined;
 	if (!table) return;
 	const list = collection.safeParse(data);
@@ -49,7 +55,11 @@ async function saveRecords(ctx: FormcarryContext, kind: string, data: unknown) {
 		const record = FormcarryRecordEntity.safeParse(entry);
 		if (record.success) {
 			try {
-				await table.upsertByEntityId(`${kind}:${record.data.id}`, record.data);
+				const { id } = record.data;
+				await table.upsertByEntityId(
+					`${kind}:${id}`,
+					kind === 'form' ? record.data : { id },
+				);
 			} catch {
 				console.warn('Failed to save Formcarry record');
 			}

@@ -25,6 +25,7 @@ const delivery = { ...webhook, submission_id: 'sub1' };
 const formResult = { id: 'form1', name: 'Test form' };
 const submissionResult = {
 	id: 'sub1',
+	name: 'Test submission holder',
 	fields: [{ key: 'private', value: 'test field value' }],
 };
 const page = { data: [], next_cursor: null, has_more: false };
