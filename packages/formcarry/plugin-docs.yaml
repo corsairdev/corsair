@@ -1,0 +1,32 @@
+displayName: Formcarry
+description: Manage forms, submissions, email settings, and signed webhooks with Formcarry.
+domain: formcarry.com
+recommendedAuth: api_key
+overviewNote: |
+  Create an API key on your team's API page in the Formcarry dashboard. One key serves both families: v1 endpoints send it as a Bearer token and legacy.* operations send it in the api_key header (checked live on 12-02 with a team API key).
+
+  For list operations with a next_cursor field, pass that value as cursor to fetch the next page. For webhook deliveries, pass the oldest delivery's timestamp as before. Legacy submissions use page and show the next page in pagination.next_page.
+
+  Formcarry delivers signed submission.created webhooks. Store the signing secret returned by webhooks.create for the tenant whose webhook URL receives the deliveries, for example `await corsair.withTenant('acme').formcarry.keys.set_webhook_signature(secret)`, and forward the raw request body text. Each form's webhook has its own secret: to receive several forms on one tenant, store their secrets as one value with one secret per line. For a direct delivery the handler verifies X-Formcarry-Signature against those secrets, requires a timestamp within five minutes, and answers 401 when no secret is stored or none matches. Deliveries the Hub has already verified are not checked a second time. The local records table stores form and submission IDs and optional form names.
+examples:
+  read:
+    path: forms.list
+    title: List forms
+    args:
+      limit: 10
+apiNotes:
+  forms.uploadImage: |
+    Upload a base64 encoded image up to 5 MiB. Use the returned URL in a separate forms.update call to place the image.
+  webhooks.create: |
+    The webhook signing secret is returned once. Store it securely.
+  legacy.createForm: |
+    Send the form name in the name field. See the request example in the vendor Forms API reference.
+  legacy.verify: |
+    Formcarry answers success on this route for any key, including a wrong or missing one. Use auth.verify to check a key.
+  legacy.listSubmissions: |
+    Page numbering starts at 1. A wrong key comes back as an error inside HTTP 200, which fails the response check.
+apiExamples:
+  forms.list:
+    call: "{ limit: 10 }"
+  forms.create:
+    call: "{ body: { name: 'Contact' } }"
