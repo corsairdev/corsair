@@ -72,6 +72,7 @@ export const BaseProviders = [
 	'asyncinterview',
 	'attio',
 	'autom',
+	'aws',
 	'ayrshare',
 	'azuredevops',
 	'backendless',
@@ -930,6 +931,7 @@ export const ProviderDisplayNames = {
 	asyncinterview: 'Async Interview',
 	attio: 'Attio',
 	autom: 'Autom',
+	aws: 'AWS',
 	ayrshare: 'Ayrshare',
 	azuredevops: 'Azure DevOps',
 	backendless: 'Backendless',
@@ -1795,6 +1797,7 @@ export type AllProviders =
 	| 'asyncinterview'
 	| 'attio'
 	| 'autom'
+	| 'aws'
 	| 'ayrshare'
 	| 'azuredevops'
 	| 'backendless'
