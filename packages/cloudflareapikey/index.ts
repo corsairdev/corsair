@@ -313,6 +313,12 @@ export type ExternalCloudflareApiKeyPlugin<
 	T extends CloudflareApiKeyPluginOptions,
 > = BaseCloudflareApiKeyPlugin<T>;
 
+/**
+ * @deprecated Use `cloudflare()` from `@corsair-dev/cloudflare`: it has every
+ * operation of this plugin (same routes, the same token) and the rest of the
+ * Cloudflare API. This plugin stays published so existing connections keep
+ * working.
+ */
 export function cloudflareapikey<const T extends CloudflareApiKeyPluginOptions>(
 	incomingOptions: CloudflareApiKeyPluginOptions &
 		T = {} as CloudflareApiKeyPluginOptions & T,
