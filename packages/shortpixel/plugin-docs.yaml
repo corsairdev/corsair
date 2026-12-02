@@ -1,0 +1,53 @@
+displayName: ShortPixel
+description: ShortPixel image optimization (Reducer and Post-Reducer APIs), Adaptive Images CDN URLs and CDN domain management.
+domain: shortpixel.com
+recommendedAuth: api_key
+overviewNote: |
+  Get the API key at shortpixel.com > Account > API key. A Free key has 100 credits a month; one optimized image costs one credit, extra WebP/AVIF copies and AI options (upscale, background removal) cost more, and an Adaptive Images (CDN) fetch can cost one too. ShortPixel answers most errors with HTTP 200 and a negative Status.Code. Per-image codes (-102 invalid URL, -201/-202 invalid image, ...) stay in the result. Account codes become errors: -401/-402 bad key (401), -403 quota used up (402), -404 queue full (429), -500 maintenance (503); none of these is retried. Optimizing, uploading and purging are marked destructive because they spend credits or delete stored copies. Image URLs and file bytes are not stored; the local database keeps the last read-domain status per CDN domain.
+examples:
+  read:
+    path: account.status
+    title: Check the plan and credits left
+    args: {}
+apiNotes:
+  images.optimize: |
+    POST /v2/reducer.php with urllist (up to 100 URLs). wait (0-30 s) sets how long ShortPixel waits before answering; Status.Code 1 means still processing, so call again with the same URLs until it is 2. Download URLs in the result expire after about an hour.
+  images.optimizeSync: |
+    POST /v2/reducer-sync.php. Waits for one image and returns the optimized file itself (base64), not URLs. includeData false returns only the type and size.
+  images.upload: |
+    POST /v2/post-reducer.php as multipart, up to 10 files given as base64. The answer's OriginalURL is a temporary copy; poll it with images.checkUpload.
+  images.checkUpload: |
+    POST /v2/post-reducer.php with file_urls (the OriginalURL values images.upload returned). Does not upload anything again.
+  images.status: |
+    POST /v2/image-status.php. Code 0 means ShortPixel has no record of the URL, 2 means it is optimized.
+  images.cleanup: |
+    POST /v2/cleanup.php. Deletes ShortPixel's stored optimized copies of the URLs, so the next optimize runs again and costs again.
+  account.status: |
+    POST /v2/api-status.php. Plan, quota and credits used. siteUrl asks ShortPixel whether it can reach a site (DomainCheck).
+  images.adaptiveUrl: |
+    Builds a https://cdn.shortpixel.ai/<client>/<settings>/<image URL> link. Makes no request and costs nothing until someone opens the link.
+  images.adaptive: |
+    Fetches that link and returns the optimized file. The first fetch of an image can return the original while ShortPixel optimizes it.
+  domains.read: |
+    GET no-cdn.shortpixel.ai/read-domain/{domain}. Needs no key. Status 2 OK, 1 almost out of credits, -1/-2 out of credits, -3 unreachable.
+  domains.add: |
+    Associates a domain with this account so its CDN traffic uses the account's credits.
+  domains.revoke: |
+    Removes that association.
+  domains.purgeStorage: |
+    Deletes every optimized copy ShortPixel stores for the domain.
+  domains.purgeCdn: |
+    Clears the CDN cache for the domain.
+  domains.usage: |
+    CDN traffic and credits used by the domain, with daily breakdowns (UsedCDN and UsedCredits are [] or false when there is no usage yet).
+apiExamples:
+  images.optimize:
+    call: "{ urls: ['https://shortpixel.com/img/tests/beautiful-woman.jpg'], lossy: 1, wait: 20, convertto: '+webp' }"
+  images.optimizeSync:
+    call: "{ url: 'https://shortpixel.com/img/tests/beautiful-woman.jpg', resize: 1, resizeWidth: 400, resizeHeight: 400 }"
+  images.adaptiveUrl:
+    call: "{ imageUrl: 'https://example.com/a.jpg', width: 300, quality: 'lossy', to: 'webp' }"
+  domains.read:
+    call: "{ domain: 'example.com' }"
+  account.status:
+    call: "{}"
