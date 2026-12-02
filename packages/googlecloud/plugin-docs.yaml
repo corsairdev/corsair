@@ -1,0 +1,2191 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub, and one call
+# example per operation. Generated with the plugin from Google's discovery documents;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Google Cloud
+domain: cloud.google.com
+description: "Pub/Sub topics, subscriptions and messages; IAM service accounts, keys, roles and workload identity; projects, folders, organizations, tags and IAM policies; turning APIs on and off; Cloud Run services, revisions and jobs; Cloud Functions; Cloud Build; Artifact Registry; Cloud Storage buckets and objects; Cloud Logging; Cloud Monitoring; Secret Manager; Cloud Scheduler; Cloud Tasks; Cloud SQL; Compute Engine VMs, disks, images, networks and firewalls; and Cloud Billing and budgets (1058 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  Connect in one of two ways. **Google sign-in** (OAuth, scope
+  `cloud-platform`): calls run with the signed-in person's own access to
+  their projects. **Service account key**: the whole JSON key file (Cloud
+  console > IAM & Admin > Service accounts > Keys > Add key > JSON), stored as
+  the key; the plugin signs a JWT with it and trades it at
+  oauth2.googleapis.com for an access token, cached until a minute before it
+  expires. Give the service account only the roles the calls need. A ready
+  access token (`ya29...`) works as the key too, until it expires.
+
+  - **Resource names.** Most APIs address things by their full name:
+  `projects/<project>/topics/orders`,
+  `projects/<project>/locations/us-central1/services/api`,
+  `projects/<project>/secrets/stripe-key/versions/latest`. Pass them whole in
+  `name`, `parent`, `topic` or `resource`; slashes are kept. Cloud Storage,
+  Compute Engine and Cloud SQL take the parts instead (`bucket` + `object`,
+  `project` + `zone` + `instance`).
+  - **Groups.** `pubsub.*`, `iam.*` (service accounts and their keys, roles,
+  workload identity pools for keyless CI sign-in) and `iamCredentials.*`
+  (short-lived tokens for a service account), `resourceManager.*` (projects,
+  folders, organizations, tags and their IAM policies), `serviceUsage.*`
+  (turning APIs on and off), `run.*`, `functions.*`, `build.*`,
+  `artifactRegistry.*`, `storage.*` (`storage.objects.insert` with `file`
+  uploads, `storage.objects.download` returns the bytes), `logging.*`,
+  `monitoring.*`, `secretManager.*`, `scheduler.*`, `tasks.*`, `sql.*`,
+  `compute.*`, `billing.*` and `budgets.*`.
+  - **Turn the API on first.** A call to an API the project hasn't enabled
+  fails with 403 "has not been used in project ... or it is disabled":
+  run `serviceUsage.services.enable` with
+  `projects/<project>/services/<api>.googleapis.com`, then retry after a
+  minute.
+  - **Long-running operations.** Creates and deletes on Cloud Run, Functions,
+  Service Usage, Cloud SQL and Compute return an operation; read it with the
+  same API's `operations.get` (Compute: `zoneOperations.get`,
+  `regionOperations.get`, `globalOperations.get`) until `done` is true.
+  - **IAM policies.** `setIamPolicy` replaces the whole policy: read it with
+  `getIamPolicy`, add the binding, and send it back with its `etag`, so a
+  change made in between is refused instead of overwritten.
+  - **Quota project.** With Google sign-in, Service Usage, Billing Budgets and
+  a few other APIs ask which project to bill the quota to: set
+  `quotaProject` in the plugin options.
+  - **Lists** page with `pageSize` and `pageToken` (Cloud Storage, Compute
+  and Cloud SQL use `maxResults`); pass the response's `nextPageToken` for the
+  next page.
+  - **Risk.** Reads (GETs and the POSTs that only read, such as
+  `getIamPolicy`, `testIamPermissions`, searches and `logging.entries.list`)
+  are `read`. Deletes and destroys, replacing an IAM policy, turning an API or
+  a service account off, stopping or resetting VMs and databases, changing a
+  project's billing account, moving a project, seeking a Pub/Sub
+  subscription, minting credentials (service account keys, signed JWTs,
+  access and ID tokens) and locking a bucket's retention policy are
+  `destructive`; other writes are `write`.
+  - Not wrapped: Compute Engine's load balancing, VPN, interconnect, security
+  policy and reservation APIs; Cloud Logging's folder, organization and
+  billing-account copies of its config API (the top-level calls take any
+  parent); workforce identity pools; Cloud Storage push channels; webhook
+  receivers; and streaming calls (`logging.entries.tail`). Other Google
+  Cloud APIs (BigQuery, Firebase, Vision) have their own plugins.
+examples:
+  read:
+    path: logging.entries.list
+    title: Read recent errors from Cloud Logging
+    args: {"resourceNames": ["projects/demo-project"], "filter": "timestamp>=\"2026-12-02T00:00:00Z\" AND severity>=ERROR AND resource.type=\"cloud_run_revision\"", "orderBy": "timestamp desc", "pageSize": 50}
+  write:
+    path: pubsub.topics.publish
+    title: Publish a Pub/Sub message
+    args: {"topic": "projects/demo-project/topics/orders", "messages": [{"data": "eyJvcmRlciI6IDQyfQ==", "attributes": {"source": "corsair"}}]}
+apiExamples:
+  artifactRegistry.locations.get:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  artifactRegistry.locations.getProjectConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/projectConfig"}
+  artifactRegistry.locations.getVpcscConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/vpcscConfig"}
+  artifactRegistry.locations.list:
+    args: {"name": "projects/demo-project"}
+  artifactRegistry.locations.operations.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  artifactRegistry.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  artifactRegistry.locations.repositories.aptArtifacts.import:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.aptArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.attachments.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.attachments.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/attachments/att-1"}
+  artifactRegistry.locations.repositories.attachments.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/attachments/att-1"}
+  artifactRegistry.locations.repositories.attachments.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.checkPrewarmedArtifact:
+    args: {"repository": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  artifactRegistry.locations.repositories.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.dockerImages.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/dockerImages/api@sha256:abc"}
+  artifactRegistry.locations.repositories.dockerImages.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.exportArtifact:
+    args: {"repository": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.files.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/files/file-1"}
+  artifactRegistry.locations.repositories.files.download:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/files/file-1"}
+  artifactRegistry.locations.repositories.files.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/files/ada"}
+  artifactRegistry.locations.repositories.files.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.files.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/files/file-1"}
+  artifactRegistry.locations.repositories.files.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.genericArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.goModules.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.googetArtifacts.import:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.googetArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.kfpArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  artifactRegistry.locations.repositories.mavenArtifacts.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/mavenArtifacts/x1"}
+  artifactRegistry.locations.repositories.mavenArtifacts.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.npmPackages.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/npmPackages/x1"}
+  artifactRegistry.locations.repositories.npmPackages.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.packages.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.packages.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.tags.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.tags.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1"}
+  artifactRegistry.locations.repositories.packages.tags.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1"}
+  artifactRegistry.locations.repositories.packages.tags.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.tags.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1"}
+  artifactRegistry.locations.repositories.packages.versions.batchDelete:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.versions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/latest"}
+  artifactRegistry.locations.repositories.packages.versions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/latest"}
+  artifactRegistry.locations.repositories.packages.versions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.versions.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/latest"}
+  artifactRegistry.locations.repositories.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.prewarmArtifact:
+    args: {"repository": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.prewarmedArtifacts.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.pythonPackages.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/pythonPackages/x1"}
+  artifactRegistry.locations.repositories.pythonPackages.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.removePrewarmedArtifact:
+    args: {"repository": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.rules.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.rules.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/rules/rule-1"}
+  artifactRegistry.locations.repositories.rules.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/rules/rule-1"}
+  artifactRegistry.locations.repositories.rules.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.rules.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/rules/rule-1"}
+  artifactRegistry.locations.repositories.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.yumArtifacts.import:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.yumArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.updateProjectConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/projectConfig"}
+  artifactRegistry.locations.updateVpcscConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/vpcscConfig"}
+  artifactRegistry.projects.getProjectSettings:
+    args: {"name": "projects/demo-project/projectSettings"}
+  artifactRegistry.projects.updateProjectSettings:
+    args: {"name": "projects/demo-project/projectSettings"}
+  billing.billingAccounts.create:
+    args: {}
+  billing.billingAccounts.get:
+    args: {"name": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.getIamPolicy:
+    args: {"resource": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.list:
+    args: {}
+  billing.billingAccounts.move:
+    args: {"name": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.patch:
+    args: {"name": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.projects.list:
+    args: {"name": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.setIamPolicy:
+    args: {"resource": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.subAccounts.create:
+    args: {"parent": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.subAccounts.list:
+    args: {"parent": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.testIamPermissions:
+    args: {"resource": "billingAccounts/000000-000000-000000"}
+  billing.organizations.billingAccounts.create:
+    args: {"parent": "organizations/123456789012"}
+  billing.organizations.billingAccounts.list:
+    args: {"parent": "organizations/123456789012"}
+  billing.organizations.billingAccounts.move:
+    args: {"destinationParent": "organizations/123456789012", "name": "billingAccounts/000000-000000-000000"}
+  billing.projects.getBillingInfo:
+    args: {"name": "projects/demo-project"}
+  billing.projects.updateBillingInfo:
+    args: {"name": "projects/demo-project"}
+  billing.services.list:
+    args: {}
+  billing.services.skus.list:
+    args: {"parent": "services/run.googleapis.com"}
+  budgets.billingAccounts.budgets.create:
+    args: {"parent": "billingAccounts/000000-000000-000000"}
+  budgets.billingAccounts.budgets.delete:
+    args: {"name": "billingAccounts/000000-000000-000000/budgets/monthly"}
+  budgets.billingAccounts.budgets.get:
+    args: {"name": "billingAccounts/000000-000000-000000/budgets/monthly"}
+  budgets.billingAccounts.budgets.list:
+    args: {"parent": "billingAccounts/000000-000000-000000"}
+  budgets.billingAccounts.budgets.patch:
+    args: {"name": "billingAccounts/000000-000000-000000/budgets/monthly"}
+  build.builds.approve:
+    args: {"name": "projects/demo-project/builds/b1a2c3"}
+  build.builds.cancel:
+    args: {"projectId": "demo-project", "id": "x1"}
+  build.builds.create:
+    args: {"projectId": "demo-project"}
+  build.builds.get:
+    args: {"projectId": "demo-project", "id": "x1"}
+  build.builds.list:
+    args: {"projectId": "demo-project"}
+  build.builds.retry:
+    args: {"id": "x1", "projectId": "demo-project"}
+  build.githubEnterpriseConfigs.create:
+    args: {"parent": "projects/demo-project"}
+  build.githubEnterpriseConfigs.delete:
+    args: {"name": "projects/demo-project/githubEnterpriseConfigs/ghe"}
+  build.githubEnterpriseConfigs.get:
+    args: {"name": "projects/demo-project/githubEnterpriseConfigs/ghe"}
+  build.githubEnterpriseConfigs.list:
+    args: {"parent": "projects/demo-project"}
+  build.githubEnterpriseConfigs.patch:
+    args: {"name": "projects/demo-project/githubEnterpriseConfigs/ghe"}
+  build.locations.bitbucketServerConfigs.connectedRepositories.batchCreate:
+    args: {"parent": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs"}
+  build.locations.bitbucketServerConfigs.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.bitbucketServerConfigs.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs"}
+  build.locations.bitbucketServerConfigs.get:
+    args: {"name": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs"}
+  build.locations.bitbucketServerConfigs.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.bitbucketServerConfigs.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs"}
+  build.locations.bitbucketServerConfigs.removeBitbucketServerConnectedRepository:
+    args: {"config": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs"}
+  build.locations.bitbucketServerConfigs.repos.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs"}
+  build.locations.builds.approve:
+    args: {"name": "projects/demo-project/locations/us-central1/builds/b1a2c3"}
+  build.locations.builds.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/builds/b1a2c3"}
+  build.locations.builds.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.builds.get:
+    args: {"name": "projects/demo-project/locations/us-central1/builds/b1a2c3"}
+  build.locations.builds.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.builds.retry:
+    args: {"name": "projects/demo-project/locations/us-central1/builds/b1a2c3"}
+  build.locations.getDefaultServiceAccount:
+    args: {"name": "projects/demo-project/locations/us-central1/defaultServiceAccount"}
+  build.locations.githubEnterpriseConfigs.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.githubEnterpriseConfigs.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/githubEnterpriseConfigs/ghe"}
+  build.locations.githubEnterpriseConfigs.get:
+    args: {"name": "projects/demo-project/locations/us-central1/githubEnterpriseConfigs/ghe"}
+  build.locations.githubEnterpriseConfigs.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.githubEnterpriseConfigs.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/githubEnterpriseConfigs/ghe"}
+  build.locations.operations.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  build.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  build.locations.triggers.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.triggers.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/triggers/deploy-main"}
+  build.locations.triggers.get:
+    args: {"name": "projects/demo-project/locations/us-central1/triggers/deploy-main"}
+  build.locations.triggers.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.triggers.patch:
+    args: {"resourceName": "projects/demo-project/locations/us-central1/triggers/deploy-main"}
+  build.locations.triggers.run:
+    args: {"name": "projects/demo-project/locations/us-central1/triggers/deploy-main"}
+  build.locations.workerPools.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.workerPools.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  build.locations.workerPools.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  build.locations.workerPools.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.workerPools.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  build.operations.cancel:
+    args: {"name": "operations/ada"}
+  build.operations.get:
+    args: {"name": "operations/ada"}
+  build.triggers.create:
+    args: {"projectId": "demo-project"}
+  build.triggers.delete:
+    args: {"projectId": "demo-project", "triggerId": "x1"}
+  build.triggers.get:
+    args: {"projectId": "demo-project", "triggerId": "x1"}
+  build.triggers.list:
+    args: {"projectId": "demo-project"}
+  build.triggers.patch:
+    args: {"projectId": "demo-project", "triggerId": "x1"}
+  build.triggers.run:
+    args: {"projectId": "demo-project", "triggerId": "x1"}
+  compute.acceleratorTypes.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.acceleratorTypes.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "acceleratorType": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.acceleratorTypes.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.addresses.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.addresses.delete:
+    args: {"address": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.addresses.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "address": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.addresses.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.addresses.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.addresses.move:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "address": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.addresses.setLabels:
+    args: {"resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.addresses.testIamPermissions:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.diskTypes.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.diskTypes.get:
+    args: {"diskType": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.diskTypes.list:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.disks.addResourcePolicies:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "disk": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.disks.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.disks.bulkInsert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.disks.bulkSetLabels:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.disks.createSnapshot:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "disk": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.disks.delete:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "disk": "S{1,66}"}
+  compute.disks.get:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "disk": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.disks.getIamPolicy:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.disks.insert:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.disks.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.disks.removeResourcePolicies:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "disk": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.disks.resize:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "disk": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.disks.setIamPolicy:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.disks.setLabels:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.disks.startAsyncReplication:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "disk": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.disks.stopAsyncReplication:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "disk": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.disks.stopGroupAsyncReplication:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.disks.testIamPermissions:
+    args: {"resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.disks.update:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "disk": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.disks.updateKmsKey:
+    args: {"disk": "web-1", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.firewalls.delete:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "firewall": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.firewalls.get:
+    args: {"firewall": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.firewalls.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.firewalls.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.firewalls.patch:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "firewall": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.firewalls.testIamPermissions:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.firewalls.update:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "firewall": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.globalAddresses.delete:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "address": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.globalAddresses.get:
+    args: {"address": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.globalAddresses.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.globalAddresses.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.globalAddresses.move:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "address": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.globalAddresses.setLabels:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.globalAddresses.testIamPermissions:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.globalOperations.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.globalOperations.delete:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "operation": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.globalOperations.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "operation": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.globalOperations.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.globalOperations.wait:
+    args: {"operation": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.imageFamilyViews.get:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "family": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.images.delete:
+    args: {"image": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.images.deprecate:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "image": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.images.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "image": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.images.getFromFamily:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "family": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.images.getIamPolicy:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.images.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.images.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.images.patch:
+    args: {"image": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.images.setIamPolicy:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.images.setLabels:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.images.testIamPermissions:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instanceGroupManagers.abandonInstances:
+    args: {"zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1"}
+  compute.instanceGroupManagers.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroupManagers.applyUpdatesToInstances:
+    args: {"zone": "us-central1-a", "instanceGroupManager": "x1", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroupManagers.createInstances:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1", "zone": "us-central1-a"}
+  compute.instanceGroupManagers.delete:
+    args: {"zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1"}
+  compute.instanceGroupManagers.deleteInstances:
+    args: {"zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1"}
+  compute.instanceGroupManagers.deletePerInstanceConfigs:
+    args: {"zone": "us-central1-a", "instanceGroupManager": "x1", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroupManagers.get:
+    args: {"instanceGroupManager": "x1", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "us-central1-a"}
+  compute.instanceGroupManagers.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "us-central1-a"}
+  compute.instanceGroupManagers.list:
+    args: {"zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroupManagers.listErrors:
+    args: {"zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1"}
+  compute.instanceGroupManagers.listManagedInstances:
+    args: {"instanceGroupManager": "x1", "zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroupManagers.listPerInstanceConfigs:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "us-central1-a", "instanceGroupManager": "x1"}
+  compute.instanceGroupManagers.patch:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "us-central1-a", "instanceGroupManager": "x1"}
+  compute.instanceGroupManagers.patchPerInstanceConfigs:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1", "zone": "us-central1-a"}
+  compute.instanceGroupManagers.recreateInstances:
+    args: {"zone": "us-central1-a", "instanceGroupManager": "x1", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroupManagers.resize:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1", "size": 1, "zone": "us-central1-a"}
+  compute.instanceGroupManagers.resumeInstances:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1", "zone": "us-central1-a"}
+  compute.instanceGroupManagers.setInstanceTemplate:
+    args: {"instanceGroupManager": "x1", "zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroupManagers.setTargetPools:
+    args: {"instanceGroupManager": "x1", "zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroupManagers.startInstances:
+    args: {"zone": "us-central1-a", "instanceGroupManager": "x1", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroupManagers.stopInstances:
+    args: {"zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1"}
+  compute.instanceGroupManagers.suspendInstances:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroupManager": "x1", "zone": "us-central1-a"}
+  compute.instanceGroupManagers.updatePerInstanceConfigs:
+    args: {"instanceGroupManager": "x1", "zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroups.addInstances:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroup": "x1", "zone": "us-central1-a"}
+  compute.instanceGroups.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroups.delete:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "us-central1-a", "instanceGroup": "x1"}
+  compute.instanceGroups.get:
+    args: {"instanceGroup": "x1", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "us-central1-a"}
+  compute.instanceGroups.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "us-central1-a"}
+  compute.instanceGroups.list:
+    args: {"zone": "us-central1-a", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceGroups.listInstances:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroup": "x1", "zone": "us-central1-a"}
+  compute.instanceGroups.removeInstances:
+    args: {"instanceGroup": "x1", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "us-central1-a"}
+  compute.instanceGroups.setNamedPorts:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceGroup": "x1", "zone": "us-central1-a"}
+  compute.instanceGroups.testIamPermissions:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instanceTemplates.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceTemplates.delete:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceTemplate": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instanceTemplates.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instanceTemplate": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instanceTemplates.getIamPolicy:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceTemplates.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceTemplates.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceTemplates.setIamPolicy:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instanceTemplates.testIamPermissions:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.addAccessConfig:
+    args: {"networkInterface": "example", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.addNetworkInterface:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "web-1"}
+  compute.instances.addResourcePolicies:
+    args: {"instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.attachDisk:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.bulkInsert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.delete:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.deleteAccessConfig:
+    args: {"networkInterface": "example", "accessConfig": "example", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.deleteNetworkInterface:
+    args: {"networkInterfaceName": "example", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "web-1", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.detachDisk:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "deviceName": "example", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.get:
+    args: {"instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.getEffectiveFirewalls:
+    args: {"networkInterface": "example", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.getGuestAttributes:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.getIamPolicy:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.getScreenshot:
+    args: {"instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.getSerialPortOutput:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.getShieldedInstanceIdentity:
+    args: {"instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.list:
+    args: {"project": "demo-project", "zone": "us-central1-a"}
+  compute.instances.listReferrers:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "-|[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.performMaintenance:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.removeResourcePolicies:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.reportHostAsFaulty:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.reset:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.resume:
+    args: {"instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.sendDiagnosticInterrupt:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.setDeletionProtection:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.setDiskAutoDelete:
+    args: {"autoDelete": true, "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "deviceName": "w[w.-]{0,254}"}
+  compute.instances.setIamPolicy:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.setLabels:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.setMachineResources:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.setMachineType:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.setMetadata:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.setMinCpuPlatform:
+    args: {"instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.setName:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.setScheduling:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.setSecurityPolicy:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "web-1"}
+  compute.instances.setServiceAccount:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.setShieldedInstanceIntegrityPolicy:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.setTags:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.simulateMaintenanceEvent:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.start:
+    args: {"instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.startWithEncryptionKey:
+    args: {"instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.instances.stop:
+    args: {"project": "demo-project", "zone": "us-central1-a", "instance": "web-1"}
+  compute.instances.suspend:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.testIamPermissions:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.update:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.updateAccessConfig:
+    args: {"networkInterface": "example", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.updateDisplayDevice:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.instances.updateNetworkInterface:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "networkInterface": "example", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.instances.updateShieldedInstanceConfig:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "instance": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.machineImages.delete:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "machineImage": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.machineImages.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "machineImage": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.machineImages.getIamPolicy:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.machineImages.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.machineImages.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.machineImages.setIamPolicy:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.machineImages.setLabels:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.machineImages.testIamPermissions:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.machineTypes.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.machineTypes.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "machineType": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.machineTypes.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.networks.addPeering:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.cancelRequestRemovePeering:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.delete:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.get:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.getEffectiveFirewalls:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.listPeeringRoutes:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.patch:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.removePeering:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.requestRemovePeering:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.switchToCustomMode:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.networks.updatePeering:
+    args: {"network": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.disableXpnHost:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.disableXpnResource:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.enableXpnHost:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.enableXpnResource:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.getXpnHost:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.getXpnResources:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.listXpnHosts:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.moveDisk:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.moveInstance:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.setCloudArmorTier:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.setCommonInstanceMetadata:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.setDefaultNetworkTier:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.projects.setUsageExportBucket:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.regionOperations.delete:
+    args: {"operation": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.regionOperations.get:
+    args: {"operation": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.regionOperations.list:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.regionOperations.wait:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "operation": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.regions.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.regions.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.resourcePolicies.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.resourcePolicies.delete:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resourcePolicy": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.resourcePolicies.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resourcePolicy": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.resourcePolicies.getIamPolicy:
+    args: {"resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.resourcePolicies.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.resourcePolicies.list:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.resourcePolicies.patch:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resourcePolicy": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.resourcePolicies.setIamPolicy:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.resourcePolicies.testIamPermissions:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.routes.delete:
+    args: {"route": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.routes.get:
+    args: {"route": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.routes.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.routes.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.routes.testIamPermissions:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.snapshots.delete:
+    args: {"snapshot": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.snapshots.get:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "snapshot": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.snapshots.getIamPolicy:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.snapshots.insert:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.snapshots.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.snapshots.setIamPolicy:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.snapshots.setLabels:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.snapshots.testIamPermissions:
+    args: {"resource": "[a-z](?:[-a-z0-9_]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.snapshots.updateKmsKey:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "snapshot": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.subnetworks.aggregatedList:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.subnetworks.delete:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "subnetwork": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.subnetworks.expandIpCidrRange:
+    args: {"subnetwork": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.subnetworks.get:
+    args: {"subnetwork": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.subnetworks.getIamPolicy:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.subnetworks.insert:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.subnetworks.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.subnetworks.listUsable:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.subnetworks.patch:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "subnetwork": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.subnetworks.setIamPolicy:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.subnetworks.setPrivateIpGoogleAccess:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "subnetwork": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.subnetworks.testIamPermissions:
+    args: {"region": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "resource": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.zoneOperations.delete:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "operation": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?"}
+  compute.zoneOperations.get:
+    args: {"operation": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.zoneOperations.list:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.zoneOperations.wait:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))", "operation": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}"}
+  compute.zones.get:
+    args: {"zone": "[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?|[1-9][0-9]{0,19}", "project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  compute.zones.list:
+    args: {"project": "(?:(?:[-a-z0-9]{1,63}.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))"}
+  functions.locations.functions.abortFunctionUpgrade:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.commitFunctionUpgrade:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.commitFunctionUpgradeAsGen2:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  functions.locations.functions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.detachFunction:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.generateDownloadUrl:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.generateUploadUrl:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  functions.locations.functions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  functions.locations.functions.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.redirectFunctionUpgradeTraffic:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.rollbackFunctionUpgradeTraffic:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.setupFunctionUpgradeConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.list:
+    args: {"name": "projects/demo-project"}
+  functions.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  functions.locations.operations.list:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  functions.locations.runtimes.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  iam.iamPolicies.lintPolicy:
+    args: {}
+  iam.iamPolicies.queryAuditableServices:
+    args: {}
+  iam.locations.workloadIdentityPools.addAttestationRule:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  iam.locations.workloadIdentityPools.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  iam.locations.workloadIdentityPools.listAttestationRules:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.namespaces.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.namespaces.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.namespaces.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.namespaces.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.addAttestationRule:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.listAttestationRules:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1/operations/operation-123"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.removeAttestationRule:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.setAttestationRules:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.undelete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.workloadSources.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1/workloadSources/ws-1/operations/operation-123"}
+  iam.locations.workloadIdentityPools.namespaces.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1/operations/operation-123"}
+  iam.locations.workloadIdentityPools.namespaces.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.namespaces.undelete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/operations/operation-123"}
+  iam.locations.workloadIdentityPools.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.providers.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.providers.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.providers.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.providers.keys.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.providers.keys.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions/keys/a1b2c3"}
+  iam.locations.workloadIdentityPools.providers.keys.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions/keys/a1b2c3"}
+  iam.locations.workloadIdentityPools.providers.keys.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.providers.keys.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions/keys/a1b2c3/operations/operation-123"}
+  iam.locations.workloadIdentityPools.providers.keys.undelete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions/keys/a1b2c3"}
+  iam.locations.workloadIdentityPools.providers.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.providers.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions/operations/operation-123"}
+  iam.locations.workloadIdentityPools.providers.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.providers.undelete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.removeAttestationRule:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.setAttestationRules:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.undelete:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iam.organizations.roles.create:
+    args: {"parent": "organizations/123456789012"}
+  iam.organizations.roles.delete:
+    args: {"name": "organizations/123456789012/roles/deployer"}
+  iam.organizations.roles.get:
+    args: {"name": "organizations/123456789012/roles/deployer"}
+  iam.organizations.roles.list:
+    args: {"parent": "organizations/123456789012"}
+  iam.organizations.roles.patch:
+    args: {"name": "organizations/123456789012/roles/deployer"}
+  iam.organizations.roles.undelete:
+    args: {"name": "organizations/123456789012/roles/deployer"}
+  iam.permissions.queryTestablePermissions:
+    args: {}
+  iam.projects.roles.create:
+    args: {"parent": "projects/demo-project"}
+  iam.projects.roles.delete:
+    args: {"name": "projects/demo-project/roles/deployer"}
+  iam.projects.roles.get:
+    args: {"name": "projects/demo-project/roles/deployer"}
+  iam.projects.roles.list:
+    args: {"parent": "projects/demo-project"}
+  iam.projects.roles.patch:
+    args: {"name": "projects/demo-project/roles/deployer"}
+  iam.projects.roles.undelete:
+    args: {"name": "projects/demo-project/roles/deployer"}
+  iam.roles.get:
+    args: {"name": "roles/deployer"}
+  iam.roles.list:
+    args: {}
+  iam.roles.queryGrantableRoles:
+    args: {}
+  iam.serviceAccounts.create:
+    args: {"name": "projects/demo-project", "accountId": "deployer", "serviceAccount": {"displayName": "Deployer"}}
+  iam.serviceAccounts.delete:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.disable:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.enable:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.get:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.getIamPolicy:
+    args: {"resource": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.keys.create:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.keys.delete:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com/keys/a1b2c3"}
+  iam.serviceAccounts.keys.disable:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com/keys/a1b2c3"}
+  iam.serviceAccounts.keys.enable:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com/keys/a1b2c3"}
+  iam.serviceAccounts.keys.get:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com/keys/a1b2c3"}
+  iam.serviceAccounts.keys.list:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.keys.upload:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.list:
+    args: {"name": "projects/demo-project"}
+  iam.serviceAccounts.patch:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.setIamPolicy:
+    args: {"resource": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.signBlob:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.signJwt:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.testIamPermissions:
+    args: {"resource": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.undelete:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.update:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iamCredentials.locations.workforcePools.getAllowedLocations:
+    args: {"name": "locations/us-central1/workforcePools/x1"}
+  iamCredentials.locations.workloadIdentityPools.getAllowedLocations:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iamCredentials.serviceAccounts.generateAccessToken:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iamCredentials.serviceAccounts.generateIdToken:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iamCredentials.serviceAccounts.getAllowedLocations:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iamCredentials.serviceAccounts.signBlob:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iamCredentials.serviceAccounts.signJwt:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  logging.entries.copy:
+    args: {}
+  logging.entries.list:
+    args: {"resourceNames": ["projects/demo-project"], "filter": "timestamp>=\"2026-12-02T00:00:00Z\" AND severity>=ERROR AND resource.type=\"cloud_run_revision\"", "orderBy": "timestamp desc", "pageSize": 50}
+  logging.entries.write:
+    args: {}
+  logging.exclusions.create:
+    args: {"parent": "x1/x1"}
+  logging.exclusions.delete:
+    args: {"name": "x1/x1/exclusions/no-debug"}
+  logging.exclusions.get:
+    args: {"name": "x1/x1/exclusions/no-debug"}
+  logging.exclusions.list:
+    args: {"parent": "x1/x1"}
+  logging.exclusions.patch:
+    args: {"name": "x1/x1/exclusions/no-debug"}
+  logging.getCmekSettings:
+    args: {"name": "x1/x1"}
+  logging.getSettings:
+    args: {"name": "x1/x1"}
+  logging.locations.buckets.create:
+    args: {"parent": "x1/x1/locations/us-central1"}
+  logging.locations.buckets.createAsync:
+    args: {"parent": "x1/x1/locations/us-central1"}
+  logging.locations.buckets.delete:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default"}
+  logging.locations.buckets.get:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default"}
+  logging.locations.buckets.links.create:
+    args: {"parent": "x1/x1/locations/us-central1/buckets/_Default"}
+  logging.locations.buckets.links.delete:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default/links/analytics"}
+  logging.locations.buckets.links.get:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default/links/analytics"}
+  logging.locations.buckets.links.list:
+    args: {"parent": "x1/x1/locations/us-central1/buckets/_Default"}
+  logging.locations.buckets.list:
+    args: {"parent": "x1/x1/locations/us-central1"}
+  logging.locations.buckets.patch:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default"}
+  logging.locations.buckets.undelete:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default"}
+  logging.locations.buckets.updateAsync:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default"}
+  logging.locations.buckets.views.create:
+    args: {"parent": "x1/x1/locations/us-central1/buckets/_Default"}
+  logging.locations.buckets.views.delete:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs"}
+  logging.locations.buckets.views.get:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs"}
+  logging.locations.buckets.views.getIamPolicy:
+    args: {"resource": "x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs"}
+  logging.locations.buckets.views.list:
+    args: {"parent": "x1/x1/locations/us-central1/buckets/_Default"}
+  logging.locations.buckets.views.patch:
+    args: {"name": "x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs"}
+  logging.locations.buckets.views.setIamPolicy:
+    args: {"resource": "x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs"}
+  logging.locations.buckets.views.testIamPermissions:
+    args: {"resource": "x1/x1/locations/us-central1/buckets/_Default/views/_AllLogs"}
+  logging.locations.get:
+    args: {"name": "x1/x1/locations/us-central1"}
+  logging.locations.list:
+    args: {"name": "x1/x1"}
+  logging.locations.operations.cancel:
+    args: {"name": "x1/x1/locations/us-central1/operations/operation-123"}
+  logging.locations.operations.get:
+    args: {"name": "x1/x1/locations/us-central1/operations/operation-123"}
+  logging.locations.operations.list:
+    args: {"name": "x1/x1/locations/us-central1"}
+  logging.logs.delete:
+    args: {"logName": "x1/x1/logs/run.googleapis.com%2Frequests"}
+  logging.logs.list:
+    args: {"parent": "x1/x1"}
+  logging.metrics.create:
+    args: {"parent": "projects/demo-project"}
+  logging.metrics.delete:
+    args: {"metricName": "projects/demo-project/metrics/errors"}
+  logging.metrics.get:
+    args: {"metricName": "projects/demo-project/metrics/errors"}
+  logging.metrics.list:
+    args: {"parent": "projects/demo-project"}
+  logging.metrics.update:
+    args: {"metricName": "projects/demo-project/metrics/errors"}
+  logging.monitoredResourceDescriptors.list:
+    args: {}
+  logging.sinks.create:
+    args: {"parent": "x1/x1"}
+  logging.sinks.delete:
+    args: {"sinkName": "x1/x1/sinks/to-bucket"}
+  logging.sinks.get:
+    args: {"sinkName": "x1/x1/sinks/to-bucket"}
+  logging.sinks.list:
+    args: {"parent": "x1/x1"}
+  logging.sinks.update:
+    args: {"sinkName": "x1/x1/sinks/to-bucket"}
+  logging.updateCmekSettings:
+    args: {"name": "x1/x1"}
+  logging.updateSettings:
+    args: {"name": "x1/x1"}
+  monitoring.alertPolicies.create:
+    args: {"name": "projects/demo-project"}
+  monitoring.alertPolicies.delete:
+    args: {"name": "projects/demo-project/alertPolicies/cpu-high"}
+  monitoring.alertPolicies.get:
+    args: {"name": "projects/demo-project/alertPolicies/cpu-high"}
+  monitoring.alertPolicies.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.alertPolicies.patch:
+    args: {"name": "projects/demo-project/alertPolicies/cpu-high"}
+  monitoring.alerts.get:
+    args: {"name": "projects/demo-project/alerts/alert-1"}
+  monitoring.alerts.list:
+    args: {"parent": "projects/demo-project"}
+  monitoring.groups.create:
+    args: {"name": "projects/demo-project"}
+  monitoring.groups.delete:
+    args: {"name": "projects/demo-project/groups/web"}
+  monitoring.groups.get:
+    args: {"name": "projects/demo-project/groups/web"}
+  monitoring.groups.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.groups.members.list:
+    args: {"name": "projects/demo-project/groups/web"}
+  monitoring.groups.update:
+    args: {"name": "projects/demo-project/groups/web"}
+  monitoring.metricDescriptors.create:
+    args: {"name": "projects/demo-project"}
+  monitoring.metricDescriptors.delete:
+    args: {"name": "projects/demo-project/metricDescriptors/ada"}
+  monitoring.metricDescriptors.get:
+    args: {"name": "projects/demo-project/metricDescriptors/ada"}
+  monitoring.metricDescriptors.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.monitoredResourceDescriptors.get:
+    args: {"name": "projects/demo-project/monitoredResourceDescriptors/ada"}
+  monitoring.monitoredResourceDescriptors.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.notificationChannelDescriptors.get:
+    args: {"name": "projects/demo-project/notificationChannelDescriptors/email"}
+  monitoring.notificationChannelDescriptors.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.notificationChannels.create:
+    args: {"name": "projects/demo-project"}
+  monitoring.notificationChannels.delete:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email"}
+  monitoring.notificationChannels.get:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email"}
+  monitoring.notificationChannels.getVerificationCode:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email"}
+  monitoring.notificationChannels.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.notificationChannels.patch:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email"}
+  monitoring.notificationChannels.sendVerificationCode:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email"}
+  monitoring.notificationChannels.verify:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email"}
+  monitoring.services.create:
+    args: {"parent": "x1/x1"}
+  monitoring.services.delete:
+    args: {"name": "x1/x1/services/run.googleapis.com"}
+  monitoring.services.get:
+    args: {"name": "x1/x1/services/run.googleapis.com"}
+  monitoring.services.list:
+    args: {"parent": "x1/x1"}
+  monitoring.services.patch:
+    args: {"name": "x1/x1/services/run.googleapis.com"}
+  monitoring.services.serviceLevelObjectives.create:
+    args: {"parent": "x1/x1/services/run.googleapis.com"}
+  monitoring.services.serviceLevelObjectives.delete:
+    args: {"name": "x1/x1/services/run.googleapis.com/serviceLevelObjectives/availability"}
+  monitoring.services.serviceLevelObjectives.get:
+    args: {"name": "x1/x1/services/run.googleapis.com/serviceLevelObjectives/availability"}
+  monitoring.services.serviceLevelObjectives.list:
+    args: {"parent": "x1/x1/services/run.googleapis.com"}
+  monitoring.services.serviceLevelObjectives.patch:
+    args: {"name": "x1/x1/services/run.googleapis.com/serviceLevelObjectives/availability"}
+  monitoring.snoozes.create:
+    args: {"parent": "projects/demo-project"}
+  monitoring.snoozes.get:
+    args: {"name": "projects/demo-project/snoozes/maint"}
+  monitoring.snoozes.list:
+    args: {"parent": "projects/demo-project"}
+  monitoring.snoozes.patch:
+    args: {"name": "projects/demo-project/snoozes/maint"}
+  monitoring.timeSeries.create:
+    args: {"name": "projects/demo-project"}
+  monitoring.timeSeries.createService:
+    args: {"name": "projects/demo-project"}
+  monitoring.timeSeries.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.timeSeries.query:
+    args: {"name": "projects/demo-project"}
+  monitoring.uptimeCheckConfigs.create:
+    args: {"parent": "projects/demo-project"}
+  monitoring.uptimeCheckConfigs.delete:
+    args: {"name": "projects/demo-project/uptimeCheckConfigs/homepage"}
+  monitoring.uptimeCheckConfigs.get:
+    args: {"name": "projects/demo-project/uptimeCheckConfigs/homepage"}
+  monitoring.uptimeCheckConfigs.list:
+    args: {"parent": "projects/demo-project"}
+  monitoring.uptimeCheckConfigs.patch:
+    args: {"name": "projects/demo-project/uptimeCheckConfigs/homepage"}
+  monitoring.uptimeCheckIps.list:
+    args: {}
+  pubsub.schemas.commit:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.create:
+    args: {"parent": "projects/demo-project"}
+  pubsub.schemas.delete:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.deleteRevision:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.get:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.getIamPolicy:
+    args: {"resource": "projects/demo-project/schemas/order"}
+  pubsub.schemas.list:
+    args: {"parent": "projects/demo-project"}
+  pubsub.schemas.listRevisions:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.rollback:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.setIamPolicy:
+    args: {"resource": "projects/demo-project/schemas/order"}
+  pubsub.schemas.testIamPermissions:
+    args: {"resource": "projects/demo-project/schemas/order"}
+  pubsub.schemas.validate:
+    args: {"parent": "projects/demo-project"}
+  pubsub.schemas.validateMessage:
+    args: {"parent": "projects/demo-project"}
+  pubsub.snapshots.create:
+    args: {"name": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.snapshots.delete:
+    args: {"snapshot": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.snapshots.get:
+    args: {"snapshot": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.snapshots.getIamPolicy:
+    args: {"resource": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.snapshots.list:
+    args: {"project": "projects/demo-project"}
+  pubsub.snapshots.patch:
+    args: {"name": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.snapshots.setIamPolicy:
+    args: {"resource": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.snapshots.testIamPermissions:
+    args: {"resource": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.subscriptions.acknowledge:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.create:
+    args: {"name": "projects/demo-project/subscriptions/orders-worker", "topic": "projects/demo-project/topics/orders", "ackDeadlineSeconds": 30}
+  pubsub.subscriptions.delete:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.detach:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.get:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.getIamPolicy:
+    args: {"resource": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.list:
+    args: {"project": "projects/demo-project"}
+  pubsub.subscriptions.modifyAckDeadline:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.modifyPushConfig:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.patch:
+    args: {"name": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.pull:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker", "maxMessages": 10}
+  pubsub.subscriptions.seek:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.setIamPolicy:
+    args: {"resource": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.testIamPermissions:
+    args: {"resource": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.topics.create:
+    args: {"name": "projects/demo-project/topics/orders"}
+  pubsub.topics.delete:
+    args: {"topic": "projects/demo-project/topics/orders"}
+  pubsub.topics.get:
+    args: {"topic": "projects/demo-project/topics/orders"}
+  pubsub.topics.getIamPolicy:
+    args: {"resource": "projects/demo-project/topics/orders"}
+  pubsub.topics.list:
+    args: {"project": "projects/demo-project"}
+  pubsub.topics.patch:
+    args: {"name": "projects/demo-project/topics/orders"}
+  pubsub.topics.publish:
+    args: {"topic": "projects/demo-project/topics/orders", "messages": [{"data": "eyJvcmRlciI6IDQyfQ==", "attributes": {"source": "corsair"}}]}
+  pubsub.topics.setIamPolicy:
+    args: {"resource": "projects/demo-project/topics/gmail-push", "policy": {"bindings": [{"role": "roles/pubsub.publisher", "members": ["serviceAccount:gmail-api-push@system.gserviceaccount.com"]}]}}
+  pubsub.topics.snapshots.list:
+    args: {"topic": "projects/demo-project/topics/orders"}
+  pubsub.topics.subscriptions.list:
+    args: {"topic": "projects/demo-project/topics/orders"}
+  pubsub.topics.testIamPermissions:
+    args: {"resource": "projects/demo-project/topics/orders"}
+  resourceManager.capabilityConfigs.create:
+    args: {"parent": "projects/demo-project"}
+  resourceManager.capabilityConfigs.delete:
+    args: {"name": "projects/demo-project/capabilityConfigs/x1"}
+  resourceManager.capabilityConfigs.get:
+    args: {"name": "projects/demo-project/capabilityConfigs/x1"}
+  resourceManager.capabilityConfigs.list:
+    args: {"parent": "projects/demo-project"}
+  resourceManager.capabilityConfigs.patch:
+    args: {"name": "projects/demo-project/capabilityConfigs/x1"}
+  resourceManager.effectiveTags.list:
+    args: {}
+  resourceManager.fetchResourceSemantics:
+    args: {}
+  resourceManager.folders.boundaries.create:
+    args: {"parent": "folders/345678901234"}
+  resourceManager.folders.boundaries.delete:
+    args: {"name": "folders/345678901234/boundaries/x1"}
+  resourceManager.folders.boundaries.get:
+    args: {"name": "folders/345678901234/boundaries/x1"}
+  resourceManager.folders.boundaries.list:
+    args: {"parent": "folders/345678901234"}
+  resourceManager.folders.boundaries.patch:
+    args: {"name": "folders/345678901234/boundaries/x1"}
+  resourceManager.folders.capabilities.get:
+    args: {"name": "folders/345678901234/capabilities/x1"}
+  resourceManager.folders.capabilities.patch:
+    args: {"name": "folders/345678901234/capabilities/x1"}
+  resourceManager.folders.capabilityConfigs.create:
+    args: {"parent": "folders/345678901234"}
+  resourceManager.folders.capabilityConfigs.delete:
+    args: {"name": "folders/345678901234/capabilityConfigs/x1"}
+  resourceManager.folders.capabilityConfigs.get:
+    args: {"name": "folders/345678901234/capabilityConfigs/x1"}
+  resourceManager.folders.capabilityConfigs.list:
+    args: {"parent": "folders/345678901234"}
+  resourceManager.folders.capabilityConfigs.patch:
+    args: {"name": "folders/345678901234/capabilityConfigs/x1"}
+  resourceManager.folders.create:
+    args: {}
+  resourceManager.folders.delete:
+    args: {"name": "folders/345678901234"}
+  resourceManager.folders.get:
+    args: {"name": "folders/345678901234"}
+  resourceManager.folders.getBoundaryConfig:
+    args: {"name": "folders/345678901234/boundaryConfig"}
+  resourceManager.folders.getIamPolicy:
+    args: {"resource": "folders/345678901234"}
+  resourceManager.folders.list:
+    args: {}
+  resourceManager.folders.move:
+    args: {"name": "folders/345678901234"}
+  resourceManager.folders.patch:
+    args: {"name": "folders/345678901234"}
+  resourceManager.folders.search:
+    args: {}
+  resourceManager.folders.setIamPolicy:
+    args: {"resource": "folders/345678901234"}
+  resourceManager.folders.testIamPermissions:
+    args: {"resource": "folders/345678901234"}
+  resourceManager.folders.undelete:
+    args: {"name": "folders/345678901234"}
+  resourceManager.folders.updateBoundaryConfig:
+    args: {"name": "folders/345678901234/boundaryConfig"}
+  resourceManager.liens.create:
+    args: {}
+  resourceManager.liens.delete:
+    args: {"name": "liens/ada"}
+  resourceManager.liens.get:
+    args: {"name": "liens/ada"}
+  resourceManager.liens.list:
+    args: {}
+  resourceManager.locations.effectiveTagBindingCollections.get:
+    args: {"name": "locations/us-central1/effectiveTagBindingCollections/x1"}
+  resourceManager.locations.tagBindingCollections.get:
+    args: {"name": "locations/us-central1/tagBindingCollections/x1"}
+  resourceManager.locations.tagBindingCollections.patch:
+    args: {"name": "locations/us-central1/tagBindingCollections/x1"}
+  resourceManager.operations.get:
+    args: {"name": "operations/ada"}
+  resourceManager.organizations.boundaries.create:
+    args: {"parent": "organizations/123456789012"}
+  resourceManager.organizations.boundaries.delete:
+    args: {"name": "organizations/123456789012/boundaries/x1"}
+  resourceManager.organizations.boundaries.get:
+    args: {"name": "organizations/123456789012/boundaries/x1"}
+  resourceManager.organizations.boundaries.list:
+    args: {"parent": "organizations/123456789012"}
+  resourceManager.organizations.boundaries.patch:
+    args: {"name": "organizations/123456789012/boundaries/x1"}
+  resourceManager.organizations.capabilityConfigs.create:
+    args: {"parent": "organizations/123456789012"}
+  resourceManager.organizations.capabilityConfigs.delete:
+    args: {"name": "organizations/123456789012/capabilityConfigs/x1"}
+  resourceManager.organizations.capabilityConfigs.get:
+    args: {"name": "organizations/123456789012/capabilityConfigs/x1"}
+  resourceManager.organizations.capabilityConfigs.list:
+    args: {"parent": "organizations/123456789012"}
+  resourceManager.organizations.capabilityConfigs.patch:
+    args: {"name": "organizations/123456789012/capabilityConfigs/x1"}
+  resourceManager.organizations.get:
+    args: {"name": "organizations/123456789012"}
+  resourceManager.organizations.getBoundaryConfig:
+    args: {"name": "organizations/123456789012/boundaryConfig"}
+  resourceManager.organizations.getIamPolicy:
+    args: {"resource": "organizations/123456789012"}
+  resourceManager.organizations.search:
+    args: {}
+  resourceManager.organizations.setIamPolicy:
+    args: {"resource": "organizations/123456789012"}
+  resourceManager.organizations.testIamPermissions:
+    args: {"resource": "organizations/123456789012"}
+  resourceManager.organizations.updateBoundaryConfig:
+    args: {"name": "organizations/123456789012/boundaryConfig"}
+  resourceManager.projects.create:
+    args: {}
+  resourceManager.projects.delete:
+    args: {"name": "projects/demo-project"}
+  resourceManager.projects.get:
+    args: {"name": "projects/demo-project"}
+  resourceManager.projects.getIamPolicy:
+    args: {"resource": "projects/demo-project"}
+  resourceManager.projects.list:
+    args: {}
+  resourceManager.projects.move:
+    args: {"name": "projects/demo-project"}
+  resourceManager.projects.patch:
+    args: {"name": "projects/demo-project"}
+  resourceManager.projects.search:
+    args: {"query": "state:ACTIVE", "pageSize": 20}
+  resourceManager.projects.setIamPolicy:
+    args: {"resource": "projects/demo-project"}
+  resourceManager.projects.testIamPermissions:
+    args: {"resource": "projects/demo-project"}
+  resourceManager.projects.undelete:
+    args: {"name": "projects/demo-project"}
+  resourceManager.tagBindings.create:
+    args: {}
+  resourceManager.tagBindings.delete:
+    args: {"name": "tagBindings/ada"}
+  resourceManager.tagBindings.list:
+    args: {}
+  resourceManager.tagKeys.create:
+    args: {}
+  resourceManager.tagKeys.delete:
+    args: {"name": "tagKeys/281476203380001"}
+  resourceManager.tagKeys.get:
+    args: {"name": "tagKeys/281476203380001"}
+  resourceManager.tagKeys.getIamPolicy:
+    args: {"resource": "tagKeys/281476203380001"}
+  resourceManager.tagKeys.getNamespaced:
+    args: {}
+  resourceManager.tagKeys.list:
+    args: {}
+  resourceManager.tagKeys.patch:
+    args: {"name": "tagKeys/281476203380001"}
+  resourceManager.tagKeys.setIamPolicy:
+    args: {"resource": "tagKeys/281476203380001"}
+  resourceManager.tagKeys.testIamPermissions:
+    args: {"resource": "tagKeys/281476203380001"}
+  resourceManager.tagValues.create:
+    args: {}
+  resourceManager.tagValues.delete:
+    args: {"name": "tagValues/281476203380002"}
+  resourceManager.tagValues.get:
+    args: {"name": "tagValues/281476203380002"}
+  resourceManager.tagValues.getIamPolicy:
+    args: {"resource": "tagValues/281476203380002"}
+  resourceManager.tagValues.getNamespaced:
+    args: {}
+  resourceManager.tagValues.list:
+    args: {}
+  resourceManager.tagValues.patch:
+    args: {"name": "tagValues/281476203380002"}
+  resourceManager.tagValues.setIamPolicy:
+    args: {"resource": "tagValues/281476203380002"}
+  resourceManager.tagValues.tagHolds.create:
+    args: {"parent": "tagValues/281476203380002"}
+  resourceManager.tagValues.tagHolds.delete:
+    args: {"name": "tagValues/281476203380002/tagHolds/x1"}
+  resourceManager.tagValues.tagHolds.list:
+    args: {"parent": "tagValues/281476203380002"}
+  resourceManager.tagValues.testIamPermissions:
+    args: {"resource": "tagValues/281476203380002"}
+  run.locations.builds.submit:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.exportImage:
+    args: {"name": "projects/demo-project/locations/us-central1/ada"}
+  run.locations.exportImageMetadata:
+    args: {"name": "projects/demo-project/locations/us-central1/ada"}
+  run.locations.exportMetadata:
+    args: {"name": "projects/demo-project/locations/us-central1/ada"}
+  run.locations.exportProjectMetadata:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  run.locations.instances.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.instances.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/x1"}
+  run.locations.instances.get:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/x1"}
+  run.locations.instances.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/instances/x1"}
+  run.locations.instances.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.instances.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/x1"}
+  run.locations.instances.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/instances/x1"}
+  run.locations.instances.start:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/x1"}
+  run.locations.instances.stop:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/x1"}
+  run.locations.instances.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/instances/x1"}
+  run.locations.jobs.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.jobs.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.executions.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12"}
+  run.locations.jobs.executions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12"}
+  run.locations.jobs.executions.exportStatus:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12", "operationId": "x1"}
+  run.locations.jobs.executions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12"}
+  run.locations.jobs.executions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.executions.tasks.get:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12/tasks/task-1"}
+  run.locations.jobs.executions.tasks.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12"}
+  run.locations.jobs.get:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.jobs.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.run:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.operations.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  run.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  run.locations.operations.list:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  run.locations.operations.wait:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  run.locations.services.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.services.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/services/run.googleapis.com"}
+  run.locations.services.get:
+    args: {"name": "projects/demo-project/locations/us-central1/services/run.googleapis.com"}
+  run.locations.services.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/services/run.googleapis.com"}
+  run.locations.services.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.services.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/services/run.googleapis.com"}
+  run.locations.services.revisions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/services/run.googleapis.com/revisions/api-00001-abc"}
+  run.locations.services.revisions.exportStatus:
+    args: {"name": "projects/demo-project/locations/us-central1/services/run.googleapis.com/revisions/api-00001-abc", "operationId": "x1"}
+  run.locations.services.revisions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/services/run.googleapis.com/revisions/api-00001-abc"}
+  run.locations.services.revisions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/services/run.googleapis.com"}
+  run.locations.services.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/services/run.googleapis.com"}
+  run.locations.services.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/services/run.googleapis.com"}
+  run.locations.sourceUploads.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.workerPools.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.workerPools.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.workerPools.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.revisions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private/revisions/api-00001-abc"}
+  run.locations.workerPools.revisions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private/revisions/api-00001-abc"}
+  run.locations.workerPools.revisions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/workerPools/private"}
+  scheduler.locations.get:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  scheduler.locations.getCmekConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/cmekConfig"}
+  scheduler.locations.jobs.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "name": "projects/demo-project/locations/us-central1/jobs/nightly-report", "schedule": "0 3 * * *", "timeZone": "Etc/UTC", "httpTarget": {"uri": "https://example.com/report", "httpMethod": "POST"}}
+  scheduler.locations.jobs.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.jobs.get:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.jobs.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  scheduler.locations.jobs.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.jobs.pause:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.jobs.resume:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.jobs.run:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.list:
+    args: {"name": "projects/demo-project"}
+  scheduler.locations.operations.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  scheduler.locations.operations.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  scheduler.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  scheduler.locations.operations.list:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  scheduler.locations.updateCmekConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/cmekConfig"}
+  secretManager.locations.get:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  secretManager.locations.list:
+    args: {"name": "projects/demo-project"}
+  secretManager.locations.secrets.addVersion:
+    args: {"parent": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  secretManager.locations.secrets.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.enableManagedRotation:
+    args: {"parent": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.get:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  secretManager.locations.secrets.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.rotateSecret:
+    args: {"parent": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.versions.access:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/latest"}
+  secretManager.locations.secrets.versions.destroy:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/latest"}
+  secretManager.locations.secrets.versions.disable:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/latest"}
+  secretManager.locations.secrets.versions.enable:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/latest"}
+  secretManager.locations.secrets.versions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/latest"}
+  secretManager.locations.secrets.versions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.secrets.addVersion:
+    args: {"parent": "projects/demo-project/secrets/stripe-key", "payload": {"data": "c2tfdGVzdF8xMjM="}}
+  secretManager.secrets.create:
+    args: {"parent": "projects/demo-project"}
+  secretManager.secrets.delete:
+    args: {"name": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.enableManagedRotation:
+    args: {"parent": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.get:
+    args: {"name": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.getIamPolicy:
+    args: {"resource": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.list:
+    args: {"parent": "projects/demo-project"}
+  secretManager.secrets.patch:
+    args: {"name": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.rotateSecret:
+    args: {"parent": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.setIamPolicy:
+    args: {"resource": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.testIamPermissions:
+    args: {"resource": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.versions.access:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/latest"}
+  secretManager.secrets.versions.destroy:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/latest"}
+  secretManager.secrets.versions.disable:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/latest"}
+  secretManager.secrets.versions.enable:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/latest"}
+  secretManager.secrets.versions.get:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/latest"}
+  secretManager.secrets.versions.list:
+    args: {"parent": "projects/demo-project/secrets/stripe-key"}
+  serviceUsage.operations.cancel:
+    args: {"name": "operations/ada"}
+  serviceUsage.operations.delete:
+    args: {"name": "operations/ada"}
+  serviceUsage.operations.get:
+    args: {"name": "operations/operation-123"}
+  serviceUsage.operations.list:
+    args: {}
+  serviceUsage.services.batchEnable:
+    args: {"parent": "x1/x1"}
+  serviceUsage.services.batchGet:
+    args: {"parent": "x1/x1"}
+  serviceUsage.services.disable:
+    args: {"name": "x1/x1/services/run.googleapis.com"}
+  serviceUsage.services.enable:
+    args: {"name": "projects/demo-project/services/run.googleapis.com"}
+  serviceUsage.services.get:
+    args: {"name": "x1/x1/services/run.googleapis.com"}
+  serviceUsage.services.list:
+    args: {"parent": "x1/x1"}
+  sql.backupRuns.delete:
+    args: {"id": "x1", "project": "demo-project", "instance": "web-1"}
+  sql.backupRuns.get:
+    args: {"id": "x1", "instance": "web-1", "project": "demo-project"}
+  sql.backupRuns.insert:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.backupRuns.list:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.backups.createBackup:
+    args: {"parent": "projects/demo-project"}
+  sql.backups.deleteBackup:
+    args: {"name": "projects/demo-project/backups/x1"}
+  sql.backups.getBackup:
+    args: {"name": "projects/demo-project/backups/x1"}
+  sql.backups.listBackups:
+    args: {"parent": "projects/demo-project"}
+  sql.backups.updateBackup:
+    args: {"name": "projects/demo-project/backups/x1"}
+  sql.blueGreenDeployments.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  sql.blueGreenDeployments.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/blueGreenDeployments/x1"}
+  sql.blueGreenDeployments.get:
+    args: {"name": "projects/demo-project/locations/us-central1/blueGreenDeployments/x1"}
+  sql.blueGreenDeployments.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  sql.blueGreenDeployments.switchover:
+    args: {"name": "projects/demo-project/locations/us-central1/blueGreenDeployments/x1"}
+  sql.connect.generateEphemeral:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.connect.get:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.connect.resolve:
+    args: {"location": "x1", "dnsName": "x1"}
+  sql.databases.delete:
+    args: {"database": "app", "instance": "web-1", "project": "demo-project"}
+  sql.databases.get:
+    args: {"project": "demo-project", "database": "app", "instance": "web-1"}
+  sql.databases.insert:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.databases.list:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.databases.patch:
+    args: {"database": "app", "instance": "web-1", "project": "demo-project"}
+  sql.databases.update:
+    args: {"instance": "web-1", "project": "demo-project", "database": "app"}
+  sql.flags.list:
+    args: {}
+  sql.instances.acquireSsrsLease:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.addEntraIdCertificate:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.addServerCa:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.addServerCertificate:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.clone:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.delete:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.demote:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.demoteMaster:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.executeSql:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.export:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.failover:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.get:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.getDiskShrinkConfig:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.getLatestRecoveryTime:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.import:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.insert:
+    args: {"project": "demo-project"}
+  sql.instances.list:
+    args: {"project": "demo-project"}
+  sql.instances.listEntraIdCertificates:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.listServerCas:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.listServerCertificates:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.patch:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.performDiskShrink:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.pointInTimeRestore:
+    args: {"parent": "projects/demo-project"}
+  sql.instances.preCheckMajorVersionUpgrade:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.promoteReplica:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.reencrypt:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.releaseSsrsLease:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.rescheduleMaintenance:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.resetReplicaSize:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.resetSslConfig:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.restart:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.restoreBackup:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.rotateEntraIdCertificate:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.rotateServerCa:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.rotateServerCertificate:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.startExternalSync:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.startReplica:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.stopReplica:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.switchover:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.instances.truncateLog:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.update:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.instances.verifyExternalSyncSettings:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.operations.cancel:
+    args: {"operation": "operation-123", "project": "demo-project"}
+  sql.operations.get:
+    args: {"project": "demo-project", "operation": "operation-123"}
+  sql.operations.list:
+    args: {"project": "demo-project"}
+  sql.sslCerts.createEphemeral:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.sslCerts.delete:
+    args: {"sha1Fingerprint": "x1", "instance": "web-1", "project": "demo-project"}
+  sql.sslCerts.get:
+    args: {"project": "demo-project", "instance": "web-1", "sha1Fingerprint": "x1"}
+  sql.sslCerts.insert:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.sslCerts.list:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.tiers.list:
+    args: {"project": "demo-project"}
+  sql.users.delete:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.users.get:
+    args: {"instance": "web-1", "project": "demo-project", "name": "x1"}
+  sql.users.insert:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.users.list:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.users.update:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.workloadCaptures.list:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.workloadCaptures.start:
+    args: {"instance": "web-1", "project": "demo-project"}
+  sql.workloadCaptures.startReplay:
+    args: {"instance": "web-1", "project": "demo-project", "workloadId": "x1"}
+  sql.workloadCaptures.stop:
+    args: {"project": "demo-project", "instance": "web-1"}
+  sql.workloadCaptures.stopReplay:
+    args: {"instance": "web-1", "project": "demo-project"}
+  storage.anywhereCaches.disable:
+    args: {"bucket": "demo-bucket", "anywhereCacheId": "x1"}
+  storage.anywhereCaches.get:
+    args: {"bucket": "demo-bucket", "anywhereCacheId": "x1"}
+  storage.anywhereCaches.insert:
+    args: {"bucket": "demo-bucket"}
+  storage.anywhereCaches.list:
+    args: {"bucket": "demo-bucket"}
+  storage.anywhereCaches.resume:
+    args: {"bucket": "demo-bucket", "anywhereCacheId": "x1"}
+  storage.anywhereCaches.update:
+    args: {"bucket": "demo-bucket", "anywhereCacheId": "x1"}
+  storage.bucketAccessControls.delete:
+    args: {"bucket": "demo-bucket", "entity": "x1"}
+  storage.bucketAccessControls.get:
+    args: {"bucket": "demo-bucket", "entity": "x1"}
+  storage.bucketAccessControls.insert:
+    args: {"bucket": "demo-bucket"}
+  storage.bucketAccessControls.list:
+    args: {"bucket": "demo-bucket"}
+  storage.bucketAccessControls.patch:
+    args: {"bucket": "demo-bucket", "entity": "x1"}
+  storage.bucketAccessControls.update:
+    args: {"bucket": "demo-bucket", "entity": "x1"}
+  storage.buckets.delete:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.get:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.getIamPolicy:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.getStorageLayout:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.insert:
+    args: {"project": "demo-project"}
+  storage.buckets.list:
+    args: {"project": "demo-project"}
+  storage.buckets.lockRetentionPolicy:
+    args: {"bucket": "demo-bucket", "ifMetagenerationMatch": "example"}
+  storage.buckets.operations.advanceRelocateBucket:
+    args: {"bucket": "demo-bucket", "operationId": "x1"}
+  storage.buckets.operations.cancel:
+    args: {"bucket": "demo-bucket", "operationId": "x1"}
+  storage.buckets.operations.get:
+    args: {"bucket": "demo-bucket", "operationId": "x1"}
+  storage.buckets.operations.list:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.patch:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.relocate:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.restore:
+    args: {"bucket": "demo-bucket", "generation": "example"}
+  storage.buckets.setIamPolicy:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.testIamPermissions:
+    args: {"bucket": "demo-bucket", "permissions": ["example"]}
+  storage.buckets.update:
+    args: {"bucket": "demo-bucket"}
+  storage.defaultObjectAccessControls.delete:
+    args: {"bucket": "demo-bucket", "entity": "x1"}
+  storage.defaultObjectAccessControls.get:
+    args: {"bucket": "demo-bucket", "entity": "x1"}
+  storage.defaultObjectAccessControls.insert:
+    args: {"bucket": "demo-bucket"}
+  storage.defaultObjectAccessControls.list:
+    args: {"bucket": "demo-bucket"}
+  storage.defaultObjectAccessControls.patch:
+    args: {"bucket": "demo-bucket", "entity": "x1"}
+  storage.defaultObjectAccessControls.update:
+    args: {"bucket": "demo-bucket", "entity": "x1"}
+  storage.folders.delete:
+    args: {"bucket": "demo-bucket", "folder": "x1"}
+  storage.folders.deleteRecursive:
+    args: {"bucket": "demo-bucket", "folder": "x1"}
+  storage.folders.get:
+    args: {"bucket": "demo-bucket", "folder": "x1"}
+  storage.folders.insert:
+    args: {"bucket": "demo-bucket"}
+  storage.folders.list:
+    args: {"bucket": "demo-bucket"}
+  storage.folders.rename:
+    args: {"bucket": "demo-bucket", "destinationFolder": "x1", "sourceFolder": "x1"}
+  storage.hmacKeys.create:
+    args: {"projectId": "demo-project", "serviceAccountEmail": "example"}
+  storage.hmacKeys.delete:
+    args: {"accessId": "x1", "projectId": "demo-project"}
+  storage.hmacKeys.get:
+    args: {"accessId": "x1", "projectId": "demo-project"}
+  storage.hmacKeys.list:
+    args: {"projectId": "demo-project"}
+  storage.hmacKeys.update:
+    args: {"accessId": "x1", "projectId": "demo-project"}
+  storage.managedFolders.delete:
+    args: {"bucket": "demo-bucket", "managedFolder": "x1"}
+  storage.managedFolders.get:
+    args: {"bucket": "demo-bucket", "managedFolder": "x1"}
+  storage.managedFolders.getIamPolicy:
+    args: {"bucket": "demo-bucket", "managedFolder": "x1"}
+  storage.managedFolders.insert:
+    args: {"bucket": "demo-bucket"}
+  storage.managedFolders.list:
+    args: {"bucket": "demo-bucket"}
+  storage.managedFolders.setIamPolicy:
+    args: {"bucket": "demo-bucket", "managedFolder": "x1"}
+  storage.managedFolders.testIamPermissions:
+    args: {"bucket": "demo-bucket", "managedFolder": "x1", "permissions": ["example"]}
+  storage.managedFolders.update:
+    args: {"bucket": "demo-bucket", "managedFolder": "x1"}
+  storage.notifications.delete:
+    args: {"bucket": "demo-bucket", "notification": "x1"}
+  storage.notifications.get:
+    args: {"bucket": "demo-bucket", "notification": "x1"}
+  storage.notifications.insert:
+    args: {"bucket": "demo-bucket"}
+  storage.notifications.list:
+    args: {"bucket": "demo-bucket"}
+  storage.objectAccessControls.delete:
+    args: {"bucket": "demo-bucket", "entity": "x1", "object": "reports/2026-12.csv"}
+  storage.objectAccessControls.get:
+    args: {"bucket": "demo-bucket", "entity": "x1", "object": "reports/2026-12.csv"}
+  storage.objectAccessControls.insert:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objectAccessControls.list:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objectAccessControls.patch:
+    args: {"bucket": "demo-bucket", "entity": "x1", "object": "reports/2026-12.csv"}
+  storage.objectAccessControls.update:
+    args: {"bucket": "demo-bucket", "entity": "x1", "object": "reports/2026-12.csv"}
+  storage.objects.bulkRestore:
+    args: {"bucket": "demo-bucket"}
+  storage.objects.compose:
+    args: {"destinationBucket": "x1", "destinationObject": "x1"}
+  storage.objects.copy:
+    args: {"destinationBucket": "x1", "destinationObject": "x1", "sourceBucket": "x1", "sourceObject": "x1"}
+  storage.objects.delete:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.download:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.get:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.getIamPolicy:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.insert:
+    args: {"bucket": "demo-bucket", "name": "uploads/hello.txt", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "hello.txt", "contentType": "text/plain"}}
+  storage.objects.list:
+    args: {"bucket": "demo-bucket", "prefix": "uploads/", "maxResults": 50}
+  storage.objects.move:
+    args: {"bucket": "demo-bucket", "sourceObject": "x1", "destinationObject": "x1"}
+  storage.objects.patch:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.restore:
+    args: {"bucket": "demo-bucket", "generation": "example", "object": "reports/2026-12.csv"}
+  storage.objects.rewrite:
+    args: {"destinationBucket": "x1", "destinationObject": "x1", "sourceBucket": "x1", "sourceObject": "x1"}
+  storage.objects.setIamPolicy:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.testIamPermissions:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv", "permissions": ["example"]}
+  storage.objects.update:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.viewFullContext:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv", "contextKey": "example"}
+  storage.rapidCaches.disable:
+    args: {"bucket": "demo-bucket", "rapidCacheId": "x1"}
+  storage.rapidCaches.get:
+    args: {"bucket": "demo-bucket", "rapidCacheId": "x1"}
+  storage.rapidCaches.insert:
+    args: {"bucket": "demo-bucket"}
+  storage.rapidCaches.list:
+    args: {"bucket": "demo-bucket"}
+  storage.rapidCaches.update:
+    args: {"bucket": "demo-bucket", "rapidCacheId": "x1"}
+  storage.serviceAccount.get:
+    args: {"projectId": "demo-project"}
+  tasks.locations.get:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  tasks.locations.getCmekConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/cmekConfig"}
+  tasks.locations.list:
+    args: {"name": "projects/demo-project"}
+  tasks.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  tasks.locations.queues.create:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  tasks.locations.queues.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.get:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  tasks.locations.queues.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.pause:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.purge:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.resume:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.tasks.batchCreate:
+    args: {"parent": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.tasks.batchDelete:
+    args: {"parent": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.tasks.buffer:
+    args: {"taskId": "x1", "queue": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.tasks.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.tasks.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails/tasks/task-1"}
+  tasks.locations.queues.tasks.get:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails/tasks/task-1"}
+  tasks.locations.queues.tasks.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.tasks.run:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails/tasks/task-1"}
+  tasks.locations.queues.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.updateCmekConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/cmekConfig"}
