@@ -8,7 +8,8 @@ import {
 import type { AwsContext } from '../index';
 import { fromSdkOutput, toSdkInput } from './convert';
 import { awsEndpointMeta } from './meta';
-import { membersOf, operationFor } from './model';
+import type { AwsServiceModel, AwsShapeRef } from './model';
+import { membersOf, operationFor, SCALAR_REFS } from './model';
 import {
 	getAwsInputSchema,
 	getAwsOutputSchema,
@@ -34,11 +35,52 @@ function safeName(name: string): string {
  * sent). An unknown member names AWS's member with the same letters, since
  * the usual slip is case (`bucket` for `Bucket`).
  */
+/**
+ * An issue path as AWS's model names it. A map key or any segment that isn't a
+ * modelled member (a DynamoDB attribute name, a tag key, an encryption context
+ * key) is the caller's own data and shows as `<key>`; list indexes stay.
+ */
+export function maskedPath(
+	model: AwsServiceModel,
+	root: AwsShapeRef | null,
+	path: readonly PropertyKey[],
+): string {
+	let ref: AwsShapeRef | null = root;
+	const out: string[] = [];
+	for (const part of path) {
+		const name = String(part);
+		const shape = ref && !SCALAR_REFS.has(ref) ? model.shapes[ref] : undefined;
+		if (shape && ('m' in shape || 'u' in shape)) {
+			const members = 'm' in shape ? shape.m : shape.u;
+			const member = members.find((m) => m[0] === name);
+			if (member || (ref === root && name === 'region')) {
+				out.push(name);
+				ref = member ? member[1] : null;
+			} else {
+				out.push('<key>');
+				ref = null;
+			}
+		} else if (shape && 'l' in shape && /^\d+$/.test(name)) {
+			out.push(name);
+			ref = shape.l;
+		} else if (shape && 'k' in shape) {
+			out.push('<key>');
+			ref = shape.v;
+		} else {
+			out.push(/^\d+$/.test(name) ? name : '<key>');
+			ref = null;
+		}
+	}
+	return out.join('.');
+}
+
 export function describeIssues(
 	issues: readonly Issue[],
 	known: readonly string[],
 	mode: 'input' | 'output',
 	limit: number,
+	pathText: (path: readonly PropertyKey[]) => string = (path) =>
+		path.map((part) => safeName(String(part))).join('.'),
 ): string {
 	const byLower = new Map(known.map((name) => [name.toLowerCase(), name]));
 	// An unknown member first: "bucket (did you mean Bucket?)" explains the missing Bucket too.
@@ -51,8 +93,7 @@ export function describeIssues(
 		.slice(0, limit)
 		.map((issue) => {
 			const where =
-				issue.path.map((part) => safeName(String(part))).join('.') ||
-				(mode === 'input' ? 'input' : 'response');
+				pathText(issue.path) || (mode === 'input' ? 'input' : 'response');
 			if (issue.code === 'unrecognized_keys' && issue.keys) {
 				// Only a case slip of a real member is named back: any other key
 				// the caller sent could be their own data (a name used as a key).
@@ -127,7 +168,7 @@ export async function runAwsOperation(
 	const parsed = getAwsInputSchema(id).safeParse(input ?? {});
 	if (!parsed.success) {
 		throw new Error(
-			`Invalid input for aws ${id}: ${describeIssues(parsed.error.issues, inputMemberNames(id), 'input', 5)}`,
+			`Invalid input for aws ${id}: ${describeIssues(parsed.error.issues, inputMemberNames(id), 'input', 5, (path) => maskedPath(ref.model, ref.operation.i, path))}`,
 		);
 	}
 	const data = parsed.data as Record<string, unknown>;
@@ -172,7 +213,7 @@ export async function runAwsOperation(
 	if (!output.success) {
 		// Never replaced with a default (R8): a mismatch is reported.
 		throw new Error(
-			`AWS ${id} answered in a shape its model doesn't document: ${describeIssues(output.error.issues, [], 'output', 3)}`,
+			`AWS ${id} answered in a shape its model doesn't document: ${describeIssues(output.error.issues, [], 'output', 3, (path) => maskedPath(ref.model, ref.operation.o, path))}`,
 		);
 	}
 	return { region, output: output.data as Record<string, unknown> };

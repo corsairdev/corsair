@@ -260,6 +260,67 @@ describe('values', () => {
 	});
 });
 
+describe('review round 2', () => {
+	it('measures base64 without its line breaks, and decodes wrapped base64', async () => {
+		const wrapped = `${Buffer.from('hello world').toString('base64')}\r\n`;
+		const body = await toBody({ base64: wrapped }, 'Body');
+		expect(Buffer.from(body.bytes).toString()).toBe('hello world');
+	});
+
+	it('keeps a Retry-After from a signed call: no local retry, and it reaches the caller', async () => {
+		const sent = fakeFetch({
+			status: 429,
+			headers: {
+				'retry-after': '30',
+				'x-amzn-errortype': 'ThrottlingException',
+			},
+			body: '{"message":"Rate exceeded"}',
+		});
+		const error = (await endpointFor('call')(testCtx(), {
+			service: 'stepfunctions',
+			operation: 'ListStateMachines',
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(sent).toHaveLength(1);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(30);
+	});
+
+	it('uses the regional endpoint of a global service outside the commercial partition', async () => {
+		const sent = fakeFetch({ body: '{"Accounts":[]}' });
+		await endpointFor('call')(testCtx(), {
+			service: 'organizations',
+			operation: 'ListAccounts',
+			region: 'us-gov-west-1',
+		});
+		expect(sent[0]?.url).toBe(
+			'https://organizations.us-gov-west-1.amazonaws.com/',
+		);
+		expect(sent[0]?.headers.authorization).toContain(
+			'/us-gov-west-1/organizations/',
+		);
+	});
+
+	it("shows map keys (the caller's own names) as <key> in validation errors", async () => {
+		const error = (await endpointFor('dynamodb.putItem')(testCtx(), {
+			TableName: 't',
+			Item: { 'ada@example.com': { S: 1 } },
+		}).catch((e: unknown) => e)) as Error;
+		expect(error.message).toContain('Item.<key>.S');
+		expect(error.message).not.toMatch(/ada/);
+	});
+
+	it('returns a HEAD answer that states a large size without a body', async () => {
+		fakeFetch({ headers: { 'content-length': String(200 * 1024 * 1024) } });
+		const out = (await endpointFor('request')(testCtx(), {
+			service: 's3',
+			method: 'HEAD',
+			path: '/big.bin',
+			host: 'my-bucket.s3.eu-west-1.amazonaws.com',
+		})) as { status: number };
+		expect(out.status).toBe(200);
+	});
+});
+
 describe('defaults', () => {
 	it("sends a required member's default when it is left out (Route 53 EvaluateTargetHealth)", async () => {
 		const seen = use(() => ({

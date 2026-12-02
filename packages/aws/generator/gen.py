@@ -8,7 +8,7 @@ Writes:
   endpoints/catalog.ts            nested endpoint tree, schemas and meta
   endpoints/types.ts              id -> input/output type maps
   endpoints/services.ts           service table (sdk ids, packages, protocols)
-  gen-report.json                 counts, risk verbs, dropped ops
+  <models dir>/../gen-report.json counts, risk verbs, dropped ops (beside the models, not in the package)
 """
 
 import html
@@ -134,7 +134,7 @@ RISK_OVERRIDES = {
     ("dynamodb", "BatchExecuteStatement"): "destructive",
     ("dynamodb", "ExecuteTransaction"): "destructive",
     ("dynamodb", "TransactGetItems"): "read",
-    ("dynamodb", "TransactWriteItems"): "write",
+    ("dynamodb", "TransactWriteItems"): "destructive",  # can include Delete actions
     ("dynamodb", "BatchGetItem"): "read",
     ("dynamodb", "BatchWriteItem"): "destructive",  # may delete items
     ("ec2", "RunInstances"): "destructive",
@@ -186,6 +186,7 @@ RISK_OVERRIDES = {
     ("sesv2", "SendEmail"): "destructive",
     ("sesv2", "SendBulkEmail"): "destructive",
     ("sesv2", "SendCustomVerificationEmail"): "destructive",
+    ("sesv2", "CreateDeliverabilityTestReport"): "destructive",  # sends the message to test inboxes
     ("sesv2", "TestRenderEmailTemplate"): "read",
     ("sns", "Publish"): "destructive",
     ("sns", "PublishBatch"): "destructive",
@@ -831,7 +832,7 @@ def main():
         + "\n",
     )
     print(json.dumps({k: v for k, v in report.items() if k != "verbs"}, indent=1))
-    json.dump(report, open(os.path.join(os.path.dirname(__file__), "..", "gen-report.json"), "w"), indent=1)
+    json.dump(report, open(os.path.join(os.path.dirname(os.path.abspath(MODELS)), "gen-report.json"), "w"), indent=1)
 
 
 main()

@@ -7655,7 +7655,7 @@ export const awsEndpointMeta = {
 			'TransactGetItems is a synchronous operation that atomically retrieves multiple items from one or more tables (but not from indexes) in a single account and Region.',
 	},
 	'dynamodb.transactWriteItems': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'TransactWriteItems is a synchronous write operation that groups up to 100 action requests. These actions can target items in different tables, but not in different Amazon Web Services accounts or Regions, and no two actions can target the same item.',
 	},
@@ -8087,7 +8087,7 @@ export const awsEndpointMeta = {
 			'Create a new pool of dedicated IP addresses. A pool can include one or more dedicated IP addresses that are associated with your Amazon Web Services account. You can associate a pool with a configuration set.',
 	},
 	'sesv2.createDeliverabilityTestReport': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a new predictive inbox placement test. Predictive inbox placement tests can help you predict how your messages will be handled by various email providers around the world.',
 	},

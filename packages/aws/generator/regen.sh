@@ -20,15 +20,17 @@ PATHS="$CACHE/paths.txt"
 [ -s "$PATHS" ] || gh api "repos/aws/api-models-aws/git/trees/$SHA?recursive=1" --jq '.tree[].path' \
   | grep -E '^models/[^/]+/service/[^/]+/[^/]+\.json$' | sort > "$PATHS"
 newest() { grep "^models/$1/service/" "$PATHS" | tail -1; }
+# Downloads land under a temporary name and are renamed only when curl succeeds.
+fetch() { curl -fsSL "$RAW/$1" -o "$2.part" && mv "$2.part" "$2"; }
 for s in cloudformation cloudfront cloudwatch-logs cloudwatch cost-explorer dynamodb ec2 ecr ecs iam kms \
          lambda rds route-53 s3 secrets-manager sesv2 sns sqs ssm sts; do
-  [ -s "$CACHE/services/$s.json" ] || curl -fsSL "$RAW/$(newest "$s")" -o "$CACHE/services/$s.json"
+  [ -s "$CACHE/services/$s.json" ] || fetch "$(newest "$s")" "$CACHE/services/$s.json"
 done
 python3 -I "$HERE/gen.py" "$CACHE/services" "$PKG"
 if [ "${ALL:-0}" = 1 ]; then
   for s in $(cut -d/ -f2 "$PATHS" | sort -u); do
     p=$(newest "$s"); f="$CACHE/all/$(basename "$p")"
-    [ -s "$f" ] || curl -fsSL "$RAW/$p" -o "$f"
+    [ -s "$f" ] || fetch "$p" "$f"
   done
   python3 -I "$HERE/gen_all_services.py" "$CACHE/all" "$PKG"
 fi

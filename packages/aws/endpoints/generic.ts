@@ -197,6 +197,8 @@ function throwIfFailed(
 				response.headers['x-amz-request-id'],
 		},
 		$fault: response.status >= 500 ? 'server' : 'client',
+		// Read by retryAfterOf, so a Retry-After from AWS paces retries and reaches the caller.
+		$response: { headers: { 'retry-after': response.headers['retry-after'] } },
 	});
 	throw error;
 }
@@ -300,7 +302,11 @@ async function callBySignedRequest(
 ): Promise<unknown> {
 	const [id, sdkId, protocol, endpointPrefix, signingName, target] = row;
 	// Global services answer at one endpoint and sign for its region, whatever the default region is.
-	const global = region.startsWith('cn-') ? undefined : GLOBAL_ENDPOINTS[id];
+	// The table is the commercial partition's; GovCloud, China and the sovereign
+	// cloud use the service's regional endpoint for their own partition.
+	const global = /^(cn|us-gov|us-iso[a-z]*|eusc)-/.test(region)
+		? undefined
+		: GLOBAL_ENDPOINTS[id];
 	const host = global?.host ?? defaultHost(endpointPrefix, region);
 	const signingRegion = global?.region ?? region;
 	const where = { service: id, operation, region: signingRegion };

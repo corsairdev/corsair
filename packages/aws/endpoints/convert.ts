@@ -90,11 +90,13 @@ export async function toBody(
 			return { bytes: utf8(record.text, path), contentType };
 		}
 		if (typeof record.base64 === 'string') {
+			// Line breaks (base64 wrapped at 76) don't count: measured once they're gone.
+			const clean = record.base64.replace(/\s+/g, '');
 			// Every 4 base64 characters are 3 bytes: refused before decoding.
-			if ((record.base64.length / 4) * 3 > AWS_UPLOAD_MAX_BYTES + 3) {
+			if ((clean.length / 4) * 3 > AWS_UPLOAD_MAX_BYTES + 3) {
 				fail(path, 'larger than 100 MB');
 			}
-			const bytes = withinLimit(fromBase64(record.base64, path), path);
+			const bytes = withinLimit(fromBase64(clean, path), path);
 			return { bytes, contentType };
 		}
 		if (typeof record.url === 'string') {

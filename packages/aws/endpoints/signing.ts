@@ -68,6 +68,8 @@ async function readBounded(
 	response: Response,
 	max: number,
 ): Promise<Uint8Array> {
+	// A HEAD answer (or any without a body) may state the size of what a GET would return.
+	if (!response.body) return new Uint8Array(0);
 	const declared = Number(response.headers.get('content-length'));
 	const tooLarge = () =>
 		new Error(
@@ -77,7 +79,6 @@ async function readBounded(
 		await response.body?.cancel().catch(() => undefined);
 		throw tooLarge();
 	}
-	if (!response.body) return new Uint8Array(0);
 	const reader = response.body.getReader();
 	const chunks: Uint8Array[] = [];
 	let total = 0;
@@ -183,7 +184,10 @@ export async function signedFetch(
 		redirect: 'manual',
 		signal: AbortSignal.timeout(120_000),
 	});
-	const bytes = await readBounded(response, SIGNED_RESPONSE_MAX_BYTES);
+	const bytes =
+		request.method === 'HEAD'
+			? new Uint8Array(0)
+			: await readBounded(response, SIGNED_RESPONSE_MAX_BYTES);
 	const kept: Record<string, string> = {};
 	response.headers.forEach((value, name) => {
 		if (KEPT_RESPONSE_HEADERS.test(name)) kept[name.toLowerCase()] = value;
