@@ -23,7 +23,11 @@ const PRODUCT_LINKS = [
 	{ href: '/use-cases', label: 'Use cases' },
 ] as const;
 
-export function SiteFooter() {
+export function SiteFooter({
+	showPeerPushLink = false,
+}: {
+	showPeerPushLink?: boolean;
+}) {
 	const currentYear = new Date().getFullYear();
 
 	return (
@@ -221,6 +225,16 @@ export function SiteFooter() {
 								<TwitterLogo size={20} />
 							</a>
 						</div>
+						{showPeerPushLink && (
+							<a
+								href="https://peerpush.com/p/corsair-kniz"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="text-sm text-[#1c1c1cb3] no-underline transition-colors hover:text-[#1c1c1c]"
+							>
+								Corsair on PeerPush
+							</a>
+						)}
 					</div>
 				</div>
 

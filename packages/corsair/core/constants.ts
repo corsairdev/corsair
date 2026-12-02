@@ -26,6 +26,7 @@ export const BaseProviders = [
 	'affinda',
 	'agencyzoom',
 	'agentmail',
+	'agentphone',
 	'agentql',
 	'agenty',
 	'agiled',
@@ -79,6 +80,7 @@ export const BaseProviders = [
 	'basecamp',
 	'baselinker',
 	'baserow',
+	'baseten',
 	'basin',
 	'beaconstac',
 	'beamer',
@@ -112,6 +114,7 @@ export const BaseProviders = [
 	'botsonic',
 	'bouncer',
 	'box',
+	'boxd',
 	'boxhero',
 	'brandfetch',
 	'bravesearch',
@@ -213,6 +216,7 @@ export const BaseProviders = [
 	'daffy',
 	'databox',
 	'databricks',
+	'databuddy',
 	'datadog',
 	'dataforseo',
 	'datarobot',
@@ -373,6 +377,7 @@ export const BaseProviders = [
 	'helpscout',
 	'helpwise',
 	'here',
+	'heypocket',
 	'hex',
 	'heygen',
 	'heyy',
@@ -479,6 +484,7 @@ export const BaseProviders = [
 	'microsoftclarity',
 	'minerstat',
 	'minimax',
+	'mireye',
 	'miro',
 	'missive',
 	'mistralai',
@@ -776,6 +782,7 @@ export const BaseProviders = [
 	'turbotpipes',
 	'turso',
 	'twelvedata',
+	'twentyfirst',
 	'twentyonerisk',
 	'twilio',
 	'twitter',
@@ -866,6 +873,7 @@ export const ProviderDisplayNames = {
 	affinda: 'Affinda',
 	agencyzoom: 'AgencyZoom',
 	agentmail: 'AgentMail',
+	agentphone: 'AgentPhone',
 	agentql: 'AgentQL',
 	agenty: 'Agenty',
 	agiled: 'Agiled',
@@ -919,6 +927,7 @@ export const ProviderDisplayNames = {
 	basecamp: 'Basecamp',
 	baselinker: 'BaseLinker',
 	baserow: 'Baserow',
+	baseten: 'Baseten',
 	basin: 'Basin',
 	beaconstac: 'Beaconstac',
 	beamer: 'Beamer',
@@ -952,6 +961,7 @@ export const ProviderDisplayNames = {
 	botsonic: 'Botsonic',
 	bouncer: 'Bouncer',
 	box: 'Box',
+	boxd: 'boxd',
 	boxhero: 'BoxHero',
 	brandfetch: 'Brandfetch',
 	bravesearch: 'Brave Search',
@@ -1053,6 +1063,7 @@ export const ProviderDisplayNames = {
 	daffy: 'Daffy',
 	databox: 'Databox',
 	databricks: 'Databricks',
+	databuddy: 'Databuddy',
 	datadog: 'Datadog',
 	dataforseo: 'DataForSEO',
 	datarobot: 'DataRobot',
@@ -1213,6 +1224,7 @@ export const ProviderDisplayNames = {
 	helpscout: 'Help Scout',
 	helpwise: 'Helpwise',
 	here: 'HERE',
+	heypocket: 'Pocket',
 	hex: 'Hex',
 	heygen: 'HeyGen',
 	heyy: 'Heyy',
@@ -1319,6 +1331,7 @@ export const ProviderDisplayNames = {
 	microsoftclarity: 'Microsoft Clarity',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
+	mireye: 'Mireye',
 	miro: 'Miro',
 	missive: 'Missive',
 	mistralai: 'Mistral AI',
@@ -1616,6 +1629,7 @@ export const ProviderDisplayNames = {
 	turbotpipes: 'Turbot Pipes',
 	turso: 'Turso',
 	twelvedata: 'Twelve Data',
+	twentyfirst: '21st',
 	twentyonerisk: 'TwentyOneRisk',
 	twilio: 'Twilio',
 	twitter: 'Twitter',
@@ -1713,6 +1727,7 @@ export type AllProviders =
 	| 'affinda'
 	| 'agencyzoom'
 	| 'agentmail'
+	| 'agentphone'
 	| 'agentql'
 	| 'agenty'
 	| 'agiled'
@@ -1766,6 +1781,7 @@ export type AllProviders =
 	| 'basecamp'
 	| 'baselinker'
 	| 'baserow'
+	| 'baseten'
 	| 'basin'
 	| 'beaconstac'
 	| 'beamer'
@@ -1799,6 +1815,7 @@ export type AllProviders =
 	| 'botsonic'
 	| 'bouncer'
 	| 'box'
+	| 'boxd'
 	| 'boxhero'
 	| 'brandfetch'
 	| 'bravesearch'
@@ -1900,6 +1917,7 @@ export type AllProviders =
 	| 'daffy'
 	| 'databox'
 	| 'databricks'
+	| 'databuddy'
 	| 'datadog'
 	| 'dataforseo'
 	| 'datarobot'
@@ -2062,6 +2080,7 @@ export type AllProviders =
 	| 'here'
 	| 'hex'
 	| 'heygen'
+	| 'heypocket'
 	| 'heyy'
 	| 'higgsfield'
 	| 'honeybadger'
@@ -2166,6 +2185,7 @@ export type AllProviders =
 	| 'microsoftclarity'
 	| 'minerstat'
 	| 'minimax'
+	| 'mireye'
 	| 'miro'
 	| 'missive'
 	| 'mistralai'
@@ -2463,6 +2483,7 @@ export type AllProviders =
 	| 'turbotpipes'
 	| 'turso'
 	| 'twelvedata'
+	| 'twentyfirst'
 	| 'twentyonerisk'
 	| 'twilio'
 	| 'twitter'
