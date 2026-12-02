@@ -8740,7 +8740,7 @@ export const googlecloudEndpointMeta = {
 	'serviceUsage.services.batchEnable': {
 		riskLevel: 'write',
 		description:
-			'Enable multiple services on a project. The operation is atomic: if enabling any service fails, then the entire batch fails, and no state changes occur',
+			'Turn up to 20 APIs on for a project in one call (serviceIds like pubsub.googleapis.com); returns a long-running operation; if one fails, none turn on. Calls to them can still answer 403 "has not been used in project ... or it is disabled" for a minute or two after the operation is done; wait and retry',
 	},
 	'serviceUsage.services.batchGet': {
 		riskLevel: 'read',
@@ -8754,7 +8754,7 @@ export const googlecloudEndpointMeta = {
 	'serviceUsage.services.enable': {
 		riskLevel: 'write',
 		description:
-			'Turn an API on for a project (name = projects/<project>/services/<api>.googleapis.com); returns a long-running operation',
+			'Turn an API on for a project (name = projects/<project>/services/<api>.googleapis.com); returns a long-running operation. Calls to the API can still answer 403 "has not been used in project ... or it is disabled" for a minute or two after the operation is done; wait and retry',
 	},
 	'serviceUsage.services.get': {
 		riskLevel: 'read',
