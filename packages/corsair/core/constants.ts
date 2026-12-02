@@ -483,6 +483,7 @@ export const BaseProviders = [
 	'merriamwebsterdict',
 	'metaads',
 	'metabase',
+	'mezmo',
 	'microsoftclarity',
 	'minerstat',
 	'minimax',
@@ -1341,6 +1342,7 @@ export const ProviderDisplayNames = {
 	merriamwebsterdict: 'Merriam-Webster Dictionary',
 	metaads: 'Meta Ads',
 	metabase: 'Metabase',
+	mezmo: 'Mezmo',
 	microsoftclarity: 'Microsoft Clarity',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
@@ -2206,6 +2208,7 @@ export type AllProviders =
 	| 'merriamwebsterdict'
 	| 'metaads'
 	| 'metabase'
+	| 'mezmo'
 	| 'microsoftclarity'
 	| 'minerstat'
 	| 'minimax'
