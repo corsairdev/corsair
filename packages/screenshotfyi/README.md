@@ -12,7 +12,7 @@ pnpm add @corsair-dev/screenshotfyi
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `screenshots.take` | `screenshotfyi.api.screenshots.take` | `write` | Capture a webpage screenshot. Page contents are not stored. |
+| `screenshots.take` | `screenshotfyi.api.screenshots.take` | `read` | Capture a webpage screenshot. Page contents are not stored. |
 
 ## Auth
 
