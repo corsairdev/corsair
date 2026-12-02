@@ -25,7 +25,7 @@ pnpm add @corsair-dev/formcarry
 | `legacy.createForm` | `formcarry.api.legacy.createForm` | `write` | Create a form with the legacy API |
 | `legacy.deleteForm` | `formcarry.api.legacy.deleteForm` | `destructive` | Delete a form with the legacy API |
 | `legacy.listSubmissions` | `formcarry.api.legacy.listSubmissions` | `read` | List form submissions with legacy page numbers |
-| `legacy.verify` | `formcarry.api.legacy.verify` | `read` | Check a legacy API key |
+| `legacy.verify` | `formcarry.api.legacy.verify` | `read` | Call the legacy auth route. It answers success for any key, so use auth.verify to check a key |
 | `recipients.add` | `formcarry.api.recipients.add` | `destructive` | Add a recipient |
 | `recipients.remove` | `formcarry.api.recipients.remove` | `destructive` | Remove a recipient |
 | `submissions.delete` | `formcarry.api.submissions.delete` | `destructive` | Delete a submission |

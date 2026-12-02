@@ -24,7 +24,7 @@ export const legacyOperations = {
 			.object({ status: z.literal('success'), message: z.string().nullish() })
 			.passthrough(),
 		'read',
-		'Check a legacy API key',
+		'Call the legacy auth route. It answers success for any key, so use auth.verify to check a key',
 		{ legacy: true },
 	),
 	'legacy.createForm': operation(
