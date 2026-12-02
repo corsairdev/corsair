@@ -56,14 +56,29 @@ export function oncehubErrorBody(error: Error): {
 }
 
 /**
- * Core names a 401 or 403 by its status text only ("Unauthorized",
- * "Forbidden"), which hides OnceHub's reason, such as "Your account plan does
- * not support API access." This rebuilds the same ApiError (status, body,
- * redacted request and rate-limit fields unchanged) with that reason added.
+ * Rebuilds core's ApiError where OnceHub's body needs it, keeping status,
+ * redacted request and rate-limit fields:
+ * - 401/403: core names these by status text only ("Unauthorized",
+ *   "Forbidden"), hiding OnceHub's reason, such as "Your account plan does not
+ *   support API access." The reason is added to the message.
+ * - 409: the duplicate-name message repeats the webhook name the caller sent,
+ *   which can be anything (an email address), so message and body keep only
+ *   the error type and the field name.
+ * Every other error passes through as core built it.
  */
 function withOncehubMessage(error: ApiError): ApiError {
-	const reason = oncehubErrorBody(error).message;
-	if (!reason || error.message.includes(reason)) return error;
+	const { type, param, message: reason } = oncehubErrorBody(error);
+	let message: string;
+	let body: unknown = error.body; // unknown: provider error body
+	if (error.status === 401 || error.status === 403) {
+		if (!reason || error.message.includes(reason)) return error;
+		message = `${error.message}: ${reason}`;
+	} else if (error.status === 409) {
+		message = `Conflict: ${type ?? 'invalid_request_error'}${param ? ` on ${param}` : ''} (a webhook with this name already exists)`;
+		body = { type, param };
+	} else {
+		return error;
+	}
 	return new ApiError(
 		error.request,
 		{
@@ -71,9 +86,9 @@ function withOncehubMessage(error: ApiError): ApiError {
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body: error.body,
+			body,
 		},
-		`${error.message}: ${reason}`,
+		message,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,

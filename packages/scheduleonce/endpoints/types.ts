@@ -1190,7 +1190,7 @@ const ContactsCreateInputSchema = z
 			.optional()
 			.describe('The ID of the user who owns the contact.'),
 		status: ContactStatusSchema.optional().describe(
-			'Any other value is stored as null by OnceHub.',
+			'Any other value is refused before the request is sent.',
 		),
 		has_consent: z
 			.union([z.boolean(), z.string()])
@@ -1250,7 +1250,7 @@ const ContactsUpdateInputSchema = z
 			.optional()
 			.describe('The ID of the user who owns the contact.'),
 		status: ContactStatusSchema.optional().describe(
-			'Any other value is stored as null by OnceHub.',
+			'Any other value is refused before the request is sent.',
 		),
 		phone: z.string().optional().describe('Phone number in E.164 format.'),
 		job_title: z.string().optional(),

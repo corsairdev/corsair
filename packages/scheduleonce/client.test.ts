@@ -125,6 +125,31 @@ describe('makeScheduleonceRequest', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
+	it('strips the echoed webhook name from a 409', async () => {
+		respond(
+			{
+				type: 'invalid_request_error',
+				message:
+					"A webhook subscription with this name already exists: 'alice@example.com'",
+				param: 'name',
+			},
+			409,
+		);
+
+		const error = await rejection(
+			makeScheduleonceRequest('/webhooks', API_KEY, {
+				method: 'POST',
+				body: { name: 'alice@example.com' },
+			}),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		if (!(error instanceof ApiError)) throw error;
+		expect(error.status).toBe(409);
+		expect(error.message).not.toContain('alice@example.com');
+		expect(JSON.stringify(error.body)).not.toContain('alice@example.com');
+		expect(oncehubErrorBody(error).param).toBe('name');
+	});
+
 	it('keeps the API key out of the thrown ApiError', async () => {
 		respond({ type: 'authentication_error', message: 'Invalid API key.' }, 401);
 
