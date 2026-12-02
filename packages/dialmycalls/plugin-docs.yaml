@@ -1,0 +1,216 @@
+displayName: DialMyCalls
+description: Manage DialMyCalls accounts, contacts, caller IDs, recordings, call broadcasts, texts, vanity numbers, and access accounts.
+docsUrl: https://www.dialmycalls.com/api-documentation
+recommendedAuth: api_key
+overviewNote: >-
+  Supply the DialMyCalls API key through Corsair's tenant credential store or
+  the plugin `key` option. The API key is sent as the username in HTTP Basic
+  authentication and is never placed in the request URL. List endpoints accept
+  the documented `Range` header as `records=start-end`, with at most 100 records
+  per request. Broadcast creation and recording creation can spend account
+  credits. This integration does not receive webhooks.
+examples:
+  read:
+    path: account.get
+  write:
+    path: contacts.add
+    args:
+      phone: '5550100100'
+apiNotes:
+  callerIds.verify: >-
+    The reference specifies PUT /verify/callerid/{CalleridId}; its example
+    incorrectly shows POST and a different body, so this plugin follows the
+    method and PIN field in the operation contract.
+  calls.create: >-
+    Calls are outbound and may consume credits. The API reference documents
+    `contacts` as required and supports `send_at` or `send_immediately`; use
+    either scheduling behavior only after reviewing your account's configuration.
+    The add-on polling option items are modeled as strings per the official SDK;
+    the API reference does not define their object shape.
+  calls.list: >-
+    Pagination uses the `Range` request header in the form `records=start-end`;
+    the requested interval cannot exceed 100 records.
+  contacts.list: >-
+    Pagination uses the `Range` request header in the form `records=start-end`;
+    the requested interval cannot exceed 100 records.
+  contacts.listInGroup: >-
+    The provider route is GET /contacts/{GroupId}; pagination uses the `Range`
+    request header.
+  texts.create: >-
+    Outbound texts may consume credits. The API reference allows up to 10
+    message strings and requires the `contacts` list field.
+  recordings.createTts: >-
+    The API reference does not specify a credit cost for recording creation.
+  recordings.createFromUrl: >-
+    The API reference does not specify a credit cost for recording creation;
+    only MP3 and WAV source formats are documented.
+  recordings.createByPhone: >-
+    This operation initiates an outbound call to record a message and may
+    consume account credits.
+  vanityNumbers.update: >-
+    The reference labels `call_options` an array but documents named boolean
+    flags and shows an object in its example, so the plugin follows that
+    concrete object example. Omitting a flag turns it off. Opt-out cannot be
+    removed without prior authorization.
+  vanityNumbers.getVoicemail: >-
+    The reference says this single-voicemail route returns a list of voicemail
+    objects; the plugin preserves that documented response shape.
+  vanityNumbers.deleteVoicemail: >-
+    The reference documents a list of voicemail objects as the response, despite
+    this being a DELETE operation; the plugin preserves that documented response
+    shape.
+  accessAccounts.add: >-
+    Passwords must be at least 8 characters and contain at least one digit and
+    one uppercase character.
+  accessAccounts.update: >-
+    Passwords must be at least 8 characters and contain at least one digit and
+    one uppercase character when supplied.
+apiExamples:
+  account.get: {}
+  callerIds.add:
+    phone: '5550100100'
+    name: Example Caller ID
+  callerIds.addUnverified:
+    phone: '5550100100'
+    name: Example Caller ID
+  callerIds.verify:
+    callerIdId: 00000000-0000-4000-8000-000000000001
+    pin: '123456'
+  callerIds.get:
+    callerIdId: 00000000-0000-4000-8000-000000000001
+  callerIds.update:
+    callerIdId: 00000000-0000-4000-8000-000000000001
+    name: Example Caller ID
+  callerIds.delete:
+    callerIdId: 00000000-0000-4000-8000-000000000001
+  callerIds.list:
+    range: records=1-25
+  calls.create:
+    name: Example call broadcast
+    callerid_id: 00000000-0000-4000-8000-000000000001
+    recording_id: 00000000-0000-4000-8000-000000000002
+    send_immediately: true
+    contacts:
+      - phone: '5550100100'
+  calls.get:
+    callId: 00000000-0000-4000-8000-000000000003
+  calls.cancel:
+    callId: 00000000-0000-4000-8000-000000000003
+  calls.listRecipients:
+    callId: 00000000-0000-4000-8000-000000000003
+    range: records=1-25
+  calls.list:
+    range: records=1-25
+  contacts.add:
+    phone: '5550100100'
+    firstname: Example
+    lastname: Contact
+  contacts.get:
+    contactId: 00000000-0000-4000-8000-000000000004
+  contacts.update:
+    contactId: 00000000-0000-4000-8000-000000000004
+    phone: '5550100100'
+    firstname: Example
+  contacts.delete:
+    contactId: 00000000-0000-4000-8000-000000000004
+  contacts.list:
+    range: records=1-25
+  contacts.listInGroup:
+    groupId: 00000000-0000-4000-8000-000000000005
+    range: records=1-25
+  groups.add:
+    name: Example group
+  groups.get:
+    groupId: 00000000-0000-4000-8000-000000000005
+  groups.update:
+    groupId: 00000000-0000-4000-8000-000000000005
+    name: Updated group
+  groups.delete:
+    groupId: 00000000-0000-4000-8000-000000000005
+  groups.list:
+    range: records=1-25
+  keywords.get:
+    keywordId: 00000000-0000-4000-8000-000000000006
+  keywords.delete:
+    keywordId: 00000000-0000-4000-8000-000000000006
+  keywords.list:
+    range: records=1-25
+  recordings.createTts:
+    name: Example recording
+    gender: M
+    language: en
+    text: This is an example recording.
+  recordings.createFromUrl:
+    name: Example recording
+    url: https://media.example/audio.mp3
+  recordings.createByPhone:
+    name: Example recording
+    phone: '5550100100'
+  recordings.get:
+    recordingId: 00000000-0000-4000-8000-000000000002
+  recordings.update:
+    recordingId: 00000000-0000-4000-8000-000000000002
+    name: Updated recording
+  recordings.delete:
+    recordingId: 00000000-0000-4000-8000-000000000002
+  recordings.list:
+    range: records=1-25
+  texts.create:
+    name: Example text broadcast
+    keyword_id: 00000000-0000-4000-8000-000000000006
+    messages:
+      - Example text message
+    send_immediately: true
+    contacts:
+      - phone: '5550100100'
+  texts.get:
+    textId: 00000000-0000-4000-8000-000000000007
+  texts.cancel:
+    textId: 00000000-0000-4000-8000-000000000007
+  texts.listRecipients:
+    textId: 00000000-0000-4000-8000-000000000007
+    range: records=1-25
+  texts.list:
+    range: records=1-25
+  texts.getIncoming:
+    textId: 00000000-0000-4000-8000-000000000008
+  texts.deleteIncoming:
+    textId: 00000000-0000-4000-8000-000000000008
+  texts.listIncoming:
+    range: records=1-25
+  texts.listShortcodes:
+    range: records=1-25
+  vanityNumbers.get:
+    vanityNumberId: 00000000-0000-4000-8000-000000000009
+  vanityNumbers.update:
+    vanityNumberId: 00000000-0000-4000-8000-000000000009
+    call_options:
+      voicemail: true
+  vanityNumbers.delete:
+    vanityNumberId: 00000000-0000-4000-8000-000000000009
+  vanityNumbers.list:
+    range: records=1-25
+  vanityNumbers.listVoicemails:
+    vanityNumberId: 00000000-0000-4000-8000-000000000009
+    range: records=1-25
+  vanityNumbers.getVoicemail:
+    vanityNumberId: 00000000-0000-4000-8000-000000000009
+    voicemailId: 00000000-0000-4000-8000-000000000010
+  vanityNumbers.deleteVoicemail:
+    vanityNumberId: 00000000-0000-4000-8000-000000000009
+    voicemailId: 00000000-0000-4000-8000-000000000010
+  accessAccounts.add:
+    email: agent@accounts.example
+    password: Example1
+    name: Example Access Account
+  accessAccounts.get:
+    accessAccountId: 00000000-0000-4000-8000-000000000011
+  accessAccounts.update:
+    accessAccountId: 00000000-0000-4000-8000-000000000011
+    name: Updated Access Account
+  accessAccounts.delete:
+    accessAccountId: 00000000-0000-4000-8000-000000000011
+  accessAccounts.list:
+    range: records=1-25
+  doNotContacts.list:
+    range: records=1-25
