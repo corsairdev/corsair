@@ -56,9 +56,11 @@ const NOT_ACCESSIBLE_HINTS: Array<[RegExp, string]> = [
 ];
 
 // GitHub answers 404, not 403, for a private repository or organization the
-// connection can't see, so that its existence isn't revealed.
+// connection can't see, so that its existence isn't revealed. The same 404
+// means a missing issue or file, so the hint names both and the missing item
+// first.
 const NOT_FOUND_HINT =
-	"If the repository or organization exists, the connection can't see it: GitHub answers 404 for a private one the GitHub App's installation or the token doesn't cover. Check the name, then add the repository to the app's installation (GitHub Settings → Applications → Installed GitHub Apps → Configure) or give the token access to it.";
+	"GitHub answers 404 both when this doesn't exist and when it sits in a private repository or organization the connection can't see. Check the owner, name and number first. If they're right, the GitHub App's installation or the token doesn't cover the repository: add it to the app's installation (GitHub Settings → Applications → Installed GitHub Apps → Configure) or give the token access to it.";
 
 /**
  * GitHub's body without the `value` its validation errors echo back: that is

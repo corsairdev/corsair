@@ -356,7 +356,7 @@ describe('makeGithubRequest error messages', () => {
 		}).catch((caught: unknown) => caught)) as GithubAPIError;
 
 		expect(error.message).toMatch(
-			/^GitHub 404 Not Found: Not Found\. If the repository or organization exists/,
+			/^GitHub 404 Not Found: Not Found\. GitHub answers 404 both when this doesn't exist and when it sits in a private repository/,
 		);
 		expect(error.status).toBe(404);
 	});
