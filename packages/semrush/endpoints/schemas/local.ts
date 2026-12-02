@@ -1480,7 +1480,7 @@ export const LocalGbpCreatePostInputSchema = z
 			),
 		scheduled_date: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'Date and time in UTC when the post is scheduled to be published in the "YYYY-MM-DDThh:mm:ss" format (for example, "2024-05-11T00:28:38"). Required if status is SCHEDULED; must be null otherwise.',
 			),
@@ -1560,7 +1560,7 @@ export const LocalGbpUpdatePostInputSchema = z
 			),
 		scheduled_date: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'Date and time in UTC when the post is scheduled to be published in the "YYYY-MM-DDThh:mm:ss" format (for example, "2024-05-11T00:28:38"). Required if status is SCHEDULED; must be null otherwise.',
 			),

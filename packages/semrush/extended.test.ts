@@ -150,6 +150,34 @@ describe('Semrush v4 extended areas at the fetch boundary', () => {
 		);
 	});
 
+	it('accepts scheduled_date: null on GBP posts and sends it as null', async () => {
+		const response = {
+			meta: { success: true, status_code: 200 },
+			data: { id: 'post-001', status: 'DRAFT', scheduled_date: null },
+		};
+		fetchMock
+			.mockResolvedValueOnce(jsonResponse(response))
+			.mockResolvedValueOnce(jsonResponse(response));
+		await handlerFor('localGbp.createPost')(ctx, {
+			location_id: 'loc-1',
+			status: 'DRAFT',
+			content: 'Draft post',
+			scheduled_date: null,
+		});
+		await handlerFor('localGbp.updatePost')(ctx, {
+			post_id: 'post-001',
+			update_mask: ['scheduled_date'],
+			location_id: 'loc-1',
+			content: 'Draft post',
+			scheduled_date: null,
+		});
+		for (const [, init] of fetchMock.mock.calls) {
+			expect(JSON.parse(String(init?.body))).toMatchObject({
+				scheduled_date: null,
+			});
+		}
+	});
+
 	it('sends a JSON body on DELETE routes that take one', async () => {
 		fetchMock.mockResolvedValueOnce(jsonResponse({ meta: {}, data: {} }));
 		await handlerFor('positionTracking.deleteKeywords')(ctx, {
@@ -250,6 +278,12 @@ describe('Semrush v4 extended areas at the fetch boundary', () => {
 		}).catch((e: unknown) => e);
 		expect(err).toMatchObject({ status: 403 });
 		expect((err as Error).message).toContain(SEMRUSH_FORBIDDEN_HINT);
+		// A 403 can also come from a resource the account can't reach (a location,
+		// a project), so the hint names the plan as a common cause, not the cause.
+		expect(SEMRUSH_FORBIDDEN_HINT).toContain('A common cause is');
+		expect(SEMRUSH_FORBIDDEN_HINT).toContain(
+			'may lack permission for this specific project, location or resource',
+		);
 		expect(JSON.stringify(err)).not.toContain('semrush-v4-key');
 		expect(String((err as { url?: string }).url)).not.toContain('limit=5');
 	});

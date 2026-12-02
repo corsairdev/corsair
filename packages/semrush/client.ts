@@ -110,7 +110,7 @@ export function serializeSemrushQuery(
 // Tracking, Site Audit, Traffic & Market and Enterprise all 403 while Local and
 // Map Rank Tracker answer). Say what each area needs.
 export const SEMRUSH_FORBIDDEN_HINT =
-	'The key is valid but its Semrush plan has no access to this API area. SEO, Projects, Position Tracking and Site Audit need API units (Business plan); Traffic & Market needs the Traffic & Market API add-on; Local needs a Semrush Local subscription; Enterprise needs an Enterprise workspace.';
+	'Semrush refused this request for the key. A common cause is a plan without access to this API area: SEO, Projects, Position Tracking and Site Audit need API units (Business plan); Traffic & Market needs the Traffic & Market API add-on; Local needs a Semrush Local subscription; Enterprise needs an Enterprise workspace. If the plan has access, the account may lack permission for this specific project, location or resource.';
 
 // Strip request query/body/URL query-string before rethrowing ApiError so
 // caller inputs are never leaked through error snapshots while keeping status,
