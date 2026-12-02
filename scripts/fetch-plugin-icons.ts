@@ -172,6 +172,13 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	// The domain lookup gave a different company's grey S on yellow; steel.dev's
 	// own 180px apple-touch icon is the blue browser-tab mark.
 	steel: 'https://steel.dev/favicons/website-180.png',
+	// The domain lookup gave Baseten's old green striped B at 128px; the site's
+	// own 320px favicon is the current mark.
+	baseten: 'https://www.datocms-assets.com/104802/1792619555-favicon.png',
+	// The domain lookup gave a blurry 128px copy of the P; heypocket.com's
+	// favicon file is the same mark at 300px.
+	heypocket:
+		'https://heypocket.com/cdn/shop/files/pocket_favicon.png?height=512&width=512',
 	// interzoid.com serves no favicon (twenty-icons and Google both miss);
 	// its GitHub organisation logo is square.
 	interzoid: 'https://github.com/interzoid.png?size=256',
