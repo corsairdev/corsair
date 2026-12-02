@@ -347,6 +347,8 @@ public struct CorsairCloud: Sendable {
 		comps.percentEncodedPath += "/" + path.map(encodedPathSegment).joined(separator: "/")
 		if !query.isEmpty {
 			comps.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
+			// The server's form query decoder treats a literal plus as a space.
+			comps.percentEncodedQuery = comps.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
 		}
 		var req = URLRequest(url: comps.url!)
 		req.httpMethod = method
