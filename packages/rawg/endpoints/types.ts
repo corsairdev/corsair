@@ -175,7 +175,8 @@ export const ParentPlatformSchema = z
 
 export const ScreenshotSchema = z
 	.object({
-		id: Id,
+		// RAWG's documented sample rows have no id.
+		id: Id.nullable().optional(),
 		image: Text,
 		hidden: z.boolean().nullable().optional(),
 		width: Int,
@@ -404,8 +405,10 @@ export const EndpointOutputSchemas = {
 	'games.movies': MoviesPageSchema,
 	'games.parentGames': GamesPageSchema,
 	'games.suggested': GamesPageSchema,
-	'games.twitch': TwitchVideosPageSchema,
-	'games.youtube': YoutubeVideosPageSchema,
+	// Documented as one object, served as a page elsewhere on RAWG; only
+	// business plans can call these, so both shapes are accepted.
+	'games.twitch': z.union([TwitchVideosPageSchema, TwitchVideoSchema]),
+	'games.youtube': z.union([YoutubeVideosPageSchema, YoutubeVideoSchema]),
 	'creators.list': CreatorsPageSchema,
 	'creators.get': CreatorDetailSchema,
 	'creatorRoles.list': PositionsPageSchema,

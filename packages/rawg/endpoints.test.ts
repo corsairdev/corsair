@@ -364,6 +364,33 @@ describe('rawg endpoints', () => {
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
+	it('accepts Twitch and YouTube answers as one object or a page', async () => {
+		const video = { id: 1, external_id: 'abc', name: 'video', like_count: 3 };
+		mockRequest.mockResolvedValueOnce(video as never);
+		expect(await endpointFor('games.youtube')(context(), { id: 3498 })).toEqual(
+			video,
+		);
+		mockRequest.mockResolvedValueOnce({ id: 2, name: 'stream' } as never);
+		expect(await endpointFor('games.twitch')(context(), { id: 3498 })).toEqual({
+			id: 2,
+			name: 'stream',
+		});
+	});
+
+	it('parses screenshot rows without an id', async () => {
+		const shots = {
+			count: 1,
+			next: null,
+			previous: null,
+			results: [{ image: 'https://media.rawg.io/a.jpg', hidden: false }],
+		};
+		mockRequest.mockResolvedValueOnce(shots as never);
+		const result = await endpointFor('games.screenshots')(context(), {
+			id: 3498,
+		});
+		expect(result.results).toEqual(shots.results);
+	});
+
 	it('rejects a response that is not RAWG data', async () => {
 		mockRequest.mockResolvedValueOnce({ results: 'nope' } as never);
 		await expect(endpointFor('genres.list')(context(), {})).rejects.toThrow();

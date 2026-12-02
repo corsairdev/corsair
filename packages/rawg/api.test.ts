@@ -82,9 +82,18 @@ live('RAWG live', () => {
 					() => undefined,
 					(e: unknown) => e,
 				);
-				if (error === undefined) return;
+				if (error === undefined) {
+					// A business key: check the answer like any other route.
+					const result = await nested[group]![action]!(ctx, INPUTS[id]);
+					expect(EndpointOutputSchemas[id].safeParse(result).success).toBe(
+						true,
+					);
+					return;
+				}
+				// A plan refusal (RAWG answers 401 with an empty body), not a
+				// missing route: a 404 fails here.
 				expect(error).toBeInstanceOf(ApiError);
-				expect([401, 403, 404]).toContain((error as ApiError).status);
+				expect([401, 403]).toContain((error as ApiError).status);
 				expect(JSON.stringify(error)).not.toContain(key);
 				return;
 			}
