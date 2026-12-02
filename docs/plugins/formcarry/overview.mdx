@@ -1,17 +1,22 @@
 ---
 title: "Formcarry plugin"
 sidebarTitle: "Overview"
-description: "Formcarry forms and submission ids. Submission field values are not stored."
+description: "Manage forms, submissions, email settings, and signed webhooks with Formcarry."
 ---
 
-Use **Formcarry** through Corsair: one client, typed API calls, local DB sync.
+Use **Formcarry** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
-Account checks use a Bearer token against api.formcarry.com. Creating a form, deleting a form, and listing submissions use the legacy API at formcarry.com with the api_key header. GET /v1/me with no key returned HTTP 401 with an empty body. Submission field values are not stored.
+Create an API key on your team's API page in the Formcarry dashboard. The v1 endpoints use Bearer authentication. The legacy operations use a legacy team key from Integrations and pass it in the api_key header.
+
+For list operations with a next_cursor field, pass that value as cursor to fetch the next page. For webhook deliveries, pass the oldest delivery's timestamp as before. Legacy submissions use page and show the next page in pagination.next_page.
+
+Formcarry delivers signed submission.created webhooks. Store the signing secret returned by webhooks.create with keys.set_webhook_signature and forward the raw request body. The handler verifies X-Formcarry-Signature and requires a timestamp within five minutes. The local records table stores form and submission IDs and optional form names.
 
 **What you get:**
 
-- 4 typed API operations
+- 32 typed API operations
 - 1 synced entity (`records`) for fast `.search()` / `.list()`
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -97,11 +102,11 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**Check the API key**
+**List forms**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.formcarry.api.auth.verify({});
+await tenant.formcarry.api.forms.list({ limit: 10 });
 ```
 
 
@@ -121,6 +126,12 @@ Synced entities support `tenant.formcarry.db.<entity>.search()` and `.list()`: `
 
 See [Database](/plugins/formcarry/database) for filters and operators.
 
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/formcarry/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
@@ -129,6 +140,9 @@ See [Database](/plugins/formcarry/database) for filters and operators.
   </Card>
   <Card title="Database" href="/plugins/formcarry/database">
     Synced entities, search filters, and operators.
+  </Card>
+  <Card title="Webhooks" href="/plugins/formcarry/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

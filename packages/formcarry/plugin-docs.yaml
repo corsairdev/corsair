@@ -1,21 +1,28 @@
 displayName: Formcarry
-description: Formcarry forms and submission ids. Submission field values are not stored.
+description: Manage forms, submissions, email settings, and signed webhooks with Formcarry.
 domain: formcarry.com
 recommendedAuth: api_key
 overviewNote: |
-  Account checks use a Bearer token against api.formcarry.com. Creating a form, deleting a form, and listing submissions use the legacy API at formcarry.com with the api_key header. GET /v1/me with no key returned HTTP 401 with an empty body. Submission field values are not stored.
+  Create an API key on your team's API page in the Formcarry dashboard. The v1 endpoints use Bearer authentication. The legacy operations use a legacy team key from Integrations and pass it in the api_key header.
+
+  For list operations with a next_cursor field, pass that value as cursor to fetch the next page. For webhook deliveries, pass the oldest delivery's timestamp as before. Legacy submissions use page and show the next page in pagination.next_page.
+
+  Formcarry delivers signed submission.created webhooks. Store the signing secret returned by webhooks.create with keys.set_webhook_signature and forward the raw request body. The handler verifies X-Formcarry-Signature and requires a timestamp within five minutes. The local records table stores form and submission IDs and optional form names.
 examples:
   read:
-    path: auth.verify
-    title: Check the API key
-    args: {}
+    path: forms.list
+    title: List forms
+    args:
+      limit: 10
 apiNotes:
-  auth.verify: |
-    GET /v1/me.
-  forms.create: |
-    PUT /api/form with a title.
+  forms.uploadImage: |
+    Upload a base64 encoded image up to 5 MiB. Use the returned URL in a separate forms.update call to place the image.
+  webhooks.create: |
+    The webhook signing secret is returned once. Store it securely.
+  legacy.listSubmissions: |
+    Use the legacy key. Page numbering starts at 1.
 apiExamples:
-  auth.verify:
-    call: "{}"
+  forms.list:
+    call: "{ limit: 10 }"
   forms.create:
-    call: "{ title: 'Contact' }"
+    call: "{ body: { name: 'Contact' } }"

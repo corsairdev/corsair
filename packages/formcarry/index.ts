@@ -12,65 +12,20 @@ import type {
 import { AuthMissingError } from 'corsair/core';
 import type { FormcarryContext } from './context';
 import {
-	authVerify,
-	formsCreate,
-	formsDelete,
-	submissionsList,
+	formcarryEndpointMeta,
+	formcarryEndpointSchemas,
+	formcarryEndpointsNested,
 } from './endpoints';
-import { EndpointInputSchemas, EndpointOutputSchemas } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { FormcarrySchema } from './schema';
+import {
+	formcarryWebhookSchemas,
+	formcarryWebhooks,
+	isFormcarryWebhook,
+} from './webhooks';
 
 export type { FormcarryContext };
-
-const formcarryEndpointsNested = {
-	auth: { verify: authVerify },
-	forms: { create: formsCreate, delete: formsDelete },
-	submissions: { list: submissionsList },
-} as const;
-
-const formcarryWebhooksNested = {} as const;
-
-export const formcarryEndpointSchemas = {
-	'auth.verify': {
-		input: EndpointInputSchemas['auth.verify'],
-		output: EndpointOutputSchemas['auth.verify'],
-	},
-	'forms.create': {
-		input: EndpointInputSchemas['forms.create'],
-		output: EndpointOutputSchemas['forms.create'],
-	},
-	'forms.delete': {
-		input: EndpointInputSchemas['forms.delete'],
-		output: EndpointOutputSchemas['forms.delete'],
-	},
-	'submissions.list': {
-		input: EndpointInputSchemas['submissions.list'],
-		output: EndpointOutputSchemas['submissions.list'],
-	},
-} as const satisfies RequiredPluginEndpointSchemas<
-	typeof formcarryEndpointsNested
->;
-
-const read = (description: string) =>
-	({ riskLevel: 'read', description }) as const;
-const write = (description: string) =>
-	({ riskLevel: 'write', description }) as const;
-const destructive = (description: string) =>
-	({ riskLevel: 'destructive', description }) as const;
-
-const formcarryEndpointMeta = {
-	'auth.verify': read(
-		'Check the API key against the current account. Email addresses are not stored.',
-	),
-	'forms.create': write('Create a form. Submission values are not stored.'),
-	'forms.delete': destructive('Delete a form and its submissions.'),
-	'submissions.list': read(
-		'List submission ids for a form. Field values are not stored.',
-	),
-} as const satisfies RequiredPluginEndpointMeta<
-	typeof formcarryEndpointsNested
->;
+export { formcarryEndpointSchemas };
 
 const defaultAuthType = 'api_key' as const satisfies AuthTypes;
 
@@ -80,7 +35,7 @@ export const formcarryAuthConfig = {
 
 export type FormcarryPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	key?: string;
+	webhookHooks?: InternalFormcarryPlugin['webhookHooks'];
 	hooks?: InternalFormcarryPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof formcarryEndpointsNested>;
@@ -94,7 +49,7 @@ export type BaseFormcarryPlugin<T extends FormcarryPluginOptions> =
 		'formcarry',
 		typeof FormcarrySchema,
 		typeof formcarryEndpointsNested,
-		typeof formcarryWebhooksNested,
+		typeof formcarryWebhooks,
 		T,
 		typeof defaultAuthType
 	>;
@@ -119,12 +74,22 @@ export function formcarry<const T extends FormcarryPluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: formcarryEndpointsNested,
-		webhooks: formcarryWebhooksNested,
-		endpointMeta: formcarryEndpointMeta,
-		endpointSchemas: formcarryEndpointSchemas,
+		webhooks: formcarryWebhooks,
+		webhookHooks: options.webhookHooks,
+		webhookSchemas: formcarryWebhookSchemas,
+		pluginWebhookMatcher: isFormcarryWebhook,
+		endpointMeta: formcarryEndpointMeta satisfies RequiredPluginEndpointMeta<
+			typeof formcarryEndpointsNested
+		>,
+		endpointSchemas:
+			formcarryEndpointSchemas satisfies RequiredPluginEndpointSchemas<
+				typeof formcarryEndpointsNested
+			>,
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: FormcarryKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) return options.key;
+			if (source === 'webhook')
+				return (await ctx.keys.get_webhook_signature()) ?? '';
+			if (ctx.meteredOperationId === 'health.check') return '';
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
 				const key = await ctx.keys.get_api_key();
 				if (!key) throw new AuthMissingError('formcarry', 'api_key');
