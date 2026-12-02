@@ -1,3 +1,4 @@
+import type { CorsairErrorHandler } from 'corsair/core';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import { SCHEDULEONCE_API_BASE, ScheduleonceTransportError } from './client';
@@ -171,5 +172,15 @@ describe('mergeErrorHandlers', () => {
 		const keys = Object.keys(merged);
 		expect(keys.at(-1)).toBe('DEFAULT');
 		expect(merged.DEFAULT).toBe(custom);
+	});
+
+	it('keeps the builtin when the caller sets a key to undefined', () => {
+		const merged = mergeErrorHandlers(errorHandlers, {
+			API_ERROR: undefined,
+			DEFAULT: undefined,
+		} as unknown as CorsairErrorHandler);
+		expect(merged.API_ERROR).toBe(errorHandlers.API_ERROR);
+		expect(merged.DEFAULT).toBe(errorHandlers.DEFAULT);
+		expect(Object.keys(merged).at(-1)).toBe('DEFAULT');
 	});
 });

@@ -44,7 +44,7 @@ export const list: ScheduleonceEndpoints['webhooksList'] = (ctx, input) =>
 			shape: listShape,
 			log: (_, result) => ({
 				count: result.data.length,
-				hasNext: result.nextPageAfter !== null,
+				hasNextPageAfter: result.nextPageAfter !== null,
 			}),
 		},
 	);

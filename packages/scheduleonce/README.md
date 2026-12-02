@@ -20,7 +20,7 @@ pnpm add @corsair-dev/scheduleonce
 | `bookingPages.get` | `scheduleonce.api.bookingPages.get` | `read` | Fetch one booking page by ID |
 | `bookingPages.list` | `scheduleonce.api.bookingPages.list` | `read` | List booking pages, optionally filtered by master page, event type or owner, plus paging |
 | `bookings.cancel` | `scheduleonce.api.bookings.cancel` | `destructive` | Cancel a booking, optionally emailing the guest; OnceHub has no undo, so the meeting must be rebooked |
-| `bookings.get` | `scheduleonce.api.bookings.get` | `read` | Fetch one booking by ID, optionally expanding related objects such as its event type |
+| `bookings.get` | `scheduleonce.api.bookings.get` | `read` | Fetch one booking by ID, optionally expanding its owner, contact or conversation |
 | `bookings.list` | `scheduleonce.api.bookings.list` | `read` | List bookings with filters for status, owner, contact, pages and time windows, plus paging |
 | `bookings.noShow` | `scheduleonce.api.bookings.noShow` | `destructive` | Mark a booking as a no-show; the flag cannot be cleared through the API |
 | `bookings.reassign` | `scheduleonce.api.bookings.reassign` | `destructive` | Move a booking to another host; OnceHub replaces the calendar event and notifies the guest and both hosts |

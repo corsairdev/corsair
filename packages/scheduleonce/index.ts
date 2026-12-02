@@ -465,7 +465,7 @@ const scheduleonceEndpointMeta = {
 	'bookings.get': {
 		...scheduleonceEndpointRiskLevels['bookings.get'],
 		description:
-			'Fetch one booking by ID, optionally expanding related objects such as its event type',
+			'Fetch one booking by ID, optionally expanding its owner, contact or conversation',
 	},
 	'bookings.cancel': {
 		...scheduleonceEndpointRiskLevels['bookings.cancel'],

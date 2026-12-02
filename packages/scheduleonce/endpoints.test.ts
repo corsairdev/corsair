@@ -833,6 +833,54 @@ describe('Scheduleonce input validation', () => {
 		).rejects.toThrow(/not both/);
 	});
 
+	it('rejects an empty cursor next to the other one', async () => {
+		mockFetch(ok(listEnvelope(booking)));
+
+		await expect(
+			endpoints.bookings.list(makeCtx(), {
+				after: '',
+				before: 'BKNG-NEXT0002',
+			}),
+		).rejects.toThrow(/not both/);
+		await expect(
+			endpoints.bookings.list(makeCtx(), { after: '' }),
+		).rejects.toThrow(/Too small/);
+	});
+
+	it('accepts before alone', async () => {
+		mockFetch(ok(listEnvelope(booking)));
+
+		const result = await endpoints.bookings.list(makeCtx(), {
+			before: 'BKNG-NEXT0002',
+		});
+		expect(result.object).toBe('list');
+	});
+
+	it('takes a date or a full ISO timestamp on the time filters', async () => {
+		mockFetch(ok(listEnvelope(booking)));
+		await endpoints.bookings.list(makeCtx(), {
+			'last_updated_time.gt': '2026-12-01T12:30:00.000Z',
+			'starting_time.lt': '2026-12-31T00:00:00+05:30',
+			'creation_time.gt': '2026-11-01',
+		});
+		mockFetch(ok(listEnvelope(contact)));
+		await endpoints.contacts.list(makeCtx(), {
+			'last_updated_time.gt': '2026-12-01T12:30:00Z',
+		});
+
+		await expect(
+			endpoints.bookings.list(makeCtx(), {
+				'last_updated_time.gt': 'yesterday',
+			}),
+		).rejects.toThrow();
+		// A timestamp without a zone is ambiguous and is refused.
+		await expect(
+			endpoints.bookings.list(makeCtx(), {
+				'last_updated_time.gt': '2026-12-01T12:30:00',
+			}),
+		).rejects.toThrow();
+	});
+
 	it('contacts.create rejects an input with no email and no mobile_phone', async () => {
 		mockFetch(ok(contact));
 

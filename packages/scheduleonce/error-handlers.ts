@@ -108,9 +108,12 @@ export function mergeErrorHandlers(
 	if (!user) return builtin;
 	const { DEFAULT: userDefault, ...userRest } = user;
 	const { DEFAULT: builtinDefault, ...builtinRest } = builtin;
-	const merged: CorsairErrorHandler = { ...userRest };
+	// A key the caller set to undefined counts as absent, as it does in core.
+	const merged: CorsairErrorHandler = Object.fromEntries(
+		Object.entries(userRest).filter(([, entry]) => entry !== undefined),
+	);
 	for (const [name, entry] of Object.entries(builtinRest)) {
-		if (!(name in merged) && entry) merged[name] = entry;
+		if (merged[name] === undefined && entry) merged[name] = entry;
 	}
 	const fallback = userDefault ?? builtinDefault;
 	if (fallback) merged.DEFAULT = fallback;

@@ -16,6 +16,27 @@ const idOrObject = z.union([
 	z.record(z.string(), z.unknown()), // unknown: the expanded object, of any type
 ]);
 
+/**
+ * A time-window filter: a date (YYYY-MM-DD) or a full ISO 8601 timestamp with
+ * a zone, such as 2026-12-01T12:30:00Z. OnceHub takes both (live-checked
+ * 12-02); a timestamp is what a polling checkpoint needs.
+ */
+const isoDate = z.iso.date();
+const isoTimestamp = z.iso.datetime({ offset: true });
+
+function timeFilter(description: string) {
+	return z
+		.string()
+		.refine(
+			(value) =>
+				isoDate.safeParse(value).success ||
+				isoTimestamp.safeParse(value).success,
+			'Use YYYY-MM-DD or an ISO 8601 timestamp with a zone, such as 2026-12-01T12:30:00Z.',
+		)
+		.optional()
+		.describe(`${description}: YYYY-MM-DD or an ISO 8601 timestamp.`);
+}
+
 // ── pagination (shared by every list operation) ───────────────────────────
 
 export const paginationFields = {
@@ -26,9 +47,14 @@ export const paginationFields = {
 		.max(100)
 		.optional()
 		.describe(`Defaults to ${SCHEDULEONCE_DEFAULT_LIMIT}.`),
-	after: z.string().optional().describe('List results after this object ID.'),
+	after: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('List results after this object ID.'),
 	before: z
 		.string()
+		.min(1)
 		.optional()
 		.describe(
 			'List results before this object ID. Cannot be combined with `after`.',
@@ -40,7 +66,7 @@ export function rejectBothCursors(
 	data: { after?: string; before?: string },
 	ctx: z.RefinementCtx,
 ) {
-	if (data.after && data.before) {
+	if (data.after !== undefined && data.before !== undefined) {
 		ctx.addIssue({
 			code: 'custom',
 			message: 'Use either `after` or `before`, not both.',
@@ -251,30 +277,14 @@ const BookingsListInputSchema = z
 			.optional()
 			.describe('A booking calendar ID, such as BKC-03WJV0R52Z.'),
 		host: z.string().optional().describe('A user ID, such as USR-FSD423423.'),
-		'creation_time.gt': z.iso
-			.date()
-			.optional()
-			.describe('Only bookings created after this date, YYYY-MM-DD.'),
-		'creation_time.lt': z.iso
-			.date()
-			.optional()
-			.describe('Only bookings created before this date, YYYY-MM-DD.'),
-		'starting_time.gt': z.iso
-			.date()
-			.optional()
-			.describe('Only bookings starting after this date, YYYY-MM-DD.'),
-		'starting_time.lt': z.iso
-			.date()
-			.optional()
-			.describe('Only bookings starting before this date, YYYY-MM-DD.'),
-		'last_updated_time.gt': z.iso
-			.date()
-			.optional()
-			.describe('Only bookings updated after this date, YYYY-MM-DD.'),
-		'last_updated_time.lt': z.iso
-			.date()
-			.optional()
-			.describe('Only bookings updated before this date, YYYY-MM-DD.'),
+		'creation_time.gt': timeFilter('Only bookings created after this time'),
+		'creation_time.lt': timeFilter('Only bookings created before this time'),
+		'starting_time.gt': timeFilter('Only bookings starting after this time'),
+		'starting_time.lt': timeFilter('Only bookings starting before this time'),
+		'last_updated_time.gt': timeFilter('Only bookings updated after this time'),
+		'last_updated_time.lt': timeFilter(
+			'Only bookings updated before this time',
+		),
 		expand: expandField,
 		...paginationFields,
 	})
@@ -853,7 +863,9 @@ const UsersUpdateInputSchema = z.object({
 	id: z.string().min(1).describe('The user ID, such as USR-FSD423423.'),
 	first_name: z.string().optional(),
 	last_name: z.string().optional(),
-	role_name: UserRoleSchema.optional().describe('Defaults to `Member`.'),
+	role_name: UserRoleSchema.optional().describe(
+		'The new role; when omitted the role stays as it is.',
+	),
 	teams: z
 		.array(z.string())
 		.optional()
@@ -1138,22 +1150,12 @@ export type ScheduleonceContact = z.infer<typeof ContactSchema>;
 const ContactsListInputSchema = z
 	.object({
 		email: z.string().optional().describe('Only the contact with this email.'),
-		'creation_time.gt': z.iso
-			.date()
-			.optional()
-			.describe('Only contacts created after this date, YYYY-MM-DD.'),
-		'creation_time.lt': z.iso
-			.date()
-			.optional()
-			.describe('Only contacts created before this date, YYYY-MM-DD.'),
-		'last_updated_time.gt': z.iso
-			.date()
-			.optional()
-			.describe('Only contacts updated after this date, YYYY-MM-DD.'),
-		'last_updated_time.lt': z.iso
-			.date()
-			.optional()
-			.describe('Only contacts updated before this date, YYYY-MM-DD.'),
+		'creation_time.gt': timeFilter('Only contacts created after this time'),
+		'creation_time.lt': timeFilter('Only contacts created before this time'),
+		'last_updated_time.gt': timeFilter('Only contacts updated after this time'),
+		'last_updated_time.lt': timeFilter(
+			'Only contacts updated before this time',
+		),
 		...paginationFields,
 	})
 	.superRefine(rejectBothCursors);

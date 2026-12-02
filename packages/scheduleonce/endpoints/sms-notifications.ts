@@ -26,7 +26,7 @@ export const list: ScheduleonceEndpoints['smsNotificationsList'] = (
 			shape: listShape,
 			log: (_, result) => ({
 				count: result.data.length,
-				hasNext: result.nextPageAfter !== null,
+				hasNextPageAfter: result.nextPageAfter !== null,
 			}),
 		},
 	);

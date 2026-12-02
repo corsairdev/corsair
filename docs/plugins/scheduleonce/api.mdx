@@ -523,7 +523,7 @@ Destructive and irreversible: OnceHub has no un-cancel call, so the meeting must
 
 `bookings.get`
 
-Fetch one booking by ID, optionally expanding related objects such as its event type
+Fetch one booking by ID, optionally expanding its owner, contact or conversation
 
 **Risk:** `read`
 
@@ -683,12 +683,12 @@ await corsair.scheduleonce.api.bookings.list({ status: 'scheduled', limit: 25 })
 | `event_type` | `string` | No | An event type ID, such as ET-7NC41GHIDZ. |
 | `booking_calendar` | `string` | No | A booking calendar ID, such as BKC-03WJV0R52Z. |
 | `host` | `string` | No | A user ID, such as USR-FSD423423. |
-| `creation_time.gt` | `string` | No | Only bookings created after this date, YYYY-MM-DD. |
-| `creation_time.lt` | `string` | No | Only bookings created before this date, YYYY-MM-DD. |
-| `starting_time.gt` | `string` | No | Only bookings starting after this date, YYYY-MM-DD. |
-| `starting_time.lt` | `string` | No | Only bookings starting before this date, YYYY-MM-DD. |
-| `last_updated_time.gt` | `string` | No | Only bookings updated after this date, YYYY-MM-DD. |
-| `last_updated_time.lt` | `string` | No | Only bookings updated before this date, YYYY-MM-DD. |
+| `creation_time.gt` | `string` | No | Only bookings created after this time: YYYY-MM-DD or an ISO 8601 timestamp. |
+| `creation_time.lt` | `string` | No | Only bookings created before this time: YYYY-MM-DD or an ISO 8601 timestamp. |
+| `starting_time.gt` | `string` | No | Only bookings starting after this time: YYYY-MM-DD or an ISO 8601 timestamp. |
+| `starting_time.lt` | `string` | No | Only bookings starting before this time: YYYY-MM-DD or an ISO 8601 timestamp. |
+| `last_updated_time.gt` | `string` | No | Only bookings updated after this time: YYYY-MM-DD or an ISO 8601 timestamp. |
+| `last_updated_time.lt` | `string` | No | Only bookings updated before this time: YYYY-MM-DD or an ISO 8601 timestamp. |
 | `expand` | `string` | No | Objects to expand, comma-separated: `owner`, `contact` and/or `conversation` (OnceHub answers 400 for any other field). Lists take the same names, with no `data.` prefix. |
 | `limit` | `number` | No | Defaults to 10. |
 | `after` | `string` | No | List results after this object ID. |
@@ -1439,10 +1439,10 @@ await corsair.scheduleonce.api.contacts.list({ email: 'dana.reed@example.com' })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `email` | `string` | No | Only the contact with this email. |
-| `creation_time.gt` | `string` | No | Only contacts created after this date, YYYY-MM-DD. |
-| `creation_time.lt` | `string` | No | Only contacts created before this date, YYYY-MM-DD. |
-| `last_updated_time.gt` | `string` | No | Only contacts updated after this date, YYYY-MM-DD. |
-| `last_updated_time.lt` | `string` | No | Only contacts updated before this date, YYYY-MM-DD. |
+| `creation_time.gt` | `string` | No | Only contacts created after this time: YYYY-MM-DD or an ISO 8601 timestamp. |
+| `creation_time.lt` | `string` | No | Only contacts created before this time: YYYY-MM-DD or an ISO 8601 timestamp. |
+| `last_updated_time.gt` | `string` | No | Only contacts updated after this time: YYYY-MM-DD or an ISO 8601 timestamp. |
+| `last_updated_time.lt` | `string` | No | Only contacts updated before this time: YYYY-MM-DD or an ISO 8601 timestamp. |
 | `limit` | `number` | No | Defaults to 10. |
 | `after` | `string` | No | List results after this object ID. |
 | `before` | `string` | No | List results before this object ID. Cannot be combined with `after`. |
@@ -2241,7 +2241,7 @@ await corsair.scheduleonce.api.users.update({ id: 'USR-FSD423423', first_name: '
 | `id` | `string` | Yes | The user ID, such as USR-FSD423423. |
 | `first_name` | `string` | No | — |
 | `last_name` | `string` | No | — |
-| `role_name` | `Administrator \| Member \| Team Manager` | No | Defaults to `Member`. |
+| `role_name` | `Administrator \| Member \| Team Manager` | No | The new role; when omitted the role stays as it is. |
 | `teams` | `string[]` | No | Team IDs to add the user to; each team must exist. |
 
 Only the fields given are changed; `role_name` takes `Administrator`, `Member` or `Team Manager`.
