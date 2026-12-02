@@ -1,0 +1,4002 @@
+{
+  "id": "scheduleonce",
+  "displayName": "ScheduleOnce",
+  "description": "ScheduleOnce is OnceHub's meeting scheduling product; this plugin lists and fetches bookings, booking calendars, booking pages, event types, master pages, users, teams, contacts and SMS notifications, books time slots, cancels, reassigns and reschedules meetings, manages users, contacts and availability, and registers signed webhooks through the OnceHub REST API.",
+  "npmPackageName": "@corsair-dev/scheduleonce",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 38,
+    "webhooks": 13,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "scheduleonce.api.bookingCalendars.book",
+      "shortPath": "bookingCalendars.book",
+      "description": "Book an open time slot on a booking calendar for a guest, which emails the guest and host; OnceHub answers with only the new booking ID",
+      "riskLevel": "destructive",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking calendar ID, such as BKC-LDJ878496X."
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "The date and time of the time slot, such as 2024-12-02T06:30:00Z."
+          },
+          {
+            "key": "guest_time_zone",
+            "optional": false,
+            "type": "string",
+            "description": "The guest's IANA time zone, such as America/New_York."
+          },
+          {
+            "key": "booking_form",
+            "optional": false,
+            "type": "{ name: string, email: string, phone?: string, string_custom_field?: string, array_custom_field?: string[] }",
+            "description": "Information about the guest; custom question keys use the question's `mapped_field_name`."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ type: physical | virtual | virtual_static | guest_phone, value?: string | null }",
+            "description": "Where to meet. Omitted, a virtual location is selected."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Meeting length in minutes; must be one of the durations set on the booking calendar. Defaults to the calendar's default duration."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The created booking ID, such as BKNG-J4FR05BKEWEX."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookingCalendars.get",
+      "shortPath": "bookingCalendars.get",
+      "description": "Fetch one booking calendar by ID",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking calendar ID, such as BKC-LDJ878496X."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "host",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "duration_minutes",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookingCalendars.list",
+      "shortPath": "bookingCalendars.list",
+      "description": "List booking calendars with their hosts, URLs and durations, optionally filtered by host",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "host",
+            "optional": true,
+            "type": "string",
+            "description": "Only calendars hosted by this user ID."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, subject?: string | null, host?: string | null, url?: string | null, name?: string | null, published?: boolean | null, duration_minutes?: number | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookingCalendars.oneTimeLink",
+      "shortPath": "bookingCalendars.oneTimeLink",
+      "description": "Create a single-use booking link for a booking calendar; the URL is a credential, so store it carefully",
+      "riskLevel": "write",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking calendar ID, such as BKC-LDJ878496X."
+          },
+          {
+            "key": "hide_url_params",
+            "optional": true,
+            "type": "boolean",
+            "description": "True generates a short one-time link with no visible query parameters. Defaults to false."
+          },
+          {
+            "key": "booking_form",
+            "optional": true,
+            "type": "{ name?: string, email?: string, phone?: string, string_custom_field?: string, array_custom_field?: string }",
+            "description": "Prefilled guest information."
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ source?: string, medium?: string, campaign?: string, term?: string, content?: string } | string",
+            "description": "Values for the 5 standard UTM parameters (source, medium, campaign, term, content). Sent unchanged."
+          },
+          {
+            "key": "booking_settings",
+            "optional": true,
+            "type": "{ host?: string, co_hosts?: string, duration_minutes?: number, skip?: string[] }",
+            "description": "Booking calendar settings applied when the link is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The single-use booking URL. Treat it as a credential."
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookingCalendars.timeSlots",
+      "shortPath": "bookingCalendars.timeSlots",
+      "description": "List the open time slots of a booking calendar between a start and end instant",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking calendar ID, such as BKC-LDJ878496X."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Earliest slot to return, such as 2024-12-02T06:30:00Z."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Latest slot to return, such as 2024-12-06T20:00:00Z."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Meeting length in minutes; must be one of the durations set on the booking calendar. Defaults to the calendar's default duration."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ start_time?: string | null, locations?: { type?: string | null, value?: string | null, id?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookingPages.get",
+      "shortPath": "bookingPages.get",
+      "description": "Fetch one booking page by ID",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking page ID, such as BP-3F7JAWT4UA."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookingPages.list",
+      "shortPath": "bookingPages.list",
+      "description": "List booking pages, optionally filtered by master page, event type or owner, plus paging",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "master_page",
+            "optional": true,
+            "type": "string",
+            "description": "Only pages on this master page ID."
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string",
+            "description": "Only pages offering this event type ID."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string",
+            "description": "Only pages owned by this user ID."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, object?: string | null, name?: string | null, label?: string | null, url?: string | null, active?: boolean | null, timezone?: string | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookings.cancel",
+      "shortPath": "bookings.cancel",
+      "description": "Cancel a booking, optionally emailing the guest; OnceHub has no undo, so the meeting must be rebooked",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking ID, such as BKNG-J4FR05BKEWEX."
+          },
+          {
+            "key": "cancellation_reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason for cancelling the meeting."
+          },
+          {
+            "key": "send_cancellation_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether a cancellation email should be sent. Defaults to true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "starting_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "duration_minutes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "virtual_conferencing",
+            "optional": true,
+            "type": "{ join_url?: string | null } | null"
+          },
+          {
+            "key": "location_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rescheduled_booking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_information",
+            "optional": true,
+            "type": "{ reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null"
+          },
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "form_submission",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null"
+          },
+          {
+            "key": "booking_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "master_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "external_calendar",
+            "optional": true,
+            "type": "{ type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null"
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "booking_calendar",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "in_trash",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ics_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_information",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookings.get",
+      "shortPath": "bookings.get",
+      "description": "Fetch one booking by ID, optionally expanding its owner, contact or conversation",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking ID, such as BKNG-J4FR05BKEWEX."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "Objects to expand, comma-separated: `owner`, `contact` and/or `conversation` (OnceHub answers 400 for any other field). Lists take the same names, with no `data.` prefix."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "starting_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "duration_minutes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "virtual_conferencing",
+            "optional": true,
+            "type": "{ join_url?: string | null } | null"
+          },
+          {
+            "key": "location_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rescheduled_booking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_information",
+            "optional": true,
+            "type": "{ reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null"
+          },
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "form_submission",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null"
+          },
+          {
+            "key": "booking_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "master_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "external_calendar",
+            "optional": true,
+            "type": "{ type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null"
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "booking_calendar",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "in_trash",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ics_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_information",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookings.list",
+      "shortPath": "bookings.list",
+      "description": "List bookings with filters for status, owner, contact, pages and time windows, plus paging",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by status, such as `scheduled` or `canceled`."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string",
+            "description": "A user ID, such as USR-FSD423423."
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string",
+            "description": "A contact ID, such as CTC-262WER5NR9CG38."
+          },
+          {
+            "key": "booking_page",
+            "optional": true,
+            "type": "string",
+            "description": "A booking page ID, such as BP-X0LCRU5LES."
+          },
+          {
+            "key": "master_page",
+            "optional": true,
+            "type": "string",
+            "description": "A master page ID, such as MP-ZID28U5946."
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string",
+            "description": "An event type ID, such as ET-7NC41GHIDZ."
+          },
+          {
+            "key": "booking_calendar",
+            "optional": true,
+            "type": "string",
+            "description": "A booking calendar ID, such as BKC-03WJV0R52Z."
+          },
+          {
+            "key": "host",
+            "optional": true,
+            "type": "string",
+            "description": "A user ID, such as USR-FSD423423."
+          },
+          {
+            "key": "creation_time.gt",
+            "optional": true,
+            "type": "string",
+            "description": "Only bookings created after this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "creation_time.lt",
+            "optional": true,
+            "type": "string",
+            "description": "Only bookings created before this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "starting_time.gt",
+            "optional": true,
+            "type": "string",
+            "description": "Only bookings starting after this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "starting_time.lt",
+            "optional": true,
+            "type": "string",
+            "description": "Only bookings starting before this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "last_updated_time.gt",
+            "optional": true,
+            "type": "string",
+            "description": "Only bookings updated after this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "last_updated_time.lt",
+            "optional": true,
+            "type": "string",
+            "description": "Only bookings updated before this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "Objects to expand, comma-separated: `owner`, `contact` and/or `conversation` (OnceHub answers 400 for any other field). Lists take the same names, with no `data.` prefix."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookings.noShow",
+      "shortPath": "bookings.noShow",
+      "description": "Mark a booking as a no-show; the flag cannot be cleared through the API",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking ID, such as BKNG-J4FR05BKEWEX."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "starting_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "duration_minutes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "virtual_conferencing",
+            "optional": true,
+            "type": "{ join_url?: string | null } | null"
+          },
+          {
+            "key": "location_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rescheduled_booking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_information",
+            "optional": true,
+            "type": "{ reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null"
+          },
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "form_submission",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null"
+          },
+          {
+            "key": "booking_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "master_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "external_calendar",
+            "optional": true,
+            "type": "{ type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null"
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "booking_calendar",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "in_trash",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ics_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_information",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookings.reassign",
+      "shortPath": "bookings.reassign",
+      "description": "Move a booking to another host; OnceHub replaces the calendar event and notifies the guest and both hosts",
+      "riskLevel": "destructive",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking ID, such as BKNG-J4FR05BKEWEX."
+          },
+          {
+            "key": "new_host",
+            "optional": false,
+            "type": "string",
+            "description": "User ID of the new host: same account, an active seat, and not the current host."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ type: virtual, value: google_meet | microsoft_teams | webex | gotomeeting | zoom }",
+            "description": "Omitted, OnceHub keeps in-person and phone locations and picks the new host's video service for online ones."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "starting_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "duration_minutes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "virtual_conferencing",
+            "optional": true,
+            "type": "{ join_url?: string | null } | null"
+          },
+          {
+            "key": "location_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rescheduled_booking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_information",
+            "optional": true,
+            "type": "{ reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null"
+          },
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "form_submission",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null"
+          },
+          {
+            "key": "booking_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "master_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "external_calendar",
+            "optional": true,
+            "type": "{ type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null"
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "booking_calendar",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "in_trash",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ics_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_information",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.bookings.requestReschedule",
+      "shortPath": "bookings.requestReschedule",
+      "description": "Cancel a booking and email the guest a link to pick a new time, with an optional reason they will see",
+      "riskLevel": "destructive",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The booking ID, such as BKNG-J4FR05BKEWEX."
+          },
+          {
+            "key": "reschedule_reason",
+            "optional": true,
+            "type": "string",
+            "description": "Reason for asking the customer to reschedule the meeting."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "starting_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "duration_minutes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "virtual_conferencing",
+            "optional": true,
+            "type": "{ join_url?: string | null } | null"
+          },
+          {
+            "key": "location_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rescheduled_booking_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_information",
+            "optional": true,
+            "type": "{ reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null"
+          },
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "form_submission",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null"
+          },
+          {
+            "key": "booking_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "master_page",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "external_calendar",
+            "optional": true,
+            "type": "{ type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null"
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "booking_calendar",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "conversation",
+            "optional": true,
+            "type": "string | Record<string, any> | null"
+          },
+          {
+            "key": "in_trash",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ics_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reschedule_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_information",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a contact with profile fields, an owner, a status and custom fields",
+      "riskLevel": "write",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string",
+            "description": "The contact's first name."
+          },
+          {
+            "key": "last_name",
+            "optional": false,
+            "type": "string",
+            "description": "The contact's last name."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The contact's email address."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number in E.164 format."
+          },
+          {
+            "key": "mobile_phone",
+            "optional": true,
+            "type": "string",
+            "description": "Mobile phone number in E.164 format."
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "salutation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_size",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "employees",
+            "optional": true,
+            "type": "string",
+            "description": "The company's employee count."
+          },
+          {
+            "key": "street_address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string",
+            "description": "State or province."
+          },
+          {
+            "key": "post_code",
+            "optional": true,
+            "type": "string",
+            "description": "Postal code."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string",
+            "description": "The ID of the user who owns the contact."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Qualified | Sales qualified | Marketing qualified | Disqualified",
+            "description": "Any other value is refused before the request is sent."
+          },
+          {
+            "key": "has_consent",
+            "optional": true,
+            "type": "boolean | string",
+            "description": "Whether the contact has given consent. The current docs type it as a boolean, older ones as a string; sent unchanged."
+          },
+          {
+            "key": "terms_of_sevice",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether terms of service were accepted."
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string, value?: any }[]",
+            "description": "Custom fields associated with the contact."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_interacted_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mobile_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "salutation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "employees",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "street_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "post_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_consent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "terms_of_sevice",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Remove a contact; OnceHub redacts the record and reports deleted: true",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The contact ID, such as CTC-J4FR05BKEW."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Fetch one contact by ID",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The contact ID, such as CTC-J4FR05BKEW."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_interacted_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mobile_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "salutation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "employees",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "street_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "post_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_consent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "terms_of_sevice",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts with filters for email and time windows, plus paging",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Only the contact with this email."
+          },
+          {
+            "key": "creation_time.gt",
+            "optional": true,
+            "type": "string",
+            "description": "Only contacts created after this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "creation_time.lt",
+            "optional": true,
+            "type": "string",
+            "description": "Only contacts created before this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "last_updated_time.gt",
+            "optional": true,
+            "type": "string",
+            "description": "Only contacts updated after this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "last_updated_time.lt",
+            "optional": true,
+            "type": "string",
+            "description": "Only contacts updated before this time: YYYY-MM-DD or an ISO 8601 timestamp."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, creation_time?: string | null, last_updated_time?: string | null, last_interacted_time?: string | null, owner?: string | null, first_name?: string | null, last_name?: string | null, email?: string | null, phone?: string | null, mobile_phone?: string | null, job_title?: string | null, salutation?: string | null, company?: string | null, company_size?: string | null, employees?: string | number | null, street_address?: string | null, city?: string | null, state?: string | null, post_code?: string | null, country?: string | null, timezone?: string | null, has_consent?: boolean | null, terms_of_sevice?: boolean | null, status?: string | null, source?: string | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Change contact fields, owner, status or custom fields; email and mobile phone cannot change",
+      "riskLevel": "write",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The contact ID, such as CTC-J4FR05BKEW."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string",
+            "description": "The ID of the user who owns the contact."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Qualified | Sales qualified | Marketing qualified | Disqualified",
+            "description": "Any other value is refused before the request is sent."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number in E.164 format."
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "salutation",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_size",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "employees",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "street_address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string",
+            "description": "State or province."
+          },
+          {
+            "key": "post_code",
+            "optional": true,
+            "type": "string",
+            "description": "Postal code."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "has_consent",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "terms_of_sevice",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether terms of service were accepted (OnceHub spells it this way)."
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string, value?: any }[]",
+            "description": "Only the custom fields given are changed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_updated_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_interacted_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mobile_phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "salutation",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "employees",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "street_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "post_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_consent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "terms_of_sevice",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{ name?: string | null, value?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.eventTypes.get",
+      "shortPath": "eventTypes.get",
+      "description": "Fetch one event type by ID",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The event type ID, such as ET-7I7PKDTFJS."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.eventTypes.list",
+      "shortPath": "eventTypes.list",
+      "description": "List the event types the account offers, with paging",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, object?: string | null, name?: string | null, description?: string | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.masterPages.get",
+      "shortPath": "masterPages.get",
+      "description": "Fetch one master page by ID",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The master page ID, such as MP-73E6RHFU77."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.masterPages.list",
+      "shortPath": "masterPages.list",
+      "description": "List the master pages the account offers, with paging",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, object?: string | null, name?: string | null, label?: string | null, url?: string | null, active?: boolean | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.masterPages.oneTimeLink",
+      "shortPath": "masterPages.oneTimeLink",
+      "description": "Create a single-use booking link for a master page; the URL is a credential, so store it carefully",
+      "riskLevel": "write",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The master page ID, such as MP-73E6RHFU77."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The single-use booking URL. Treat it as a credential."
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.smsNotifications.list",
+      "shortPath": "smsNotifications.list",
+      "description": "List SMS notifications the account sent, filtered by recipient or time, with paging",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recipient",
+            "optional": true,
+            "type": "string",
+            "description": "Only SMS sent to this contact or user ID."
+          },
+          {
+            "key": "recipient_type",
+            "optional": true,
+            "type": "contact | user",
+            "description": "Only SMS sent to contacts or to users."
+          },
+          {
+            "key": "creation_time.gt",
+            "optional": true,
+            "type": "string",
+            "description": "Only SMS created after this time, such as 2026-12-01T00:00:00Z."
+          },
+          {
+            "key": "creation_time.lt",
+            "optional": true,
+            "type": "string",
+            "description": "Only SMS created before this time."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "`recipient` embeds the full contact or user."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, type?: string | null, status?: string | null, creation_time?: string | null, recipient?: string | Record<string, any> | null, recipient_type?: string | null, details?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Fetch one ScheduleOnce team by ID",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The team ID, such as TM-GCJU8DLBTPY1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List teams, optionally filtered by the teams that include one user",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string",
+            "description": "Only teams that include this user ID."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.test.validateKey",
+      "shortPath": "test.validateKey",
+      "description": "Validate the API key; the response message names the account the key belongs to",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "Confirms the key works and names the account, such as \"The API key is valid for account: admin@example.com\"."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.users.create",
+      "shortPath": "users.create",
+      "description": "Invite a user to the account by email, with a role and optional teams; the invite is emailed and the user may take a paid seat",
+      "riskLevel": "destructive",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The new user's email address."
+          },
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string",
+            "description": "The new user's first name."
+          },
+          {
+            "key": "last_name",
+            "optional": false,
+            "type": "string",
+            "description": "The new user's last name."
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "Administrator | Member | Team Manager",
+            "description": "Defaults to `Member`."
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[]",
+            "description": "Team IDs to add the user to; each team must exist."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Remove a user from the account; OnceHub redacts the record and reports deleted: true",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The user ID, such as USR-FSD423423."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.users.get",
+      "shortPath": "users.get",
+      "description": "Fetch one ScheduleOnce user by ID",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The user ID, such as USR-FSD423423."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.users.getAvailability",
+      "shortPath": "users.getAvailability",
+      "description": "Read the weekly scheduling availability and date overrides of one user",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The user ID, such as USR-FSD423423."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "weekly",
+            "optional": true,
+            "type": "{ day?: string | null, working_hours?: { start_time?: string | null, end_time?: string | null, locations?: { type?: string | null, id?: string | null, value?: string | null }[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "overrides",
+            "optional": true,
+            "type": "{ date?: string | null, day?: string | null, working_hours?: { start_time?: string | null, end_time?: string | null, locations?: { type?: string | null, id?: string | null, value?: string | null }[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.users.list",
+      "shortPath": "users.list",
+      "description": "List account users, optionally filtered by email, with paging",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Only the user with this email."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, object?: string | null, first_name?: string | null, last_name?: string | null, email?: string | null, status?: string | null, role_name?: string | null, teams?: string[] | null, timezone?: string | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.users.update",
+      "shortPath": "users.update",
+      "description": "Update the name, role or team memberships of one user",
+      "riskLevel": "write",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The user ID, such as USR-FSD423423."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "Administrator | Member | Team Manager",
+            "description": "The new role; when omitted the role stays as it is."
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[]",
+            "description": "Team IDs to add the user to; each team must exist."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.users.updateAvailability",
+      "shortPath": "users.updateAvailability",
+      "description": "Overwrite the weekly availability or date overrides of one user with the given time slots",
+      "riskLevel": "write",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The user ID, such as USR-FSD423423."
+          },
+          {
+            "key": "weekly",
+            "optional": true,
+            "type": "{ day: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday, working_hours: { start_time: string, end_time: string, locations: { type?: in_person_by_host | in_person_by_guest | online_dynamic_link | online_static_link | phone_by_guest | null, id?: string | null, value?: string | null }[] }[] }[]",
+            "description": "Full availability per weekday; each day given is completely overwritten."
+          },
+          {
+            "key": "overrides",
+            "optional": true,
+            "type": "{ date: string, working_hours: { start_time: string, end_time: string, locations: { type?: in_person_by_host | in_person_by_guest | online_dynamic_link | online_static_link | phone_by_guest | null, id?: string | null, value?: string | null }[] }[] | null }[]",
+            "description": "Exceptions for specific dates; each date given is completely overwritten."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "weekly",
+            "optional": true,
+            "type": "{ day?: string | null, working_hours?: { start_time?: string | null, end_time?: string | null, locations?: { type?: string | null, id?: string | null, value?: string | null }[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "overrides",
+            "optional": true,
+            "type": "{ date?: string | null, day?: string | null, working_hours?: { start_time?: string | null, end_time?: string | null, locations?: { type?: string | null, id?: string | null, value?: string | null }[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Register a webhook URL that receives OnceHub event POSTs; the response carries the signing secret",
+      "riskLevel": "write",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "URL that receives the POST messages from OnceHub."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "A unique reference name, only used by you."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[]",
+            "description": "Trigger types, such as `booking.scheduled` or `booking.canceled`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "secret",
+            "optional": true,
+            "type": "string | null",
+            "description": "The signing secret for Oncehub-Signature checks. Treat it as a credential."
+          },
+          {
+            "key": "signing_secret",
+            "optional": true,
+            "type": "string | null",
+            "description": "The webhook signing secret (the signature docs name it `signing_secret`)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Remove a registered webhook so it stops receiving OnceHub event POSTs",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The webhook ID, such as WHK-7JD9LBVZTQ."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Fetch one registered webhook by ID",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The webhook ID, such as WHK-7JD9LBVZTQ."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "boolean | number | null"
+          },
+          {
+            "key": "secret",
+            "optional": true,
+            "type": "string | null",
+            "description": "The signing secret for Oncehub-Signature checks. Treat it as a credential."
+          }
+        ]
+      }
+    },
+    {
+      "path": "scheduleonce.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the registered webhooks, with paging",
+      "riskLevel": "read",
+      "irreversible": false,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 10."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "List results after this object ID."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "List results before this object ID. Cannot be combined with `after`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, api_version?: string | null, name?: string | null, url?: string | null, events?: string[] | null, creation_time?: string | null, status?: boolean | number | null, secret?: string | null }[]"
+          },
+          {
+            "key": "nextPageAfter",
+            "optional": false,
+            "type": "string | null",
+            "description": "The `after` cursor for the next page, from the last item's ID; null when this page is empty."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "scheduleonce.webhooks.bookings.booking",
+      "shortPath": "bookings.booking",
+      "description": "Any booking event with no specific handler here, such as a type OnceHub adds later (the all-booking-events trigger)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: string, api_version?: string | null, data: { object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        bookings: {\n            booking: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.bookings.canceled",
+      "shortPath": "bookings.canceled",
+      "description": "A booking was canceled",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.canceled"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: booking.canceled, api_version?: string | null, data: { object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        bookings: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.bookings.canceledRescheduleRequested",
+      "shortPath": "bookings.canceledRescheduleRequested",
+      "description": "A booking was canceled and the guest was asked to pick a new time",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.canceled_reschedule_requested"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: booking.canceled_reschedule_requested, api_version?: string | null, data: { object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        bookings: {\n            canceledRescheduleRequested: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.bookings.canceledThenRescheduled",
+      "shortPath": "bookings.canceledThenRescheduled",
+      "description": "A canceled booking was booked again",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.canceled_then_rescheduled"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: booking.canceled_then_rescheduled, api_version?: string | null, data: { object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        bookings: {\n            canceledThenRescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.bookings.completed",
+      "shortPath": "bookings.completed",
+      "description": "A booking took place",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.completed"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: booking.completed, api_version?: string | null, data: { object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        bookings: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.bookings.noShow",
+      "shortPath": "bookings.noShow",
+      "description": "A booking was marked as a no-show",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.no_show"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: booking.no_show, api_version?: string | null, data: { object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        bookings: {\n            noShow: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.bookings.reassigned",
+      "shortPath": "bookings.reassigned",
+      "description": "A booking was reassigned to a different host",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.reassigned"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: booking.reassigned, api_version?: string | null, data: { object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        bookings: {\n            reassigned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.bookings.rescheduled",
+      "shortPath": "bookings.rescheduled",
+      "description": "A booking was rescheduled",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.rescheduled"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: booking.rescheduled, api_version?: string | null, data: { object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        bookings: {\n            rescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.bookings.scheduled",
+      "shortPath": "bookings.scheduled",
+      "description": "A booking was scheduled",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "booking.scheduled"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: booking.scheduled, api_version?: string | null, data: { object?: string | null, id?: string | null, tracking_id?: string | null, subject?: string | null, status?: string | null, creation_time?: string | null, starting_time?: string | null, customer_timezone?: string | null, last_updated_time?: string | null, owner?: string | Record<string, any> | null, duration_minutes?: number | null, virtual_conferencing?: { join_url?: string | null } | null, location_description?: string | null, rescheduled_booking_id?: string | null, cancel_reschedule_information?: { reason?: string | null, actioned_by?: string | null, user_id?: string | null } | null, attendees?: string[] | null, form_submission?: { name?: string | null, email?: string | null, phone?: any | null, mobile_phone?: string | null, note?: string | null, company?: any | null, guests?: any[] | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } | null, booking_page?: string | Record<string, any> | null, master_page?: string | Record<string, any> | null, event_type?: string | Record<string, any> | null, external_calendar?: { type?: string | null, name?: string | null, id?: string | null, event_id?: string | null } | null, utm_params?: { source?: string | null, medium?: string | null, campaign?: any | null, term?: any | null, content?: any | null } | null, contact?: string | Record<string, any> | null, booking_calendar?: string | Record<string, any> | null, conversation?: string | Record<string, any> | null, in_trash?: boolean | null, ics_url?: string | null, cancel_url?: string | null, reschedule_url?: string | null, cancel_reschedule_url?: string | null, payment_information?: Record<string, any> | null, custom_fields?: { name?: string | null, value?: any | null }[] | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        bookings: {\n            scheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.conversations.abandoned",
+      "shortPath": "conversations.abandoned",
+      "description": "A conversation was abandoned",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "conversation.abandoned"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, object?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: conversation.abandoned, api_version?: string | null, data: { id?: string | null, object?: string | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        conversations: {\n            abandoned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.conversations.closed",
+      "shortPath": "conversations.closed",
+      "description": "A conversation closed",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "conversation.closed"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, object?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: conversation.closed, api_version?: string | null, data: { id?: string | null, object?: string | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        conversations: {\n            closed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.conversations.conversation",
+      "shortPath": "conversations.conversation",
+      "description": "Any conversation event with no specific handler here, such as a type OnceHub adds later (the all-conversation-events trigger)",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, object?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: string, api_version?: string | null, data: { id?: string | null, object?: string | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        conversations: {\n            conversation: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "scheduleonce.webhooks.conversations.started",
+      "shortPath": "conversations.started",
+      "description": "A conversation started",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "event | null"
+          },
+          {
+            "key": "creation_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "conversation.started"
+          },
+          {
+            "key": "api_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, object?: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ id?: string | null, object?: event | null, creation_time?: string | null, type: conversation.started, api_version?: string | null, data: { id?: string | null, object?: string | null } }",
+      "usageExample": "scheduleonce({\n    webhookHooks: {\n        conversations: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
