@@ -335,12 +335,12 @@ export const MapRankTrackerMetricsInputSchema = z
 		cid: z
 			.string()
 			.optional()
-			.describe('Business ID. Either cid or placeIds must be specified.'),
+			.describe('Business ID. Either cid or place_ids must be specified.'),
 		place_ids: z
 			.string()
 			.optional()
 			.describe(
-				'List of unique place IDs associated with the business. Either cid or placeIds must be specified.',
+				'List of unique place IDs associated with the business. Either cid or place_ids must be specified.',
 			),
 	})
 	.refine(
