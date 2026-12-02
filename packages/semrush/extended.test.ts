@@ -182,7 +182,7 @@ describe('Semrush v4 extended areas at the fetch boundary', () => {
 		});
 	});
 
-	it('rejects a response whose fields have the wrong type, without logging completion', async () => {
+	it('returns a response whose fields have the wrong type as received, instead of throwing after a successful call', async () => {
 		const odd = { meta: { success: true }, data: 'unexpected-shape' };
 		fetchMock.mockResolvedValueOnce(jsonResponse(odd));
 		await expect(
@@ -192,8 +192,13 @@ describe('Semrush v4 extended areas at the fetch boundary', () => {
 				date_from: '2026-01',
 				date_to: '2026-03',
 			}),
-		).rejects.toBeInstanceOf(SemrushValidationError);
-		expect(mockLogEvent).not.toHaveBeenCalled();
+		).resolves.toEqual(odd);
+		expect(mockLogEvent).toHaveBeenCalledWith(
+			ctx,
+			'semrush.trafficMarket.trendMonthly',
+			{},
+			'completed',
+		);
 	});
 
 	it('accepts null and missing response fields', async () => {

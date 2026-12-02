@@ -382,7 +382,7 @@ describe('Semrush schema boundary and validation regressions', () => {
 		).toBe(true);
 	});
 
-	it('preserves provider-added extra fields on parsed outputs while rejecting invalid output', async () => {
+	it('preserves provider-added extra fields and returns off-schema output as received', async () => {
 		mockRequest.mockResolvedValue({
 			...sampleSingleResponse,
 			data: { ...sampleProject, extra_field: 'kept' },
@@ -392,7 +392,7 @@ describe('Semrush schema boundary and validation regressions', () => {
 		});
 		expect(parsed.data).toMatchObject({ extra_field: 'kept' });
 
-		// Missing or null fields are accepted; a field of the wrong type is not.
+		// Missing or null fields are accepted, and a field of the wrong type is returned as received.
 		mockRequest.mockResolvedValue({
 			meta: { success: true },
 			data: { project_id: null, domain_unicode: null },
@@ -407,7 +407,7 @@ describe('Semrush schema boundary and validation regressions', () => {
 		});
 		await expect(
 			endpoints.projects.get(mockCtx, { project_id: 643526670283248 }),
-		).rejects.toBeInstanceOf(SemrushValidationError);
+		).resolves.toMatchObject({ data: { project_id: 'not-a-number' } });
 	});
 });
 
@@ -2159,14 +2159,12 @@ describe('Semrush v4 Keyword, Backlinks, and Domain Analytics endpoints', () => 
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
-	it('rejects malformed v4 responses with kind=output while accepting documented empty keyword arrays and sparse fields', async () => {
-		mockRequest.mockResolvedValueOnce({ meta: baseMeta, data: [] });
-		const caught = await endpoints.keywords
-			.metrics(mockCtx, { keyword: 'seo', country: 'US' })
-			.catch((e: unknown) => e);
-		expect(caught).toBeInstanceOf(SemrushValidationError);
-		if (!(caught instanceof SemrushValidationError)) throw caught;
-		expect(caught.kind).toBe('output');
+	it('returns off-schema v4 responses as received, and accepts documented empty keyword arrays and sparse fields', async () => {
+		const offSchema = { meta: baseMeta, data: [] };
+		mockRequest.mockResolvedValueOnce(offSchema);
+		await expect(
+			endpoints.keywords.metrics(mockCtx, { keyword: 'seo', country: 'US' }),
+		).resolves.toEqual(offSchema);
 
 		const noData = {
 			meta: baseMeta,

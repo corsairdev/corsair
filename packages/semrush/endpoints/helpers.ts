@@ -41,13 +41,14 @@ export async function runEndpoint<
 	}
 
 	const response: unknown = await call(parsedInput.data);
+	// Lenient on output: the call already succeeded (and may have spent API units),
+	// so a field whose type drifted from the documented schema returns the raw
+	// response instead of throwing.
 	const parsedOutput = outputSchema.safeParse(response);
-	if (!parsedOutput.success) {
-		throw new SemrushValidationError('output', operation, parsedOutput.error);
-	}
-
 	await logEventFromContext(ctx, operation, {}, 'completed');
-	return parsedOutput.data;
+	return (
+		parsedOutput.success ? parsedOutput.data : response
+	) as z.output<TOutputSchema>;
 }
 
 /**
@@ -137,11 +138,11 @@ export function createSemrushRoute<
 			route.emptyOk && (response === undefined || response === '')
 				? { success: true }
 				: response;
+		// Lenient on output, as in runEndpoint: return the raw value on a type drift.
 		const parsedOutput = outputSchema.safeParse(value);
-		if (!parsedOutput.success) {
-			throw new SemrushValidationError('output', operation, parsedOutput.error);
-		}
 		await logEventFromContext(ctx, operation, {}, 'completed');
-		return parsedOutput.data as z.output<TOutputSchema>;
+		return (
+			parsedOutput.success ? parsedOutput.data : value
+		) as z.output<TOutputSchema>;
 	};
 }
