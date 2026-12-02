@@ -774,7 +774,7 @@ Set or delete custom posture attributes on many devices in one call. A null valu
 await corsair.tailscale.api.devices.postureAttributes.batchUpdate({
 	nodes: {
 		nKLggijBzX11CNTRL: {
-			custom:agentApproved: { value: true },
+			'custom:agentApproved': { value: true },
 		},
 	},
 });
@@ -1500,7 +1500,7 @@ Replace the whole split DNS map (domain to nameservers). Domains left out are re
 ```ts
 await corsair.tailscale.api.dns.splitDns.set({
 	domains: {
-		corp.example.com: ['10.0.0.53'],
+		'corp.example.com': ['10.0.0.53'],
 	},
 });
 ```
@@ -1530,8 +1530,8 @@ Change split DNS for the given domains only; a domain set to null is removed, ot
 ```ts
 await corsair.tailscale.api.dns.splitDns.update({
 	domains: {
-		corp.example.com: ['10.0.0.53'],
-		old.example.com: null,
+		'corp.example.com': ['10.0.0.53'],
+		'old.example.com': null,
 	},
 });
 ```
@@ -2580,16 +2580,7 @@ Show which rules of the policy file you pass apply to a user (type "user", previ
 **Risk:** `read`
 
 ```ts
-await corsair.tailscale.api.policyFile.preview({ type: 'ipport', previewFor: '100.80.0.1:443', policy: '{
-  // Agents tagged tag:agent may reach MCP servers on port 443 only.
-  "tagOwners": { "tag:agent": ["autogroup:admin"], "tag:mcp": ["autogroup:admin"] },
-  "grants": [
-    { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },
-    { "src": ["tag:agent"], "dst": ["tag:mcp"], "ip": ["tcp:443"] }
-  ],
-  "tests": [{ "src": "tag:agent", "accept": ["tag:mcp:443"], "deny": ["tag:mcp:22"] }]
-}
-' });
+await corsair.tailscale.api.policyFile.preview({ type: 'ipport', previewFor: '100.80.0.1:443', policy: '{\n  // Agents tagged tag:agent may reach MCP servers on port 443 only.\n  "tagOwners": { "tag:agent": ["autogroup:admin"], "tag:mcp": ["autogroup:admin"] },\n  "grants": [\n    { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },\n    { "src": ["tag:agent"], "dst": ["tag:mcp"], "ip": ["tcp:443"] }\n  ],\n  "tests": [{ "src": "tag:agent", "accept": ["tag:mcp:443"], "deny": ["tag:mcp:22"] }]\n}\n' });
 ```
 
 **Input**
@@ -2647,16 +2638,7 @@ Replace the tailnet's policy file, as HuJSON text (keeps comments) or a JSON obj
 **Risk:** `destructive`
 
 ```ts
-await corsair.tailscale.api.policyFile.set({ policy: '{
-  // Agents tagged tag:agent may reach MCP servers on port 443 only.
-  "tagOwners": { "tag:agent": ["autogroup:admin"], "tag:mcp": ["autogroup:admin"] },
-  "grants": [
-    { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },
-    { "src": ["tag:agent"], "dst": ["tag:mcp"], "ip": ["tcp:443"] }
-  ],
-  "tests": [{ "src": "tag:agent", "accept": ["tag:mcp:443"], "deny": ["tag:mcp:22"] }]
-}
-', ifMatch: '"e0b2816b418b3f266309d94426ac7668"' });
+await corsair.tailscale.api.policyFile.set({ policy: '{\n  // Agents tagged tag:agent may reach MCP servers on port 443 only.\n  "tagOwners": { "tag:agent": ["autogroup:admin"], "tag:mcp": ["autogroup:admin"] },\n  "grants": [\n    { "src": ["autogroup:member"], "dst": ["*"], "ip": ["*"] },\n    { "src": ["tag:agent"], "dst": ["tag:mcp"], "ip": ["tcp:443"] }\n  ],\n  "tests": [{ "src": "tag:agent", "accept": ["tag:mcp:443"], "deny": ["tag:mcp:22"] }]\n}\n', ifMatch: '"e0b2816b418b3f266309d94426ac7668"' });
 ```
 
 **Input**
