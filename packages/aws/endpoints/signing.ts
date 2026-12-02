@@ -13,6 +13,8 @@ import type { AwsCredentials } from '../client';
 const AWS_HOST_SUFFIXES = [
 	'.amazonaws.com',
 	'.amazonaws.com.cn',
+	// The European Sovereign Cloud (eusc-de-east-1).
+	'.amazonaws.eu',
 	'.api.aws',
 	'.on.aws',
 ];
@@ -29,6 +31,7 @@ export function isAwsHost(host: string): boolean {
 
 /** `<prefix>.<region>.amazonaws.com`, or `.amazonaws.com.cn` in the China regions. */
 export function defaultHost(prefix: string, region: string): string {
+	if (region.startsWith('eusc-')) return `${prefix}.${region}.amazonaws.eu`;
 	return `${prefix}.${region}.amazonaws.com${region.startsWith('cn-') ? '.cn' : ''}`;
 }
 
@@ -127,7 +130,7 @@ export async function signedFetch(
 ): Promise<SignedResponse> {
 	if (!isAwsHost(request.host)) {
 		throw new Error(
-			'[aws] host must be an AWS endpoint (ending in amazonaws.com, amazonaws.com.cn, api.aws or on.aws)',
+			'[aws] host must be an AWS endpoint (ending in amazonaws.com, amazonaws.com.cn, amazonaws.eu, api.aws or on.aws)',
 		);
 	}
 	if (!request.path.startsWith('/')) {

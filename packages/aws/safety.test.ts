@@ -309,6 +309,40 @@ describe('review round 2', () => {
 		expect(error.message).not.toMatch(/ada/);
 	});
 
+	it('reaches the European Sovereign Cloud on its own domain', async () => {
+		const sent = fakeFetch({
+			headers: { 'content-type': 'application/xml' },
+			body: '<ok/>',
+		});
+		await endpointFor('request')(testCtx(), {
+			service: 's3',
+			method: 'GET',
+			path: '/',
+			region: 'eusc-de-east-1',
+			host: 'example-bucket.s3.eusc-de-east-1.amazonaws.eu',
+		});
+		expect(sent[0]?.url).toBe(
+			'https://example-bucket.s3.eusc-de-east-1.amazonaws.eu/',
+		);
+		await endpointFor('request')(testCtx(), {
+			service: 'execute-api',
+			method: 'GET',
+			path: '/',
+			region: 'eusc-de-east-1',
+		});
+		expect(sent[1]?.url).toBe(
+			'https://execute-api.eusc-de-east-1.amazonaws.eu/',
+		);
+		await expect(
+			endpointFor('request')(testCtx(), {
+				service: 's3',
+				method: 'GET',
+				path: '/',
+				host: 'amazonaws.eu.attacker.example.com',
+			}),
+		).rejects.toThrow(/host must be an AWS endpoint/);
+	});
+
 	it('returns a HEAD answer that states a large size without a body', async () => {
 		fakeFetch({ headers: { 'content-length': String(200 * 1024 * 1024) } });
 		const out = (await endpointFor('request')(testCtx(), {
