@@ -701,6 +701,7 @@ export const BaseProviders = [
 	'simplekpi',
 	'simplero',
 	'simplesat',
+	'sitespeakai',
 	'slack',
 	'slackbot',
 	'smsalert',
@@ -1557,6 +1558,7 @@ export const ProviderDisplayNames = {
 	simplekpi: 'SimpleKPI',
 	simplero: 'Simplero',
 	simplesat: 'Simplesat',
+	sitespeakai: 'SiteSpeakAI',
 	slack: 'Slack',
 	slackbot: 'Slackbot',
 	smsalert: 'SMS Alert',
@@ -2420,6 +2422,7 @@ export type AllProviders =
 	| 'simplekpi'
 	| 'simplero'
 	| 'simplesat'
+	| 'sitespeakai'
 	| 'slack'
 	| 'slackbot'
 	| 'smsalert'

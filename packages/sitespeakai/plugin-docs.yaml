@@ -1,0 +1,30 @@
+displayName: "SiteSpeakAI"
+description: Manage SiteSpeakAI chatbots, client workspaces, conversations, leads, training sources, and agency webhooks.
+domain: sitespeak.ai
+recommendedAuth: api_key
+overviewNote: |
+  Create an API token on the API Tokens page of your SiteSpeakAI account (sitespeak.ai/user/api-tokens). API access needs the Pro plan or above; on the Free and Starter plans the page refuses to create a token.
+
+  Things to know before you call:
+
+  - **Two groups of operations.** The chatbot operations (`chatbot`, `analytics`, `conversations`, `leads`, `prompts`, `query`, `sources`, `updatedAnswers`, `user`) work on any plan with API access. The `agency.*` operations need an agency plan and a token that belongs to the agency owner; other tokens get a 403.
+  - **Idempotency keys.** Agency operations that change a client workspace require an `idempotency_key`, sent as the `Idempotency-Key` header. Retrying with the same key returns the first response instead of repeating the action, so reuse the key when you retry. For `agency.clients.addTopupCredits`, the webhook delivery id of a `client.credits_exhausted` event makes a safe key.
+  - **`query.ask` uses a message credit.** Each question is answered by the chatbot, counts against the account's message credits and shows up in its conversation history.
+  - **Webhooks.** Create an endpoint with `agency.webhooks.create` and keep the `secret` it returns (it is shown once); pass it as `webhookSecret`. Deliveries are signed with `X-Signature-256: sha256=<HMAC of the raw body>`, and the plugin rejects any delivery whose signature does not match. Events: `lead.captured`, `escalation.created`, `client.credits_exhausted` and the test `ping`.
+references:
+  - title: SiteSpeakAI API reference
+    url: https://sitespeak.ai/docs/api-reference/introduction
+  - title: Outbound webhooks
+    url: https://sitespeak.ai/docs/agency/webhooks
+examples:
+  read:
+    path: user.listChatbots
+    title: List the chatbots in your account
+    args: {}
+  write:
+    path: updatedAnswers.create
+    title: Add a custom answer to a chatbot
+    args:
+      chatbot_id: 67763062-896a-437c-a10c-cf90ae5aaa48
+      question: What are your opening hours?
+      suggested_answer: We are open 9am to 5pm, Monday to Friday.
