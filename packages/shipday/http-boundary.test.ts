@@ -2,12 +2,18 @@ import { processWebhook } from 'corsair';
 import { AuthMissingError, createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { makeShipdayRequest, ShipdayAPIError } from './client';
+import type { ShipdayPluginOptions } from './index';
 import { shipday } from './index';
 
 describe('shipday against the shared HTTP and webhook boundaries', () => {
 	const fetchMock = jest.spyOn(globalThis, 'fetch');
 
-	async function setup(options?: { key?: string; webhookSecret?: string }) {
+	async function setup(
+		options?: Pick<
+			ShipdayPluginOptions,
+			'key' | 'webhookSecret' | 'webhookHooks'
+		>,
+	) {
 		const testDb = createTestDatabase();
 		await createIntegrationAndAccount(testDb.db, 'shipday', 'default');
 		const corsair = createCorsair({
@@ -231,8 +237,11 @@ describe('shipday against the shared HTTP and webhook boundaries', () => {
 		}
 	});
 
-	it('uses stored webhook_signature from keys store when webhookSecret option is omitted', async () => {
-		const { corsair, testDb } = await setup({ key: 'shipday-key' });
+	it('uses stored webhook_signature when webhookSecret is blank', async () => {
+		const { corsair, testDb } = await setup({
+			key: 'shipday-key',
+			webhookSecret: '   ',
+		});
 		try {
 			await corsair.shipday.keys.issue_new_dek();
 			await corsair.shipday.keys.set_webhook_signature('stored-tok-99');
@@ -258,6 +267,53 @@ describe('shipday against the shared HTTP and webhook boundaries', () => {
 				body,
 			);
 			expect(validHeader.response).toEqual({ success: true });
+		} finally {
+			await testDb.cleanup();
+		}
+	});
+
+	it('verifies webhook tokens using the context key returned by hooks', async () => {
+		const configuredToken = 'configured-token-99';
+		const hookToken = 'hook-replaced-token-99';
+		const { corsair, testDb } = await setup({
+			key: 'shipday-key',
+			webhookSecret: configuredToken,
+			webhookHooks: {
+				orders: {
+					statusUpdated: {
+						before: async (ctx, request) => ({
+							ctx: { ...ctx, key: hookToken },
+							args: request,
+						}),
+					},
+				},
+			},
+		});
+		try {
+			const body = {
+				timestamp: 1684644196349,
+				event: 'ORDER_COMPLETED',
+				order_status: 'ALREADY_DELIVERED',
+				order: { id: 123456, order_number: '808713698' },
+				company: { id: 14849, name: 'Example Company' },
+			};
+
+			const configuredTokenResult = await processWebhook(
+				corsair,
+				{ token: configuredToken },
+				body,
+			);
+			expect(configuredTokenResult.response).toMatchObject({
+				success: false,
+				statusCode: 401,
+			});
+
+			const hookTokenResult = await processWebhook(
+				corsair,
+				{ token: hookToken },
+				body,
+			);
+			expect(hookTokenResult.response).toEqual({ success: true });
 		} finally {
 			await testDb.cleanup();
 		}

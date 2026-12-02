@@ -4,12 +4,11 @@ import {
 	isDriverLocationWebhook,
 } from './types';
 
-export function createDriverLocationWebhook(secret?: string) {
+export function createDriverLocationWebhook() {
 	return createShipdayWebhookHandler({
 		operation: 'shipday.webhook.carriers.locationUpdated',
 		match: isDriverLocationWebhook,
 		schema: DriverLocationUpdateWebhookSchema,
-		secret,
 		metadata: (payload) => ({
 			event: payload.event,
 			orderId: payload.orderId,

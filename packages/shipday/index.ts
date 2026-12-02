@@ -60,10 +60,15 @@ export type ShipdayPluginOptions = {
 
 export type ShipdayContext = CorsairPluginContext<
 	typeof ShipdaySchema,
-	ShipdayPluginOptions
+	ShipdayPluginOptions,
+	undefined,
+	typeof shipdayAuthConfig
 >;
 
-export type ShipdayKeyBuilderContext = KeyBuilderContext<ShipdayPluginOptions>;
+export type ShipdayKeyBuilderContext = KeyBuilderContext<
+	ShipdayPluginOptions,
+	typeof shipdayAuthConfig
+>;
 
 export type ShipdayBoundEndpoints = BindEndpoints<
 	typeof shipdayEndpointsNested
@@ -125,18 +130,18 @@ const shipdayEndpointsNested = {
 	},
 } as const;
 
-function shipdayWebhooksNestedFor(secret: string | undefined) {
+function shipdayWebhooksNestedFor() {
 	return {
 		orders: {
-			statusUpdated: createOrderStatusWebhook(secret),
+			statusUpdated: createOrderStatusWebhook(),
 		},
 		carriers: {
-			locationUpdated: createDriverLocationWebhook(secret),
+			locationUpdated: createDriverLocationWebhook(),
 		},
 	} as const;
 }
 
-const shipdayWebhooksNested = shipdayWebhooksNestedFor(undefined);
+const shipdayWebhooksNested = shipdayWebhooksNestedFor();
 
 export const shipdayEndpointSchemas = {
 	'orders.list': {
@@ -264,7 +269,7 @@ const shipdayEndpointMeta = {
 			'Check availability and delivery fee estimates from 3rd-party on-demand delivery providers',
 	},
 	'onDemand.assign': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Assign an order to a specific 3rd-party on-demand delivery service provider',
 	},
@@ -284,7 +289,8 @@ export type BaseShipdayPlugin<T extends ShipdayPluginOptions> = CorsairPlugin<
 	typeof shipdayEndpointsNested,
 	typeof shipdayWebhooksNested,
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof shipdayAuthConfig
 >;
 
 export type InternalShipdayPlugin = BaseShipdayPlugin<ShipdayPluginOptions>;
@@ -318,7 +324,7 @@ export function shipday(
 		hooks: options.hooks,
 		webhookHooks: options.webhookHooks,
 		endpoints: shipdayEndpointsNested,
-		webhooks: shipdayWebhooksNestedFor(options.webhookSecret),
+		webhooks: shipdayWebhooksNestedFor(),
 		endpointMeta: shipdayEndpointMeta,
 		endpointSchemas: shipdayEndpointSchemas,
 		webhookSchemas: shipdayWebhookSchemas,
@@ -331,8 +337,9 @@ export function shipday(
 		},
 		keyBuilder: async (ctx: ShipdayKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) {
-					return options.webhookSecret;
+				const webhookSecret = options.webhookSecret?.trim();
+				if (webhookSecret) {
+					return webhookSecret;
 				}
 				if (!ctx.keys) {
 					return '';

@@ -10,16 +10,14 @@ export function createShipdayWebhookHandler<
 	operation: string;
 	match: CorsairWebhookMatcher;
 	schema: TSchema;
-	secret?: string;
 	metadata: (payload: z.output<TSchema>) => Record<string, unknown>;
 }): CorsairWebhook<ShipdayContext, z.output<TSchema>, z.output<TSchema>> {
-	const { operation, match, schema, secret, metadata } = options;
+	const { operation, match, schema, metadata } = options;
 
 	return {
 		match,
 		handler: async (ctx, request) => {
-			const effectiveSecret = secret?.trim() ? secret : ctx.key;
-			const verification = verifyShipdayWebhookToken(request, effectiveSecret);
+			const verification = verifyShipdayWebhookToken(request, ctx.key);
 			if (!verification.valid) {
 				return {
 					success: false,

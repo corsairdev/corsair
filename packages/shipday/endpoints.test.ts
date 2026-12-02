@@ -7,7 +7,7 @@ import {
 } from './client';
 import { ShipdayValidationError } from './endpoints/helpers';
 import { errorHandlers } from './error-handlers';
-import type { ShipdayContext } from './index';
+import type { ShipdayContext, ShipdayKeyBuilderContext } from './index';
 import {
 	isDriverLocationWebhook,
 	isOrderStatusWebhook,
@@ -437,12 +437,17 @@ describe('Shipday plugin metadata, shape, and overloads', () => {
 			'carriers.list',
 			'onDemand.availability',
 		]);
-		const destructivePaths = new Set(['pickupOrders.delete']);
+		const destructivePaths = new Set([
+			'pickupOrders.delete',
+			'onDemand.assign',
+		]);
 
 		for (const [path, info] of entries) {
 			if (destructivePaths.has(path)) {
 				expect(info.riskLevel).toBe('destructive');
-				expect(info.irreversible).toBe(true);
+				if (path === 'pickupOrders.delete') {
+					expect(info.irreversible).toBe(true);
+				}
 			} else if (readPaths.has(path)) {
 				expect(info.riskLevel).toBe('read');
 			} else {
@@ -460,6 +465,15 @@ describe('Shipday plugin metadata, shape, and overloads', () => {
 		expect(defaultPlugin.authConfig).toEqual({
 			api_key: { account: ['company_id'] },
 		});
+	});
+
+	it('exposes company_id accessors in Shipday contexts', () => {
+		const readCompanyId = (ctx: ShipdayContext) => ctx.keys.get_company_id();
+		const writeCompanyId = (ctx: ShipdayKeyBuilderContext) =>
+			ctx.keys.set_company_id('shipday-company');
+
+		expect(readCompanyId).toEqual(expect.any(Function));
+		expect(writeCompanyId).toEqual(expect.any(Function));
 	});
 });
 
@@ -1225,8 +1239,9 @@ describe('Shipday webhook matchers, token verification, and handlers', () => {
 		const configuredWebhooks = configured.webhooks;
 		if (!configuredWebhooks) throw new Error('expected configured webhooks');
 
+		const configuredCtx = { ...mockCtx, key: 'wh-tok-32chars' };
 		const badToken = await configuredWebhooks.orders.statusUpdated.handler(
-			mockCtx,
+			configuredCtx,
 			{
 				headers: { token: 'bad' },
 				payload: sampleOrderStatusWebhookPayload,
@@ -1235,7 +1250,7 @@ describe('Shipday webhook matchers, token verification, and handlers', () => {
 		expect(badToken).toMatchObject({ success: false, statusCode: 401 });
 
 		const goodOrder = await configuredWebhooks.orders.statusUpdated.handler(
-			mockCtx,
+			configuredCtx,
 			{
 				headers: { token: 'wh-tok-32chars' },
 				payload: sampleOrderStatusWebhookPayload,
@@ -1244,7 +1259,7 @@ describe('Shipday webhook matchers, token verification, and handlers', () => {
 		expect(goodOrder.success).toBe(true);
 		expect(goodOrder.data).toEqual(sampleOrderStatusWebhookPayload);
 		expect(mockLogEvent).toHaveBeenCalledWith(
-			mockCtx,
+			configuredCtx,
 			'shipday.webhook.orders.statusUpdated',
 			expect.objectContaining({
 				event: 'ORDER_PIKEDUP',

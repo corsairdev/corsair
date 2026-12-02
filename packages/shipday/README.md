@@ -14,7 +14,7 @@ pnpm add @corsair-dev/shipday
 |-----------|--------------|------|-------------|
 | `carriers.create` | `shipday.api.carriers.create` | `write` | Add a new carrier (driver) to the Shipday company |
 | `carriers.list` | `shipday.api.carriers.list` | `read` | Retrieve all carriers (drivers) configured in the company |
-| `onDemand.assign` | `shipday.api.onDemand.assign` | `write` | Assign an order to a specific 3rd-party on-demand delivery service provider |
+| `onDemand.assign` | `shipday.api.onDemand.assign` | `destructive` | Assign an order to a specific 3rd-party on-demand delivery service provider |
 | `onDemand.availability` | `shipday.api.onDemand.availability` | `read` | Check availability and delivery fee estimates from 3rd-party on-demand delivery providers |
 | `orders.create` | `shipday.api.orders.create` | `write` | Insert a new delivery order in Shipday |
 | `orders.list` | `shipday.api.orders.list` | `read` | Retrieve all active delivery orders that are not delivered, failed, or incomplete |
