@@ -59,14 +59,17 @@ describeIfKey('SiteSpeakAI live API', () => {
 		});
 		const id = created.finetune?.id;
 		expect(typeof id).toBe('string');
-		const list = await client.api.updatedAnswers.list({
-			chatbot_id: chatbotId,
-		});
-		expect(list.some((answer) => answer.id === id)).toBe(true);
-		await client.api.updatedAnswers.delete({
-			chatbot_id: chatbotId,
-			finetune_id: id as string,
-		});
+		try {
+			const list = await client.api.updatedAnswers.list({
+				chatbot_id: chatbotId,
+			});
+			expect(list.some((answer) => answer.id === id)).toBe(true);
+		} finally {
+			await client.api.updatedAnswers.delete({
+				chatbot_id: chatbotId,
+				finetune_id: id as string,
+			});
+		}
 		const after = await client.api.updatedAnswers.list({
 			chatbot_id: chatbotId,
 		});
