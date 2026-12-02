@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { REDIRECTED_INTEGRATIONS } from './src/lib/redirected-integrations';
 
 const nextConfig: NextConfig = {
 	// The icon route reads these by a computed path, which the build can't trace.
@@ -46,6 +47,20 @@ const nextConfig: NextConfig = {
 	},
 	async redirects() {
 		return [
+			// Deprecated plugins whose page now points at the replacement
+			// (src/lib/redirected-integrations.ts).
+			...Object.entries(REDIRECTED_INTEGRATIONS).flatMap(([from, to]) => [
+				{
+					source: `/integrations/${from}`,
+					destination: `/integrations/${to}`,
+					permanent: true,
+				},
+				{
+					source: `/integrations/${from}/:path*`,
+					destination: `/integrations/${to}`,
+					permanent: true,
+				},
+			]),
 			{
 				source: '/oss/waitlist',
 				destination: '/oss',
