@@ -32,11 +32,11 @@ export type ShoppingAdsMonthlyInput = z.infer<
 export const ShoppingAdsMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			url: z.string().optional(),
-			title: z.string().optional(),
-			positions: z.number().optional(),
-			price: MoneyValueSchema.optional(),
-			shop_name: z.string().optional(),
+			url: z.string().nullish(),
+			title: z.string().nullish(),
+			positions: z.number().nullish(),
+			price: MoneyValueSchema.nullish(),
+			shop_name: z.string().nullish(),
 		}),
 	),
 );
@@ -64,7 +64,7 @@ export type ShoppingAdsCompetitorsMonthlyInput = z.infer<
 
 export const ShoppingAdsCompetitorsMonthlyOutputSchema = semrushEnvelope(
 	z.array(
-		PaidCompetitorRowSchema.extend({ pla_positions: z.number().optional() }),
+		PaidCompetitorRowSchema.extend({ pla_positions: z.number().nullish() }),
 	),
 );
 
@@ -92,20 +92,20 @@ export type ShoppingAdsKeywordsMonthlyInput = z.infer<
 export const ShoppingAdsKeywordsMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			keyword: z.string().optional(),
-			url: z.string().optional(),
-			position: z.number().optional(),
-			volume: z.number().optional(),
-			cpc: MoneyValueSchema.optional(),
-			keyword_difficulty: z.number().optional(),
-			competition_density: z.number().optional(),
-			shop_name: z.string().optional(),
-			title: z.string().optional(),
-			results: z.number().optional(),
-			price: MoneyValueSchema.optional(),
-			image: z.string().optional(),
-			trends: z.array(z.number()).optional(),
-			uniq_hash: z.string().optional(),
+			keyword: z.string().nullish(),
+			url: z.string().nullish(),
+			position: z.number().nullish(),
+			volume: z.number().nullish(),
+			cpc: MoneyValueSchema.nullish(),
+			keyword_difficulty: z.number().nullish(),
+			competition_density: z.number().nullish(),
+			shop_name: z.string().nullish(),
+			title: z.string().nullish(),
+			results: z.number().nullish(),
+			price: MoneyValueSchema.nullish(),
+			image: z.string().nullish(),
+			trends: z.array(z.number()).nullish(),
+			uniq_hash: z.string().nullish(),
 		}),
 	),
 );
@@ -134,9 +134,9 @@ export type ShoppingAdsOverviewTrendMonthlyInput = z.infer<
 export const ShoppingAdsOverviewTrendMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			month: z.string().optional(),
-			positions: z.number().optional(),
-			ads: z.number().optional(),
+			month: z.string().nullish(),
+			positions: z.number().nullish(),
+			ads: z.number().nullish(),
 		}),
 	),
 );
@@ -164,14 +164,14 @@ export type ShoppingAdsKeywordMonthlyInput = z.infer<
 export const ShoppingAdsKeywordMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			domain: z.string().optional(),
-			url: z.string().optional(),
-			price: MoneyValueSchema.optional(),
-			title: z.string().optional(),
-			shop_name: z.string().optional(),
-			image: z.string().optional(),
-			crawled_time: z.string().optional(),
-			positions: z.number().optional(),
+			domain: z.string().nullish(),
+			url: z.string().nullish(),
+			price: MoneyValueSchema.nullish(),
+			title: z.string().nullish(),
+			shop_name: z.string().nullish(),
+			image: z.string().nullish(),
+			crawled_time: z.string().nullish(),
+			positions: z.number().nullish(),
 		}),
 	),
 );

@@ -15,14 +15,14 @@ const KeywordSeedSchema = z
 	.max(255, 'keyword must not exceed 255 characters');
 
 export const SemrushKeywordMetricsSchema = z.looseObject({
-	search_volume: z.number().optional(),
-	cpc: z.number().optional(),
-	keyword_difficulty: z.number().optional(),
-	competitive_density: z.number().optional(),
-	number_of_results: z.number().optional(),
-	intents: z.array(z.string()),
-	trends: z.array(z.number()),
-	serp_features: z.array(z.string()),
+	search_volume: z.number().nullish(),
+	cpc: z.number().nullish(),
+	keyword_difficulty: z.number().nullish(),
+	competitive_density: z.number().nullish(),
+	number_of_results: z.number().nullish(),
+	intents: z.array(z.string()).nullish(),
+	trends: z.array(z.number()).nullish(),
+	serp_features: z.array(z.string()).nullish(),
 });
 
 export type SemrushKeywordMetrics = z.infer<typeof SemrushKeywordMetricsSchema>;
@@ -89,8 +89,8 @@ export type KeywordsBroadMatchInput = z.infer<
 export const KeywordsBroadMatchOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			keyword: z.string(),
-			metrics: SemrushKeywordMetricsSchema,
+			keyword: z.string().nullish(),
+			metrics: SemrushKeywordMetricsSchema.nullish(),
 		}),
 	),
 );
@@ -127,9 +127,9 @@ export type KeywordsRelatedInput = z.infer<typeof KeywordsRelatedInputSchema>;
 export const KeywordsRelatedOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			keyword: z.string(),
-			metrics: SemrushKeywordMetricsSchema,
-			relevance: z.number().optional(),
+			keyword: z.string().nullish(),
+			metrics: SemrushKeywordMetricsSchema.nullish(),
+			relevance: z.number().nullish(),
 		}),
 	),
 );

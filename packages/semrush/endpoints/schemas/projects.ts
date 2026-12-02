@@ -33,11 +33,11 @@ const ProjectDomainSchema = z
 	);
 
 export const SemrushProjectPermissionsSchema = z.looseObject({
-	read: z.boolean(),
-	edit: z.boolean(),
-	delete: z.boolean(),
-	share: z.boolean(),
-	downgraded: z.boolean(),
+	read: z.boolean().nullish(),
+	edit: z.boolean().nullish(),
+	delete: z.boolean().nullish(),
+	share: z.boolean().nullish(),
+	downgraded: z.boolean().nullish(),
 });
 
 export type SemrushProjectPermissions = z.infer<
@@ -45,28 +45,28 @@ export type SemrushProjectPermissions = z.infer<
 >;
 
 export const SemrushProjectToolSchema = z.looseObject({
-	name: z.string(),
+	name: z.string().nullish(),
 });
 
 export type SemrushProjectTool = z.infer<typeof SemrushProjectToolSchema>;
 
 export const SemrushProjectSchema = z.looseObject({
-	project_id: z.number().int(),
-	project_name: z.string(),
-	domain: z.string(),
-	domain_unicode: z.string(),
-	owner_id: z.number().int(),
-	permissions: SemrushProjectPermissionsSchema,
-	tools: z.array(SemrushProjectToolSchema),
+	project_id: z.number().int().nullish(),
+	project_name: z.string().nullish(),
+	domain: z.string().nullish(),
+	domain_unicode: z.string().nullish(),
+	owner_id: z.number().int().nullish(),
+	permissions: SemrushProjectPermissionsSchema.nullish(),
+	tools: z.array(SemrushProjectToolSchema).nullish(),
 });
 
 export type SemrushProject = z.infer<typeof SemrushProjectSchema>;
 
 export const SemrushProjectsListMetaSchema = SemrushResponseMetaSchema.extend({
-	scope: ProjectScopeSchema,
-	limit: z.number().int(),
-	offset: z.number().int(),
-	total_count: z.number().int(),
+	scope: z.string().nullish(),
+	limit: z.number().int().nullish(),
+	offset: z.number().int().nullish(),
+	total_count: z.number().int().nullish(),
 });
 
 export type SemrushProjectsListMeta = z.infer<
@@ -138,7 +138,7 @@ export type ProjectsDeleteInput = z.infer<typeof ProjectsDeleteInputSchema>;
 export const ProjectsDeleteOutputSchema = z.looseObject({
 	meta: SemrushResponseMetaSchema,
 	data: z.looseObject({
-		project_id: z.number().int(),
+		project_id: z.number().int().nullish(),
 	}),
 });
 

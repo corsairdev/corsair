@@ -39,22 +39,22 @@ export type BacklinksOverviewInput = z.infer<
 
 export const BacklinksOverviewOutputSchema = semrushEnvelope(
 	z.looseObject({
-		backlinks_count: z.number().optional(),
-		domains_count: z.number().optional(),
-		follows_count: z.number().optional(),
-		forms_count: z.number().optional(),
-		frames_count: z.number().optional(),
-		images_count: z.number().optional(),
-		ip_class_c_count: z.number().optional(),
-		ips_count: z.number().optional(),
-		lost_count: z.number().optional(),
-		new_count: z.number().optional(),
-		nofollows_count: z.number().optional(),
-		score: z.number().optional(),
-		sponsored_count: z.number().optional(),
-		texts_count: z.number().optional(),
-		ugc_count: z.number().optional(),
-		urls_count: z.number().optional(),
+		backlinks_count: z.number().nullish(),
+		domains_count: z.number().nullish(),
+		follows_count: z.number().nullish(),
+		forms_count: z.number().nullish(),
+		frames_count: z.number().nullish(),
+		images_count: z.number().nullish(),
+		ip_class_c_count: z.number().nullish(),
+		ips_count: z.number().nullish(),
+		lost_count: z.number().nullish(),
+		new_count: z.number().nullish(),
+		nofollows_count: z.number().nullish(),
+		score: z.number().nullish(),
+		sponsored_count: z.number().nullish(),
+		texts_count: z.number().nullish(),
+		ugc_count: z.number().nullish(),
+		urls_count: z.number().nullish(),
 	}),
 );
 
@@ -64,12 +64,12 @@ export type BacklinksOverviewOutput = z.infer<
 
 // 2. /backlinks/v1/summary (& shared item shape for comparison)
 export const BacklinksSummaryItemSchema = z.looseObject({
-	backlinks_count: z.number().optional(),
-	domains_count: z.number().optional(),
-	follows_count: z.number().optional(),
-	month_date: z.string().optional(),
-	score: z.number().optional(),
-	url: z.string().optional(),
+	backlinks_count: z.number().nullish(),
+	domains_count: z.number().nullish(),
+	follows_count: z.number().nullish(),
+	month_date: z.string().nullish(),
+	score: z.number().nullish(),
+	url: z.string().nullish(),
 });
 
 export const BacklinksSummaryInputSchema = z.object({
@@ -99,34 +99,34 @@ export type BacklinksLinksInput = z.infer<typeof BacklinksLinksInputSchema>;
 export const BacklinksLinksOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			anchor: z.string().optional(),
-			domain_score: z.number().optional(),
-			external_links_count: z.number().optional(),
-			first_seen_at: z.string().optional(),
-			image_alt: z.string().optional(),
-			image_url: z.string().optional(),
-			internal_links_count: z.number().optional(),
-			ip_address: z.string().optional(),
-			is_form: z.boolean().optional(),
-			is_frame: z.boolean().optional(),
-			is_image: z.boolean().optional(),
-			is_lost: z.boolean().optional(),
-			is_new: z.boolean().optional(),
-			is_nofollow: z.boolean().optional(),
-			is_sitewide_main: z.boolean().optional(),
-			is_sponsored: z.boolean().optional(),
-			is_ugc: z.boolean().optional(),
-			lang: z.string().optional(),
-			last_seen_at: z.string().optional(),
-			page_score: z.number().optional(),
-			redirect_url: z.string().optional(),
-			response_code: z.number().optional(),
-			source_domain: z.string().optional(),
-			source_size: z.number().optional(),
-			source_title: z.string().optional(),
-			source_url: z.string().optional(),
-			target_title: z.string().optional(),
-			target_url: z.string().optional(),
+			anchor: z.string().nullish(),
+			domain_score: z.number().nullish(),
+			external_links_count: z.number().nullish(),
+			first_seen_at: z.string().nullish(),
+			image_alt: z.string().nullish(),
+			image_url: z.string().nullish(),
+			internal_links_count: z.number().nullish(),
+			ip_address: z.string().nullish(),
+			is_form: z.boolean().nullish(),
+			is_frame: z.boolean().nullish(),
+			is_image: z.boolean().nullish(),
+			is_lost: z.boolean().nullish(),
+			is_new: z.boolean().nullish(),
+			is_nofollow: z.boolean().nullish(),
+			is_sitewide_main: z.boolean().nullish(),
+			is_sponsored: z.boolean().nullish(),
+			is_ugc: z.boolean().nullish(),
+			lang: z.string().nullish(),
+			last_seen_at: z.string().nullish(),
+			page_score: z.number().nullish(),
+			redirect_url: z.string().nullish(),
+			response_code: z.number().nullish(),
+			source_domain: z.string().nullish(),
+			source_size: z.number().nullish(),
+			source_title: z.string().nullish(),
+			source_url: z.string().nullish(),
+			target_title: z.string().nullish(),
+			target_url: z.string().nullish(),
 		}),
 	),
 );
@@ -142,16 +142,16 @@ export type BacklinksRefDomainsInput = z.infer<
 export const BacklinksRefDomainsOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			backlinks_count: z.number().optional(),
-			country: z.string().optional(),
-			domain: z.string().optional(),
-			domain_score: z.number().optional(),
-			first_seen_at: z.string().optional(),
-			ip_address: z.string().optional(),
-			is_follow: z.boolean().optional(),
-			is_lost: z.boolean().optional(),
-			is_new: z.boolean().optional(),
-			last_seen_at: z.string().optional(),
+			backlinks_count: z.number().nullish(),
+			country: z.string().nullish(),
+			domain: z.string().nullish(),
+			domain_score: z.number().nullish(),
+			first_seen_at: z.string().nullish(),
+			ip_address: z.string().nullish(),
+			is_follow: z.boolean().nullish(),
+			is_lost: z.boolean().nullish(),
+			is_new: z.boolean().nullish(),
+			last_seen_at: z.string().nullish(),
 		}),
 	),
 );
@@ -167,12 +167,12 @@ export type BacklinksRefIpsInput = z.infer<typeof BacklinksRefIpsInputSchema>;
 export const BacklinksRefIpsOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			backlinks_count: z.number().optional(),
-			country: z.string().optional(),
-			domains_count: z.number().optional(),
-			first_seen_at: z.string().optional(),
-			ip_address: z.string().optional(),
-			last_seen_at: z.string().optional(),
+			backlinks_count: z.number().nullish(),
+			country: z.string().nullish(),
+			domains_count: z.number().nullish(),
+			first_seen_at: z.string().nullish(),
+			ip_address: z.string().nullish(),
+			last_seen_at: z.string().nullish(),
 		}),
 	),
 );
@@ -186,15 +186,15 @@ export type BacklinksPagesInput = z.infer<typeof BacklinksPagesInputSchema>;
 export const BacklinksPagesOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			backlinks_count: z.number().optional(),
-			domains_count: z.number().optional(),
-			external_links_count: z.number().optional(),
-			first_seen_at: z.string().optional(),
-			internal_links_count: z.number().optional(),
-			last_seen_at: z.string().optional(),
-			response_code: z.number().optional(),
-			source_title: z.string().optional(),
-			source_url: z.string().optional(),
+			backlinks_count: z.number().nullish(),
+			domains_count: z.number().nullish(),
+			external_links_count: z.number().nullish(),
+			first_seen_at: z.string().nullish(),
+			internal_links_count: z.number().nullish(),
+			last_seen_at: z.string().nullish(),
+			response_code: z.number().nullish(),
+			source_title: z.string().nullish(),
+			source_url: z.string().nullish(),
 		}),
 	),
 );
@@ -208,11 +208,11 @@ export type BacklinksAnchorsInput = z.infer<typeof BacklinksAnchorsInputSchema>;
 export const BacklinksAnchorsOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			anchor: z.string().optional(),
-			backlinks_count: z.number().optional(),
-			domains_count: z.number().optional(),
-			first_seen_at: z.string().optional(),
-			last_seen_at: z.string().optional(),
+			anchor: z.string().nullish(),
+			backlinks_count: z.number().nullish(),
+			domains_count: z.number().nullish(),
+			first_seen_at: z.string().nullish(),
+			last_seen_at: z.string().nullish(),
 		}),
 	),
 );
@@ -235,8 +235,8 @@ export type BacklinksScoreProfileInput = z.infer<
 export const BacklinksScoreProfileOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			domain_score: z.number(),
-			domains_count: z.number(),
+			domain_score: z.number().nullish(),
+			domains_count: z.number().nullish(),
 		}),
 	),
 );
@@ -263,9 +263,9 @@ export type BacklinksCompetitorsInput = z.infer<
 export const BacklinksCompetitorsOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			domain: z.string().optional(),
-			common_refdomains: z.number().optional(),
-			similarity: z.number().optional(),
+			domain: z.string().nullish(),
+			common_refdomains: z.number().nullish(),
+			similarity: z.number().nullish(),
 		}),
 	),
 );
@@ -310,12 +310,12 @@ export type BacklinksMatrixInput = z.infer<typeof BacklinksMatrixInputSchema>;
 export const BacklinksMatrixOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			backlinks_counts: z.array(z.number()),
-			country: z.string(),
-			domain: z.string(),
-			domain_score: z.number(),
-			ip_address: z.string(),
-			matches_count: z.number(),
+			backlinks_counts: z.array(z.number()).nullish(),
+			country: z.string().nullish(),
+			domain: z.string().nullish(),
+			domain_score: z.number().nullish(),
+			ip_address: z.string().nullish(),
+			matches_count: z.number().nullish(),
 		}),
 	),
 );

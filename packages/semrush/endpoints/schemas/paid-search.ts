@@ -25,13 +25,13 @@ import {
 
 // Shared item shapes within Paid Search & Shopping Ads
 export const PaidCompetitorRowSchema = z.looseObject({
-	domain: z.string().optional(),
-	competition_density: z.number().optional(),
-	common_keywords: z.number().optional(),
-	adwords_positions: z.number().optional(),
-	adwords_traffic: z.number().optional(),
-	adwords_traffic_cost: MoneyValueSchema.optional(),
-	organic_positions: z.number().optional(),
+	domain: z.string().nullish(),
+	competition_density: z.number().nullish(),
+	common_keywords: z.number().nullish(),
+	adwords_positions: z.number().nullish(),
+	adwords_traffic: z.number().nullish(),
+	adwords_traffic_cost: MoneyValueSchema.nullish(),
+	organic_positions: z.number().nullish(),
 });
 
 // 1-2. /paid-search/advertisements/monthly (+ /total)
@@ -52,14 +52,14 @@ export type PaidSearchAdvertisementsMonthlyInput = z.infer<
 export const PaidSearchAdvertisementsMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			url: z.string().optional(),
-			url_visible: z.string().optional(),
-			title: z.string().optional(),
-			description: z.string().optional(),
-			ad_id: z.string().optional(),
-			keyword: z.string().optional(),
-			positions: z.number().optional(),
-			crawled_time: z.string().optional(),
+			url: z.string().nullish(),
+			url_visible: z.string().nullish(),
+			title: z.string().nullish(),
+			description: z.string().nullish(),
+			ad_id: z.string().nullish(),
+			keyword: z.string().nullish(),
+			positions: z.number().nullish(),
+			crawled_time: z.string().nullish(),
 		}),
 	),
 );
@@ -88,17 +88,17 @@ export type PaidSearchKeywordsMonthlyInput = z.infer<
 export const PaidSearchKeywordsMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			keyword: z.string().optional(),
-			position: z.number().optional(),
-			position_previous: z.number().optional(),
-			position_difference: z.number().optional(),
-			volume: z.number().optional(),
-			block: z.string().optional(),
-			cpc: MoneyValueSchema.optional(),
-			traffic: z.number().optional(),
-			traffic_percent: z.number().optional(),
-			traffic_cost: MoneyValueSchema.optional(),
-			traffic_cost_percent: z.number().optional(),
+			keyword: z.string().nullish(),
+			position: z.number().nullish(),
+			position_previous: z.number().nullish(),
+			position_difference: z.number().nullish(),
+			volume: z.number().nullish(),
+			block: z.string().nullish(),
+			cpc: MoneyValueSchema.nullish(),
+			traffic: z.number().nullish(),
+			traffic_percent: z.number().nullish(),
+			traffic_cost: MoneyValueSchema.nullish(),
+			traffic_cost_percent: z.number().nullish(),
 		}),
 	),
 );
@@ -140,30 +140,30 @@ export type PaidSearchKeywordsChangesMonthlyInput = z.infer<
 export const PaidSearchKeywordsChangesMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			keyword: z.string().optional(),
-			change_type: z.string().optional(),
-			position: z.number().optional(),
-			position_difference: z.number().optional(),
-			position_previous: z.number().optional(),
-			block: z.string().optional(),
-			volume: z.number().optional(),
-			cpc: MoneyValueSchema.optional(),
-			traffic: z.number().optional(),
-			traffic_percent: z.number().optional(),
-			traffic_cost: MoneyValueSchema.optional(),
-			traffic_cost_percent: z.number().optional(),
-			traffic_difference: z.number().optional(),
-			traffic_difference_abs: z.number().optional(),
-			competition_density: z.number().optional(),
-			results: z.number().optional(),
-			keyword_difficulty: z.number().optional(),
-			title: z.string().optional(),
-			description: z.string().optional(),
-			url: z.string().optional(),
-			url_visible: z.string().optional(),
-			ad_id: z.string().optional(),
-			crawled_time: z.string().optional(),
-			trends: z.array(z.number()).optional(),
+			keyword: z.string().nullish(),
+			change_type: z.string().nullish(),
+			position: z.number().nullish(),
+			position_difference: z.number().nullish(),
+			position_previous: z.number().nullish(),
+			block: z.string().nullish(),
+			volume: z.number().nullish(),
+			cpc: MoneyValueSchema.nullish(),
+			traffic: z.number().nullish(),
+			traffic_percent: z.number().nullish(),
+			traffic_cost: MoneyValueSchema.nullish(),
+			traffic_cost_percent: z.number().nullish(),
+			traffic_difference: z.number().nullish(),
+			traffic_difference_abs: z.number().nullish(),
+			competition_density: z.number().nullish(),
+			results: z.number().nullish(),
+			keyword_difficulty: z.number().nullish(),
+			title: z.string().nullish(),
+			description: z.string().nullish(),
+			url: z.string().nullish(),
+			url_visible: z.string().nullish(),
+			ad_id: z.string().nullish(),
+			crawled_time: z.string().nullish(),
+			trends: z.array(z.number()).nullish(),
 		}),
 	),
 );
@@ -192,10 +192,10 @@ export type PaidSearchPagesMonthlyInput = z.infer<
 export const PaidSearchPagesMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			url: z.string().optional(),
-			positions: z.number().optional(),
-			traffic: z.number().optional(),
-			traffic_percent: z.number().optional(),
+			url: z.string().nullish(),
+			positions: z.number().nullish(),
+			traffic: z.number().nullish(),
+			traffic_percent: z.number().nullish(),
 		}),
 	),
 );
@@ -270,10 +270,10 @@ export type PaidSearchSubdomainsMonthlyInput = z.infer<
 export const PaidSearchSubdomainsMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			subdomain: z.string().optional(),
-			positions: z.number().optional(),
-			traffic: z.number().optional(),
-			traffic_percent: z.number().optional(),
+			subdomain: z.string().nullish(),
+			positions: z.number().nullish(),
+			traffic: z.number().nullish(),
+			traffic_percent: z.number().nullish(),
 		}),
 	),
 );
@@ -316,22 +316,22 @@ export type PaidSearchCoverage12MonthInput = z.infer<
 export const PaidSearchCoverage12MonthOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			keyword: z.string().optional(),
-			coverage_12m: z.number().optional(),
-			volume: z.number().optional(),
-			cpc: MoneyValueSchema.optional(),
-			traffic: z.number().optional(),
-			url: z.string().optional(),
-			url_visible: z.string().optional(),
-			title: z.string().optional(),
+			keyword: z.string().nullish(),
+			coverage_12m: z.number().nullish(),
+			volume: z.number().nullish(),
+			cpc: MoneyValueSchema.nullish(),
+			traffic: z.number().nullish(),
+			url: z.string().nullish(),
+			url_visible: z.string().nullish(),
+			title: z.string().nullish(),
 			best_positions: z
 				.array(
 					z.looseObject({
-						month: z.string(),
-						position: z.number(),
+						month: z.string().nullish(),
+						position: z.number().nullish(),
 					}),
 				)
-				.optional(),
+				.nullish(),
 		}),
 	),
 );
@@ -360,17 +360,17 @@ export type PaidSearchRankingsTrendMonthlyInput = z.infer<
 export const PaidSearchRankingsTrendMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			month: z.string().optional(),
-			positions: z.number().optional(),
-			positions_1_3: z.number().optional(),
-			positions_4_10: z.number().optional(),
-			positions_11_inf: z.number().optional(),
-			positions_new: z.number().optional(),
-			positions_lost: z.number().optional(),
-			positions_improved: z.number().optional(),
-			positions_declined: z.number().optional(),
-			traffic: z.number().optional(),
-			traffic_cost: MoneyValueSchema.optional(),
+			month: z.string().nullish(),
+			positions: z.number().nullish(),
+			positions_1_3: z.number().nullish(),
+			positions_4_10: z.number().nullish(),
+			positions_11_inf: z.number().nullish(),
+			positions_new: z.number().nullish(),
+			positions_lost: z.number().nullish(),
+			positions_improved: z.number().nullish(),
+			positions_declined: z.number().nullish(),
+			traffic: z.number().nullish(),
+			traffic_cost: MoneyValueSchema.nullish(),
 		}),
 	),
 );
@@ -399,14 +399,14 @@ export const PaidSearchKeywordAdvertisementsMonthlyOutputSchema =
 	semrushEnvelope(
 		z.array(
 			z.looseObject({
-				domain: z.string().optional(),
-				url: z.string().optional(),
-				url_visible: z.string().optional(),
-				block: z.string().optional(),
-				title: z.string().optional(),
-				description: z.string().optional(),
-				crawled_time: z.string().optional(),
-				positions: z.number().optional(),
+				domain: z.string().nullish(),
+				url: z.string().nullish(),
+				url_visible: z.string().nullish(),
+				block: z.string().nullish(),
+				title: z.string().nullish(),
+				description: z.string().nullish(),
+				crawled_time: z.string().nullish(),
+				positions: z.number().nullish(),
 			}),
 		),
 	);
@@ -435,15 +435,15 @@ export type PaidSearchKeywordAdvertisersMonthlyInput = z.infer<
 export const PaidSearchKeywordAdvertisersMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			domain: z.string().optional(),
-			position: z.number().optional(),
-			positions: z.number().optional(),
-			traffic: z.number().optional(),
-			traffic_cost: MoneyValueSchema.optional(),
-			title: z.string().optional(),
-			description: z.string().optional(),
-			url: z.string().optional(),
-			url_visible: z.string().optional(),
+			domain: z.string().nullish(),
+			position: z.number().nullish(),
+			positions: z.number().nullish(),
+			traffic: z.number().nullish(),
+			traffic_cost: MoneyValueSchema.nullish(),
+			title: z.string().nullish(),
+			description: z.string().nullish(),
+			url: z.string().nullish(),
+			url_visible: z.string().nullish(),
 		}),
 	),
 );

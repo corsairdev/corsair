@@ -31,8 +31,8 @@ export type DomainAnalyticsSupportedCountriesInput = z.infer<
 export const DomainAnalyticsSupportedCountriesOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			country: z.string(),
-			device: z.string(),
+			country: z.string().nullish(),
+			device: z.string().nullish(),
 		}),
 	),
 );
@@ -63,35 +63,35 @@ export type DomainRankingsMonthlyInput = z.infer<
 export const DomainRankingsMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			rank: z.number().optional(),
-			domain: z.string().optional(),
-			month: z.string().optional(),
-			positions: z.number().optional(),
-			traffic: z.number().optional(),
-			traffic_cost: MoneyValueSchema.optional(),
-			organic_positions: z.number().optional(),
-			organic_traffic: z.number().optional(),
-			organic_traffic_cost: MoneyValueSchema.optional(),
-			organic_positions_difference: z.number().optional(),
-			organic_traffic_difference: z.number().optional(),
-			organic_traffic_cost_difference: MoneyValueSchema.optional(),
-			adwords_positions: z.number().optional(),
-			adwords_traffic: z.number().optional(),
-			adwords_traffic_cost: MoneyValueSchema.optional(),
-			adwords_positions_difference: z.number().optional(),
-			adwords_traffic_difference: z.number().optional(),
-			adwords_traffic_cost_difference: MoneyValueSchema.optional(),
-			serp_features_positions: z.number().optional(),
-			serp_features_traffic: z.number().optional(),
-			serp_features_traffic_cost: MoneyValueSchema.optional(),
-			serp_features_positions_difference: z.number().optional(),
-			serp_features_traffic_difference: z.number().optional(),
-			serp_features_traffic_cost_difference: MoneyValueSchema.optional(),
-			pla_positions: z.number().optional(),
-			pla_copies: z.number().optional(),
-			positions_difference: z.number().optional(),
-			traffic_difference: z.number().optional(),
-			traffic_cost_difference: MoneyValueSchema.optional(),
+			rank: z.number().nullish(),
+			domain: z.string().nullish(),
+			month: z.string().nullish(),
+			positions: z.number().nullish(),
+			traffic: z.number().nullish(),
+			traffic_cost: MoneyValueSchema.nullish(),
+			organic_positions: z.number().nullish(),
+			organic_traffic: z.number().nullish(),
+			organic_traffic_cost: MoneyValueSchema.nullish(),
+			organic_positions_difference: z.number().nullish(),
+			organic_traffic_difference: z.number().nullish(),
+			organic_traffic_cost_difference: MoneyValueSchema.nullish(),
+			adwords_positions: z.number().nullish(),
+			adwords_traffic: z.number().nullish(),
+			adwords_traffic_cost: MoneyValueSchema.nullish(),
+			adwords_positions_difference: z.number().nullish(),
+			adwords_traffic_difference: z.number().nullish(),
+			adwords_traffic_cost_difference: MoneyValueSchema.nullish(),
+			serp_features_positions: z.number().nullish(),
+			serp_features_traffic: z.number().nullish(),
+			serp_features_traffic_cost: MoneyValueSchema.nullish(),
+			serp_features_positions_difference: z.number().nullish(),
+			serp_features_traffic_difference: z.number().nullish(),
+			serp_features_traffic_cost_difference: MoneyValueSchema.nullish(),
+			pla_positions: z.number().nullish(),
+			pla_copies: z.number().nullish(),
+			positions_difference: z.number().nullish(),
+			traffic_difference: z.number().nullish(),
+			traffic_cost_difference: MoneyValueSchema.nullish(),
 		}),
 	),
 );
@@ -127,31 +127,31 @@ export type DomainSummariesMonthlyInput = z.infer<
 >;
 
 const DomainSummaryMetricsSchema = z.looseObject({
-	organic_positions: z.number().optional(),
-	organic_traffic: z.number().optional(),
-	organic_traffic_cost: MoneyValueSchema.optional(),
-	adwords_positions: z.number().optional(),
-	adwords_traffic: z.number().optional(),
-	adwords_traffic_cost: MoneyValueSchema.optional(),
-	serp_features_positions: z.number().optional(),
-	serp_features_traffic: z.number().optional(),
-	serp_features_traffic_cost: MoneyValueSchema.optional(),
-	positions: z.number().optional(),
-	traffic: z.number().optional(),
-	traffic_cost: MoneyValueSchema.optional(),
+	organic_positions: z.number().nullish(),
+	organic_traffic: z.number().nullish(),
+	organic_traffic_cost: MoneyValueSchema.nullish(),
+	adwords_positions: z.number().nullish(),
+	adwords_traffic: z.number().nullish(),
+	adwords_traffic_cost: MoneyValueSchema.nullish(),
+	serp_features_positions: z.number().nullish(),
+	serp_features_traffic: z.number().nullish(),
+	serp_features_traffic_cost: MoneyValueSchema.nullish(),
+	positions: z.number().nullish(),
+	traffic: z.number().nullish(),
+	traffic_cost: MoneyValueSchema.nullish(),
 });
 
 export const DomainSummariesMonthlyOutputSchema = semrushEnvelope(
 	z.looseObject({
-		rank: z.number().optional(),
-		month: z.string().optional(),
+		rank: z.number().nullish(),
+		month: z.string().nullish(),
 		database: z
 			.looseObject({
-				country: z.string(),
-				device: z.string(),
+				country: z.string().nullish(),
+				device: z.string().nullish(),
 			})
-			.optional(),
-		metrics: DomainSummaryMetricsSchema.optional(),
+			.nullish(),
+		metrics: DomainSummaryMetricsSchema.nullish(),
 	}),
 );
 
@@ -177,9 +177,9 @@ export type DomainSummariesTrendMonthlyInput = z.infer<
 export const DomainSummariesTrendMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			month: z.string().optional(),
-			rank: z.number().optional(),
-			metrics: DomainSummaryMetricsSchema.optional(),
+			month: z.string().nullish(),
+			rank: z.number().nullish(),
+			metrics: DomainSummaryMetricsSchema.nullish(),
 		}),
 	),
 );
@@ -207,23 +207,23 @@ export type KeywordGapMonthlyInput = z.infer<
 >;
 
 const GapDomainPositionSchema = z.looseObject({
-	position: z.number().optional(),
-	url: z.string().optional(),
+	position: z.number().nullish(),
+	url: z.string().nullish(),
 });
 
 export const KeywordGapMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			keyword: z.string().optional(),
-			volume: z.number().optional(),
-			competition_density: z.number().optional(),
-			cpc: MoneyValueSchema.optional(),
-			keyword_difficulty: z.number().optional(),
-			results: z.number().optional(),
-			target: GapDomainPositionSchema.optional(),
-			competitor: GapDomainPositionSchema.optional(),
-			intents: z.array(z.string()).optional(),
-			is_keyword_branded: z.boolean().optional(),
+			keyword: z.string().nullish(),
+			volume: z.number().nullish(),
+			competition_density: z.number().nullish(),
+			cpc: MoneyValueSchema.nullish(),
+			keyword_difficulty: z.number().nullish(),
+			results: z.number().nullish(),
+			target: GapDomainPositionSchema.nullish(),
+			competitor: GapDomainPositionSchema.nullish(),
+			intents: z.array(z.string()).nullish(),
+			is_keyword_branded: z.boolean().nullish(),
 		}),
 	),
 );
@@ -241,12 +241,12 @@ export type KeywordGapMonthlyCountsInput = z.infer<
 export const KeywordGapMonthlyCountsOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			all: z.number(),
-			common: z.number(),
-			unique: z.number(),
-			missing: z.number(),
-			strong: z.number(),
-			weak: z.number(),
+			all: z.number().nullish(),
+			common: z.number().nullish(),
+			unique: z.number().nullish(),
+			missing: z.number().nullish(),
+			strong: z.number().nullish(),
+			weak: z.number().nullish(),
 		}),
 	),
 );
@@ -264,8 +264,8 @@ export type KeywordGapOverlapsMonthlyInput = z.infer<
 export const KeywordGapOverlapsMonthlyOutputSchema = semrushEnvelope(
 	z.array(
 		z.looseObject({
-			target_indexes: z.array(z.number()),
-			common_keywords: z.number(),
+			target_indexes: z.array(z.number()).nullish(),
+			common_keywords: z.number().nullish(),
 		}),
 	),
 );
