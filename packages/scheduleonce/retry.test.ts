@@ -118,9 +118,11 @@ describe('retry behaviour', () => {
 			await jest.advanceTimersByTimeAsync(999);
 			expect(fetchMock).toHaveBeenCalledTimes(1);
 
-			await jest.advanceTimersByTimeAsync(2_000);
-			const result = await pending;
+			// The retry fires at exactly 1000ms; the count is checked before
+			// awaiting, so a later retry fails here instead of hanging.
+			await jest.advanceTimersByTimeAsync(1);
 			expect(fetchMock).toHaveBeenCalledTimes(2);
+			const result = await pending;
 			expect(result.object).toBe('list');
 		} finally {
 			testDb.cleanup();

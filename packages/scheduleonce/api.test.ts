@@ -130,9 +130,10 @@ describeIfKey('scheduleonce live API', () => {
 			email: `corsair-live-${Date.now()}@example.com`,
 			status: 'Qualified',
 		});
-		expect(created.id).toMatch(/^CTC-/);
+		// Cleanup first: a failed check below must not leave the contact behind.
 		const id = created.id ?? '';
 		try {
+			expect(id).toMatch(/^CTC-/);
 			const updated = await Contacts.update(ctx, {
 				id,
 				company: 'Corsair Test Co',
@@ -143,8 +144,10 @@ describeIfKey('scheduleonce live API', () => {
 			const fetched = await Contacts.get(ctx, { id });
 			expect(fetched.id).toBe(id);
 		} finally {
-			const removed = await Contacts.remove(ctx, { id });
-			expect(removed.deleted).toBe(true);
+			if (id) {
+				const removed = await Contacts.remove(ctx, { id });
+				expect(removed.deleted).toBe(true);
+			}
 		}
 	});
 
@@ -154,14 +157,22 @@ describeIfKey('scheduleonce live API', () => {
 			name: `corsair-live-${Date.now()}`,
 			events: ['booking.scheduled'],
 		});
-		expect(created.id).toMatch(/^WHK-/);
-		expect(created.secret?.length).toBeGreaterThan(0);
-		// List reports `status` as a number and get as a boolean.
-		const listed = await Webhooks.list(ctx, { limit: 100 });
-		expect(listed.data.some((hook) => hook.id === created.id)).toBe(true);
-		const fetched = await Webhooks.get(ctx, { id: created.id ?? '' });
-		expect(fetched.id).toBe(created.id);
-		const removed = await Webhooks.remove(ctx, { id: created.id ?? '' });
-		expect(removed.deleted).toBe(true);
+		// Cleanup first: a failed check below must not leave an active
+		// subscription in the account.
+		const id = created.id ?? '';
+		try {
+			expect(id).toMatch(/^WHK-/);
+			expect(created.secret?.length).toBeGreaterThan(0);
+			// List reports `status` as a number and get as a boolean.
+			const listed = await Webhooks.list(ctx, { limit: 100 });
+			expect(listed.data.some((hook) => hook.id === id)).toBe(true);
+			const fetched = await Webhooks.get(ctx, { id });
+			expect(fetched.id).toBe(id);
+		} finally {
+			if (id) {
+				const removed = await Webhooks.remove(ctx, { id });
+				expect(removed.deleted).toBe(true);
+			}
+		}
 	});
 });
