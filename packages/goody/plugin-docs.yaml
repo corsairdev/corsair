@@ -1,0 +1,36 @@
+displayName: Goody
+description: Goody Automation & Commerce API v1 integration for sending corporate gifts, calculating order batch pricing, managing orders, browsing brands/products/cards/collections, and receiving Svix-signed order webhooks.
+domain: ongoody.com
+overviewNote: |
+  Requires a Goody Automation API or Commerce API bearer token (`Authorization: Bearer <key>`). Set `sandbox: true` in plugin options to route requests to `https://api.sandbox.ongoody.com` instead of `https://api.ongoody.com`. Webhooks are delivered through Svix (`svix-id`, `svix-timestamp`, `svix-signature`) and verified using the `whsec_` signing secret configured via `webhookSecret` or `keys.set_webhook_signature()`.
+examples:
+  read:
+    path: products.list
+    title: List active Goody products
+    args:
+      page: 1
+      per_page: 20
+      country_code: US
+  write:
+    path: orderBatches.calculatePrice
+    title: Calculate price for an order batch
+    args:
+      send_method: link_multiple_custom_list
+      recipients:
+        - first_name: Alena
+          last_name: Kenter
+          email: alena@example.com
+      cart:
+        items:
+          - product_id: 65c4e577-4226-4a2f-8298-aaffd3e34081
+            quantity: 1
+exampleWebhook:
+  path: orders.giftAccepted
+  note: Fires when a recipient accepts a Goody gift.
+  after: |
+    console.log('Gift accepted:', result.data.id);
+apiNotes:
+  orderBatches.create: "Charges the specified payment method (or account default) and dispatches orders immediately unless `scheduled_send_on` is set. Provide `customer_reference_id` as an idempotency key to avoid duplicate batches."
+  orders.list: "Supports RFC 3339 / ISO 8601 date filters via `created_at[after]` and `created_at[before]`."
+  orders.cancel: "Cancels an order that has not yet shipped and transitions its status to `canceled` / `failed`."
+  commerceUserPaymentMethods.create: "Commerce API only: saves a card payment method for `commerce_end_user_id` using an `interim_card_key` from the Embedded Payment Form."
