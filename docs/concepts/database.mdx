@@ -410,10 +410,11 @@ model CorsairPermission {
 </Accordion>
 </AccordionGroup>
 
-Then run the migration:
+Then run the migration and regenerate the client. Prisma 7 no longer does that as part of `migrate dev`:
 
 ```bash
 npx prisma migrate dev
+npx prisma generate
 ```
 
   </Tab>
@@ -595,8 +596,10 @@ export const corsair = createCorsair({ database: pool, ... });
 export const db = drizzle(pool);
 
 // Prisma — your app tables (same pool, not PrismaClient)
-export const prisma = new PrismaClient();
+export const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 ```
+
+Prisma 7 needs a driver adapter to connect. `PrismaPg` from `@prisma/adapter-pg` takes the pool you gave Corsair, so both run on the same connections, and `prisma.$disconnect()` leaves the pool open.
 
 Corsair also accepts **postgres.js** and a typed **Kysely** instance if you want to share a single query builder.
 
