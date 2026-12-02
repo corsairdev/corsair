@@ -14,7 +14,7 @@ description: "API reference for the RAWG plugin in Corsair: every `rawg.api.*` o
 
 `creatorRoles.list`
 
-List creator roles. Only id, name, and slug are returned or stored.
+List the creator positions RAWG uses (writer, composer, director...).
 
 **Risk:** `read`
 
@@ -35,30 +35,21 @@ await corsair.rawg.api.creatorRoles.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -73,19 +64,19 @@ await corsair.rawg.api.creatorRoles.list({});
 
 `creators.get`
 
-Get one creator. Only id, name, and slug are returned or stored.
+Get one creator by id or slug, with description, rating and game count.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.creators.get({});
+await corsair.rawg.api.creators.get({ id: 'erik-wolpaw' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -93,30 +84,29 @@ await corsair.rawg.api.creators.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `image_background` | `string \| null` | No | — |
+| `games_count` | `number \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `games` | `any[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `reviews_count` | `number \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `rating_top` | `number \| null` | No | — |
+| `updated` | `string \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="results full type">
+<Accordion title="positions full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
+  id?: number | string,
+  name?: string | null,
+  slug?: string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -129,12 +119,12 @@ await corsair.rawg.api.creators.get({});
 
 `creators.list`
 
-List creators. Only id, name, and slug are returned or stored.
+List game creators (people) with their positions and best-known games.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.creators.list({});
+await corsair.rawg.api.creators.list({ page_size: 10 });
 ```
 
 **Input**
@@ -150,30 +140,30 @@ await corsair.rawg.api.creators.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null,
+  image?: string | null,
+  image_background?: string | null,
+  games_count?: number | null,
+  positions?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  games?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -188,19 +178,19 @@ await corsair.rawg.api.creators.list({});
 
 `developers.get`
 
-Get one developer. Only id, name, and slug are returned or stored.
+Get one developer by id or slug, with description and game count.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.developers.get({});
+await corsair.rawg.api.developers.get({ id: 'valve-software' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -208,33 +198,18 @@ await corsair.rawg.api.developers.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `games_count` | `number \| null` | No | — |
+| `image_background` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `year_start` | `number \| null` | No | — |
+| `year_end` | `number \| null` | No | — |
+| `games` | `any[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
 
 
 
@@ -244,12 +219,12 @@ await corsair.rawg.api.developers.get({});
 
 `developers.list`
 
-List developers. Only id, name, and slug are returned or stored.
+List game developers with game counts.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.developers.list({});
+await corsair.rawg.api.developers.list({ page_size: 10 });
 ```
 
 **Input**
@@ -265,30 +240,29 @@ await corsair.rawg.api.developers.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null,
+  games_count?: number | null,
+  image_background?: string | null,
+  image?: string | null,
+  domain?: string | null,
+  language?: string | null,
+  year_start?: number | null,
+  year_end?: number | null,
+  games?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -303,19 +277,21 @@ await corsair.rawg.api.developers.list({});
 
 `games.achievements`
 
-List a game's achievements. Only id, name, and slug are returned or stored.
+List a game's achievements with name, description, image and the percent of players who earned each.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.achievements({});
+await corsair.rawg.api.games.achievements({ id: 4200, page_size: 10 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
 
 
 
@@ -323,30 +299,23 @@ await corsair.rawg.api.games.achievements({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  description?: string | null,
+  image?: string | null,
+  percent?: number | string | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -359,19 +328,19 @@ await corsair.rawg.api.games.achievements({});
 
 `games.additions`
 
-List a game's additions. Only id, name, and slug are returned or stored.
+List a game's DLCs, GOTY and other editions, and companion apps.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.additions({});
+await corsair.rawg.api.games.additions({ id: 3498 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `game_pk` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
 
@@ -381,30 +350,75 @@ await corsair.rawg.api.games.additions({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  slug?: string | null,
+  name?: string | null,
+  released?: string | null,
+  tba?: boolean | null,
+  background_image?: string | null,
+  rating?: number | null,
+  rating_top?: number | null,
+  ratings?: {
+    id?: number | string,
+    title?: string | null,
+    count?: number | null,
+    percent?: number | null
+  }[] | Record<string, any> | null,
+  ratings_count?: number | null,
+  reviews_text_count?: number | string | null,
+  added?: number | null,
+  added_by_status?: Record<string, any> | null,
+  metacritic?: number | null,
+  playtime?: number | null,
+  suggestions_count?: number | null,
+  updated?: string | null,
+  esrb_rating?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  platforms?: {
+    platform?: {
+      id?: number | string,
+      name?: string | null,
+      slug?: string | null,
+      image?: string | null,
+      year_end?: number | null,
+      year_start?: number | null,
+      games_count?: number | null,
+      image_background?: string | null
+    } | null,
+    released_at?: string | null,
+    requirements?: {
+      minimum?: string | null,
+      recommended?: string | null
+    } | any[] | null
+  }[] | null,
+  parent_platforms?: any[] | null,
+  genres?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  stores?: any[] | null,
+  tags?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  short_screenshots?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -417,22 +431,22 @@ await corsair.rawg.api.games.additions({});
 
 `games.developmentTeam`
 
-List a game's development team. Only id, name, and slug are returned or stored.
+List the people credited on a game's development team, with their positions.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.developmentTeam({});
+await corsair.rawg.api.games.developmentTeam({ id: 4200 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `game_pk` | `string` | Yes | — |
-| `ordering` | `string` | No | — |
+| `id` | `string \| number` | Yes | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
+| `ordering` | `string` | No | — |
 
 
 
@@ -440,30 +454,30 @@ await corsair.rawg.api.games.developmentTeam({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null,
+  image?: string | null,
+  image_background?: string | null,
+  games_count?: number | null,
+  positions?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  games?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -476,21 +490,19 @@ await corsair.rawg.api.games.developmentTeam({});
 
 `games.get`
 
-Get one game. Only id, name, and slug are returned or stored.
+Get one game by id or slug: description, release date, ratings, Metacritic score and URL, website, platforms with requirements, developers, publishers, genres, tags and counts of screenshots, trailers and achievements.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.get({ id: 'portal' });
+await corsair.rawg.api.games.get({ id: 'portal-2' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-GET /games/&#123;id&#125;.
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -498,30 +510,145 @@ GET /games/&#123;id&#125;.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `released` | `string \| null` | No | — |
+| `tba` | `boolean \| null` | No | — |
+| `background_image` | `string \| null` | No | — |
+| `rating` | `number \| null` | No | — |
+| `rating_top` | `number \| null` | No | — |
+| `ratings` | `object[] \| Record<string, any> \| null` | No | — |
+| `ratings_count` | `number \| null` | No | — |
+| `reviews_text_count` | `number \| string \| null` | No | — |
+| `added` | `number \| null` | No | — |
+| `added_by_status` | `Record<string, any> \| null` | No | — |
+| `metacritic` | `number \| null` | No | — |
+| `playtime` | `number \| null` | No | — |
+| `suggestions_count` | `number \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `esrb_rating` | `object \| null` | No | — |
+| `platforms` | `object[] \| null` | No | — |
+| `parent_platforms` | `any[] \| null` | No | — |
+| `genres` | `object[] \| null` | No | — |
+| `stores` | `any[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `short_screenshots` | `any[] \| null` | No | — |
+| `name_original` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `description_raw` | `string \| null` | No | — |
+| `metacritic_platforms` | `any[] \| null` | No | — |
+| `background_image_additional` | `string \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `reactions` | `Record<string, any> \| null` | No | — |
+| `screenshots_count` | `number \| null` | No | — |
+| `movies_count` | `number \| null` | No | — |
+| `creators_count` | `number \| null` | No | — |
+| `achievements_count` | `number \| null` | No | — |
+| `parent_achievements_count` | `number \| string \| null` | No | — |
+| `reddit_url` | `string \| null` | No | — |
+| `reddit_name` | `string \| null` | No | — |
+| `reddit_description` | `string \| null` | No | — |
+| `reddit_logo` | `string \| null` | No | — |
+| `reddit_count` | `number \| null` | No | — |
+| `twitch_count` | `number \| string \| null` | No | — |
+| `youtube_count` | `number \| string \| null` | No | — |
+| `alternative_names` | `string[] \| null` | No | — |
+| `metacritic_url` | `string \| null` | No | — |
+| `parents_count` | `number \| null` | No | — |
+| `additions_count` | `number \| null` | No | — |
+| `game_series_count` | `number \| null` | No | — |
+| `developers` | `object[] \| null` | No | — |
+| `publishers` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="results full type">
+<Accordion title="ratings full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
-}[]
+  id?: number | string,
+  title?: string | null,
+  count?: number | null,
+  percent?: number | null
+}[] | Record<string, any> | null
 ```
 </Accordion>
 
-<Accordion title="item full type">
+<Accordion title="esrb_rating full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
-}
+  id?: number | string,
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="platforms full type">
+
+```ts
+{
+  platform?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null,
+    image?: string | null,
+    year_end?: number | null,
+    year_start?: number | null,
+    games_count?: number | null,
+    image_background?: string | null
+  } | null,
+  released_at?: string | null,
+  requirements?: {
+    minimum?: string | null,
+    recommended?: string | null
+  } | any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="genres full type">
+
+```ts
+{
+  id?: number | string,
+  name?: string | null,
+  slug?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```ts
+{
+  id?: number | string,
+  name?: string | null,
+  slug?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="developers full type">
+
+```ts
+{
+  id?: number | string,
+  name?: string | null,
+  slug?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publishers full type">
+
+```ts
+{
+  id?: number | string,
+  name?: string | null,
+  slug?: string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -534,12 +661,12 @@ GET /games/&#123;id&#125;.
 
 `games.list`
 
-List games. Only id, name, and slug are returned or stored.
+Search and filter the game catalog (by name, platform, store, genre, tag, developer, publisher, creator, release date, Metacritic score), one page at a time. Returns each game with rating, release date, platforms, genres, tags and stores.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.list({});
+await corsair.rawg.api.games.list({ search: 'portal', page_size: 5 });
 ```
 
 **Input**
@@ -576,30 +703,75 @@ await corsair.rawg.api.games.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  slug?: string | null,
+  name?: string | null,
+  released?: string | null,
+  tba?: boolean | null,
+  background_image?: string | null,
+  rating?: number | null,
+  rating_top?: number | null,
+  ratings?: {
+    id?: number | string,
+    title?: string | null,
+    count?: number | null,
+    percent?: number | null
+  }[] | Record<string, any> | null,
+  ratings_count?: number | null,
+  reviews_text_count?: number | string | null,
+  added?: number | null,
+  added_by_status?: Record<string, any> | null,
+  metacritic?: number | null,
+  playtime?: number | null,
+  suggestions_count?: number | null,
+  updated?: string | null,
+  esrb_rating?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  platforms?: {
+    platform?: {
+      id?: number | string,
+      name?: string | null,
+      slug?: string | null,
+      image?: string | null,
+      year_end?: number | null,
+      year_start?: number | null,
+      games_count?: number | null,
+      image_background?: string | null
+    } | null,
+    released_at?: string | null,
+    requirements?: {
+      minimum?: string | null,
+      recommended?: string | null
+    } | any[] | null
+  }[] | null,
+  parent_platforms?: any[] | null,
+  genres?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  stores?: any[] | null,
+  tags?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  short_screenshots?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -612,19 +784,21 @@ await corsair.rawg.api.games.list({});
 
 `games.movies`
 
-List a game's movies. Only id, name, and slug are returned or stored.
+List a game's trailers with preview image and video URLs.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.movies({});
+await corsair.rawg.api.games.movies({ id: 3498 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
 
 
 
@@ -632,30 +806,22 @@ await corsair.rawg.api.games.movies({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  preview?: string | null,
+  data?: Record<string, any> | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -668,19 +834,19 @@ await corsair.rawg.api.games.movies({});
 
 `games.parentGames`
 
-List a game's parent games. Only id, name, and slug are returned or stored.
+List the parent games of a DLC or edition.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.parentGames({});
+await corsair.rawg.api.games.parentGames({ id: 'grand-theft-auto-v-premium-edition' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `game_pk` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
 
@@ -690,30 +856,75 @@ await corsair.rawg.api.games.parentGames({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  slug?: string | null,
+  name?: string | null,
+  released?: string | null,
+  tba?: boolean | null,
+  background_image?: string | null,
+  rating?: number | null,
+  rating_top?: number | null,
+  ratings?: {
+    id?: number | string,
+    title?: string | null,
+    count?: number | null,
+    percent?: number | null
+  }[] | Record<string, any> | null,
+  ratings_count?: number | null,
+  reviews_text_count?: number | string | null,
+  added?: number | null,
+  added_by_status?: Record<string, any> | null,
+  metacritic?: number | null,
+  playtime?: number | null,
+  suggestions_count?: number | null,
+  updated?: string | null,
+  esrb_rating?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  platforms?: {
+    platform?: {
+      id?: number | string,
+      name?: string | null,
+      slug?: string | null,
+      image?: string | null,
+      year_end?: number | null,
+      year_start?: number | null,
+      games_count?: number | null,
+      image_background?: string | null
+    } | null,
+    released_at?: string | null,
+    requirements?: {
+      minimum?: string | null,
+      recommended?: string | null
+    } | any[] | null
+  }[] | null,
+  parent_platforms?: any[] | null,
+  genres?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  stores?: any[] | null,
+  tags?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  short_screenshots?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -726,19 +937,21 @@ await corsair.rawg.api.games.parentGames({});
 
 `games.reddit`
 
-List a game's Reddit posts. Only id, name, and slug are returned or stored.
+List the newest posts from the game's subreddit.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.reddit({});
+await corsair.rawg.api.games.reddit({ id: 3498 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
 
 
 
@@ -746,30 +959,26 @@ await corsair.rawg.api.games.reddit({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  text?: string | null,
+  image?: string | null,
+  url?: string | null,
+  username?: string | null,
+  username_url?: string | null,
+  created?: string | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -782,22 +991,22 @@ await corsair.rawg.api.games.reddit({});
 
 `games.screenshots`
 
-List a game's screenshots. Only id, name, and slug are returned or stored.
+List a game's screenshots (image URL, width, height).
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.screenshots({});
+await corsair.rawg.api.games.screenshots({ id: 'portal-2' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `game_pk` | `string` | Yes | — |
-| `ordering` | `string` | No | — |
+| `id` | `string \| number` | Yes | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
+| `ordering` | `string` | No | — |
 
 
 
@@ -805,30 +1014,23 @@ await corsair.rawg.api.games.screenshots({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  image?: string | null,
+  hidden?: boolean | null,
+  width?: number | null,
+  height?: number | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -841,19 +1043,19 @@ await corsair.rawg.api.games.screenshots({});
 
 `games.series`
 
-List a game's series. Only id, name, and slug are returned or stored.
+List the other games in the same series.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.series({});
+await corsair.rawg.api.games.series({ id: 4200 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `game_pk` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
 
@@ -863,30 +1065,75 @@ await corsair.rawg.api.games.series({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  slug?: string | null,
+  name?: string | null,
+  released?: string | null,
+  tba?: boolean | null,
+  background_image?: string | null,
+  rating?: number | null,
+  rating_top?: number | null,
+  ratings?: {
+    id?: number | string,
+    title?: string | null,
+    count?: number | null,
+    percent?: number | null
+  }[] | Record<string, any> | null,
+  ratings_count?: number | null,
+  reviews_text_count?: number | string | null,
+  added?: number | null,
+  added_by_status?: Record<string, any> | null,
+  metacritic?: number | null,
+  playtime?: number | null,
+  suggestions_count?: number | null,
+  updated?: string | null,
+  esrb_rating?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  platforms?: {
+    platform?: {
+      id?: number | string,
+      name?: string | null,
+      slug?: string | null,
+      image?: string | null,
+      year_end?: number | null,
+      year_start?: number | null,
+      games_count?: number | null,
+      image_background?: string | null
+    } | null,
+    released_at?: string | null,
+    requirements?: {
+      minimum?: string | null,
+      recommended?: string | null
+    } | any[] | null
+  }[] | null,
+  parent_platforms?: any[] | null,
+  genres?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  stores?: any[] | null,
+  tags?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  short_screenshots?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -899,20 +1146,70 @@ await corsair.rawg.api.games.series({});
 
 `games.stores`
 
-List a game's store links. Only id, name, and slug are returned or stored.
+List links to the stores that sell the game (store id and URL).
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.games.stores({});
+await corsair.rawg.api.games.stores({ id: 'portal-2' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `game_pk` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
 | `ordering` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id: number | string,
+  game_id?: number | string | null,
+  store_id?: number | string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### suggested
+
+`games.suggested`
+
+List games that look like this one. RAWG serves this to business and enterprise API plans only; other keys get an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.rawg.api.games.suggested({ id: 3498 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
 
@@ -922,30 +1219,189 @@ await corsair.rawg.api.games.stores({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  slug?: string | null,
+  name?: string | null,
+  released?: string | null,
+  tba?: boolean | null,
+  background_image?: string | null,
+  rating?: number | null,
+  rating_top?: number | null,
+  ratings?: {
+    id?: number | string,
+    title?: string | null,
+    count?: number | null,
+    percent?: number | null
+  }[] | Record<string, any> | null,
+  ratings_count?: number | null,
+  reviews_text_count?: number | string | null,
+  added?: number | null,
+  added_by_status?: Record<string, any> | null,
+  metacritic?: number | null,
+  playtime?: number | null,
+  suggestions_count?: number | null,
+  updated?: string | null,
+  esrb_rating?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  platforms?: {
+    platform?: {
+      id?: number | string,
+      name?: string | null,
+      slug?: string | null,
+      image?: string | null,
+      year_end?: number | null,
+      year_start?: number | null,
+      games_count?: number | null,
+      image_background?: string | null
+    } | null,
+    released_at?: string | null,
+    requirements?: {
+      minimum?: string | null,
+      recommended?: string | null
+    } | any[] | null
+  }[] | null,
+  parent_platforms?: any[] | null,
+  genres?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  stores?: any[] | null,
+  tags?: {
+    id?: number | string,
+    name?: string | null,
+    slug?: string | null
+  }[] | null,
+  short_screenshots?: any[] | null
 }[]
 ```
 </Accordion>
+</AccordionGroup>
 
-<Accordion title="item full type">
+
+
+---
+
+### twitch
+
+`games.twitch`
+
+List Twitch streams linked to the game. RAWG serves this to business and enterprise API plans only; other keys get an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.rawg.api.games.twitch({ id: 3498 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
-}
+  id: number | string,
+  external_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  created?: string | null,
+  published?: string | null,
+  thumbnail?: string | null,
+  view_count?: number | null,
+  language?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### youtube
+
+`games.youtube`
+
+List YouTube videos linked to the game. RAWG serves this to business and enterprise API plans only; other keys get an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.rawg.api.games.youtube({ id: 3498 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id: number | string,
+  external_id?: string | null,
+  channel_id?: string | null,
+  channel_title?: string | null,
+  name?: string | null,
+  description?: string | null,
+  created?: string | null,
+  view_count?: number | null,
+  comments_count?: number | null,
+  like_count?: number | null,
+  dislike_count?: number | null,
+  favorite_count?: number | null,
+  thumbnails?: Record<string, any> | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -960,19 +1416,19 @@ await corsair.rawg.api.games.stores({});
 
 `genres.get`
 
-Get one genre. Only id, name, and slug are returned or stored.
+Get one genre by id or slug, with description and game count.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.genres.get({});
+await corsair.rawg.api.genres.get({ id: 'action' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -980,33 +1436,18 @@ await corsair.rawg.api.genres.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `games_count` | `number \| null` | No | — |
+| `image_background` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `year_start` | `number \| null` | No | — |
+| `year_end` | `number \| null` | No | — |
+| `games` | `any[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
 
 
 
@@ -1016,23 +1457,21 @@ await corsair.rawg.api.genres.get({});
 
 `genres.list`
 
-List genres. Only id, name, and slug are returned or stored.
+List genres with game counts and a few top games each.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.genres.list({ page_size: 1 });
+await corsair.rawg.api.genres.list({ ordering: '-games_count' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ordering` | `string` | No | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
-
-GET /genres. One page of genres.
+| `ordering` | `string` | No | — |
 
 
 
@@ -1040,30 +1479,29 @@ GET /genres. One page of genres.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null,
+  games_count?: number | null,
+  image_background?: string | null,
+  image?: string | null,
+  domain?: string | null,
+  language?: string | null,
+  year_start?: number | null,
+  year_end?: number | null,
+  games?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1078,19 +1516,19 @@ GET /genres. One page of genres.
 
 `platforms.get`
 
-Get one platform. Only id, name, and slug are returned or stored.
+Get one platform by id or slug, with description, game count and release years.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.platforms.get({});
+await corsair.rawg.api.platforms.get({ id: 4 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1098,33 +1536,18 @@ await corsair.rawg.api.platforms.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `games_count` | `number \| null` | No | — |
+| `image_background` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `year_start` | `number \| null` | No | — |
+| `year_end` | `number \| null` | No | — |
+| `games` | `any[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
 
 
 
@@ -1134,7 +1557,7 @@ await corsair.rawg.api.platforms.get({});
 
 `platforms.list`
 
-List platforms. Only id, name, and slug are returned or stored.
+List platforms (PC, PlayStation 5, Nintendo Switch...) with game counts and release years.
 
 **Risk:** `read`
 
@@ -1146,9 +1569,9 @@ await corsair.rawg.api.platforms.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ordering` | `string` | No | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
+| `ordering` | `string` | No | — |
 
 
 
@@ -1156,30 +1579,29 @@ await corsair.rawg.api.platforms.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null,
+  games_count?: number | null,
+  image_background?: string | null,
+  image?: string | null,
+  domain?: string | null,
+  language?: string | null,
+  year_start?: number | null,
+  year_end?: number | null,
+  games?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1192,7 +1614,7 @@ await corsair.rawg.api.platforms.list({});
 
 `platforms.parents`
 
-List parent platforms. Only id, name, and slug are returned or stored.
+List parent platforms (PlayStation, Xbox, Nintendo...) with the platforms under each.
 
 **Risk:** `read`
 
@@ -1204,9 +1626,9 @@ await corsair.rawg.api.platforms.parents({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ordering` | `string` | No | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
+| `ordering` | `string` | No | — |
 
 
 
@@ -1214,30 +1636,34 @@ await corsair.rawg.api.platforms.parents({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null,
+  platforms?: {
+    id: number | string,
+    name?: string | null,
+    slug?: string | null,
+    games_count?: number | null,
+    image_background?: string | null,
+    image?: string | null,
+    domain?: string | null,
+    language?: string | null,
+    year_start?: number | null,
+    year_end?: number | null,
+    games?: any[] | null
+  }[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1252,19 +1678,19 @@ await corsair.rawg.api.platforms.parents({});
 
 `publishers.get`
 
-Get one publisher. Only id, name, and slug are returned or stored.
+Get one publisher by id or slug, with description and game count.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.publishers.get({});
+await corsair.rawg.api.publishers.get({ id: 'electronic-arts' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1272,33 +1698,18 @@ await corsair.rawg.api.publishers.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `games_count` | `number \| null` | No | — |
+| `image_background` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `year_start` | `number \| null` | No | — |
+| `year_end` | `number \| null` | No | — |
+| `games` | `any[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
 
 
 
@@ -1308,12 +1719,12 @@ await corsair.rawg.api.publishers.get({});
 
 `publishers.list`
 
-List publishers. Only id, name, and slug are returned or stored.
+List game publishers with game counts.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.publishers.list({});
+await corsair.rawg.api.publishers.list({ page_size: 10 });
 ```
 
 **Input**
@@ -1329,30 +1740,29 @@ await corsair.rawg.api.publishers.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null,
+  games_count?: number | null,
+  image_background?: string | null,
+  image?: string | null,
+  domain?: string | null,
+  language?: string | null,
+  year_start?: number | null,
+  year_end?: number | null,
+  games?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1367,19 +1777,19 @@ await corsair.rawg.api.publishers.list({});
 
 `stores.get`
 
-Get one store. Only id, name, and slug are returned or stored.
+Get one store by id or slug, with description, domain and game count.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.stores.get({});
+await corsair.rawg.api.stores.get({ id: 'steam' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1387,33 +1797,18 @@ await corsair.rawg.api.stores.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `games_count` | `number \| null` | No | — |
+| `image_background` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `year_start` | `number \| null` | No | — |
+| `year_end` | `number \| null` | No | — |
+| `games` | `any[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
 
 
 
@@ -1423,7 +1818,7 @@ await corsair.rawg.api.stores.get({});
 
 `stores.list`
 
-List stores. Only id, name, and slug are returned or stored.
+List storefronts (Steam, PlayStation Store, GOG...) with domains and game counts.
 
 **Risk:** `read`
 
@@ -1435,9 +1830,9 @@ await corsair.rawg.api.stores.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ordering` | `string` | No | — |
 | `page` | `number` | No | — |
 | `page_size` | `number` | No | — |
+| `ordering` | `string` | No | — |
 
 
 
@@ -1445,30 +1840,29 @@ await corsair.rawg.api.stores.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null,
+  games_count?: number | null,
+  image_background?: string | null,
+  image?: string | null,
+  domain?: string | null,
+  language?: string | null,
+  year_start?: number | null,
+  year_end?: number | null,
+  games?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1483,19 +1877,19 @@ await corsair.rawg.api.stores.list({});
 
 `tags.get`
 
-Get one tag. Only id, name, and slug are returned or stored.
+Get one tag by id or slug, with description and game count.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.tags.get({});
+await corsair.rawg.api.tags.get({ id: 'singleplayer' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1503,33 +1897,18 @@ await corsair.rawg.api.tags.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `games_count` | `number \| null` | No | — |
+| `image_background` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `year_start` | `number \| null` | No | — |
+| `year_end` | `number \| null` | No | — |
+| `games` | `any[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
 
 
 
@@ -1539,12 +1918,12 @@ await corsair.rawg.api.tags.get({});
 
 `tags.list`
 
-List tags. Only id, name, and slug are returned or stored.
+List tags (singleplayer, open world...) with game counts.
 
 **Risk:** `read`
 
 ```ts
-await corsair.rawg.api.tags.list({});
+await corsair.rawg.api.tags.list({ page_size: 10 });
 ```
 
 **Input**
@@ -1560,30 +1939,29 @@ await corsair.rawg.api.tags.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `count` | `number` | No | — |
-| `results` | `object[]` | No | — |
-| `item` | `object` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next_page` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```ts
 {
-  id: string,
-  name?: string,
-  slug?: string
+  id: number | string,
+  name?: string | null,
+  slug?: string | null,
+  games_count?: number | null,
+  image_background?: string | null,
+  image?: string | null,
+  domain?: string | null,
+  language?: string | null,
+  year_start?: number | null,
+  year_end?: number | null,
+  games?: any[] | null
 }[]
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  slug?: string
-}
 ```
 </Accordion>
 </AccordionGroup>

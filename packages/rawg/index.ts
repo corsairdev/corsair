@@ -28,6 +28,9 @@ import {
 	gamesScreenshots,
 	gamesSeries,
 	gamesStores,
+	gamesSuggested,
+	gamesTwitch,
+	gamesYoutube,
 	genresGet,
 	genresList,
 	platformsGet,
@@ -45,6 +48,12 @@ import { errorHandlers } from './error-handlers';
 import { RawgSchema } from './schema';
 
 export type { RawgContext };
+export type {
+	RawgEndpointInputs,
+	RawgEndpointOutputs,
+	RawgOperationId,
+} from './endpoints/types';
+export { RawgSchema } from './schema';
 
 const rawgEndpointsNested = {
 	games: {
@@ -59,6 +68,9 @@ const rawgEndpointsNested = {
 		stores: gamesStores,
 		movies: gamesMovies,
 		parentGames: gamesParentGames,
+		suggested: gamesSuggested,
+		twitch: gamesTwitch,
+		youtube: gamesYoutube,
 	},
 	creators: {
 		list: creatorsList,
@@ -141,6 +153,18 @@ export const rawgEndpointSchemas = {
 		input: EndpointInputSchemas['games.parentGames'],
 		output: EndpointOutputSchemas['games.parentGames'],
 	},
+	'games.suggested': {
+		input: EndpointInputSchemas['games.suggested'],
+		output: EndpointOutputSchemas['games.suggested'],
+	},
+	'games.twitch': {
+		input: EndpointInputSchemas['games.twitch'],
+		output: EndpointOutputSchemas['games.twitch'],
+	},
+	'games.youtube': {
+		input: EndpointInputSchemas['games.youtube'],
+		output: EndpointOutputSchemas['games.youtube'],
+	},
 	'creators.list': {
 		input: EndpointInputSchemas['creators.list'],
 		output: EndpointOutputSchemas['creators.list'],
@@ -210,87 +234,85 @@ export const rawgEndpointSchemas = {
 const read = (description: string) =>
 	({ riskLevel: 'read', description }) as const;
 
+/** Every RAWG route is a read; each call counts against the key's monthly request quota. */
 const rawgEndpointMeta = {
 	'games.list': read(
-		'List games. Only id, name, and slug are returned or stored.',
+		'Search and filter the game catalog (by name, platform, store, genre, tag, developer, publisher, creator, release date, Metacritic score), one page at a time. Returns each game with rating, release date, platforms, genres, tags and stores.',
 	),
 	'games.get': read(
-		'Get one game. Only id, name, and slug are returned or stored.',
+		'Get one game by id or slug: description, release date, ratings, Metacritic score and URL, website, platforms with requirements, developers, publishers, genres, tags and counts of screenshots, trailers and achievements.',
 	),
 	'games.achievements': read(
-		"List a game's achievements. Only id, name, and slug are returned or stored.",
+		"List a game's achievements with name, description, image and the percent of players who earned each.",
 	),
 	'games.additions': read(
-		"List a game's additions. Only id, name, and slug are returned or stored.",
+		"List a game's DLCs, GOTY and other editions, and companion apps.",
 	),
 	'games.developmentTeam': read(
-		"List a game's development team. Only id, name, and slug are returned or stored.",
+		"List the people credited on a game's development team, with their positions.",
 	),
-	'games.reddit': read(
-		"List a game's Reddit posts. Only id, name, and slug are returned or stored.",
-	),
+	'games.reddit': read("List the newest posts from the game's subreddit."),
 	'games.screenshots': read(
-		"List a game's screenshots. Only id, name, and slug are returned or stored.",
+		"List a game's screenshots (image URL, width, height).",
 	),
-	'games.series': read(
-		"List a game's series. Only id, name, and slug are returned or stored.",
-	),
+	'games.series': read('List the other games in the same series.'),
 	'games.stores': read(
-		"List a game's store links. Only id, name, and slug are returned or stored.",
+		'List links to the stores that sell the game (store id and URL).',
 	),
 	'games.movies': read(
-		"List a game's movies. Only id, name, and slug are returned or stored.",
+		"List a game's trailers with preview image and video URLs.",
 	),
-	'games.parentGames': read(
-		"List a game's parent games. Only id, name, and slug are returned or stored.",
+	'games.parentGames': read('List the parent games of a DLC or edition.'),
+	'games.suggested': read(
+		'List games that look like this one. RAWG serves this to business and enterprise API plans only; other keys get an error.',
+	),
+	'games.twitch': read(
+		'List Twitch streams linked to the game. RAWG serves this to business and enterprise API plans only; other keys get an error.',
+	),
+	'games.youtube': read(
+		'List YouTube videos linked to the game. RAWG serves this to business and enterprise API plans only; other keys get an error.',
 	),
 	'creators.list': read(
-		'List creators. Only id, name, and slug are returned or stored.',
+		'List game creators (people) with their positions and best-known games.',
 	),
 	'creators.get': read(
-		'Get one creator. Only id, name, and slug are returned or stored.',
+		'Get one creator by id or slug, with description, rating and game count.',
 	),
 	'creatorRoles.list': read(
-		'List creator roles. Only id, name, and slug are returned or stored.',
+		'List the creator positions RAWG uses (writer, composer, director...).',
 	),
-	'developers.list': read(
-		'List developers. Only id, name, and slug are returned or stored.',
-	),
+	'developers.list': read('List game developers with game counts.'),
 	'developers.get': read(
-		'Get one developer. Only id, name, and slug are returned or stored.',
+		'Get one developer by id or slug, with description and game count.',
 	),
-	'genres.list': read(
-		'List genres. Only id, name, and slug are returned or stored.',
-	),
+	'genres.list': read('List genres with game counts and a few top games each.'),
 	'genres.get': read(
-		'Get one genre. Only id, name, and slug are returned or stored.',
+		'Get one genre by id or slug, with description and game count.',
 	),
 	'platforms.list': read(
-		'List platforms. Only id, name, and slug are returned or stored.',
+		'List platforms (PC, PlayStation 5, Nintendo Switch...) with game counts and release years.',
 	),
 	'platforms.get': read(
-		'Get one platform. Only id, name, and slug are returned or stored.',
+		'Get one platform by id or slug, with description, game count and release years.',
 	),
 	'platforms.parents': read(
-		'List parent platforms. Only id, name, and slug are returned or stored.',
+		'List parent platforms (PlayStation, Xbox, Nintendo...) with the platforms under each.',
 	),
-	'publishers.list': read(
-		'List publishers. Only id, name, and slug are returned or stored.',
-	),
+	'publishers.list': read('List game publishers with game counts.'),
 	'publishers.get': read(
-		'Get one publisher. Only id, name, and slug are returned or stored.',
+		'Get one publisher by id or slug, with description and game count.',
 	),
 	'stores.list': read(
-		'List stores. Only id, name, and slug are returned or stored.',
+		'List storefronts (Steam, PlayStation Store, GOG...) with domains and game counts.',
 	),
 	'stores.get': read(
-		'Get one store. Only id, name, and slug are returned or stored.',
+		'Get one store by id or slug, with description, domain and game count.',
 	),
 	'tags.list': read(
-		'List tags. Only id, name, and slug are returned or stored.',
+		'List tags (singleplayer, open world...) with game counts.',
 	),
 	'tags.get': read(
-		'Get one tag. Only id, name, and slug are returned or stored.',
+		'Get one tag by id or slug, with description and game count.',
 	),
 } as const satisfies RequiredPluginEndpointMeta<typeof rawgEndpointsNested>;
 

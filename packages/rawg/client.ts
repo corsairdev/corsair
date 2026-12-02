@@ -1,93 +1,79 @@
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
-import { RawgRecordEntity } from './schema/database';
+import type { OpenAPIConfig } from 'corsair/http';
+import { request } from 'corsair/http';
 
 export const RAWG_API_BASE = 'https://api.rawg.io/api';
 
-const NO_TRANSPORT_RETRIES: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
+const CONFIG: OpenAPIConfig = {
+	BASE: RAWG_API_BASE,
+	VERSION: '1',
+	WITH_CREDENTIALS: false,
+	CREDENTIALS: 'omit',
+	HEADERS: { Accept: 'application/json' },
 };
 
-function config(): OpenAPIConfig {
-	return {
-		BASE: RAWG_API_BASE,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		HEADERS: { Accept: 'application/json' },
-	};
-}
-
-export function segment(value: string): string {
-	if (!value || value.includes('/') || value === '.' || value === '..') {
-		throw new Error('Invalid path segment');
+/** One path value: an id or slug, never a path of its own. */
+export function segment(value: string | number): string {
+	const text = String(value);
+	if (!text || text.includes('/') || text === '.' || text === '..') {
+		throw new Error('Invalid RAWG id or slug');
 	}
-	return encodeURIComponent(value);
+	return encodeURIComponent(text);
 }
 
+/**
+ * One GET to RAWG through core's transport, which retries a 429 three times
+ * (honouring Retry-After) and throws `ApiError` with the status. The key is
+ * RAWG's `key` query value; core redacts `key` from the URL and query it
+ * keeps on `ApiError`.
+ */
 export async function rawgRequest(
 	apiKey: string | undefined,
-	url: string,
+	path: string,
+	query: Record<string, string | number | boolean> = {},
 ): Promise<unknown> {
-	const joiner = url.includes('?') ? '&' : '?';
-	const requestOptions: ApiRequestOptions = {
+	return request<unknown>(CONFIG, {
 		method: 'GET',
-		url: `${url}${joiner}key=${encodeURIComponent(apiKey ?? '')}`,
-	};
-	try {
-		return await request(config(), requestOptions, {
-			rateLimitConfig: NO_TRANSPORT_RETRIES,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw Object.assign(error, {
-				body: undefined,
-				request: undefined,
-				url: '',
-				statusText: '',
-				stack: '',
-			});
-		}
-		throw error;
-	}
+		url: path,
+		query: { ...query, key: apiKey ?? '' },
+	});
 }
 
-function recordOf(value: Record<string, unknown>) {
-	const id = value.id;
-	if (typeof id !== 'number' && typeof id !== 'string') return undefined;
-	const row: { id: string; name?: string; slug?: string } = { id: String(id) };
-	if (typeof value.name === 'string') row.name = value.name;
-	if (typeof value.slug === 'string') row.slug = value.slug;
-	const parsed = RawgRecordEntity.safeParse(row);
-	return parsed.success ? parsed.data : undefined;
-}
-
-export function toPublicResult(body: unknown): {
-	count?: number;
-	results?: { id: string; name?: string; slug?: string }[];
-	item?: { id: string; name?: string; slug?: string };
+/**
+ * RAWG's `next` and `previous` links repeat the caller's key
+ * (`...?key=<key>&page=2`). Removes it and returns the page number the
+ * link points at.
+ */
+export function withoutKey(link: unknown): {
+	link: string | null;
+	page: number | null;
 } {
-	const record =
-		body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
-	const count = typeof record.count === 'number' ? record.count : undefined;
-	if (Array.isArray(record.results)) {
-		const results = record.results
-			.filter((item) => item && typeof item === 'object')
-			.map((item) => recordOf(item as Record<string, unknown>))
-			.filter((item): item is NonNullable<typeof item> => item !== undefined);
-		return { ...(count !== undefined ? { count } : {}), results };
+	if (typeof link !== 'string' || link.length === 0) {
+		return { link: null, page: null };
 	}
-	const item = recordOf(record);
-	return {
-		...(count !== undefined ? { count } : {}),
-		...(item ? { item } : {}),
-	};
+	try {
+		const url = new URL(link);
+		url.searchParams.delete('key');
+		const raw = url.searchParams.get('page');
+		const page = raw ? Number.parseInt(raw, 10) : 1;
+		return {
+			link: url.toString(),
+			page: Number.isFinite(page) ? page : null,
+		};
+	} catch {
+		return { link: null, page: null };
+	}
+}
+
+/** Adds `next_page` and strips the key from a page envelope's links. */
+export function cleanPage(body: unknown): unknown {
+	if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+	// `unknown` values: the envelope is validated by the output schema next.
+	const page = { ...(body as Record<string, unknown>) };
+	if (!Array.isArray(page.results)) return body;
+	const next = withoutKey(page.next);
+	const previous = withoutKey(page.previous);
+	page.next = next.link;
+	page.previous = previous.link;
+	page.next_page = next.page;
+	return page;
 }

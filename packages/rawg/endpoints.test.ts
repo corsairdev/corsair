@@ -1,34 +1,11 @@
-import { ApiError, request } from 'corsair/http';
+import { request } from 'corsair/http';
+import { cleanPage, withoutKey } from './client';
 import type { RawgContext } from './context';
-import {
-	creatorRolesList,
-	creatorsGet,
-	creatorsList,
-	developersGet,
-	developersList,
-	gamesAchievements,
-	gamesAdditions,
-	gamesDevelopmentTeam,
-	gamesGet,
-	gamesList,
-	gamesMovies,
-	gamesParentGames,
-	gamesReddit,
-	gamesScreenshots,
-	gamesSeries,
-	gamesStores,
-	genresGet,
-	genresList,
-	platformsGet,
-	platformsList,
-	platformsParents,
-	publishersGet,
-	publishersList,
-	storesGet,
-	storesList,
-	tagsGet,
-	tagsList,
-} from './endpoints';
+import * as endpoints from './endpoints';
+import { RAWG_ROUTES } from './endpoints/operations';
+import type { RawgOperationId } from './endpoints/types';
+import { EndpointInputSchemas } from './endpoints/types';
+import { rawg } from './index';
 
 jest.mock('corsair/core', () => {
 	const actual = jest.requireActual('corsair/core');
@@ -44,270 +21,375 @@ jest.mock('corsair/http', () => {
 
 const mockRequest = jest.mocked(request);
 
-function context(): RawgContext {
-	const upsert = jest.fn().mockResolvedValue(undefined);
+type Store = { upsertByEntityId: jest.Mock };
+
+function context(): RawgContext & { db: Record<string, Store> } {
+	const table = () => ({
+		upsertByEntityId: jest.fn().mockResolvedValue(undefined),
+	});
 	return {
-		key: 'sk_test',
+		key: 'rawg_test_key',
 		database: {},
-		db: { records: { upsertByEntityId: upsert } },
-	} as unknown as RawgContext;
+		db: {
+			games: table(),
+			genres: table(),
+			platforms: table(),
+			stores: table(),
+			tags: table(),
+			developers: table(),
+			publishers: table(),
+			creators: table(),
+		},
+	} as unknown as RawgContext & { db: Record<string, Store> };
 }
 
-const calls = [
-	{
-		id: 'games.list',
-		path: '/games?key=sk_test',
-		sample: {},
-		fn: gamesList,
-	},
-	{
-		id: 'games.get',
-		path: '/games/123?key=sk_test',
-		sample: {
-			id: '123',
+const page = (results: unknown[]) => ({
+	count: results.length,
+	next: 'https://api.rawg.io/api/games?key=rawg_test_key&page=2',
+	previous: null,
+	results,
+});
+
+const GAME = {
+	id: 3498,
+	slug: 'grand-theft-auto-v',
+	name: 'Grand Theft Auto V',
+	released: '2013-09-17',
+	tba: false,
+	rating: 4.47,
+	rating_top: 5,
+	ratings: [{ id: 5, title: 'exceptional', count: 4000, percent: 59.1 }],
+	metacritic: 92,
+	playtime: 74,
+	esrb_rating: { id: 4, name: 'Mature', slug: 'mature' },
+	platforms: [
+		{
+			platform: { id: 4, name: 'PC', slug: 'pc' },
+			released_at: '2013-09-17',
+			requirements: { minimum: 'Windows 10', recommended: 'Windows 11' },
 		},
-		fn: gamesGet,
+	],
+	genres: [{ id: 4, name: 'Action', slug: 'action' }],
+};
+const ITEM = {
+	id: 4,
+	name: 'Action',
+	slug: 'action',
+	games_count: 180000,
+	image_background: 'https://media.rawg.io/a.jpg',
+};
+
+/** A response that fits each operation, and the path RAWG is called on. */
+const CASES: Record<
+	RawgOperationId,
+	{ input: Record<string, unknown>; path: string; body: unknown }
+> = {
+	'games.list': {
+		input: { search: 'portal', page_size: 2, search_precise: true },
+		path: '/games',
+		body: page([GAME]),
 	},
-	{
-		id: 'games.achievements',
-		path: '/games/123/achievements?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: gamesAchievements,
+	'games.get': {
+		input: { id: 'grand-theft-auto-v' },
+		path: '/games/grand-theft-auto-v',
+		body: { ...GAME, description: '<p>Rockstar</p>', website: 'x' },
 	},
-	{
-		id: 'games.additions',
-		path: '/games/123/additions?key=sk_test',
-		sample: {
-			game_pk: '123',
-		},
-		fn: gamesAdditions,
+	'games.achievements': {
+		input: { id: 3498, page: 2 },
+		path: '/games/3498/achievements',
+		body: page([{ id: 1, name: 'A', description: 'd', percent: '1.50' }]),
 	},
-	{
-		id: 'games.developmentTeam',
-		path: '/games/123/development-team?key=sk_test',
-		sample: {
-			game_pk: '123',
-		},
-		fn: gamesDevelopmentTeam,
+	'games.additions': {
+		input: { id: 3498 },
+		path: '/games/3498/additions',
+		body: page([GAME]),
 	},
-	{
-		id: 'games.reddit',
-		path: '/games/123/reddit?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: gamesReddit,
+	'games.developmentTeam': {
+		input: { id: 3498, ordering: 'name' },
+		path: '/games/3498/development-team',
+		body: page([
+			{ id: 7, name: 'Leslie Benzies', positions: [{ id: 1, name: 'x' }] },
+		]),
 	},
-	{
-		id: 'games.screenshots',
-		path: '/games/123/screenshots?key=sk_test',
-		sample: {
-			game_pk: '123',
-		},
-		fn: gamesScreenshots,
+	'games.reddit': {
+		input: { id: 3498 },
+		path: '/games/3498/reddit',
+		body: page([{ id: 9, name: 'post', url: 'https://reddit.com/x' }]),
 	},
-	{
-		id: 'games.series',
-		path: '/games/123/game-series?key=sk_test',
-		sample: {
-			game_pk: '123',
-		},
-		fn: gamesSeries,
+	'games.screenshots': {
+		input: { id: 3498 },
+		path: '/games/3498/screenshots',
+		body: page([{ id: 1, image: 'x.jpg', width: 1920, height: 1080 }]),
 	},
-	{
-		id: 'games.stores',
-		path: '/games/123/stores?key=sk_test',
-		sample: {
-			game_pk: '123',
-		},
-		fn: gamesStores,
+	'games.series': {
+		input: { id: 3498 },
+		path: '/games/3498/game-series',
+		body: page([GAME]),
 	},
-	{
-		id: 'games.movies',
-		path: '/games/123/movies?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: gamesMovies,
+	'games.stores': {
+		input: { id: 3498 },
+		path: '/games/3498/stores',
+		body: page([{ id: 1, game_id: 3498, store_id: 1, url: 'https://s' }]),
 	},
-	{
-		id: 'games.parentGames',
-		path: '/games/123/parent-games?key=sk_test',
-		sample: {
-			game_pk: '123',
-		},
-		fn: gamesParentGames,
+	'games.movies': {
+		input: { id: 3498 },
+		path: '/games/3498/movies',
+		body: page([{ id: 1, name: 'Trailer', data: { max: 'x.mp4' } }]),
 	},
-	{
-		id: 'creators.list',
-		path: '/creators?key=sk_test',
-		sample: {},
-		fn: creatorsList,
+	'games.parentGames': {
+		input: { id: 3498 },
+		path: '/games/3498/parent-games',
+		body: page([GAME]),
 	},
-	{
-		id: 'creators.get',
-		path: '/creators/123?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: creatorsGet,
+	'games.suggested': {
+		input: { id: 3498 },
+		path: '/games/3498/suggested',
+		body: page([GAME]),
 	},
-	{
-		id: 'creatorRoles.list',
-		path: '/creator-roles?key=sk_test',
-		sample: {},
-		fn: creatorRolesList,
+	'games.twitch': {
+		input: { id: 3498 },
+		path: '/games/3498/twitch',
+		body: page([{ id: 1, external_id: 5, name: 'stream', view_count: 3 }]),
 	},
-	{
-		id: 'developers.list',
-		path: '/developers?key=sk_test',
-		sample: {},
-		fn: developersList,
+	'games.youtube': {
+		input: { id: 3498 },
+		path: '/games/3498/youtube',
+		body: page([{ id: 1, external_id: 'abc', name: 'video', like_count: 3 }]),
 	},
-	{
-		id: 'developers.get',
-		path: '/developers/123?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: developersGet,
+	'creators.list': {
+		input: {},
+		path: '/creators',
+		body: page([{ id: 7, name: 'Leslie Benzies', games_count: 3 }]),
 	},
-	{
-		id: 'genres.list',
-		path: '/genres?key=sk_test',
-		sample: {},
-		fn: genresList,
+	'creators.get': {
+		input: { id: 'leslie-benzies' },
+		path: '/creators/leslie-benzies',
+		body: { id: 7, name: 'Leslie Benzies', rating: '4.2', description: '' },
 	},
-	{
-		id: 'genres.get',
-		path: '/genres/123?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: genresGet,
+	'creatorRoles.list': {
+		input: {},
+		path: '/creator-roles',
+		body: page([{ id: 1, name: 'writer', slug: 'writer' }]),
 	},
-	{
-		id: 'platforms.list',
-		path: '/platforms?key=sk_test',
-		sample: {},
-		fn: platformsList,
+	'developers.list': {
+		input: {},
+		path: '/developers',
+		body: page([ITEM]),
 	},
-	{
-		id: 'platforms.get',
-		path: '/platforms/123?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: platformsGet,
+	'developers.get': {
+		input: { id: 405 },
+		path: '/developers/405',
+		body: { ...ITEM, description: '' },
 	},
-	{
-		id: 'platforms.parents',
-		path: '/platforms/lists/parents?key=sk_test',
-		sample: {},
-		fn: platformsParents,
+	'genres.list': {
+		input: { ordering: '-games_count' },
+		path: '/genres',
+		body: page([ITEM]),
 	},
-	{
-		id: 'publishers.list',
-		path: '/publishers?key=sk_test',
-		sample: {},
-		fn: publishersList,
+	'genres.get': {
+		input: { id: 'action' },
+		path: '/genres/action',
+		body: { ...ITEM, description: '<p>Action</p>' },
 	},
-	{
-		id: 'publishers.get',
-		path: '/publishers/123?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: publishersGet,
+	'platforms.list': {
+		input: {},
+		path: '/platforms',
+		body: page([{ ...ITEM, image: null, year_start: null, year_end: null }]),
 	},
-	{
-		id: 'stores.list',
-		path: '/stores?key=sk_test',
-		sample: {},
-		fn: storesList,
+	'platforms.get': {
+		input: { id: 4 },
+		path: '/platforms/4',
+		body: { ...ITEM, description: '' },
 	},
-	{
-		id: 'stores.get',
-		path: '/stores/123?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: storesGet,
+	'platforms.parents': {
+		input: {},
+		path: '/platforms/lists/parents',
+		body: page([{ id: 1, name: 'PC', slug: 'pc', platforms: [ITEM] }]),
 	},
-	{
-		id: 'tags.list',
-		path: '/tags?key=sk_test',
-		sample: {},
-		fn: tagsList,
+	'publishers.list': {
+		input: {},
+		path: '/publishers',
+		body: page([ITEM]),
 	},
-	{
-		id: 'tags.get',
-		path: '/tags/123?key=sk_test',
-		sample: {
-			id: '123',
-		},
-		fn: tagsGet,
+	'publishers.get': {
+		input: { id: 354 },
+		path: '/publishers/354',
+		body: { ...ITEM, description: '' },
 	},
-];
+	'stores.list': {
+		input: {},
+		path: '/stores',
+		body: page([{ ...ITEM, domain: 'store.steampowered.com' }]),
+	},
+	'stores.get': {
+		input: { id: 1 },
+		path: '/stores/1',
+		body: { ...ITEM, domain: null, description: '' },
+	},
+	'tags.list': {
+		input: {},
+		path: '/tags',
+		body: page([{ ...ITEM, language: 'eng' }]),
+	},
+	'tags.get': {
+		input: { id: 31 },
+		path: '/tags/31',
+		body: { ...ITEM, description: '' },
+	},
+};
+
+const plugin = rawg();
+const nested = plugin.endpoints as unknown as Record<
+	string,
+	Record<
+		string,
+		(ctx: RawgContext, input: unknown) => Promise<Record<string, unknown>>
+	>
+>;
+function endpointFor(id: string) {
+	const [group, action] = id.split('.') as [string, string];
+	const fn = nested[group]?.[action];
+	if (!fn) throw new Error(`no endpoint ${id}`);
+	return fn;
+}
+
+beforeEach(() => mockRequest.mockReset());
 
 describe('rawg endpoints', () => {
-	beforeEach(() => {
-		jest.clearAllMocks();
+	it('covers every route in the table, the endpoint tree and the metadata', () => {
+		const ids = Object.keys(RAWG_ROUTES).sort();
+		expect(ids).toHaveLength(30);
+		expect(Object.keys(CASES).sort()).toEqual(ids);
+		expect(Object.keys(EndpointInputSchemas).sort()).toEqual(ids);
+		const metas = plugin.endpointMeta as Record<
+			string,
+			{ riskLevel: string; description: string }
+		>;
+		expect(Object.keys(metas).sort()).toEqual(ids);
+		expect(Object.keys(plugin.endpointSchemas as object).sort()).toEqual(ids);
+		for (const meta of Object.values(metas)) {
+			expect(meta.riskLevel).toBe('read');
+			expect(meta.description.length).toBeGreaterThan(20);
+		}
+		expect(Object.keys(endpoints)).toHaveLength(30);
 	});
 
-	it('covers all 27 catalog operations', () => {
-		expect(calls).toHaveLength(27);
-	});
+	it.each(Object.entries(CASES))(
+		'%s calls its route and returns the whole response',
+		async (id, { input, path, body }) => {
+			mockRequest.mockResolvedValueOnce(body as never);
+			const ctx = context();
+			const result = await endpointFor(id)(ctx, input);
 
-	it.each(calls)(
-		'$id calls $path and keeps only id, name, and slug',
-		async (call) => {
-			mockRequest.mockResolvedValue({
-				count: 1,
-				results: [
-					{
-						id: 9,
-						name: 'Portal',
-						slug: 'portal',
-						description: 'secret text',
-						email: 'hidden@example.com',
-					},
-				],
-			});
-			const run = call.fn as unknown as (
-				ctx: RawgContext,
-				input: unknown,
-			) => Promise<{ results?: { name?: string }[] }>;
-			const result = await run(context(), call.sample);
-			expect(JSON.stringify(result)).not.toContain('hidden@example.com');
-			expect(JSON.stringify(result)).not.toContain('secret text');
-			expect(result.results?.[0]?.name).toBe('Portal');
-			expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-			expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-				method: 'GET',
-				url: call.path,
-			});
+			expect(mockRequest).toHaveBeenCalledTimes(1);
+			const [config, options] = mockRequest.mock.calls[0]!;
+			expect(config.BASE).toBe('https://api.rawg.io/api');
+			expect(options.method).toBe('GET');
+			expect(options.url).toBe(path);
+			const { id: _id, ...queryFields } = input;
+			expect(options.query).toEqual({ ...queryFields, key: 'rawg_test_key' });
+
+			const results = (result as { results?: unknown[] }).results;
+			if (Array.isArray((body as { results?: unknown }).results)) {
+				expect(results).toHaveLength(1);
+				// Fields beyond the id/name/slug come through.
+				expect(results?.[0]).toEqual(
+					(body as { results: unknown[] }).results[0],
+				);
+				expect(result.next).toBe('https://api.rawg.io/api/games?page=2');
+				expect(result.next_page).toBe(2);
+				expect(JSON.stringify(result)).not.toContain('rawg_test_key');
+			} else {
+				expect(result).toEqual(body);
+			}
 		},
 	);
 
-	it('strips the provider body from an HTTP 401', async () => {
-		const error = new ApiError(
-			{ method: 'GET', url: '/genres' },
-			{
-				url: 'https://api.rawg.io/api/genres',
-				ok: false,
-				status: 401,
-				statusText: 'Unauthorized',
-				body: { error: 'secret body' },
-			},
-			'unauthorized',
+	it('saves games and catalog records to their own tables', async () => {
+		const ctx = context();
+		mockRequest.mockResolvedValueOnce(page([GAME]) as never);
+		await endpointFor('games.list')(ctx, {});
+		expect(ctx.db.games!.upsertByEntityId).toHaveBeenCalledWith(
+			'3498',
+			expect.objectContaining({
+				id: '3498',
+				name: 'Grand Theft Auto V',
+				released: '2013-09-17',
+				metacritic: 92,
+			}),
 		);
-		mockRequest.mockRejectedValue(error);
-		await expect(genresList(context(), {})).rejects.toMatchObject({
-			status: 401,
-			body: undefined,
+		mockRequest.mockResolvedValueOnce(page([ITEM]) as never);
+		await endpointFor('genres.list')(ctx, {});
+		expect(ctx.db.genres!.upsertByEntityId).toHaveBeenCalledWith(
+			'4',
+			expect.objectContaining({ id: '4', name: 'Action' }),
+		);
+		// Game 4 and genre 4 never land in the same table.
+		expect(ctx.db.games!.upsertByEntityId).not.toHaveBeenCalledWith(
+			'4',
+			expect.anything(),
+		);
+		mockRequest.mockResolvedValueOnce(
+			page([{ id: 1, image: 'x.jpg' }]) as never,
+		);
+		await endpointFor('games.screenshots')(ctx, { id: 3498 });
+		for (const store of Object.values(ctx.db)) {
+			expect(store.upsertByEntityId).not.toHaveBeenCalledWith(
+				'1',
+				expect.anything(),
+			);
+		}
+	});
+
+	it('returns the result when saving fails', async () => {
+		const ctx = context();
+		(ctx.db.games!.upsertByEntityId as jest.Mock).mockRejectedValue(
+			new Error('db down'),
+		);
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		mockRequest.mockResolvedValueOnce(page([GAME]) as never);
+		const result = await endpointFor('games.list')(ctx, {});
+		expect(result.count).toBe(1);
+		expect(warn).toHaveBeenCalledWith('[rawg] could not save a games record');
+		warn.mockRestore();
+	});
+
+	it('rejects ids that would change the path and oversize pages', async () => {
+		await expect(
+			endpointFor('games.get')(context(), { id: '../users' }),
+		).rejects.toThrow('Invalid RAWG id or slug');
+		await expect(
+			endpointFor('games.list')(context(), { page_size: 41 }),
+		).rejects.toThrow();
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('rejects a response that is not RAWG data', async () => {
+		mockRequest.mockResolvedValueOnce({ results: 'nope' } as never);
+		await expect(endpointFor('genres.list')(context(), {})).rejects.toThrow();
+	});
+});
+
+describe('page links', () => {
+	it('drops the key and reads the page number', () => {
+		expect(
+			withoutKey('https://api.rawg.io/api/games?key=abc&page=3&search=x'),
+		).toEqual({
+			link: 'https://api.rawg.io/api/games?page=3&search=x',
+			page: 3,
 		});
+		// RAWG's link to page 1 has no page value.
+		expect(withoutKey('https://api.rawg.io/api/games?key=abc')).toEqual({
+			link: 'https://api.rawg.io/api/games',
+			page: 1,
+		});
+		expect(withoutKey(null)).toEqual({ link: null, page: null });
+		expect(withoutKey('not a url')).toEqual({ link: null, page: null });
+	});
+
+	it('leaves non-page bodies alone', () => {
+		const game = { id: 1, name: 'x' };
+		expect(cleanPage(game)).toBe(game);
+		expect(cleanPage(null)).toBeNull();
 	});
 });

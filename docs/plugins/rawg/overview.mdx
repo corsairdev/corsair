@@ -1,17 +1,34 @@
 ---
 title: "RAWG plugin"
 sidebarTitle: "Overview"
-description: "Video game catalog data from the RAWG API, including games, creators, and platforms."
+description: "RAWG video game database: search and filter 900,000+ games, read full game details, achievements, DLCs and editions, series, screenshots, trailers, store links and development teams, and browse genres, platforms, stores, tags, developers, publishers and creators (30 read-only operations)."
 ---
 
 Use **RAWG** through Corsair: one client, typed API calls, local DB sync.
 
-The API key is a query parameter named key. GET /api/genres with no key returned HTTP 401 and the message that the key parameter is not provided. An invalid key also returned HTTP 401. Responses keep id, name, and slug.
+Get a free key at https://rawg.io/apidocs (a RAWG account is needed). The
+free plan is for personal and hobby projects, counts every call against a
+monthly request quota and asks you to credit RAWG with a link wherever its
+data is shown.
+
+- **Ids**: every `get` and game sub-list takes a RAWG id (`3498`) or a slug
+(`grand-theft-auto-v`).
+- **Pages**: lists take `page` and `page_size` (at most 40). Each page
+carries `count`, `next_page` (pass it as `page`; null on the last page)
+and RAWG's `next`/`previous` links with the key removed.
+- **Filters** on `games.list` are comma-separated ids or slugs
+(`genres: "action,indie"`, `platforms: "4,187"`, `dates:
+"2020-01-01,2020-12-31"`, `metacritic: "80,100"`).
+- `games.suggested`, `games.twitch` and `games.youtube` are served to
+RAWG business and enterprise plans only.
+- Every operation only reads (`read`). With a database, games and each
+catalog type (genres, platforms, stores, tags, developers, publishers,
+creators) are kept in their own table with their summary fields.
 
 **What you get:**
 
-- 27 typed API operations
-- 1 synced entity (`records`) for fast `.search()` / `.list()`
+- 30 typed API operations
+- 8 synced entities (`creators`, `developers`, `games`, `genres`, `platforms`, `publishers`, and 2 more) for fast `.search()` / `.list()`
 
 ## Setup
 
@@ -97,11 +114,11 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List genres**
+**`creatorRoles.list`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.rawg.api.genres.list({ page_size: 1 });
+await tenant.rawg.api.creatorRoles.list({});
 ```
 
 
@@ -114,7 +131,7 @@ See the full list on the [API](/plugins/rawg/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.rawg.db.<entity>.search()` and `.list()`: `records`.
+Synced entities support `tenant.rawg.db.<entity>.search()` and `.list()`: `creators`, `developers`, `games`, `genres`, `platforms`, `publishers`, `stores`, `tags`.
 
 See [Database](/plugins/rawg/database) for filters and operators.
 
