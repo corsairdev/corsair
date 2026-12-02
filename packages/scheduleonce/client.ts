@@ -56,29 +56,16 @@ export function oncehubErrorBody(error: Error): {
 }
 
 /**
- * Rebuilds core's ApiError where OnceHub's body needs it, keeping status,
- * redacted request and rate-limit fields:
- * - 401/403: core names these by status text only ("Unauthorized",
- *   "Forbidden"), hiding OnceHub's reason, such as "Your account plan does not
- *   support API access." The reason is added to the message.
- * - 409: the duplicate-name message repeats the webhook name the caller sent,
- *   which can be anything (an email address), so message and body keep only
- *   the error type and the field name.
- * Every other error passes through as core built it.
+ * The 409 duplicate-name message repeats the webhook name the caller sent,
+ * which can be anything (an email address), so core's ApiError is rebuilt
+ * with a message and body that keep only the error type and the field name,
+ * and the same status, redacted request and rate-limit fields. Every other
+ * error passes through as core built it; OnceHub's reason for a 401 or 403
+ * stays readable on `error.body.message`.
  */
-function withOncehubMessage(error: ApiError): ApiError {
-	const { type, param, message: reason } = oncehubErrorBody(error);
-	let message: string;
-	let body: unknown = error.body; // unknown: provider error body
-	if (error.status === 401 || error.status === 403) {
-		if (!reason || error.message.includes(reason)) return error;
-		message = `${error.message}: ${reason}`;
-	} else if (error.status === 409) {
-		message = `Conflict: ${type ?? 'invalid_request_error'}${param ? ` on ${param}` : ''} (a webhook with this name already exists)`;
-		body = { type, param };
-	} else {
-		return error;
-	}
+function withoutEchoedName(error: ApiError): ApiError {
+	if (error.status !== 409) return error;
+	const { type, param } = oncehubErrorBody(error);
 	return new ApiError(
 		error.request,
 		{
@@ -86,9 +73,9 @@ function withOncehubMessage(error: ApiError): ApiError {
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body,
+			body: { type, param },
 		},
-		message,
+		`Conflict: ${type ?? 'invalid_request_error'}${param ? ` on ${param}` : ''} (a webhook with this name already exists)`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -114,6 +101,17 @@ export async function makeScheduleonceRequest<T>(
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
 
+	// A key with a line break or NUL inside it makes fetch's Headers throw a
+	// TypeError that quotes the header value, so it is refused here with a
+	// message that leaves the key out. Surrounding whitespace is trimmed, as
+	// fetch would.
+	const key = apiKey.trim();
+	if (/[\r\n\0]/.test(key)) {
+		throw new Error(
+			'The ScheduleOnce API key contains a line break or NUL character; save it again as a single line.',
+		);
+	}
+
 	// The key travels raw in the API-Key header. TOKEN cannot carry it: core
 	// renders TOKEN as `Authorization: Bearer`, which OnceHub rejects.
 	const config: OpenAPIConfig = {
@@ -121,7 +119,7 @@ export async function makeScheduleonceRequest<T>(
 		VERSION: '2.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		HEADERS: { Accept: 'application/json', 'API-Key': apiKey },
+		HEADERS: { Accept: 'application/json', 'API-Key': key },
 	};
 
 	const requestOptions: ApiRequestOptions = {
@@ -140,7 +138,7 @@ export async function makeScheduleonceRequest<T>(
 			rateLimitConfig: SCHEDULEONCE_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
-		if (error instanceof ApiError) throw withOncehubMessage(error);
+		if (error instanceof ApiError) throw withoutEchoedName(error);
 		throw new ScheduleonceTransportError(method, error);
 	}
 }

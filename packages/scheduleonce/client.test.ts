@@ -27,14 +27,27 @@ function respond(
 async function rejection(
 	promise: Promise<unknown>, // unknown: a rejection can be any value
 ): Promise<Error> {
-	const error = await promise.catch((e: unknown) => e); // unknown: any rejection value
+	const outcome = await promise.then(
+		(value: unknown) => ({ fulfilled: true as const, value }), // unknown: whatever the promise resolved with
+		(error: unknown) => ({ fulfilled: false as const, error }), // unknown: any rejection value
+	);
+	if (outcome.fulfilled) {
+		throw new Error(
+			`expected a rejection, got ${JSON.stringify(outcome.value)}`,
+		);
+	}
+	const { error } = outcome;
 	expect(error).toBeInstanceOf(Error);
 	if (!(error instanceof Error)) throw error;
 	return error;
 }
 
 beforeEach(() => {
-	fetchMock = jest.spyOn(globalThis, 'fetch');
+	// A call with no queued response fails here instead of reaching the real
+	// fetch, so a retry regression can never send a live request.
+	fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+		throw new Error('unmocked fetch: queue a response with respond first');
+	});
 });
 
 afterEach(() => {
@@ -115,7 +128,12 @@ describe('makeScheduleonceRequest', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		if (!(error instanceof ApiError)) throw error;
 		expect(error.status).toBe(401);
-		expect(error.message).toContain('Invalid API key.');
+		// Core's own message; OnceHub's reason stays on the body.
+		expect(error.message).toBe('Unauthorized');
+		expect(error.body).toEqual({
+			type: 'authentication_error',
+			message: 'Invalid API key.',
+		});
 		expect(error.request.method).toBe('GET');
 		expect(oncehubErrorBody(error)).toEqual({
 			type: 'authentication_error',
@@ -156,6 +174,47 @@ describe('makeScheduleonceRequest', () => {
 		const error = await rejection(makeScheduleonceRequest('/users', API_KEY));
 		expect(inspect(error, { depth: 10 })).not.toContain(API_KEY);
 		expect(JSON.stringify(error)).not.toContain(API_KEY);
+	});
+
+	it('lets the plan-gated 403 through as core built it', async () => {
+		respond(
+			{
+				type: 'invalid_request_error',
+				message: 'Your account plan does not support API access.',
+			},
+			403,
+		);
+
+		const error = await rejection(makeScheduleonceRequest('/users', API_KEY));
+		expect(error).toBeInstanceOf(ApiError);
+		if (!(error instanceof ApiError)) throw error;
+		expect(error.status).toBe(403);
+		expect(error.message).toBe('Forbidden');
+		expect(oncehubErrorBody(error).message).toBe(
+			'Your account plan does not support API access.',
+		);
+	});
+
+	it.each(['line\nbreak', 'nul\u0000char', 'cr\rlf'])(
+		'refuses a key with a control character without quoting it (%j)',
+		async (badKey) => {
+			const key = `${API_KEY}-${badKey}`;
+			const error = await rejection(makeScheduleonceRequest('/users', key));
+			expect(error).not.toBeInstanceOf(ScheduleonceTransportError);
+			expect(error.message).toContain('line break or NUL');
+			expect(inspect(error, { depth: 10 })).not.toContain(API_KEY);
+			expect(error.cause).toBeUndefined();
+			expect(fetchMock).not.toHaveBeenCalled();
+		},
+	);
+
+	it('trims whitespace around the key before it goes in the header', async () => {
+		respond({ object: 'list', data: [] }, 200);
+
+		await makeScheduleonceRequest('/users', `  ${API_KEY}\n`);
+
+		const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+		expect(new Headers(init.headers).get('API-Key')).toBe(API_KEY);
 	});
 
 	it('retries a 429 in core before the ApiError reaches the caller', async () => {
