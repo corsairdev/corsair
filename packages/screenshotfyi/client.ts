@@ -59,7 +59,8 @@ function containsKey(value: string, apiKey: string): boolean {
 	try {
 		return decodeURIComponent(value).includes(apiKey);
 	} catch {
-		return false;
+		// A malformed escape can hide a percent-encoded key.
+		return true;
 	}
 }
 

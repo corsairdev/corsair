@@ -83,6 +83,18 @@ describe('screenshotfyi endpoints', () => {
 		expect(result.screenshots).toEqual([]);
 	});
 
+	it('drops an unparseable field before saving a response', async () => {
+		const url = 'https://blob.screenshot.fyi/capture.png';
+		mockRequest.mockResolvedValue({ id: 'sk%5Ftest%', url });
+		const ctx = context();
+		await expect(
+			screenshotsTake(ctx, { url: 'https://example.com' }),
+		).resolves.toEqual({
+			screenshots: [{ url }],
+		});
+		expect(ctx.db.screenshots.upsertByEntityId).not.toHaveBeenCalled();
+	});
+
 	it('accepts the documented URL-only response without persisting the URL', async () => {
 		const url = 'https://blob.screenshot.fyi/capture.png';
 		mockRequest.mockResolvedValue({ url });
