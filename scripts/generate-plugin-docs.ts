@@ -66,6 +66,11 @@ type PluginDocsFile = {
 	 * Accepts bare hostnames or full URLs; `www.` is stripped.
 	 */
 	domain?: string;
+	/**
+	 * The vendor's developer docs, an https URL. Shown as a "Docs" link on the
+	 * plugin's corsair.dev page (see scripts/plugin-docs-urls.ts).
+	 */
+	docsUrl?: string;
 	/** Markdown inserted after the intro paragraph on the overview page. */
 	overviewNote?: string;
 	/**
@@ -826,6 +831,21 @@ function validatePluginDocsConfig(
 			}
 		} catch {
 			errors.push(`${prefix}: domain "${domain}" is not a valid hostname`);
+		}
+	}
+
+	const docsUrl = docsConfig.docsUrl;
+	if (docsUrl !== undefined) {
+		let ok = false;
+		try {
+			ok =
+				typeof docsUrl === 'string' &&
+				new URL(docsUrl.trim()).protocol === 'https:';
+		} catch {
+			ok = false;
+		}
+		if (!ok) {
+			errors.push(`${prefix}: docsUrl "${docsUrl}" is not an https URL`);
 		}
 	}
 
