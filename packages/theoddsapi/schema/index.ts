@@ -1,6 +1,6 @@
-import { OddsEventEntity } from './database';
+import { OddsEventEntity, OddsSportEntity } from './database';
 
 export const TheOddsApiSchema = {
 	version: '1.0.0',
-	entities: { events: OddsEventEntity },
+	entities: { sports: OddsSportEntity, events: OddsEventEntity },
 } as const;

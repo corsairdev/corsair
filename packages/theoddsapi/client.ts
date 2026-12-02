@@ -1,102 +1,78 @@
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
-import { OddsEventEntity } from './schema/database';
 
 export const ODDS_API_BASE = 'https://api.the-odds-api.com';
 
-const NO_TRANSPORT_RETRIES: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
+const CONFIG: OpenAPIConfig = {
+	BASE: ODDS_API_BASE,
+	VERSION: '4',
+	WITH_CREDENTIALS: false,
+	CREDENTIALS: 'omit',
+	HEADERS: { Accept: 'application/json' },
 };
 
-function config(): OpenAPIConfig {
-	return {
-		BASE: ODDS_API_BASE,
-		VERSION: '4',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		HEADERS: { Accept: 'application/json' },
-	};
-}
-
+/** One path value: a sport key or event id, never a path of its own. */
 export function segment(value: string): string {
 	if (!value || value.includes('/') || value === '.' || value === '..') {
-		throw new Error('Invalid path segment');
+		throw new Error('Invalid sport key or event id');
 	}
 	return encodeURIComponent(value);
 }
 
+/**
+ * One GET through core's transport, which retries a 429 (The Odds API's
+ * per-second limit) three times honouring Retry-After and throws `ApiError`
+ * with the status. The key is the `apiKey` query value; core redacts
+ * `apiKey` from the URL and query it keeps on `ApiError`.
+ */
 export async function oddsRequest(
 	apiKey: string | undefined,
-	url: string,
+	path: string,
+	query: Record<string, string | number | boolean> = {},
 ): Promise<unknown> {
-	const joiner = url.includes('?') ? '&' : '?';
-	const requestOptions: ApiRequestOptions = {
-		method: 'GET',
-		url: `${url}${joiner}apiKey=${encodeURIComponent(apiKey ?? '')}`,
-	};
 	try {
-		return await request(config(), requestOptions, {
-			rateLimitConfig: NO_TRANSPORT_RETRIES,
+		return await request<unknown>(CONFIG, {
+			method: 'GET',
+			url: path,
+			query: { ...query, apiKey: apiKey ?? '' },
 		});
 	} catch (error) {
-		if (error instanceof ApiError) {
-			throw Object.assign(error, {
-				body: undefined,
-				request: undefined,
-				url: '',
-				statusText: '',
-				stack: '',
-			});
-		}
-		throw error;
+		throw error instanceof ApiError ? withReason(error) : error;
 	}
 }
 
-function text(value: unknown): string | undefined {
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
-}
-
-function recordOf(value: Record<string, unknown>) {
-	const id = text(value.id) ?? text(value.key);
-	if (!id) return undefined;
-	const row = {
-		id,
-		sportKey: text(value.sport_key) ?? text(value.key),
-		homeTeam: text(value.home_team),
-		awayTeam: text(value.away_team),
-	};
-	const parsed = OddsEventEntity.safeParse(row);
-	return parsed.success ? parsed.data : undefined;
-}
-
-export function toPublicResult(body: unknown): {
-	events: {
-		id: string;
-		sportKey?: string;
-		homeTeam?: string;
-		awayTeam?: string;
-	}[];
-} {
-	const list = Array.isArray(body)
-		? body
-		: body &&
-				typeof body === 'object' &&
-				Array.isArray((body as { data?: unknown }).data)
-			? (body as { data: unknown[] }).data
-			: body && typeof body === 'object'
-				? [body]
-				: [];
-	const events = list
-		.filter((item) => item && typeof item === 'object')
-		.map((item) => recordOf(item as Record<string, unknown>))
-		.filter((item): item is NonNullable<typeof item> => item !== undefined);
-	return { events };
+/**
+ * Core's message is the bare status text ("Unauthorized"). The Odds API's
+ * body says why (`{ message, error_code }`: OUT_OF_USAGE_CREDITS,
+ * HISTORICAL_UNAVAILABLE_ON_FREE_USAGE_PLAN, INVALID_MARKET...), so the
+ * error is rebuilt with that reason. Status, rate-limit fields, the
+ * (already redacted) request and the body are kept as they were.
+ */
+export function withReason(error: ApiError): ApiError {
+	const body: unknown = error.body;
+	const fields =
+		body && typeof body === 'object' && !Array.isArray(body)
+			? (body as Record<string, unknown>)
+			: {};
+	const reason = [fields.message, fields.error_code]
+		.filter((part): part is string => typeof part === 'string' && !!part)
+		.join(' ');
+	if (!reason) return error;
+	return new ApiError(
+		error.request,
+		{
+			url: error.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: error.body,
+		},
+		`The Odds API ${error.status}: ${reason.slice(0, 300)}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
 }

@@ -1,319 +1,123 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
-import type { z } from 'zod';
-import { oddsRequest, segment, toPublicResult } from '../client';
+import { oddsRequest, segment } from '../client';
 import type { TheOddsApiContext } from '../context';
-import { OddsEventEntity } from '../schema/database';
-import type { OddsResult } from './types';
-import {
-	EventsListInputSchema,
-	EventsMarketsInputSchema,
-	EventsOddsInputSchema,
-	OddsGetInputSchema,
-	OddsLegacyInputSchema,
-	OddsResultSchema,
-	ParticipantsListInputSchema,
-	ScoresGetInputSchema,
-	SportsListInputSchema,
+import { OddsEventEntity, OddsSportEntity } from '../schema/database';
+import type {
+	TheOddsApiEndpointInputs,
+	TheOddsApiEndpointOutputs,
+	TheOddsApiOperationId,
 } from './types';
+import { EndpointInputSchemas, EndpointOutputSchemas } from './types';
 
-export const sportsList: CorsairEndpoint<
-	TheOddsApiContext,
-	z.infer<typeof SportsListInputSchema>,
-	OddsResult
-> = async (ctx, input) => {
-	const parsed = SportsListInputSchema.parse(input);
-	let url = '/v4/sports';
-	const result = OddsResultSchema.parse(
-		toPublicResult(await oddsRequest(ctx.key, url)),
-	);
-	const table = ctx.database ? ctx.db.events : undefined;
-	if (table) {
-		for (const row of result.events) {
-			const parsedRow = OddsEventEntity.safeParse(row);
-			if (!parsedRow.success) continue;
-			try {
-				await table.upsertByEntityId(parsedRow.data.id, parsedRow.data);
-			} catch {
-				console.warn('Failed to save Odds API event');
-			}
-		}
-	}
-	await logEventFromContext(
-		ctx,
-		'theoddsapi.sports.list',
-		{ count: result.events.length },
-		'completed',
-	);
-	return result;
+type Route = {
+	/** Path; `{sport}` and `{eventId}` are filled from the input. */
+	path: string;
+	/** Which local table the response's records go to. */
+	save?: 'sports' | 'events';
 };
 
-export const oddsGet: CorsairEndpoint<
-	TheOddsApiContext,
-	z.infer<typeof OddsGetInputSchema>,
-	OddsResult
-> = async (ctx, input) => {
-	const parsed = OddsGetInputSchema.parse(input);
-	let url = '/v4/sports/{sport}/odds';
-	url = url.replace('{sport}', segment(String(parsed['sport'])));
-	const query = new URLSearchParams();
-	if (parsed['regions'] !== undefined)
-		query.set('regions', String(parsed['regions']));
-	if (parsed['markets'] !== undefined)
-		query.set('markets', String(parsed['markets']));
-	if (parsed['oddsFormat'] !== undefined)
-		query.set('oddsFormat', String(parsed['oddsFormat']));
-	if (parsed['dateFormat'] !== undefined)
-		query.set('dateFormat', String(parsed['dateFormat']));
-	if (parsed['eventIds'] !== undefined)
-		query.set('eventIds', String(parsed['eventIds']));
-	if (parsed['bookmakers'] !== undefined)
-		query.set('bookmakers', String(parsed['bookmakers']));
-	const qs = query.toString();
-	if (qs) url = `${url}?${qs}`;
-	const result = OddsResultSchema.parse(
-		toPublicResult(await oddsRequest(ctx.key, url)),
-	);
-	const table = ctx.database ? ctx.db.events : undefined;
-	if (table) {
-		for (const row of result.events) {
-			const parsedRow = OddsEventEntity.safeParse(row);
-			if (!parsedRow.success) continue;
-			try {
-				await table.upsertByEntityId(parsedRow.data.id, parsedRow.data);
-			} catch {
-				console.warn('Failed to save Odds API event');
-			}
-		}
-	}
-	await logEventFromContext(
-		ctx,
-		'theoddsapi.odds.get',
-		{ count: result.events.length },
-		'completed',
-	);
-	return result;
-};
+/** Every route (all GET), from https://the-odds-api.com/liveapi/guides/v4/. */
+export const ODDS_ROUTES = {
+	'sports.list': { path: '/v4/sports', save: 'sports' },
+	'odds.get': { path: '/v4/sports/{sport}/odds', save: 'events' },
+	'scores.get': { path: '/v4/sports/{sport}/scores', save: 'events' },
+	'events.list': { path: '/v4/sports/{sport}/events', save: 'events' },
+	'events.odds': { path: '/v4/sports/{sport}/events/{eventId}/odds' },
+	'events.markets': { path: '/v4/sports/{sport}/events/{eventId}/markets' },
+	'participants.list': { path: '/v4/sports/{sport}/participants' },
+	'historical.odds': { path: '/v4/historical/sports/{sport}/odds' },
+	'historical.events': { path: '/v4/historical/sports/{sport}/events' },
+	'historical.eventOdds': {
+		path: '/v4/historical/sports/{sport}/events/{eventId}/odds',
+	},
+	'historical.eventMarkets': {
+		path: '/v4/historical/sports/{sport}/events/{eventId}/markets',
+	},
+	// v3 takes the sport as a query value.
+	'odds.legacy': { path: '/v3/odds' },
+} as const satisfies Record<TheOddsApiOperationId, Route>;
 
-export const scoresGet: CorsairEndpoint<
-	TheOddsApiContext,
-	z.infer<typeof ScoresGetInputSchema>,
-	OddsResult
-> = async (ctx, input) => {
-	const parsed = ScoresGetInputSchema.parse(input);
-	let url = '/v4/sports/{sport}/scores';
-	url = url.replace('{sport}', segment(String(parsed['sport'])));
-	const query = new URLSearchParams();
-	if (parsed['daysFrom'] !== undefined)
-		query.set('daysFrom', String(parsed['daysFrom']));
-	const qs = query.toString();
-	if (qs) url = `${url}?${qs}`;
-	const result = OddsResultSchema.parse(
-		toPublicResult(await oddsRequest(ctx.key, url)),
-	);
-	const table = ctx.database ? ctx.db.events : undefined;
-	if (table) {
-		for (const row of result.events) {
-			const parsedRow = OddsEventEntity.safeParse(row);
-			if (!parsedRow.success) continue;
-			try {
-				await table.upsertByEntityId(parsedRow.data.id, parsedRow.data);
-			} catch {
-				console.warn('Failed to save Odds API event');
-			}
-		}
-	}
-	await logEventFromContext(
-		ctx,
-		'theoddsapi.scores.get',
-		{ count: result.events.length },
-		'completed',
-	);
-	return result;
-};
+const PATH_FIELDS = ['sport', 'eventId'] as const;
 
-export const eventsList: CorsairEndpoint<
-	TheOddsApiContext,
-	z.infer<typeof EventsListInputSchema>,
-	OddsResult
-> = async (ctx, input) => {
-	const parsed = EventsListInputSchema.parse(input);
-	let url = '/v4/sports/{sport}/events';
-	url = url.replace('{sport}', segment(String(parsed['sport'])));
-	const result = OddsResultSchema.parse(
-		toPublicResult(await oddsRequest(ctx.key, url)),
-	);
-	const table = ctx.database ? ctx.db.events : undefined;
-	if (table) {
-		for (const row of result.events) {
-			const parsedRow = OddsEventEntity.safeParse(row);
-			if (!parsedRow.success) continue;
-			try {
-				await table.upsertByEntityId(parsedRow.data.id, parsedRow.data);
-			} catch {
-				console.warn('Failed to save Odds API event');
-			}
+async function save(
+	ctx: TheOddsApiContext,
+	table: 'sports' | 'events',
+	body: unknown,
+): Promise<void> {
+	if (!ctx.database || !Array.isArray(body)) return;
+	const store = ctx.db[table];
+	if (!store) return;
+	for (const item of body) {
+		if (!item || typeof item !== 'object') continue;
+		// `unknown` values: each row is checked by its entity schema.
+		const record = item as Record<string, unknown>;
+		const parsed =
+			table === 'sports'
+				? OddsSportEntity.safeParse({ ...record, id: record.key })
+				: OddsEventEntity.safeParse(record);
+		if (!parsed.success) continue;
+		try {
+			await store.upsertByEntityId(parsed.data.id, parsed.data);
+		} catch {
+			// The API result is still returned; only the local copy is missed.
+			console.warn(`[theoddsapi] could not save a ${table} record`);
 		}
 	}
-	await logEventFromContext(
-		ctx,
-		'theoddsapi.events.list',
-		{ count: result.events.length },
-		'completed',
-	);
-	return result;
-};
+}
 
-export const eventsOdds: CorsairEndpoint<
+function oddsOperation<Id extends TheOddsApiOperationId>(
+	id: Id,
+): CorsairEndpoint<
 	TheOddsApiContext,
-	z.infer<typeof EventsOddsInputSchema>,
-	OddsResult
-> = async (ctx, input) => {
-	const parsed = EventsOddsInputSchema.parse(input);
-	let url = '/v4/sports/{sport}/events/{eventId}/odds';
-	url = url.replace('{sport}', segment(String(parsed['sport'])));
-	url = url.replace('{eventId}', segment(String(parsed['eventId'])));
-	const query = new URLSearchParams();
-	if (parsed['regions'] !== undefined)
-		query.set('regions', String(parsed['regions']));
-	if (parsed['markets'] !== undefined)
-		query.set('markets', String(parsed['markets']));
-	if (parsed['oddsFormat'] !== undefined)
-		query.set('oddsFormat', String(parsed['oddsFormat']));
-	if (parsed['dateFormat'] !== undefined)
-		query.set('dateFormat', String(parsed['dateFormat']));
-	if (parsed['bookmakers'] !== undefined)
-		query.set('bookmakers', String(parsed['bookmakers']));
-	const qs = query.toString();
-	if (qs) url = `${url}?${qs}`;
-	const result = OddsResultSchema.parse(
-		toPublicResult(await oddsRequest(ctx.key, url)),
-	);
-	const table = ctx.database ? ctx.db.events : undefined;
-	if (table) {
-		for (const row of result.events) {
-			const parsedRow = OddsEventEntity.safeParse(row);
-			if (!parsedRow.success) continue;
-			try {
-				await table.upsertByEntityId(parsedRow.data.id, parsedRow.data);
-			} catch {
-				console.warn('Failed to save Odds API event');
+	TheOddsApiEndpointInputs[Id],
+	TheOddsApiEndpointOutputs[Id]
+> {
+	const route: Route = ODDS_ROUTES[id];
+	return async (ctx, input) => {
+		// `unknown` values: each operation's fields differ; they were just validated.
+		const fields = EndpointInputSchemas[id].parse(input ?? {}) as Record<
+			string,
+			string | number | boolean | undefined
+		>;
+		let path = route.path;
+		const query: Record<string, string | number | boolean> = {};
+		for (const [name, value] of Object.entries(fields)) {
+			if (value === undefined) continue;
+			const placeholder = `{${name}}`;
+			if (
+				(PATH_FIELDS as readonly string[]).includes(name) &&
+				path.includes(placeholder)
+			) {
+				path = path.replace(placeholder, segment(String(value)));
+			} else {
+				query[name] = value;
 			}
 		}
-	}
-	await logEventFromContext(
-		ctx,
-		'theoddsapi.events.odds',
-		{ count: result.events.length },
-		'completed',
-	);
-	return result;
-};
+		const body = await oddsRequest(ctx.key, path, query);
+		const result = EndpointOutputSchemas[id].parse(
+			body,
+		) as TheOddsApiEndpointOutputs[Id];
+		if (route.save) await save(ctx, route.save, result);
+		await logEventFromContext(
+			ctx,
+			`theoddsapi.${id}`,
+			{ count: Array.isArray(result) ? result.length : 1 },
+			'completed',
+		);
+		return result;
+	};
+}
 
-export const eventsMarkets: CorsairEndpoint<
-	TheOddsApiContext,
-	z.infer<typeof EventsMarketsInputSchema>,
-	OddsResult
-> = async (ctx, input) => {
-	const parsed = EventsMarketsInputSchema.parse(input);
-	let url = '/v4/sports/{sport}/events/{eventId}/markets';
-	url = url.replace('{sport}', segment(String(parsed['sport'])));
-	url = url.replace('{eventId}', segment(String(parsed['eventId'])));
-	const query = new URLSearchParams();
-	if (parsed['regions'] !== undefined)
-		query.set('regions', String(parsed['regions']));
-	const qs = query.toString();
-	if (qs) url = `${url}?${qs}`;
-	const result = OddsResultSchema.parse(
-		toPublicResult(await oddsRequest(ctx.key, url)),
-	);
-	const table = ctx.database ? ctx.db.events : undefined;
-	if (table) {
-		for (const row of result.events) {
-			const parsedRow = OddsEventEntity.safeParse(row);
-			if (!parsedRow.success) continue;
-			try {
-				await table.upsertByEntityId(parsedRow.data.id, parsedRow.data);
-			} catch {
-				console.warn('Failed to save Odds API event');
-			}
-		}
-	}
-	await logEventFromContext(
-		ctx,
-		'theoddsapi.events.markets',
-		{ count: result.events.length },
-		'completed',
-	);
-	return result;
-};
-
-export const participantsList: CorsairEndpoint<
-	TheOddsApiContext,
-	z.infer<typeof ParticipantsListInputSchema>,
-	OddsResult
-> = async (ctx, input) => {
-	const parsed = ParticipantsListInputSchema.parse(input);
-	let url = '/v4/sports/{sport}/participants';
-	url = url.replace('{sport}', segment(String(parsed['sport'])));
-	const result = OddsResultSchema.parse(
-		toPublicResult(await oddsRequest(ctx.key, url)),
-	);
-	const table = ctx.database ? ctx.db.events : undefined;
-	if (table) {
-		for (const row of result.events) {
-			const parsedRow = OddsEventEntity.safeParse(row);
-			if (!parsedRow.success) continue;
-			try {
-				await table.upsertByEntityId(parsedRow.data.id, parsedRow.data);
-			} catch {
-				console.warn('Failed to save Odds API event');
-			}
-		}
-	}
-	await logEventFromContext(
-		ctx,
-		'theoddsapi.participants.list',
-		{ count: result.events.length },
-		'completed',
-	);
-	return result;
-};
-
-export const oddsLegacy: CorsairEndpoint<
-	TheOddsApiContext,
-	z.infer<typeof OddsLegacyInputSchema>,
-	OddsResult
-> = async (ctx, input) => {
-	const parsed = OddsLegacyInputSchema.parse(input);
-	let url = '/v3/odds';
-	const query = new URLSearchParams();
-	if (parsed['sport'] !== undefined)
-		query.set('sport', String(parsed['sport']));
-	if (parsed['region'] !== undefined)
-		query.set('region', String(parsed['region']));
-	const qs = query.toString();
-	if (qs) url = `${url}?${qs}`;
-	const result = OddsResultSchema.parse(
-		toPublicResult(await oddsRequest(ctx.key, url)),
-	);
-	const table = ctx.database ? ctx.db.events : undefined;
-	if (table) {
-		for (const row of result.events) {
-			const parsedRow = OddsEventEntity.safeParse(row);
-			if (!parsedRow.success) continue;
-			try {
-				await table.upsertByEntityId(parsedRow.data.id, parsedRow.data);
-			} catch {
-				console.warn('Failed to save Odds API event');
-			}
-		}
-	}
-	await logEventFromContext(
-		ctx,
-		'theoddsapi.odds.legacy',
-		{ count: result.events.length },
-		'completed',
-	);
-	return result;
-};
+export const sportsList = oddsOperation('sports.list');
+export const oddsGet = oddsOperation('odds.get');
+export const scoresGet = oddsOperation('scores.get');
+export const eventsList = oddsOperation('events.list');
+export const eventsOdds = oddsOperation('events.odds');
+export const eventsMarkets = oddsOperation('events.markets');
+export const participantsList = oddsOperation('participants.list');
+export const historicalOdds = oddsOperation('historical.odds');
+export const historicalEvents = oddsOperation('historical.events');
+export const historicalEventOdds = oddsOperation('historical.eventOdds');
+export const historicalEventMarkets = oddsOperation('historical.eventMarkets');
+export const oddsLegacy = oddsOperation('odds.legacy');
