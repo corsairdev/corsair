@@ -138,9 +138,10 @@ export function createSemrushRoute<
 				? { success: true }
 				: response;
 		const parsedOutput = outputSchema.safeParse(value);
+		if (!parsedOutput.success) {
+			throw new SemrushValidationError('output', operation, parsedOutput.error);
+		}
 		await logEventFromContext(ctx, operation, {}, 'completed');
-		return (
-			parsedOutput.success ? parsedOutput.data : value
-		) as z.output<TOutputSchema>;
+		return parsedOutput.data as z.output<TOutputSchema>;
 	};
 }

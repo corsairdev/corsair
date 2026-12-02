@@ -182,7 +182,7 @@ describe('Semrush v4 extended areas at the fetch boundary', () => {
 		});
 	});
 
-	it('returns a response that differs from the documented example as received', async () => {
+	it('rejects a response whose fields have the wrong type, without logging completion', async () => {
 		const odd = { meta: { success: true }, data: 'unexpected-shape' };
 		fetchMock.mockResolvedValueOnce(jsonResponse(odd));
 		await expect(
@@ -192,7 +192,48 @@ describe('Semrush v4 extended areas at the fetch boundary', () => {
 				date_from: '2026-01',
 				date_to: '2026-03',
 			}),
-		).resolves.toEqual(odd);
+		).rejects.toBeInstanceOf(SemrushValidationError);
+		expect(mockLogEvent).not.toHaveBeenCalled();
+	});
+
+	it('accepts null and missing response fields', async () => {
+		fetchMock.mockResolvedValueOnce(
+			jsonResponse({ meta: { success: true }, data: [{ category: null }] }),
+		);
+		await expect(
+			handlerFor('trafficMarket.domainCategories')(ctx, { domain: 'a.com' }),
+		).resolves.toEqual({ meta: { success: true }, data: [{ category: null }] });
+	});
+
+	it('takes cid or place IDs for Map Rank Tracker heatmap and metrics', async () => {
+		const base = { campaign_id: 'c1', keywordId: 'k1' };
+		await expect(
+			handlerFor('mapRankTracker.metrics')(ctx, base),
+		).rejects.toBeInstanceOf(SemrushValidationError);
+		await expect(
+			handlerFor('mapRankTracker.heatmap')(ctx, {
+				...base,
+				reportDate: '2026-11-01',
+				cid: '',
+			}),
+		).rejects.toBeInstanceOf(SemrushValidationError);
+		expect(fetchMock).not.toHaveBeenCalled();
+		fetchMock.mockImplementation(async () =>
+			jsonResponse({ meta: { success: true } }),
+		);
+		await handlerFor('mapRankTracker.metrics')(ctx, {
+			...base,
+			place_ids: 'p1',
+		});
+		await handlerFor('mapRankTracker.heatmap')(ctx, {
+			...base,
+			reportDate: '2026-11-01',
+			cid: '123',
+		});
+		const urls = fetchMock.mock.calls.map(([u]) => new URL(String(u)));
+		expect(urls[0]?.searchParams.get('place_ids')).toBe('p1');
+		expect(urls[0]?.searchParams.has('cid')).toBe(false);
+		expect(urls[1]?.searchParams.get('cid')).toBe('123');
 	});
 
 	it('surfaces API errors with status and without the key or query', async () => {

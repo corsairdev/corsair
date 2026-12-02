@@ -1450,40 +1450,47 @@ export const LocalGbpListPostsOutputSchema = z.lazy(() =>
 );
 
 // POST /local/v1/google-business-profile/posts
-export const LocalGbpCreatePostInputSchema = z.object({
-	location_id: z
-		.string()
-		.describe('Unique identifier of the location associated with the post.'),
-	status: z
-		.string()
-		.describe(
-			'Status of the post after creation. Supported values: DRAFT, SCHEDULED, TO_SEND.',
-		),
-	content: z
-		.string()
-		.optional()
-		.describe(
-			'Text content of the post. Either content or image_urls must be specified.',
-		),
-	image_urls: z
-		.array(z.string())
-		.optional()
-		.describe(
-			'List of URLs for images included in the post. Either content or image_urls must be specified. Max. is 1.',
-		),
-	call_to_action: z
-		.record(z.string(), z.unknown())
-		.optional()
-		.describe(
-			'The Call to Action object with the button configuration for the post.',
-		),
-	scheduled_date: z
-		.string()
-		.optional()
-		.describe(
-			'Date and time in UTC when the post is scheduled to be published in the "YYYY-MM-DDThh:mm:ss" format (for example, "2024-05-11T00:28:38"). Required if status is SCHEDULED; must be null otherwise.',
-		),
-});
+export const LocalGbpCreatePostInputSchema = z
+	.object({
+		location_id: z
+			.string()
+			.describe('Unique identifier of the location associated with the post.'),
+		status: z
+			.string()
+			.describe(
+				'Status of the post after creation. Supported values: DRAFT, SCHEDULED, TO_SEND.',
+			),
+		content: z
+			.string()
+			.optional()
+			.describe(
+				'Text content of the post. Either content or image_urls must be specified.',
+			),
+		image_urls: z
+			.array(z.string())
+			.optional()
+			.describe(
+				'List of URLs for images included in the post. Either content or image_urls must be specified. Max. is 1.',
+			),
+		call_to_action: z
+			.record(z.string(), z.unknown())
+			.optional()
+			.describe(
+				'The Call to Action object with the button configuration for the post.',
+			),
+		scheduled_date: z
+			.string()
+			.optional()
+			.describe(
+				'Date and time in UTC when the post is scheduled to be published in the "YYYY-MM-DDThh:mm:ss" format (for example, "2024-05-11T00:28:38"). Required if status is SCHEDULED; must be null otherwise.',
+			),
+	})
+	.refine(
+		(v) => [v.content, v.image_urls].some((x) => x !== undefined && x !== ''),
+		{
+			message: 'Provide content or image_urls',
+		},
+	);
 export const LocalGbpCreatePostOutputSchema = z.lazy(() =>
 	z.looseObject({
 		meta: z
@@ -1514,49 +1521,56 @@ export const LocalGbpCreatePostOutputSchema = z.lazy(() =>
 );
 
 // PATCH /local/v1/google-business-profile/posts/:post_id
-export const LocalGbpUpdatePostInputSchema = z.object({
-	post_id: SemrushPathSegmentSchema.describe(
-		'Unique identifier of the post to update.',
-	),
-	update_mask: z
-		.array(z.string())
-		.describe(
-			'List of fields to be updated. Supported values: status, content, image_urls, call_to_action, call_to_action.type, call_to_action.url, scheduled_date.',
+export const LocalGbpUpdatePostInputSchema = z
+	.object({
+		post_id: SemrushPathSegmentSchema.describe(
+			'Unique identifier of the post to update.',
 		),
-	location_id: z
-		.string()
-		.describe('Unique identifier of the location associated with the post.'),
-	status: z
-		.string()
-		.optional()
-		.describe(
-			'New status of the post. Supported values: DRAFT, SCHEDULED, TO_SEND.',
-		),
-	content: z
-		.string()
-		.optional()
-		.describe(
-			'Text content of the post. Either content or image_urls must be specified.',
-		),
-	image_urls: z
-		.array(z.string())
-		.optional()
-		.describe(
-			'List of URLs for images included in the post. Either content or image_urls must be specified. Max. is 1.',
-		),
-	call_to_action: z
-		.record(z.string(), z.unknown())
-		.optional()
-		.describe(
-			'The Call to Action object with the button configuration for the post.',
-		),
-	scheduled_date: z
-		.string()
-		.optional()
-		.describe(
-			'Date and time in UTC when the post is scheduled to be published in the "YYYY-MM-DDThh:mm:ss" format (for example, "2024-05-11T00:28:38"). Required if status is SCHEDULED; must be null otherwise.',
-		),
-});
+		update_mask: z
+			.array(z.string())
+			.describe(
+				'List of fields to be updated. Supported values: status, content, image_urls, call_to_action, call_to_action.type, call_to_action.url, scheduled_date.',
+			),
+		location_id: z
+			.string()
+			.describe('Unique identifier of the location associated with the post.'),
+		status: z
+			.string()
+			.optional()
+			.describe(
+				'New status of the post. Supported values: DRAFT, SCHEDULED, TO_SEND.',
+			),
+		content: z
+			.string()
+			.optional()
+			.describe(
+				'Text content of the post. Either content or image_urls must be specified.',
+			),
+		image_urls: z
+			.array(z.string())
+			.optional()
+			.describe(
+				'List of URLs for images included in the post. Either content or image_urls must be specified. Max. is 1.',
+			),
+		call_to_action: z
+			.record(z.string(), z.unknown())
+			.optional()
+			.describe(
+				'The Call to Action object with the button configuration for the post.',
+			),
+		scheduled_date: z
+			.string()
+			.optional()
+			.describe(
+				'Date and time in UTC when the post is scheduled to be published in the "YYYY-MM-DDThh:mm:ss" format (for example, "2024-05-11T00:28:38"). Required if status is SCHEDULED; must be null otherwise.',
+			),
+	})
+	.refine(
+		(v) => [v.content, v.image_urls].some((x) => x !== undefined && x !== ''),
+		{
+			message: 'Provide content or image_urls',
+		},
+	);
 export const LocalGbpUpdatePostOutputSchema = z.lazy(() =>
 	z.looseObject({
 		meta: z

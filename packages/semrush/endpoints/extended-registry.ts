@@ -1307,9 +1307,9 @@ export const semrushExtendedEndpointMeta = {
 			'Returns the review auto-reply settings configured for a specific location.',
 	},
 	'localReviews.updateAutoReplyConfig': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Replaces the review auto-reply settings for a specific location. Omitted body parameters are reset to their default values.',
+			'Replaces the review auto-reply settings for a specific location. Omitted body parameters are reset to their default values. With reply_to_positive_reviews or reply_to_negative_reviews on, Semrush publishes public replies to new reviews.',
 	},
 	'localGbp.listCategories': {
 		riskLevel: 'read',

@@ -259,21 +259,29 @@ export const MapRankTrackerKeywordStatusesOutputSchema = z.lazy(() =>
 );
 
 // GET /map-rank-tracker/v0/campaigns/:campaignId/heatmap
-export const MapRankTrackerHeatmapInputSchema = z.object({
-	campaign_id: SemrushPathSegmentSchema.describe('Unique ID of the campaign.'),
-	keywordId: z.string().describe('Unique ID of the keyword.'),
-	cid: z
-		.string()
-		.describe('Business ID. Either cid or placeIds must be specified.'),
-	placeIds: z
-		.string()
-		.describe(
-			'List of unique place IDs associated with the business. Either cid or placeIds must be specified.',
+export const MapRankTrackerHeatmapInputSchema = z
+	.object({
+		campaign_id: SemrushPathSegmentSchema.describe(
+			'Unique ID of the campaign.',
 		),
-	reportDate: z
-		.string()
-		.describe('Date for which the heatmap report is generated.'),
-});
+		keywordId: z.string().describe('Unique ID of the keyword.'),
+		cid: z
+			.string()
+			.optional()
+			.describe('Business ID. Either cid or placeIds must be specified.'),
+		placeIds: z
+			.string()
+			.optional()
+			.describe(
+				'List of unique place IDs associated with the business. Either cid or placeIds must be specified.',
+			),
+		reportDate: z
+			.string()
+			.describe('Date for which the heatmap report is generated.'),
+	})
+	.refine((v) => [v.cid, v.placeIds].some((x) => x !== undefined && x !== ''), {
+		message: 'Provide cid or placeIds',
+	});
 export const MapRankTrackerHeatmapOutputSchema = z.lazy(() =>
 	z.looseObject({
 		meta: z
@@ -314,22 +322,33 @@ export const MapRankTrackerHeatmapOutputSchema = z.lazy(() =>
 );
 
 // GET /map-rank-tracker/v0/campaigns/:campaignId/metrics
-export const MapRankTrackerMetricsInputSchema = z.object({
-	campaign_id: SemrushPathSegmentSchema.describe('Unique ID of the campaign.'),
-	keywordId: z
-		.string()
-		.describe(
-			'Unique ID of the keyword. If you provide an incorrect keywordId, you will get the default values for average position (21) and share of voice (0).',
+export const MapRankTrackerMetricsInputSchema = z
+	.object({
+		campaign_id: SemrushPathSegmentSchema.describe(
+			'Unique ID of the campaign.',
 		),
-	cid: z
-		.string()
-		.describe('Business ID. Either cid or placeIds must be specified.'),
-	place_ids: z
-		.string()
-		.describe(
-			'List of unique place IDs associated with the business. Either cid or placeIds must be specified.',
-		),
-});
+		keywordId: z
+			.string()
+			.describe(
+				'Unique ID of the keyword. If you provide an incorrect keywordId, you will get the default values for average position (21) and share of voice (0).',
+			),
+		cid: z
+			.string()
+			.optional()
+			.describe('Business ID. Either cid or placeIds must be specified.'),
+		place_ids: z
+			.string()
+			.optional()
+			.describe(
+				'List of unique place IDs associated with the business. Either cid or placeIds must be specified.',
+			),
+	})
+	.refine(
+		(v) => [v.cid, v.place_ids].some((x) => x !== undefined && x !== ''),
+		{
+			message: 'Provide cid or place_ids',
+		},
+	);
 export const MapRankTrackerMetricsOutputSchema = z.lazy(() =>
 	z.looseObject({
 		meta: z

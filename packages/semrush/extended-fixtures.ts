@@ -5577,7 +5577,7 @@ export const extendedFixtures = [
 				preferred_language_code: 'ENGLISH',
 			},
 		},
-		risk: 'write',
+		risk: 'destructive',
 	},
 	{
 		name: 'localGbp.listCategories',
@@ -5814,10 +5814,11 @@ export const extendedFixtures = [
 		path: '/local/v1/google-business-profile/posts',
 		pathParams: {},
 		queryKeys: [],
-		bodyKeys: ['location_id', 'status'],
+		bodyKeys: ['location_id', 'status', 'content'],
 		input: {
 			location_id: 'location_id-1',
 			status: 'example',
+			content: 'example',
 		},
 		response: {
 			meta: {
@@ -5849,11 +5850,12 @@ export const extendedFixtures = [
 			post_id: 'post_id',
 		},
 		queryKeys: ['update_mask'],
-		bodyKeys: ['location_id'],
+		bodyKeys: ['location_id', 'content'],
 		input: {
 			post_id: 'post_id-1',
 			update_mask: ['example'],
 			location_id: 'location_id-1',
+			content: 'example',
 		},
 		response: {
 			meta: {
@@ -6245,13 +6247,12 @@ export const extendedFixtures = [
 		pathParams: {
 			campaign_id: 'campaignId',
 		},
-		queryKeys: ['keywordId', 'cid', 'placeIds', 'reportDate'],
+		queryKeys: ['keywordId', 'cid', 'reportDate'],
 		bodyKeys: [],
 		input: {
 			campaign_id: 'campaign_id-1',
 			keywordId: 'keywordId-1',
 			cid: 'cid-1',
-			placeIds: 'example',
 			reportDate: 'example',
 		},
 		response: {
@@ -6301,13 +6302,12 @@ export const extendedFixtures = [
 		pathParams: {
 			campaign_id: 'campaignId',
 		},
-		queryKeys: ['keywordId', 'cid', 'place_ids'],
+		queryKeys: ['keywordId', 'cid'],
 		bodyKeys: [],
 		input: {
 			campaign_id: 'campaign_id-1',
 			keywordId: 'keywordId-1',
 			cid: 'cid-1',
-			place_ids: 'example',
 		},
 		response: {
 			meta: {
