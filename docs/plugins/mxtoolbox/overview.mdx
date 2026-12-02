@@ -1,17 +1,17 @@
 ---
 title: "MXToolbox plugin"
 sidebarTitle: "Overview"
-description: "MXToolbox DNS, email, blacklist, and network lookups. Check details are not stored."
+description: "MXToolbox DNS, email authentication, blacklist and network lookups, plus the monitors and usage of an MXToolbox account."
 ---
 
 Use **MXToolbox** through Corsair: one client, typed API calls, local DB sync.
 
-The API key is the Authorization header value, not a Bearer token. GET /api/v1/Usage with no key returned HTTP 400 and the message that an API key is required. Check details are not stored.
+Get the API key at mxtoolbox.com &gt; Account &gt; API. It is a UUID sent as the plain Authorization header (no Bearer). Limits are per day and reset at 00:00 UTC: a Free key has 64 DNS lookups a day. Network lookups (blacklist, http, https, ping, smtp, tcp, trace) use a separate network quota: on 12-02 a Free key ran blacklist, ping and trace but got 429 for http, https, smtp and tcp. Monitors need a paid plan. When a quota runs out MXToolbox answers HTTP 429 "API limit exceeded"; the plugin does not retry it. Every lookup returns the full result: passed, warning, failed and timed-out checks, the records found (Information) and the DNS transcript. The local database keeps only the counts per command and argument, and the monitors list.
 
 **What you get:**
 
-- 13 typed API operations
-- 1 synced entity (`lookups`) for fast `.search()` / `.list()`
+- 27 typed API operations
+- 2 synced entities (`lookups`, `monitors`) for fast `.search()` / `.list()`
 
 ## Setup
 
@@ -97,11 +97,11 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**Check usage**
+**Find the mail servers of a domain**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.mxtoolbox.api.usage.get({});
+await tenant.mxtoolbox.api.lookup.mx({ argument: 'example.com' });
 ```
 
 
@@ -114,7 +114,7 @@ See the full list on the [API](/plugins/mxtoolbox/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.mxtoolbox.db.<entity>.search()` and `.list()`: `lookups`.
+Synced entities support `tenant.mxtoolbox.db.<entity>.search()` and `.list()`: `lookups`, `monitors`.
 
 See [Database](/plugins/mxtoolbox/database) for filters and operators.
 

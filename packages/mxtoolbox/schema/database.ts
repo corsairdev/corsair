@@ -1,10 +1,30 @@
 import { z } from 'zod';
 
-/** A lookup id. Passed and failed check details are not stored. */
+/**
+ * The latest result of one lookup, keyed by `command:argument`
+ * (e.g. `mx:example.com`). Only the counts and time are stored, not the check
+ * details or transcript.
+ */
 export const MxLookupEntity = z.object({
 	id: z.string().min(1),
-	failed: z.number().int().nonnegative().optional(),
-	passed: z.number().int().nonnegative().optional(),
+	command: z.string(),
+	argument: z.string(),
+	failed: z.number().int().nonnegative(),
+	warnings: z.number().int().nonnegative(),
+	passed: z.number().int().nonnegative(),
+	timeouts: z.number().int().nonnegative(),
+	timeRecorded: z.string().optional(),
 });
-
 export type MxLookupEntity = z.infer<typeof MxLookupEntity>;
+
+/** A monitor on the account, keyed by MonitorUID. */
+export const MxMonitorEntity = z.object({
+	id: z.string().min(1),
+	name: z.string().optional(),
+	actionString: z.string().optional(),
+	lastTransition: z.string().optional(),
+	failing: z.number().int().nonnegative(),
+	warnings: z.number().int().nonnegative(),
+	tags: z.array(z.string()),
+});
+export type MxMonitorEntity = z.infer<typeof MxMonitorEntity>;

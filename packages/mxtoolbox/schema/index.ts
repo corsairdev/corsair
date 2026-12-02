@@ -1,6 +1,6 @@
-import { MxLookupEntity } from './database';
+import { MxLookupEntity, MxMonitorEntity } from './database';
 
 export const MxtoolboxSchema = {
 	version: '1.0.0',
-	entities: { lookups: MxLookupEntity },
+	entities: { lookups: MxLookupEntity, monitors: MxMonitorEntity },
 } as const;

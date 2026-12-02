@@ -1,14 +1,12 @@
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
-import { MxLookupEntity } from './schema/database';
+import type { z } from 'zod';
 
 export const MX_API_BASE = 'https://api.mxtoolbox.com';
 
-const NO_TRANSPORT_RETRIES: RateLimitConfig = {
+// Every MXToolbox 429 is the daily quota ("API limit exceeded"), which resets
+// at 00:00 UTC, so a retry can't succeed (PLUGIN_PR_RULES R8).
+const NO_QUOTA_RETRIES: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 0,
 	initialRetryDelay: 0,
@@ -16,74 +14,83 @@ const NO_TRANSPORT_RETRIES: RateLimitConfig = {
 	headerNames: { retryAfter: 'retry-after' },
 };
 
-function config(apiKey: string | undefined): OpenAPIConfig {
-	return {
-		BASE: MX_API_BASE,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		HEADERS: {
-			Accept: 'application/json',
-			Authorization: apiKey ?? '',
+/**
+ * MXToolbox answers errors with a bare JSON string, e.g. "Command is not
+ * allowed - arin", and one of them repeats the API key ("The AlertGroup for
+ * ApiKey <key> could not be loaded."). Unknown routes get an HTML page.
+ * Rebuild core's ApiError with that text (key removed, HTML dropped), keeping
+ * status and retryAfter so core's 429 handling still works.
+ */
+function sanitizeError(
+	error: ApiError,
+	options: ApiRequestOptions,
+	key: string,
+): ApiError {
+	const path = options.url.split('?')[0] ?? '';
+	let detail =
+		typeof error.body === 'string' && !error.body.trimStart().startsWith('<')
+			? error.body.trim().slice(0, 300)
+			: '';
+	if (key) detail = detail.split(key).join('[api key]');
+	return new ApiError(
+		{ method: options.method, url: path },
+		{
+			url: path,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: detail || undefined,
 		},
-	};
+		`MXToolbox request failed (HTTP ${error.status})${detail ? `: ${detail}` : ''}`,
+		{ retryAfter: error.retryAfter },
+	);
 }
 
-function strip(error: unknown): never {
-	if (error instanceof ApiError) {
-		throw Object.assign(error, {
-			body: undefined,
-			request: undefined,
-			url: '',
-			statusText: '',
-			stack: '',
-		});
-	}
-	throw error;
-}
-
-export async function mxRequest(
-	apiKey: string | undefined,
+export async function mxRequest<Output>(
+	key: string,
 	url: string,
-): Promise<unknown> {
-	const requestOptions: ApiRequestOptions = { method: 'GET', url };
+	query: Record<string, string | undefined>,
+	output: z.ZodType<Output>,
+): Promise<Output> {
+	const options: ApiRequestOptions = {
+		method: 'GET',
+		url,
+		query: Object.fromEntries(
+			Object.entries(query).filter(([, value]) => value !== undefined),
+		),
+	};
+	let response: unknown;
 	try {
-		return await request(config(apiKey), requestOptions, {
-			rateLimitConfig: NO_TRANSPORT_RETRIES,
-		});
+		response = await request<unknown>(
+			{
+				BASE: MX_API_BASE,
+				VERSION: '1',
+				WITH_CREDENTIALS: false,
+				CREDENTIALS: 'omit',
+				TIMEOUT: 60_000,
+				HEADERS: {
+					Accept: 'application/json',
+					...(key ? { Authorization: key } : {}),
+				},
+			},
+			options,
+			{ rateLimitConfig: NO_QUOTA_RETRIES },
+		);
 	} catch (error) {
-		strip(error);
+		if (error instanceof ApiError) throw sanitizeError(error, options, key);
+		throw error;
 	}
+	const parsed = output.safeParse(response);
+	if (!parsed.success) {
+		throw new Error(`MXToolbox returned an unexpected response for ${url}`);
+	}
+	return parsed.data;
 }
 
-function text(value: unknown): string | undefined {
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
-}
-
-function count(value: unknown): number | undefined {
-	return Array.isArray(value) ? value.length : undefined;
-}
-
-function recordOf(value: Record<string, unknown>) {
-	const id =
-		text(value.UID) ?? text(value.uid) ?? text(value.ID) ?? text(value.id);
-	if (!id) return undefined;
-	const row = { id, failed: count(value.Failed), passed: count(value.Passed) };
-	const parsed = MxLookupEntity.safeParse(row);
-	return parsed.success ? parsed.data : undefined;
-}
-
-export function toPublicResult(body: unknown): {
-	lookups: { id: string; failed?: number; passed?: number }[];
-} {
-	const list = Array.isArray(body)
-		? body
-		: body && typeof body === 'object'
-			? [body]
-			: [];
-	const lookups = list
-		.filter((item) => item && typeof item === 'object' && !Array.isArray(item))
-		.map((item) => recordOf(item as Record<string, unknown>))
-		.filter((item): item is NonNullable<typeof item> => item !== undefined);
-	return { lookups };
+/** Path segment for an id the caller passes (monitor UIDs). */
+export function segment(value: string): string {
+	if (!value || value.includes('/') || value === '.' || value === '..') {
+		throw new Error('Invalid path segment');
+	}
+	return encodeURIComponent(value);
 }

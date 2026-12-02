@@ -1,216 +1,239 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { z } from 'zod';
-import { mxRequest, toPublicResult } from '../client';
+import { mxRequest, segment } from '../client';
 import type { MxtoolboxContext } from '../context';
-import { MxLookupEntity } from '../schema/database';
-import type { MxResult } from './types';
+import { MxLookupEntity, MxMonitorEntity } from '../schema/database';
+import type { LookupCommand, LookupResult, Monitor } from './types';
 import {
-	LookupInputSchema,
-	MonitorStatusInputSchema,
-	MxResultSchema,
+	LookupArgumentInputSchema,
+	LookupDkimInputSchema,
+	LookupResultSchema,
+	LookupRunInputSchema,
+	LookupTcpInputSchema,
+	MonitorListSchema,
+	MonitorsGetInputSchema,
+	MonitorsListInputSchema,
+	TagListSchema,
 	UsageGetInputSchema,
+	UsageSchema,
 } from './types';
 
-async function persist(ctx: MxtoolboxContext, event: string, result: MxResult) {
-	const table = ctx.database ? ctx.db.lookups : undefined;
-	if (table) {
-		for (const row of result.lookups) {
-			const parsedRow = MxLookupEntity.safeParse(row);
-			if (!parsedRow.success) continue;
-			try {
-				await table.upsertByEntityId(parsedRow.data.id, parsedRow.data);
-			} catch {
-				console.warn('Failed to save MXToolbox lookup');
-			}
+const count = (value: unknown) => (Array.isArray(value) ? value.length : 0);
+const text = (value: unknown) =>
+	typeof value === 'string' && value.length > 0 ? value : undefined;
+
+async function saveLookup(
+	ctx: MxtoolboxContext,
+	command: string,
+	argument: string,
+	result: LookupResult,
+) {
+	const table = ctx.database ? ctx.db?.lookups : undefined;
+	if (!table) return;
+	const row = MxLookupEntity.safeParse({
+		id: `${command}:${argument}`,
+		command,
+		argument,
+		failed: count(result.Failed),
+		warnings: count(result.Warnings),
+		passed: count(result.Passed),
+		timeouts: count(result.Timeouts),
+		timeRecorded: text(result.TimeRecorded),
+	});
+	if (!row.success) return;
+	try {
+		await table.upsertByEntityId(row.data.id, row.data);
+	} catch {
+		console.warn('Failed to save MXToolbox lookup');
+	}
+}
+
+async function saveMonitors(ctx: MxtoolboxContext, monitors: Monitor[]) {
+	const table = ctx.database ? ctx.db?.monitors : undefined;
+	if (!table) return;
+	for (const monitor of monitors) {
+		const id = text(monitor.MonitorUID);
+		if (!id) continue;
+		const row = MxMonitorEntity.safeParse({
+			id,
+			name: text(monitor.Name),
+			actionString: text(monitor.ActionString),
+			lastTransition: text(monitor.LastTransition),
+			failing: count(monitor.Failing),
+			warnings: count(monitor.Warnings),
+			tags: (monitor.Tags ?? [])
+				.map((tag) => text(tag.Name))
+				.filter((name): name is string => name !== undefined),
+		});
+		if (!row.success) continue;
+		try {
+			await table.upsertByEntityId(row.data.id, row.data);
+		} catch {
+			console.warn('Failed to save MXToolbox monitor');
 		}
 	}
+}
+
+async function runLookup(
+	ctx: MxtoolboxContext,
+	command: LookupCommand,
+	argument: string,
+	port: string | undefined,
+): Promise<LookupResult> {
+	const result = await mxRequest(
+		ctx.key,
+		`/api/v1/Lookup/${command}/`,
+		{ argument, port },
+		LookupResultSchema,
+	);
+	await saveLookup(ctx, command, argument, result);
 	await logEventFromContext(
 		ctx,
-		`mxtoolbox.${event}`,
-		{ count: result.lookups.length },
+		`mxtoolbox.lookup.${command}`,
+		{
+			failed: count(result.Failed),
+			warnings: count(result.Warnings),
+			passed: count(result.Passed),
+		},
 		'completed',
 	);
 	return result;
 }
 
+type LookupEndpoint<Input extends z.ZodTypeAny> = CorsairEndpoint<
+	MxtoolboxContext,
+	z.infer<Input>,
+	LookupResult
+>;
+
+/** An endpoint for one command that takes a domain or IP as `argument`. */
+function lookupFor(
+	command: LookupCommand,
+): LookupEndpoint<typeof LookupArgumentInputSchema> {
+	return async (ctx, input) => {
+		const parsed = LookupArgumentInputSchema.parse(input);
+		return runLookup(ctx, command, parsed.argument, parsed.port);
+	};
+}
+
+export const lookupRun: LookupEndpoint<typeof LookupRunInputSchema> = async (
+	ctx,
+	input,
+) => {
+	const parsed = LookupRunInputSchema.parse(input);
+	return runLookup(ctx, parsed.command, parsed.argument, parsed.port);
+};
+
+export const lookupA = lookupFor('a');
+export const lookupAaaa = lookupFor('aaaa');
+export const lookupArin = lookupFor('arin');
+export const lookupAsn = lookupFor('asn');
+export const lookupBimi = lookupFor('bimi');
+export const lookupBlacklist = lookupFor('blacklist');
+export const lookupDmarc = lookupFor('dmarc');
+export const lookupDns = lookupFor('dns');
+export const lookupHttp = lookupFor('http');
+export const lookupHttps = lookupFor('https');
+export const lookupMtaSts = lookupFor('mta-sts');
+export const lookupMx = lookupFor('mx');
+export const lookupPing = lookupFor('ping');
+export const lookupPtr = lookupFor('ptr');
+export const lookupSmtp = lookupFor('smtp');
+export const lookupSoa = lookupFor('soa');
+export const lookupSpf = lookupFor('spf');
+export const lookupTlsrpt = lookupFor('tlsrpt');
+export const lookupTrace = lookupFor('trace');
+export const lookupTxt = lookupFor('txt');
+
+export const lookupDkim: LookupEndpoint<typeof LookupDkimInputSchema> = async (
+	ctx,
+	input,
+) => {
+	const parsed = LookupDkimInputSchema.parse(input);
+	return runLookup(
+		ctx,
+		'dkim',
+		`${parsed.domain}:${parsed.selector}`,
+		undefined,
+	);
+};
+
+export const lookupTcp: LookupEndpoint<typeof LookupTcpInputSchema> = async (
+	ctx,
+	input,
+) => {
+	const parsed = LookupTcpInputSchema.parse(input);
+	return runLookup(ctx, 'tcp', parsed.argument, parsed.port);
+};
+
 export const usageGet: CorsairEndpoint<
 	MxtoolboxContext,
 	z.infer<typeof UsageGetInputSchema>,
-	MxResult
+	z.infer<typeof UsageSchema>
 > = async (ctx, input) => {
 	UsageGetInputSchema.parse(input);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, '/api/v1/Usage')),
-	);
-	return persist(ctx, 'usage.get', result);
+	const result = await mxRequest(ctx.key, '/api/v1/Usage', {}, UsageSchema);
+	await logEventFromContext(ctx, 'mxtoolbox.usage.get', {}, 'completed');
+	return result;
 };
 
-export const monitorStatus: CorsairEndpoint<
+export const monitorsList: CorsairEndpoint<
 	MxtoolboxContext,
-	z.infer<typeof MonitorStatusInputSchema>,
-	MxResult
+	z.infer<typeof MonitorsListInputSchema>,
+	z.infer<typeof MonitorListSchema>
 > = async (ctx, input) => {
-	const parsed = MonitorStatusInputSchema.parse(input);
-	const query = new URLSearchParams();
-	if (parsed.command !== undefined) query.set('command', parsed.command);
-	if (parsed.name !== undefined) query.set('name', parsed.name);
-	if (parsed.tag !== undefined) query.set('tag', parsed.tag);
-	const qs = query.toString();
-	const result = MxResultSchema.parse(
-		toPublicResult(
-			await mxRequest(
-				ctx.key,
-				qs ? `/api/v1/Monitor?${qs}` : '/api/v1/Monitor',
-			),
-		),
+	const parsed = MonitorsListInputSchema.parse(input);
+	const result = await mxRequest(
+		ctx.key,
+		'/api/v1/Monitor',
+		{ command: parsed.command, name: parsed.name, tag: parsed.tag },
+		MonitorListSchema,
 	);
-	return persist(ctx, 'monitor.status', result);
+	await saveMonitors(ctx, result);
+	await logEventFromContext(
+		ctx,
+		'mxtoolbox.monitors.list',
+		{ count: result.length },
+		'completed',
+	);
+	return result;
 };
-export const lookupHttp: CorsairEndpoint<
+
+export const monitorsGet: CorsairEndpoint<
 	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
+	z.infer<typeof MonitorsGetInputSchema>,
+	z.infer<typeof MonitorListSchema>
 > = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, `/api/v1/Lookup/http/?${query}`)),
+	const parsed = MonitorsGetInputSchema.parse(input);
+	const result = await mxRequest(
+		ctx.key,
+		`/api/v1/Monitor/${segment(parsed.monitorUid)}`,
+		{},
+		MonitorListSchema,
 	);
-	return persist(ctx, 'lookup.http', result);
+	await saveMonitors(ctx, result);
+	await logEventFromContext(ctx, 'mxtoolbox.monitors.get', {}, 'completed');
+	return result;
 };
-export const lookupBimi: CorsairEndpoint<
+
+export const monitorsListTags: CorsairEndpoint<
 	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
+	z.infer<typeof MonitorsGetInputSchema>,
+	z.infer<typeof TagListSchema>
 > = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, `/api/v1/Lookup/bimi/?${query}`)),
+	const parsed = MonitorsGetInputSchema.parse(input);
+	const result = await mxRequest(
+		ctx.key,
+		`/api/v1/Monitor/${segment(parsed.monitorUid)}/Tag`,
+		{},
+		TagListSchema,
 	);
-	return persist(ctx, 'lookup.bimi', result);
-};
-export const lookupBlacklist: CorsairEndpoint<
-	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
-> = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(
-			await mxRequest(ctx.key, `/api/v1/Lookup/blacklist/?${query}`),
-		),
+	await logEventFromContext(
+		ctx,
+		'mxtoolbox.monitors.listTags',
+		{ count: result.length },
+		'completed',
 	);
-	return persist(ctx, 'lookup.blacklist', result);
-};
-export const lookupDkim: CorsairEndpoint<
-	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
-> = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, `/api/v1/Lookup/dkim/?${query}`)),
-	);
-	return persist(ctx, 'lookup.dkim', result);
-};
-export const lookupDmarc: CorsairEndpoint<
-	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
-> = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, `/api/v1/Lookup/dmarc/?${query}`)),
-	);
-	return persist(ctx, 'lookup.dmarc', result);
-};
-export const lookupDns: CorsairEndpoint<
-	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
-> = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, `/api/v1/Lookup/dns/?${query}`)),
-	);
-	return persist(ctx, 'lookup.dns', result);
-};
-export const lookupMtaSts: CorsairEndpoint<
-	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
-> = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(
-			await mxRequest(ctx.key, `/api/v1/Lookup/mta-sts/?${query}`),
-		),
-	);
-	return persist(ctx, 'lookup.mtaSts', result);
-};
-export const lookupMx: CorsairEndpoint<
-	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
-> = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, `/api/v1/Lookup/mx/?${query}`)),
-	);
-	return persist(ctx, 'lookup.mx', result);
-};
-export const lookupSpf: CorsairEndpoint<
-	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
-> = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, `/api/v1/Lookup/spf/?${query}`)),
-	);
-	return persist(ctx, 'lookup.spf', result);
-};
-export const lookupPing: CorsairEndpoint<
-	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
-> = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, `/api/v1/Lookup/ping/?${query}`)),
-	);
-	return persist(ctx, 'lookup.ping', result);
-};
-export const lookupSmtp: CorsairEndpoint<
-	MxtoolboxContext,
-	z.infer<typeof LookupInputSchema>,
-	MxResult
-> = async (ctx, input) => {
-	const parsed = LookupInputSchema.parse(input);
-	const query = new URLSearchParams({ argument: parsed.argument });
-	if (parsed.port !== undefined) query.set('port', parsed.port);
-	const result = MxResultSchema.parse(
-		toPublicResult(await mxRequest(ctx.key, `/api/v1/Lookup/smtp/?${query}`)),
-	);
-	return persist(ctx, 'lookup.smtp', result);
+	return result;
 };
