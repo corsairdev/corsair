@@ -367,6 +367,7 @@ export const BaseProviders = [
 	'griptape',
 	'grist',
 	'groqcloud',
+	'gtmetrix',
 	'gumroad',
 	'habitica',
 	'hackernews',
@@ -1215,6 +1216,7 @@ export const ProviderDisplayNames = {
 	griptape: 'Griptape',
 	grist: 'Grist',
 	groqcloud: 'GroqCloud',
+	gtmetrix: 'GTmetrix',
 	gumroad: 'Gumroad',
 	habitica: 'Habitica',
 	hackernews: 'Hacker News',
@@ -2070,6 +2072,7 @@ export type AllProviders =
 	| 'griptape'
 	| 'grist'
 	| 'groqcloud'
+	| 'gtmetrix'
 	| 'gumroad'
 	| 'habitica'
 	| 'hackernews'
