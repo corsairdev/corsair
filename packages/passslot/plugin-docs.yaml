@@ -1,19 +1,25 @@
 displayName: PassSlot
-description: PassSlot wallet templates, pass types, passes, and scanners. Scanner tokens are not stored.
+description: Manage PassSlot Wallet passes, templates, pass types, scanners, and related assets.
 domain: passslot.com
 recommendedAuth: api_key
 overviewNote: |
-  The app key is HTTP Basic username with an empty password. GET /v1/templates with no key returned HTTP 401 with an empty body. Scanner tokens, pins, and emails are not stored.
+  Create an app key in the PassSlot dashboard. Use a full-access app key for scanner operations. Corsair sends the app key as the HTTP Basic username with an empty password.
+
+  PassSlot sends signed events for passes, device registrations, and scans. For webhook routing, store the subscription's signing secret with keys.set_webhook_signature and forward the raw request body. PassSlot verifies a new webhook URL by sending a signed webhook.verify event. If you host the callback, return the validationToken from Corsair's webhook result as the plain-text HTTP 200 body for this challenge.
+
+  Pass and image downloads return base64 data and the provider's content type. The records table stores only an ID and optional name under resource-specific keys. Scanner authorization tokens and pins are omitted from results.
 examples:
   read:
     path: templates.list
-    title: List templates
+    title: List Wallet templates
     args: {}
 apiNotes:
-  templates.list: |
-    GET /v1/templates.
+  passes.list: |
+    Lists passes across all pass types. The provider does not document pagination for this route.
+  passes.createFromTemplateWithImages: |
+    Provide template values and optional PNG images encoded as base64. PassSlot expects named multipart fields for the JSON values and each image.
   scanners.create: |
-    POST /v1/scanners. type is PassVerifier or Browser.
+    Choose PassVerifier or Browser. If fullAccess is false, include allowedTemplates with numeric template IDs.
 apiExamples:
   templates.list:
     call: "{}"

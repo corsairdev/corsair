@@ -22,6 +22,12 @@ describe('passslot error handlers', () => {
 			maxRetries: 0,
 		});
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(httpError(429))).toBe(true);
+		expect(
+			await errorHandlers.RATE_LIMIT_ERROR.handler(httpError(429)),
+		).toEqual({ maxRetries: 0 });
+		expect(errorHandlers.AUTH_ERROR.match(httpError(403))).toBe(true);
+		expect(errorHandlers.AUTH_ERROR.match(httpError(500))).toBe(false);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(httpError(500))).toBe(false);
 		expect(errorHandlers.DEFAULT.match(new Error('x'))).toBe(true);
 	});
 });
