@@ -57,7 +57,7 @@ const CORSAIR = {
 	builtIns:
 		'Files, memories every agent shares, to-dos and your own Postgres, plus synced knowledge bases you search in one go.',
 	skills:
-		'Skills kept in your own GitHub repo, which every agent on the URL can load; routines that run on a schedule or when something happens.',
+		'Skills kept in your own GitHub repo, which agents load on any path not in Read mode; routines that run on a schedule or when something happens.',
 	approvals:
 		'A mode per path: Read, Cautious (the default: deletes wait for your approval), Strict (every write waits) or Open.',
 	open: "Runs on the Corsair SDK, open source under Apache 2.0; the hosted service is Corsair's.",
