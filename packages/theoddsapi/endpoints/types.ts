@@ -113,7 +113,7 @@ export const LegacyOddsSchema = z
 					sport_nice: Text,
 					teams: z.array(z.string()).nullable().optional(),
 					home_team: Text,
-					commence_time: z.number().nullable().optional(),
+					commence_time: Time, // Unix seconds, or ISO with dateFormat: iso
 					sites_count: z.number().nullable().optional(),
 					sites: z
 						.array(z.record(z.string(), z.unknown()))

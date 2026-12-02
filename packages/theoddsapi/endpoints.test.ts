@@ -316,6 +316,23 @@ describe('theoddsapi endpoints', () => {
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
+	it('reads legacy commence times in either date format', async () => {
+		for (const commence_time of [1765130400, '2025-12-07T18:00:00Z']) {
+			const body = {
+				success: true,
+				data: [{ id: 'e1', sport_key: 'basketball_nba', commence_time }],
+			};
+			mockRequest.mockResolvedValueOnce(body as never);
+			expect(
+				await endpointFor('odds.legacy')(context(), {
+					sport: 'basketball_nba',
+					region: 'us',
+					dateFormat: typeof commence_time === 'string' ? 'iso' : 'unix',
+				}),
+			).toEqual(body);
+		}
+	});
+
 	it('rejects a response that is not odds data', async () => {
 		mockRequest.mockResolvedValueOnce({ message: 'nope' } as never);
 		await expect(endpointFor('sports.list')(context(), {})).rejects.toThrow();
