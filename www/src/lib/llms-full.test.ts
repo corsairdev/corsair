@@ -55,8 +55,30 @@ describe('portableTextToMarkdown', () => {
 		]);
 		assert.equal(
 			md,
-			'1. one\n2. two\n  - nested\n3. three\n\nBetween\n\n1. again',
+			'1. one\n2. two\n   - nested\n3. three\n\nBetween\n\n1. again',
 		);
+	});
+
+	it('indents a nested item to the text of its parent', () => {
+		const md = portableTextToMarkdown([
+			...Array.from({ length: 10 }, (_, i) =>
+				block(`item ${i + 1}`, { listItem: 'number', level: 1 }),
+			),
+			block('under ten', { listItem: 'bullet', level: 2 }),
+			block('deeper', { listItem: 'bullet', level: 3 }),
+		]);
+		assert.ok(md.endsWith('10. item 10\n    - under ten\n      - deeper'));
+	});
+
+	it('fences a block that is all inline code over several lines', () => {
+		const md = portableTextToMarkdown([
+			{
+				_type: 'block',
+				style: 'normal',
+				children: [{ text: 'HTTP/1.1 200 OK\n\n{ "id": 1 }', marks: ['code'] }],
+			},
+		]);
+		assert.equal(md, '```\nHTTP/1.1 200 OK\n\n{ "id": 1 }\n```');
 	});
 
 	it('writes code blocks and image text, skips empty blocks', () => {
@@ -204,6 +226,43 @@ describe('inline marks', () => {
 
 	it('fences inline code that holds a backtick', () => {
 		assert.equal(inline([{ text: 'a`b', marks: ['code'] }]), '`` a`b ``');
+	});
+
+	it('escapes literal text that markdown would read as syntax', () => {
+		assert.equal(
+			inline([{ text: 'Use <tenantId> here.' }]),
+			'Use \\<tenantId> here.',
+		);
+		assert.equal(
+			inline([{ text: 'a*b*c `x` _y_' }]),
+			'a\\*b\\*c \\`x\\` \\_y\\_',
+		);
+		assert.equal(inline([{ text: '[a](b)' }]), '[a\\](b)');
+		assert.equal(
+			inline([{ text: '# not a heading\n1. not a list\n- or this' }]),
+			'\\# not a heading\n1\\. not a list\n\\- or this',
+		);
+	});
+
+	it('leaves code, word underscores and plain punctuation alone', () => {
+		assert.equal(
+			inline([{ text: '<tenantId> a*b', marks: ['code'] }]),
+			'`<tenantId> a*b`',
+		);
+		const plain = 'Set channel_id, 5 < 6, [ ] done, and $9.99 - fine.';
+		assert.equal(inline([{ text: plain }]), plain);
+	});
+
+	it('emphasizes whole words and parts of words', () => {
+		assert.equal(
+			inline([
+				{ text: 'pre' },
+				{ text: 'fix', marks: ['em'] },
+				{ text: 'ed, ' },
+				{ text: 'always', marks: ['em'] },
+			]),
+			'pre*fix*ed, *always*',
+		);
 	});
 
 	it('keeps a soft line break inside a heading or quote', () => {

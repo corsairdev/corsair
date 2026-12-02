@@ -55,6 +55,35 @@ function longestBacktickRun(text: string): number {
 	return Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
 }
 
+/**
+ * Escapes what markdown would read as syntax in ordinary text: `<tenantId>` as
+ * a tag, `*` and edge `_` as emphasis, a backtick as code. Underscores inside a
+ * word (`channel_id`) and lone brackets are literal already and stay readable.
+ */
+function escapeText(text: string): string {
+	return text
+		.replace(/\\(?=[!-/:-@[-`{-~])|[*`]|<(?=[A-Za-z/!?])/g, '\\$&')
+		.replace(/(?<![\p{L}\p{N}_])_|_(?![\p{L}\p{N}_])/gu, '\\_')
+		.replace(/\](?=[([:])/g, '\\]');
+}
+
+/** Escapes a line start that would turn a paragraph into a heading, list or quote. */
+function escapeLineStarts(text: string): string {
+	return text
+		.replace(
+			/^(\s*)(#{1,6}(?=\s|$)|[-+](?=\s|$)|>|=+$|-{3,}$|~{3,})/gm,
+			'$1\\$2',
+		)
+		.replace(/^(\s*\d{1,9})([.)])(?=\s|$)/gm, '$1\\$2');
+}
+
+// A fence one backtick longer than any run inside the code, so a code sample
+// that itself shows a fence can't close this one.
+function codeFence(code: string, language = ''): string {
+	const fence = '`'.repeat(Math.max(3, longestBacktickRun(code) + 1));
+	return `${fence}${language}\n${code}\n${fence}`;
+}
+
 // Outermost first. A link goes outside code (a link inside code shows as raw
 // markdown), and neighbouring spans that share a mark are wrapped once.
 const MARK_LAYERS = ['link', 'strong', 'em', 'code'] as const;
@@ -65,7 +94,11 @@ function spansToMarkdown(
 	layers: readonly (typeof MARK_LAYERS)[number][] = MARK_LAYERS,
 ): string {
 	const [layer, ...inner] = layers;
-	if (!layer) return spans.map((span) => span.text ?? '').join('');
+	if (!layer) {
+		const text = spans.map((span) => span.text ?? '').join('');
+		// Every span here shares its marks; text in a code span is literal.
+		return spans[0]?.marks?.includes('code') ? text : escapeText(text);
+	}
 
 	const valueOf = (span: Span): string | undefined => {
 		const marks = span.marks ?? [];
@@ -94,7 +127,7 @@ function spansToMarkdown(
 			return wrap(text, (t) => {
 				if (layer === 'link') return `[${t}](${value})`;
 				if (layer === 'strong') return `**${t}**`;
-				if (layer === 'em') return `_${t}_`;
+				if (layer === 'em') return `*${t}*`;
 				return codeSpan(t);
 			});
 		})
@@ -112,23 +145,22 @@ const HEADINGS: Record<string, string> = {
 export function portableTextToMarkdown(blocks: PortableBlock[]): string {
 	const out: string[] = [];
 	let numbers: number[] = [];
+	// markerWidths[i]: columns a list marker at depth i + 1 takes. A nested item
+	// has to start under its parent's text to belong to it.
+	let markerWidths: number[] = [];
 	let inList = false;
 
 	for (const block of blocks) {
 		if (!block.listItem) {
 			numbers = [];
+			markerWidths = [];
 			inList = false;
 		}
 
 		if (block._type === 'codeBlock') {
 			if (!block.code) continue;
 			const title = block.filename ? `${block.filename}:\n\n` : '';
-			// A fence one backtick longer than any run inside the code, so a code
-			// sample that itself shows a fence can't close this one.
-			const fence = '`'.repeat(Math.max(3, longestBacktickRun(block.code) + 1));
-			out.push(
-				`${title}${fence}${block.language ?? ''}\n${block.code}\n${fence}`,
-			);
+			out.push(title + codeFence(block.code, block.language ?? ''));
 			continue;
 		}
 		if (block._type === 'image') {
@@ -138,6 +170,22 @@ export function portableTextToMarkdown(blocks: PortableBlock[]): string {
 		}
 		if (block._type !== 'block') continue;
 
+		// A block that is all inline code over several lines is a code sample; a
+		// blank line would end the code span.
+		const spans = (block.children ?? []).filter((span) => span.text?.trim());
+		const literal = (block.children ?? [])
+			.map((span) => span.text ?? '')
+			.join('')
+			.trim();
+		if (
+			!block.listItem &&
+			literal.includes('\n') &&
+			spans.every((span) => span.marks?.includes('code'))
+		) {
+			out.push(codeFence(literal));
+			continue;
+		}
+
 		const text = spansToMarkdown(
 			block.children ?? [],
 			block.markDefs ?? [],
@@ -146,13 +194,17 @@ export function portableTextToMarkdown(blocks: PortableBlock[]): string {
 
 		if (block.listItem) {
 			const depth = Math.max(1, block.level ?? 1);
-			const indent = '  '.repeat(depth - 1);
 			numbers = numbers.slice(0, depth);
+			markerWidths = markerWidths.slice(0, depth - 1);
+			const indent = ' '.repeat(
+				markerWidths.reduce((sum, width) => sum + (width ?? 0), 0),
+			);
 			let bullet = '-';
 			if (block.listItem === 'number') {
 				numbers[depth - 1] = (numbers[depth - 1] ?? 0) + 1;
 				bullet = `${numbers[depth - 1]}.`;
 			}
+			markerWidths[depth - 1] = bullet.length + 1;
 			// Consecutive list items stay in one list: no blank line between them.
 			const line = `${indent}${bullet} ${text}`;
 			if (inList) out[out.length - 1] += `\n${line}`;
@@ -165,8 +217,8 @@ export function portableTextToMarkdown(blocks: PortableBlock[]): string {
 		// A soft line break would end a heading early or drop out of a quote.
 		if (heading) out.push(`${heading} ${text.replace(/\s*\n\s*/g, ' ')}`);
 		else if (block.style === 'blockquote')
-			out.push(`> ${text.replace(/\n/g, '\n> ')}`);
-		else out.push(text);
+			out.push(`> ${escapeLineStarts(text).replace(/\n/g, '\n> ')}`);
+		else out.push(escapeLineStarts(text));
 	}
 
 	return out.join('\n\n');
