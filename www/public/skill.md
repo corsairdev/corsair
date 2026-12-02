@@ -100,6 +100,8 @@ have no network, filesystem or other system access.
 Not every link has every tool. A link that can't add apps has no
 `get_connect_link`, a link without a repo has no `repo`, and a link in Read mode
 has no `run_script`, `repo`, `update_routine`, `upload_file` or memory tools.
+Connecting GitHub doesn't change that: on a Read link, ask your person for
+another link or to change its mode at https://hub.corsair.dev/me.
 
 ### Connecting an app
 
