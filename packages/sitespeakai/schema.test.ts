@@ -170,4 +170,39 @@ describe('SiteSpeakAI schema and contract edge cases', () => {
 		expect(meta['query.ask']?.riskLevel).toBe('write');
 		expect(meta['user.get']?.riskLevel).toBe('read');
 	});
+
+	it('accepts the live chatbot.get shape (boolean flags, null prompts, extra fields)', () => {
+		// Seen on api.sitespeak.ai 12-02: the docs show 0/1 flags and string
+		// prompts, the live API sends booleans and nulls plus many more fields.
+		const parsed = coreSchemas.getChatbot.output.parse({
+			id: '67763062-896a-437c-a10c-cf90ae5aaa48',
+			name: 'Corsair Test Agent',
+			domain_verified: false,
+			enable_sources: true,
+			goals_prompt: null,
+			system_prompt: null,
+			escalations_email: null,
+			allowed_models: ['gpt-4.1-mini'],
+		});
+		expect(parsed.domain_verified).toBe(false);
+		expect(parsed.system_prompt).toBeNull();
+		expect(parsed.allowed_models).toEqual(['gpt-4.1-mini']);
+	});
+
+	it('keeps the undocumented conversation fields the live API sends', () => {
+		const [entry] = coreSchemas.getConversations.output.parse([
+			{
+				id: 'c-1',
+				speaker: 'bot',
+				entry: 'answer',
+				sources: [],
+				model: 'gpt-4.1-mini',
+				credit_cost: 1,
+				input_tokens: 812,
+				output_tokens: 64,
+				channel: 'api',
+			},
+		]);
+		expect(entry).toMatchObject({ credit_cost: 1, model: 'gpt-4.1-mini' });
+	});
 });
