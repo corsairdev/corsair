@@ -7,6 +7,15 @@ import { z } from 'zod';
 
 export const SCHEDULEONCE_DEFAULT_LIMIT = 10;
 
+/**
+ * A reference field: the object's ID, or the whole object when the caller
+ * asked to `expand` it (or OnceHub embeds it, as conversation webhooks do).
+ */
+const idOrObject = z.union([
+	z.string(),
+	z.record(z.string(), z.unknown()), // unknown: the expanded object, of any type
+]);
+
 // ── pagination (shared by every list operation) ───────────────────────────
 
 export const paginationFields = {
@@ -168,7 +177,7 @@ export const BookingSchema = z
 		starting_time: z.string().nullish(),
 		customer_timezone: z.string().nullish(),
 		last_updated_time: z.string().nullish(),
-		owner: z.string().nullish(),
+		owner: idOrObject.nullish(),
 		duration_minutes: z.number().int().nullish(),
 		virtual_conferencing: VirtualConferencingSchema.nullish(),
 		location_description: z.string().nullish(),
@@ -176,15 +185,32 @@ export const BookingSchema = z
 		cancel_reschedule_information: CancelRescheduleInformationSchema.nullish(),
 		attendees: z.array(z.string()).nullish(),
 		form_submission: FormSubmissionSchema.nullish(),
-		booking_page: z.string().nullish(),
-		master_page: z.string().nullish(),
-		event_type: z.string().nullish(),
+		booking_page: idOrObject.nullish(),
+		master_page: idOrObject.nullish(),
+		event_type: idOrObject.nullish(),
 		external_calendar: ExternalCalendarSchema.nullish(),
 		utm_params: UtmParamsSchema.nullish(),
-		contact: z.string().nullish(),
-		booking_calendar: z.string().nullish(),
+		contact: idOrObject.nullish(),
+		booking_calendar: idOrObject.nullish(),
+		conversation: idOrObject.nullish(),
+		in_trash: z.boolean().nullish(),
+		ics_url: z.string().nullish(),
 		cancel_url: z.string().nullish(),
 		reschedule_url: z.string().nullish(),
+		cancel_reschedule_url: z.string().nullish(),
+		payment_information: z
+			.record(z.string(), z.unknown()) // unknown: payment provider fields
+			.nullish(),
+		custom_fields: z
+			.array(
+				z
+					.object({
+						name: z.string().nullish(),
+						value: z.unknown().nullish(), // unknown: guest-entered.
+					})
+					.loose(),
+			)
+			.nullish(),
 	})
 	.loose();
 
@@ -194,7 +220,7 @@ const expandField = z
 	.string()
 	.optional()
 	.describe(
-		'Objects to expand, comma-separated, such as `booking_page,event_type`; prefix a list filter with `data.`. Maximum depth two levels.',
+		'Objects to expand, comma-separated: `owner`, `contact` and/or `conversation` (OnceHub answers 400 for any other field). Lists take the same names, with no `data.` prefix.',
 	);
 
 const BookingsListInputSchema = z
@@ -307,6 +333,43 @@ export type BookingsRequestRescheduleInput = z.input<
 
 export type BookingsRequestRescheduleResponse = z.infer<typeof BookingSchema>;
 
+const BookingsReassignInputSchema = z.object({
+	id: z.string().min(1).describe('The booking ID, such as BKNG-J4FR05BKEWEX.'),
+	new_host: z
+		.string()
+		.min(1)
+		.describe(
+			'User ID of the new host: same account, an active seat, and not the current host.',
+		),
+	location: z
+		.object({
+			type: z
+				.literal('virtual')
+				.describe(
+					'Only `virtual` can be set; omit `location` to keep an in-person or phone location.',
+				),
+			value: z
+				.enum([
+					'google_meet',
+					'microsoft_teams',
+					'webex',
+					'gotomeeting',
+					'zoom',
+				])
+				.describe(
+					"Video service for the new host; it must be connected in the new host's account.",
+				),
+		})
+		.optional()
+		.describe(
+			"Omitted, OnceHub keeps in-person and phone locations and picks the new host's video service for online ones.",
+		),
+});
+
+export type BookingsReassignInput = z.input<typeof BookingsReassignInputSchema>;
+
+export type BookingsReassignResponse = z.infer<typeof BookingSchema>;
+
 // ── booking calendars ─────────────────────────────────────────────────────
 
 export const BookingCalendarSchema = z
@@ -359,10 +422,10 @@ export type BookingCalendarsGetResponse = z.infer<typeof BookingCalendarSchema>;
 
 const TimeSlotLocationSchema = z
 	.object({
-		// The same location vocabulary the book endpoint documents.
-		type: z
-			.enum(['physical', 'virtual', 'virtual_static', 'guest_phone'])
-			.nullish(),
+		// Documented as `physical`, `virtual`, `virtual_static` or
+		// `guest_phone` (the book endpoint's vocabulary); kept a string so a
+		// new type cannot fail a read.
+		type: z.string().nullish(),
 		value: z.string().nullish(),
 		id: z.string().nullish(),
 	})
@@ -390,6 +453,14 @@ const BookingCalendarsTimeSlotsInputSchema = z.object({
 		.datetime({ offset: true })
 		.optional()
 		.describe('Latest slot to return, such as 2024-12-06T20:00:00Z.'),
+	duration: z
+		.number()
+		.int()
+		.positive()
+		.optional()
+		.describe(
+			"Meeting length in minutes; must be one of the durations set on the booking calendar. Defaults to the calendar's default duration.",
+		),
 });
 
 export type BookingCalendarsTimeSlotsInput = z.input<
@@ -457,6 +528,14 @@ const BookingCalendarsBookInputSchema = z.object({
 		})
 		.optional()
 		.describe('Where to meet. Omitted, a virtual location is selected.'),
+	duration: z
+		.number()
+		.int()
+		.positive()
+		.optional()
+		.describe(
+			"Meeting length in minutes; must be one of the durations set on the booking calendar. Defaults to the calendar's default duration.",
+		),
 });
 
 export type BookingCalendarsBookInput = z.input<
@@ -524,11 +603,52 @@ const BookingCalendarsOneTimeLinkInputSchema = z.object({
 		'Prefilled guest information.',
 	),
 	utm_params: z
-		.string()
+		.union([
+			z
+				.object({
+					source: z.string().optional(),
+					medium: z.string().optional(),
+					campaign: z.string().optional(),
+					term: z.string().optional(),
+					content: z.string().optional(),
+				})
+				.loose(),
+			z.string(),
+		])
 		.optional()
 		.describe(
-			'Captured values for the 5 standard UTM parameters. Sent unchanged.',
+			'Values for the 5 standard UTM parameters (source, medium, campaign, term, content). Sent unchanged.',
 		),
+	booking_settings: z
+		.object({
+			host: z
+				.string()
+				.optional()
+				.describe(
+					'Email of the team member who hosts the booking (team booking calendars only).',
+				),
+			co_hosts: z
+				.string()
+				.optional()
+				.describe('Comma-separated co-host emails from the same account.'),
+			duration_minutes: z
+				.number()
+				.int()
+				.positive()
+				.optional()
+				.describe(
+					'Fixed meeting length; must be one of the calendar durations. The guest cannot change it.',
+				),
+			skip: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'Booking flow steps to skip, such as `contact_info`, `questions` or `co_hosts`.',
+				),
+		})
+		.loose()
+		.optional()
+		.describe('Booking calendar settings applied when the link is used.'),
 });
 
 export type BookingCalendarsOneTimeLinkInput = z.input<
@@ -768,6 +888,7 @@ export type UsersRemoveResponse = z.infer<typeof UsersRemoveResponseSchema>;
 
 export const SCHEDULEONCE_AVAILABILITY_LOCATION_TYPES = [
 	'in_person_by_host',
+	'in_person_by_guest',
 	'online_dynamic_link',
 	'online_static_link',
 	'phone_by_guest',
@@ -789,9 +910,17 @@ const AvailabilityLocationSchema = z
 		value: z
 			.string()
 			.nullish()
-			.describe('The static URL for an online_static_link location.'),
+			.describe(
+				'The static URL for online_static_link, or the place the guest gives for in_person_by_guest.',
+			),
 	})
 	.loose();
+
+// Read side: the type stays a plain string so a location type OnceHub adds
+// later cannot fail a read.
+const AvailabilityLocationOutputSchema = AvailabilityLocationSchema.extend({
+	type: z.string().nullish(),
+});
 
 // HH:MM, on a 15-minute mark.
 const AvailabilityTimeSchema = z
@@ -861,7 +990,7 @@ const WorkingHoursSchema = z
 	.object({
 		start_time: z.string().nullish(),
 		end_time: z.string().nullish(),
-		locations: z.array(AvailabilityLocationSchema).nullish(),
+		locations: z.array(AvailabilityLocationOutputSchema).nullish(),
 	})
 	.loose();
 
@@ -987,7 +1116,9 @@ export const ContactSchema = z
 		timezone: z.string().nullish(),
 		has_consent: z.boolean().nullish(),
 		terms_of_sevice: z.boolean().nullish(),
-		status: ContactStatusSchema.nullish(),
+		// Documented values are the four statuses; kept a string so a new one
+		// cannot fail a read.
+		status: z.string().nullish(),
 		source: z.string().nullish(),
 		custom_fields: z
 			.array(
@@ -1062,9 +1193,11 @@ const ContactsCreateInputSchema = z
 			'Any other value is stored as null by OnceHub.',
 		),
 		has_consent: z
-			.string()
+			.union([z.boolean(), z.string()])
 			.optional()
-			.describe('Whether the contact has given consent. Sent unchanged.'),
+			.describe(
+				'Whether the contact has given consent. The current docs type it as a boolean, older ones as a string; sent unchanged.',
+			),
 		terms_of_sevice: z
 			.boolean()
 			.optional()
@@ -1107,6 +1240,65 @@ export type ContactsGetInput = z.input<typeof ContactsGetInputSchema>;
 
 export type ContactsGetResponse = z.infer<typeof ContactSchema>;
 
+const ContactsUpdateInputSchema = z
+	.object({
+		id: z.string().min(1).describe('The contact ID, such as CTC-J4FR05BKEW.'),
+		first_name: z.string().optional(),
+		last_name: z.string().optional(),
+		owner: z
+			.string()
+			.optional()
+			.describe('The ID of the user who owns the contact.'),
+		status: ContactStatusSchema.optional().describe(
+			'Any other value is stored as null by OnceHub.',
+		),
+		phone: z.string().optional().describe('Phone number in E.164 format.'),
+		job_title: z.string().optional(),
+		salutation: z.string().optional(),
+		company: z.string().optional(),
+		company_size: z.string().optional(),
+		employees: z.number().int().optional(),
+		street_address: z.string().optional(),
+		city: z.string().optional(),
+		state: z.string().optional().describe('State or province.'),
+		post_code: z.string().optional().describe('Postal code.'),
+		country: z.string().optional(),
+		timezone: z.string().optional(),
+		has_consent: z.boolean().optional(),
+		terms_of_sevice: z
+			.boolean()
+			.optional()
+			.describe(
+				'Whether terms of service were accepted (OnceHub spells it this way).',
+			),
+		custom_fields: z
+			.array(
+				z
+					.object({
+						name: z.string().optional(),
+						value: z.unknown().optional(), // unknown: caller-defined value.
+					})
+					.loose(),
+			)
+			.optional()
+			.describe('Only the custom fields given are changed.'),
+	})
+	// OnceHub needs at least one field to change; email and mobile_phone are
+	// identifiers and cannot be changed here.
+	.superRefine((value, ctx) => {
+		const { id: _id, ...fields } = value;
+		if (Object.values(fields).every((field) => field === undefined)) {
+			ctx.addIssue({
+				code: 'custom',
+				message: 'Give at least one field to update.',
+			});
+		}
+	});
+
+export type ContactsUpdateInput = z.input<typeof ContactsUpdateInputSchema>;
+
+export type ContactsUpdateResponse = z.infer<typeof ContactSchema>;
+
 const ContactsRemoveInputSchema = z.object({
 	id: z.string().min(1).describe('The contact ID, such as CTC-J4FR05BKEW.'),
 });
@@ -1130,20 +1322,25 @@ export const WebhookSchema = z
 		url: z.string().nullish(),
 		events: z.array(z.string()).nullish(),
 		creation_time: z.string().nullish(),
+		// Whether the subscription is active: `true` on get but `1` on list
+		// (live-checked 12-02), so both forms are accepted.
+		status: z.union([z.boolean(), z.number()]).nullish(),
+		// Live-checked 12-02: create, get and list all return the signing
+		// secret, so these responses are as sensitive as the secret itself.
+		secret: z
+			.string()
+			.nullish()
+			.describe(
+				'The signing secret for Oncehub-Signature checks. Treat it as a credential.',
+			),
 	})
 	.loose();
 
 export type ScheduleonceWebhook = z.infer<typeof WebhookSchema>;
 
-// Create-only fields. The ReadMe examples call the signing secret `secret`
-// and the signature docs call it `signing_secret`; both are read here.
+// The signing secret arrives as `secret` (live); the signature docs call it
+// `signing_secret`, so that name is read too.
 const WebhookCreatedSchema = WebhookSchema.extend({
-	secret: z
-		.string()
-		.nullish()
-		.describe(
-			'The webhook signing secret (OnceHub examples name it `secret`).',
-		),
 	signing_secret: z
 		.string()
 		.nullish()
@@ -1202,6 +1399,64 @@ export type WebhooksRemoveResponse = z.infer<
 	typeof WebhooksRemoveResponseSchema
 >;
 
+// ── SMS notifications ─────────────────────────────────────────────────────
+
+export const SmsNotificationSchema = z
+	.object({
+		object: z.string().nullish(),
+		id: z.string().nullish(),
+		type: z.string().nullish(),
+		// `sent`, `failed`, `delivered` or `rejected`.
+		status: z.string().nullish(),
+		creation_time: z.string().nullish(),
+		recipient: idOrObject.nullish(),
+		recipient_type: z.string().nullish(),
+		details: z
+			.record(z.string(), z.unknown()) // unknown: message details vary by status
+			.nullish(),
+	})
+	.loose();
+
+export type ScheduleonceSmsNotification = z.infer<typeof SmsNotificationSchema>;
+
+const SmsNotificationsListInputSchema = z
+	.object({
+		recipient: z
+			.string()
+			.optional()
+			.describe('Only SMS sent to this contact or user ID.'),
+		recipient_type: z
+			.enum(['contact', 'user'])
+			.optional()
+			.describe('Only SMS sent to contacts or to users.'),
+		'creation_time.gt': z.iso
+			.datetime({ offset: true })
+			.optional()
+			.describe(
+				'Only SMS created after this time, such as 2026-12-01T00:00:00Z.',
+			),
+		'creation_time.lt': z.iso
+			.datetime({ offset: true })
+			.optional()
+			.describe('Only SMS created before this time.'),
+		expand: z
+			.string()
+			.optional()
+			.describe('`recipient` embeds the full contact or user.'),
+		...paginationFields,
+	})
+	.superRefine(rejectBothCursors);
+
+export type SmsNotificationsListInput = z.input<
+	typeof SmsNotificationsListInputSchema
+>;
+
+const SmsNotificationsListResponseSchema = listEnvelope(SmsNotificationSchema);
+
+export type SmsNotificationsListResponse = z.infer<
+	typeof SmsNotificationsListResponseSchema
+>;
+
 // ── Registry ──────────────────────────────────────────────────────────────
 
 export type ScheduleonceEndpointInputs = {
@@ -1211,6 +1466,7 @@ export type ScheduleonceEndpointInputs = {
 	bookingsCancel: BookingsCancelInput;
 	bookingsNoShow: BookingsNoShowInput;
 	bookingsRequestReschedule: BookingsRequestRescheduleInput;
+	bookingsReassign: BookingsReassignInput;
 	bookingCalendarsList: BookingCalendarsListInput;
 	bookingCalendarsGet: BookingCalendarsGetInput;
 	bookingCalendarsTimeSlots: BookingCalendarsTimeSlotsInput;
@@ -1235,11 +1491,13 @@ export type ScheduleonceEndpointInputs = {
 	contactsList: ContactsListInput;
 	contactsCreate: ContactsCreateInput;
 	contactsGet: ContactsGetInput;
+	contactsUpdate: ContactsUpdateInput;
 	contactsRemove: ContactsRemoveInput;
 	webhooksCreate: WebhooksCreateInput;
 	webhooksList: WebhooksListInput;
 	webhooksGet: WebhooksGetInput;
 	webhooksRemove: WebhooksRemoveInput;
+	smsNotificationsList: SmsNotificationsListInput;
 };
 
 export type ScheduleonceEndpointOutputs = {
@@ -1249,6 +1507,7 @@ export type ScheduleonceEndpointOutputs = {
 	bookingsCancel: BookingsCancelResponse;
 	bookingsNoShow: BookingsNoShowResponse;
 	bookingsRequestReschedule: BookingsRequestRescheduleResponse;
+	bookingsReassign: BookingsReassignResponse;
 	bookingCalendarsList: BookingCalendarsListResponse;
 	bookingCalendarsGet: BookingCalendarsGetResponse;
 	bookingCalendarsTimeSlots: BookingCalendarsTimeSlotsResponse;
@@ -1273,11 +1532,13 @@ export type ScheduleonceEndpointOutputs = {
 	contactsList: ContactsListResponse;
 	contactsCreate: ContactsCreateResponse;
 	contactsGet: ContactsGetResponse;
+	contactsUpdate: ContactsUpdateResponse;
 	contactsRemove: ContactsRemoveResponse;
 	webhooksCreate: WebhooksCreateResponse;
 	webhooksList: WebhooksListResponse;
 	webhooksGet: WebhooksGetResponse;
 	webhooksRemove: WebhooksRemoveResponse;
+	smsNotificationsList: SmsNotificationsListResponse;
 };
 
 export const ScheduleonceEndpointInputSchemas = {
@@ -1287,6 +1548,7 @@ export const ScheduleonceEndpointInputSchemas = {
 	bookingsCancel: BookingsCancelInputSchema,
 	bookingsNoShow: BookingsNoShowInputSchema,
 	bookingsRequestReschedule: BookingsRequestRescheduleInputSchema,
+	bookingsReassign: BookingsReassignInputSchema,
 	bookingCalendarsList: BookingCalendarsListInputSchema,
 	bookingCalendarsGet: BookingCalendarsGetInputSchema,
 	bookingCalendarsTimeSlots: BookingCalendarsTimeSlotsInputSchema,
@@ -1311,11 +1573,13 @@ export const ScheduleonceEndpointInputSchemas = {
 	contactsList: ContactsListInputSchema,
 	contactsCreate: ContactsCreateInputSchema,
 	contactsGet: ContactsGetInputSchema,
+	contactsUpdate: ContactsUpdateInputSchema,
 	contactsRemove: ContactsRemoveInputSchema,
 	webhooksCreate: WebhooksCreateInputSchema,
 	webhooksList: WebhooksListInputSchema,
 	webhooksGet: WebhooksGetInputSchema,
 	webhooksRemove: WebhooksRemoveInputSchema,
+	smsNotificationsList: SmsNotificationsListInputSchema,
 } as const;
 
 export const ScheduleonceEndpointOutputSchemas = {
@@ -1325,6 +1589,7 @@ export const ScheduleonceEndpointOutputSchemas = {
 	bookingsCancel: BookingSchema,
 	bookingsNoShow: BookingSchema,
 	bookingsRequestReschedule: BookingSchema,
+	bookingsReassign: BookingSchema,
 	bookingCalendarsList: BookingCalendarsListResponseSchema,
 	bookingCalendarsGet: BookingCalendarSchema,
 	bookingCalendarsTimeSlots: BookingCalendarsTimeSlotsResponseSchema,
@@ -1349,26 +1614,35 @@ export const ScheduleonceEndpointOutputSchemas = {
 	contactsList: ContactsListResponseSchema,
 	contactsCreate: ContactSchema,
 	contactsGet: ContactSchema,
+	contactsUpdate: ContactSchema,
 	contactsRemove: ContactsRemoveResponseSchema,
 	webhooksCreate: WebhookCreatedSchema,
 	webhooksList: WebhooksListResponseSchema,
 	webhooksGet: WebhookSchema,
 	webhooksRemove: WebhooksRemoveResponseSchema,
+	smsNotificationsList: SmsNotificationsListResponseSchema,
 } as const;
 
-// Risk levels for the plugin's endpointMeta in ../index.ts, taken from the
-// operation table. `irreversible` marks actions OnceHub has no undo call for.
+// Risk levels for the plugin's endpointMeta in ../index.ts. Anything that
+// emails or texts a guest, host or new user (book, reschedule request,
+// reassign, user invite, which also takes a paid seat), cancels or deletes,
+// or cannot be undone (no-show) is `destructive`. `irreversible` marks actions
+// OnceHub has no undo call for.
 export const scheduleonceEndpointRiskLevels = {
 	'test.validateKey': { riskLevel: 'read', irreversible: false },
 	'bookings.list': { riskLevel: 'read', irreversible: false },
 	'bookings.get': { riskLevel: 'read', irreversible: false },
 	'bookings.cancel': { riskLevel: 'destructive', irreversible: true },
-	'bookings.noShow': { riskLevel: 'write', irreversible: true },
-	'bookings.requestReschedule': { riskLevel: 'write', irreversible: false },
+	'bookings.noShow': { riskLevel: 'destructive', irreversible: true },
+	'bookings.requestReschedule': {
+		riskLevel: 'destructive',
+		irreversible: false,
+	},
+	'bookings.reassign': { riskLevel: 'destructive', irreversible: false },
 	'bookingCalendars.list': { riskLevel: 'read', irreversible: false },
 	'bookingCalendars.get': { riskLevel: 'read', irreversible: false },
 	'bookingCalendars.timeSlots': { riskLevel: 'read', irreversible: false },
-	'bookingCalendars.book': { riskLevel: 'write', irreversible: false },
+	'bookingCalendars.book': { riskLevel: 'destructive', irreversible: false },
 	'bookingCalendars.oneTimeLink': { riskLevel: 'write', irreversible: false },
 	'bookingPages.list': { riskLevel: 'read', irreversible: false },
 	'bookingPages.get': { riskLevel: 'read', irreversible: false },
@@ -1378,7 +1652,7 @@ export const scheduleonceEndpointRiskLevels = {
 	'masterPages.get': { riskLevel: 'read', irreversible: false },
 	'masterPages.oneTimeLink': { riskLevel: 'write', irreversible: false },
 	'users.list': { riskLevel: 'read', irreversible: false },
-	'users.create': { riskLevel: 'write', irreversible: false },
+	'users.create': { riskLevel: 'destructive', irreversible: false },
 	'users.get': { riskLevel: 'read', irreversible: false },
 	'users.update': { riskLevel: 'write', irreversible: false },
 	'users.delete': { riskLevel: 'destructive', irreversible: true },
@@ -1389,9 +1663,11 @@ export const scheduleonceEndpointRiskLevels = {
 	'contacts.list': { riskLevel: 'read', irreversible: false },
 	'contacts.create': { riskLevel: 'write', irreversible: false },
 	'contacts.get': { riskLevel: 'read', irreversible: false },
+	'contacts.update': { riskLevel: 'write', irreversible: false },
 	'contacts.delete': { riskLevel: 'destructive', irreversible: true },
 	'webhooks.create': { riskLevel: 'write', irreversible: false },
 	'webhooks.list': { riskLevel: 'read', irreversible: false },
 	'webhooks.get': { riskLevel: 'read', irreversible: false },
 	'webhooks.delete': { riskLevel: 'destructive', irreversible: true },
+	'smsNotifications.list': { riskLevel: 'read', irreversible: false },
 } as const;

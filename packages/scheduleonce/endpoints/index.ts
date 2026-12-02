@@ -4,6 +4,7 @@ import * as Bookings from './bookings';
 import * as Contacts from './contacts';
 import * as EventTypes from './event-types';
 import * as MasterPages from './master-pages';
+import * as SmsNotifications from './sms-notifications';
 import * as Teams from './teams';
 import * as Test from './test';
 import * as Users from './users';
@@ -16,6 +17,7 @@ export {
 	Contacts,
 	EventTypes,
 	MasterPages,
+	SmsNotifications,
 	Teams,
 	Test,
 	Users,

@@ -1,4 +1,5 @@
 import type { ScheduleonceEndpoints } from '..';
+import { seg } from '../client';
 import { call, listShape, removeShape } from './call';
 import {
 	ScheduleonceEndpointInputSchemas as Inputs,
@@ -58,7 +59,7 @@ export const get: ScheduleonceEndpoints['usersGet'] = (ctx, input) =>
 		input,
 		({ id }) => ({
 			method: 'GET',
-			path: `/users/${id}`,
+			path: `/users/${seg(id)}`,
 		}),
 	);
 
@@ -73,7 +74,7 @@ export const update: ScheduleonceEndpoints['usersUpdate'] = (ctx, input) =>
 		input,
 		({ id, ...body }) => ({
 			method: 'PATCH',
-			path: `/users/${id}`,
+			path: `/users/${seg(id)}`,
 			body,
 		}),
 		{
@@ -94,7 +95,7 @@ export const remove: ScheduleonceEndpoints['usersRemove'] = (ctx, input) =>
 		input,
 		({ id }) => ({
 			method: 'DELETE',
-			path: `/users/${id}`,
+			path: `/users/${seg(id)}`,
 		}),
 		{
 			shape: removeShape,
@@ -116,7 +117,7 @@ export const getAvailability: ScheduleonceEndpoints['usersGetAvailability'] = (
 		input,
 		({ id }) => ({
 			method: 'GET',
-			path: `/users/${id}/scheduling-availability`,
+			path: `/users/${seg(id)}/scheduling-availability`,
 		}),
 	);
 
@@ -132,7 +133,7 @@ export const updateAvailability: ScheduleonceEndpoints['usersUpdateAvailability'
 			input,
 			({ id, ...body }) => ({
 				method: 'PATCH',
-				path: `/users/${id}/scheduling-availability`,
+				path: `/users/${seg(id)}/scheduling-availability`,
 				body,
 			}),
 			{

@@ -1,4 +1,5 @@
 import type { ScheduleonceEndpoints } from '..';
+import { seg } from '../client';
 import { call, listShape } from './call';
 import {
 	ScheduleonceEndpointInputSchemas as Inputs,
@@ -42,7 +43,7 @@ export const get: ScheduleonceEndpoints['bookingCalendarsGet'] = (ctx, input) =>
 		input,
 		({ id }) => ({
 			method: 'GET',
-			path: `/booking-calendars/${id}`,
+			path: `/booking-calendars/${seg(id)}`,
 		}),
 	);
 
@@ -58,10 +59,10 @@ export const timeSlots: ScheduleonceEndpoints['bookingCalendarsTimeSlots'] = (
 			output: Outputs.bookingCalendarsTimeSlots,
 		},
 		input,
-		({ id, start_time, end_time }) => ({
+		({ id, start_time, end_time, duration }) => ({
 			method: 'GET',
-			path: `/booking-calendars/${id}/time-slots`,
-			query: { start_time, end_time },
+			path: `/booking-calendars/${seg(id)}/time-slots`,
+			query: { start_time, end_time, duration },
 		}),
 		{
 			log: (_, result) => ({ count: result.length }),
@@ -82,7 +83,7 @@ export const book: ScheduleonceEndpoints['bookingCalendarsBook'] = (
 		input,
 		({ id, ...body }) => ({
 			method: 'POST',
-			path: `/booking-calendars/${id}/schedule`,
+			path: `/booking-calendars/${seg(id)}/schedule`,
 			body,
 		}),
 		{
@@ -102,7 +103,7 @@ export const oneTimeLink: ScheduleonceEndpoints['bookingCalendarsOneTimeLink'] =
 			input,
 			({ id, ...body }) => ({
 				method: 'POST',
-				path: `/booking-calendars/${id}/one-time-links`,
+				path: `/booking-calendars/${seg(id)}/one-time-links`,
 				body,
 			}),
 			// The link URL is a credential, so only the ID is logged.

@@ -7,7 +7,7 @@ import {
 	scheduleonceEndpointSchemas,
 } from './index';
 
-// The 35 caller-facing operations, as 'group.op' paths. This list is the
+// The 38 caller-facing operations, as 'group.op' paths. This list is the
 // source of truth for the PR operation table.
 const OPERATIONS = [
 	'test.validateKey',
@@ -16,6 +16,7 @@ const OPERATIONS = [
 	'bookings.cancel',
 	'bookings.noShow',
 	'bookings.requestReschedule',
+	'bookings.reassign',
 	'bookingCalendars.list',
 	'bookingCalendars.get',
 	'bookingCalendars.timeSlots',
@@ -40,14 +41,16 @@ const OPERATIONS = [
 	'contacts.list',
 	'contacts.create',
 	'contacts.get',
+	'contacts.update',
 	'contacts.delete',
 	'webhooks.create',
 	'webhooks.list',
 	'webhooks.get',
 	'webhooks.delete',
+	'smsNotifications.list',
 ] as const;
 
-// The 12 webhook paths of the nested webhooks map.
+// The 13 webhook paths of the nested webhooks map.
 const WEBHOOKS = [
 	'bookings.booking',
 	'bookings.scheduled',
@@ -57,6 +60,7 @@ const WEBHOOKS = [
 	'bookings.canceled',
 	'bookings.completed',
 	'bookings.noShow',
+	'bookings.reassigned',
 	'conversations.conversation',
 	'conversations.started',
 	'conversations.closed',
@@ -140,6 +144,7 @@ describe('scheduleonce plugin', () => {
 	it('classifies the risky operations', () => {
 		for (const operation of [
 			'bookings.cancel',
+			'bookings.noShow',
 			'users.delete',
 			'contacts.delete',
 			'webhooks.delete',
@@ -149,8 +154,21 @@ describe('scheduleonce plugin', () => {
 			expect(entry.irreversible).toBe(true);
 		}
 
-		expect(metaOf('bookings.noShow').riskLevel).toBe('write');
-		expect(metaOf('bookings.noShow').irreversible).toBe(true);
+		// These email or text a guest, host or invited user (users.create also
+		// takes a paid seat), so they ask for approval too.
+		for (const operation of [
+			'bookings.requestReschedule',
+			'bookings.reassign',
+			'bookingCalendars.book',
+			'users.create',
+		] as const) {
+			expect([operation, metaOf(operation).riskLevel]).toEqual([
+				operation,
+				'destructive',
+			]);
+		}
+		expect(metaOf('contacts.update').riskLevel).toBe('write');
+		expect(metaOf('smsNotifications.list').riskLevel).toBe('read');
 		expect(metaOf('webhooks.create').riskLevel).toBe('write');
 		expect(metaOf('test.validateKey').riskLevel).toBe('read');
 	});

@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import type { ScheduleonceContext } from '..';
 import type { ScheduleonceWebhookEnvelope } from './types';
 import {
+	createScheduleonceFamilyMatch,
 	createScheduleonceMatch,
 	ScheduleonceWebhookEventSchemas as Schemas,
 	SCHEDULEONCE_WEBHOOK_TYPES as TYPES,
@@ -70,7 +71,11 @@ function webhookFor(event: string, schema: keyof typeof Schemas) {
 }
 
 export const BookingWebhooks = {
-	booking: webhookFor('booking', 'booking'),
+	booking: handlerFor(
+		'booking',
+		Schemas.booking,
+		createScheduleonceFamilyMatch('booking'),
+	),
 	scheduled: webhookFor('booking.scheduled', 'bookingScheduled'),
 	rescheduled: webhookFor('booking.rescheduled', 'bookingRescheduled'),
 	canceledThenRescheduled: webhookFor(
@@ -84,10 +89,15 @@ export const BookingWebhooks = {
 	canceled: webhookFor('booking.canceled', 'bookingCanceled'),
 	completed: webhookFor('booking.completed', 'bookingCompleted'),
 	noShow: webhookFor('booking.no_show', 'bookingNoShow'),
+	reassigned: webhookFor('booking.reassigned', 'bookingReassigned'),
 };
 
 export const ConversationWebhooks = {
-	conversation: webhookFor('conversation', 'conversation'),
+	conversation: handlerFor(
+		'conversation',
+		Schemas.conversation,
+		createScheduleonceFamilyMatch('conversation'),
+	),
 	started: webhookFor('conversation.started', 'conversationStarted'),
 	closed: webhookFor('conversation.closed', 'conversationClosed'),
 	abandoned: webhookFor('conversation.abandoned', 'conversationAbandoned'),

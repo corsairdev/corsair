@@ -153,6 +153,27 @@ function bookingEventSchema<const T extends string>(type: T) {
 	});
 }
 
+/**
+ * The catch-all events. OnceHub's `booking` / `conversation` triggers subscribe
+ * to every lifecycle event, but each delivery still carries its specific type
+ * (`booking.scheduled`, ...). These schemas accept any type in the family, and
+ * their matchers (createScheduleonceFamilyMatch) only take types no specific
+ * handler covers, such as an event OnceHub adds later.
+ */
+function bookingFamilySchema() {
+	return ScheduleonceWebhookEnvelopeSchema.extend({
+		type: z.string().regex(/^booking(\.|$)/),
+		data: BookingSchema,
+	});
+}
+
+function conversationFamilySchema() {
+	return ScheduleonceWebhookEnvelopeSchema.extend({
+		type: z.string().regex(/^conversation(\.|$)/),
+		data: ConversationDataSchema,
+	});
+}
+
 function conversationEventSchema<const T extends string>(type: T) {
 	return ScheduleonceWebhookEnvelopeSchema.extend({
 		type: z.literal(type),
@@ -174,6 +195,7 @@ export const SCHEDULEONCE_WEBHOOK_TYPES = {
 	bookingCanceled: ['booking.canceled'],
 	bookingCompleted: ['booking.completed'],
 	bookingNoShow: ['booking.no_show'],
+	bookingReassigned: ['booking.reassigned'],
 	conversation: ['conversation'],
 	conversationStarted: ['conversation.started'],
 	conversationClosed: ['conversation.closed'],
@@ -183,7 +205,7 @@ export const SCHEDULEONCE_WEBHOOK_TYPES = {
 export type ScheduleonceWebhookEvent = keyof typeof SCHEDULEONCE_WEBHOOK_TYPES;
 
 export const ScheduleonceWebhookEventSchemas = {
-	booking: bookingEventSchema('booking'),
+	booking: bookingFamilySchema(),
 	bookingScheduled: bookingEventSchema('booking.scheduled'),
 	bookingRescheduled: bookingEventSchema('booking.rescheduled'),
 	bookingCanceledThenRescheduled: bookingEventSchema(
@@ -195,7 +217,8 @@ export const ScheduleonceWebhookEventSchemas = {
 	bookingCanceled: bookingEventSchema('booking.canceled'),
 	bookingCompleted: bookingEventSchema('booking.completed'),
 	bookingNoShow: bookingEventSchema('booking.no_show'),
-	conversation: conversationEventSchema('conversation'),
+	bookingReassigned: bookingEventSchema('booking.reassigned'),
+	conversation: conversationFamilySchema(),
 	conversationStarted: conversationEventSchema('conversation.started'),
 	conversationClosed: conversationEventSchema('conversation.closed'),
 	conversationAbandoned: conversationEventSchema('conversation.abandoned'),
@@ -229,6 +252,28 @@ function eventTypeOf(request: RawWebhookRequest): string | undefined {
 	}
 	const type = (body as Record<string, unknown>).type; // unknown: the matcher reads only `type`, before the event schema parses
 	return typeof type === 'string' ? type : undefined;
+}
+
+/**
+ * Matches a `<family>` or `<family>.*` delivery whose type has no specific
+ * handler in SCHEDULEONCE_WEBHOOK_TYPES.
+ */
+export function createScheduleonceFamilyMatch(
+	family: 'booking' | 'conversation',
+): CorsairWebhookMatcher {
+	const specific = new Set<string>(
+		Object.values(SCHEDULEONCE_WEBHOOK_TYPES)
+			.flat()
+			.filter((type) => type.startsWith(`${family}.`)),
+	);
+	return (request: RawWebhookRequest) => {
+		const eventType = eventTypeOf(request);
+		return (
+			eventType !== undefined &&
+			(eventType === family || eventType.startsWith(`${family}.`)) &&
+			!specific.has(eventType)
+		);
+	};
 }
 
 /** Matches a delivery whose `type` is one of the given OnceHub types. */

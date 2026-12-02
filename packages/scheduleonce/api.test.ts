@@ -1,8 +1,9 @@
 /**
  * Live tests against the ScheduleOnce (OnceHub) API. They run only when
- * SCHEDULEONCE_API_KEY is set (CI has none, so they skip). The API is
- * Enterprise-gated and rate limited to 5 requests per second, so the suite
- * is read-only and sequential: one key check and nine list calls.
+ * SCHEDULEONCE_API_KEY is set (CI has none, so they skip). The API needs an
+ * Enterprise plan or a trial and allows 5 requests per second, so the suite
+ * runs sequentially: reads, then a contact and a webhook it creates and
+ * deletes. Bookings are not made here, because booking emails the guest.
  */
 import {
 	BookingCalendars,
@@ -11,6 +12,7 @@ import {
 	Contacts,
 	EventTypes,
 	MasterPages,
+	SmsNotifications,
 	Teams,
 	Test,
 	Users,
@@ -23,9 +25,13 @@ jest.mock('corsair/core', () => ({
 	logEventFromContext: jest.fn().mockResolvedValue(null),
 }));
 
-const describeIfKey = process.env.SCHEDULEONCE_API_KEY
-	? describe
-	: describe.skip;
+const hasKey = Boolean(process.env.SCHEDULEONCE_API_KEY);
+const describeIfKey = hasKey ? describe : describe.skip;
+if (!hasKey) {
+	console.warn(
+		'scheduleonce api.test.ts: SCHEDULEONCE_API_KEY is not set, skipping the live suite',
+	);
+}
 
 const ctx = {
 	key: process.env.SCHEDULEONCE_API_KEY ?? '',
@@ -96,5 +102,66 @@ describeIfKey('scheduleonce live API', () => {
 	it('webhooks.list returns webhooks', async () => {
 		const raw = await Webhooks.list(ctx, { limit: 2 });
 		expectListEnvelope(Outputs.webhooksList.parse(raw), /^WHK-/);
+	});
+
+	it('smsNotifications.list returns SMS notifications', async () => {
+		const raw = await SmsNotifications.list(ctx, { limit: 2 });
+		expectListEnvelope(Outputs.smsNotificationsList.parse(raw), /./);
+	});
+
+	it('users.getAvailability and bookingCalendars.timeSlots read schedules', async () => {
+		const users = await Users.list(ctx, { limit: 1 });
+		const userId = users.data[0]?.id;
+		if (!userId) return;
+		const schedule = await Users.getAvailability(ctx, { id: userId });
+		expect(schedule.weekly?.length).toBe(7);
+
+		const calendars = await BookingCalendars.list(ctx, { limit: 1 });
+		const calendarId = calendars.data[0]?.id;
+		if (!calendarId) return;
+		const slots = await BookingCalendars.timeSlots(ctx, { id: calendarId });
+		expect(Array.isArray(slots)).toBe(true);
+	});
+
+	it('contacts: create, update, get, delete', async () => {
+		const created = await Contacts.create(ctx, {
+			first_name: 'Corsair',
+			last_name: 'Live Test',
+			email: `corsair-live-${Date.now()}@example.com`,
+			status: 'Qualified',
+		});
+		expect(created.id).toMatch(/^CTC-/);
+		const id = created.id ?? '';
+		try {
+			const updated = await Contacts.update(ctx, {
+				id,
+				company: 'Corsair Test Co',
+				status: 'Disqualified',
+			});
+			expect(updated.company).toBe('Corsair Test Co');
+			expect(updated.status).toBe('Disqualified');
+			const fetched = await Contacts.get(ctx, { id });
+			expect(fetched.id).toBe(id);
+		} finally {
+			const removed = await Contacts.remove(ctx, { id });
+			expect(removed.deleted).toBe(true);
+		}
+	});
+
+	it('webhooks: create returns the signing secret, then delete', async () => {
+		const created = await Webhooks.create(ctx, {
+			url: 'https://example.com/corsair-scheduleonce-live-test',
+			name: `corsair-live-${Date.now()}`,
+			events: ['booking.scheduled'],
+		});
+		expect(created.id).toMatch(/^WHK-/);
+		expect(created.secret?.length).toBeGreaterThan(0);
+		// List reports `status` as a number and get as a boolean.
+		const listed = await Webhooks.list(ctx, { limit: 100 });
+		expect(listed.data.some((hook) => hook.id === created.id)).toBe(true);
+		const fetched = await Webhooks.get(ctx, { id: created.id ?? '' });
+		expect(fetched.id).toBe(created.id);
+		const removed = await Webhooks.remove(ctx, { id: created.id ?? '' });
+		expect(removed.deleted).toBe(true);
 	});
 });

@@ -1,4 +1,5 @@
 import type { ScheduleonceEndpoints } from '..';
+import { seg } from '../client';
 import { call, listShape, removeShape } from './call';
 import {
 	ScheduleonceEndpointInputSchemas as Inputs,
@@ -58,8 +59,27 @@ export const get: ScheduleonceEndpoints['contactsGet'] = (ctx, input) =>
 		input,
 		({ id }) => ({
 			method: 'GET',
-			path: `/contacts/${id}`,
+			path: `/contacts/${seg(id)}`,
 		}),
+	);
+
+export const update: ScheduleonceEndpoints['contactsUpdate'] = (ctx, input) =>
+	call(
+		ctx,
+		{
+			event: 'contacts.update',
+			input: Inputs.contactsUpdate,
+			output: Outputs.contactsUpdate,
+		},
+		input,
+		({ id, ...body }) => ({
+			method: 'PATCH',
+			path: `/contacts/${seg(id)}`,
+			body,
+		}),
+		{
+			log: ({ id }) => ({ id }),
+		},
 	);
 
 // Named `remove` because `delete` is a reserved word; ../index.ts registers
@@ -75,7 +95,7 @@ export const remove: ScheduleonceEndpoints['contactsRemove'] = (ctx, input) =>
 		input,
 		({ id }) => ({
 			method: 'DELETE',
-			path: `/contacts/${id}`,
+			path: `/contacts/${seg(id)}`,
 		}),
 		{
 			shape: removeShape,

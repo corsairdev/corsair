@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { logEventFromContext } from 'corsair/core';
 import { BookingWebhooks, ConversationWebhooks } from './webhooks/events';
 import {
+	createScheduleonceFamilyMatch,
 	createScheduleonceMatch,
 	matchScheduleonceWebhook,
 	ONCEHUB_SIGNATURE_HEADER,
@@ -266,5 +267,45 @@ describe('handlers', () => {
 		const result = await handle(ConversationWebhooks.started, body);
 		expect(result.success).toBe(true);
 		expect(result.data).toMatchObject({ type: 'conversation.started' });
+	});
+
+	it('handles booking.reassigned with an expanded owner object', async () => {
+		const event = envelope('booking.reassigned');
+		const body = JSON.stringify({
+			...event,
+			data: {
+				...event.data,
+				owner: { id: 'USR-YX0J4ANZTV', object: 'user', status: 'active' },
+			},
+		});
+		const result = await handle(BookingWebhooks.reassigned, body);
+		expect(result.success).toBe(true);
+		expect(result.data).toMatchObject({
+			type: 'booking.reassigned',
+			data: { owner: { id: 'USR-YX0J4ANZTV' } },
+		});
+	});
+
+	it('routes an unhandled booking type to the catch-all handler', async () => {
+		const body = JSON.stringify(envelope('booking.some_future_event'));
+		const result = await handle(BookingWebhooks.booking, body);
+		expect(result.success).toBe(true);
+		expect(result.data).toMatchObject({ type: 'booking.some_future_event' });
+	});
+});
+
+describe('family matchers', () => {
+	it('take only types no specific handler covers', () => {
+		const booking = createScheduleonceFamilyMatch('booking');
+		const conversation = createScheduleonceFamilyMatch('conversation');
+		const req = (type: string) => ({ headers: {}, body: envelope(type) });
+		expect(booking(req('booking.scheduled'))).toBe(false);
+		expect(booking(req('booking.reassigned'))).toBe(false);
+		expect(booking(req('booking.new_kind'))).toBe(true);
+		expect(booking(req('booking'))).toBe(true);
+		expect(booking(req('conversation.started'))).toBe(false);
+		expect(booking(req('bookingish'))).toBe(false);
+		expect(conversation(req('conversation.started'))).toBe(false);
+		expect(conversation(req('conversation.transferred'))).toBe(true);
 	});
 });

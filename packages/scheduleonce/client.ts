@@ -1,4 +1,3 @@
-import { asRecord } from 'corsair/core';
 import type {
 	ApiRequestOptions,
 	OpenAPIConfig,
@@ -8,116 +7,85 @@ import { ApiError, request } from 'corsair/http';
 
 export const SCHEDULEONCE_API_BASE = 'https://api.oncehub.com/v2';
 
-// error-handlers.ts owns retries, so the client makes one attempt and only
-// reads Retry-After into the error. OnceHub documents no Retry-After header.
+// OnceHub allows 5 requests per second per account and answers a 429 with a
+// `{type: 'rate_limit_error'}` body and no Retry-After header (live-checked
+// 12-02: only RateLimit-Limit/-Remaining/-Reset, Reset in seconds from now).
+// Core's request() retries the 429 itself with a 1s, 2s, 4s backoff; a
+// dropped request was never run, so the retry is safe for every method.
 const SCHEDULEONCE_RATE_LIMIT_CONFIG: RateLimitConfig = {
-	maxRetries: 0,
 	enabled: true,
+	maxRetries: 3,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: { retryAfter: 'retry-after' },
 };
 
-function readString(
-	record: Record<string, unknown> | null | undefined, // unknown: untyped error body
-	key: string,
-): string | undefined {
-	const value = record?.[key];
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
+/**
+ * No response arrived (network reset, DNS failure, abort or timeout). Carries
+ * the method so error-handlers.ts can replay reads only: a write may already
+ * have landed. HTTP errors are never wrapped: core's ApiError (request already
+ * redacted, so no API-Key header) reaches the caller unchanged.
+ */
+export class ScheduleonceTransportError extends Error {
+	readonly method: string;
+
+	constructor(method: string, cause: unknown) {
+		const message =
+			cause instanceof Error || cause instanceof DOMException
+				? cause.message
+				: 'ScheduleOnce request failed before a response arrived';
+		super(message, { cause });
+		this.name = 'ScheduleonceTransportError';
+		this.method = method;
+	}
+}
+
+/** OnceHub error bodies are `{ type, message, param? }`. */
+export function oncehubErrorBody(error: Error): {
+	type?: string;
+	param?: string;
+	message?: string;
+} {
+	if (!(error instanceof ApiError)) return {};
+	const body: unknown = error.body; // unknown: provider error body
+	if (body === null || typeof body !== 'object') return {};
+	const record = body as Record<string, unknown>; // unknown: read field by field below
+	const read = (key: string) =>
+		typeof record[key] === 'string' ? (record[key] as string) : undefined;
+	return { type: read('type'), param: read('param'), message: read('message') };
 }
 
 /**
- * OnceHub error bodies are `{ type, message, param? }`. The parsed fields land
- * on this error, but neither the ApiError nor its request is kept: the
- * request's headers carry the API key. The cause survives only for transport
- * failures (network reset, DNS, abort), which never have a body.
+ * Core names a 401 or 403 by its status text only ("Unauthorized",
+ * "Forbidden"), which hides OnceHub's reason, such as "Your account plan does
+ * not support API access." This rebuilds the same ApiError (status, body,
+ * redacted request and rate-limit fields unchanged) with that reason added.
  */
-export class ScheduleonceAPIError extends Error {
-	readonly status?: number;
-	/** The body's `type`, e.g. `rate_limit_error`. */
-	readonly errorType?: string;
-	/** The body's `param`, e.g. `id` on a not-found. */
-	readonly param?: string;
-	/** Milliseconds from a Retry-After header, when OnceHub sent one. */
-	readonly retryAfter?: number;
-	/** The HTTP method of the failed request, for replay gating. */
-	readonly method?: string;
-	/** True when no response arrived: network, DNS or abort failure. */
-	readonly isTransport: boolean;
-
-	constructor(
-		message: string,
-		options: {
-			cause?: Error;
-			status?: number;
-			errorType?: string;
-			param?: string;
-			retryAfter?: number;
-			method?: string;
-			isTransport?: boolean;
-		} = {},
-	) {
-		super(message, options.cause ? { cause: options.cause } : undefined);
-		this.name = 'ScheduleonceAPIError';
-		this.status = options.status;
-		this.errorType = options.errorType;
-		this.param = options.param;
-		this.retryAfter = options.retryAfter;
-		this.method = options.method;
-		this.isTransport = options.isTransport ?? false;
-	}
+function withOncehubMessage(error: ApiError): ApiError {
+	const reason = oncehubErrorBody(error).message;
+	if (!reason || error.message.includes(reason)) return error;
+	return new ApiError(
+		error.request,
+		{
+			url: error.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: error.body,
+		},
+		`${error.message}: ${reason}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
 }
 
-// Builds the surfaced message from a status and an error body. A 403 whose
-// message says the plan does not support the API gets the Enterprise wording,
-// because that is the one fix the caller can act on: upgrade the plan.
-function describeOncehubError(
-	status: number,
-	record: Record<string, unknown>, // unknown: untyped error body
-	fallback: string,
-): string {
-	const message = readString(record, 'message') ?? fallback;
-	if (status === 403 && message.includes('plan does not support')) {
-		return `The OnceHub API requires an Enterprise plan (${status}): ${message}`;
-	}
-	const errorType = readString(record, 'type');
-	const label = [status, errorType]
-		.filter((part) => part !== undefined)
-		.join(' ');
-	return `Scheduleonce ${label}: ${message}`;
-}
-
-/**
- * Turns anything the request layer threw into a ScheduleonceAPIError. ApiError
- * bodies are parsed into fields and their cause dropped (key hygiene);
- * transport failures keep their cause and set isTransport.
- */
-export function parseOncehubError(
-	error: unknown, // unknown: anything a throw can carry
-	method?: string,
-): ScheduleonceAPIError {
-	if (error instanceof ApiError) {
-		const record = asRecord(error.body);
-		return new ScheduleonceAPIError(
-			describeOncehubError(error.status, record ?? {}, error.message),
-			{
-				status: error.status,
-				errorType: readString(record, 'type'),
-				param: readString(record, 'param'),
-				retryAfter: error.retryAfter,
-				method: method ?? error.request.method,
-			},
-		);
-	}
-	// DOMException (fetch timeouts) can fail instanceof Error across realms.
-	if (error instanceof Error || error instanceof DOMException) {
-		return new ScheduleonceAPIError(error.message, {
-			cause: error,
-			method,
-			isTransport: true,
-		});
-	}
-	return new ScheduleonceAPIError('Scheduleonce request failed', { method });
+/** Path segment for an ID the caller passed; keeps `/` or `?` inside it. */
+export function seg(id: string): string {
+	return encodeURIComponent(id);
 }
 
 export async function makeScheduleonceRequest<T>(
@@ -135,7 +103,7 @@ export async function makeScheduleonceRequest<T>(
 	// renders TOKEN as `Authorization: Bearer`, which OnceHub rejects.
 	const config: OpenAPIConfig = {
 		BASE: SCHEDULEONCE_API_BASE,
-		VERSION: '1.0.0',
+		VERSION: '2.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		HEADERS: { Accept: 'application/json', 'API-Key': apiKey },
@@ -157,11 +125,7 @@ export async function makeScheduleonceRequest<T>(
 			rateLimitConfig: SCHEDULEONCE_RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
-		// Rethrow errors the client threw itself untouched, before the ApiError
-		// branch; the generic Error catch inside parseOncehubError comes last.
-		// ApiError bodies are parsed into fields there, never kept as a cause:
-		// ApiError.request.headers carry the API key.
-		if (error instanceof ScheduleonceAPIError) throw error;
-		throw parseOncehubError(error, method);
+		if (error instanceof ApiError) throw withOncehubMessage(error);
+		throw new ScheduleonceTransportError(method, error);
 	}
 }

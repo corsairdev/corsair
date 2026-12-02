@@ -1,5 +1,6 @@
 import type { ScheduleonceEndpoints } from '..';
-import { call, listShape } from './call';
+import { seg } from '../client';
+import { call, listShape, unwrapData } from './call';
 import {
 	ScheduleonceEndpointInputSchemas as Inputs,
 	ScheduleonceEndpointOutputSchemas as Outputs,
@@ -39,7 +40,7 @@ export const get: ScheduleonceEndpoints['bookingsGet'] = (ctx, input) =>
 		input,
 		({ id, expand }) => ({
 			method: 'GET',
-			path: `/bookings/${id}`,
+			path: `/bookings/${seg(id)}`,
 			query: { expand },
 		}),
 	);
@@ -55,10 +56,11 @@ export const cancel: ScheduleonceEndpoints['bookingsCancel'] = (ctx, input) =>
 		input,
 		({ id, ...body }) => ({
 			method: 'POST',
-			path: `/bookings/${id}/cancel`,
+			path: `/bookings/${seg(id)}/cancel`,
 			body,
 		}),
 		{
+			shape: unwrapData,
 			log: ({ id }, result) => ({ id, status: result.status ?? undefined }),
 		},
 	);
@@ -74,9 +76,10 @@ export const noShow: ScheduleonceEndpoints['bookingsNoShow'] = (ctx, input) =>
 		input,
 		({ id }) => ({
 			method: 'POST',
-			path: `/bookings/${id}/no-show`,
+			path: `/bookings/${seg(id)}/no-show`,
 		}),
 		{
+			shape: unwrapData,
 			log: ({ id }, result) => ({ id, status: result.status ?? undefined }),
 		},
 	);
@@ -93,10 +96,34 @@ export const requestReschedule: ScheduleonceEndpoints['bookingsRequestReschedule
 			input,
 			({ id, ...body }) => ({
 				method: 'POST',
-				path: `/bookings/${id}/request-reschedule`,
+				path: `/bookings/${seg(id)}/request-reschedule`,
 				body,
 			}),
 			{
+				shape: unwrapData,
 				log: ({ id }, result) => ({ id, status: result.status ?? undefined }),
 			},
 		);
+
+export const reassign: ScheduleonceEndpoints['bookingsReassign'] = (
+	ctx,
+	input,
+) =>
+	call(
+		ctx,
+		{
+			event: 'bookings.reassign',
+			input: Inputs.bookingsReassign,
+			output: Outputs.bookingsReassign,
+		},
+		input,
+		({ id, ...body }) => ({
+			method: 'POST',
+			path: `/bookings/${seg(id)}/reassign`,
+			body,
+		}),
+		{
+			shape: unwrapData,
+			log: ({ id }, result) => ({ id, status: result.status ?? undefined }),
+		},
+	);

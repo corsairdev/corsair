@@ -1,4 +1,5 @@
 import type { ScheduleonceEndpoints } from '..';
+import { seg } from '../client';
 import { call, listShape } from './call';
 import {
 	ScheduleonceEndpointInputSchemas as Inputs,
@@ -39,6 +40,6 @@ export const get: ScheduleonceEndpoints['eventTypesGet'] = (ctx, input) =>
 		input,
 		({ id }) => ({
 			method: 'GET',
-			path: `/event-types/${id}`,
+			path: `/event-types/${seg(id)}`,
 		}),
 	);

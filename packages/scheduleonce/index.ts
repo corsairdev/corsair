@@ -22,6 +22,7 @@ import {
 	Contacts,
 	EventTypes,
 	MasterPages,
+	SmsNotifications,
 	Teams,
 	Test,
 	Users,
@@ -84,6 +85,7 @@ export type ScheduleonceEndpoints = {
 	bookingsCancel: ScheduleonceEndpoint<'bookingsCancel'>;
 	bookingsNoShow: ScheduleonceEndpoint<'bookingsNoShow'>;
 	bookingsRequestReschedule: ScheduleonceEndpoint<'bookingsRequestReschedule'>;
+	bookingsReassign: ScheduleonceEndpoint<'bookingsReassign'>;
 	bookingCalendarsList: ScheduleonceEndpoint<'bookingCalendarsList'>;
 	bookingCalendarsGet: ScheduleonceEndpoint<'bookingCalendarsGet'>;
 	bookingCalendarsTimeSlots: ScheduleonceEndpoint<'bookingCalendarsTimeSlots'>;
@@ -108,11 +110,13 @@ export type ScheduleonceEndpoints = {
 	contactsList: ScheduleonceEndpoint<'contactsList'>;
 	contactsCreate: ScheduleonceEndpoint<'contactsCreate'>;
 	contactsGet: ScheduleonceEndpoint<'contactsGet'>;
+	contactsUpdate: ScheduleonceEndpoint<'contactsUpdate'>;
 	contactsRemove: ScheduleonceEndpoint<'contactsRemove'>;
 	webhooksCreate: ScheduleonceEndpoint<'webhooksCreate'>;
 	webhooksList: ScheduleonceEndpoint<'webhooksList'>;
 	webhooksGet: ScheduleonceEndpoint<'webhooksGet'>;
 	webhooksRemove: ScheduleonceEndpoint<'webhooksRemove'>;
+	smsNotificationsList: ScheduleonceEndpoint<'smsNotificationsList'>;
 };
 
 type ScheduleonceWebhook<K extends keyof ScheduleonceWebhookOutputs> =
@@ -132,6 +136,7 @@ export type ScheduleonceWebhooks = {
 		canceled: ScheduleonceWebhook<'bookingCanceled'>;
 		completed: ScheduleonceWebhook<'bookingCompleted'>;
 		noShow: ScheduleonceWebhook<'bookingNoShow'>;
+		reassigned: ScheduleonceWebhook<'bookingReassigned'>;
 	};
 	conversations: {
 		conversation: ScheduleonceWebhook<'conversation'>;
@@ -153,6 +158,7 @@ const scheduleonceEndpointsNested = {
 		cancel: Bookings.cancel,
 		noShow: Bookings.noShow,
 		requestReschedule: Bookings.requestReschedule,
+		reassign: Bookings.reassign,
 	},
 	bookingCalendars: {
 		list: BookingCalendars.list,
@@ -191,6 +197,7 @@ const scheduleonceEndpointsNested = {
 		list: Contacts.list,
 		create: Contacts.create,
 		get: Contacts.get,
+		update: Contacts.update,
 		delete: Contacts.remove,
 	},
 	webhooks: {
@@ -198,6 +205,9 @@ const scheduleonceEndpointsNested = {
 		list: Webhooks.list,
 		get: Webhooks.get,
 		delete: Webhooks.remove,
+	},
+	smsNotifications: {
+		list: SmsNotifications.list,
 	},
 } as const;
 
@@ -230,6 +240,10 @@ export const scheduleonceEndpointSchemas = {
 	'bookings.requestReschedule': {
 		input: ScheduleonceEndpointInputSchemas.bookingsRequestReschedule,
 		output: ScheduleonceEndpointOutputSchemas.bookingsRequestReschedule,
+	},
+	'bookings.reassign': {
+		input: ScheduleonceEndpointInputSchemas.bookingsReassign,
+		output: ScheduleonceEndpointOutputSchemas.bookingsReassign,
 	},
 	'bookingCalendars.list': {
 		input: ScheduleonceEndpointInputSchemas.bookingCalendarsList,
@@ -327,6 +341,10 @@ export const scheduleonceEndpointSchemas = {
 		input: ScheduleonceEndpointInputSchemas.contactsGet,
 		output: ScheduleonceEndpointOutputSchemas.contactsGet,
 	},
+	'contacts.update': {
+		input: ScheduleonceEndpointInputSchemas.contactsUpdate,
+		output: ScheduleonceEndpointOutputSchemas.contactsUpdate,
+	},
 	'contacts.delete': {
 		input: ScheduleonceEndpointInputSchemas.contactsRemove,
 		output: ScheduleonceEndpointOutputSchemas.contactsRemove,
@@ -347,6 +365,10 @@ export const scheduleonceEndpointSchemas = {
 		input: ScheduleonceEndpointInputSchemas.webhooksRemove,
 		output: ScheduleonceEndpointOutputSchemas.webhooksRemove,
 	},
+	'smsNotifications.list': {
+		input: ScheduleonceEndpointInputSchemas.smsNotificationsList,
+		output: ScheduleonceEndpointOutputSchemas.smsNotificationsList,
+	},
 } as const satisfies RequiredPluginEndpointSchemas<
 	typeof scheduleonceEndpointsNested
 >;
@@ -354,7 +376,7 @@ export const scheduleonceEndpointSchemas = {
 const scheduleonceWebhookSchemas = {
 	'bookings.booking': {
 		description:
-			'A booking was created, or any booking lifecycle event (all-events trigger)',
+			'Any booking event with no specific handler here, such as a type OnceHub adds later (the all-booking-events trigger)',
 		payload: ScheduleonceWebhookEventSchemas.booking,
 		response: ScheduleonceWebhookEventSchemas.booking,
 	},
@@ -395,9 +417,14 @@ const scheduleonceWebhookSchemas = {
 		payload: ScheduleonceWebhookEventSchemas.bookingNoShow,
 		response: ScheduleonceWebhookEventSchemas.bookingNoShow,
 	},
+	'bookings.reassigned': {
+		description: 'A booking was reassigned to a different host',
+		payload: ScheduleonceWebhookEventSchemas.bookingReassigned,
+		response: ScheduleonceWebhookEventSchemas.bookingReassigned,
+	},
 	'conversations.conversation': {
 		description:
-			'A conversation was created, or any conversation lifecycle event (all-events trigger)',
+			'Any conversation event with no specific handler here, such as a type OnceHub adds later (the all-conversation-events trigger)',
 		payload: ScheduleonceWebhookEventSchemas.conversation,
 		response: ScheduleonceWebhookEventSchemas.conversation,
 	},
@@ -453,7 +480,12 @@ const scheduleonceEndpointMeta = {
 	'bookings.requestReschedule': {
 		...scheduleonceEndpointRiskLevels['bookings.requestReschedule'],
 		description:
-			'Ask the guest to reschedule a booking, with an optional reason they will see',
+			'Cancel a booking and email the guest a link to pick a new time, with an optional reason they will see',
+	},
+	'bookings.reassign': {
+		...scheduleonceEndpointRiskLevels['bookings.reassign'],
+		description:
+			'Move a booking to another host; OnceHub replaces the calendar event and notifies the guest and both hosts',
 	},
 	'bookingCalendars.list': {
 		...scheduleonceEndpointRiskLevels['bookingCalendars.list'],
@@ -472,7 +504,7 @@ const scheduleonceEndpointMeta = {
 	'bookingCalendars.book': {
 		...scheduleonceEndpointRiskLevels['bookingCalendars.book'],
 		description:
-			'Book an open time slot on a booking calendar for a guest; OnceHub answers with only the new booking ID',
+			'Book an open time slot on a booking calendar for a guest, which emails the guest and host; OnceHub answers with only the new booking ID',
 	},
 	'bookingCalendars.oneTimeLink': {
 		...scheduleonceEndpointRiskLevels['bookingCalendars.oneTimeLink'],
@@ -517,7 +549,7 @@ const scheduleonceEndpointMeta = {
 	'users.create': {
 		...scheduleonceEndpointRiskLevels['users.create'],
 		description:
-			'Invite a user to the ScheduleOnce account with a role and optional team memberships',
+			'Invite a user to the account by email, with a role and optional teams; the invite is emailed and the user may take a paid seat',
 	},
 	'users.get': {
 		...scheduleonceEndpointRiskLevels['users.get'],
@@ -565,6 +597,11 @@ const scheduleonceEndpointMeta = {
 		...scheduleonceEndpointRiskLevels['contacts.get'],
 		description: 'Fetch one contact by ID',
 	},
+	'contacts.update': {
+		...scheduleonceEndpointRiskLevels['contacts.update'],
+		description:
+			'Change contact fields, owner, status or custom fields; email and mobile phone cannot change',
+	},
 	'contacts.delete': {
 		...scheduleonceEndpointRiskLevels['contacts.delete'],
 		description:
@@ -587,6 +624,11 @@ const scheduleonceEndpointMeta = {
 		...scheduleonceEndpointRiskLevels['webhooks.delete'],
 		description:
 			'Remove a registered webhook so it stops receiving OnceHub event POSTs',
+	},
+	'smsNotifications.list': {
+		...scheduleonceEndpointRiskLevels['smsNotifications.list'],
+		description:
+			'List SMS notifications the account sent, filtered by recipient or time, with paging',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof scheduleonceEndpointsNested
@@ -664,7 +706,7 @@ export function scheduleonce<const T extends ScheduleoncePluginOptions>(
 	} satisfies InternalScheduleoncePlugin;
 }
 
-export { ScheduleonceAPIError } from './client';
+export { ScheduleonceTransportError } from './client';
 
 export type {
 	ScheduleonceEndpointInputs,

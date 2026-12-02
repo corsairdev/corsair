@@ -9,6 +9,7 @@ import * as bookings from './endpoints/bookings';
 import * as contacts from './endpoints/contacts';
 import * as eventTypes from './endpoints/event-types';
 import * as masterPages from './endpoints/master-pages';
+import * as smsNotifications from './endpoints/sms-notifications';
 import * as teams from './endpoints/teams';
 import { validateKey } from './endpoints/test';
 import * as users from './endpoints/users';
@@ -28,6 +29,7 @@ const endpoints = {
 	teams,
 	contacts,
 	webhooks,
+	smsNotifications,
 };
 
 const BASE = 'https://api.oncehub.com/v2';
@@ -634,5 +636,149 @@ describe('Scheduleonce request shapes', () => {
 		expect(lastCall().init.method).toBe('DELETE');
 		expect(lastCall().url).toBe(`${BASE}/webhooks/WHK-7JD9LBVZTQ`);
 		expect(lastCall().init.body).toBeUndefined();
+	});
+	it('bookings.reassign: POST /bookings/{id}/reassign with the new host and location', async () => {
+		mockFetch(ok({ ...booking, owner: 'USR-NEW' }));
+
+		await endpoints.bookings.reassign(makeCtx(), {
+			id: 'BKNG-J4FR05BKEWEX',
+			new_host: 'USR-NEW',
+			location: { type: 'virtual', value: 'zoom' },
+		});
+
+		expect(lastCall().init.method).toBe('POST');
+		expect(lastCall().url).toBe(`${BASE}/bookings/BKNG-J4FR05BKEWEX/reassign`);
+		expect(sentBody()).toEqual({
+			new_host: 'USR-NEW',
+			location: { type: 'virtual', value: 'zoom' },
+		});
+	});
+
+	it('bookings.reassign: rejects an in-person location override before sending', async () => {
+		await expect(
+			endpoints.bookings.reassign(makeCtx(), {
+				id: 'BKNG-J4FR05BKEWEX',
+				new_host: 'USR-NEW',
+				location: { type: 'physical', value: 'zoom' } as never,
+			}),
+		).rejects.toThrow();
+		expect(currentFetch()).not.toHaveBeenCalled();
+	});
+
+	it('contacts.update: PATCH /contacts/{id} with only the changed fields', async () => {
+		mockFetch(ok({ ...contact, status: 'Qualified' }));
+
+		await endpoints.contacts.update(makeCtx(), {
+			id: 'CTC-J4FR05BKEW',
+			status: 'Qualified',
+			employees: 40,
+			custom_fields: [{ name: 'budget', value: 5000 }],
+		});
+
+		expect(lastCall().init.method).toBe('PATCH');
+		expect(lastCall().url).toBe(`${BASE}/contacts/CTC-J4FR05BKEW`);
+		expect(sentBody()).toEqual({
+			status: 'Qualified',
+			employees: 40,
+			custom_fields: [{ name: 'budget', value: 5000 }],
+		});
+	});
+
+	it('contacts.update: refuses an update with no fields before sending', async () => {
+		await expect(
+			endpoints.contacts.update(makeCtx(), { id: 'CTC-J4FR05BKEW' }),
+		).rejects.toThrow('at least one field');
+		expect(currentFetch()).not.toHaveBeenCalled();
+	});
+
+	it('smsNotifications.list: GET /notifications/sms with filters and the next cursor', async () => {
+		mockFetch(
+			ok(
+				listEnvelope({
+					object: 'sms_notification',
+					id: 'SMS-1',
+					status: 'delivered',
+					recipient: { object: 'contact', id: 'CTC-1' },
+				}),
+			),
+		);
+
+		const result = await endpoints.smsNotifications.list(makeCtx(), {
+			recipient_type: 'contact',
+			'creation_time.gt': '2026-12-01T00:00:00Z',
+			expand: 'recipient',
+			limit: 20,
+		});
+
+		expect(lastCall().init.method).toBe('GET');
+		expect(new URL(lastCall().url).pathname).toBe('/v2/notifications/sms');
+		expect(queryParam('recipient_type')).toBe('contact');
+		expect(queryParam('creation_time.gt')).toBe('2026-12-01T00:00:00Z');
+		expect(queryParam('expand')).toBe('recipient');
+		expect(queryParam('limit')).toBe('20');
+		expect(result.nextPageAfter).toBe('SMS-1');
+		expect(result.data[0]?.recipient).toEqual({
+			object: 'contact',
+			id: 'CTC-1',
+		});
+	});
+
+	it('bookingCalendars.timeSlots: sends the duration filter', async () => {
+		mockFetch(ok([]));
+
+		await endpoints.bookingCalendars.timeSlots(makeCtx(), {
+			id: 'BKC-LDJ878496X',
+			duration: 45,
+		});
+
+		expect(queryParam('duration')).toBe('45');
+	});
+
+	it('encodes an ID so it cannot reach another route', async () => {
+		mockFetch(ok(booking));
+
+		await endpoints.bookings.get(makeCtx(), { id: '../users?x=1' });
+
+		expect(lastCall().url).toBe(`${BASE}/bookings/..%2Fusers%3Fx%3D1`);
+	});
+
+	it.each(['cancel', 'noShow', 'requestReschedule'] as const)(
+		'bookings.%s: takes the booking out of the live `{ data }` envelope',
+		async (action) => {
+			mockFetch(ok({ data: { ...booking, status: 'canceled' } }));
+
+			const result = await endpoints.bookings[action](makeCtx(), {
+				id: 'BKNG-J4FR05BKEWEX',
+			});
+
+			expect(result.id).toBe('BKNG-J4FR05BKEWEX');
+			expect(result.status).toBe('canceled');
+		},
+	);
+
+	it('webhooks.list: accepts the numeric status the list returns', async () => {
+		mockFetch(ok(listEnvelope({ ...webhook, status: 1, secret: 'whsec' })));
+
+		const result = await endpoints.webhooks.list(makeCtx(), {});
+
+		expect(result.data[0]?.status).toBe(1);
+	});
+
+	it('bookings.get: accepts expanded reference objects', async () => {
+		mockFetch(
+			ok({
+				...booking,
+				owner: { object: 'user', id: 'USR-1', email: 'host@example.com' },
+				event_type: { object: 'event_type', id: 'ET-1', name: 'Demo' },
+			}),
+		);
+
+		const result = await endpoints.bookings.get(makeCtx(), {
+			id: 'BKNG-J4FR05BKEWEX',
+			expand: 'owner,event_type',
+		});
+
+		expect(result.event_type).toMatchObject({ id: 'ET-1' });
+		expect(result.owner).toMatchObject({ id: 'USR-1' });
 	});
 });

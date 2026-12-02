@@ -76,3 +76,20 @@ export function removeShape(
 ): unknown {
 	return raw ?? { deleted: true };
 }
+
+/**
+ * The booking actions (cancel, no-show, request-reschedule, reassign) answer
+ * `{ data: <booking> }` rather than the bare booking the reference shows
+ * (live-checked 12-02). The booking is taken out of `data`; a bare booking
+ * passes through unchanged.
+ */
+export function unwrapData(
+	raw: unknown, // unknown: the response body, validated by the output schema after
+): unknown {
+	const envelope = asRecord(raw);
+	if (envelope && envelope.id === undefined) {
+		const inner = asRecord(envelope.data);
+		if (inner) return inner;
+	}
+	return raw;
+}

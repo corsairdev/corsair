@@ -95,7 +95,8 @@ describe('retry behaviour', () => {
 			);
 
 			expect(error).toMatchObject({ status: 429 });
-			// RATE_LIMIT_ERROR sets maxRetries 3: one attempt plus three retries.
+			// Core's request() retries a 429 three times: one attempt plus three
+			// retries; RATE_LIMIT_ERROR adds none.
 			expect(fetchMock).toHaveBeenCalledTimes(4);
 		} finally {
 			testDb.cleanup();
@@ -156,7 +157,7 @@ describe('retry behaviour', () => {
 				),
 			);
 
-			expect(error).toMatchObject({ isTransport: true });
+			expect(error).toMatchObject({ name: 'ScheduleonceTransportError' });
 			// TRANSPORT_ERROR sets maxRetries 2 for reads: three attempts total.
 			expect(fetchMock).toHaveBeenCalledTimes(3);
 		} finally {

@@ -1,112 +1,94 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { ScheduleonceAPIError } from './client';
+import { oncehubErrorBody, ScheduleonceTransportError } from './client';
 
-function oncehubOf(error: Error): ScheduleonceAPIError | undefined {
-	return error instanceof ScheduleonceAPIError ? error : undefined;
+function statusOf(error: Error): number | undefined {
+	return error instanceof ApiError ? error.status : undefined;
 }
 
-// A failed write may have gone through (book, cancel, reschedule carry no
-// idempotency keys), so only GETs are replayed.
+// A failed write may have gone through (book, cancel, reschedule, reassign
+// carry no idempotency keys), so only GETs are replayed after a 5xx, a
+// timeout or a dropped connection.
+function isRead(error: Error): boolean {
+	if (error instanceof ScheduleonceTransportError) {
+		return error.method === 'GET';
+	}
+	return error instanceof ApiError && error.request.method === 'GET';
+}
+
 async function readsOnly(error: Error) {
-	return oncehubOf(error)?.method === 'GET'
+	return isRead(error)
 		? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 		: { maxRetries: 0 };
 }
 
-// Error types and statuses: https://oncehub.readme.io/reference/errors.md.
-// OnceHub allows 5 requests per second per account and 200 per 5 minutes per
-// IP; a 429 means the request was dropped unprocessed, so a replay cannot
-// repeat it, whatever the method was.
+// Error types and statuses: https://help.oncehub.com/developers/overview/error-handling.
+// Core runs the first handler whose match passes, in key order, so the
+// specific matchers sit above the broad ones.
 export const errorHandlers = {
+	// 5 requests per second per account. Core's request() has already retried
+	// the 429 three times with backoff, so nothing retries it again here.
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) =>
-			(error instanceof ScheduleonceAPIError &&
-				(error.status === 429 || error.errorType === 'rate_limit_error')) ||
-			(error instanceof ApiError && error.status === 429),
-		handler: async (error: Error) => ({
-			maxRetries: 3,
-			headersRetryAfterMs: oncehubOf(error)?.retryAfter,
-			// OnceHub documents no Retry-After header, so the first backoff
-			// step, 1000ms, is the fallback delay.
-			retryStrategy: 'exponential_backoff' as const,
-		}),
+			statusOf(error) === 429 ||
+			oncehubErrorBody(error).type === 'rate_limit_error',
+		handler: async () => ({ maxRetries: 0 }),
 	},
-	// A wrong or missing key. No retry can fix it.
+	// A wrong or missing key (401 authentication_error, "Invalid API key.").
 	AUTH_ERROR: {
 		match: (error: Error) =>
-			oncehubOf(error)?.status === 401 ||
-			oncehubOf(error)?.errorType === 'authentication_error',
+			statusOf(error) === 401 ||
+			oncehubErrorBody(error).type === 'authentication_error',
 		handler: async () => ({ maxRetries: 0 }),
 	},
-	// The OnceHub API is Enterprise-gated: a non-Enterprise key gets 403
-	// "Your account plan does not support API access." Permanent until the
-	// account upgrades, so never retried.
-	PLAN_ERROR: {
-		match: (error: Error) =>
-			oncehubOf(error)?.status === 403 &&
-			oncehubOf(error)?.message.includes('plan does not support') === true,
-		handler: async () => ({ maxRetries: 0 }),
-	},
-	// Any other 403, e.g. a scoping or permission problem. Never retried.
+	// 403: the plan has no API access ("Your account plan does not support API
+	// access.", Enterprise and trials only) or the key lacks a permission.
+	// Permanent until the account changes, so never retried.
 	FORBIDDEN_ERROR: {
-		match: (error: Error) => oncehubOf(error)?.status === 403,
+		match: (error: Error) => statusOf(error) === 403,
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	// Unknown id: a 404, or the documented not-found body, an
 	// invalid_request_error carrying param "id".
 	NOT_FOUND_ERROR: {
 		match: (error: Error) => {
-			const oncehub = oncehubOf(error);
+			const body = oncehubErrorBody(error);
 			return (
-				oncehub?.status === 404 ||
-				(oncehub?.errorType === 'invalid_request_error' &&
-					oncehub?.param === 'id')
+				statusOf(error) === 404 ||
+				(body.type === 'invalid_request_error' && body.param === 'id')
 			);
 		},
 		handler: async () => ({ maxRetries: 0 }),
 	},
-	// Bad input; the same request will fail the same way.
+	// Bad input (400, 409 duplicate webhook name, 422); the same request fails
+	// the same way.
 	INVALID_REQUEST_ERROR: {
 		match: (error: Error) => {
-			const oncehub = oncehubOf(error);
+			const status = statusOf(error);
 			return (
-				oncehub?.status === 400 ||
-				oncehub?.status === 422 ||
-				oncehub?.errorType === 'invalid_request_error'
+				status === 400 ||
+				status === 409 ||
+				status === 422 ||
+				oncehubErrorBody(error).type === 'invalid_request_error'
 			);
 		},
 		handler: async () => ({ maxRetries: 0 }),
 	},
-	TIMEOUT_ERROR: {
-		match: (error: Error) => {
-			const oncehub = oncehubOf(error);
-			if (oncehub === undefined) return false;
-			// A fetch timeout arrives as a DOMException named TimeoutError;
-			// DOMException can fail instanceof Error across realms (jest's
-			// per-context one does), so the cause is checked by name.
-			const cause = oncehub.cause as { name?: string } | undefined;
-			return (
-				oncehub.status === 408 ||
-				(oncehub.isTransport && cause?.name === 'TimeoutError')
-			);
-		},
-		handler: readsOnly,
-	},
-	// OnceHub answers 5xx with the api_error type; both mean "try later".
+	// OnceHub answers 5xx with the api_error type; a 408 is a gateway timeout.
 	API_ERROR: {
 		match: (error: Error) => {
-			const oncehub = oncehubOf(error);
+			const status = statusOf(error);
 			return (
-				oncehub !== undefined &&
-				((oncehub.status ?? 0) >= 500 || oncehub.errorType === 'api_error')
+				status === 408 ||
+				(status !== undefined && status >= 500) ||
+				oncehubErrorBody(error).type === 'api_error'
 			);
 		},
 		handler: readsOnly,
 	},
-	// No response at all: network reset, DNS failure or abort.
+	// No response at all: network reset, DNS failure, abort or fetch timeout.
 	TRANSPORT_ERROR: {
-		match: (error: Error) => oncehubOf(error)?.isTransport === true,
+		match: (error: Error) => error instanceof ScheduleonceTransportError,
 		handler: readsOnly,
 	},
 	DEFAULT: {

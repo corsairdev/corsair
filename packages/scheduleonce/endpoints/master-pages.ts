@@ -1,4 +1,5 @@
 import type { ScheduleonceEndpoints } from '..';
+import { seg } from '../client';
 import { call, listShape } from './call';
 import {
 	ScheduleonceEndpointInputSchemas as Inputs,
@@ -39,7 +40,7 @@ export const get: ScheduleonceEndpoints['masterPagesGet'] = (ctx, input) =>
 		input,
 		({ id }) => ({
 			method: 'GET',
-			path: `/master-pages/${id}`,
+			path: `/master-pages/${seg(id)}`,
 		}),
 	);
 
@@ -59,7 +60,7 @@ export const oneTimeLink: ScheduleonceEndpoints['masterPagesOneTimeLink'] = (
 		input,
 		({ id }) => ({
 			method: 'POST',
-			path: `/master-pages/${id}/one-time-links`,
+			path: `/master-pages/${seg(id)}/one-time-links`,
 		}),
 		// The link URL is a credential, so only the ID is logged.
 		{

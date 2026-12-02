@@ -1,11 +1,11 @@
 import { inspect } from 'node:util';
-import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError } from 'corsair/http';
 import {
 	makeScheduleonceRequest,
-	parseOncehubError,
+	oncehubErrorBody,
 	SCHEDULEONCE_API_BASE,
-	ScheduleonceAPIError,
+	ScheduleonceTransportError,
+	seg,
 } from './client';
 
 const API_KEY = 'oncehub-secret-test-key';
@@ -24,39 +24,13 @@ function respond(
 	);
 }
 
-async function failure(
+async function rejection(
 	promise: Promise<unknown>, // unknown: a rejection can be any value
-): Promise<ScheduleonceAPIError> {
+): Promise<Error> {
 	const error = await promise.catch((e: unknown) => e); // unknown: any rejection value
-	expect(error).toBeInstanceOf(ScheduleonceAPIError);
-	if (!(error instanceof ScheduleonceAPIError)) throw error;
+	expect(error).toBeInstanceOf(Error);
+	if (!(error instanceof Error)) throw error;
 	return error;
-}
-
-function rawApiError(
-	status: number,
-	body: unknown, // unknown: one of OnceHub's four error bodies per case
-	options: { retryAfter?: number; headers?: Record<string, string> } = {},
-): ApiError {
-	const request: ApiRequestOptions = {
-		method: 'GET',
-		url: `${SCHEDULEONCE_API_BASE}/bookings/BKNG-J4FR05BKEWEX`,
-		headers: { 'API-Key': API_KEY, ...(options.headers ?? {}) },
-	};
-	return new ApiError(
-		request,
-		{
-			url: request.url,
-			ok: false,
-			status,
-			statusText: 'Error',
-			body,
-		},
-		'Request failed',
-		options.retryAfter === undefined
-			? undefined
-			: { retryAfter: options.retryAfter },
-	);
 }
 
 beforeEach(() => {
@@ -132,118 +106,71 @@ describe('makeScheduleonceRequest', () => {
 		expect(new Headers(init.headers).get('content-type')).toBeNull();
 	});
 
-	it('wraps a 401 with the parsed body fields and makes one attempt', async () => {
+	it('lets core ApiError through unchanged on a 401, after one attempt', async () => {
 		respond({ type: 'authentication_error', message: 'Invalid API key.' }, 401);
 
-		const error = await failure(makeScheduleonceRequest('/users', 'wrong-key'));
+		const error = await rejection(
+			makeScheduleonceRequest('/users', 'wrong-key'),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		if (!(error instanceof ApiError)) throw error;
 		expect(error.status).toBe(401);
-		expect(error.errorType).toBe('authentication_error');
 		expect(error.message).toContain('Invalid API key.');
-		expect(error.method).toBe('GET');
-		expect(error.cause).toBeUndefined();
+		expect(error.request.method).toBe('GET');
+		expect(oncehubErrorBody(error)).toEqual({
+			type: 'authentication_error',
+			message: 'Invalid API key.',
+			param: undefined,
+		});
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
-	it('wraps network failures with the cause and method kept', async () => {
+	it('keeps the API key out of the thrown ApiError', async () => {
+		respond({ type: 'authentication_error', message: 'Invalid API key.' }, 401);
+
+		const error = await rejection(makeScheduleonceRequest('/users', API_KEY));
+		expect(inspect(error, { depth: 10 })).not.toContain(API_KEY);
+		expect(JSON.stringify(error)).not.toContain(API_KEY);
+	});
+
+	it('retries a 429 in core before the ApiError reaches the caller', async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		try {
+			respond({ type: 'rate_limit_error', message: 'Too many requests' }, 429);
+			respond({ object: 'list', data: [] }, 200);
+
+			const pending = makeScheduleonceRequest('/users', API_KEY);
+			await jest.advanceTimersByTimeAsync(1000);
+			await expect(pending).resolves.toEqual({ object: 'list', data: [] });
+			expect(fetchMock).toHaveBeenCalledTimes(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('wraps a network failure with its cause and method kept', async () => {
 		fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
 
-		const error = await failure(
+		const error = await rejection(
 			makeScheduleonceRequest('/users', API_KEY, { method: 'POST' }),
 		);
-		expect(error.isTransport).toBe(true);
-		expect(error.status).toBeUndefined();
+		expect(error).toBeInstanceOf(ScheduleonceTransportError);
+		if (!(error instanceof ScheduleonceTransportError)) throw error;
 		expect(error.method).toBe('POST');
 		expect(error.cause).toBeInstanceOf(TypeError);
+		expect(error.message).toBe('fetch failed');
 	});
 });
 
-describe('parseOncehubError', () => {
-	it('parses an authentication_error', () => {
-		const error = parseOncehubError(
-			rawApiError(401, {
-				type: 'authentication_error',
-				message: 'Invalid API key.',
-			}),
-		);
-		expect(error.status).toBe(401);
-		expect(error.errorType).toBe('authentication_error');
-		expect(error.param).toBeUndefined();
-		expect(error.method).toBe('GET');
-		expect(error.isTransport).toBe(false);
-		expect(error.cause).toBeUndefined();
-		expect(error.message).toBe(
-			'Scheduleonce 401 authentication_error: Invalid API key.',
-		);
+describe('oncehubErrorBody', () => {
+	it('returns nothing for errors that are not ApiError', () => {
+		expect(oncehubErrorBody(new Error('x'))).toEqual({});
 	});
+});
 
-	it('parses a not-found invalid_request_error with its param', () => {
-		const error = parseOncehubError(
-			rawApiError(404, {
-				type: 'invalid_request_error',
-				message: "No such booking: '123'",
-				param: 'id',
-			}),
-		);
-		expect(error.status).toBe(404);
-		expect(error.errorType).toBe('invalid_request_error');
-		expect(error.param).toBe('id');
-	});
-
-	it('parses a rate_limit_error and reads Retry-After', () => {
-		const error = parseOncehubError(
-			rawApiError(
-				429,
-				{
-					type: 'rate_limit_error',
-					message: 'Request rate limit exceeded',
-				},
-				{ retryAfter: 2000 },
-			),
-		);
-		expect(error.status).toBe(429);
-		expect(error.errorType).toBe('rate_limit_error');
-		expect(error.retryAfter).toBe(2000);
-	});
-
-	it('parses a 5xx api_error', () => {
-		const error = parseOncehubError(
-			rawApiError(502, { type: 'api_error', message: 'Upstream broke' }),
-		);
-		expect(error.status).toBe(502);
-		expect(error.errorType).toBe('api_error');
-	});
-
-	it('rewrites a plan-403 to say the Enterprise plan is required', () => {
-		const error = parseOncehubError(
-			rawApiError(403, {
-				type: 'invalid_request_error',
-				message: 'Your account plan does not support API access.',
-			}),
-		);
-		expect(error.message).toContain('requires an Enterprise plan');
-		expect(error.message).toContain('plan does not support');
-		expect(error.status).toBe(403);
-	});
-
-	it('wraps a transport failure with its cause and no status', () => {
-		const cause = new DOMException('The operation timed out', 'TimeoutError');
-		const error = parseOncehubError(cause, 'DELETE');
-		expect(error.isTransport).toBe(true);
-		expect(error.status).toBeUndefined();
-		expect(error.errorType).toBeUndefined();
-		expect(error.method).toBe('DELETE');
-		expect(error.cause).toBe(cause);
-	});
-
-	it('keeps neither the ApiError nor its request, so no key leaks', () => {
-		const raw = rawApiError(401, {
-			type: 'authentication_error',
-			message: 'Invalid API key.',
-		});
-		const error = parseOncehubError(raw);
-		expect(error.cause).toBeUndefined();
-		expect(error.message).not.toContain(API_KEY);
-		expect(inspect(error)).not.toContain(API_KEY);
-		expect(JSON.stringify(error)).not.toContain(API_KEY);
+describe('seg', () => {
+	it('encodes path-breaking characters in an ID', () => {
+		expect(seg('BKNG-1')).toBe('BKNG-1');
+		expect(seg('../users?x=1')).toBe('..%2Fusers%3Fx%3D1');
 	});
 });
