@@ -73,6 +73,9 @@ type PluginDocsFile = {
 	domain?: string;
 	/** The vendor's developer docs (see scripts/plugin-docs-urls.ts). */
 	docsUrl?: string;
+	/** The plugin is kept for existing connections; offer `replacedBy` instead. */
+	deprecated?: boolean;
+	replacedBy?: string;
 };
 
 type PackageJson = { name?: string; description?: string; version?: string };
@@ -294,6 +297,12 @@ async function buildPluginEntry(
 		typeof docsConfig.docsUrl === 'string' ? docsConfig.docsUrl : undefined,
 	);
 
+	const deprecated = docsConfig.deprecated === true;
+	const replacedBy =
+		deprecated && typeof docsConfig.replacedBy === 'string'
+			? docsConfig.replacedBy.trim() || undefined
+			: undefined;
+
 	const webhooks = hidesPlaceholderWebhooks(data.webhooks, pluginId)
 		? []
 		: data.webhooks.map((w) => toWebhook(w, pluginId));
@@ -329,6 +338,8 @@ async function buildPluginEntry(
 		...(defaultAuthType ? { defaultAuthType } : {}),
 		counts: { api: api.length, webhooks: webhooks.length, db: db.length },
 		...(docsUrl ? { docsUrl } : {}),
+		...(deprecated ? { deprecated: true as const } : {}),
+		...(replacedBy ? { replacedBy } : {}),
 		auth,
 		api,
 		webhooks,
@@ -346,6 +357,8 @@ function toSummary(entry: PluginEntry) {
 		defaultAuthType,
 		counts,
 		docsUrl,
+		deprecated,
+		replacedBy,
 	} = entry;
 	return {
 		id,
@@ -356,6 +369,8 @@ function toSummary(entry: PluginEntry) {
 		defaultAuthType,
 		counts,
 		...(docsUrl ? { docsUrl } : {}),
+		...(deprecated ? { deprecated } : {}),
+		...(replacedBy ? { replacedBy } : {}),
 	};
 }
 
