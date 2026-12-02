@@ -668,6 +668,7 @@ export const BaseProviders = [
 	'scrapedo',
 	'scrapegraphai',
 	'scrapingant',
+	'screenshotfyi',
 	'screenshotone',
 	'search1api',
 	'searchapi',
@@ -1522,6 +1523,7 @@ export const ProviderDisplayNames = {
 	scrapedo: 'Scrape.do',
 	scrapegraphai: 'ScrapeGraphAI',
 	scrapingant: 'ScrapingAnt',
+	screenshotfyi: 'Screenshot.fyi',
 	screenshotone: 'ScreenshotOne',
 	search1api: 'Search1API',
 	searchapi: 'SearchAPI',
@@ -2383,6 +2385,7 @@ export type AllProviders =
 	| 'scrapedo'
 	| 'scrapegraphai'
 	| 'scrapingant'
+	| 'screenshotfyi'
 	| 'screenshotone'
 	| 'search1api'
 	| 'searchapi'
