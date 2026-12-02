@@ -454,6 +454,7 @@ export const BaseProviders = [
 	'godial',
 	'gong',
 	'goodbits',
+	'goody',
 	'googleaddressvalidation',
 	'googleadmin',
 	'googleads',
@@ -1628,6 +1629,7 @@ export const ProviderDisplayNames = {
 	godial: 'GoDial',
 	gong: 'Gong',
 	goodbits: 'Goodbits',
+	goody: 'Goody',
 	googleaddressvalidation: 'Google Address Validation',
 	googleadmin: 'Google Admin',
 	googleads: 'Google Ads',
@@ -2809,6 +2811,7 @@ export type AllProviders =
 	| 'godial'
 	| 'gong'
 	| 'goodbits'
+	| 'goody'
 	| 'googleaddressvalidation'
 	| 'googleadmin'
 	| 'googleads'
