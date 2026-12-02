@@ -55,7 +55,7 @@ const CORSAIR = {
 	paidPlans:
 		'Pro $20 a month: 30 connections, 10,000 credits a month. Enterprise: custom.',
 	builtIns:
-		'Files, memories every agent shares, to-dos and your own Postgres, plus synced knowledge bases you search in one go.',
+		'Files, memories your agents share, to-dos and your own Postgres, plus synced knowledge bases you search in one go.',
 	skills:
 		'Skills kept in your own GitHub repo, which agents load on any path not in Read mode; routines that run on a schedule or when something happens.',
 	approvals:

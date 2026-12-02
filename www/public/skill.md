@@ -82,11 +82,11 @@ The server's own instructions say this too. Follow them when they differ.
 | Change something (send, create, update, delete) | `list_operations` with what you want to do, then one `run_script` that does any lookups itself |
 | Check exact arguments or return shapes | `get_schema` |
 | Wait on a long job a reply names (a crawl, a document parse) | `get_job` with that job |
-| Do something later or repeatedly | If your person has a repo, an automation in it (the server's instructions say how). Otherwise `update_routine` with your person's words. Include the time zone for schedules ("weekdays at 9am New York time"). |
+| Do something later or repeatedly | An automation in your person's repo, with `repo` (the server's instructions say how). Include the time zone for schedules ("weekdays at 9am New York time"). New ones need a repo: without one, ask your person to connect GitHub on their link at https://hub.corsair.dev/me. `update_routine` still pauses, resumes or removes a routine. |
 | See what routines exist and whether they ran | `view_routines` |
 | Give an app a file | `upload_file` first, then pass its id wherever the app takes a file URL. Never put a file's bytes in a script. |
 | Run a saved job (a morning brief, meeting prep) | Read the skill from the `skills/` folder of your person's repo with `repo`. Starter skills: https://corsair.dev/skills |
-| Save a note, document or draft | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. |
+| Save a note, document or draft | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. Without `repo`, save it to Files with `run_script` (`files.write_text`), or ask your person to connect GitHub on their link at https://hub.corsair.dev/me. |
 | Answer something personal, or act on a preference | `memory_search` first |
 | Keep a fact, preference or correction your person states | `memory_create`. Search first, and `memory_update` a memory that already covers it. |
 | See what your person needs to do, or work an item queued for you | `my_items`. To work one, `claim_item`, do it, then `report_result`. |
@@ -99,7 +99,7 @@ have no network, filesystem or other system access.
 
 Not every link has every tool. A link that can't add apps has no
 `get_connect_link`, a link without a repo has no `repo`, and a link in Read mode
-can't save memories.
+has no `run_script`, `repo`, `update_routine`, `upload_file` or memory tools.
 
 ### Connecting an app
 

@@ -134,7 +134,7 @@ Some clients can't sign in to an MCP server, such as GitHub Copilot's coding age
 | `file_access` | Asks you whether agents may open a file an app returned, when you haven't allowed it yet: **Always allow**, **Allow once** or **Don't allow**. Shows a [file card](#cards) where the chat supports it | Read |
 | `get_job` | Waits for a [long job](#long-jobs) a script started, such as a crawl or a document parse, and returns its result. Shows a [job card](#cards) where the chat supports it | Read |
 | `view_routines` | Lists the routines on this link and their recent runs, or shows one run step by step with its error | Read |
-| `update_routine` | Creates, changes, pauses or removes a routine, an automation that runs on an app event or a schedule. Describe it in plain words and Corsair writes and tests it. Shows a [routine card](#cards) where the chat supports it | Sensitive write |
+| `update_routine` | Creates, changes, pauses or removes a routine, an automation that runs on an app event or a schedule. A new one needs [a repo](#your-repo) connected. Shows a [routine card](#cards) where the chat supports it | Sensitive write |
 | `upload_file` | Adds a file to your [Files](#files) so your apps can use it: a file you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. It only adds files and never replaces one. Shows an [upload card](#cards) where the chat supports it | Write |
 | `memory_search` | Finds what you've asked agents to remember: [memories](#memories) and your `me.md` | Read |
 | `memory_create` | Saves a memory: a fact, preference or correction you state, or an outcome the agent settled from your data | Write |
@@ -150,7 +150,7 @@ Read tools never change anything in your apps. A read can still use [credits](#c
 
 Scripts run in a sandbox that can only call your connected apps' actions. They have no network, filesystem or other system access, and the agent never sees your app credentials.
 
-Not every link shows every tool. A link that isn't allowed to add apps has no `get_connect_link`, and a link that can't change routines has no `update_routine`. `repo` comes only on a link whose project has [a repo](#your-repo) connected. A link in Read mode can search memories but not save them, and has no `repo`.
+Not every link shows every tool. A link that isn't allowed to add apps has no `get_connect_link`, and a link that can't change routines has no `update_routine`. `repo` comes only on a link whose project has [a repo](#your-repo) connected. A link in Read mode has no `run_script`, `repo`, `update_routine`, `upload_file` or memory tools.
 
 `list_integrations`, `list_operations`, `get_schema`, `search`, `read_data`, `file_access`, `get_job`, `view_routines`, `memory_search` and `my_items` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
 
@@ -174,9 +174,7 @@ How a file gets in depends on where you're chatting:
 
 `upload_file` only adds files, and sending the same file twice keeps one copy. A file is private to the link that added it until you share it with your workspace. In a script, the agent can read text files and the text of PDFs, change part of a text file, and save an app's output, such as a filled-in PDF, as a new file or a new version of one. Search finds files by name, and by what they say when they have text.
 
-An app can return a file, such as an attachment or an export. Until you say agents may open files, the reply holds it back and gives only its name, type and size. The agent then asks you, with a [file card](#cards) or in words: **Always allow**, **Allow once** or **Don't allow**. You can change the answer any time on the **Files** page.
-
-See, share and delete your files on your link's **Files** page: open the link at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+An app can return a file, such as an attachment or an export. Until you say agents may open files, the reply holds it back and gives only its name, type and size. The agent then asks you, with a [file card](#cards) or in words: **Always allow**, **Allow once** or **Don't allow**. You can change the answer any time: open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar and set **Agents open files**.
 
 ## Corsair's own apps
 
@@ -184,11 +182,9 @@ Besides the apps you connect, Corsair keeps a few things for you itself. They ne
 
 - **Files**: files your apps can use. See [Files](#files).
 - **Memories**: what you've asked agents to remember. See [Memories](#memories).
-- **To-dos**: what needs doing, which you can hand to an agent. See [To-dos](#to-dos).
+- **To-dos**: what needs doing, which your agents can list and work on. See [To-dos](#to-dos).
 - **pg**: your own Postgres databases, queried by name. See [Postgres databases](#postgres-databases).
 - **Your repo**: a GitHub repo of yours where agents keep notes, skills and automations as markdown. See [Your repo](#your-repo).
-
-Open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me) to see them.
 
 ### Postgres databases
 
@@ -211,17 +207,17 @@ With [a repo](#your-repo) connected, each memory is a markdown file in it. Witho
 
 ## To-dos
 
-Your to-dos are on your link's **Home**. Corsair builds the list from your connected apps: each to-do comes with the messages, meetings or pull requests it came from, and clears itself when the work gets done elsewhere. An agent lists them with `my_items`, and adds one with `create_item` when you say "remind me to" or "add a to-do".
+An agent lists your to-dos with `my_items`, and adds one with `create_item` when you say "remind me to" or "add a to-do". With [a repo](#your-repo) connected, each to-do is a markdown file in an `inbox/` folder of the repo.
 
-You can also hand a to-do to an agent, such as Claude Code, Cursor or Codex, from **Home**. That agent finds it with `my_items` and takes it with `claim_item`, so no other agent picks it up. When it's done, blocked or needs your input, it says so with `report_result`, with a link to its pull request and a short note.
+To work on one, an agent takes it with `claim_item`, so no other agent picks it up. When it's done, blocked or needs your input, the agent says so with `report_result`, with a link to its pull request and a short note.
 
 ## Your repo
 
-Connect a GitHub repo of yours and Corsair keeps your notes, documents, skills, memories and automations in it as markdown files. You can read and change them like any other repo, and so can your agents. Connect one from your link at [hub.corsair.dev/me](https://hub.corsair.dev/me): Corsair walks you through it: make a repo if you need one, let Corsair see it, then pick it.
+Connect a GitHub repo of yours and Corsair keeps your notes, documents, skills, memories and automations in it as markdown files. You can read and change them like any other repo, and so can your agents. To connect one, open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar, then **Connect GitHub**. You make a private repo if you need one, let Corsair see it, then pick it.
 
-- **How agents work in it.** `repo` runs one shell command per call, with the usual text tools (`ls`, `cat`, `grep`, `sed` and so on) but no network and no running code. Changes stay in the conversation until the agent runs `corsair commit`, which checks every change made in the conversation and commits them together to GitHub as Corsair. `corsair status` lists what a commit would send. The repo's `AGENTS.md` says how it's laid out.
-- **Skills.** A skill is a `SKILL.md`, sometimes with files it refers to. Your skills are in the repo's `skills/` folder, so every agent with the repo can use them. **Browse skills** searches [skills.sh](https://skills.sh) and adds one to the folder.
-- **Files.** Corsair also keeps each file you upload, or one an app returns, in the repo, in its own folder under `downloads/`. The text of a PDF, image or Office file follows in a `file.json` next to it about a minute later.
+- **How agents work in it.** `repo` runs one shell command per call, with the usual text tools (`ls`, `cat`, `grep`, `sed` and so on) but no network and no running code. Changes stay in the conversation until the agent runs `corsair commit`, which checks every change made in the conversation and commits them together to GitHub as Corsair. The agent should check `corsair status` first, which lists what a commit would send, and commit only when every change in it is ready. A link in Strict mode can't commit, and one in Cautious mode can't commit a delete, because this tool has no way to ask you. The repo's `AGENTS.md` says how it's laid out.
+- **Skills.** A skill is a `SKILL.md`, sometimes with files it refers to. Your skills are in the repo's `skills/` folder, so every agent with the repo can use them. **Skills** in the top bar of your link lists Corsair's skills and searches [skills.sh](https://skills.sh), and adds the one you pick to the folder.
+- **Files.** A file you upload goes in the repo, in its own folder under `downloads/`. A file an app returns stays in [Files](#files). The text of a PDF, image or Office file follows in a `file.json` next to it about a minute later.
 
 ## Cards
 
