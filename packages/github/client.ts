@@ -55,6 +55,11 @@ const NOT_ACCESSIBLE_HINTS: Array<[RegExp, string]> = [
 	],
 ];
 
+// GitHub answers 404, not 403, for a private repository or organization the
+// connection can't see, so that its existence isn't revealed.
+const NOT_FOUND_HINT =
+	"If the repository or organization exists, the connection can't see it: GitHub answers 404 for a private one the GitHub App's installation or the token doesn't cover. Check the name, then add the repository to the app's installation (GitHub Settings → Applications → Installed GitHub Apps → Configure) or give the token access to it.";
+
 /**
  * GitHub's body without the `value` its validation errors echo back: that is
  * the caller's own input (an email address, say), which stays out of errors.
@@ -62,17 +67,33 @@ const NOT_ACCESSIBLE_HINTS: Array<[RegExp, string]> = [
 function withoutEchoedValues(body: unknown): unknown {
 	if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
 	const record = body as Record<string, unknown>;
-	if (!Array.isArray(record.errors)) return body;
-	return {
-		...record,
-		errors: record.errors.map((entry) => {
+	const out: Record<string, unknown> = { ...record };
+	if (typeof record.message === 'string') {
+		out.message = withoutEchoedInput(record.message);
+	}
+	if (Array.isArray(record.errors)) {
+		out.errors = record.errors.map((entry) => {
+			if (typeof entry === 'string') return withoutEchoedInput(entry);
 			if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
 				return entry;
 			}
 			const { value: _value, ...rest } = entry as Record<string, unknown>;
+			if (typeof rest.message === 'string') {
+				rest.message = withoutEchoedInput(rest.message);
+			}
 			return rest;
-		}),
-	};
+		});
+	}
+	return out;
+}
+
+// GitHub's schema check quotes the rejected input in its message:
+// `For 'properties/milestone', "someone@example.com" is not an integer.` The
+// property path stays; the value becomes <value>.
+const ECHOED_INPUT = /(For '[^']*', )(?:"(?:[^"\\]|\\.)*"|[^\s,]+)( is not )/g;
+
+function withoutEchoedInput(text: string): string {
+	return text.replace(ECHOED_INPUT, '$1<value>$2');
 }
 
 function describeFieldError(entry: unknown): string | undefined {
@@ -94,8 +115,10 @@ function describeFieldError(entry: unknown): string | undefined {
 export function describeGithubError(
 	status: number,
 	statusText: string | undefined,
-	body: unknown,
+	rawBody: unknown,
+	endpoint?: string,
 ): { message: string; documentationUrl?: string } {
+	const body = withoutEchoedValues(rawBody);
 	const record =
 		body && typeof body === 'object'
 			? (body as Record<string, unknown>)
@@ -104,7 +127,7 @@ export function describeGithubError(
 		typeof record?.message === 'string'
 			? record.message.trim()
 			: typeof body === 'string'
-				? body.trim().slice(0, 300)
+				? withoutEchoedInput(body.trim().slice(0, 300))
 				: '';
 	const fieldErrors = Array.isArray(record?.errors)
 		? record.errors
@@ -118,7 +141,9 @@ export function describeGithubError(
 	const hint =
 		status === 403
 			? NOT_ACCESSIBLE_HINTS.find(([pattern]) => pattern.test(detail))?.[1]
-			: undefined;
+			: status === 404 && endpoint && /^\/(repos|orgs)\//.test(endpoint)
+				? NOT_FOUND_HINT
+				: undefined;
 	if (hint) message += `. ${hint}`;
 
 	const documentationUrl =
@@ -198,13 +223,13 @@ async function makeGithubRequestWithToken<T>(
 					: error instanceof Error
 						? error.message
 						: undefined;
-			const body = withoutEchoedValues(
-				'body' in error ? error.body : undefined,
-			);
+			const rawBody = 'body' in error ? error.body : undefined;
+			const body = withoutEchoedValues(rawBody);
 			const { message, documentationUrl } = describeGithubError(
 				error.status,
 				statusText,
-				body,
+				rawBody,
+				endpoint,
 			);
 			const retryAfter =
 				'retryAfter' in error && typeof error.retryAfter === 'number'

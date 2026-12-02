@@ -341,8 +341,48 @@ describe('makeGithubRequest error messages', () => {
 	it('falls back to the status text when the body says nothing', async () => {
 		mockRequest.mockRejectedValueOnce(apiError(404, 'Not Found', undefined));
 
-		await expect(makeGithubRequest('/repos/o/r', 'token')).rejects.toThrow(
+		await expect(makeGithubRequest('/user', 'token')).rejects.toThrow(
 			/^GitHub 404 Not Found$/,
 		);
+	});
+
+	it('explains a 404 on a repository the connection may not see', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(404, 'Not Found', { message: 'Not Found' }),
+		);
+
+		const error = (await makeGithubRequest('/repos/o/private-repo', 'token', {
+			method: 'POST',
+		}).catch((caught: unknown) => caught)) as GithubAPIError;
+
+		expect(error.message).toMatch(
+			/^GitHub 404 Not Found: Not Found\. If the repository or organization exists/,
+		);
+		expect(error.status).toBe(404);
+	});
+
+	it('keeps input that GitHub quotes in its message out of the error', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiError(422, 'Unprocessable Entity', {
+				message:
+					'Invalid request.\n\nFor \'properties/milestone\', "someone@example.com" is not an integer.',
+				errors: [
+					"For 'properties/assignee', someone@example.com is not a string.",
+				],
+			}),
+		);
+
+		const error = (await makeGithubRequest('/repos/o/r/issues', 'token', {
+			method: 'POST',
+		}).catch((caught: unknown) => caught)) as GithubAPIError;
+
+		expect(error.message).toContain(
+			"For 'properties/milestone', <value> is not an integer.",
+		);
+		expect(error.message).toContain(
+			"For 'properties/assignee', <value> is not a string.",
+		);
+		expect(JSON.stringify(error)).not.toContain('someone@example.com');
+		expect(error.message).not.toContain('someone@example.com');
 	});
 });
