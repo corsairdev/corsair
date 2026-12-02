@@ -76,18 +76,8 @@ export const DEVELOPER_POINTS = [
 	'Open source. Self-host it, or run it on Corsair Cloud',
 ] as const;
 
-// Apps that come with every MCP URL, so you skip a subscription (from lug.dev's home page).
+// Apps that come with every MCP URL (from lug.dev's home page).
 export const BUILT_INS = [
-	{
-		id: 'issues',
-		name: 'Issues',
-		body: 'Projects and issues your agents file and update, instead of seats in Linear, Asana or Jira.',
-	},
-	{
-		id: 'crm',
-		name: 'CRM',
-		body: 'Deals, contacts and companies your agents keep current, instead of seats in Attio, HubSpot or Salesforce.',
-	},
 	{
 		id: 'files',
 		name: 'Files',
