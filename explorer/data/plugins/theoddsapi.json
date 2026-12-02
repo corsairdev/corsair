@@ -1,0 +1,957 @@
+{
+  "id": "theoddsapi",
+  "displayName": "The Odds API",
+  "description": "Sports betting odds from The Odds API: live and upcoming games with each bookmaker's moneyline, spread, totals, outright and player-prop prices across US, UK, EU and AU books, live and recent scores, events, markets, teams and players, and historical odds snapshots since 2020 (12 read-only operations).",
+  "npmPackageName": "@corsair-dev/theoddsapi",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 12,
+    "webhooks": 0,
+    "db": 2
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "theoddsapi.api.events.list",
+      "shortPath": "events.list",
+      "description": "List live and upcoming events for a sport (id, teams, start time) without odds. Free: costs no usage credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated event ids to keep."
+          },
+          {
+            "key": "commenceTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 time such as `2026-12-01T00:00:00Z`."
+          },
+          {
+            "key": "commenceTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 time such as `2026-12-01T00:00:00Z`."
+          },
+          {
+            "key": "includeRotationNumbers",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, sport_key?: string | null, sport_title?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, home_rotation?: number | string | null, away_rotation?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "theoddsapi.api.events.markets",
+      "shortPath": "events.markets",
+      "description": "List the market keys each bookmaker currently offers for one event. Costs 1 credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list or odds.get."
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker regions: `us`, `us2`, `us_dfs`, `us_ex`, `uk`, `eu`, `au`, `ca`, `de`, `fr`, `se`, `fi`. Each region multiplies the cost."
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker keys (`draftkings,fanduel`); takes priority over regions. Every 10 bookmakers cost as one region."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sport_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sport_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commence_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "home_team",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "away_team",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "home_rotation",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "away_rotation",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "{ key: string, title?: string | null, last_update?: string | number | null, link?: string | null, sid?: string | null, markets?: { key: string, last_update?: string | number | null, link?: string | null, sid?: string | null, outcomes?: { name?: string | null, price?: number | null, point?: number | null, description?: string | null, link?: string | null, sid?: string | null, bet_limit?: number | null, multiplier?: number | null }[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "theoddsapi.api.events.odds",
+      "shortPath": "events.odds",
+      "description": "Get one event's odds for any market, including player props and alternate lines. Costs 1 credit per market returned per region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list or odds.get."
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker regions: `us`, `us2`, `us_dfs`, `us_ex`, `uk`, `eu`, `au`, `ca`, `de`, `fr`, `se`, `fi`. Each region multiplies the cost."
+          },
+          {
+            "key": "markets",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated market keys; any market is accepted here (`h2h,player_points,alternate_spreads`)."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american"
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker keys (`draftkings,fanduel`); takes priority over regions. Every 10 bookmakers cost as one region."
+          },
+          {
+            "key": "includeLinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeSids",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeBetLimits",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeMultipliers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeRotationNumbers",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sport_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sport_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commence_time",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "home_team",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "away_team",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "home_rotation",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "away_rotation",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "{ key: string, title?: string | null, last_update?: string | number | null, link?: string | null, sid?: string | null, markets?: { key: string, last_update?: string | number | null, link?: string | null, sid?: string | null, outcomes?: { name?: string | null, price?: number | null, point?: number | null, description?: string | null, link?: string | null, sid?: string | null, bet_limit?: number | null, multiplier?: number | null }[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "theoddsapi.api.historical.eventMarkets",
+      "shortPath": "historical.eventMarkets",
+      "description": "List the market keys each bookmaker offered for one event at a past time (the event must have existed then; take its id from historical.events). Costs 1 credit; answered on a free key in our 12-02 test.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list or odds.get."
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker regions: `us`, `us2`, `us_dfs`, `us_ex`, `uk`, `eu`, `au`, `ca`, `de`, `fr`, `se`, `fi`. Each region multiplies the cost."
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker keys (`draftkings,fanduel`); takes priority over regions. Every 10 bookmakers cost as one region."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "ISO 8601 time of the snapshot; the closest snapshot at or before it is returned (`2025-10-18T12:00:00Z`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "previous_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, sport_key?: string | null, sport_title?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, home_rotation?: number | string | null, away_rotation?: number | string | null, bookmakers?: { key: string, title?: string | null, last_update?: string | number | null, link?: string | null, sid?: string | null, markets?: { key: string, last_update?: string | number | null, link?: string | null, sid?: string | null, outcomes?: { name?: string | null, price?: number | null, point?: number | null, description?: string | null, link?: string | null, sid?: string | null, bet_limit?: number | null, multiplier?: number | null }[] | null }[] | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "theoddsapi.api.historical.eventOdds",
+      "shortPath": "historical.eventOdds",
+      "description": "Get one event's odds for any market as they were at a past time (take the event id from historical.events). Paid plans only; costs 10 credits per market returned per region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list or odds.get."
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker regions: `us`, `us2`, `us_dfs`, `us_ex`, `uk`, `eu`, `au`, `ca`, `de`, `fr`, `se`, `fi`. Each region multiplies the cost."
+          },
+          {
+            "key": "markets",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated market keys; any market is accepted here (`h2h,player_points,alternate_spreads`)."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american"
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker keys (`draftkings,fanduel`); takes priority over regions. Every 10 bookmakers cost as one region."
+          },
+          {
+            "key": "includeLinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeSids",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeBetLimits",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeMultipliers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeRotationNumbers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "ISO 8601 time of the snapshot; the closest snapshot at or before it is returned (`2025-10-18T12:00:00Z`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "previous_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, sport_key?: string | null, sport_title?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, home_rotation?: number | string | null, away_rotation?: number | string | null, bookmakers?: { key: string, title?: string | null, last_update?: string | number | null, link?: string | null, sid?: string | null, markets?: { key: string, last_update?: string | number | null, link?: string | null, sid?: string | null, outcomes?: { name?: string | null, price?: number | null, point?: number | null, description?: string | null, link?: string | null, sid?: string | null, bet_limit?: number | null, multiplier?: number | null }[] | null }[] | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "theoddsapi.api.historical.events",
+      "shortPath": "historical.events",
+      "description": "List a sport's events as they were at a past time, without odds, with the previous and next snapshot times. Costs 1 credit (nothing when empty); answered on a free key in our 12-02 test.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated event ids to keep."
+          },
+          {
+            "key": "commenceTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 time such as `2026-12-01T00:00:00Z`."
+          },
+          {
+            "key": "commenceTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 time such as `2026-12-01T00:00:00Z`."
+          },
+          {
+            "key": "includeRotationNumbers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "ISO 8601 time of the snapshot; the closest snapshot at or before it is returned (`2025-10-18T12:00:00Z`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "previous_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, sport_key?: string | null, sport_title?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, home_rotation?: number | string | null, away_rotation?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "theoddsapi.api.historical.odds",
+      "shortPath": "historical.odds",
+      "description": "Get a sport's odds as they were at a past time (snapshots every 5-10 minutes since June 2020), with the previous and next snapshot times. Paid plans only; costs 10 credits per market per region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker regions: `us`, `us2`, `us_dfs`, `us_ex`, `uk`, `eu`, `au`, `ca`, `de`, `fr`, `se`, `fi`. Each region multiplies the cost."
+          },
+          {
+            "key": "markets",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated market keys. Featured markets: `h2h`, `spreads`, `totals`, `outrights` (default `h2h`). Each market multiplies the cost."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american"
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated event ids to keep."
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker keys (`draftkings,fanduel`); takes priority over regions. Every 10 bookmakers cost as one region."
+          },
+          {
+            "key": "commenceTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 time such as `2026-12-01T00:00:00Z`."
+          },
+          {
+            "key": "commenceTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 time such as `2026-12-01T00:00:00Z`."
+          },
+          {
+            "key": "includeLinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeSids",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeBetLimits",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeRotationNumbers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "ISO 8601 time of the snapshot; the closest snapshot at or before it is returned (`2025-10-18T12:00:00Z`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "previous_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next_timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, sport_key?: string | null, sport_title?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, home_rotation?: number | string | null, away_rotation?: number | string | null, bookmakers?: { key: string, title?: string | null, last_update?: string | number | null, link?: string | null, sid?: string | null, markets?: { key: string, last_update?: string | number | null, link?: string | null, sid?: string | null, outcomes?: { name?: string | null, price?: number | null, point?: number | null, description?: string | null, link?: string | null, sid?: string | null, bet_limit?: number | null, multiplier?: number | null }[] | null }[] | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "theoddsapi.api.odds.get",
+      "shortPath": "odds.get",
+      "description": "Get live and upcoming games for a sport with each bookmaker's prices for the chosen markets (h2h, spreads, totals, outrights) and regions. Costs 1 credit per market per region; an empty result costs nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker regions: `us`, `us2`, `us_dfs`, `us_ex`, `uk`, `eu`, `au`, `ca`, `de`, `fr`, `se`, `fi`. Each region multiplies the cost."
+          },
+          {
+            "key": "markets",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated market keys. Featured markets: `h2h`, `spreads`, `totals`, `outrights` (default `h2h`). Each market multiplies the cost."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american"
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated event ids to keep."
+          },
+          {
+            "key": "bookmakers",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated bookmaker keys (`draftkings,fanduel`); takes priority over regions. Every 10 bookmakers cost as one region."
+          },
+          {
+            "key": "commenceTimeFrom",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 time such as `2026-12-01T00:00:00Z`."
+          },
+          {
+            "key": "commenceTimeTo",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 time such as `2026-12-01T00:00:00Z`."
+          },
+          {
+            "key": "includeLinks",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeSids",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeBetLimits",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeRotationNumbers",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, sport_key?: string | null, sport_title?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, home_rotation?: number | string | null, away_rotation?: number | string | null, bookmakers?: { key: string, title?: string | null, last_update?: string | number | null, link?: string | null, sid?: string | null, markets?: { key: string, last_update?: string | number | null, link?: string | null, sid?: string | null, outcomes?: { name?: string | null, price?: number | null, point?: number | null, description?: string | null, link?: string | null, sid?: string | null, bet_limit?: number | null, multiplier?: number | null }[] | null }[] | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "theoddsapi.api.odds.legacy",
+      "shortPath": "odds.legacy",
+      "description": "Get odds from the legacy v3 API (`/v3/odds`, one region and market). Prefer odds.get; kept for callers still on v3. Costs 1 credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mkt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          },
+          {
+            "key": "oddsFormat",
+            "optional": true,
+            "type": "decimal | american"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, sport_key?: string | null, sport_nice?: string | null, teams?: string[] | null, home_team?: string | null, commence_time?: string | number | null, sites_count?: number | null, sites?: Record<string, any>[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "theoddsapi.api.participants.list",
+      "shortPath": "participants.list",
+      "description": "List the teams or players of a sport (id and full name). Costs 1 credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, full_name?: string | null }[]"
+      }
+    },
+    {
+      "path": "theoddsapi.api.scores.get",
+      "shortPath": "scores.get",
+      "description": "Get live, upcoming and (with daysFrom 1-3) recently completed games for a sport with their scores. Costs 1 credit, or 2 with daysFrom.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sport",
+            "optional": false,
+            "type": "string",
+            "description": "Sport key from sports.list (`basketball_nba`, `soccer_epl`), or `upcoming` for the next games across all sports."
+          },
+          {
+            "key": "daysFrom",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "iso | unix"
+          },
+          {
+            "key": "eventIds",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated event ids to keep."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, sport_key?: string | null, sport_title?: string | null, commence_time?: string | number | null, home_team?: string | null, away_team?: string | null, home_rotation?: number | string | null, away_rotation?: number | string | null, completed?: boolean | null, scores?: { name?: string | null, score?: string | number | null }[] | null, last_update?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "theoddsapi.api.sports.list",
+      "shortPath": "sports.list",
+      "description": "List sports and leagues with their keys (in season only unless all is true). Free: costs no usage credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "all",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key: string, active?: boolean | null, group?: string | null, description?: string | null, title?: string | null, has_outrights?: boolean | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [
+    {
+      "path": "theoddsapi.db.events.search",
+      "entityName": "events",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "sport_key",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "sport_title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "home_team",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "away_team",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "completed",
+          "type": "boolean",
+          "operators": ["equals"]
+        }
+      ]
+    },
+    {
+      "path": "theoddsapi.db.sports.search",
+      "entityName": "sports",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "group",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "description",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "active",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "has_outrights",
+          "type": "boolean",
+          "operators": ["equals"]
+        }
+      ]
+    }
+  ]
+}
