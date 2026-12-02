@@ -22,7 +22,7 @@ export const TakeScreenshotInputSchema = z.object({
 		),
 	width: z.number().int().positive().optional(),
 	height: z.number().int().positive().optional(),
-	format: z.string().min(1).optional(),
+	format: z.enum(['png', 'jpg', 'jpeg']).optional(),
 	fullPage: z.boolean().optional(),
 	darkMode: z.boolean().optional(),
 	disableCookieBanners: z.boolean().optional(),

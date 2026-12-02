@@ -12,5 +12,6 @@ live('takes a screenshot of a public page', async () => {
 	const result = await screenshotsTake({ key } as ScreenshotfyiContext, {
 		url: 'https://example.com',
 	});
-	expect(Array.isArray(result.screenshots)).toBe(true);
+	expect(result.screenshots).toHaveLength(1);
+	expect(result.screenshots[0]?.url).toMatch(/^https?:\/\//);
 });

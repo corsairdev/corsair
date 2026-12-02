@@ -1,33 +1,21 @@
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { z } from 'zod';
 
 export const SCREENSHOTFYI_API_BASE = 'https://screenshot.fyi';
 
-const NO_TRANSPORT_RETRIES: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
+const config: OpenAPIConfig = {
+	BASE: SCREENSHOTFYI_API_BASE,
+	VERSION: '1',
+	WITH_CREDENTIALS: false,
+	CREDENTIALS: 'omit',
+	HEADERS: { Accept: 'application/json' },
 };
-
-function config(apiKey: string | undefined): OpenAPIConfig {
-	return {
-		BASE: SCREENSHOTFYI_API_BASE,
-		VERSION: '1',
-		WITH_CREDENTIALS: false,
-		CREDENTIALS: 'omit',
-		HEADERS: { Accept: 'application/json' },
-	};
-}
 
 function strip(error: unknown): never {
 	if (error instanceof ApiError) {
 		throw Object.assign(error, {
+			message: `Screenshot.fyi request failed with status ${error.status}`,
 			body: undefined,
 			request: undefined,
 			url: '',
@@ -35,25 +23,44 @@ function strip(error: unknown): never {
 			stack: '',
 		});
 	}
-	throw error;
+	throw new Error('Screenshot.fyi request failed');
 }
 
 export async function screenshotRequest(
-	apiKey: string | undefined,
-	url: string,
+	query: Record<string, string>,
 ): Promise<unknown> {
-	const requestOptions: ApiRequestOptions = { method: 'GET', url };
 	try {
-		return await request(config(apiKey), requestOptions, {
-			rateLimitConfig: NO_TRANSPORT_RETRIES,
-		});
+		return await request(config, { method: 'GET', url: '/api/take', query });
 	} catch (error) {
 		strip(error);
 	}
 }
 
-function text(value: unknown): string | undefined {
-	return typeof value === 'string' && value.length > 0 ? value : undefined;
+const capture = z.object({
+	id: z.string().min(1).nullish().catch(undefined),
+	url: z
+		.url({ protocol: /^https?$/ })
+		.nullish()
+		.catch(undefined),
+});
+
+const providerResponse = capture
+	.extend({
+		data: capture.nullish().catch(undefined),
+		error: z.unknown().optional(),
+	})
+	.refine(
+		(row) => row.error == null && Boolean(row.url ?? row.data?.url),
+		'Screenshot.fyi returned no capture URL',
+	);
+
+function containsKey(value: string, apiKey: string): boolean {
+	if (value.includes(apiKey)) return true;
+	try {
+		return decodeURIComponent(value).includes(apiKey);
+	} catch {
+		return false;
+	}
 }
 
 export type ScreenshotRecord = { id?: string; url?: string };
@@ -62,16 +69,15 @@ export function toPublicResult(
 	body: unknown,
 	apiKey: string | undefined,
 ): { screenshots: ScreenshotRecord[] } {
-	if (!body || typeof body !== 'object' || Array.isArray(body))
-		return { screenshots: [] };
-	const row = body as Record<string, unknown>;
-	const nested =
-		row.data && typeof row.data === 'object' && !Array.isArray(row.data)
-			? (row.data as Record<string, unknown>)
-			: row;
-	const id = text(nested.id) ?? text(row.id);
-	const url = text(nested.url) ?? text(row.url);
-	const safeUrl = url && apiKey && url.includes(apiKey) ? undefined : url;
+	const row = providerResponse.safeParse(body);
+	if (!row.success)
+		throw new Error('Screenshot.fyi returned an invalid capture response');
+	const url = row.data.data?.url ?? row.data.url;
+	const rawId = row.data.data?.id ?? row.data.id;
+	const id =
+		rawId && (!apiKey || !containsKey(rawId, apiKey)) ? rawId : undefined;
+	const safeUrl =
+		url && (!apiKey || !containsKey(url, apiKey)) ? url : undefined;
 	if (!id && !safeUrl) return { screenshots: [] };
 	return {
 		screenshots: [

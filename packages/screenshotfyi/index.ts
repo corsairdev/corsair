@@ -33,11 +33,11 @@ export const screenshotfyiEndpointSchemas = {
 	typeof screenshotfyiEndpointsNested
 >;
 
-const write = (description: string) =>
-	({ riskLevel: 'write', description }) as const;
+const read = (description: string) =>
+	({ riskLevel: 'read', description }) as const;
 
 const screenshotfyiEndpointMeta = {
-	'screenshots.take': write(
+	'screenshots.take': read(
 		'Capture a webpage screenshot. Page contents are not stored.',
 	),
 } as const satisfies RequiredPluginEndpointMeta<
@@ -52,7 +52,6 @@ export const screenshotfyiAuthConfig = {
 
 export type ScreenshotfyiPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	key?: string;
 	hooks?: InternalScreenshotfyiPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof screenshotfyiEndpointsNested>;
@@ -96,7 +95,6 @@ export function screenshotfyi<const T extends ScreenshotfyiPluginOptions>(
 		endpointSchemas: screenshotfyiEndpointSchemas,
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: ScreenshotfyiKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) return options.key;
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
 				const key = await ctx.keys.get_api_key();
 				if (!key) throw new AuthMissingError('screenshotfyi', 'api_key');

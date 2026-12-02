@@ -13,25 +13,15 @@ export const screenshotsTake: CorsairEndpoint<
 	ScreenshotResult
 > = async (ctx, input) => {
 	const parsed = TakeScreenshotInputSchema.parse(input);
-	const query = new URLSearchParams({
+	const query: Record<string, string> = {
 		accessKey: ctx.key ?? '',
 		url: parsed.url,
-	});
-	if (parsed.width !== undefined) query.set('width', String(parsed.width));
-	if (parsed.height !== undefined) query.set('height', String(parsed.height));
-	if (parsed.format !== undefined) query.set('format', parsed.format);
-	if (parsed.fullPage !== undefined)
-		query.set('fullPage', String(parsed.fullPage));
-	if (parsed.darkMode !== undefined)
-		query.set('darkMode', String(parsed.darkMode));
-	if (parsed.disableCookieBanners !== undefined) {
-		query.set('disableCookieBanners', String(parsed.disableCookieBanners));
+	};
+	for (const [name, value] of Object.entries(parsed)) {
+		if (value !== undefined) query[name] = String(value);
 	}
 	const result = ScreenshotResultSchema.parse(
-		toPublicResult(
-			await screenshotRequest(ctx.key, `/api/take?${query}`),
-			ctx.key,
-		),
+		toPublicResult(await screenshotRequest(query), ctx.key),
 	);
 	const table = ctx.database ? ctx.db.screenshots : undefined;
 	if (table) {

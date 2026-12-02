@@ -62,9 +62,14 @@ describe('screenshotfyi endpoints', () => {
 		});
 		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
 			method: 'GET',
-			url: '/api/take?accessKey=sk_test&url=https%3A%2F%2Fexample.com&width=1440&fullPage=true',
+			url: '/api/take',
+			query: {
+				accessKey: 'sk_test',
+				url: 'https://example.com',
+				width: '1440',
+				fullPage: 'true',
+			},
 		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
 	});
 
 	it('drops a screenshot url that contains the access key', async () => {
@@ -78,24 +83,49 @@ describe('screenshotfyi endpoints', () => {
 		expect(result.screenshots).toEqual([]);
 	});
 
-	it('strips the provider body from an HTTP 400', async () => {
+	it('accepts the documented URL-only response without persisting the URL', async () => {
+		const url = 'https://blob.screenshot.fyi/capture.png';
+		mockRequest.mockResolvedValue({ url });
+		const ctx = context();
+		await expect(
+			screenshotsTake(ctx, { url: 'https://example.com' }),
+		).resolves.toEqual({
+			screenshots: [{ url }],
+		});
+		expect(ctx.db.screenshots.upsertByEntityId).not.toHaveBeenCalled();
+	});
+
+	it.each([{ error: 'capture failed' }, { id: 's1' }, { url: 'invalid' }])(
+		'rejects a capture with no usable provider URL',
+		async (body) => {
+			mockRequest.mockResolvedValue(body);
+			const ctx = context();
+			await expect(
+				screenshotsTake(ctx, { url: 'https://example.com' }),
+			).rejects.toThrow('Screenshot.fyi returned an invalid capture response');
+			expect(ctx.db.screenshots.upsertByEntityId).not.toHaveBeenCalled();
+		},
+	);
+
+	it('strips credentials from an unmapped HTTP error', async () => {
 		mockRequest.mockRejectedValue(
 			new ApiError(
 				{ method: 'GET', url: '/api/take?accessKey=sk_test' },
 				{
 					url: 'https://screenshot.fyi/api/take?accessKey=sk_test',
 					ok: false,
-					status: 400,
-					statusText: 'Bad Request',
+					status: 418,
+					statusText: 'Request failed',
 					body: { message: 'secret' },
 				},
-				'bad request',
+				'error using accessKey=sk_test',
 			),
 		);
 		await expect(
 			screenshotsTake(context(), { url: 'https://example.com' }),
 		).rejects.toMatchObject({
-			status: 400,
+			status: 418,
+			message: 'Screenshot.fyi request failed with status 418',
 			body: undefined,
 			url: '',
 		});
