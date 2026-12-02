@@ -10,7 +10,7 @@ const skill = readFileSync(
 	'utf8',
 );
 
-// The tools Hub's MCP server offers (hub apps/cloud-runtime; docs/cloud/mcp.mdx).
+// The tools Hub's MCP server offers (hub apps/cloud-runtime/src/tools/catalog.mjs; docs/cloud/mcp.mdx).
 const MCP_TOOLS = new Set([
 	'list_integrations',
 	'get_connect_link',
@@ -19,13 +19,20 @@ const MCP_TOOLS = new Set([
 	'search',
 	'read_data',
 	'run_script',
+	'repo',
+	'file_access',
 	'get_job',
-	'upload_file',
 	'view_routines',
 	'update_routine',
-	'use_skill',
-	'find_skill',
-	'save_skill',
+	'upload_file',
+	'memory_search',
+	'memory_create',
+	'memory_update',
+	'memory_delete',
+	'my_items',
+	'create_item',
+	'claim_item',
+	'report_result',
 	'submit_feedback',
 ]);
 
