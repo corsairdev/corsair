@@ -1,6 +1,6 @@
 ---
 name: corsair-workspace
-description: Use first in any Corsair repo (a person's workspace kept by Corsair): layout, document format, branches (including the corsair-agent rules), downloads, permissions.yaml shares, and what never goes in. Also use for automations (schedules, app events, webhooks, wake.ts), the inbox (approvals, questions, reviews), the daily log, memory, notifications, and people and companies.
+description: "Use first in any Corsair repo (a person's workspace kept by Corsair): layout, document format, branches (including the corsair-agent rules), downloads, permissions.yaml shares, and what never goes in. Also use for automations (schedules, app events, webhooks, wake.ts), the inbox (approvals, questions, reviews), the daily log, memory, notifications, and people and companies."
 ---
 
 # How a Corsair repo works
@@ -19,7 +19,7 @@ A person's workspace, kept by Corsair. Everything is a file: markdown with front
 | `<space>/inbox/` | approvals and questions waiting on the person |
 | `<space>/log/` | one file per day of what agents did |
 | `<space>/memory/` | what agents should remember |
-| `<space>/downloads/` | documents and images (up to 25 MB), flat: `a.pdf` and its text in `a.pdf.json` |
+| `<space>/downloads/` | any file up to 25 MB except video and audio, flat: `a.pdf` and its text in `a.pdf.json` |
 | `permissions.yaml` | who may see what; a share applies as soon as it is written |
 | `.corsair/` | Corsair's own types |
 
@@ -71,7 +71,7 @@ A person with a repo has no Files app. Their documents and downloads are in the 
 
 - Credentials, tokens or keys, anywhere. Connected accounts live in Corsair.
 - Data copied out of a connected app: link it with an entity field instead.
-- Binary files (PDFs, decks, archives) in a commit. Upload them through Corsair.
+- Binary files outside `<space>/downloads/` (the commit is refused). PDFs, decks and images go under `downloads/`, through `upload_file` or a commit there.
 - Editing `permissions.yaml` to share something the person did not ask to share.
 
 ## Working in a folder
