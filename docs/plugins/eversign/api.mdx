@@ -1,0 +1,454 @@
+---
+title: "Eversign API reference"
+sidebarTitle: "API"
+description: "API reference for the Eversign plugin in Corsair: every `eversign.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Bulk Jobs
+
+### list
+
+`bulkJobs.list`
+
+List bulk jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.bulkJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+GET /bulk_job
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### status
+
+`bulkJobs.status`
+
+Get bulk job status.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.bulkJobs.status({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_id` | `string` | Yes | — |
+| `business_id` | `string` | Yes | — |
+
+GET /bulk_job/&#123;bulk_id&#125;/status
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Businesses
+
+### list
+
+`businesses.list`
+
+List businesses.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.businesses.list({});
+```
+
+**Input:** _empty object_
+
+GET /business
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Documents
+
+### audit
+
+`documents.audit`
+
+Get a document audit log. Signer emails are not stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.documents.audit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_hash` | `string` | Yes | — |
+| `business_id` | `string` | Yes | — |
+
+GET /document/&#123;document_hash&#125;/audit_log
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`documents.create`
+
+Create a document. Signer emails and files are not stored.
+
+**Risk:** `write`
+
+```ts
+await corsair.eversign.api.documents.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | — |
+| `body` | `Record<string, any>` | No | — |
+
+POST /document
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`documents.delete`
+
+Delete a document or template by hash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eversign.api.documents.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | — |
+| `document_hash` | `string` | Yes | — |
+| `cancel` | `string` | No | — |
+| `trash` | `string` | No | — |
+
+DELETE /document
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`documents.list`
+
+List documents. Signer emails are not stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | — |
+| `type` | `string` | No | — |
+
+GET /document
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reassign
+
+`documents.reassign`
+
+Reassign a signer. Signer emails are not stored.
+
+**Risk:** `write`
+
+```ts
+await corsair.eversign.api.documents.reassign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | — |
+| `body` | `Record<string, any>` | No | — |
+
+POST /reassign
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+Create a template. Signer emails and files are not stored.
+
+**Risk:** `write`
+
+```ts
+await corsair.eversign.api.templates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | — |
+| `body` | `Record<string, any>` | No | — |
+
+POST /document
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+List templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | — |
+
+GET /document
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
