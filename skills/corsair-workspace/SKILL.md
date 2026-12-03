@@ -1,6 +1,6 @@
 ---
 name: corsair-workspace
-description: Use first in any Corsair repo (a person's workspace kept by Corsair): layout, document format, branches (including the corsair-agent rules), downloads, permissions.yaml shares, and what never goes in. Also use for automations (schedules, app events, webhooks, wake.ts), the inbox (approvals, questions, reviews), the daily log, memory, notifications, and people and companies.
+description: "Use first in any Corsair repo (a person's workspace kept by Corsair): layout, document format, branches (including the corsair-agent rules), downloads, permissions.yaml shares, and what never goes in. Also use for automations (schedules, app events, webhooks, wake.ts), the inbox (approvals, questions, reviews), the daily log, memory, notifications, and people and companies."
 ---
 
 # How a Corsair repo works
