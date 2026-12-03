@@ -28,7 +28,7 @@ export const CalBooking = z
 			.array(
 				z
 					.object({
-						name: z.string(),
+						name: z.string().optional(),
 						email: z.string(),
 						timeZone: z.string().optional(),
 					})

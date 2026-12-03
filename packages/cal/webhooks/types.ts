@@ -295,6 +295,8 @@ export function verifyCalWebhookSignature(
 	request: WebhookRequest,
 	secret?: string,
 ): { valid: boolean; error?: string } {
+	// The Hub checked the signature, and core passes no secret for these.
+	if (request.hubVerified === true) return { valid: true };
 	if (!secret) return { valid: false, error: 'No secret provided' };
 	if (!request.rawBody)
 		return {

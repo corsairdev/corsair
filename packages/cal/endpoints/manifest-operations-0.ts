@@ -540,7 +540,7 @@ export const operationData0: Record<string, () => CalOperation> = {
 				instant: {
 					type: 'boolean',
 					description:
-						'Flag indicating if the booking is an instant booking. Only available for team events.',
+						'True for an instant booking, which needs no start. Team events only.',
 				},
 				instantMeetingExpiresInSeconds: {
 					type: 'number',
@@ -839,7 +839,82 @@ export const operationData0: Record<string, () => CalOperation> = {
 			},
 			required: [],
 		},
-		output: { $ref: 'GetBookingsOutput_2026_05_01' },
+		output: {
+			type: 'object',
+			properties: {
+				status: { type: 'string', enum: ['success', 'error'] },
+				data: {
+					type: 'array',
+					description:
+						'Array of booking data, which can contain either BookingOutput objects or RecurringBookingOutput objects',
+					items: {
+						oneOf: [
+							{ $ref: 'BookingOutput_2024_08_13' },
+							{ $ref: 'RecurringBookingOutput_2024_08_13' },
+							{ $ref: 'GetSeatedBookingOutput_2024_08_13' },
+							{ $ref: 'GetRecurringSeatedBookingOutput_2024_08_13' },
+						],
+					},
+				},
+				pagination: {
+					type: 'object',
+					properties: {
+						nextCursor: {
+							type: 'string',
+							nullable: true,
+							description:
+								'Opaque cursor to fetch the next page. Pass this value as the `cursor` query parameter on the next request. `null` when `hasMore` is `false`.',
+						},
+						hasMore: {
+							type: 'boolean',
+							description: 'Whether more pages are available after this one.',
+						},
+						totalItems: {
+							type: 'number',
+							description:
+								'The total number of items available across all pages, matching the query criteria.',
+							minimum: 0,
+						},
+						remainingItems: {
+							type: 'number',
+							description:
+								'The number of items remaining to be fetched *after* the current page. Calculated as: `totalItems - (skip + itemsPerPage)`.',
+							minimum: 0,
+						},
+						returnedItems: {
+							type: 'number',
+							description: 'The number of items returned in the current page.',
+							minimum: 0,
+						},
+						itemsPerPage: {
+							type: 'number',
+							description: 'The maximum number of items requested per page.',
+							minimum: 1,
+						},
+						currentPage: {
+							type: 'number',
+							description: 'The current page number being returned.',
+							minimum: 1,
+						},
+						totalPages: {
+							type: 'number',
+							description: 'The total number of pages available.',
+							minimum: 0,
+						},
+						hasNextPage: {
+							type: 'boolean',
+							description:
+								'Indicates if there is a subsequent page available after the current one.',
+						},
+						hasPreviousPage: {
+							type: 'boolean',
+							description:
+								'Indicates if there is a preceding page available before the current one.',
+						},
+					},
+				},
+			},
+		},
 		empty: false,
 		bodyAlternatives: [],
 	}),
@@ -1388,9 +1463,10 @@ export const operationData0: Record<string, () => CalOperation> = {
 					items: { type: 'string', pattern: '^\\d+,.+$' },
 					description:
 						'Calendar to load busy times from, formatted as credentialId,externalId. Repeat the parameter to load multiple calendars, e.g. calendar=135,alice@example.com&calendar=200,bob@example.com. At least one calendar is required.',
+					minItems: 1,
 				},
 			},
-			required: ['dateFrom', 'dateTo'],
+			required: ['calendar', 'dateFrom', 'dateTo'],
 		},
 		output: { $ref: 'GetBusyTimesOutput' },
 		empty: false,
@@ -1980,7 +2056,27 @@ export const operationData0: Record<string, () => CalOperation> = {
 			},
 			required: ['creditFor', 'credits'],
 		},
-		output: { type: 'object' },
+		output: {
+			type: 'object',
+			properties: {
+				status: { type: 'string', enum: ['success', 'error'] },
+				data: {
+					type: 'object',
+					properties: {
+						charged: {
+							type: 'boolean',
+							description:
+								'False when the external reference was charged before.',
+						},
+						duplicate: {
+							type: 'boolean',
+							description:
+								'True when the external reference was charged before.',
+						},
+					},
+				},
+			},
+		},
 		empty: false,
 		bodyAlternatives: [],
 	}),
@@ -1992,7 +2088,25 @@ export const operationData0: Record<string, () => CalOperation> = {
 		request: 'none',
 		fields: [],
 		input: { type: 'object', properties: {}, required: [] },
-		output: { type: 'object' },
+		output: {
+			type: 'object',
+			properties: {
+				status: { type: 'string', enum: ['success', 'error'] },
+				data: {
+					type: 'object',
+					properties: {
+						hasCredits: { type: 'boolean' },
+						balance: {
+							type: 'object',
+							properties: {
+								monthlyRemaining: { type: 'number' },
+								additional: { type: 'number' },
+							},
+						},
+					},
+				},
+			},
+		},
 		empty: false,
 		bodyAlternatives: [],
 	}),
@@ -2795,7 +2909,10 @@ export const operationData0: Record<string, () => CalOperation> = {
 		input: {
 			type: 'object',
 			properties: {
-				webhookId: { type: 'string' },
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				eventTypeId: { type: 'number' },
 			},
 			required: ['eventTypeId', 'webhookId'],
@@ -2833,7 +2950,10 @@ export const operationData0: Record<string, () => CalOperation> = {
 		input: {
 			type: 'object',
 			properties: {
-				webhookId: { type: 'string' },
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				eventTypeId: { type: 'number' },
 			},
 			required: ['eventTypeId', 'webhookId'],
@@ -2897,7 +3017,10 @@ export const operationData0: Record<string, () => CalOperation> = {
 		input: {
 			type: 'object',
 			properties: {
-				webhookId: { type: 'string' },
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				eventTypeId: { type: 'number' },
 				payloadTemplate: {
 					type: 'string',
@@ -4046,6 +4169,7 @@ export const operationData0: Record<string, () => CalOperation> = {
 				},
 				weekStart: {
 					type: 'string',
+					nullable: true,
 					description:
 						"Day the booking page calendar starts the week on. Overrides the host's account setting for this event type only. Omit or set to null to inherit the account setting.",
 					enum: [
@@ -4179,7 +4303,11 @@ export const operationData0: Record<string, () => CalOperation> = {
 					minItems: 1,
 					items: {
 						allOf: [
-							{ type: 'object', required: ['slug'] },
+							{
+								type: 'object',
+								required: ['slug'],
+								properties: { slug: { type: 'string' } },
+							},
 							{
 								anyOf: [
 									{
@@ -4782,221 +4910,6 @@ export const operationData0: Record<string, () => CalOperation> = {
 			required: ['endTime', 'startTime', 'timeZone', 'title'],
 		},
 		output: { $ref: 'EventOutputResponseDto' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
-	'events.createLocation': () => ({
-		id: 'events.createLocation',
-		method: 'POST',
-		path: '/v2/events/{uuid}/locations',
-		version: null,
-		request: 'json',
-		fields: [
-			['uuid', 'path', 'uuid'],
-			['label', 'body', 'label'],
-			['price', 'body', 'price'],
-			['currency', 'body', 'currency'],
-			['capacity', 'body', 'capacity'],
-			['type', 'body', 'type'],
-			['address', 'body', 'address'],
-			['link', 'body', 'link'],
-			['integration', 'body', 'integration'],
-			['credentialId', 'body', 'credentialId'],
-		],
-		input: {
-			type: 'object',
-			properties: {
-				uuid: {
-					type: 'string',
-					format: 'uuid',
-					description:
-						'Event UUID. Accepts the canonical UUID (e.g. `018ff5cd-6dc4-7d57-bcbc-374702ca8b38`) or its short-uuid (Flickr Base58) form (e.g. `1cbZYoAFoJdwqN4tixezd5`).',
-				},
-				label: {
-					type: 'string',
-					description: 'Name shown for this location.',
-					maxLength: 100,
-				},
-				price: {
-					type: 'number',
-					description:
-						"Price for this location, in the currency's smallest unit.",
-					minimum: 1,
-				},
-				currency: {
-					type: 'string',
-					description: 'Cal Pay currency code. Required when `price` is set.',
-					enum: [
-						'usd',
-						'eur',
-						'gbp',
-						'cad',
-						'aud',
-						'chf',
-						'nzd',
-						'jpy',
-						'brl',
-						'mxn',
-						'inr',
-						'sgd',
-						'hkd',
-						'dkk',
-						'nok',
-						'sek',
-						'pln',
-						'czk',
-						'huf',
-						'ron',
-						'bgn',
-						'krw',
-						'thb',
-						'php',
-						'myr',
-						'idr',
-						'try',
-						'zar',
-						'aed',
-						'cop',
-					],
-				},
-				capacity: {
-					type: 'number',
-					description:
-						'Seats at this location. Omit for unlimited. All locations together can have at most 100000 seats.',
-					minimum: 1,
-					maximum: 100000,
-				},
-				type: {
-					anyOf: [
-						{ type: 'string', enum: ['address'] },
-						{ type: 'string', enum: ['link'] },
-						{ type: 'string', enum: ['integration'] },
-						{ type: 'string', enum: ['organizersDefaultApp'] },
-					],
-				},
-				address: { type: 'string', minLength: 1 },
-				link: { type: 'string', format: 'uri' },
-				integration: {
-					type: 'string',
-					enum: [
-						'cal-video',
-						'google-meet',
-						'zoom',
-						'whereby-video',
-						'whatsapp-video',
-						'webex-video',
-						'telegram-video',
-						'tandem',
-						'sylaps-video',
-						'skype-video',
-						'sirius-video',
-						'signal-video',
-						'shimmer-video',
-						'salesroom-video',
-						'roam-video',
-						'riverside-video',
-						'ping-video',
-						'office365-video',
-						'mirotalk-video',
-						'jitsi',
-						'jelly-video',
-						'jelly-conferencing',
-						'huddle',
-						'facetime-video',
-						'element-call-video',
-						'eightxeight-video',
-						'discord-video',
-						'demodesk-video',
-						'campfire-video',
-					],
-				},
-				credentialId: {
-					type: 'number',
-					description:
-						'Identifies which connected account will host the Event when a host has multiple connected accounts.',
-				},
-			},
-			required: ['type', 'uuid'],
-		},
-		output: { $ref: 'EventLocationOutputResponseDto' },
-		empty: false,
-		bodyAlternatives: [
-			{ $ref: 'EventAddressLocationInput' },
-			{ $ref: 'EventLinkLocationInput' },
-			{ $ref: 'EventIntegrationLocationInput' },
-			{ $ref: 'EventOrganizersDefaultAppLocationInput' },
-		],
-	}),
-	'events.declineRegistration': () => ({
-		id: 'events.declineRegistration',
-		method: 'POST',
-		path: '/v2/events/{uuid}/registrations/{registrationId}/decline',
-		version: null,
-		request: 'none',
-		fields: [
-			['registrationId', 'path', 'registrationId'],
-			['uuid', 'path', 'uuid'],
-		],
-		input: {
-			type: 'object',
-			properties: {
-				registrationId: { type: 'string' },
-				uuid: {
-					type: 'string',
-					format: 'uuid',
-					description:
-						'Event UUID. Accepts the canonical UUID (e.g. `018ff5cd-6dc4-7d57-bcbc-374702ca8b38`) or its short-uuid (Flickr Base58) form (e.g. `1cbZYoAFoJdwqN4tixezd5`).',
-				},
-			},
-			required: ['registrationId', 'uuid'],
-		},
-		output: { $ref: 'RegistrationDecisionOutcomeOutputResponseDto' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
-	'events.delete': () => ({
-		id: 'events.delete',
-		method: 'DELETE',
-		path: '/v2/events/{uuid}',
-		version: null,
-		request: 'none',
-		fields: [['uuid', 'path', 'uuid']],
-		input: {
-			type: 'object',
-			properties: {
-				uuid: {
-					type: 'string',
-					format: 'uuid',
-					description:
-						'Event UUID. Accepts the canonical UUID (e.g. `018ff5cd-6dc4-7d57-bcbc-374702ca8b38`) or its short-uuid (Flickr Base58) form (e.g. `1cbZYoAFoJdwqN4tixezd5`).',
-				},
-			},
-			required: ['uuid'],
-		},
-		output: { $ref: 'DeleteEventOutputResponseDto' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
-	'events.deleteCoverImage': () => ({
-		id: 'events.deleteCoverImage',
-		method: 'DELETE',
-		path: '/v2/events/{uuid}/cover-image',
-		version: null,
-		request: 'none',
-		fields: [['uuid', 'path', 'uuid']],
-		input: {
-			type: 'object',
-			properties: {
-				uuid: {
-					type: 'string',
-					format: 'uuid',
-					description:
-						'Event UUID. Accepts the canonical UUID (e.g. `018ff5cd-6dc4-7d57-bcbc-374702ca8b38`) or its short-uuid (Flickr Base58) form (e.g. `1cbZYoAFoJdwqN4tixezd5`).',
-				},
-			},
-			required: ['uuid'],
-		},
-		output: { $ref: 'DeleteEventCoverImageOutputResponseDto' },
 		empty: false,
 		bodyAlternatives: [],
 	}),

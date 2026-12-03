@@ -1627,7 +1627,7 @@ export const calEndpointMeta = {
 	},
 	'eventTypeSequences.get': {
 		description:
-			"Get a sequence's booking page. What a booker sees before booking the sequence: its segments in order, who each collective segment is with, and the questions asked once for the whole sequence. No authentication is required.",
+			"Get a sequence's booking page. What a booker sees before booking the sequence: its segments in order, who each collective segment is with, and the questions asked once for the whole sequence. A sequence that can't be booked right now is not found.",
 		riskLevel: 'read',
 	},
 	'eventTypeSequences.listSlots': {
@@ -1720,7 +1720,8 @@ export const calEndpointMeta = {
 	'eventTypes.replaceBookingFields': {
 		description:
 			'Replace booking fields. Replaces all booking fields. Omitted custom fields are deleted, while omitted default fields are restored with their default settings. Use `PATCH` to update specific fields. Workflow-added fields are read-only and ignored.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'eventTypes.update': {
 		description:
@@ -1901,7 +1902,8 @@ export const calEndpointMeta = {
 	'events.uploadCoverImage': {
 		description:
 			"Upload an Event cover image. Uploads a JPEG, PNG or WebP image of at most 10 MB as the Event's cover, replacing the current cover and any poster design. The response carries the image's public URL and its dimensions as displayed.",
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'events.uploadPersonAvatar': {
 		description:
@@ -2252,7 +2254,8 @@ export const calEndpointMeta = {
 	},
 	'orgRolePermissions.replace': {
 		description: 'Replace all permissions for an organization role.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'orgRoles.create': {
 		description: 'Create a new organization role.',
@@ -2456,7 +2459,8 @@ export const calEndpointMeta = {
 	'orgTeamEventTypes.replaceBookingFields': {
 		description:
 			'Replace organization team booking fields. Replaces all booking fields. Omitted custom fields are deleted, while omitted default fields are restored with their default settings. Use `PATCH` to update specific fields.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'orgTeamEventTypes.update': {
 		description:
@@ -2516,7 +2520,8 @@ export const calEndpointMeta = {
 	},
 	'orgTeamRolePermissions.replace': {
 		description: 'Replace all permissions for an organization team role.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'orgTeamRoles.create': {
 		description: 'Create a new organization team role.',
@@ -2994,7 +2999,8 @@ export const calEndpointMeta = {
 	'teamEventTypes.replaceBookingFields': {
 		description:
 			'Replace team booking fields. Replaces all booking fields. Omitted custom fields are deleted, while omitted default fields are restored with their default settings. Use `PATCH` to update specific fields. Workflow-added fields are read-only and ignored.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'teamEventTypes.update': {
 		description:

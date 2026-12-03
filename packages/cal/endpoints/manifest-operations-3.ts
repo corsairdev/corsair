@@ -118,7 +118,13 @@ export const operationData3: Record<string, () => CalOperation> = {
 		],
 		input: {
 			type: 'object',
-			properties: { webhookId: { type: 'string' }, orgId: { type: 'number' } },
+			properties: {
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
+				orgId: { type: 'number' },
+			},
 			required: ['orgId', 'webhookId'],
 		},
 		output: { $ref: 'TeamWebhookOutputResponseDto' },
@@ -137,7 +143,13 @@ export const operationData3: Record<string, () => CalOperation> = {
 		],
 		input: {
 			type: 'object',
-			properties: { webhookId: { type: 'string' }, orgId: { type: 'number' } },
+			properties: {
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
+				orgId: { type: 'number' },
+			},
 			required: ['orgId', 'webhookId'],
 		},
 		output: { $ref: 'TeamWebhookOutputResponseDto' },
@@ -199,7 +211,10 @@ export const operationData3: Record<string, () => CalOperation> = {
 		input: {
 			type: 'object',
 			properties: {
-				webhookId: { type: 'string' },
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				orgId: { type: 'number' },
 				payloadTemplate: {
 					type: 'string',
@@ -1013,7 +1028,9 @@ export const operationData3: Record<string, () => CalOperation> = {
 					minItems: 1,
 					maxItems: 10000,
 					uniqueItems: true,
-					items: { type: 'string', format: 'uuid' },
+					items: {
+						anyOf: [{ type: 'string', format: 'uuid' }, { type: 'number' }],
+					},
 				},
 			},
 			required: ['eventTypeIds', 'mode', 'name', 'teamId'],
@@ -1235,7 +1252,9 @@ export const operationData3: Record<string, () => CalOperation> = {
 					minItems: 1,
 					maxItems: 10000,
 					uniqueItems: true,
-					items: { type: 'string', format: 'uuid' },
+					items: {
+						anyOf: [{ type: 'string', format: 'uuid' }, { type: 'number' }],
+					},
 				},
 			},
 			required: ['poolId', 'teamId'],
@@ -1553,7 +1572,10 @@ export const operationData3: Record<string, () => CalOperation> = {
 		input: {
 			type: 'object',
 			properties: {
-				webhookId: { type: 'string' },
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				eventTypeId: { type: 'number' },
 				teamId: {
 					anyOf: [{ type: 'string' }, { type: 'number' }],
@@ -1607,7 +1629,10 @@ export const operationData3: Record<string, () => CalOperation> = {
 		input: {
 			type: 'object',
 			properties: {
-				webhookId: { type: 'string' },
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				eventTypeId: { type: 'number' },
 				teamId: {
 					anyOf: [{ type: 'string' }, { type: 'number' }],
@@ -1683,7 +1708,10 @@ export const operationData3: Record<string, () => CalOperation> = {
 		input: {
 			type: 'object',
 			properties: {
-				webhookId: { type: 'string' },
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				eventTypeId: { type: 'number' },
 				teamId: {
 					anyOf: [{ type: 'string' }, { type: 'number' }],
@@ -2966,6 +2994,7 @@ export const operationData3: Record<string, () => CalOperation> = {
 				},
 				weekStart: {
 					type: 'string',
+					nullable: true,
 					description:
 						"Day the booking page calendar starts the week on. Overrides the host's account setting for this event type only. Omit or set to null to inherit the account setting.",
 					enum: [
@@ -3142,7 +3171,11 @@ export const operationData3: Record<string, () => CalOperation> = {
 					minItems: 1,
 					items: {
 						allOf: [
-							{ type: 'object', required: ['slug'] },
+							{
+								type: 'object',
+								required: ['slug'],
+								properties: { slug: { type: 'string' } },
+							},
 							{
 								anyOf: [
 									{
@@ -4456,6 +4489,7 @@ export const operationData3: Record<string, () => CalOperation> = {
 				hideBookATeamMember: { type: 'boolean' },
 				metadata: {
 					type: 'object',
+					nullable: true,
 					description:
 						'You can store any additional data you want here. Metadata must have at most 50 keys, each key up to 40 characters. Values can be strings (up to 500 characters), numbers, or booleans. Reserved team system metadata keys may only be resent with their stored values. Send {} or null to remove custom keys.',
 					additionalProperties: true,

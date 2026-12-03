@@ -472,6 +472,7 @@ describe('legacy booking operations', () => {
 			expect(calOperation(id).version).toBe('2024-08-13');
 		}
 		expect(calOperation('me.get').version).toBeNull();
+		expect(calOperation('orgBookings.list').version).toBe('2026-05-01');
 	});
 });
 

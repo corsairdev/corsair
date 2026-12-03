@@ -59,7 +59,7 @@ export type CalKeyBuilderContext = KeyBuilderContext<
 	typeof calAuthConfig
 >;
 export type CalBoundEndpoints = BindEndpoints<typeof calEndpointsNested>;
-export type CalBoundWebhooks = BindWebhooks<CalWebhooks>;
+export type CalBoundWebhooks = BindWebhooks<typeof calWebhooksNested>;
 
 export type CalEndpoints = {
 	[K in keyof CalEndpointInputs & keyof CalEndpointOutputs]: CorsairEndpoint<

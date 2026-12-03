@@ -113,7 +113,12 @@ export const operationData4: Record<string, () => CalOperation> = {
 		fields: [['webhookId', 'path', 'webhookId']],
 		input: {
 			type: 'object',
-			properties: { webhookId: { type: 'string' } },
+			properties: {
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
+			},
 			required: ['webhookId'],
 		},
 		output: { $ref: 'UserWebhookOutputResponseDto' },
@@ -129,7 +134,12 @@ export const operationData4: Record<string, () => CalOperation> = {
 		fields: [['webhookId', 'path', 'webhookId']],
 		input: {
 			type: 'object',
-			properties: { webhookId: { type: 'string' } },
+			properties: {
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
+			},
 			required: ['webhookId'],
 		},
 		output: { $ref: 'UserWebhookOutputResponseDto' },
@@ -188,7 +198,10 @@ export const operationData4: Record<string, () => CalOperation> = {
 		input: {
 			type: 'object',
 			properties: {
-				webhookId: { type: 'string' },
+				webhookId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				payloadTemplate: {
 					type: 'string',
 					description:

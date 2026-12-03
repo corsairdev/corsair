@@ -128,6 +128,15 @@ it('handles invalid JSON in both matchers and resolves a tenant from either enve
 	expect(
 		matchCalTenantWebhook({
 			headers,
+			body: {
+				triggerEvent: 'DELEGATION_CREDENTIAL_ROTATION_REQUIRED',
+				payload: { delegationCredential: { organizationId: 500 } },
+			},
+		}),
+	).toEqual({ linkType: 'organization_id', externalId: '500' });
+	expect(
+		matchCalTenantWebhook({
+			headers,
 			body: { triggerEvent: 'MEETING_ENDED', userId: 12, uid: 'booking' },
 		}),
 	).toEqual({ linkType: 'user_id', externalId: '12' });
@@ -278,6 +287,49 @@ it('passes a signed delivery on when its payload has a new shape', async () => {
 	).resolves.toMatchObject({ success: true, data: request.payload });
 });
 
+it('accepts a delivery the Hub verified, which carries no secret', async () => {
+	const request = signed(delivery('BOOKING_CREATED'));
+	const payload = calWebhookSchema('BOOKING_CREATED').parse(request.payload);
+	const handler = calWebhooksNested.bookings.bookingCreated.handler;
+	const ctx = { db: {} } as CalContext;
+	await expect(
+		handler(ctx, { ...request, payload, headers: {}, hubVerified: true }),
+	).resolves.toMatchObject({ success: true });
+	await expect(
+		handler(ctx, { ...request, payload, headers: {} }),
+	).resolves.toMatchObject({ success: false, statusCode: 401 });
+});
+
+it('delivers the event when the booking cache fails', async () => {
+	const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+	const ctx = {
+		database: {
+			db: {
+				insertInto: () => ({ values: () => ({ execute: async () => {} }) }),
+			},
+		},
+		db: {
+			bookings: {
+				findByEntityId: async () => null,
+				upsertByEntityId: async () => {
+					throw new Error('guest@example.test could not be stored');
+				},
+			},
+		},
+		key: secret,
+		$getAccountId: async () => 'account',
+	} as unknown as CalContext;
+	const request = signed(delivery('BOOKING_CREATED'));
+	await expect(
+		calWebhooksNested.bookings.bookingCreated.handler(ctx, {
+			...request,
+			payload: calWebhookSchema('BOOKING_CREATED').parse(request.payload),
+		}),
+	).resolves.toMatchObject({ success: true, data: request.payload });
+	expect(warn.mock.calls.flat().join()).not.toContain('guest@example.test');
+	warn.mockRestore();
+});
+
 it('logs the trigger without attendee details', async () => {
 	const values = jest.fn((_row: { event_type: string; payload: unknown }) => ({
 		execute: async () => undefined,
@@ -400,6 +452,84 @@ describe('bookings that Cal reports out of order', () => {
 		expect(rows.get('new')).toMatchObject({
 			status: 'accepted',
 			rescheduledFromUid: 'old',
+		});
+	});
+
+	it.each([
+		['old', 'the replaced booking'],
+		['new', 'the replacement'],
+	])('keeps the reschedule link when %s was updated later', async (uid) => {
+		const { rows, deliver } = store();
+		await deliver('BOOKING_TITLE_UPDATED', '2026-08-01T12:00:00Z', {
+			uid,
+			status: 'ACCEPTED',
+			title: 'Later title',
+		});
+		await deliver('BOOKING_RESCHEDULED', '2026-08-01T11:00:00Z', {
+			uid: 'new',
+			status: 'ACCEPTED',
+			title: 'Earlier title',
+			rescheduleUid: 'old',
+		});
+		expect(rows.get('old')).toMatchObject({
+			status: 'cancelled',
+			rescheduledToUid: 'new',
+		});
+		expect(rows.get('new')).toMatchObject({
+			status: 'accepted',
+			rescheduledFromUid: 'old',
+		});
+		expect(rows.get(uid)).toMatchObject({ title: 'Later title' });
+	});
+
+	const ana = { name: 'Ana', email: 'ana@example.test' };
+	const ben = { name: 'Ben', email: 'ben@example.test' };
+
+	it('marks one attendee as a no-show by email', async () => {
+		const { rows, deliver } = store();
+		await deliver('BOOKING_CREATED', '2026-08-01T10:00:00Z', {
+			uid: 'a',
+			attendees: [ana, ben],
+		});
+		await deliver('BOOKING_NO_SHOW_UPDATED', '2026-08-01T11:00:00Z', {
+			bookingUid: 'a',
+			attendees: [{ email: 'BEN@example.test', noShow: true }],
+		});
+		expect(rows.get('a')?.attendees).toEqual([
+			ana,
+			expect.objectContaining({ name: 'Ben', noShow: true, absent: true }),
+		]);
+		await deliver('BOOKING_NO_SHOW_UPDATED', '2026-08-01T11:00:00Z', {
+			bookingUid: 'unknown',
+			attendees: [{ email: ben.email, noShow: true }],
+		});
+		expect(rows.get('unknown')?.attendees).toBeUndefined();
+	});
+
+	it('adds and removes one seat without touching the others', async () => {
+		const { rows, deliver } = store();
+		await deliver('BOOKING_CREATED', '2026-08-01T10:00:00Z', {
+			uid: 'a',
+			status: 'ACCEPTED',
+			seatsPerTimeSlot: 5,
+			attendees: [ana],
+		});
+		await deliver('BOOKING_SEAT_ACCEPTED', '2026-08-01T11:00:00Z', {
+			uid: 'a',
+			status: 'ACCEPTED',
+			attendeeSeatId: 'seat-2',
+			attendees: [ben],
+		});
+		expect(rows.get('a')?.attendees).toEqual([ana, ben]);
+		await deliver('BOOKING_CANCELLED', '2026-08-01T12:00:00Z', {
+			uid: 'a',
+			status: 'CANCELLED',
+			attendeeSeatId: 'seat-1',
+			attendees: [ana],
+		});
+		expect(rows.get('a')).toMatchObject({
+			status: 'accepted',
+			attendees: [ben],
 		});
 	});
 });

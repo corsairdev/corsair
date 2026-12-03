@@ -18,6 +18,7 @@ export function matchCalTenantWebhook(
 		payload.organizationId,
 		asRecord(payload.booking)?.organizationId,
 		asRecord(payload.calEvent)?.organizationId,
+		asRecord(payload.delegationCredential)?.organizationId,
 	]);
 	if (organizationId) {
 		return { linkType: 'organization_id', externalId: organizationId };

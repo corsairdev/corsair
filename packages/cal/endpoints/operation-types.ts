@@ -158,7 +158,7 @@ type In_BookingLimitsPatchInput = {
 	perYear?: number | null;
 };
 type In_BusinessDaysWindow_2024_06_14 = {
-	type: 'businessDays' | 'calendarDays' | 'range';
+	type: 'businessDays';
 	value: number;
 	rolling?: boolean;
 	disabled?: boolean;
@@ -223,7 +223,7 @@ type In_CalVideoSettings = {
 		| null;
 };
 type In_CalendarDaysWindow_2024_06_14 = {
-	type: 'businessDays' | 'calendarDays' | 'range';
+	type: 'calendarDays';
 	value: number;
 	rolling?: boolean;
 	disabled?: boolean;
@@ -1236,7 +1236,7 @@ type In_PartialOmitSystemTitleFieldInput_2026_06_12Field = {
 };
 type In_PrivateNoteMode = 'duplicate_event' | 'separate_events';
 type In_RangeWindow_2024_06_14 = {
-	type: 'businessDays' | 'calendarDays' | 'range';
+	type: 'range';
 	value: Array<string>;
 	disabled?: boolean;
 };
@@ -1509,7 +1509,13 @@ type In_UpdateEmailAddressWorkflowStepDto = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -1580,7 +1586,13 @@ type In_UpdateEmailAddressWorkflowStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -1652,7 +1664,13 @@ type In_UpdateEmailAttendeeWorkflowStepDto = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -1723,7 +1741,13 @@ type In_UpdateEmailAttendeeWorkflowStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -1795,7 +1819,13 @@ type In_UpdateEmailHostWorkflowStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -1905,7 +1935,13 @@ type In_UpdatePhoneAttendeeWorkflowStepDto = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -1975,7 +2011,13 @@ type In_UpdatePhoneAttendeeWorkflowStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2046,7 +2088,13 @@ type In_UpdatePhoneNumberWorkflowStepDto = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2116,7 +2164,13 @@ type In_UpdatePhoneNumberWorkflowStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2187,7 +2241,13 @@ type In_UpdatePhoneWhatsAppNumberWorkflowStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2266,7 +2326,13 @@ type In_UpdateWhatsAppAttendeePhoneWorkflowStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2345,7 +2411,13 @@ type In_WorkflowEmailAddressStepDto = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2415,7 +2487,13 @@ type In_WorkflowEmailAddressStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2486,7 +2564,13 @@ type In_WorkflowEmailAttendeeStepDto = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2556,7 +2640,13 @@ type In_WorkflowEmailAttendeeStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2627,7 +2717,13 @@ type In_WorkflowEmailHostStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2681,7 +2777,7 @@ type In_WorkflowEmailHostStepDto_2026_09_22 = {
 };
 type In_WorkflowFormActivationDto = {
 	isActiveOnAllRoutingForms: boolean;
-	activeOnRoutingFormIds?: Array<number>;
+	activeOnRoutingFormIds?: Array<string>;
 };
 type In_WorkflowPathConditionInputDto_2026_09_22 = {
 	id?: string;
@@ -2732,7 +2828,13 @@ type In_WorkflowPhoneAttendeeStepDto = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2801,7 +2903,13 @@ type In_WorkflowPhoneAttendeeStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2871,7 +2979,13 @@ type In_WorkflowPhoneNumberStepDto = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -2940,7 +3054,13 @@ type In_WorkflowPhoneNumberStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -3010,7 +3130,13 @@ type In_WorkflowPhoneWhatsAppAttendeeStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -3080,7 +3206,13 @@ type In_WorkflowPhoneWhatsAppNumberStepDto_2026_09_22 = {
 		| 'rescheduled'
 		| 'completed'
 		| 'rating'
-		| 'cancelled';
+		| 'cancelled'
+		| 'REMINDER'
+		| 'CUSTOM'
+		| 'RESCHEDULED'
+		| 'COMPLETED'
+		| 'RATING'
+		| 'CANCELLED';
 	sender: string;
 	autoTranslateEnabled?: boolean;
 	sourceLocale?:
@@ -3723,7 +3855,7 @@ type Out_BookingReferencesOutput_2024_08_13 = {
 	data?: Array<Out_BookingReference | null> | null;
 } & Record<string, unknown>;
 type Out_BusinessDaysWindow_2024_06_14 = {
-	type?: 'businessDays' | 'calendarDays' | 'range' | null;
+	type?: 'businessDays' | null;
 	value?: number | null;
 	rolling?: boolean | null;
 	disabled?: boolean | null;
@@ -3829,7 +3961,7 @@ type Out_Calendar = {
 	delegationCredentialId?: string | null;
 } & Record<string, unknown>;
 type Out_CalendarDaysWindow_2024_06_14 = {
-	type?: 'businessDays' | 'calendarDays' | 'range' | null;
+	type?: 'calendarDays' | null;
 	value?: number | null;
 	rolling?: boolean | null;
 	disabled?: boolean | null;
@@ -6566,16 +6698,7 @@ type Out_MicrosoftDelegationCredentialOutput = {
 	secretRotationBlocked?: boolean | null;
 	secret?: Out_SecretDto | null;
 	pendingSecret?: Out_PendingSecretDto | null;
-	secretRotationErrorCode?:
-		| (
-				| 'missing_permission'
-				| 'tenant_lifetime_policy'
-				| 'transient'
-				| 'unknown'
-				| 'pending_secret_mint_failed'
-				| 'pending_secret_promotion_failed'
-		  )
-		| null;
+	secretRotationErrorCode?: string | null;
 } & Record<string, unknown>;
 type Out_MicrosoftDelegationCredentialWithClientIdOutput = {
 	id?: string | null;
@@ -6589,16 +6712,7 @@ type Out_MicrosoftDelegationCredentialWithClientIdOutput = {
 	secretRotationBlocked?: boolean | null;
 	secret?: Out_SecretDto | null;
 	pendingSecret?: Out_PendingSecretDto | null;
-	secretRotationErrorCode?:
-		| (
-				| 'missing_permission'
-				| 'tenant_lifetime_policy'
-				| 'transient'
-				| 'unknown'
-				| 'pending_secret_mint_failed'
-				| 'pending_secret_promotion_failed'
-		  )
-		| null;
+	secretRotationErrorCode?: string | null;
 	serviceAccountClientId?: string | null;
 } & Record<string, unknown>;
 type Out_MultiSelectAttribute = {
@@ -7028,7 +7142,7 @@ type Out_PublicEventTypeSequenceSegmentOutput = {
 } & Record<string, unknown>;
 type Out_RangeSlotsOutput_2024_09_04 = Record<string, unknown>;
 type Out_RangeWindow_2024_06_14 = {
-	type?: 'businessDays' | 'calendarDays' | 'range' | null;
+	type?: 'range' | null;
 	value?: Array<string | null> | null;
 	disabled?: boolean | null;
 } & Record<string, unknown>;
@@ -8997,7 +9111,7 @@ export type CalOperationInputs = {
 		timeZone?: string;
 		dateFrom: string;
 		dateTo: string;
-		calendar?: Array<string>;
+		calendar: Array<string>;
 	};
 	'calendars.saveCredentials': {
 		calendar: 'apple';
@@ -9305,14 +9419,14 @@ export type CalOperationInputs = {
 		timeUnit?: 'DAY' | 'HOUR' | 'MINUTE';
 	};
 	'eventTypeWebhooks.delete': {
-		webhookId: string;
+		webhookId: number | string;
 		eventTypeId: number;
 	};
 	'eventTypeWebhooks.deleteAll': {
 		eventTypeId: number;
 	};
 	'eventTypeWebhooks.get': {
-		webhookId: string;
+		webhookId: number | string;
 		eventTypeId: number;
 	};
 	'eventTypeWebhooks.list': {
@@ -9321,7 +9435,7 @@ export type CalOperationInputs = {
 		skip?: number;
 	};
 	'eventTypeWebhooks.update': {
-		webhookId: string;
+		webhookId: number | string;
 		eventTypeId: number;
 		payloadTemplate?: string;
 		active?: boolean;
@@ -9708,13 +9822,16 @@ export type CalOperationInputs = {
 			| 'zh-CN'
 			| 'zh-TW';
 		weekStart?:
-			| 'Sunday'
-			| 'Monday'
-			| 'Tuesday'
-			| 'Wednesday'
-			| 'Thursday'
-			| 'Friday'
-			| 'Saturday';
+			| (
+					| 'Sunday'
+					| 'Monday'
+					| 'Tuesday'
+					| 'Wednesday'
+					| 'Thursday'
+					| 'Friday'
+					| 'Saturday'
+			  )
+			| null;
 		allowReschedulingPastBookings?: boolean;
 		allowReschedulingCancelledBookings?: boolean;
 		showOptimizedSlots?: boolean;
@@ -9763,31 +9880,32 @@ export type CalOperationInputs = {
 	'eventTypes.updateBookingFields': {
 		eventTypeId: number;
 		bookingFields: Array<
-			Record<string, unknown> &
-				(
-					| In_PartialOmitSystemFullNameFieldInput_2026_06_12Field
-					| In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field
-					| In_PartialOmitSystemEmailFieldInput_2026_06_12Field
-					| In_PartialOmitSystemLocationFieldInput_2026_06_12Field
-					| In_PartialOmitSystemTitleFieldInput_2026_06_12Field
-					| In_PartialOmitSystemNotesFieldInput_2026_06_12Field
-					| In_PartialOmitSystemGuestsFieldInput_2026_06_12Field
-					| In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field
-					| In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field
-					| In_PartialOmitCustomEmailFieldInput_2026_06_12Field
-					| In_PartialOmitCustomPhoneFieldInput_2026_06_12Field
-					| In_PartialOmitCustomAddressFieldInput_2026_06_12Field
-					| In_PartialOmitCustomShortTextFieldInput_2026_06_12Field
-					| In_PartialOmitCustomNumberFieldInput_2026_06_12Field
-					| In_PartialOmitCustomLongTextFieldInput_2026_06_12Field
-					| In_PartialOmitCustomSelectFieldInput_2026_06_12Field
-					| In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field
-					| In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field
-					| In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field
-					| In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field
-					| In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field
-					| In_PartialOmitCustomUrlFieldInput_2026_06_12Field
-				)
+			{
+				slug: string;
+			} & (
+				| In_PartialOmitSystemFullNameFieldInput_2026_06_12Field
+				| In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field
+				| In_PartialOmitSystemEmailFieldInput_2026_06_12Field
+				| In_PartialOmitSystemLocationFieldInput_2026_06_12Field
+				| In_PartialOmitSystemTitleFieldInput_2026_06_12Field
+				| In_PartialOmitSystemNotesFieldInput_2026_06_12Field
+				| In_PartialOmitSystemGuestsFieldInput_2026_06_12Field
+				| In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field
+				| In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field
+				| In_PartialOmitCustomEmailFieldInput_2026_06_12Field
+				| In_PartialOmitCustomPhoneFieldInput_2026_06_12Field
+				| In_PartialOmitCustomAddressFieldInput_2026_06_12Field
+				| In_PartialOmitCustomShortTextFieldInput_2026_06_12Field
+				| In_PartialOmitCustomNumberFieldInput_2026_06_12Field
+				| In_PartialOmitCustomLongTextFieldInput_2026_06_12Field
+				| In_PartialOmitCustomSelectFieldInput_2026_06_12Field
+				| In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field
+				| In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field
+				| In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field
+				| In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field
+				| In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field
+				| In_PartialOmitCustomUrlFieldInput_2026_06_12Field
+			)
 		>;
 	};
 	'eventTypes.updateCalendarInvites': {
@@ -11958,13 +12076,16 @@ export type CalOperationInputs = {
 			| 'zh-CN'
 			| 'zh-TW';
 		weekStart?:
-			| 'Sunday'
-			| 'Monday'
-			| 'Tuesday'
-			| 'Wednesday'
-			| 'Thursday'
-			| 'Friday'
-			| 'Saturday';
+			| (
+					| 'Sunday'
+					| 'Monday'
+					| 'Tuesday'
+					| 'Wednesday'
+					| 'Thursday'
+					| 'Friday'
+					| 'Saturday'
+			  )
+			| null;
 		allowReschedulingPastBookings?: boolean;
 		allowReschedulingCancelledBookings?: boolean;
 		showOptimizedSlots?: boolean;
@@ -12022,31 +12143,32 @@ export type CalOperationInputs = {
 		teamId: string | number;
 		orgId: number;
 		bookingFields: Array<
-			Record<string, unknown> &
-				(
-					| In_PartialOmitSystemFullNameFieldInput_2026_06_12Field
-					| In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field
-					| In_PartialOmitSystemEmailFieldInput_2026_06_12Field
-					| In_PartialOmitSystemLocationFieldInput_2026_06_12Field
-					| In_PartialOmitSystemTitleFieldInput_2026_06_12Field
-					| In_PartialOmitSystemNotesFieldInput_2026_06_12Field
-					| In_PartialOmitSystemGuestsFieldInput_2026_06_12Field
-					| In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field
-					| In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field
-					| In_PartialOmitCustomEmailFieldInput_2026_06_12Field
-					| In_PartialOmitCustomPhoneFieldInput_2026_06_12Field
-					| In_PartialOmitCustomAddressFieldInput_2026_06_12Field
-					| In_PartialOmitCustomShortTextFieldInput_2026_06_12Field
-					| In_PartialOmitCustomNumberFieldInput_2026_06_12Field
-					| In_PartialOmitCustomLongTextFieldInput_2026_06_12Field
-					| In_PartialOmitCustomSelectFieldInput_2026_06_12Field
-					| In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field
-					| In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field
-					| In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field
-					| In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field
-					| In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field
-					| In_PartialOmitCustomUrlFieldInput_2026_06_12Field
-				)
+			{
+				slug: string;
+			} & (
+				| In_PartialOmitSystemFullNameFieldInput_2026_06_12Field
+				| In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field
+				| In_PartialOmitSystemEmailFieldInput_2026_06_12Field
+				| In_PartialOmitSystemLocationFieldInput_2026_06_12Field
+				| In_PartialOmitSystemTitleFieldInput_2026_06_12Field
+				| In_PartialOmitSystemNotesFieldInput_2026_06_12Field
+				| In_PartialOmitSystemGuestsFieldInput_2026_06_12Field
+				| In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field
+				| In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field
+				| In_PartialOmitCustomEmailFieldInput_2026_06_12Field
+				| In_PartialOmitCustomPhoneFieldInput_2026_06_12Field
+				| In_PartialOmitCustomAddressFieldInput_2026_06_12Field
+				| In_PartialOmitCustomShortTextFieldInput_2026_06_12Field
+				| In_PartialOmitCustomNumberFieldInput_2026_06_12Field
+				| In_PartialOmitCustomLongTextFieldInput_2026_06_12Field
+				| In_PartialOmitCustomSelectFieldInput_2026_06_12Field
+				| In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field
+				| In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field
+				| In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field
+				| In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field
+				| In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field
+				| In_PartialOmitCustomUrlFieldInput_2026_06_12Field
+			)
 		>;
 	};
 	'orgTeamEventTypes.updateCalendarInvites': {
@@ -12869,7 +12991,7 @@ export type CalOperationInputs = {
 		hideBranding?: boolean;
 		isPrivate?: boolean;
 		hideBookATeamMember?: boolean;
-		metadata?: Record<string, unknown>;
+		metadata?: Record<string, unknown> | null;
 		theme?: string;
 		brandColor?: string;
 		darkBrandColor?: string;
@@ -13094,11 +13216,11 @@ export type CalOperationInputs = {
 		timeUnit?: 'DAY' | 'HOUR' | 'MINUTE';
 	};
 	'orgWebhooks.delete': {
-		webhookId: string;
+		webhookId: number | string;
 		orgId: number;
 	};
 	'orgWebhooks.get': {
-		webhookId: string;
+		webhookId: number | string;
 		orgId: number;
 	};
 	'orgWebhooks.list': {
@@ -13107,7 +13229,7 @@ export type CalOperationInputs = {
 		skip?: number;
 	};
 	'orgWebhooks.update': {
-		webhookId: string;
+		webhookId: number | string;
 		orgId: number;
 		payloadTemplate?: string;
 		active?: boolean;
@@ -13271,7 +13393,7 @@ export type CalOperationInputs = {
 		perYear?: number | null;
 		name: string;
 		mode: 'SHARED' | 'PER_EVENT';
-		eventTypeIds: Array<string>;
+		eventTypeIds: Array<string | number>;
 	};
 	'teamBookingLimitPools.delete': {
 		teamId: string | number;
@@ -13306,7 +13428,7 @@ export type CalOperationInputs = {
 		perYear?: number | null;
 		name?: string;
 		mode?: 'SHARED' | 'PER_EVENT';
-		eventTypeIds?: Array<string>;
+		eventTypeIds?: Array<string | number>;
 	};
 	'teamBookingLimitPools.updateHost': {
 		teamId: string | number;
@@ -13389,7 +13511,7 @@ export type CalOperationInputs = {
 		timeUnit?: 'DAY' | 'HOUR' | 'MINUTE';
 	};
 	'teamEventTypeWebhooks.delete': {
-		webhookId: string;
+		webhookId: number | string;
 		eventTypeId: number;
 		teamId: string | number;
 	};
@@ -13398,7 +13520,7 @@ export type CalOperationInputs = {
 		teamId: string | number;
 	};
 	'teamEventTypeWebhooks.get': {
-		webhookId: string;
+		webhookId: number | string;
 		eventTypeId: number;
 		teamId: string | number;
 	};
@@ -13409,7 +13531,7 @@ export type CalOperationInputs = {
 		teamId: string | number;
 	};
 	'teamEventTypeWebhooks.update': {
-		webhookId: string;
+		webhookId: number | string;
 		eventTypeId: number;
 		teamId: string | number;
 		payloadTemplate?: string;
@@ -13811,13 +13933,16 @@ export type CalOperationInputs = {
 			| 'zh-CN'
 			| 'zh-TW';
 		weekStart?:
-			| 'Sunday'
-			| 'Monday'
-			| 'Tuesday'
-			| 'Wednesday'
-			| 'Thursday'
-			| 'Friday'
-			| 'Saturday';
+			| (
+					| 'Sunday'
+					| 'Monday'
+					| 'Tuesday'
+					| 'Wednesday'
+					| 'Thursday'
+					| 'Friday'
+					| 'Saturday'
+			  )
+			| null;
 		allowReschedulingPastBookings?: boolean;
 		allowReschedulingCancelledBookings?: boolean;
 		showOptimizedSlots?: boolean;
@@ -13874,31 +13999,32 @@ export type CalOperationInputs = {
 		eventTypeId: number | string;
 		teamId: string | number;
 		bookingFields: Array<
-			Record<string, unknown> &
-				(
-					| In_PartialOmitSystemFullNameFieldInput_2026_06_12Field
-					| In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field
-					| In_PartialOmitSystemEmailFieldInput_2026_06_12Field
-					| In_PartialOmitSystemLocationFieldInput_2026_06_12Field
-					| In_PartialOmitSystemTitleFieldInput_2026_06_12Field
-					| In_PartialOmitSystemNotesFieldInput_2026_06_12Field
-					| In_PartialOmitSystemGuestsFieldInput_2026_06_12Field
-					| In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field
-					| In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field
-					| In_PartialOmitCustomEmailFieldInput_2026_06_12Field
-					| In_PartialOmitCustomPhoneFieldInput_2026_06_12Field
-					| In_PartialOmitCustomAddressFieldInput_2026_06_12Field
-					| In_PartialOmitCustomShortTextFieldInput_2026_06_12Field
-					| In_PartialOmitCustomNumberFieldInput_2026_06_12Field
-					| In_PartialOmitCustomLongTextFieldInput_2026_06_12Field
-					| In_PartialOmitCustomSelectFieldInput_2026_06_12Field
-					| In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field
-					| In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field
-					| In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field
-					| In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field
-					| In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field
-					| In_PartialOmitCustomUrlFieldInput_2026_06_12Field
-				)
+			{
+				slug: string;
+			} & (
+				| In_PartialOmitSystemFullNameFieldInput_2026_06_12Field
+				| In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field
+				| In_PartialOmitSystemEmailFieldInput_2026_06_12Field
+				| In_PartialOmitSystemLocationFieldInput_2026_06_12Field
+				| In_PartialOmitSystemTitleFieldInput_2026_06_12Field
+				| In_PartialOmitSystemNotesFieldInput_2026_06_12Field
+				| In_PartialOmitSystemGuestsFieldInput_2026_06_12Field
+				| In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field
+				| In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field
+				| In_PartialOmitCustomEmailFieldInput_2026_06_12Field
+				| In_PartialOmitCustomPhoneFieldInput_2026_06_12Field
+				| In_PartialOmitCustomAddressFieldInput_2026_06_12Field
+				| In_PartialOmitCustomShortTextFieldInput_2026_06_12Field
+				| In_PartialOmitCustomNumberFieldInput_2026_06_12Field
+				| In_PartialOmitCustomLongTextFieldInput_2026_06_12Field
+				| In_PartialOmitCustomSelectFieldInput_2026_06_12Field
+				| In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field
+				| In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field
+				| In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field
+				| In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field
+				| In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field
+				| In_PartialOmitCustomUrlFieldInput_2026_06_12Field
+			)
 		>;
 	};
 	'teamEventTypes.updateCalendarInvites': {
@@ -14146,7 +14272,7 @@ export type CalOperationInputs = {
 		hideBranding?: boolean;
 		isPrivate?: boolean;
 		hideBookATeamMember?: boolean;
-		metadata?: Record<string, unknown>;
+		metadata?: Record<string, unknown> | null;
 		theme?: string;
 		brandColor?: string;
 		darkBrandColor?: string;
@@ -14239,17 +14365,17 @@ export type CalOperationInputs = {
 		timeUnit?: 'DAY' | 'HOUR' | 'MINUTE';
 	};
 	'webhooks.delete': {
-		webhookId: string;
+		webhookId: number | string;
 	};
 	'webhooks.get': {
-		webhookId: string;
+		webhookId: number | string;
 	};
 	'webhooks.list': {
 		take?: number;
 		skip?: number;
 	};
 	'webhooks.update': {
-		webhookId: string;
+		webhookId: number | string;
 		payloadTemplate?: string;
 		active?: boolean;
 		subscriberUrl?: string;
@@ -14393,7 +14519,30 @@ export type CalOperationOutputs = {
 	'bookings.getBySeat': Out_GetBookingOutput_2024_08_13;
 	'bookings.getCalendarLinks': Out_CalendarLinksOutput_2024_08_13;
 	'bookings.getRoutingTrace': Out_GetBookingRoutingTraceOutput_2024_08_13;
-	'bookings.list': Out_GetBookingsOutput_2026_05_01;
+	'bookings.list': {
+		status?: 'success' | 'error' | null;
+		data?: Array<
+			| Out_BookingOutput_2024_08_13
+			| Out_RecurringBookingOutput_2024_08_13
+			| Out_GetSeatedBookingOutput_2024_08_13
+			| Out_GetRecurringSeatedBookingOutput_2024_08_13
+			| null
+		> | null;
+		pagination?:
+			| ({
+					nextCursor?: string | null;
+					hasMore?: boolean | null;
+					totalItems?: number | null;
+					remainingItems?: number | null;
+					returnedItems?: number | null;
+					itemsPerPage?: number | null;
+					currentPage?: number | null;
+					totalPages?: number | null;
+					hasNextPage?: boolean | null;
+					hasPreviousPage?: boolean | null;
+			  } & Record<string, unknown>)
+			| null;
+	} & Record<string, unknown>;
 	'bookings.listConferencingSessions': Out_GetBookingVideoSessionsOutput;
 	'bookings.listRecordings': Out_GetBookingRecordingsOutput;
 	'bookings.listReferences': Out_BookingReferencesOutput_2024_08_13;
@@ -14432,8 +14581,29 @@ export type CalOperationOutputs = {
 	'contacts.listTags': Out_ListContactTagsOutputResponseDto;
 	'contacts.removeTag': Out_ContactTagChangeOutputResponseDto;
 	'contacts.update': Out_UpdateContactOutputResponseDto;
-	'credits.charge': Record<string, unknown>;
-	'credits.getAvailable': Record<string, unknown>;
+	'credits.charge': {
+		status?: 'success' | 'error' | null;
+		data?:
+			| ({
+					charged?: boolean | null;
+					duplicate?: boolean | null;
+			  } & Record<string, unknown>)
+			| null;
+	} & Record<string, unknown>;
+	'credits.getAvailable': {
+		status?: 'success' | 'error' | null;
+		data?:
+			| ({
+					hasCredits?: boolean | null;
+					balance?:
+						| ({
+								monthlyRemaining?: number | null;
+								additional?: number | null;
+						  } & Record<string, unknown>)
+						| null;
+			  } & Record<string, unknown>)
+			| null;
+	} & Record<string, unknown>;
 	'destinationCalendars.update': Out_DestinationCalendarsOutputResponseDto;
 	'discover.bookBusiness': Out_CreateDiscoverBookingJobOutputResponseDto;
 	'discover.callBusiness': Out_CallDiscoverBusinessOutputResponseDto;

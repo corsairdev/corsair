@@ -36,11 +36,17 @@ export function webhook<T extends CalWebhookTrigger>(
 					error: 'Invalid Cal webhook payload',
 				};
 			}
-			const corsairEntityId = await persistCalBookingEvent(
-				ctx,
-				trigger,
-				signedPayload,
-			);
+			// The cache is optional: an error there must not fail the delivery.
+			let corsairEntityId: string | undefined;
+			try {
+				corsairEntityId = await persistCalBookingEvent(
+					ctx,
+					trigger,
+					signedPayload,
+				);
+			} catch {
+				console.warn(`Cal could not update the bookings cache for ${trigger}`);
+			}
 			// The event holds attendee details: log only what happened.
 			if (ctx.database) {
 				await logEventFromContext(

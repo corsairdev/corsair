@@ -1662,7 +1662,7 @@ await corsair.cal.api.bookings.create({
 | `allowConflicts` | `boolean` | No | When true, availability conflict checks are bypassed for an authenticated user who has access through the existing event owner, host, assigned user, team admin or organization admin checks. Team- and organization-scoped keys are restricted to events in their stored team or organization. Otherwise this parameter is silently ignored. Only supported on the 2026-02-25 and 2026-05-01 API versions. |
 | `allowBookingOutOfBounds` | `boolean` | No | When true, booking time out-of-bounds checks are bypassed, allowing bookings outside the normally permitted scheduling window, for an authenticated user who has access through the existing event owner, host, assigned user, team admin or organization admin checks. Team- and organization-scoped keys are restricted to events in their stored team or organization. Otherwise this parameter is silently ignored. Only supported on the 2026-02-25 and 2026-05-01 API versions. |
 | `skipBookingLimits` | `boolean` | No | When true, booking limit checks (event type, team, and per-host count and duration limits) are bypassed for an authenticated user who has access through the existing event owner, host, assigned user, team admin or organization admin checks. Team- and organization-scoped keys are restricted to events in their stored team or organization. Otherwise this parameter is silently ignored. Only supported on the 2026-02-25 and 2026-05-01 API versions. |
-| `instant` | `boolean` | No | Flag indicating if the booking is an instant booking. Only available for team events. |
+| `instant` | `boolean` | No | True for an instant booking, which needs no start. Team events only. |
 | `instantMeetingExpiresInSeconds` | `number` | No | How many seconds hosts have to accept the instant meeting. It can only shorten the event type's instant meeting expiry setting, which defaults to 90 seconds: a longer value is capped to that setting, and leaving it out uses the setting. The applied value is returned as instantMeetingExpiresInSeconds. |
 | `recurrenceCount` | `number` | No | The number of recurrences. If not provided then event type recurrence count will be used. Can't be more than event type recurrence count |
 
@@ -3709,7 +3709,15 @@ Use the response's nextCursor for subsequent pages, or pass take and skip for of
 ```ts
 {
   nextCursor?: string | null | null,
-  hasMore?: boolean | null
+  hasMore?: boolean | null,
+  totalItems?: number | null,
+  remainingItems?: number | null,
+  returnedItems?: number | null,
+  itemsPerPage?: number | null,
+  currentPage?: number | null,
+  totalPages?: number | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
 } | null
 ```
 </Accordion>
@@ -5414,7 +5422,7 @@ await corsair.cal.api.calendars.listBusyTimes({});
 | `timeZone` | `string` | No | The timezone for the busy times query represented as a string |
 | `dateFrom` | `string` | Yes | The starting date for the busy times query |
 | `dateTo` | `string` | Yes | The ending date for the busy times query |
-| `calendar` | `string[]` | No | Calendar to load busy times from, formatted as credentialId,externalId. Repeat the parameter to load multiple calendars, e.g. calendar=135,alice@example.com&calendar=200,bob@example.com. At least one calendar is required. |
+| `calendar` | `string[]` | Yes | Calendar to load busy times from, formatted as credentialId,externalId. Repeat the parameter to load multiple calendars, e.g. calendar=135,alice@example.com&calendar=200,bob@example.com. At least one calendar is required. |
 
 
 
@@ -6380,7 +6388,25 @@ await corsair.cal.api.credits.charge({});
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  charged?: boolean | null,
+  duplicate?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -6400,7 +6426,28 @@ await corsair.cal.api.credits.getAvailable({});
 **Input:** _empty object_
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  hasCredits?: boolean | null,
+  balance?: {
+    monthlyRemaining?: number | null,
+    additional?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -11878,7 +11925,7 @@ await corsair.cal.api.events.updateLocation({});
 
 Upload an Event cover image. Uploads a JPEG, PNG or WebP image of at most 10 MB as the Event's cover, replacing the current cover and any poster design. The response carries the image's public URL and its dimensions as displayed.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.cal.api.events.uploadCoverImage({});
@@ -12338,17 +12385,17 @@ await corsair.cal.api.eventTypes.create({});
 
 ```ts
 {
-  type: businessDays | calendarDays | range,
+  type: businessDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: calendarDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: range,
   value: string[],
   disabled?: boolean
 } | {
@@ -12894,17 +12941,17 @@ await corsair.cal.api.eventTypes.create({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -14345,17 +14392,17 @@ await corsair.cal.api.eventTypes.get({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -14810,17 +14857,17 @@ await corsair.cal.api.eventTypes.get({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -15629,17 +15676,17 @@ await corsair.cal.api.eventTypes.list({});
       disabled?: boolean | null
     } | null,
     bookingWindow?: {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: businessDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: calendarDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: range | string | null,
       value?: (string | null)[] | null,
       disabled?: boolean | null
     } | null,
@@ -16345,7 +16392,7 @@ await corsair.cal.api.eventTypes.listBookingFields({});
 
 Replace booking fields. Replaces all booking fields. Omitted custom fields are deleted, while omitted default fields are restored with their default settings. Use `PATCH` to update specific fields. Workflow-added fields are read-only and ignored.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.cal.api.eventTypes.replaceBookingFields({});
@@ -16984,7 +17031,7 @@ await corsair.cal.api.eventTypes.update({});
 | `disableCancelling` | `object` | No | Settings for disabling cancelling of this event type. |
 | `disableRescheduling` | `object` | No | Settings for disabling rescheduling of this event type. Can be always disabled or disabled when less than X minutes before the meeting. |
 | `interfaceLanguage` | `"" \| en \| ar \| az \| bg \| bn \| ca \| cs \| da \| de \| el \| es \| es-419 \| eu \| et \| fi \| fr \| he \| hu \| it \| ja \| km \| ko \| nl \| no \| pl \| pt-BR \| pt \| ro \| ru \| sk-SK \| sl \| sr \| sv \| tr \| uk \| vi \| zh-CN \| zh-TW` | No | Set preferred language for the booking interface. Use empty string for visitor's browser language (default). |
-| `weekStart` | `Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday` | No | Day the booking page calendar starts the week on. Overrides the host's account setting for this event type only. Omit or set to null to inherit the account setting. |
+| `weekStart` | `Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday \| null` | No | Day the booking page calendar starts the week on. Overrides the host's account setting for this event type only. Omit or set to null to inherit the account setting. |
 | `allowReschedulingPastBookings` | `boolean` | No | Enabling this option allows for past events to be rescheduled. |
 | `allowReschedulingCancelledBookings` | `boolean` | No | When enabled, users will be able to create a new booking when trying to reschedule a cancelled booking. |
 | `showOptimizedSlots` | `boolean` | No | Arrange time slots to optimize availability. |
@@ -17060,17 +17107,17 @@ await corsair.cal.api.eventTypes.update({});
 
 ```ts
 {
-  type: businessDays | calendarDays | range,
+  type: businessDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: calendarDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: range,
   value: string[],
   disabled?: boolean
 } | {
@@ -17616,17 +17663,17 @@ await corsair.cal.api.eventTypes.update({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -18038,6 +18085,7 @@ await corsair.cal.api.eventTypes.updateBookingFields({});
 ```ts
 (
   {
+    slug: string
   }& (
     {
       slug?: string,
@@ -18736,7 +18784,7 @@ await corsair.cal.api.eventTypeSequences.book({});
 
 `eventTypeSequences.get`
 
-Get a sequence's booking page. What a booker sees before booking the sequence: its segments in order, who each collective segment is with, and the questions asked once for the whole sequence. No authentication is required.
+Get a sequence's booking page. What a booker sees before booking the sequence: its segments in order, who each collective segment is with, and the questions asked once for the whole sequence. A sequence that can't be booked right now is not found.
 
 **Risk:** `read`
 
@@ -19202,7 +19250,7 @@ await corsair.cal.api.eventTypeWebhooks.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `eventTypeId` | `number` | Yes | — |
 
 
@@ -19291,7 +19339,7 @@ await corsair.cal.api.eventTypeWebhooks.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `eventTypeId` | `number` | Yes | — |
 
 
@@ -19410,7 +19458,7 @@ await corsair.cal.api.eventTypeWebhooks.update({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `eventTypeId` | `number` | Yes | — |
 | `payloadTemplate` | `string` | No | The template of the payload that will be sent to the subscriberUrl, check cal.com/help/webhooks for more information |
 | `active` | `boolean` | No | — |
@@ -20627,17 +20675,17 @@ await corsair.cal.api.links.get({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -21093,17 +21141,17 @@ await corsair.cal.api.links.get({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -24011,7 +24059,7 @@ await corsair.cal.api.orgDelegationCredentials.create({});
     createdAt?: string | null | null,
     expiresAt?: string | null | null
   } | null,
-  secretRotationErrorCode?: missing_permission | tenant_lifetime_policy | transient | unknown | pending_secret_mint_failed | pending_secret_promotion_failed | string | null | null
+  secretRotationErrorCode?: string | null | null
 } | null
 ```
 </Accordion>
@@ -24084,7 +24132,7 @@ await corsair.cal.api.orgDelegationCredentials.delete({});
     createdAt?: string | null | null,
     expiresAt?: string | null | null
   } | null,
-  secretRotationErrorCode?: missing_permission | tenant_lifetime_policy | transient | unknown | pending_secret_mint_failed | pending_secret_promotion_failed | string | null | null
+  secretRotationErrorCode?: string | null | null
 } | null
 ```
 </Accordion>
@@ -24158,7 +24206,7 @@ await corsair.cal.api.orgDelegationCredentials.get({});
     createdAt?: string | null | null,
     expiresAt?: string | null | null
   } | null,
-  secretRotationErrorCode?: missing_permission | tenant_lifetime_policy | transient | unknown | pending_secret_mint_failed | pending_secret_promotion_failed | string | null | null,
+  secretRotationErrorCode?: string | null | null,
   serviceAccountClientId?: string | null | null
 } | {
   id?: string | null,
@@ -24248,7 +24296,7 @@ await corsair.cal.api.orgDelegationCredentials.list({});
       createdAt?: string | null | null,
       expiresAt?: string | null | null
     } | null,
-    secretRotationErrorCode?: missing_permission | tenant_lifetime_policy | transient | unknown | pending_secret_mint_failed | pending_secret_promotion_failed | string | null | null,
+    secretRotationErrorCode?: string | null | null,
     serviceAccountClientId?: string | null | null
   } | {
     id?: string | null,
@@ -24324,7 +24372,7 @@ await corsair.cal.api.orgDelegationCredentials.resetRotation({});
     createdAt?: string | null | null,
     expiresAt?: string | null | null
   } | null,
-  secretRotationErrorCode?: missing_permission | tenant_lifetime_policy | transient | unknown | pending_secret_mint_failed | pending_secret_promotion_failed | string | null | null
+  secretRotationErrorCode?: string | null | null
 } | null
 ```
 </Accordion>
@@ -24419,7 +24467,7 @@ await corsair.cal.api.orgDelegationCredentials.update({});
     createdAt?: string | null | null,
     expiresAt?: string | null | null
   } | null,
-  secretRotationErrorCode?: missing_permission | tenant_lifetime_policy | transient | unknown | pending_secret_mint_failed | pending_secret_promotion_failed | string | null | null
+  secretRotationErrorCode?: string | null | null
 } | null
 ```
 </Accordion>
@@ -25088,7 +25136,7 @@ await corsair.cal.api.orgRolePermissions.removeMany({});
 
 Replace all permissions for an organization role.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.cal.api.orgRolePermissions.replace({});
@@ -26936,17 +26984,17 @@ await corsair.cal.api.orgTeamEventTypes.create({});
 
 ```ts
 {
-  type: businessDays | calendarDays | range,
+  type: businessDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: calendarDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: range,
   value: string[],
   disabled?: boolean
 } | {
@@ -27507,17 +27555,17 @@ await corsair.cal.api.orgTeamEventTypes.create({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -27990,17 +28038,17 @@ await corsair.cal.api.orgTeamEventTypes.create({});
       disabled?: boolean | null
     } | null,
     bookingWindow?: {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: businessDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: calendarDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: range | string | null,
       value?: (string | null)[] | null,
       disabled?: boolean | null
     } | null,
@@ -29527,17 +29575,17 @@ await corsair.cal.api.orgTeamEventTypes.duplicate({});
       disabled?: boolean | null
     } | null,
     bookingWindow?: {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: businessDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: calendarDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: range | string | null,
       value?: (string | null)[] | null,
       disabled?: boolean | null
     } | null,
@@ -30055,17 +30103,17 @@ await corsair.cal.api.orgTeamEventTypes.get({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -30637,17 +30685,17 @@ await corsair.cal.api.orgTeamEventTypes.list({ orgId: 10, teamId: 20 });
       disabled?: boolean | null
     } | null,
     bookingWindow?: {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: businessDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: calendarDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: range | string | null,
       value?: (string | null)[] | null,
       disabled?: boolean | null
     } | null,
@@ -31164,17 +31212,17 @@ await corsair.cal.api.orgTeamEventTypes.listAll({});
       disabled?: boolean | null
     } | null,
     bookingWindow?: {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: businessDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: calendarDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: range | string | null,
       value?: (string | null)[] | null,
       disabled?: boolean | null
     } | null,
@@ -31899,7 +31947,7 @@ await corsair.cal.api.orgTeamEventTypes.listBookingFields({});
 
 Replace organization team booking fields. Replaces all booking fields. Omitted custom fields are deleted, while omitted default fields are restored with their default settings. Use `PATCH` to update specific fields.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.cal.api.orgTeamEventTypes.replaceBookingFields({});
@@ -32542,7 +32590,7 @@ await corsair.cal.api.orgTeamEventTypes.update({});
 | `disableCancelling` | `object` | No | Settings for disabling cancelling of this event type. |
 | `disableRescheduling` | `object` | No | Settings for disabling rescheduling of this event type. Can be always disabled or disabled when less than X minutes before the meeting. |
 | `interfaceLanguage` | `"" \| en \| ar \| az \| bg \| bn \| ca \| cs \| da \| de \| el \| es \| es-419 \| eu \| et \| fi \| fr \| he \| hu \| it \| ja \| km \| ko \| nl \| no \| pl \| pt-BR \| pt \| ro \| ru \| sk-SK \| sl \| sr \| sv \| tr \| uk \| vi \| zh-CN \| zh-TW` | No | Set preferred language for the booking interface. Use empty string for visitor's browser language (default). |
-| `weekStart` | `Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday` | No | Day the booking page calendar starts the week on. Overrides the host's account setting for this event type only. Omit or set to null to inherit the account setting. |
+| `weekStart` | `Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday \| null` | No | Day the booking page calendar starts the week on. Overrides the host's account setting for this event type only. Omit or set to null to inherit the account setting. |
 | `allowReschedulingPastBookings` | `boolean` | No | Enabling this option allows for past events to be rescheduled. |
 | `allowReschedulingCancelledBookings` | `boolean` | No | When enabled, users will be able to create a new booking when trying to reschedule a cancelled booking. |
 | `showOptimizedSlots` | `boolean` | No | Arrange time slots to optimize availability. |
@@ -32624,17 +32672,17 @@ await corsair.cal.api.orgTeamEventTypes.update({});
 
 ```ts
 {
-  type: businessDays | calendarDays | range,
+  type: businessDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: calendarDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: range,
   value: string[],
   disabled?: boolean
 } | {
@@ -33195,17 +33243,17 @@ await corsair.cal.api.orgTeamEventTypes.update({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -33678,17 +33726,17 @@ await corsair.cal.api.orgTeamEventTypes.update({});
       disabled?: boolean | null
     } | null,
     bookingWindow?: {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: businessDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: calendarDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: range | string | null,
       value?: (string | null)[] | null,
       disabled?: boolean | null
     } | null,
@@ -34120,6 +34168,7 @@ await corsair.cal.api.orgTeamEventTypes.updateBookingFields({});
 ```ts
 (
   {
+    slug: string
   }& (
     {
       slug?: string,
@@ -36588,7 +36637,7 @@ await corsair.cal.api.orgTeamRolePermissions.removeMany({});
 
 Replace all permissions for an organization team role.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.cal.api.orgTeamRolePermissions.replace({});
@@ -38138,7 +38187,7 @@ await corsair.cal.api.orgTeams.update({});
 | `hideBranding` | `boolean` | No | — |
 | `isPrivate` | `boolean` | No | — |
 | `hideBookATeamMember` | `boolean` | No | — |
-| `metadata` | `object` | No | You can store any additional data you want here. Metadata must have at most 50 keys, each key up to 40 characters. Values can be strings (up to 500 characters), numbers, or booleans. Reserved team system metadata keys may only be resent with their stored values. Send &#123;&#125; or null to remove custom keys. |
+| `metadata` | `object \| null` | No | You can store any additional data you want here. Metadata must have at most 50 keys, each key up to 40 characters. Values can be strings (up to 500 characters), numbers, or booleans. Reserved team system metadata keys may only be resent with their stored values. Send &#123;&#125; or null to remove custom keys. |
 | `theme` | `string` | No | — |
 | `brandColor` | `string` | No | — |
 | `darkBrandColor` | `string` | No | — |
@@ -38154,7 +38203,7 @@ await corsair.cal.api.orgTeams.update({});
 
 ```ts
 {
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -38889,7 +38938,7 @@ await corsair.cal.api.orgTeamWorkflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -38904,7 +38953,7 @@ await corsair.cal.api.orgTeamWorkflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -38919,7 +38968,7 @@ await corsair.cal.api.orgTeamWorkflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -38933,7 +38982,7 @@ await corsair.cal.api.orgTeamWorkflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -38947,7 +38996,7 @@ await corsair.cal.api.orgTeamWorkflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -38961,7 +39010,7 @@ await corsair.cal.api.orgTeamWorkflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -38975,7 +39024,7 @@ await corsair.cal.api.orgTeamWorkflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -39147,7 +39196,7 @@ await corsair.cal.api.orgTeamWorkflows.createForRoutingForms({});
 ```ts
 {
   isActiveOnAllRoutingForms: boolean,
-  activeOnRoutingFormIds?: number[]
+  activeOnRoutingFormIds?: string[]
 }
 ```
 </Accordion>
@@ -39175,7 +39224,7 @@ await corsair.cal.api.orgTeamWorkflows.createForRoutingForms({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -39189,7 +39238,7 @@ await corsair.cal.api.orgTeamWorkflows.createForRoutingForms({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -39203,7 +39252,7 @@ await corsair.cal.api.orgTeamWorkflows.createForRoutingForms({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -39216,7 +39265,7 @@ await corsair.cal.api.orgTeamWorkflows.createForRoutingForms({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40116,7 +40165,7 @@ await corsair.cal.api.orgTeamWorkflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40132,7 +40181,7 @@ await corsair.cal.api.orgTeamWorkflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40148,7 +40197,7 @@ await corsair.cal.api.orgTeamWorkflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40163,7 +40212,7 @@ await corsair.cal.api.orgTeamWorkflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40178,7 +40227,7 @@ await corsair.cal.api.orgTeamWorkflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40193,7 +40242,7 @@ await corsair.cal.api.orgTeamWorkflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40208,7 +40257,7 @@ await corsair.cal.api.orgTeamWorkflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40434,7 +40483,7 @@ await corsair.cal.api.orgTeamWorkflows.updateForRoutingForms({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40449,7 +40498,7 @@ await corsair.cal.api.orgTeamWorkflows.updateForRoutingForms({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40464,7 +40513,7 @@ await corsair.cal.api.orgTeamWorkflows.updateForRoutingForms({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40478,7 +40527,7 @@ await corsair.cal.api.orgTeamWorkflows.updateForRoutingForms({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -40510,7 +40559,7 @@ await corsair.cal.api.orgTeamWorkflows.updateForRoutingForms({});
 ```ts
 {
   isActiveOnAllRoutingForms: boolean,
-  activeOnRoutingFormIds?: number[]
+  activeOnRoutingFormIds?: string[]
 }
 ```
 </Accordion>
@@ -41903,7 +41952,7 @@ await corsair.cal.api.orgWebhooks.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `orgId` | `number` | Yes | — |
 
 
@@ -41961,7 +42010,7 @@ await corsair.cal.api.orgWebhooks.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `orgId` | `number` | Yes | — |
 
 
@@ -42080,7 +42129,7 @@ await corsair.cal.api.orgWebhooks.update({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `orgId` | `number` | Yes | — |
 | `payloadTemplate` | `string` | No | The template of the payload that will be sent to the subscriberUrl, check cal.com/help/webhooks for more information |
 | `active` | `boolean` | No | — |
@@ -43219,7 +43268,7 @@ await corsair.cal.api.teamBookingLimitPools.create({});
 | `perYear` | `number \| null` | No | — |
 | `name` | `string` | Yes | — |
 | `mode` | `SHARED \| PER_EVENT` | Yes | SHARED: each host has one allowance across every event in the pool. PER_EVENT: the same allowance applies to each event separately. |
-| `eventTypeIds` | `string[]` | Yes | Round-robin event type UUIDs of the team (short UUIDs accepted). Each event type can be in one pool. Legacy numeric IDs require organization access. |
+| `eventTypeIds` | `(string \| number)[]` | Yes | Round-robin event type UUIDs of the team (short UUIDs accepted). Each event type can be in one pool. Legacy numeric IDs require organization access. |
 
 
 
@@ -43536,7 +43585,7 @@ await corsair.cal.api.teamBookingLimitPools.update({});
 | `perYear` | `number \| null` | No | — |
 | `name` | `string` | No | — |
 | `mode` | `SHARED \| PER_EVENT` | No | Changing the mode keeps every host's own limit. |
-| `eventTypeIds` | `string[]` | No | Replaces the pool's event type UUIDs (short UUIDs accepted). Legacy numeric IDs require organization access. |
+| `eventTypeIds` | `(string \| number)[]` | No | Replaces the pool's event type UUIDs (short UUIDs accepted). Legacy numeric IDs require organization access. |
 
 
 
@@ -45480,17 +45529,17 @@ await corsair.cal.api.teamEventTypes.create({});
 
 ```ts
 {
-  type: businessDays | calendarDays | range,
+  type: businessDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: calendarDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: range,
   value: string[],
   disabled?: boolean
 } | {
@@ -46051,17 +46100,17 @@ await corsair.cal.api.teamEventTypes.create({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -46534,17 +46583,17 @@ await corsair.cal.api.teamEventTypes.create({});
       disabled?: boolean | null
     } | null,
     bookingWindow?: {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: businessDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: calendarDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: range | string | null,
       value?: (string | null)[] | null,
       disabled?: boolean | null
     } | null,
@@ -48060,17 +48109,17 @@ await corsair.cal.api.teamEventTypes.get({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -48640,17 +48689,17 @@ await corsair.cal.api.teamEventTypes.list({});
       disabled?: boolean | null
     } | null,
     bookingWindow?: {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: businessDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: calendarDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: range | string | null,
       value?: (string | null)[] | null,
       disabled?: boolean | null
     } | null,
@@ -49374,7 +49423,7 @@ await corsair.cal.api.teamEventTypes.listBookingFields({});
 
 Replace team booking fields. Replaces all booking fields. Omitted custom fields are deleted, while omitted default fields are restored with their default settings. Use `PATCH` to update specific fields. Workflow-added fields are read-only and ignored.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.cal.api.teamEventTypes.replaceBookingFields({});
@@ -50015,7 +50064,7 @@ await corsair.cal.api.teamEventTypes.update({});
 | `disableCancelling` | `object` | No | Settings for disabling cancelling of this event type. |
 | `disableRescheduling` | `object` | No | Settings for disabling rescheduling of this event type. Can be always disabled or disabled when less than X minutes before the meeting. |
 | `interfaceLanguage` | `"" \| en \| ar \| az \| bg \| bn \| ca \| cs \| da \| de \| el \| es \| es-419 \| eu \| et \| fi \| fr \| he \| hu \| it \| ja \| km \| ko \| nl \| no \| pl \| pt-BR \| pt \| ro \| ru \| sk-SK \| sl \| sr \| sv \| tr \| uk \| vi \| zh-CN \| zh-TW` | No | Set preferred language for the booking interface. Use empty string for visitor's browser language (default). |
-| `weekStart` | `Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday` | No | Day the booking page calendar starts the week on. Overrides the host's account setting for this event type only. Omit or set to null to inherit the account setting. |
+| `weekStart` | `Sunday \| Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday \| null` | No | Day the booking page calendar starts the week on. Overrides the host's account setting for this event type only. Omit or set to null to inherit the account setting. |
 | `allowReschedulingPastBookings` | `boolean` | No | Enabling this option allows for past events to be rescheduled. |
 | `allowReschedulingCancelledBookings` | `boolean` | No | When enabled, users will be able to create a new booking when trying to reschedule a cancelled booking. |
 | `showOptimizedSlots` | `boolean` | No | Arrange time slots to optimize availability. |
@@ -50097,17 +50146,17 @@ await corsair.cal.api.teamEventTypes.update({});
 
 ```ts
 {
-  type: businessDays | calendarDays | range,
+  type: businessDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: calendarDays,
   value: number,
   rolling?: boolean,
   disabled?: boolean
 } | {
-  type: businessDays | calendarDays | range,
+  type: range,
   value: string[],
   disabled?: boolean
 } | {
@@ -50668,17 +50717,17 @@ await corsair.cal.api.teamEventTypes.update({});
     disabled?: boolean | null
   } | null,
   bookingWindow?: {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: businessDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: calendarDays | string | null,
     value?: number | null,
     rolling?: boolean | null,
     disabled?: boolean | null
   } | {
-    type?: businessDays | calendarDays | range | string | null,
+    type?: range | string | null,
     value?: (string | null)[] | null,
     disabled?: boolean | null
   } | null,
@@ -51151,17 +51200,17 @@ await corsair.cal.api.teamEventTypes.update({});
       disabled?: boolean | null
     } | null,
     bookingWindow?: {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: businessDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: calendarDays | string | null,
       value?: number | null,
       rolling?: boolean | null,
       disabled?: boolean | null
     } | {
-      type?: businessDays | calendarDays | range | string | null,
+      type?: range | string | null,
       value?: (string | null)[] | null,
       disabled?: boolean | null
     } | null,
@@ -51592,6 +51641,7 @@ await corsair.cal.api.teamEventTypes.updateBookingFields({});
 ```ts
 (
   {
+    slug: string
   }& (
     {
       slug?: string,
@@ -52295,7 +52345,7 @@ await corsair.cal.api.teamEventTypeWebhooks.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `eventTypeId` | `number` | Yes | — |
 | `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
 
@@ -52386,7 +52436,7 @@ await corsair.cal.api.teamEventTypeWebhooks.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `eventTypeId` | `number` | Yes | — |
 | `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
 
@@ -52507,7 +52557,7 @@ await corsair.cal.api.teamEventTypeWebhooks.update({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `eventTypeId` | `number` | Yes | — |
 | `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
 | `payloadTemplate` | `string` | No | The template of the payload that will be sent to the subscriberUrl, check cal.com/help/webhooks for more information |
@@ -53198,7 +53248,7 @@ await corsair.cal.api.teams.update({});
 | `hideBranding` | `boolean` | No | — |
 | `isPrivate` | `boolean` | No | — |
 | `hideBookATeamMember` | `boolean` | No | — |
-| `metadata` | `object` | No | You can store any additional data you want here. Metadata must have at most 50 keys, each key up to 40 characters. Values can be strings (up to 500 characters), numbers, or booleans. Reserved team system metadata keys may only be resent with their stored values. Send &#123;&#125; or null to remove custom keys. |
+| `metadata` | `object \| null` | No | You can store any additional data you want here. Metadata must have at most 50 keys, each key up to 40 characters. Values can be strings (up to 500 characters), numbers, or booleans. Reserved team system metadata keys may only be resent with their stored values. Send &#123;&#125; or null to remove custom keys. |
 | `theme` | `string` | No | — |
 | `brandColor` | `string` | No | — |
 | `darkBrandColor` | `string` | No | — |
@@ -53214,7 +53264,7 @@ await corsair.cal.api.teams.update({});
 
 ```ts
 {
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -54378,7 +54428,7 @@ await corsair.cal.api.webhooks.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 
 
 
@@ -54435,7 +54485,7 @@ await corsair.cal.api.webhooks.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 
 
 
@@ -54552,7 +54602,7 @@ await corsair.cal.api.webhooks.update({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `webhookId` | `string` | Yes | — |
+| `webhookId` | `number \| string` | Yes | — |
 | `payloadTemplate` | `string` | No | The template of the payload that will be sent to the subscriberUrl, check cal.com/help/webhooks for more information |
 | `active` | `boolean` | No | — |
 | `subscriberUrl` | `string` | No | — |
@@ -54728,7 +54778,7 @@ await corsair.cal.api.workflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -54743,7 +54793,7 @@ await corsair.cal.api.workflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -54758,7 +54808,7 @@ await corsair.cal.api.workflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -54772,7 +54822,7 @@ await corsair.cal.api.workflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -54786,7 +54836,7 @@ await corsair.cal.api.workflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -54800,7 +54850,7 @@ await corsair.cal.api.workflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -54814,7 +54864,7 @@ await corsair.cal.api.workflows.create({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -55416,7 +55466,7 @@ await corsair.cal.api.workflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -55432,7 +55482,7 @@ await corsair.cal.api.workflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -55448,7 +55498,7 @@ await corsair.cal.api.workflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -55463,7 +55513,7 @@ await corsair.cal.api.workflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -55478,7 +55528,7 @@ await corsair.cal.api.workflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -55493,7 +55543,7 @@ await corsair.cal.api.workflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
@@ -55508,7 +55558,7 @@ await corsair.cal.api.workflows.update({});
     action: email_host | email_attendee | email_address | sms_attendee | sms_number | whatsapp_attendee | whatsapp_number | cal_ai_phone_call,
     stepNumber: number,
     recipient: const | attendee | email | phone_number,
-    template: reminder | custom | rescheduled | completed | rating | cancelled,
+    template: reminder | custom | rescheduled | completed | rating | cancelled | REMINDER | CUSTOM | RESCHEDULED | COMPLETED | RATING | CANCELLED,
     sender: string,
     autoTranslateEnabled?: boolean,
     sourceLocale?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,

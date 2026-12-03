@@ -1756,7 +1756,7 @@ export const definitionData0: Record<string, () => OpenApiSchema> = {
 				type: 'string',
 				description:
 					'Whether the window should be business days, calendar days or a range of dates',
-				enum: ['businessDays', 'calendarDays', 'range'],
+				enum: ['businessDays'],
 			},
 			value: {
 				type: 'number',
@@ -1998,7 +1998,7 @@ export const definitionData0: Record<string, () => OpenApiSchema> = {
 				type: 'string',
 				description:
 					'Whether the window should be business days, calendar days or a range of dates',
-				enum: ['businessDays', 'calendarDays', 'range'],
+				enum: ['calendarDays'],
 			},
 			value: {
 				type: 'number',
@@ -3309,6 +3309,7 @@ export const definitionData0: Record<string, () => OpenApiSchema> = {
 				type: 'boolean',
 				description:
 					'Flag indicating if the booking is an instant booking. Only available for team events.',
+				enum: [true],
 			},
 			instantMeetingExpiresInSeconds: {
 				type: 'number',

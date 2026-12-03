@@ -127,10 +127,50 @@ function safeBookingFields(record: Record<string, unknown>) {
 	return safe;
 }
 
+type RosterChange = 'add' | 'update' | 'remove';
+
+/**
+ * A seat or no-show event lists only the attendee it is about. The others stay
+ * as they were, and so do the fields the event leaves out.
+ */
+function mergeAttendees(
+	current: CalBooking['attendees'],
+	incoming: unknown,
+	change: RosterChange,
+): CalBooking['attendees'] {
+	let merged = current;
+	for (const value of Array.isArray(incoming) ? incoming : []) {
+		const attendee = asRecord(value);
+		const email = firstString([attendee?.email])?.toLowerCase();
+		if (!attendee || !email) continue;
+		const known = merged?.some((other) => other.email.toLowerCase() === email);
+		const update = {
+			...withoutUndefined(attendee),
+			// The API calls the webhook's `noShow` flag `absent`.
+			...(typeof attendee.noShow === 'boolean'
+				? { absent: attendee.noShow }
+				: {}),
+		};
+		if (change === 'remove') {
+			merged = merged?.filter((other) => other.email.toLowerCase() !== email);
+		} else if (known) {
+			merged = merged?.map((other) =>
+				other.email.toLowerCase() === email ? { ...other, ...update } : other,
+			);
+		} else if (change === 'add') {
+			const parsed = CalBooking.shape.attendees.safeParse([update]);
+			if (parsed.success && parsed.data)
+				merged = [...(merged ?? []), ...parsed.data];
+		}
+	}
+	return merged;
+}
+
 async function storeBooking(
 	ctx: CalContext,
 	record: Record<string, unknown>,
 	eventTime?: string,
+	roster?: RosterChange,
 ): Promise<string | undefined> {
 	if (!ctx.database) return undefined;
 	const db = ctx.db.bookings;
@@ -162,10 +202,28 @@ async function storeBooking(
 					(eventTime &&
 						current.webhookUpdatedAt &&
 						incomingTime <= timestamp(current.webhookUpdatedAt)));
+			const rescheduledFromUid = firstString([
+				record.rescheduledFromUid,
+				record.rescheduleUid,
+			]);
+			const rescheduledToUid = firstString([record.rescheduledToUid]);
 			if (stale) {
-				if (!eventTime || ended || !status || !finalStatuses.has(status))
-					return existing?.id;
-				const closed = await db.upsertByEntityId(uid, { ...current, status });
+				// A late event still adds what no later one repeats: that the
+				// booking ended, and the bookings a reschedule links it to.
+				const kept = withoutUndefined({
+					rescheduledFromUid: current.rescheduledFromUid
+						? undefined
+						: rescheduledFromUid,
+					rescheduledToUid: current.rescheduledToUid
+						? undefined
+						: rescheduledToUid,
+					status:
+						eventTime && !ended && status && finalStatuses.has(status)
+							? status
+							: undefined,
+				});
+				if (!Object.keys(kept).length) return existing?.id;
+				const closed = await db.upsertByEntityId(uid, { ...current, ...kept });
 				return closed.id;
 			}
 			const booking = safeBookingFields({
@@ -175,7 +233,11 @@ async function storeBooking(
 				start: record.start ?? record.startTime,
 				end: record.end ?? record.endTime,
 				duration: record.duration ?? record.length,
-				rescheduledFromUid: record.rescheduledFromUid ?? record.rescheduleUid,
+				rescheduledFromUid,
+				rescheduledToUid,
+				attendees: roster
+					? mergeAttendees(current?.attendees, record.attendees, roster)
+					: record.attendees,
 				status: ended ? current?.status : status,
 			});
 			const stored = await db.upsertByEntityId(uid, {
@@ -230,41 +292,75 @@ export async function persistCalBookingEvent(
 	)
 		return undefined;
 	const payload = asRecord(event.payload) ?? event;
-	// Seat-level updates carry only one attendee. The booking status supplied
-	// in the payload is still authoritative for that booking.
-	const status = bookingStatus(payload.status) ?? statusByTrigger[trigger];
+	// One seat ending or moving leaves the booking open for the other seats.
+	const seat = firstString([payload.attendeeSeatId]) !== undefined;
+	const seatLeft =
+		seat &&
+		['BOOKING_CANCELLED', 'BOOKING_REJECTED', 'BOOKING_SEAT_REJECTED'].includes(
+			trigger,
+		);
+	const seated =
+		seat ||
+		trigger.startsWith('BOOKING_SEAT_') ||
+		Number(payload.seatsPerTimeSlot) > 0;
+	const roster: RosterChange | undefined =
+		trigger === 'BOOKING_NO_SHOW_UPDATED'
+			? 'update'
+			: seatLeft
+				? 'remove'
+				: seated
+					? 'add'
+					: undefined;
+	const status =
+		seatLeft && trigger !== 'BOOKING_SEAT_REJECTED'
+			? undefined
+			: (bookingStatus(payload.status) ?? statusByTrigger[trigger]);
 	const time =
 		trigger === 'MEETING_STARTED'
 			? firstString([payload.updatedAt, payload.startTime, event.createdAt])
 			: trigger === 'MEETING_ENDED'
 				? firstString([payload.updatedAt, payload.endTime, event.createdAt])
 				: firstString([event.createdAt, payload.updatedAt]);
+	const writes: Promise<string | undefined>[] = [];
 	const replaced = payload.rescheduleUid;
-	if (trigger === 'BOOKING_RESCHEDULED' && replaced && replaced !== payload.uid)
-		await storeBooking(
+	if (
+		trigger === 'BOOKING_RESCHEDULED' &&
+		!seat &&
+		replaced &&
+		replaced !== payload.uid
+	)
+		writes.push(
+			storeBooking(
+				ctx,
+				{
+					uid: replaced,
+					id: payload.rescheduleId,
+					start: payload.rescheduleStartTime,
+					end: payload.rescheduleEndTime,
+					rescheduledToUid: payload.uid,
+					status: 'cancelled',
+				},
+				time,
+			),
+		);
+	writes.push(
+		storeBooking(
 			ctx,
 			{
-				uid: replaced,
-				id: payload.rescheduleId,
-				start: payload.rescheduleStartTime,
-				end: payload.rescheduleEndTime,
-				rescheduledToUid: payload.uid,
-				status: 'cancelled',
+				...payload,
+				uid: payload.uid ?? payload.bookingUid,
+				createdAt:
+					payload.createdAt ??
+					(trigger === 'BOOKING_CREATED' ? event.createdAt : undefined),
+				status,
 			},
 			time,
-		);
-	return storeBooking(
-		ctx,
-		{
-			...payload,
-			uid: payload.uid ?? payload.bookingUid,
-			createdAt:
-				payload.createdAt ??
-				(trigger === 'BOOKING_CREATED' ? event.createdAt : undefined),
-			status,
-		},
-		time,
+			roster,
+		),
 	);
+	// One row failing to store must not keep the other from being stored.
+	await Promise.allSettled(writes);
+	return writes.at(-1);
 }
 
 function records(response: unknown, entity: Entity): Record<string, unknown>[] {
@@ -346,6 +442,8 @@ async function persistCachedEntity<T extends CachedEntity>(
 			);
 			if (draftContactKey && key !== draftContactKey)
 				await db.deleteByEntityId(draftContactKey);
+		} else {
+			console.warn(`Cal could not store a ${entity} row after ${action}`);
 		}
 	}
 }

@@ -109,3 +109,93 @@ it('updates and deletes cached records using only explicit storage fields', asyn
 	});
 	expect(deleteByEntityId).toHaveBeenCalledWith('contact');
 });
+
+describe('inputs that Cal documents outside its schema types', () => {
+	const accepts = (id: keyof typeof calEndpointSchemas, input: unknown) =>
+		calEndpointSchemas[id].input.safeParse(input).success;
+
+	it('takes null to clear a setting', () => {
+		expect(
+			accepts('eventTypes.update', { eventTypeId: 1, weekStart: null }),
+		).toBe(true);
+		expect(
+			accepts('eventTypes.update', { eventTypeId: 1, weekStart: 'Someday' }),
+		).toBe(false);
+		expect(accepts('teams.update', { teamId: 1, metadata: null })).toBe(true);
+	});
+
+	it('ties a booking window value to its type', () => {
+		const window = (bookingWindow: unknown) =>
+			accepts('eventTypes.update', { eventTypeId: 1, bookingWindow });
+		expect(window({ type: 'calendarDays', value: 5, rolling: true })).toBe(
+			true,
+		);
+		expect(window({ type: 'range', value: ['2030-09-05', '2030-09-09'] })).toBe(
+			true,
+		);
+		expect(window({ type: 'range', value: 5 })).toBe(false);
+		expect(window({ type: 'calendarDays', value: ['2030-09-05'] })).toBe(false);
+	});
+
+	it('needs a start unless the booking is instant', () => {
+		const attendee = {
+			name: 'Guest',
+			email: 'guest@example.test',
+			timeZone: 'UTC',
+		};
+		const create = (input: object) =>
+			accepts('bookings.create', { attendee, eventTypeId: 1, ...input });
+		expect(create({ instant: true })).toBe(true);
+		expect(create({ instant: false })).toBe(false);
+		expect(create({ instant: false, start: '2030-09-05T10:00:00Z' })).toBe(
+			true,
+		);
+	});
+
+	it('identifies each patched booking field by slug', () => {
+		const patch = (field: object) =>
+			accepts('eventTypes.updateBookingFields', {
+				eventTypeId: 1,
+				bookingFields: [field],
+			});
+		expect(patch({ slug: 'location', label: 'Office' })).toBe(true);
+		expect(patch({ label: 'Office' })).toBe(false);
+	});
+
+	it('needs a calendar for busy times', () => {
+		const busy = (input: object) =>
+			accepts('calendars.listBusyTimes', {
+				dateFrom: '2030-09-05',
+				dateTo: '2030-09-06',
+				...input,
+			});
+		expect(busy({ calendar: ['1,guest@example.test'] })).toBe(true);
+		expect(busy({ calendar: [] })).toBe(false);
+		expect(busy({})).toBe(false);
+	});
+
+	it('takes the ids that Cal returns', () => {
+		expect(accepts('webhooks.get', { webhookId: 'a-uuid' })).toBe(true);
+		expect(accepts('webhooks.get', { webhookId: 12 })).toBe(true);
+		expect(
+			accepts('orgTeamWorkflows.updateForRoutingForms', {
+				orgId: 1,
+				teamId: 2,
+				workflowId: 3,
+				activation: {
+					isActiveOnAllRoutingForms: false,
+					activeOnRoutingFormIds: ['5cacdec7-1234-6e1b-78d9-7bcda8a1b332'],
+				},
+			}),
+		).toBe(true);
+		for (const id of ['0bce7b70-d7f0-4e5f-bcce-2f41b6fd5116', 42]) {
+			expect(
+				accepts('teamBookingLimitPools.update', {
+					teamId: 1,
+					poolId: 'pool',
+					eventTypeIds: [id],
+				}),
+			).toBe(true);
+		}
+	});
+});

@@ -191,3 +191,21 @@ it('deduplicates concurrent public client refreshes', async () => {
 	expect(keys).toEqual(['next-access', 'next-access']);
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it('gives the token request a deadline that covers the response body', async () => {
+	const timeout = jest
+		.spyOn(AbortSignal, 'timeout')
+		.mockReturnValue(AbortSignal.abort(new Error('Token request timed out')));
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(new Response('{"access_token":', { status: 200 }));
+	await expect(
+		exchangeCalAuthorizationCode({
+			clientId: 'client',
+			redirectUri: 'https://example.test/callback',
+			code: 'code',
+			clientSecret: 'secret',
+		}),
+	).rejects.toThrow('Token request timed out');
+	timeout.mockRestore();
+});

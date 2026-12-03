@@ -36,14 +36,23 @@ const tokenSchema = z.object({
 	scope: z.string().optional(),
 });
 
+const TOKEN_TIMEOUT_MS = 30_000;
+
 async function tokens(params: Record<string, string>) {
+	// Calls share one refresh, so a stalled response would hold all of them.
+	// The signal covers the body as well as the headers.
+	const signal = AbortSignal.timeout(TOKEN_TIMEOUT_MS);
 	const response = await fetch(CAL_OAUTH_TOKEN_URL, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 		body: JSON.stringify(params),
 		redirect: 'error',
+		signal,
 	});
-	const body: unknown = await response.json().catch(() => null);
+	const body: unknown = await response.json().catch(() => {
+		signal.throwIfAborted();
+		return null;
+	});
 	if (!response.ok) {
 		const code = z
 			.object({ error: z.string().regex(/^[a-z_]{1,80}$/) })

@@ -638,15 +638,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 				type: 'string',
 				nullable: true,
 				description:
-					"Why the most recent secret rotation attempt failed, or which stage terminally failed, or null if rotation has not failed. This enum is open — new values may be added over time, so treat any value you don't recognize as `unknown`. See the Cal.com docs' 'Microsoft 365 (Azure) Secret Auto-Rotation' section for per-code remediation guidance.",
-				enum: [
-					'missing_permission',
-					'tenant_lifetime_policy',
-					'transient',
-					'unknown',
-					'pending_secret_mint_failed',
-					'pending_secret_promotion_failed',
-				],
+					"Why the most recent secret rotation attempt failed, or which stage terminally failed, or null if rotation has not failed. This enum is open — new values may be added over time, so treat any value you don't recognize as `unknown`. See the Cal.com docs' 'Microsoft 365 (Azure) Secret Auto-Rotation' section for per-code remediation guidance. Known values: missing_permission, tenant_lifetime_policy, transient, unknown, pending_secret_mint_failed, pending_secret_promotion_failed.",
 			},
 		},
 	}),
@@ -722,15 +714,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 				type: 'string',
 				nullable: true,
 				description:
-					"Why the most recent secret rotation attempt failed, or which stage terminally failed, or null if rotation has not failed. This enum is open — new values may be added over time, so treat any value you don't recognize as `unknown`. See the Cal.com docs' 'Microsoft 365 (Azure) Secret Auto-Rotation' section for per-code remediation guidance.",
-				enum: [
-					'missing_permission',
-					'tenant_lifetime_policy',
-					'transient',
-					'unknown',
-					'pending_secret_mint_failed',
-					'pending_secret_promotion_failed',
-				],
+					"Why the most recent secret rotation attempt failed, or which stage terminally failed, or null if rotation has not failed. This enum is open — new values may be added over time, so treat any value you don't recognize as `unknown`. See the Cal.com docs' 'Microsoft 365 (Azure) Secret Auto-Rotation' section for per-code remediation guidance. Known values: missing_permission, tenant_lifetime_policy, transient, unknown, pending_secret_mint_failed, pending_secret_promotion_failed.",
 			},
 			serviceAccountClientId: {
 				type: 'string',
@@ -2521,7 +2505,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 				type: 'string',
 				description:
 					'Whether the window should be business days, calendar days or a range of dates',
-				enum: ['businessDays', 'calendarDays', 'range'],
+				enum: ['range'],
 			},
 			value: {
 				type: 'array',
