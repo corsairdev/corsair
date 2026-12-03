@@ -1,16 +1,27 @@
 ---
 title: "Cal.com plugin"
 sidebarTitle: "Overview"
-description: "Open scheduling platform for booking meetings, availability, and calendar integrations."
+description: "Manage bookings, availability, events, calendars, and team and organization scheduling through Cal.com API v2."
 ---
 
 Use **Cal.com** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
+Find a time with `slots.list`, then use its start time in `bookings.create` to book and notify the attendees.
+Use `bookings.list` with `limit` and pass `pagination.nextCursor` as `cursor` to get the next page.
+Existing callers can still pass `take` and `skip` for offset pagination. Use one pagination mode per call.
+
+Use an API key or register an OAuth client in Cal.com. Cal reviews OAuth clients before other users can authorize them.
+For OAuth, request a subset of the client's registered scopes through `oauthScopes`.
+Team and organization scopes are opt-in.
+
+Webhooks accept both Cal payload versions. Meeting start and end deliveries carry booking fields at the top level.
+Configure a signing secret on each subscription so Corsair can verify the raw delivery.
+
 **What you get:**
 
-- 7 typed API operations
-- 1 synced entity (`bookings`) for fast `.search()` / `.list()`
-- 5 incoming webhook event types
+- 419 typed API operations
+- 11 synced entities (`bookings`, `contacts`, `events`, `eventTypes`, `eventTypeSequences`, `outOfOffice`, and 5 more) for fast `.search()` / `.list()`
+- 38 incoming webhook event types
 
 ## Setup
 
@@ -77,6 +88,21 @@ cal()
 More: [API Key](/concepts/api-key)
 
 </Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Cal.com OAuth app.
+
+Provider walkthrough: [Get Credentials](/plugins/cal/get-credentials).
+
+```ts
+cal({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
 </Tabs>
 
 </Step>
@@ -98,19 +124,19 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`bookings.get`**
+**List upcoming bookings**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.cal.api.bookings.get({});
+await tenant.cal.api.bookings.list({ status: 'upcoming', limit: 25 });
 ```
 
 
-**`bookings.cancel`**
+**Add a personal contact**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.cal.api.bookings.cancel({});
+await tenant.cal.api.contacts.create({ email: 'guest@example.test', name: 'Example Guest' });
 ```
 
 
@@ -118,15 +144,38 @@ See the full list on the [API](/plugins/cal/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.cal.db.<entity>.search()` and `.list()`: `bookings`.
+Find bookings saved from API results or webhook deliveries.
 
-See [Database](/plugins/cal/database) for filters and operators.
+```ts
+const tenant = corsair.withTenant('acme');
+const rows = await tenant.cal.db.bookings.search({
+	data: { status: 'accepted' },
+	limit: 10,
+});
+```
+
+Synced entities: `bookings`, `contacts`, `events`, `eventTypes`, `eventTypeSequences`, `outOfOffice`, `routingForms`, `schedules`, `teams`, `webhooks`, `workflows`. See [Database](/plugins/cal/database) for filters and operators.
 
 ## Webhooks
 
-This plugin registers **5** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+Use the booking-created hook to react after Cal delivers a signed event.
 
-See [Webhooks](/plugins/cal/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+```ts
+cal({
+    webhookHooks: {
+        bookings: {
+            bookingCreated: {
+                after: async (ctx, result) => {
+                    const uid = result.data?.payload.uid;
+                    if (uid) await ctx.db.bookings?.findByEntityId(uid);
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/cal/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
 
 ## What's next
 
