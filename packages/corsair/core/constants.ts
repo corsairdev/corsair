@@ -549,6 +549,7 @@ export const BaseProviders = [
 	'openweathermap',
 	'orbit',
 	'oura',
+	'outline',
 	'outlook',
 	'pagerduty',
 	'pandadoc',
@@ -1409,6 +1410,7 @@ export const ProviderDisplayNames = {
 	openweathermap: 'OpenWeatherMap',
 	orbit: 'Orbit',
 	oura: 'Oura',
+	outline: 'Outline',
 	outlook: 'Outlook',
 	pagerduty: 'PagerDuty',
 	pandadoc: 'PandaDoc',
@@ -2276,6 +2278,7 @@ export type AllProviders =
 	| 'openweathermap'
 	| 'orbit'
 	| 'oura'
+	| 'outline'
 	| 'outlook'
 	| 'pagerduty'
 	| 'pandadoc'
