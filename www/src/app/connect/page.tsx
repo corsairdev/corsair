@@ -117,6 +117,7 @@ const DIRECTORIES: {
 		code: 'agy mcp add corsair https://mcp.corsair.dev/mcp',
 		steps: [
 			'Run `/mcp` in Antigravity CLI, pick corsair and Authenticate. Sign in when your browser opens, and paste the code the last page shows.',
+			"The Antigravity app and IDE read the same settings file. Their steps, and Gemini CLI's, are in the docs.",
 		],
 		href: 'https://docs.corsair.dev/cloud/mcp',
 		label: 'Corsair docs',

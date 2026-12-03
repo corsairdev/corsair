@@ -147,10 +147,10 @@ export function IntegrationMcpSetup({
 						<CopyableCodeSnippet code={MCP_URL} className="mt-2 max-w-md" />
 						<ClientSetupTabs clients={CLIENTS} />
 						<p className="mt-3 text-sm">
-							Codex, Antigravity, VS Code, Zed and other clients with OAuth
-							sign-in work the same way. Clients without it, such as GitHub
-							Copilot&apos;s coding agent, use a link&apos;s own address and an
-							API key.{' '}
+							Codex, Antigravity, Gemini CLI, VS Code, Zed and other clients
+							with OAuth sign-in work the same way. Clients without it, such as
+							GitHub Copilot&apos;s coding agent, use a link&apos;s own address
+							and an API key.{' '}
 							<a
 								href={MCP_DOCS_URL}
 								className="font-medium text-[#4a38f5] no-underline hover:underline"
