@@ -1,6 +1,6 @@
 # Automations
 
-Each folder here is an automation: its `SKILL.md` (this exact name, capitals included; lower-case `skill.md` is the folder's guide) and the scripts it needs. One folder per automation, `<space>/automations/<name>/`. It runs with that
+Each folder here is an automation: its `SKILL.md` (this exact name, capitals included) and the scripts it needs. The lower-case `skill.md` in `<space>/automations/` itself is only the folder's guide; it is not an automation and never goes inside one. One folder per automation, `<space>/automations/<name>/`. It runs with that
 space's connected accounts.
 
     SKILL.md   what it is for, when it wakes, notes; the instructions for an agent run
@@ -54,12 +54,23 @@ An agent automation whose steps have settled should become `wake.ts`.
 ```ts
 export const main = async (corsair, payload, step, repo) => {
   const seen = JSON.parse((await repo.read("state/seen.json")) ?? "[]");
-  const mail = await step("list", () => corsair.gmail.api.messages.list({ q: "from:acme.com newer_than:1d" }));
-  for (const m of mail.messages ?? []) {
-    if (seen.includes(m.id)) continue;
-    const summary = await step.ai(`summary-${m.id}`, { prompt: `Two lines: ${m.snippet}` });
-    await step(`note-${m.id}`, () => repo.write(`../../inbox/${m.id}.md`, `---\ntype: inbox-item\ntitle: Acme email\nkind: fyi\n---\n\n${summary}\n`));
-    seen.push(m.id);
+  // list returns ids only, one page at a time: follow nextPageToken, then read each new message.
+  const ids = await step("list", async () => {
+    const all = [];
+    let pageToken;
+    do {
+      const page = await corsair.gmail.api.messages.list({ q: "from:acme.com newer_than:1d", pageToken });
+      all.push(...(page.messages ?? []).map((m) => m.id));
+      pageToken = page.nextPageToken;
+    } while (pageToken);
+    return all;
+  });
+  for (const id of ids) {
+    if (seen.includes(id)) continue;
+    const m = await step(`read-${id}`, () => corsair.gmail.api.messages.get({ id }));
+    const summary = await step.ai(`summary-${id}`, { prompt: `Two lines: ${m.snippet}` });
+    await step(`note-${id}`, () => repo.write(`../../inbox/${id}.md`, `---\ntype: inbox-item\ntitle: Acme email\nkind: fyi\n---\n\n${summary}\n`));
+    seen.push(id);
   }
   repo.write("state/seen.json", JSON.stringify(seen.slice(-500)));
   repo.append(`../../log/${new Date().toISOString().slice(0, 10)}.md`, "- acme mail checked\n");
