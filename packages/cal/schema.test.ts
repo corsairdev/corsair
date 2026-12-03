@@ -159,7 +159,26 @@ describe('inputs that Cal documents outside its schema types', () => {
 				bookingFields: [field],
 			});
 		expect(patch({ slug: 'location', label: 'Office' })).toBe(true);
+		expect(patch({ slug: 'company', showWhen: null })).toBe(true);
+		expect(patch({ slug: 'choices', options: ['Sales'] })).toBe(true);
 		expect(patch({ label: 'Office' })).toBe(false);
+		expect(patch({ slug: 'notes' })).toBe(false);
+		expect(patch({ slug: 'choices', options: 42 })).toBe(false);
+	});
+
+	it('refuses named hosts on instant and recurring bookings', () => {
+		const create = (input: object) =>
+			accepts('bookings.create', {
+				attendee: { name: 'Guest', timeZone: 'UTC' },
+				eventTypeId: 1,
+				hostUsernames: ['alice'],
+				...input,
+			});
+		const start = '2030-09-05T10:00:00Z';
+		expect(create({ start })).toBe(true);
+		expect(create({ start, recurrenceCount: 3 })).toBe(false);
+		expect(create({ instant: true })).toBe(false);
+		expect(create({ instant: true, hostUsernames: undefined })).toBe(true);
 	});
 
 	it('needs a calendar for busy times', () => {
@@ -198,4 +217,26 @@ describe('inputs that Cal documents outside its schema types', () => {
 			).toBe(true);
 		}
 	});
+});
+
+it('stores a workflow under its trigger type', async () => {
+	const upsertByEntityId = jest.fn();
+	const ctx = {
+		database: {},
+		db: {
+			workflows: { upsertByEntityId, findByEntityId: async () => null },
+		},
+	} as unknown as CalContext;
+	await persistCalResponse(
+		ctx,
+		'workflows.get',
+		{},
+		{
+			data: { id: 5, name: 'Reminder', trigger: { type: 'beforeEvent' } },
+		},
+	);
+	expect(upsertByEntityId).toHaveBeenCalledWith(
+		'5',
+		expect.objectContaining({ name: 'Reminder', trigger: 'beforeEvent' }),
+	);
 });

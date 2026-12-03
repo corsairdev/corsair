@@ -4302,65 +4302,80 @@ export const operationData0: Record<string, () => CalOperation> = {
 						"Booking fields to update. Identify each field by `slug` and include at least one property to change. `field` and a custom field's `type` cannot be changed. Null values and repeated slugs are not allowed, except `showWhen: null`, which removes a follow-up condition. Workflow-added fields are read-only.",
 					minItems: 1,
 					items: {
-						allOf: [
-							{
+						type: 'object',
+						minProperties: 2,
+						required: ['slug'],
+						properties: {
+							slug: {
+								type: 'string',
+								description: "Only allowed value is 'name'.",
+							},
+							variant: {
+								type: 'string',
+								description:
+									"Only allowed value is 'fullName'. Used for having a single booking field for the attendee's full name.",
+							},
+							label: { type: 'string' },
+							placeholder: { type: 'string' },
+							disableOnPrefill: {
+								type: 'boolean',
+								description:
+									'Disable this booking field if the URL contains query parameter with key equal to the slug and prefill it with the provided value. For example, if URL contains query parameter `&name=bob`, the name field will be prefilled with this value and disabled.',
+							},
+							firstNameLabel: { type: 'string' },
+							firstNamePlaceholder: { type: 'string' },
+							lastNameLabel: { type: 'string' },
+							lastNamePlaceholder: { type: 'string' },
+							lastNameRequired: {
+								type: 'boolean',
+								description:
+									'Whether the last name sub-field is required. The first name sub-field is always required and cannot be configured.',
+							},
+							required: {
+								type: 'boolean',
+								description:
+									'To enable phone-only bookings, set this to false and hidden to true, then pass an attendeePhoneNumber default booking field with required: true and hidden: false.',
+							},
+							hidden: {
+								type: 'boolean',
+								description:
+									"Hide this booking field from the booking page while keeping it in the event type's settings. Hidden fields are only returned to callers authorized on the event type.",
+							},
+							excludeEmails: {
+								type: 'array',
+								description:
+									'Bookers whose email matches an entry cannot book. Entries may be a bare domain (`example.com`), a domain with `@` (`@example.com`), or an exact address (`person@example.com`). Matching is case-insensitive.',
+								items: { type: 'string' },
+							},
+							requireEmails: {
+								type: 'array',
+								description:
+									'Only bookers whose email matches an entry can book. Entries may be a bare domain (`example.com`), a domain with `@` (`@example.com`), or an exact address (`person@example.com`). Matching is case-insensitive.',
+								items: { type: 'string' },
+							},
+							showWhen: {
 								type: 'object',
-								required: ['slug'],
-								properties: { slug: { type: 'string' } },
+								nullable: true,
+								description:
+									'Show this question only when an earlier question has one of the listed answers. The earlier question must be a select, radio, checkbox group, multi-select, or checkbox. Send null to show it to every booker.',
+								allOf: [{ $ref: 'BookingFieldShowWhenInput_2026_06_12' }],
 							},
-							{
-								anyOf: [
-									{
-										$ref: 'PartialOmitSystemFullNameFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitSystemSplitNameFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitSystemEmailFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitSystemLocationFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitSystemTitleFieldInput_2026_06_12Field' },
-									{ $ref: 'PartialOmitSystemNotesFieldInput_2026_06_12Field' },
-									{ $ref: 'PartialOmitSystemGuestsFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitCustomEmailFieldInput_2026_06_12Field' },
-									{ $ref: 'PartialOmitCustomPhoneFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitCustomAddressFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomShortTextFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitCustomNumberFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitCustomLongTextFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitCustomSelectFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitCustomMultiSelectFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomMultiEmailFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomCheckboxFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomRadioGroupFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitCustomUrlFieldInput_2026_06_12Field' },
-								],
+							minLength: {
+								type: 'number',
+								description:
+									'Minimum character length for the long text field. Defaults to 0 if not provided.',
+								minimum: 0,
+								maximum: 1000,
 							},
-						],
+							maxLength: {
+								type: 'number',
+								description:
+									'Maximum character length for the long text field. Defaults to 1000 if not provided.',
+								minimum: 0,
+								maximum: 1000,
+							},
+							options: { type: 'array', items: { type: 'string' } },
+						},
 					},
 				},
 			},

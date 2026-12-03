@@ -1,6 +1,90 @@
 // Generated from the Cal.com API v2 snapshot. Run the Cal generator to update.
 import type { CalOperation } from './manifest';
 export const operationData3: Record<string, () => CalOperation> = {
+	'orgUsers.update': () => ({
+		id: 'orgUsers.update',
+		method: 'PATCH',
+		path: '/v2/organizations/{orgId}/users/{userId}',
+		version: null,
+		request: 'json',
+		fields: [
+			['orgId', 'path', 'orgId'],
+			['userId', 'path', 'userId'],
+			['email', 'body', 'email'],
+			['username', 'body', 'username'],
+			['name', 'body', 'name'],
+			['weekday', 'body', 'weekday'],
+			['brandColor', 'body', 'brandColor'],
+			['bio', 'body', 'bio'],
+			['metadata', 'body', 'metadata'],
+			['darkBrandColor', 'body', 'darkBrandColor'],
+			['hideBranding', 'body', 'hideBranding'],
+			['timeZone', 'body', 'timeZone'],
+			['theme', 'body', 'theme'],
+			['appTheme', 'body', 'appTheme'],
+			['timeFormat', 'body', 'timeFormat'],
+			['defaultScheduleId', 'body', 'defaultScheduleId'],
+			['locale', 'body', 'locale'],
+			['avatarUrl', 'body', 'avatarUrl'],
+		],
+		input: {
+			type: 'object',
+			properties: {
+				orgId: { type: 'number' },
+				userId: { type: 'number' },
+				email: {
+					type: 'string',
+					format: 'email',
+					description: 'User email address',
+				},
+				username: { type: 'string', description: 'Username' },
+				name: {
+					type: 'string',
+					description: 'Full name of the user',
+					minLength: 0,
+					maxLength: 50,
+				},
+				weekday: { type: 'string', description: 'Preferred weekday' },
+				brandColor: {
+					type: 'string',
+					description: 'Brand color in HEX format',
+					pattern: '^#?([0-9A-F]{3}|[0-9A-F]{4}|[0-9A-F]{6}|[0-9A-F]{8})$',
+				},
+				bio: { type: 'string', description: 'Bio' },
+				metadata: {
+					type: 'object',
+					description:
+						'You can store any additional data you want here. Metadata must have at most 50 keys, each key up to 40 characters, and values up to 500 characters.',
+					additionalProperties: true,
+				},
+				darkBrandColor: {
+					type: 'string',
+					description: 'Dark brand color in HEX format',
+					pattern: '^#?([0-9A-F]{3}|[0-9A-F]{4}|[0-9A-F]{6}|[0-9A-F]{8})$',
+				},
+				hideBranding: { type: 'boolean', description: 'Hide branding' },
+				timeZone: { type: 'string', description: 'Time zone' },
+				theme: { type: 'string', nullable: true, description: 'Theme' },
+				appTheme: {
+					type: 'string',
+					nullable: true,
+					description: 'Application theme',
+				},
+				timeFormat: { type: 'number', description: 'Time format' },
+				defaultScheduleId: {
+					type: 'number',
+					description: 'Default schedule ID',
+					minimum: 0,
+				},
+				locale: { type: 'string', nullable: true, description: 'Locale' },
+				avatarUrl: { type: 'string', description: 'Avatar URL' },
+			},
+			required: ['orgId', 'userId'],
+		},
+		output: { $ref: 'GetOrganizationUserOutput' },
+		empty: false,
+		bodyAlternatives: [],
+	}),
 	'orgWebhooks.create': () => ({
 		id: 'orgWebhooks.create',
 		method: 'POST',
@@ -3170,65 +3254,80 @@ export const operationData3: Record<string, () => CalOperation> = {
 						"Booking fields to update. Identify each field by `slug` and include at least one property to change. `field` and a custom field's `type` cannot be changed. Null values and repeated slugs are not allowed, except `showWhen: null`, which removes a follow-up condition. Workflow-added fields are read-only.",
 					minItems: 1,
 					items: {
-						allOf: [
-							{
+						type: 'object',
+						minProperties: 2,
+						required: ['slug'],
+						properties: {
+							slug: {
+								type: 'string',
+								description: "Only allowed value is 'name'.",
+							},
+							variant: {
+								type: 'string',
+								description:
+									"Only allowed value is 'fullName'. Used for having a single booking field for the attendee's full name.",
+							},
+							label: { type: 'string' },
+							placeholder: { type: 'string' },
+							disableOnPrefill: {
+								type: 'boolean',
+								description:
+									'Disable this booking field if the URL contains query parameter with key equal to the slug and prefill it with the provided value. For example, if URL contains query parameter `&name=bob`, the name field will be prefilled with this value and disabled.',
+							},
+							firstNameLabel: { type: 'string' },
+							firstNamePlaceholder: { type: 'string' },
+							lastNameLabel: { type: 'string' },
+							lastNamePlaceholder: { type: 'string' },
+							lastNameRequired: {
+								type: 'boolean',
+								description:
+									'Whether the last name sub-field is required. The first name sub-field is always required and cannot be configured.',
+							},
+							required: {
+								type: 'boolean',
+								description:
+									'To enable phone-only bookings, set this to false and hidden to true, then pass an attendeePhoneNumber default booking field with required: true and hidden: false.',
+							},
+							hidden: {
+								type: 'boolean',
+								description:
+									"Hide this booking field from the booking page while keeping it in the event type's settings. Hidden fields are only returned to callers authorized on the event type.",
+							},
+							excludeEmails: {
+								type: 'array',
+								description:
+									'Bookers whose email matches an entry cannot book. Entries may be a bare domain (`example.com`), a domain with `@` (`@example.com`), or an exact address (`person@example.com`). Matching is case-insensitive.',
+								items: { type: 'string' },
+							},
+							requireEmails: {
+								type: 'array',
+								description:
+									'Only bookers whose email matches an entry can book. Entries may be a bare domain (`example.com`), a domain with `@` (`@example.com`), or an exact address (`person@example.com`). Matching is case-insensitive.',
+								items: { type: 'string' },
+							},
+							showWhen: {
 								type: 'object',
-								required: ['slug'],
-								properties: { slug: { type: 'string' } },
+								nullable: true,
+								description:
+									'Show this question only when an earlier question has one of the listed answers. The earlier question must be a select, radio, checkbox group, multi-select, or checkbox. Send null to show it to every booker.',
+								allOf: [{ $ref: 'BookingFieldShowWhenInput_2026_06_12' }],
 							},
-							{
-								anyOf: [
-									{
-										$ref: 'PartialOmitSystemFullNameFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitSystemSplitNameFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitSystemEmailFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitSystemLocationFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitSystemTitleFieldInput_2026_06_12Field' },
-									{ $ref: 'PartialOmitSystemNotesFieldInput_2026_06_12Field' },
-									{ $ref: 'PartialOmitSystemGuestsFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitCustomEmailFieldInput_2026_06_12Field' },
-									{ $ref: 'PartialOmitCustomPhoneFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitCustomAddressFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomShortTextFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitCustomNumberFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitCustomLongTextFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitCustomSelectFieldInput_2026_06_12Field' },
-									{
-										$ref: 'PartialOmitCustomMultiSelectFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomMultiEmailFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomCheckboxFieldInput_2026_06_12Field',
-									},
-									{
-										$ref: 'PartialOmitCustomRadioGroupFieldInput_2026_06_12Field',
-									},
-									{ $ref: 'PartialOmitCustomUrlFieldInput_2026_06_12Field' },
-								],
+							minLength: {
+								type: 'number',
+								description:
+									'Minimum character length for the long text field. Defaults to 0 if not provided.',
+								minimum: 0,
+								maximum: 1000,
 							},
-						],
+							maxLength: {
+								type: 'number',
+								description:
+									'Maximum character length for the long text field. Defaults to 1000 if not provided.',
+								minimum: 0,
+								maximum: 1000,
+							},
+							options: { type: 'array', items: { type: 'string' } },
+						},
 					},
 				},
 			},
@@ -4577,162 +4676,6 @@ export const operationData3: Record<string, () => CalOperation> = {
 			type: 'object',
 			properties: { id: { type: 'number' } },
 			required: ['id'],
-		},
-		output: { $ref: 'UserVerifiedPhoneOutput' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
-	'verifiedResources.listEmails': () => ({
-		id: 'verifiedResources.listEmails',
-		method: 'GET',
-		path: '/v2/verified-resources/emails',
-		version: null,
-		request: 'none',
-		fields: [
-			['take', 'query', 'take'],
-			['skip', 'query', 'skip'],
-		],
-		input: {
-			type: 'object',
-			properties: {
-				take: {
-					type: 'number',
-					minimum: 1,
-					maximum: 250,
-					description: 'Maximum number of items to return',
-				},
-				skip: {
-					type: 'number',
-					minimum: 0,
-					description: 'Number of items to skip',
-				},
-			},
-			required: [],
-		},
-		output: { $ref: 'UserVerifiedEmailsOutput' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
-	'verifiedResources.listPhones': () => ({
-		id: 'verifiedResources.listPhones',
-		method: 'GET',
-		path: '/v2/verified-resources/phones',
-		version: null,
-		request: 'none',
-		fields: [
-			['take', 'query', 'take'],
-			['skip', 'query', 'skip'],
-		],
-		input: {
-			type: 'object',
-			properties: {
-				take: {
-					type: 'number',
-					minimum: 1,
-					maximum: 250,
-					description: 'Maximum number of items to return',
-				},
-				skip: {
-					type: 'number',
-					minimum: 0,
-					description: 'Number of items to skip',
-				},
-			},
-			required: [],
-		},
-		output: { $ref: 'UserVerifiedPhonesOutput' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
-	'verifiedResources.requestEmailCode': () => ({
-		id: 'verifiedResources.requestEmailCode',
-		method: 'POST',
-		path: '/v2/verified-resources/emails/verification-code/request',
-		version: null,
-		request: 'json',
-		fields: [['email', 'body', 'email']],
-		input: {
-			type: 'object',
-			properties: {
-				email: {
-					type: 'string',
-					format: 'email',
-					description: 'Email to verify.',
-				},
-			},
-			required: ['email'],
-		},
-		output: { $ref: 'RequestEmailVerificationOutput' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
-	'verifiedResources.requestPhoneCode': () => ({
-		id: 'verifiedResources.requestPhoneCode',
-		method: 'POST',
-		path: '/v2/verified-resources/phones/verification-code/request',
-		version: null,
-		request: 'json',
-		fields: [['phone', 'body', 'phone']],
-		input: {
-			type: 'object',
-			properties: {
-				phone: { type: 'string', description: 'Phone number to verify.' },
-			},
-			required: ['phone'],
-		},
-		output: { $ref: 'RequestPhoneVerificationOutput' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
-	'verifiedResources.verifyEmail': () => ({
-		id: 'verifiedResources.verifyEmail',
-		method: 'POST',
-		path: '/v2/verified-resources/emails/verification-code/verify',
-		version: null,
-		request: 'json',
-		fields: [
-			['email', 'body', 'email'],
-			['code', 'body', 'code'],
-		],
-		input: {
-			type: 'object',
-			properties: {
-				email: {
-					type: 'string',
-					format: 'email',
-					description: 'Email to verify.',
-				},
-				code: {
-					type: 'string',
-					description: 'verification code sent to the email to verify',
-				},
-			},
-			required: ['code', 'email'],
-		},
-		output: { $ref: 'UserVerifiedEmailOutput' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
-	'verifiedResources.verifyPhone': () => ({
-		id: 'verifiedResources.verifyPhone',
-		method: 'POST',
-		path: '/v2/verified-resources/phones/verification-code/verify',
-		version: null,
-		request: 'json',
-		fields: [
-			['phone', 'body', 'phone'],
-			['code', 'body', 'code'],
-		],
-		input: {
-			type: 'object',
-			properties: {
-				phone: { type: 'string', description: 'phone number to verify.' },
-				code: {
-					type: 'string',
-					description: 'verification code sent to the phone number to verify',
-				},
-			},
-			required: ['code', 'phone'],
 		},
 		output: { $ref: 'UserVerifiedPhoneOutput' },
 		empty: false,

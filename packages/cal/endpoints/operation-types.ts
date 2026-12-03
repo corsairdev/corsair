@@ -1025,215 +1025,6 @@ type In_OrganizationCalendarInviteTemplateInputDto = {
 	mode: 'inherit' | 'custom';
 	template?: string;
 };
-type In_PartialOmitCustomAddressFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: 'address';
-};
-type In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: 'checkbox';
-};
-type In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	options?: Array<string>;
-	type?: 'checkboxGroup';
-};
-type In_PartialOmitCustomEmailFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: 'email';
-	excludeEmails?: Array<string>;
-	requireEmails?: Array<string>;
-};
-type In_PartialOmitCustomLongTextFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: 'longText';
-	minLength?: number;
-	maxLength?: number;
-};
-type In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: 'multiEmail';
-};
-type In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	options?: Array<string>;
-	type?: 'multiSelect';
-};
-type In_PartialOmitCustomNumberFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: 'number';
-};
-type In_PartialOmitCustomPhoneFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: 'phone';
-};
-type In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	options?: Array<string>;
-	type?: 'radioGroup';
-};
-type In_PartialOmitCustomSelectFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	options?: Array<string>;
-	type?: 'select';
-};
-type In_PartialOmitCustomShortTextFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: 'shortText';
-};
-type In_PartialOmitCustomUrlFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: 'url';
-};
-type In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field = {
-	slug?: string;
-	required?: boolean;
-	hidden?: boolean;
-	label?: string;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-};
-type In_PartialOmitSystemEmailFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-	required?: boolean;
-	hidden?: boolean;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-	excludeEmails?: Array<string>;
-	requireEmails?: Array<string>;
-};
-type In_PartialOmitSystemFullNameFieldInput_2026_06_12Field = {
-	slug?: string;
-	variant?: string;
-	label?: string;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-};
-type In_PartialOmitSystemGuestsFieldInput_2026_06_12Field = {
-	slug?: string;
-	required?: boolean;
-	hidden?: boolean;
-	label?: string;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-};
-type In_PartialOmitSystemLocationFieldInput_2026_06_12Field = {
-	slug?: string;
-	label?: string;
-};
-type In_PartialOmitSystemNotesFieldInput_2026_06_12Field = {
-	slug?: string;
-	required?: boolean;
-	hidden?: boolean;
-	label?: string;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-};
-type In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field = {
-	slug?: string;
-	required?: boolean;
-	hidden?: boolean;
-	label?: string;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-};
-type In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field = {
-	slug?: string;
-	variant?: string;
-	firstNameLabel?: string;
-	firstNamePlaceholder?: string;
-	lastNameLabel?: string;
-	lastNamePlaceholder?: string;
-	lastNameRequired?: boolean;
-	disableOnPrefill?: boolean;
-};
-type In_PartialOmitSystemTitleFieldInput_2026_06_12Field = {
-	slug?: string;
-	required?: boolean;
-	hidden?: boolean;
-	label?: string;
-	placeholder?: string;
-	disableOnPrefill?: boolean;
-};
 type In_PrivateNoteMode = 'duplicate_event' | 'separate_events';
 type In_RangeWindow_2024_06_14 = {
 	type: 'range';
@@ -9879,34 +9670,26 @@ export type CalOperationInputs = {
 	};
 	'eventTypes.updateBookingFields': {
 		eventTypeId: number;
-		bookingFields: Array<
-			{
-				slug: string;
-			} & (
-				| In_PartialOmitSystemFullNameFieldInput_2026_06_12Field
-				| In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field
-				| In_PartialOmitSystemEmailFieldInput_2026_06_12Field
-				| In_PartialOmitSystemLocationFieldInput_2026_06_12Field
-				| In_PartialOmitSystemTitleFieldInput_2026_06_12Field
-				| In_PartialOmitSystemNotesFieldInput_2026_06_12Field
-				| In_PartialOmitSystemGuestsFieldInput_2026_06_12Field
-				| In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field
-				| In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field
-				| In_PartialOmitCustomEmailFieldInput_2026_06_12Field
-				| In_PartialOmitCustomPhoneFieldInput_2026_06_12Field
-				| In_PartialOmitCustomAddressFieldInput_2026_06_12Field
-				| In_PartialOmitCustomShortTextFieldInput_2026_06_12Field
-				| In_PartialOmitCustomNumberFieldInput_2026_06_12Field
-				| In_PartialOmitCustomLongTextFieldInput_2026_06_12Field
-				| In_PartialOmitCustomSelectFieldInput_2026_06_12Field
-				| In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field
-				| In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field
-				| In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field
-				| In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field
-				| In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field
-				| In_PartialOmitCustomUrlFieldInput_2026_06_12Field
-			)
-		>;
+		bookingFields: Array<{
+			slug: string;
+			variant?: string;
+			label?: string;
+			placeholder?: string;
+			disableOnPrefill?: boolean;
+			firstNameLabel?: string;
+			firstNamePlaceholder?: string;
+			lastNameLabel?: string;
+			lastNamePlaceholder?: string;
+			lastNameRequired?: boolean;
+			required?: boolean;
+			hidden?: boolean;
+			excludeEmails?: Array<string>;
+			requireEmails?: Array<string>;
+			showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
+			minLength?: number;
+			maxLength?: number;
+			options?: Array<string>;
+		}>;
 	};
 	'eventTypes.updateCalendarInvites': {
 		eventTypeId: number;
@@ -12142,34 +11925,26 @@ export type CalOperationInputs = {
 		eventTypeId: number | string;
 		teamId: string | number;
 		orgId: number;
-		bookingFields: Array<
-			{
-				slug: string;
-			} & (
-				| In_PartialOmitSystemFullNameFieldInput_2026_06_12Field
-				| In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field
-				| In_PartialOmitSystemEmailFieldInput_2026_06_12Field
-				| In_PartialOmitSystemLocationFieldInput_2026_06_12Field
-				| In_PartialOmitSystemTitleFieldInput_2026_06_12Field
-				| In_PartialOmitSystemNotesFieldInput_2026_06_12Field
-				| In_PartialOmitSystemGuestsFieldInput_2026_06_12Field
-				| In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field
-				| In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field
-				| In_PartialOmitCustomEmailFieldInput_2026_06_12Field
-				| In_PartialOmitCustomPhoneFieldInput_2026_06_12Field
-				| In_PartialOmitCustomAddressFieldInput_2026_06_12Field
-				| In_PartialOmitCustomShortTextFieldInput_2026_06_12Field
-				| In_PartialOmitCustomNumberFieldInput_2026_06_12Field
-				| In_PartialOmitCustomLongTextFieldInput_2026_06_12Field
-				| In_PartialOmitCustomSelectFieldInput_2026_06_12Field
-				| In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field
-				| In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field
-				| In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field
-				| In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field
-				| In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field
-				| In_PartialOmitCustomUrlFieldInput_2026_06_12Field
-			)
-		>;
+		bookingFields: Array<{
+			slug: string;
+			variant?: string;
+			label?: string;
+			placeholder?: string;
+			disableOnPrefill?: boolean;
+			firstNameLabel?: string;
+			firstNamePlaceholder?: string;
+			lastNameLabel?: string;
+			lastNamePlaceholder?: string;
+			lastNameRequired?: boolean;
+			required?: boolean;
+			hidden?: boolean;
+			excludeEmails?: Array<string>;
+			requireEmails?: Array<string>;
+			showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
+			minLength?: number;
+			maxLength?: number;
+			options?: Array<string>;
+		}>;
 	};
 	'orgTeamEventTypes.updateCalendarInvites': {
 		eventTypeId: number | string;
@@ -13998,34 +13773,26 @@ export type CalOperationInputs = {
 	'teamEventTypes.updateBookingFields': {
 		eventTypeId: number | string;
 		teamId: string | number;
-		bookingFields: Array<
-			{
-				slug: string;
-			} & (
-				| In_PartialOmitSystemFullNameFieldInput_2026_06_12Field
-				| In_PartialOmitSystemSplitNameFieldInput_2026_06_12Field
-				| In_PartialOmitSystemEmailFieldInput_2026_06_12Field
-				| In_PartialOmitSystemLocationFieldInput_2026_06_12Field
-				| In_PartialOmitSystemTitleFieldInput_2026_06_12Field
-				| In_PartialOmitSystemNotesFieldInput_2026_06_12Field
-				| In_PartialOmitSystemGuestsFieldInput_2026_06_12Field
-				| In_PartialOmitSystemRescheduleReasonFieldInput_2026_06_12Field
-				| In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field
-				| In_PartialOmitCustomEmailFieldInput_2026_06_12Field
-				| In_PartialOmitCustomPhoneFieldInput_2026_06_12Field
-				| In_PartialOmitCustomAddressFieldInput_2026_06_12Field
-				| In_PartialOmitCustomShortTextFieldInput_2026_06_12Field
-				| In_PartialOmitCustomNumberFieldInput_2026_06_12Field
-				| In_PartialOmitCustomLongTextFieldInput_2026_06_12Field
-				| In_PartialOmitCustomSelectFieldInput_2026_06_12Field
-				| In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field
-				| In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field
-				| In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field
-				| In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field
-				| In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field
-				| In_PartialOmitCustomUrlFieldInput_2026_06_12Field
-			)
-		>;
+		bookingFields: Array<{
+			slug: string;
+			variant?: string;
+			label?: string;
+			placeholder?: string;
+			disableOnPrefill?: boolean;
+			firstNameLabel?: string;
+			firstNamePlaceholder?: string;
+			lastNameLabel?: string;
+			lastNamePlaceholder?: string;
+			lastNameRequired?: boolean;
+			required?: boolean;
+			hidden?: boolean;
+			excludeEmails?: Array<string>;
+			requireEmails?: Array<string>;
+			showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
+			minLength?: number;
+			maxLength?: number;
+			options?: Array<string>;
+		}>;
 	};
 	'teamEventTypes.updateCalendarInvites': {
 		eventTypeId: number | string;

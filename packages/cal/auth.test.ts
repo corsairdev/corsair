@@ -193,10 +193,9 @@ it('deduplicates concurrent public client refreshes', async () => {
 });
 
 it('gives the token request a deadline that covers the response body', async () => {
-	const timeout = jest
-		.spyOn(AbortSignal, 'timeout')
-		.mockReturnValue(AbortSignal.abort(new Error('Token request timed out')));
-	jest
+	const signal = AbortSignal.abort(new Error('Token request timed out'));
+	const timeout = jest.spyOn(AbortSignal, 'timeout').mockReturnValue(signal);
+	const fetcher = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(new Response('{"access_token":', { status: 200 }));
 	await expect(
@@ -207,5 +206,6 @@ it('gives the token request a deadline that covers the response body', async () 
 			clientSecret: 'secret',
 		}),
 	).rejects.toThrow('Token request timed out');
+	expect(fetcher.mock.calls[0]?.[1]?.signal).toBe(signal);
 	timeout.mockRestore();
 });

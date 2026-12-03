@@ -1,6 +1,162 @@
 // Generated from the Cal.com API v2 snapshot. Run the Cal generator to update.
 import type { CalOperation } from './manifest';
 export const operationData4: Record<string, () => CalOperation> = {
+	'verifiedResources.listEmails': () => ({
+		id: 'verifiedResources.listEmails',
+		method: 'GET',
+		path: '/v2/verified-resources/emails',
+		version: null,
+		request: 'none',
+		fields: [
+			['take', 'query', 'take'],
+			['skip', 'query', 'skip'],
+		],
+		input: {
+			type: 'object',
+			properties: {
+				take: {
+					type: 'number',
+					minimum: 1,
+					maximum: 250,
+					description: 'Maximum number of items to return',
+				},
+				skip: {
+					type: 'number',
+					minimum: 0,
+					description: 'Number of items to skip',
+				},
+			},
+			required: [],
+		},
+		output: { $ref: 'UserVerifiedEmailsOutput' },
+		empty: false,
+		bodyAlternatives: [],
+	}),
+	'verifiedResources.listPhones': () => ({
+		id: 'verifiedResources.listPhones',
+		method: 'GET',
+		path: '/v2/verified-resources/phones',
+		version: null,
+		request: 'none',
+		fields: [
+			['take', 'query', 'take'],
+			['skip', 'query', 'skip'],
+		],
+		input: {
+			type: 'object',
+			properties: {
+				take: {
+					type: 'number',
+					minimum: 1,
+					maximum: 250,
+					description: 'Maximum number of items to return',
+				},
+				skip: {
+					type: 'number',
+					minimum: 0,
+					description: 'Number of items to skip',
+				},
+			},
+			required: [],
+		},
+		output: { $ref: 'UserVerifiedPhonesOutput' },
+		empty: false,
+		bodyAlternatives: [],
+	}),
+	'verifiedResources.requestEmailCode': () => ({
+		id: 'verifiedResources.requestEmailCode',
+		method: 'POST',
+		path: '/v2/verified-resources/emails/verification-code/request',
+		version: null,
+		request: 'json',
+		fields: [['email', 'body', 'email']],
+		input: {
+			type: 'object',
+			properties: {
+				email: {
+					type: 'string',
+					format: 'email',
+					description: 'Email to verify.',
+				},
+			},
+			required: ['email'],
+		},
+		output: { $ref: 'RequestEmailVerificationOutput' },
+		empty: false,
+		bodyAlternatives: [],
+	}),
+	'verifiedResources.requestPhoneCode': () => ({
+		id: 'verifiedResources.requestPhoneCode',
+		method: 'POST',
+		path: '/v2/verified-resources/phones/verification-code/request',
+		version: null,
+		request: 'json',
+		fields: [['phone', 'body', 'phone']],
+		input: {
+			type: 'object',
+			properties: {
+				phone: { type: 'string', description: 'Phone number to verify.' },
+			},
+			required: ['phone'],
+		},
+		output: { $ref: 'RequestPhoneVerificationOutput' },
+		empty: false,
+		bodyAlternatives: [],
+	}),
+	'verifiedResources.verifyEmail': () => ({
+		id: 'verifiedResources.verifyEmail',
+		method: 'POST',
+		path: '/v2/verified-resources/emails/verification-code/verify',
+		version: null,
+		request: 'json',
+		fields: [
+			['email', 'body', 'email'],
+			['code', 'body', 'code'],
+		],
+		input: {
+			type: 'object',
+			properties: {
+				email: {
+					type: 'string',
+					format: 'email',
+					description: 'Email to verify.',
+				},
+				code: {
+					type: 'string',
+					description: 'verification code sent to the email to verify',
+				},
+			},
+			required: ['code', 'email'],
+		},
+		output: { $ref: 'UserVerifiedEmailOutput' },
+		empty: false,
+		bodyAlternatives: [],
+	}),
+	'verifiedResources.verifyPhone': () => ({
+		id: 'verifiedResources.verifyPhone',
+		method: 'POST',
+		path: '/v2/verified-resources/phones/verification-code/verify',
+		version: null,
+		request: 'json',
+		fields: [
+			['phone', 'body', 'phone'],
+			['code', 'body', 'code'],
+		],
+		input: {
+			type: 'object',
+			properties: {
+				phone: { type: 'string', description: 'phone number to verify.' },
+				code: {
+					type: 'string',
+					description: 'verification code sent to the phone number to verify',
+				},
+			},
+			required: ['code', 'phone'],
+		},
+		output: { $ref: 'UserVerifiedPhoneOutput' },
+		empty: false,
+		bodyAlternatives: [],
+	}),
 	'webhooks.create': () => ({
 		id: 'webhooks.create',
 		method: 'POST',

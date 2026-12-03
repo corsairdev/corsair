@@ -5,6 +5,10 @@ export const CalBooking = z
 		id: z.number().optional(),
 		bookingId: z.number().optional(),
 		webhookUpdatedAt: z.string().optional(),
+		// Seat events each list one attendee, so the roster has its own clocks:
+		// the last full list, and the last change to each email.
+		rosterUpdatedAt: z.string().optional(),
+		attendeeUpdatedAt: z.record(z.string(), z.string()).optional(),
 		uid: z.string(),
 		title: z.string().optional(),
 		description: z.string().nullable().optional(),

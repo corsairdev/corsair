@@ -149,7 +149,17 @@ function build(schema: OpenApiSchema, mode: Mode): z.ZodType {
 		if (mode === 'output') return z.looseObject(shape);
 		// Nested request objects keep fields the spec leaves out, for Cal to
 		// judge. Dropping them would change what the caller asked for.
-		return extra === false ? z.strictObject(shape) : z.looseObject(shape);
+		const object =
+			extra === false ? z.strictObject(shape) : z.looseObject(shape);
+		const minimum = schema.minProperties;
+		return minimum === undefined
+			? object
+			: object.refine(
+					(value) =>
+						Object.values(value).filter((entry) => entry !== undefined)
+							.length >= minimum,
+					'Include at least one change',
+				);
 	}
 	// OpenAPI {} has no declared value type (for example metadata values).
 	return z.unknown();
@@ -177,6 +187,18 @@ export function inputSchema(id: string): z.ZodType {
 				(value.cursor === undefined && value.limit === undefined)
 			);
 		}, 'Use take/skip or cursor/limit for pagination');
+	}
+	if (id === 'bookings.create') {
+		schema = schema.refine((input) => {
+			const { hostUsernames, instant, recurrenceCount } = input as Record<
+				string,
+				unknown
+			>;
+			return (
+				!(Array.isArray(hostUsernames) && hostUsernames.length) ||
+				(instant !== true && recurrenceCount === undefined)
+			);
+		}, 'hostUsernames cannot be used with instant or recurrenceCount');
 	}
 	if (operation.bodyAlternatives.length) {
 		const branches = operation.bodyAlternatives.map((branch) =>

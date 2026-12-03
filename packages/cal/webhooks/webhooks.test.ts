@@ -359,6 +359,7 @@ it('logs the trigger without attendee details', async () => {
 describe('bookings that Cal reports out of order', () => {
 	function store() {
 		const rows = new Map<string, Record<string, unknown>>();
+		const failOn = new Set<string>();
 		const ctx = {
 			database: {
 				db: {
@@ -373,6 +374,7 @@ describe('bookings that Cal reports out of order', () => {
 						uid: string,
 						value: Record<string, unknown>,
 					) => {
+						if (failOn.has(uid)) throw new Error('not stored');
 						rows.set(uid, value);
 						return { id: uid };
 					},
@@ -397,7 +399,7 @@ describe('bookings that Cal reports out of order', () => {
 				) => Promise<unknown>
 			)(ctx, request);
 		};
-		return { rows, deliver };
+		return { rows, deliver, failOn };
 	}
 
 	it('keeps a rejection that was stamped before the request', async () => {
@@ -531,5 +533,74 @@ describe('bookings that Cal reports out of order', () => {
 			status: 'accepted',
 			attendees: [ben],
 		});
+	});
+
+	it('orders seat changes by seat rather than by booking', async () => {
+		const { rows, deliver } = store();
+		const seat = (
+			trigger: CalWebhookTrigger,
+			minute: number,
+			attendee: typeof ana,
+		) =>
+			deliver(trigger, `2026-08-01T11:0${minute}:00Z`, {
+				uid: 'a',
+				status: trigger === 'BOOKING_CANCELLED' ? 'CANCELLED' : 'ACCEPTED',
+				attendeeSeatId: attendee.name,
+				attendees: [attendee],
+			});
+		await deliver('BOOKING_TITLE_UPDATED', '2026-08-01T12:00:00Z', {
+			uid: 'a',
+			status: 'ACCEPTED',
+			title: 'Later title',
+		});
+		await seat('BOOKING_SEAT_ACCEPTED', 2, ben);
+		await seat('BOOKING_SEAT_ACCEPTED', 1, ana);
+		expect(rows.get('a')?.attendees).toEqual([ben, ana]);
+		await seat('BOOKING_CANCELLED', 4, ana);
+		await seat('BOOKING_SEAT_ACCEPTED', 3, ana);
+		expect(rows.get('a')).toMatchObject({
+			title: 'Later title',
+			status: 'accepted',
+			attendees: [ben],
+		});
+	});
+
+	it('keeps a full attendee list over an older seat change', async () => {
+		const { rows, deliver } = store();
+		await deliver('BOOKING_LOCATION_UPDATED', '2026-08-01T12:00:00Z', {
+			uid: 'a',
+			attendees: [ana, ben],
+		});
+		await deliver('BOOKING_CANCELLED', '2026-08-01T11:00:00Z', {
+			uid: 'a',
+			attendeeSeatId: 'seat-1',
+			attendees: [ana],
+		});
+		expect(rows.get('a')?.attendees).toEqual([ana, ben]);
+	});
+
+	it('stores the other bookings of an event when one fails', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		const { rows, deliver, failOn } = store();
+		failOn.add('old');
+		await deliver('BOOKING_RESCHEDULED', '2026-08-01T11:00:00Z', {
+			uid: 'new',
+			status: 'ACCEPTED',
+			rescheduleUid: 'old',
+		});
+		expect(rows.has('new')).toBe(true);
+		expect(warn).toHaveBeenLastCalledWith(
+			'Cal could not store 1 of 2 bookings from a webhook',
+		);
+		failOn.add('second');
+		await deliver('SEQUENCE_BOOKING_CREATED', '2026-08-01T11:00:00Z', {
+			segments: ['first', 'second', 'third'].map((uid) => ({
+				uid,
+				status: 'ACCEPTED',
+			})),
+		});
+		expect([...rows.keys()]).toEqual(['new', 'first', 'third']);
+		expect(warn).toHaveBeenCalledTimes(2);
+		warn.mockRestore();
 	});
 });

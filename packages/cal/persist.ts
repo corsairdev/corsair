@@ -134,15 +134,24 @@ type RosterChange = 'add' | 'update' | 'remove';
  * as they were, and so do the fields the event leaves out.
  */
 function mergeAttendees(
-	current: CalBooking['attendees'],
+	current: CalBooking | undefined,
 	incoming: unknown,
 	change: RosterChange,
-): CalBooking['attendees'] {
-	let merged = current;
+	eventTime: string | undefined,
+): Pick<CalBooking, 'attendees' | 'attendeeUpdatedAt'> {
+	let merged = current?.attendees;
+	let updatedAt = current?.attendeeUpdatedAt;
+	const time = timestamp(eventTime);
 	for (const value of Array.isArray(incoming) ? incoming : []) {
 		const attendee = asRecord(value);
 		const email = firstString([attendee?.email])?.toLowerCase();
 		if (!attendee || !email) continue;
+		const newest = Math.max(
+			timestamp(updatedAt?.[email]),
+			timestamp(current?.rosterUpdatedAt),
+		);
+		if (time && time <= newest) continue;
+		if (eventTime) updatedAt = { ...updatedAt, [email]: eventTime };
 		const known = merged?.some((other) => other.email.toLowerCase() === email);
 		const update = {
 			...withoutUndefined(attendee),
@@ -163,7 +172,7 @@ function mergeAttendees(
 				merged = [...(merged ?? []), ...parsed.data];
 		}
 	}
-	return merged;
+	return { attendees: merged, attendeeUpdatedAt: updatedAt };
 }
 
 async function storeBooking(
@@ -207,10 +216,16 @@ async function storeBooking(
 				record.rescheduleUid,
 			]);
 			const rescheduledToUid = firstString([record.rescheduledToUid]);
+			const seats = roster
+				? mergeAttendees(current, record.attendees, roster, eventTime)
+				: undefined;
 			if (stale) {
 				// A late event still adds what no later one repeats: that the
-				// booking ended, and the bookings a reschedule links it to.
+				// booking ended, the bookings a reschedule links it to, and its seat.
 				const kept = withoutUndefined({
+					...(seats?.attendeeUpdatedAt !== current.attendeeUpdatedAt
+						? seats
+						: {}),
 					rescheduledFromUid: current.rescheduledFromUid
 						? undefined
 						: rescheduledFromUid,
@@ -235,9 +250,12 @@ async function storeBooking(
 				duration: record.duration ?? record.length,
 				rescheduledFromUid,
 				rescheduledToUid,
-				attendees: roster
-					? mergeAttendees(current?.attendees, record.attendees, roster)
-					: record.attendees,
+				...(seats ?? {
+					attendees: record.attendees,
+					rosterUpdatedAt: Array.isArray(record.attendees)
+						? firstString([eventTime, record.updatedAt, record.createdAt])
+						: undefined,
+				}),
 				status: ended ? current?.status : status,
 			});
 			const stored = await db.upsertByEntityId(uid, {
@@ -259,6 +277,21 @@ async function storeBooking(
 	}
 }
 
+/** One booking failing to store must not keep the others from being stored. */
+async function storeEach(
+	writes: readonly Promise<string | undefined>[],
+): Promise<(string | undefined)[]> {
+	const results = await Promise.allSettled(writes);
+	const failed = results.filter(({ status }) => status === 'rejected').length;
+	if (failed)
+		console.warn(
+			`Cal could not store ${failed} of ${results.length} bookings from a webhook`,
+		);
+	return results.map((result) =>
+		result.status === 'fulfilled' ? result.value : undefined,
+	);
+}
+
 export async function persistCalBookingEvent(
 	ctx: CalContext,
 	trigger: string,
@@ -266,21 +299,22 @@ export async function persistCalBookingEvent(
 ): Promise<string | undefined> {
 	if (trigger === 'SEQUENCE_BOOKING_CREATED') {
 		const segments = asRecord(event.payload)?.segments;
-		if (Array.isArray(segments)) {
-			for (const value of segments) {
+		await storeEach(
+			(Array.isArray(segments) ? segments : []).flatMap((value) => {
 				const segment = asRecord(value);
-				if (segment)
-					await storeBooking(
-						ctx,
-						{
-							...segment,
-							uid: segment.uid ?? segment.bookingUid,
-							status: bookingStatus(segment.status),
-						},
-						firstString([event.createdAt]),
-					);
-			}
-		}
+				return segment
+					? storeBooking(
+							ctx,
+							{
+								...segment,
+								uid: segment.uid ?? segment.bookingUid,
+								status: bookingStatus(segment.status),
+							},
+							firstString([event.createdAt]),
+						)
+					: [];
+			}),
+		);
 		return undefined;
 	}
 	if (
@@ -358,9 +392,7 @@ export async function persistCalBookingEvent(
 			roster,
 		),
 	);
-	// One row failing to store must not keep the other from being stored.
-	await Promise.allSettled(writes);
-	return writes.at(-1);
+	return (await storeEach(writes)).at(-1);
 }
 
 function records(response: unknown, entity: Entity): Record<string, unknown>[] {
@@ -427,7 +459,9 @@ async function persistCachedEntity<T extends CachedEntity>(
 		const draft =
 			entity === 'webhooks'
 				? { ...row, eventTypeScope: scope ?? firstString([row.eventTypeId]) }
-				: row;
+				: entity === 'workflows'
+					? { ...row, trigger: asRecord(row.trigger)?.type ?? row.trigger }
+					: row;
 		const parsed = CalSchema.entities[entity].safeParse({
 			...existing?.data,
 			...(entity === 'contacts' && action === 'create'
