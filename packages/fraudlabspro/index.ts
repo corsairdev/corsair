@@ -134,7 +134,7 @@ export const fraudLabsProEndpointMeta = {
 	'orders.getResult': {
 		riskLevel: 'read',
 		description:
-			'Retrieve an existing order screening transaction result by FraudLabs Pro transaction ID or merchant order ID (paid plans only)',
+			'Retrieve an existing order screening transaction result by FraudLabs Pro transaction ID or merchant order ID',
 	},
 	'orders.feedback': {
 		riskLevel: 'write',
