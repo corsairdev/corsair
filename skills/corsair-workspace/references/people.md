@@ -1,8 +1,3 @@
----
-name: people
-description: Use when reading or writing people and companies in a Corsair repo's people/ and people/companies/ folders.
----
-
 # People and companies
 
 One file per person in `people/`, named for who it is: `people/jane-doe.md`. Companies live in
@@ -19,7 +14,3 @@ Fields, values and which are required: `schema.yaml` in the same folder as its `
 One file per company, named for it: `people/companies/acme.md`. People point here with `company`.
 
 Fields, values and which are required: `schema.yaml` in the same folder as its `skill.md`. `corsair commit` adds `type` and `id`.
-
-## References
-
-`/path` is a file in this repo (`/people/jane-doe`); `@plugin:id` is a record in a connected app (`@gmail:1849248`).

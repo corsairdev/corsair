@@ -1,6 +1,6 @@
 ---
-name: workspace
-description: Use first in any Corsair repo (a person's workspace kept by Corsair) for the layout, document format, branches, and what never goes in.
+name: corsair-workspace
+description: Use first in any Corsair repo (a person's workspace kept by Corsair): layout, document format, branches (including the corsair-agent rules), downloads, permissions.yaml shares, and what never goes in. Also use for automations (schedules, app events, webhooks, wake.ts), the inbox (approvals, questions, reviews), the daily log, memory, notifications, and people and companies.
 ---
 
 # How a Corsair repo works
@@ -23,7 +23,7 @@ A person's workspace, kept by Corsair. Everything is a file: markdown with front
 | `permissions.yaml` | who may see what; a share applies as soon as it is written |
 | `.corsair/` | Corsair's own types |
 
-Each typed folder has a `skill.md` (how to work there, pointing at a skill in this set) and a `schema.yaml` (the types of what is in it). Read the folder's skill before working in it. Anything outside the typed folders is free-form.
+Each typed folder has a `skill.md` (how to work there, pointing at a skill in this set) and a `schema.yaml` (the types of what is in it). Read the folder's reference below before working in it. Anything outside the typed folders is free-form.
 
 ## Documents
 
@@ -73,3 +73,14 @@ A person with a repo has no Files app. Their documents and downloads are in the 
 - Data copied out of a connected app: link it with an entity field instead.
 - Binary files (PDFs, decks, archives) in a commit. Upload them through Corsair.
 - Editing `permissions.yaml` to share something the person did not ask to share.
+
+## Working in a folder
+
+Read the matching reference before you read or write there.
+
+- `<space>/automations/`: [references/automations.md](references/automations.md)
+- `<space>/inbox/`: [references/inbox.md](references/inbox.md)
+- `<space>/log/`: [references/log.md](references/log.md)
+- `<space>/memory/`: [references/memory.md](references/memory.md)
+- `notifications/`: [references/notifications.md](references/notifications.md)
+- `<space>/people/` and `people/companies/`: [references/people.md](references/people.md)

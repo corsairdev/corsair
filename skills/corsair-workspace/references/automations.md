@@ -1,8 +1,3 @@
----
-name: automations
-description: Use when creating, changing or debugging an automation in a Corsair repo, for something that should run on a schedule, an app event, a webhook, or later.
----
-
 # Automations
 
 Each folder here is an automation: its `SKILL.md` (this exact name, capitals included; lower-case `skill.md` is the folder's guide) and the scripts it needs. One folder per automation, `<space>/automations/<name>/`. It runs with that
@@ -92,7 +87,3 @@ export const main = async (corsair, payload, step, repo) => {
 
 `corsair run <space>/<name>` tries it once now and prints what happened, and
 `corsair automations` lists every automation with its next wake and last run.
-
-## References
-
-`/path` is a file in this repo (`/people/jane-doe`); `@plugin:id` is a record in a connected app (`@gmail:1849248`).

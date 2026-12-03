@@ -1,8 +1,3 @@
----
-name: inbox
-description: Use when reading or writing the inbox of a Corsair repo (approvals, questions, reviews and notices waiting on the person).
----
-
 # Inbox
 
 Items waiting on the person, one file each in `inbox/`.
@@ -16,7 +11,3 @@ The person answers in Corsair or by editing the file: `status` becomes `approved
 item; never set `status` yourself.
 
 Fields, values and which are required: `schema.yaml` in the same folder as its `skill.md`. `corsair commit` adds `type` and `id`.
-
-## References
-
-`/path` is a file in this repo (`/people/jane-doe`); `@plugin:id` is a record in a connected app (`@gmail:1849248`).
