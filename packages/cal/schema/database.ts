@@ -4,6 +4,7 @@ export const CalBooking = z
 	.object({
 		id: z.number().optional(),
 		bookingId: z.number().optional(),
+		webhookUpdatedAt: z.string().optional(),
 		uid: z.string(),
 		title: z.string().optional(),
 		description: z.string().nullable().optional(),
@@ -21,6 +22,7 @@ export const CalBooking = z
 		updatedAt: z.string().nullable().optional(),
 		cancellationReason: z.string().nullable().optional(),
 		reschedulingReason: z.string().nullable().optional(),
+		rescheduledFromUid: z.string().nullish(),
 		attendees: z
 			.array(
 				z
@@ -50,3 +52,82 @@ export const CalBooking = z
 	.loose();
 
 export type CalBooking = z.infer<typeof CalBooking>;
+
+const id = z.union([z.string(), z.number()]);
+const record = z.object({
+	id: id.optional(),
+	uid: z.string().optional(),
+	uuid: z.string().optional(),
+	name: z.string().nullish(),
+	createdAt: z.string().nullish(),
+	updatedAt: z.string().nullish(),
+});
+
+export const CalEventType = record.extend({
+	slug: z.string().optional(),
+	title: z.string().optional(),
+	lengthInMinutes: z.number().optional(),
+	teamId: id.nullish(),
+	hidden: z.boolean().optional(),
+});
+
+export const CalSchedule = record.extend({
+	timeZone: z.string().optional(),
+	isDefault: z.boolean().optional(),
+	availability: z
+		.array(
+			z.object({
+				days: z.array(z.string()).optional(),
+				startTime: z.string().optional(),
+				endTime: z.string().optional(),
+			}),
+		)
+		.optional(),
+});
+
+export const CalWebhookSubscription = record.extend({
+	subscriberUrl: z.string().optional(),
+	active: z.boolean().optional(),
+	triggers: z.array(z.string()).optional(),
+	version: z.string().optional(),
+	eventTypeScope: z.string().optional(),
+});
+
+export const CalTeam = record.extend({
+	slug: z.string().nullish(),
+	parentId: id.nullish(),
+});
+
+export const CalContact = record.extend({
+	email: z.string().optional(),
+});
+
+export const CalEvent = record.extend({
+	title: z.string().optional(),
+	slug: z.string().nullish(),
+	status: z.string().optional(),
+	start: z.string().nullish(),
+	end: z.string().nullish(),
+	startTime: z.string().nullish(),
+	endTime: z.string().nullish(),
+});
+
+export const CalWorkflow = record.extend({
+	active: z.boolean().optional(),
+	trigger: z.string().optional(),
+});
+
+export const CalRoutingForm = record.extend({
+	description: z.string().nullish(),
+});
+
+export const CalOutOfOffice = record.extend({
+	start: z.string().optional(),
+	end: z.string().optional(),
+	timeZone: z.string().optional(),
+});
+
+export const CalEventTypeSequence = record.extend({
+	slug: z.string().optional(),
+	title: z.string().optional(),
+});

@@ -1,0 +1,352 @@
+import { asRecord, firstString } from 'corsair/core';
+import type { z } from 'zod';
+import type { CalContext } from './index';
+import { CalSchema } from './schema';
+import { CalBooking } from './schema/database';
+
+type Entity = keyof typeof CalSchema.entities;
+type CachedEntity = Exclude<Entity, 'bookings'>;
+
+const deletedId: Record<CachedEntity, readonly string[]> = {
+	eventTypes: ['eventTypeId'],
+	schedules: ['scheduleId'],
+	webhooks: ['webhookId'],
+	teams: ['teamId'],
+	contacts: ['id'],
+	events: ['uuid'],
+	workflows: ['workflowId'],
+	routingForms: ['routingFormId'],
+	outOfOffice: ['oooId', 'outOfOfficeId', 'id'],
+	eventTypeSequences: ['uid'],
+};
+
+const entityGroups: Record<string, Entity> = {
+	bookings: 'bookings',
+	teamBookings: 'bookings',
+	orgBookings: 'bookings',
+	orgTeamBookings: 'bookings',
+	orgUserBookings: 'bookings',
+	eventTypes: 'eventTypes',
+	teamEventTypes: 'eventTypes',
+	orgTeamEventTypes: 'eventTypes',
+	schedules: 'schedules',
+	orgSchedules: 'schedules',
+	teamSchedules: 'schedules',
+	orgTeamSchedules: 'schedules',
+	orgUserSchedules: 'schedules',
+	orgTeamUserSchedules: 'schedules',
+	webhooks: 'webhooks',
+	orgWebhooks: 'webhooks',
+	eventTypeWebhooks: 'webhooks',
+	teamEventTypeWebhooks: 'webhooks',
+	teams: 'teams',
+	orgTeams: 'teams',
+	contacts: 'contacts',
+	events: 'events',
+	teamEvents: 'events',
+	workflows: 'workflows',
+	orgTeamWorkflows: 'workflows',
+	routingForms: 'routingForms',
+	orgRoutingForms: 'routingForms',
+	orgTeamRoutingForms: 'routingForms',
+	outOfOffice: 'outOfOffice',
+	teamUserOutOfOffice: 'outOfOffice',
+	orgUserOutOfOffice: 'outOfOffice',
+	eventTypeSequences: 'eventTypeSequences',
+	orgTeamEventTypeSequences: 'eventTypeSequences',
+};
+
+const resourceActions = new Set([
+	'list',
+	'get',
+	'create',
+	'update',
+	'delete',
+	'listAll',
+	'listMine',
+	'getDefault',
+	'getBySeat',
+	'duplicate',
+	'publish',
+	'cancel',
+	'confirm',
+	'decline',
+	'reschedule',
+	'updateLocation',
+	'reassign',
+	'reassignToHost',
+	'markAbsent',
+	'listForRoutingForms',
+	'createForRoutingForms',
+	'getForRoutingForms',
+	'updateForRoutingForms',
+	'deleteForRoutingForms',
+	'deleteAll',
+]);
+
+const cacheBookingFields = CalBooking.strip().omit({
+	metadata: true,
+	attendees: true,
+	hosts: true,
+});
+const statusByTrigger: Record<string, string> = {
+	BOOKING_CREATED: 'accepted',
+	BOOKING_REQUESTED: 'pending',
+	BOOKING_REJECTED: 'rejected',
+	BOOKING_CANCELLED: 'cancelled',
+	BOOKING_RESCHEDULED: 'accepted',
+	BOOKING_PAID: 'accepted',
+};
+
+const inFlightBookings = new Map<string, Promise<unknown>>();
+
+function timestamp(value: unknown): number {
+	return typeof value === 'string' ? Date.parse(value) || 0 : 0;
+}
+
+function bookingStatus(value: unknown): string | undefined {
+	if (typeof value !== 'string') return undefined;
+	return value.toLowerCase();
+}
+
+function withoutUndefined(
+	record: Record<string, unknown>,
+): Record<string, unknown> {
+	return Object.fromEntries(
+		Object.entries(record).filter(([, value]) => value !== undefined),
+	);
+}
+
+function safeBookingFields(record: Record<string, unknown>) {
+	// Booking metadata may be arbitrarily shaped. The cache keeps the
+	// scheduling fields and omits free-form input and attendee details.
+	const safe: Record<string, unknown> = {};
+	for (const [key, field] of Object.entries(cacheBookingFields.shape)) {
+		const parsed = field.safeParse(record[key]);
+		if (parsed.success && parsed.data !== undefined) safe[key] = parsed.data;
+	}
+	return safe;
+}
+
+async function storeBooking(
+	ctx: CalContext,
+	record: Record<string, unknown>,
+	eventTime?: string,
+): Promise<string | undefined> {
+	if (!ctx.database) return undefined;
+	const db = ctx.db.bookings;
+	const uid = typeof record.uid === 'string' ? record.uid : undefined;
+	if (!db || !uid) return undefined;
+	const account = await ctx.$getAccountId();
+	const lockKey = JSON.stringify([account, uid]);
+	const previous = inFlightBookings.get(lockKey);
+	const write = (previous ?? Promise.resolve())
+		.catch(() => undefined)
+		.then(async () => {
+			const existing = await db.findByEntityId(uid);
+			const current = existing?.data;
+			const incomingTime = timestamp(
+				eventTime ?? record.updatedAt ?? record.createdAt,
+			);
+			const newest = Math.max(
+				timestamp(current?.webhookUpdatedAt),
+				timestamp(current?.updatedAt),
+			);
+			if (current && incomingTime < newest) return existing?.id;
+			if (
+				eventTime &&
+				current?.webhookUpdatedAt &&
+				incomingTime <= timestamp(current.webhookUpdatedAt)
+			)
+				return existing?.id;
+			const booking = safeBookingFields({
+				...record,
+				uid,
+				id: record.id ?? record.bookingId,
+				start: record.start ?? record.startTime,
+				end: record.end ?? record.endTime,
+				duration: record.duration ?? record.length,
+				rescheduledFromUid: record.rescheduledFromUid ?? record.rescheduleUid,
+				status: bookingStatus(record.status),
+			});
+			const stored = await db.upsertByEntityId(uid, {
+				...(current ? safeBookingFields(current) : {}),
+				...withoutUndefined(booking),
+				uid,
+				...(eventTime
+					? { webhookUpdatedAt: eventTime, updatedAt: eventTime }
+					: {}),
+			});
+			return stored.id;
+		});
+	inFlightBookings.set(lockKey, write);
+	try {
+		return await write;
+	} finally {
+		if (inFlightBookings.get(lockKey) === write)
+			inFlightBookings.delete(lockKey);
+	}
+}
+
+export async function persistCalBookingEvent(
+	ctx: CalContext,
+	trigger: string,
+	event: Record<string, unknown>,
+): Promise<string | undefined> {
+	if (trigger === 'SEQUENCE_BOOKING_CREATED') {
+		const segments = asRecord(event.payload)?.segments;
+		if (Array.isArray(segments)) {
+			for (const value of segments) {
+				const segment = asRecord(value);
+				if (segment)
+					await storeBooking(
+						ctx,
+						{
+							...segment,
+							uid: segment.uid ?? segment.bookingUid,
+							status: bookingStatus(segment.status),
+						},
+						firstString([event.createdAt]),
+					);
+			}
+		}
+		return undefined;
+	}
+	if (
+		!(
+			trigger.startsWith('BOOKING_') ||
+			trigger.startsWith('MEETING_') ||
+			trigger === 'INSTANT_MEETING_ACCEPTED'
+		)
+	)
+		return undefined;
+	const payload = asRecord(event.payload) ?? event;
+	// Seat-level updates carry only one attendee. The booking status supplied
+	// in the payload is still authoritative for that booking.
+	const status = bookingStatus(payload.status) ?? statusByTrigger[trigger];
+	const time =
+		trigger === 'MEETING_STARTED'
+			? firstString([payload.updatedAt, payload.startTime, event.createdAt])
+			: trigger === 'MEETING_ENDED'
+				? firstString([payload.updatedAt, payload.endTime, event.createdAt])
+				: firstString([event.createdAt, payload.updatedAt]);
+	return storeBooking(
+		ctx,
+		{
+			...payload,
+			uid: payload.uid ?? payload.bookingUid,
+			createdAt:
+				payload.createdAt ??
+				(trigger === 'BOOKING_CREATED' ? event.createdAt : undefined),
+			status,
+		},
+		time,
+	);
+}
+
+function records(response: unknown, entity: Entity): Record<string, unknown>[] {
+	const root = asRecord(response);
+	const data = root && Object.hasOwn(root, 'data') ? root.data : response;
+	const envelope = asRecord(data);
+	const collection = entity === 'eventTypeSequences' ? 'sequences' : entity;
+	const list = Array.isArray(data)
+		? data
+		: (envelope?.[collection] ?? envelope?.items);
+	const values = Array.isArray(list) ? list : [data];
+	return values.flatMap((value) => {
+		const record = asRecord(value);
+		return record ? [record] : [];
+	});
+}
+
+async function persistCachedEntity<T extends CachedEntity>(
+	ctx: CalContext,
+	entity: T,
+	action: string,
+	input: Record<string, unknown>,
+	response: unknown,
+) {
+	const db = ctx.db[entity];
+	if (!db) return;
+	const rows = records(response, entity);
+	const scope = firstString([input.eventTypeId]);
+	if (action === 'deleteAll' && entity === 'webhooks' && scope) {
+		const matches = await ctx.db.webhooks?.search({
+			data: { eventTypeScope: scope },
+		});
+		for (const match of matches ?? [])
+			await db.deleteByEntityId(match.entity_id);
+		return;
+	}
+	if (action === 'delete' || action === 'deleteForRoutingForms') {
+		const id = firstString(deletedId[entity].map((key) => input[key]));
+		const deleteId = firstString([
+			rows[0]?.id,
+			rows[0]?.uuid,
+			rows[0]?.uid,
+			id,
+		]);
+		for (const candidate of new Set([id, deleteId])) {
+			if (candidate) await db.deleteByEntityId(candidate);
+		}
+		return;
+	}
+	for (const row of rows) {
+		const email =
+			entity === 'contacts' && typeof row.email === 'string'
+				? row.email
+				: undefined;
+		const draftContactKey = email ? `email:${email.toLowerCase()}` : undefined;
+		const key =
+			firstString(
+				entity === 'events'
+					? [row.uuid, row.uid, row.id]
+					: [row.id, row.uid, row.uuid],
+			) ?? draftContactKey;
+		if (!key) continue;
+		const existing = await db.findByEntityId(key);
+		const draft =
+			entity === 'webhooks'
+				? { ...row, eventTypeScope: scope ?? firstString([row.eventTypeId]) }
+				: row;
+		const parsed = CalSchema.entities[entity].safeParse({
+			...existing?.data,
+			...(entity === 'contacts' && action === 'create'
+				? { name: input.name }
+				: {}),
+			...withoutUndefined(draft),
+		});
+		if (parsed.success) {
+			await db.upsertByEntityId(
+				key,
+				parsed.data as z.input<(typeof CalSchema.entities)[T]>,
+			);
+			if (draftContactKey && key !== draftContactKey)
+				await db.deleteByEntityId(draftContactKey);
+		}
+	}
+}
+
+export async function persistCalResponse(
+	ctx: CalContext,
+	id: string,
+	input: Record<string, unknown>,
+	response: unknown,
+) {
+	const [group, action] = id.split('.');
+	if (!ctx.database || !group || !action) return;
+	const entity = entityGroups[group];
+	if (!entity || !resourceActions.has(action) || !ctx.db?.[entity]) return;
+	if (asRecord(response)?.status === 'error') return;
+	// The API call already succeeded. A local cache error must never cause
+	// core to retry the request or print provider data.
+	try {
+		if (entity === 'bookings') {
+			for (const row of records(response, entity)) await storeBooking(ctx, row);
+		} else {
+			await persistCachedEntity(ctx, entity, action, input, response);
+		}
+	} catch {
+		console.warn(`Cal could not update the ${entity} cache`);
+	}
+}

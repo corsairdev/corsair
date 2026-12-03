@@ -1,0 +1,248 @@
+import { createHmac } from 'node:crypto';
+import type { RawWebhookRequest, WebhookRequest } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
+import type { CalContext } from '../index';
+import { cal } from '../index';
+import { calWebhooksNested } from './index';
+import { matchCalTenantWebhook } from './tenant-matcher';
+import type { CalWebhookTrigger } from './triggers';
+import { calWebhookTriggers } from './triggers';
+import type { CalWebhookEvent } from './types';
+import { calWebhookSchema, createCalMatch } from './types';
+
+const secret = 'fixture-webhook-secret';
+const date = '2026-08-01T10:00:00Z';
+const time = '2026-08-02T10:00:00Z';
+const endpointGroups = Object.values(calWebhooksNested).flatMap((group) =>
+	Object.values(group),
+);
+
+function delivery(
+	trigger: CalWebhookTrigger,
+	version = '2021-10-20',
+): Record<string, unknown> {
+	if (trigger === 'PING') return { triggerEvent: trigger };
+	if (trigger === 'MEETING_STARTED' || trigger === 'MEETING_ENDED') {
+		return {
+			triggerEvent: trigger,
+			createdAt: date,
+			uid: 'fixture',
+			userId: 15,
+			startTime: time,
+			status: 'ACCEPTED',
+		};
+	}
+	if (trigger.startsWith('CAL_EVENT_REGISTRATION_')) {
+		return {
+			triggerEvent: trigger,
+			createdAt: date,
+			payload: {
+				eventId: 'delivery',
+				calEvent: { uid: 'event' },
+				registration: { uid: 'registration', status: 'CONFIRMED' },
+			},
+		};
+	}
+	const payload = trigger.startsWith('BOOKING_')
+		? {
+				uid: 'fixture',
+				startTime: time,
+				status: 'ACCEPTED',
+				...(version === '2026-07-27' &&
+				[
+					'BOOKING_CREATED',
+					'BOOKING_RESCHEDULED',
+					'BOOKING_CANCELLED',
+					'BOOKING_SEAT_ACCEPTED',
+					'BOOKING_PAID',
+				].includes(trigger)
+					? {
+							attendeeIcsContent: 'BEGIN:VCALENDAR',
+							organizerIcsContent: 'BEGIN:VCALENDAR',
+						}
+					: {}),
+			}
+		: {};
+	return { triggerEvent: trigger, createdAt: date, payload };
+}
+
+function signed(payload: Record<string, unknown>, version?: string) {
+	const rawBody = JSON.stringify(payload);
+	const headers = {
+		'x-cal-signature-256': createHmac('sha256', secret)
+			.update(rawBody)
+			.digest('hex'),
+		'x-cal-webhook-version': version,
+	};
+	return { payload, rawBody, headers };
+}
+
+const basicContext = { db: {}, key: secret } as CalContext;
+
+describe.each(['2021-10-20', '2026-07-27'])('webhooks %s', (version) => {
+	it.each(calWebhookTriggers)('matches and verifies %s', async (trigger) => {
+		const payload = delivery(trigger, version);
+		const request = signed(payload, version);
+		const raw: RawWebhookRequest = {
+			body: request.rawBody,
+			headers: request.headers,
+		};
+		const handlers = endpointGroups.filter((endpoint) => endpoint.match(raw));
+		expect(handlers).toHaveLength(1);
+		const event = calWebhookSchema(trigger).parse(payload);
+		const handler = handlers[0]?.handler as (
+			ctx: CalContext,
+			request: WebhookRequest<CalWebhookEvent<CalWebhookTrigger>>,
+		) => Promise<unknown>;
+		await expect(
+			handler(basicContext, { ...request, payload: event }),
+		).resolves.toMatchObject({ success: true, data: payload });
+		await expect(
+			handler(basicContext, {
+				...request,
+				payload: event,
+				headers: {
+					...request.headers,
+					'x-cal-signature-256': 'no-secret-provided',
+				},
+			}),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+	});
+});
+
+it('handles invalid JSON in both matchers and resolves a tenant from either envelope', () => {
+	const headers = {};
+	for (const body of ['{', 'null', null, [], 1]) {
+		expect(createCalMatch('BOOKING_CREATED')({ body, headers })).toBe(false);
+		expect(matchCalTenantWebhook({ body, headers })).toBeNull();
+	}
+	expect(
+		matchCalTenantWebhook({
+			headers,
+			body: JSON.stringify({
+				triggerEvent: 'BOOKING_CREATED',
+				payload: { organizer: { id: 12 }, organizationId: 50 },
+			}),
+		}),
+	).toEqual({ linkType: 'organization_id', externalId: '50' });
+	expect(
+		matchCalTenantWebhook({
+			headers,
+			body: { triggerEvent: 'MEETING_ENDED', userId: 12, uid: 'booking' },
+		}),
+	).toEqual({ linkType: 'user_id', externalId: '12' });
+});
+
+it('uses the signed bytes to validate the event and rejects mutated bytes', async () => {
+	const request = signed(delivery('BOOKING_CREATED'));
+	const event = calWebhookSchema('BOOKING_CREATED').parse(request.payload);
+	const handler = calWebhooksNested.bookings.bookingCreated.handler;
+	await expect(
+		handler(basicContext, {
+			...request,
+			payload: event,
+			rawBody: `${request.rawBody} `,
+		}),
+	).resolves.toMatchObject({ success: false, statusCode: 401 });
+	const wrong = signed(delivery('BOOKING_CANCELLED'));
+	await expect(
+		handler(basicContext, { ...wrong, payload: event }),
+	).resolves.toMatchObject({ success: false, statusCode: 400 });
+});
+
+it('persists the latest booking event and maps flat times and status', async () => {
+	let data: Record<string, unknown> | undefined;
+	const upsertByEntityId = jest.fn(
+		async (_uid: string, value: Record<string, unknown>) => {
+			data = value;
+			return { id: 'corsair-row' };
+		},
+	);
+	const ctx = {
+		database: {},
+		db: {
+			bookings: {
+				findByEntityId: async () => (data ? { id: 'corsair-row', data } : null),
+				upsertByEntityId,
+			},
+		},
+		key: secret,
+		$getAccountId: async () => 'tenant-cal-account',
+	} as unknown as CalContext;
+	const newer = signed({
+		triggerEvent: 'BOOKING_CANCELLED',
+		createdAt: '2026-08-01T12:00:00Z',
+		payload: {
+			uid: 'fixture',
+			status: 'CANCELLED',
+			startTime: time,
+			endTime: '2026-08-02T11:00:00Z',
+			metadata: { verificationCode: 'redacted' },
+		},
+	});
+	const older = signed(delivery('BOOKING_CREATED'));
+	const handlers = calWebhooksNested.bookings;
+	await Promise.all([
+		handlers.bookingCancelled.handler(ctx, {
+			...newer,
+			payload: calWebhookSchema('BOOKING_CANCELLED').parse(newer.payload),
+		}),
+		handlers.bookingCreated.handler(ctx, {
+			...older,
+			payload: calWebhookSchema('BOOKING_CREATED').parse(older.payload),
+		}),
+	]);
+	expect(upsertByEntityId).toHaveBeenCalledTimes(1);
+	expect(data).toMatchObject({
+		uid: 'fixture',
+		status: 'cancelled',
+		start: time,
+		end: '2026-08-02T11:00:00Z',
+		webhookUpdatedAt: '2026-08-01T12:00:00Z',
+	});
+	expect(data).not.toHaveProperty('metadata');
+
+	const flat = signed({
+		...delivery('MEETING_ENDED'),
+		uid: 'second',
+		endTime: '2026-08-02T11:00:00Z',
+	});
+	data = undefined;
+	await handlers.meetingEnded.handler(ctx, {
+		...flat,
+		payload: calWebhookSchema('MEETING_ENDED').parse(flat.payload),
+	});
+	expect(upsertByEntityId).toHaveBeenLastCalledWith(
+		'second',
+		expect.objectContaining({
+			start: time,
+			end: '2026-08-02T11:00:00Z',
+			status: 'accepted',
+		}),
+	);
+});
+
+describe('published Cal webhook examples', () => {
+	const fixtures: {
+		trigger: string;
+		body: unknown;
+	}[] = require('./example-fixtures.json');
+
+	it.each(fixtures)('parses $trigger', ({ trigger, body }) => {
+		expect(
+			calWebhookSchema(trigger as CalWebhookTrigger).safeParse(body),
+		).toMatchObject({ success: true });
+	});
+});
+
+it('acknowledges a signed booking through the bound webhook without a database', async () => {
+	const corsair = createCorsair({ plugins: [cal({ webhookSecret: secret })] });
+	const request = signed(delivery('BOOKING_CREATED'));
+	const payload = calWebhookSchema('BOOKING_CREATED').parse(request.payload);
+	await expect(
+		corsair.cal.webhooks.bookings.bookingCreated.handler({
+			...request,
+			payload,
+		}),
+	).resolves.toMatchObject({ success: true, data: payload });
+});
