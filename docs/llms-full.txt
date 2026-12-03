@@ -8650,6 +8650,13 @@ model CorsairPermission {
 }
 ```
 
+These steps are for Prisma 7. Pin the version when you install it, because Prisma 8 has different commands:
+
+```bash
+npm install --save-dev prisma@7
+npm install @prisma/client@7 @prisma/adapter-pg@7
+```
+
 Then run the migration and regenerate the client. Prisma 7 no longer does that as part of `migrate dev`:
 
 ```bash
@@ -8816,9 +8823,11 @@ export const corsair = createCorsair({
 
 **Drizzle / Prisma**
 
-Define the six Corsair tables in your ORM schema (see migration tabs above), run your normal migrations, and pass the **underlying connection** to Corsair, not the ORM client:
+Define the five Corsair tables in your ORM schema (see migration tabs above), run your normal migrations, and pass the **underlying connection** to Corsair, not the ORM client:
 
 ```ts
+import { PrismaPg } from '@prisma/adapter-pg'; // Prisma only
+
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 export const corsair = createCorsair({ database: pool, ... });
