@@ -80,7 +80,11 @@ function sample(schema: OpenApiSchema, response = false, index = 0): unknown {
 	if (schema.type === 'null') return null;
 	if (schema.type === 'object' || schema.properties) {
 		const props = schema.properties ?? {};
-		const required = schema.required ?? [];
+		const required = [...(schema.required ?? [])];
+		for (const key of Object.keys(props)) {
+			if (required.length >= (schema.minProperties ?? 0)) break;
+			if (!required.includes(key)) required.push(key);
+		}
 		return Object.fromEntries(
 			Object.entries(props)
 				.filter(([key]) => required.includes(key))

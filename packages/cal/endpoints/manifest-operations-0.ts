@@ -4306,22 +4306,11 @@ export const operationData0: Record<string, () => CalOperation> = {
 						minProperties: 2,
 						required: ['slug'],
 						properties: {
-							slug: {
-								type: 'string',
-								description: "Only allowed value is 'name'.",
-							},
-							variant: {
-								type: 'string',
-								description:
-									"Only allowed value is 'fullName'. Used for having a single booking field for the attendee's full name.",
-							},
+							slug: { type: 'string', description: 'The field to change.' },
+							variant: { type: 'string' },
 							label: { type: 'string' },
 							placeholder: { type: 'string' },
-							disableOnPrefill: {
-								type: 'boolean',
-								description:
-									'Disable this booking field if the URL contains query parameter with key equal to the slug and prefill it with the provided value. For example, if URL contains query parameter `&name=bob`, the name field will be prefilled with this value and disabled.',
-							},
+							disableOnPrefill: { type: 'boolean' },
 							firstNameLabel: { type: 'string' },
 							firstNamePlaceholder: { type: 'string' },
 							lastNameLabel: { type: 'string' },
@@ -4331,11 +4320,7 @@ export const operationData0: Record<string, () => CalOperation> = {
 								description:
 									'Whether the last name sub-field is required. The first name sub-field is always required and cannot be configured.',
 							},
-							required: {
-								type: 'boolean',
-								description:
-									'To enable phone-only bookings, set this to false and hidden to true, then pass an attendeePhoneNumber default booking field with required: true and hidden: false.',
-							},
+							required: { type: 'boolean' },
 							hidden: {
 								type: 'boolean',
 								description:
