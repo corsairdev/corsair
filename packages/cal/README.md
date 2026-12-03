@@ -25,8 +25,8 @@ This plugin exposes 419 operations from the Cal.com API v2 snapshot. It omits th
 | `allowlists.get` | `cal.api.allowlists.get` | `read` | Get the Cal.com IP allowlist of one service. |
 | `allowlists.list` | `cal.api.allowlists.list` | `read` | Get the Cal.com IP allowlists. Returns the IPv4 ranges Cal.com sends traffic from and receives traffic on, keyed by service. Poll this endpoint instead of hard-coding addresses, because they can change. |
 | `bookingAttendees.add` | `cal.api.bookingAttendees.add` | `destructive` | Add an attendee and send their booking invitation. |
-| `bookingAttendees.get` | `cal.api.bookingAttendees.get` | `read` | Get a specific attendee for a booking. Retrieve a specific attendee by their ID for a booking identified by its UID. Without it, the request will fail with a 404 error. |
-| `bookingAttendees.list` | `cal.api.bookingAttendees.list` | `read` | Get all attendees for a booking. Retrieve all attendees for a specific booking by its UID. Without it, the request will fail with a 404 error. |
+| `bookingAttendees.get` | `cal.api.bookingAttendees.get` | `read` | Get a specific attendee for a booking. Retrieve a specific attendee by their ID for a booking identified by its UID. |
+| `bookingAttendees.list` | `cal.api.bookingAttendees.list` | `read` | Get all attendees for a booking. Retrieve all attendees for a specific booking by its UID. |
 | `bookingEmailVerification.checkRequired` | `cal.api.bookingEmailVerification.checkRequired` | `read` | Check if email verification is required. Checks whether email verification is required for the given email. Returns true if verification is needed. |
 | `bookingEmailVerification.sendCode` | `cal.api.bookingEmailVerification.sendCode` | `destructive` | Email a one-time verification code to the address making a booking. |
 | `bookingEmailVerification.verifyCode` | `cal.api.bookingEmailVerification.verifyCode` | `write` | Verify email with code. Verifies an email address using the one-time code that was previously sent. |

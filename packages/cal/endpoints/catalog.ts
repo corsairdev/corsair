@@ -1294,12 +1294,12 @@ export const calEndpointMeta = {
 	},
 	'bookingAttendees.get': {
 		description:
-			'Get a specific attendee for a booking. Retrieve a specific attendee by their ID for a booking identified by its UID. Without it, the request will fail with a 404 error.',
+			'Get a specific attendee for a booking. Retrieve a specific attendee by their ID for a booking identified by its UID.',
 		riskLevel: 'read',
 	},
 	'bookingAttendees.list': {
 		description:
-			'Get all attendees for a booking. Retrieve all attendees for a specific booking by its UID. Without it, the request will fail with a 404 error.',
+			'Get all attendees for a booking. Retrieve all attendees for a specific booking by its UID.',
 		riskLevel: 'read',
 	},
 	'bookingEmailVerification.checkRequired': {
