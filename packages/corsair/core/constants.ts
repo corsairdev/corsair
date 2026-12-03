@@ -707,6 +707,7 @@ export const BaseProviders = [
 	'sitespeakai',
 	'slack',
 	'slackbot',
+	'slite',
 	'smsalert',
 	'smtp2go',
 	'snapchat',
@@ -1567,6 +1568,7 @@ export const ProviderDisplayNames = {
 	sitespeakai: 'SiteSpeakAI',
 	slack: 'Slack',
 	slackbot: 'Slackbot',
+	slite: 'Slite',
 	smsalert: 'SMS Alert',
 	smtp2go: 'SMTP2GO',
 	snapchat: 'Snapchat',
@@ -2434,6 +2436,7 @@ export type AllProviders =
 	| 'sitespeakai'
 	| 'slack'
 	| 'slackbot'
+	| 'slite'
 	| 'smsalert'
 	| 'smtp2go'
 	| 'snapchat'

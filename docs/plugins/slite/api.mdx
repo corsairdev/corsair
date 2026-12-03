@@ -1,0 +1,712 @@
+---
+title: "Slite API reference"
+sidebarTitle: "API"
+description: "API reference for the Slite plugin in Corsair: every `slite.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### me
+
+`account.me`
+
+Get the authenticated user. Email addresses are not stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.slite.api.account.me({});
+```
+
+**Input:** _empty object_
+
+GET /me
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Ask
+
+### question
+
+`ask.question`
+
+Ask a question. The answer is not stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.slite.api.ask.question({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question` | `string` | Yes | — |
+| `parentNoteId` | `string` | No | — |
+
+GET /ask
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Groups
+
+### search
+
+`groups.search`
+
+Search groups by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.slite.api.groups.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+
+GET /groups
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notes
+
+### archive
+
+`notes.archive`
+
+Archive or unarchive a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.slite.api.notes.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `body` | `Record<string, any>` | No | — |
+
+PUT /notes/&#123;note_id&#125;/archived
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### children
+
+`notes.children`
+
+List child notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.slite.api.notes.children({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+GET /notes/&#123;note_id&#125;/children
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`notes.create`
+
+Create a note. Note content is not stored.
+
+**Risk:** `write`
+
+```ts
+await corsair.slite.api.notes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, any>` | No | — |
+
+POST /notes
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Delete a note and its children.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slite.api.notes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+DELETE /notes/&#123;note_id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### flagOutdated
+
+`notes.flagOutdated`
+
+Flag a note as outdated.
+
+**Risk:** `write`
+
+```ts
+await corsair.slite.api.notes.flagOutdated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `body` | `Record<string, any>` | No | — |
+
+PUT /notes/&#123;note_id&#125;/flag-as-outdated
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`notes.get`
+
+Get a note by id. Note content is not stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.slite.api.notes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `format` | `string` | No | — |
+
+GET /notes/&#123;note_id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`notes.list`
+
+List notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.slite.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerId` | `string` | No | — |
+
+GET /notes
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### owner
+
+`notes.owner`
+
+Change the owner of a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.slite.api.notes.owner({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `body` | `Record<string, any>` | No | — |
+
+PUT /notes/&#123;note_id&#125;/owner
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`notes.search`
+
+Search notes. Note content is not stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.slite.api.notes.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+
+GET /search-notes
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### tile
+
+`notes.tile`
+
+Update a tile. Tile content is not stored.
+
+**Risk:** `write`
+
+```ts
+await corsair.slite.api.notes.tile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `tile_id` | `string` | Yes | — |
+| `body` | `Record<string, any>` | No | — |
+
+PUT /notes/&#123;note_id&#125;/tiles/&#123;tile_id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`notes.update`
+
+Update a note. Note content is not stored.
+
+**Risk:** `write`
+
+```ts
+await corsair.slite.api.notes.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `body` | `Record<string, any>` | No | — |
+
+PUT /notes/&#123;note_id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verify
+
+`notes.verify`
+
+Verify a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.slite.api.notes.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `body` | `Record<string, any>` | No | — |
+
+PUT /notes/&#123;note_id&#125;/verify
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### search
+
+`users.search`
+
+Search users. Email addresses are not stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.slite.api.users.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+
+GET /users
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
