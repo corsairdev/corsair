@@ -84,11 +84,6 @@ const resourceActions = new Set([
 	'deleteAll',
 ]);
 
-const cacheBookingFields = CalBooking.strip().omit({
-	metadata: true,
-	attendees: true,
-	hosts: true,
-});
 const statusByTrigger: Record<string, string> = {
 	BOOKING_CREATED: 'accepted',
 	BOOKING_REQUESTED: 'pending',
@@ -97,6 +92,10 @@ const statusByTrigger: Record<string, string> = {
 	BOOKING_RESCHEDULED: 'accepted',
 	BOOKING_PAID: 'accepted',
 };
+
+// A booking never leaves these. Cal stamps `createdAt` when it builds a
+// delivery, so a BOOKING_REQUESTED can be stamped after its BOOKING_REJECTED.
+const finalStatuses = new Set(['cancelled', 'rejected']);
 
 const inFlightBookings = new Map<string, Promise<unknown>>();
 
@@ -118,10 +117,10 @@ function withoutUndefined(
 }
 
 function safeBookingFields(record: Record<string, unknown>) {
-	// Booking metadata may be arbitrarily shaped. The cache keeps the
-	// scheduling fields and omits free-form input and attendee details.
+	// Fields are checked one by one, so an unexpected shape in one of them
+	// leaves the rest of the booking stored.
 	const safe: Record<string, unknown> = {};
-	for (const [key, field] of Object.entries(cacheBookingFields.shape)) {
+	for (const [key, field] of Object.entries(CalBooking.shape)) {
 		const parsed = field.safeParse(record[key]);
 		if (parsed.success && parsed.data !== undefined) safe[key] = parsed.data;
 	}
@@ -152,13 +151,23 @@ async function storeBooking(
 				timestamp(current?.webhookUpdatedAt),
 				timestamp(current?.updatedAt),
 			);
-			if (current && incomingTime < newest) return existing?.id;
-			if (
-				eventTime &&
-				current?.webhookUpdatedAt &&
-				incomingTime <= timestamp(current.webhookUpdatedAt)
-			)
-				return existing?.id;
+			const status = bookingStatus(record.status);
+			const ended =
+				eventTime !== undefined &&
+				current?.status !== undefined &&
+				finalStatuses.has(current.status);
+			const stale =
+				current &&
+				(incomingTime < newest ||
+					(eventTime &&
+						current.webhookUpdatedAt &&
+						incomingTime <= timestamp(current.webhookUpdatedAt)));
+			if (stale) {
+				if (!eventTime || ended || !status || !finalStatuses.has(status))
+					return existing?.id;
+				const closed = await db.upsertByEntityId(uid, { ...current, status });
+				return closed.id;
+			}
 			const booking = safeBookingFields({
 				...record,
 				uid,
@@ -167,7 +176,7 @@ async function storeBooking(
 				end: record.end ?? record.endTime,
 				duration: record.duration ?? record.length,
 				rescheduledFromUid: record.rescheduledFromUid ?? record.rescheduleUid,
-				status: bookingStatus(record.status),
+				status: ended ? current?.status : status,
 			});
 			const stored = await db.upsertByEntityId(uid, {
 				...(current ? safeBookingFields(current) : {}),
@@ -230,6 +239,20 @@ export async function persistCalBookingEvent(
 			: trigger === 'MEETING_ENDED'
 				? firstString([payload.updatedAt, payload.endTime, event.createdAt])
 				: firstString([event.createdAt, payload.updatedAt]);
+	const replaced = payload.rescheduleUid;
+	if (trigger === 'BOOKING_RESCHEDULED' && replaced && replaced !== payload.uid)
+		await storeBooking(
+			ctx,
+			{
+				uid: replaced,
+				id: payload.rescheduleId,
+				start: payload.rescheduleStartTime,
+				end: payload.rescheduleEndTime,
+				rescheduledToUid: payload.uid,
+				status: 'cancelled',
+			},
+			time,
+		);
 	return storeBooking(
 		ctx,
 		{

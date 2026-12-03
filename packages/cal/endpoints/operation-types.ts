@@ -95,22 +95,22 @@ type In_BookingFieldShowWhenInput_2026_06_12 = {
 	anyOf: Array<string>;
 };
 type In_BookingInputAddressLocation_2024_08_13 = {
-	type: string;
+	type: 'address';
 };
 type In_BookingInputAttendeeAddressLocation_2024_08_13 = {
-	type: string;
+	type: 'attendeeAddress';
 	address: string;
 };
 type In_BookingInputAttendeeDefinedLocation_2024_08_13 = {
-	type: string;
+	type: 'attendeeDefined';
 	location: string;
 };
 type In_BookingInputAttendeePhoneLocation_2024_08_13 = {
-	type: string;
+	type: 'attendeePhone';
 	phone: string;
 };
 type In_BookingInputIntegrationLocation_2024_08_13 = {
-	type: string;
+	type: 'integration';
 	integration:
 		| 'cal-video'
 		| 'google-meet'
@@ -143,13 +143,13 @@ type In_BookingInputIntegrationLocation_2024_08_13 = {
 		| 'campfire-video';
 };
 type In_BookingInputLinkLocation_2024_08_13 = {
-	type: string;
+	type: 'link';
 };
 type In_BookingInputOrganizersDefaultAppLocation_2024_08_13 = {
-	type: string;
+	type: 'organizersDefaultApp';
 };
 type In_BookingInputPhoneLocation_2024_08_13 = {
-	type: string;
+	type: 'phone';
 };
 type In_BookingLimitsPatchInput = {
 	perDay?: number | null;
@@ -331,7 +331,7 @@ type In_CustomAddressFieldInput_2026_06_12 = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type: string;
+	type: 'address';
 };
 type In_CustomCheckboxFieldInput_2026_06_12 = {
 	field: string;
@@ -342,7 +342,7 @@ type In_CustomCheckboxFieldInput_2026_06_12 = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type: string;
+	type: 'checkbox';
 };
 type In_CustomCheckboxGroupFieldInput_2026_06_12 = {
 	field: string;
@@ -354,7 +354,7 @@ type In_CustomCheckboxGroupFieldInput_2026_06_12 = {
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
 	options: Array<string>;
-	type: string;
+	type: 'checkboxGroup';
 };
 type In_CustomEmailFieldInput_2026_06_12 = {
 	field: string;
@@ -365,7 +365,7 @@ type In_CustomEmailFieldInput_2026_06_12 = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type: string;
+	type: 'email';
 	excludeEmails?: Array<string>;
 	requireEmails?: Array<string>;
 };
@@ -378,7 +378,7 @@ type In_CustomLongTextFieldInput_2026_06_12 = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type: string;
+	type: 'longText';
 	minLength?: number;
 	maxLength?: number;
 };
@@ -391,7 +391,7 @@ type In_CustomMultiEmailFieldInput_2026_06_12 = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type: string;
+	type: 'multiEmail';
 };
 type In_CustomMultiSelectFieldInput_2026_06_12 = {
 	field: string;
@@ -403,7 +403,7 @@ type In_CustomMultiSelectFieldInput_2026_06_12 = {
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
 	options: Array<string>;
-	type: string;
+	type: 'multiSelect';
 };
 type In_CustomNumberFieldInput_2026_06_12 = {
 	field: string;
@@ -414,7 +414,7 @@ type In_CustomNumberFieldInput_2026_06_12 = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type: string;
+	type: 'number';
 };
 type In_CustomPageMessageActionInput = {
 	type: 'customPageMessage';
@@ -429,7 +429,7 @@ type In_CustomPhoneFieldInput_2026_06_12 = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type: string;
+	type: 'phone';
 };
 type In_CustomRadioGroupFieldInput_2026_06_12 = {
 	field: string;
@@ -441,7 +441,7 @@ type In_CustomRadioGroupFieldInput_2026_06_12 = {
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
 	options: Array<string>;
-	type: string;
+	type: 'radioGroup';
 };
 type In_CustomSelectFieldInput_2026_06_12 = {
 	field: string;
@@ -453,7 +453,7 @@ type In_CustomSelectFieldInput_2026_06_12 = {
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
 	options: Array<string>;
-	type: string;
+	type: 'select';
 };
 type In_CustomShortTextFieldInput_2026_06_12 = {
 	field: string;
@@ -464,7 +464,7 @@ type In_CustomShortTextFieldInput_2026_06_12 = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type: string;
+	type: 'shortText';
 };
 type In_CustomUrlFieldInput_2026_06_12 = {
 	field: string;
@@ -475,7 +475,7 @@ type In_CustomUrlFieldInput_2026_06_12 = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type: string;
+	type: 'url';
 };
 type In_DestinationCalendar_2024_06_14 = {
 	integration: string;
@@ -882,21 +882,21 @@ type In_HtmlWorkflowMessageDto_2026_09_22 = {
 	html: string;
 };
 type In_InputAddressLocation_2024_06_14 = {
-	type: string;
+	type: 'address';
 	address: string;
 	public: boolean;
 };
 type In_InputAttendeeAddressLocation_2024_06_14 = {
-	type: string;
+	type: 'attendeeAddress';
 };
 type In_InputAttendeeDefinedLocation_2024_06_14 = {
-	type: string;
+	type: 'attendeeDefined';
 };
 type In_InputAttendeePhoneLocation_2024_06_14 = {
-	type: string;
+	type: 'attendeePhone';
 };
 type In_InputIntegrationLocation_2024_06_14 = {
-	type: string;
+	type: 'integration';
 	integration:
 		| 'cal-video'
 		| 'google-meet'
@@ -929,15 +929,15 @@ type In_InputIntegrationLocation_2024_06_14 = {
 		| 'campfire-video';
 };
 type In_InputLinkLocation_2024_06_14 = {
-	type: string;
+	type: 'link';
 	link: string;
 	public: boolean;
 };
 type In_InputOrganizersDefaultApp_2024_06_14 = {
-	type: string;
+	type: 'organizersDefaultApp';
 };
 type In_InputPhoneLocation_2024_06_14 = {
-	type: string;
+	type: 'phone';
 	phone: string;
 	public: boolean;
 };
@@ -1033,7 +1033,7 @@ type In_PartialOmitCustomAddressFieldInput_2026_06_12Field = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: string;
+	type?: 'address';
 };
 type In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1043,7 +1043,7 @@ type In_PartialOmitCustomCheckboxFieldInput_2026_06_12Field = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: string;
+	type?: 'checkbox';
 };
 type In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1054,7 +1054,7 @@ type In_PartialOmitCustomCheckboxGroupFieldInput_2026_06_12Field = {
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
 	options?: Array<string>;
-	type?: string;
+	type?: 'checkboxGroup';
 };
 type In_PartialOmitCustomEmailFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1064,7 +1064,7 @@ type In_PartialOmitCustomEmailFieldInput_2026_06_12Field = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: string;
+	type?: 'email';
 	excludeEmails?: Array<string>;
 	requireEmails?: Array<string>;
 };
@@ -1076,7 +1076,7 @@ type In_PartialOmitCustomLongTextFieldInput_2026_06_12Field = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: string;
+	type?: 'longText';
 	minLength?: number;
 	maxLength?: number;
 };
@@ -1088,7 +1088,7 @@ type In_PartialOmitCustomMultiEmailFieldInput_2026_06_12Field = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: string;
+	type?: 'multiEmail';
 };
 type In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1099,7 +1099,7 @@ type In_PartialOmitCustomMultiSelectFieldInput_2026_06_12Field = {
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
 	options?: Array<string>;
-	type?: string;
+	type?: 'multiSelect';
 };
 type In_PartialOmitCustomNumberFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1109,7 +1109,7 @@ type In_PartialOmitCustomNumberFieldInput_2026_06_12Field = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: string;
+	type?: 'number';
 };
 type In_PartialOmitCustomPhoneFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1119,7 +1119,7 @@ type In_PartialOmitCustomPhoneFieldInput_2026_06_12Field = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: string;
+	type?: 'phone';
 };
 type In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1130,7 +1130,7 @@ type In_PartialOmitCustomRadioGroupFieldInput_2026_06_12Field = {
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
 	options?: Array<string>;
-	type?: string;
+	type?: 'radioGroup';
 };
 type In_PartialOmitCustomSelectFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1141,7 +1141,7 @@ type In_PartialOmitCustomSelectFieldInput_2026_06_12Field = {
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
 	options?: Array<string>;
-	type?: string;
+	type?: 'select';
 };
 type In_PartialOmitCustomShortTextFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1151,7 +1151,7 @@ type In_PartialOmitCustomShortTextFieldInput_2026_06_12Field = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: string;
+	type?: 'shortText';
 };
 type In_PartialOmitCustomUrlFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1161,7 +1161,7 @@ type In_PartialOmitCustomUrlFieldInput_2026_06_12Field = {
 	placeholder?: string;
 	disableOnPrefill?: boolean;
 	showWhen?: In_BookingFieldShowWhenInput_2026_06_12 | null;
-	type?: string;
+	type?: 'url';
 };
 type In_PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field = {
 	slug?: string;
@@ -1423,19 +1423,19 @@ type In_TextWorkflowMessageDto_2026_09_22 = {
 	text: string;
 };
 type In_UpdateBookingInputAttendeeAddressLocation_2024_08_13 = {
-	type: string;
+	type: 'attendeeAddress';
 	address: string;
 };
 type In_UpdateBookingInputAttendeeDefinedLocation_2024_08_13 = {
-	type: string;
+	type: 'attendeeDefined';
 	location: string;
 };
 type In_UpdateBookingInputAttendeePhoneLocation_2024_08_13 = {
-	type: string;
+	type: 'attendeePhone';
 	phone: string;
 };
 type In_UpdateBookingInputIntegrationLocation_2024_08_13 = {
-	type: string;
+	type: 'integration';
 	integration:
 		| 'cal-video'
 		| 'google-meet'
@@ -1468,11 +1468,11 @@ type In_UpdateBookingInputIntegrationLocation_2024_08_13 = {
 		| 'campfire-video';
 };
 type In_UpdateBookingInputLinkLocation_2024_08_13 = {
-	type: string;
+	type: 'link';
 	link: string;
 };
 type In_UpdateBookingInputPhoneLocation_2024_08_13 = {
-	type: string;
+	type: 'phone';
 	phone: string;
 };
 type In_UpdateCalendarEventAttendee = {
@@ -1866,7 +1866,7 @@ type In_UpdateFilterWorkflowStepDto_2026_09_22 = {
 	pathId?: string;
 };
 type In_UpdateInputAddressLocation_2024_08_13 = {
-	type: string;
+	type: 'address';
 	address: string;
 };
 type In_UpdateLeadEnrichmentWorkflowStepDto = {
@@ -5241,12 +5241,11 @@ type Out_EventTypeOutput_2026_06_12 = {
 		| Out_BaseBookingLimitsDuration_2024_06_14
 		| Out_Disabled_2024_06_14
 		| null;
-	bookingWindow?: Array<
+	bookingWindow?:
 		| Out_BusinessDaysWindow_2024_06_14
 		| Out_CalendarDaysWindow_2024_06_14
 		| Out_RangeWindow_2024_06_14
-		| null
-	> | null;
+		| null;
 	bookerLayouts?: Out_BookerLayouts_2024_06_14 | null;
 	confirmationPolicy?:
 		| Out_BaseConfirmationPolicy_2024_06_14
@@ -5459,7 +5458,7 @@ type Out_EventTypeWebhookOutputDto = {
 	timeUnit?: 'DAY' | 'HOUR' | 'MINUTE' | null;
 	version?: '2021-10-20' | '2026-07-27' | null;
 	eventTypeId?: number | null;
-	id?: number | null;
+	id?: string | number | null;
 	subscriberUrl?: string | null;
 	active?: boolean | null;
 	secret?: string | null;
@@ -6379,12 +6378,11 @@ type Out_LinkOutput = {
 		| Out_BaseBookingLimitsDuration_2024_06_14
 		| Out_Disabled_2024_06_14
 		| null;
-	bookingWindow?: Array<
+	bookingWindow?:
 		| Out_BusinessDaysWindow_2024_06_14
 		| Out_CalendarDaysWindow_2024_06_14
 		| Out_RangeWindow_2024_06_14
-		| null
-	> | null;
+		| null;
 	bookerLayouts?: Out_BookerLayouts_2024_06_14 | null;
 	confirmationPolicy?:
 		| Out_BaseConfirmationPolicy_2024_06_14
@@ -7822,12 +7820,11 @@ type Out_TeamEventTypeOutput_2026_06_12 = {
 		| Out_BaseBookingLimitsDuration_2024_06_14
 		| Out_Disabled_2024_06_14
 		| null;
-	bookingWindow?: Array<
+	bookingWindow?:
 		| Out_BusinessDaysWindow_2024_06_14
 		| Out_CalendarDaysWindow_2024_06_14
 		| Out_RangeWindow_2024_06_14
-		| null
-	> | null;
+		| null;
 	bookerLayouts?: Out_BookerLayouts_2024_06_14 | null;
 	confirmationPolicy?:
 		| Out_BaseConfirmationPolicy_2024_06_14
@@ -7957,12 +7954,11 @@ type Out_TeamLinkOutput = {
 		| Out_BaseBookingLimitsDuration_2024_06_14
 		| Out_Disabled_2024_06_14
 		| null;
-	bookingWindow?: Array<
+	bookingWindow?:
 		| Out_BusinessDaysWindow_2024_06_14
 		| Out_CalendarDaysWindow_2024_06_14
 		| Out_RangeWindow_2024_06_14
-		| null
-	> | null;
+		| null;
 	bookerLayouts?: Out_BookerLayouts_2024_06_14 | null;
 	confirmationPolicy?:
 		| Out_BaseConfirmationPolicy_2024_06_14
@@ -8295,7 +8291,7 @@ type Out_TeamWebhookOutputDto = {
 	timeUnit?: 'DAY' | 'HOUR' | 'MINUTE' | null;
 	version?: '2021-10-20' | '2026-07-27' | null;
 	teamId?: number | null;
-	id?: number | null;
+	id?: string | number | null;
 	subscriberUrl?: string | null;
 	active?: boolean | null;
 	secret?: string | null;
@@ -8581,7 +8577,7 @@ type Out_UserWebhookOutputDto = {
 	timeUnit?: 'DAY' | 'HOUR' | 'MINUTE' | null;
 	version?: '2021-10-20' | '2026-07-27' | null;
 	userId?: number | null;
-	id?: number | null;
+	id?: string | number | null;
 	subscriberUrl?: string | null;
 	active?: boolean | null;
 	secret?: string | null;
@@ -9015,9 +9011,6 @@ export type CalOperationInputs = {
 	'conferencing.connect': {
 		app: 'google-meet';
 	};
-	'conferencing.default': {
-		app: 'google-meet' | 'zoom' | 'msteams' | 'daily-video';
-	};
 	'conferencing.disconnect': {
 		app: 'google-meet' | 'zoom' | 'msteams';
 	};
@@ -9028,6 +9021,9 @@ export type CalOperationInputs = {
 	};
 	'conferencing.getDefault': Record<string, unknown>;
 	'conferencing.list': Record<string, unknown>;
+	'conferencing.setDefault': {
+		app: 'google-meet' | 'zoom' | 'msteams' | 'daily-video';
+	};
 	'contacts.addTag': {
 		id: string;
 		tagId: string;
@@ -9084,7 +9080,7 @@ export type CalOperationInputs = {
 		externalRef?: string;
 	};
 	'credits.getAvailable': Record<string, unknown>;
-	'destinationCalendars.replace': {
+	'destinationCalendars.update': {
 		integration: 'apple_calendar' | 'google_calendar' | 'office365_calendar';
 		externalId: string;
 		delegationCredentialId?: string;
@@ -9821,7 +9817,7 @@ export type CalOperationInputs = {
 		registrationId: string;
 		uuid: string;
 	};
-	'events.checkInMany': {
+	'events.checkInByToken': {
 		uuid: string;
 		checkInToken: string;
 	};
@@ -10098,8 +10094,8 @@ export type CalOperationInputs = {
 		title?: string;
 		endTime?: string;
 		timeZone?: string;
-		description?: Record<string, unknown> | null;
-		paymentTimeoutMinutes?: Record<string, unknown> | null;
+		description?: string | null;
+		paymentTimeoutMinutes?: number | null;
 		registrationOpensAt?: string | null;
 		registrationClosesAt?: string | null;
 		theme?: ('light' | 'dark') | null;
@@ -10650,9 +10646,9 @@ export type CalOperationInputs = {
 		attendeeName?: string;
 		bookingUid?: string;
 		eventTypeIds?: string;
-		eventTypeId?: string;
+		eventTypeId?: number | string;
 		teamsIds?: string;
-		teamId?: string;
+		teamId?: number | string;
 		afterStart?: string;
 		beforeEnd?: string;
 		afterCreatedAt?: string;
@@ -10707,11 +10703,11 @@ export type CalOperationInputs = {
 	};
 	'orgDelegationCredentials.delete': {
 		orgId: number;
-		credentialId: string;
+		credentialId: number | string;
 	};
 	'orgDelegationCredentials.get': {
 		orgId: number;
-		credentialId: string;
+		credentialId: number | string;
 	};
 	'orgDelegationCredentials.list': {
 		orgId: number;
@@ -10721,11 +10717,11 @@ export type CalOperationInputs = {
 	};
 	'orgDelegationCredentials.resetRotation': {
 		orgId: number;
-		credentialId: string;
+		credentialId: number | string;
 	};
 	'orgDelegationCredentials.update': {
 		orgId: number;
-		credentialId: string;
+		credentialId: number | string;
 		enabled?: boolean;
 		serviceAccountKey?: Array<
 			In_GoogleServiceAccountKeyInput | In_MicrosoftServiceAccountKeyInput
@@ -10734,7 +10730,7 @@ export type CalOperationInputs = {
 	};
 	'orgDelegationCredentials.verify': {
 		orgId: number;
-		credentialId: string;
+		credentialId: number | string;
 	};
 	'orgMemberships.create': {
 		orgId: number;
@@ -11469,7 +11465,7 @@ export type CalOperationInputs = {
 		attendeeName?: string;
 		bookingUid?: string;
 		eventTypeIds?: string;
-		eventTypeId?: string;
+		eventTypeId?: number | string;
 		afterStart?: string;
 		beforeEnd?: string;
 		afterCreatedAt?: string;
@@ -12894,9 +12890,9 @@ export type CalOperationInputs = {
 		attendeeName?: string;
 		bookingUid?: string;
 		eventTypeIds?: string;
-		eventTypeId?: string;
+		eventTypeId?: number | string;
 		teamsIds?: string;
-		teamId?: string;
+		teamId?: number | string;
 		afterStart?: string;
 		beforeEnd?: string;
 		afterCreatedAt?: string;
@@ -13212,7 +13208,7 @@ export type CalOperationInputs = {
 	'schedules.getDefault': Record<string, unknown>;
 	'schedules.list': Record<string, unknown>;
 	'schedules.update': {
-		scheduleId: string;
+		scheduleId: number | string;
 		name?: string;
 		timeZone?: string;
 		availability?: Array<In_ScheduleAvailabilityInput_2024_06_11>;
@@ -13228,7 +13224,7 @@ export type CalOperationInputs = {
 	'selectedCalendars.delete': {
 		integration: string;
 		externalId: string;
-		credentialId: string;
+		credentialId: number | string;
 		delegationCredentialId?: string;
 	};
 	'slots.deleteReservation': {
@@ -13292,12 +13288,12 @@ export type CalOperationInputs = {
 	};
 	'teamBookingLimitPools.removeHost': {
 		teamId: string | number;
-		userId: string;
+		userId: number | string;
 		poolId: string;
 	};
 	'teamBookingLimitPools.replaceHost': {
 		teamId: string | number;
-		userId: string;
+		userId: number | string;
 		poolId: string;
 		hostLimit: In_BookingLimitsPatchInput;
 	};
@@ -13314,7 +13310,7 @@ export type CalOperationInputs = {
 	};
 	'teamBookingLimitPools.updateHost': {
 		teamId: string | number;
-		userId: string;
+		userId: number | string;
 		poolId: string;
 		hostLimit: In_BookingLimitsPatchInput;
 	};
@@ -13326,7 +13322,7 @@ export type CalOperationInputs = {
 		attendeeName?: string;
 		bookingUid?: string;
 		eventTypeIds?: string;
-		eventTypeId?: string;
+		eventTypeId?: number | string;
 		afterStart?: string;
 		beforeEnd?: string;
 		afterCreatedAt?: string;
@@ -14416,14 +14412,14 @@ export type CalOperationOutputs = {
 	'calendars.getConnectUrl': Record<string, unknown>;
 	'calendars.list': Out_ConnectedCalendarsOutput;
 	'calendars.listBusyTimes': Out_GetBusyTimesOutput;
-	'calendars.saveCredentials': undefined;
+	'calendars.saveCredentials': Record<string, unknown> | null | undefined;
 	'calendars.saveIcsFeed': Out_CreateIcsFeedOutputResponseDto;
 	'conferencing.connect': Out_ConferencingAppOutputResponseDto;
-	'conferencing.default': Out_SetDefaultConferencingAppOutputResponseDto;
 	'conferencing.disconnect': Out_DisconnectConferencingAppOutputResponseDto;
 	'conferencing.getAuthUrl': Out_GetConferencingAppsOauthUrlResponseDto;
 	'conferencing.getDefault': Out_GetDefaultConferencingAppOutputResponseDto;
 	'conferencing.list': Out_ConferencingAppsOutputResponseDto;
+	'conferencing.setDefault': Out_SetDefaultConferencingAppOutputResponseDto;
 	'contacts.addTag': Out_ContactTagChangeOutputResponseDto;
 	'contacts.create': Out_CreateContactOutputResponseDto;
 	'contacts.createTag': Out_CreateContactTagOutputResponseDto;
@@ -14438,7 +14434,7 @@ export type CalOperationOutputs = {
 	'contacts.update': Out_UpdateContactOutputResponseDto;
 	'credits.charge': Record<string, unknown>;
 	'credits.getAvailable': Record<string, unknown>;
-	'destinationCalendars.replace': Out_DestinationCalendarsOutputResponseDto;
+	'destinationCalendars.update': Out_DestinationCalendarsOutputResponseDto;
 	'discover.bookBusiness': Out_CreateDiscoverBookingJobOutputResponseDto;
 	'discover.callBusiness': Out_CallDiscoverBusinessOutputResponseDto;
 	'discover.getListings': Out_GetDiscoverListingsOutputResponseDto;
@@ -14478,7 +14474,7 @@ export type CalOperationOutputs = {
 	'events.cancel': Out_EventOutputResponseDto;
 	'events.cancelMessage': Out_CancelMessageOutputResponseDto;
 	'events.checkIn': Out_CheckInOutcomeOutputResponseDto;
-	'events.checkInMany': Out_CheckInOutcomeOutputResponseDto;
+	'events.checkInByToken': Out_CheckInOutcomeOutputResponseDto;
 	'events.countRegistrations': Out_RegistrationCountsOutputResponseDto;
 	'events.create': Out_EventOutputResponseDto;
 	'events.createLocation': Out_EventLocationOutputResponseDto;
@@ -14520,7 +14516,7 @@ export type CalOperationOutputs = {
 	'insights.listFormsByStatus': Out_GetInsightsRoutingFormsByStatusOutput;
 	'links.delete': Out_DeleteLinkOutput;
 	'links.get': Out_GetLinkOutput;
-	'me.clearBookingLimits': undefined;
+	'me.clearBookingLimits': Record<string, unknown> | null | undefined;
 	'me.get': Out_GetMeOutput;
 	'me.getBookingLimits': Out_GetBookingLimitsOutput;
 	'me.getOnboarding': Out_OnboardingOutput;
@@ -14577,8 +14573,8 @@ export type CalOperationOutputs = {
 	'orgMemberships.update': Out_UpdateOrgMembership;
 	'orgRolePermissions.add': Out_GetOrgRolePermissionsOutput;
 	'orgRolePermissions.list': Out_GetOrgRolePermissionsOutput;
-	'orgRolePermissions.remove': undefined;
-	'orgRolePermissions.removeMany': undefined;
+	'orgRolePermissions.remove': Record<string, unknown> | null | undefined;
+	'orgRolePermissions.removeMany': Record<string, unknown> | null | undefined;
 	'orgRolePermissions.replace': Out_GetOrgRolePermissionsOutput;
 	'orgRoles.create': Out_CreateOrgRoleOutput;
 	'orgRoles.delete': Out_DeleteOrgRoleOutput;
@@ -14608,7 +14604,10 @@ export type CalOperationOutputs = {
 	'orgTeamEventTypePrivateLinks.list': Out_GetPrivateLinksOutput;
 	'orgTeamEventTypePrivateLinks.update': Out_UpdatePrivateLinkOutput;
 	'orgTeamEventTypeSequences.create': Out_EventTypeSequenceResponseOutput;
-	'orgTeamEventTypeSequences.delete': undefined;
+	'orgTeamEventTypeSequences.delete':
+		| Record<string, unknown>
+		| null
+		| undefined;
 	'orgTeamEventTypeSequences.get': Out_EventTypeSequenceResponseOutput;
 	'orgTeamEventTypeSequences.list': Out_EventTypeSequencesOutput;
 	'orgTeamEventTypeSequences.update': Out_EventTypeSequenceResponseOutput;
@@ -14634,8 +14633,11 @@ export type CalOperationOutputs = {
 	'orgTeamMemberships.update': Out_OrgTeamMembershipOutputResponseDto;
 	'orgTeamRolePermissions.add': Out_GetTeamRolePermissionsOutput;
 	'orgTeamRolePermissions.list': Out_GetTeamRolePermissionsOutput;
-	'orgTeamRolePermissions.remove': undefined;
-	'orgTeamRolePermissions.removeMany': undefined;
+	'orgTeamRolePermissions.remove': Record<string, unknown> | null | undefined;
+	'orgTeamRolePermissions.removeMany':
+		| Record<string, unknown>
+		| null
+		| undefined;
 	'orgTeamRolePermissions.replace': Out_GetTeamRolePermissionsOutput;
 	'orgTeamRoles.create': Out_CreateTeamRoleOutput;
 	'orgTeamRoles.delete': Out_DeleteTeamRoleOutput;
@@ -14665,8 +14667,11 @@ export type CalOperationOutputs = {
 	'orgTeamVerifiedResources.verifyPhone': Out_TeamVerifiedPhoneOutput;
 	'orgTeamWorkflows.create': Out_GetEventTypeWorkflowOutput_2026_09_22;
 	'orgTeamWorkflows.createForRoutingForms': Out_GetRoutingFormWorkflowOutput;
-	'orgTeamWorkflows.delete': undefined;
-	'orgTeamWorkflows.deleteForRoutingForms': undefined;
+	'orgTeamWorkflows.delete': Record<string, unknown> | null | undefined;
+	'orgTeamWorkflows.deleteForRoutingForms':
+		| Record<string, unknown>
+		| null
+		| undefined;
 	'orgTeamWorkflows.get': Out_GetEventTypeWorkflowOutput_2026_09_22;
 	'orgTeamWorkflows.getConditionFields': Out_WorkflowConditionFieldsOutput;
 	'orgTeamWorkflows.getForRoutingForms': Out_GetRoutingFormWorkflowOutput;
@@ -14721,27 +14726,33 @@ export type CalOperationOutputs = {
 	'selectedCalendars.delete': Out_SelectedCalendarOutputResponseDto;
 	'slots.deleteReservation': Record<string, unknown>;
 	'slots.getReservation': Out_GetReservedSlotOutput_2024_09_04;
-	'slots.list':
-		| Record<string, Array<string | null>>
-		| Record<
-				string,
-				Array<
-					| ({
-							start?: string | null;
-							end?: string | null;
-					  } & Record<string, unknown>)
-					| null
-				>
-		  >;
+	'slots.list': {
+		status?: 'success' | 'error' | null;
+		data?: Record<
+			string,
+			Array<
+				| ({
+						start?: string | null;
+						end?: string | null;
+						attendeesCount?: number | null;
+						bookingUid?: string | null;
+				  } & Record<string, unknown>)
+				| null
+			>
+		> | null;
+	} & Record<string, unknown>;
 	'slots.reserve': Out_ReserveSlotOutputResponse_2024_09_04;
 	'slots.updateReservation': Out_ReserveSlotOutputResponse_2024_09_04;
 	'stripe.checkConnection': Out_StripCredentialsCheckOutputResponseDto;
 	'stripe.getConnectUrl': Out_StripConnectOutputResponseDto;
 	'teamBookingLimitPools.create': Out_BookingLimitPoolResponseOutput;
-	'teamBookingLimitPools.delete': undefined;
+	'teamBookingLimitPools.delete': Record<string, unknown> | null | undefined;
 	'teamBookingLimitPools.list': Out_BookingLimitPoolsOutput;
 	'teamBookingLimitPools.listHosts': Out_BookingLimitPoolHostsOutput;
-	'teamBookingLimitPools.removeHost': undefined;
+	'teamBookingLimitPools.removeHost':
+		| Record<string, unknown>
+		| null
+		| undefined;
 	'teamBookingLimitPools.replaceHost': Out_BookingLimitPoolHostResponseOutput;
 	'teamBookingLimitPools.update': Out_BookingLimitPoolResponseOutput;
 	'teamBookingLimitPools.updateHost': Out_BookingLimitPoolHostResponseOutput;
@@ -14806,7 +14817,7 @@ export type CalOperationOutputs = {
 	'webhooks.list': Out_UserWebhooksOutputResponseDto;
 	'webhooks.update': Out_UserWebhookOutputResponseDto;
 	'workflows.create': Out_GetEventTypeWorkflowOutput_2026_09_22;
-	'workflows.delete': undefined;
+	'workflows.delete': Record<string, unknown> | null | undefined;
 	'workflows.get': Out_GetEventTypeWorkflowOutput_2026_09_22;
 	'workflows.getConditionFields': Out_WorkflowConditionFieldsOutput;
 	'workflows.list': Out_GetEventTypeWorkflowsOutput_2026_09_22;

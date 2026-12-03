@@ -2993,15 +2993,12 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 				],
 			},
 			bookingWindow: {
-				type: 'array',
 				description: 'Limit how far in the future this event can be booked',
-				items: {
-					oneOf: [
-						{ $ref: 'BusinessDaysWindow_2024_06_14' },
-						{ $ref: 'CalendarDaysWindow_2024_06_14' },
-						{ $ref: 'RangeWindow_2024_06_14' },
-					],
-				},
+				oneOf: [
+					{ $ref: 'BusinessDaysWindow_2024_06_14' },
+					{ $ref: 'CalendarDaysWindow_2024_06_14' },
+					{ $ref: 'RangeWindow_2024_06_14' },
+				],
 			},
 			bookerLayouts: { $ref: 'BookerLayouts_2024_06_14' },
 			confirmationPolicy: {
@@ -3477,7 +3474,10 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 				enum: ['2021-10-20', '2026-07-27'],
 			},
 			eventTypeId: { type: 'number' },
-			id: { type: 'number' },
+			id: {
+				description: 'Webhook id.',
+				anyOf: [{ type: 'string' }, { type: 'number' }],
+			},
 			subscriberUrl: { type: 'string' },
 			active: { type: 'boolean' },
 			secret: { type: 'string' },
@@ -5333,6 +5333,7 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `address`',
+				enum: ['address'],
 			},
 			address: { type: 'string', minLength: 1 },
 			public: { type: 'boolean' },
@@ -5345,6 +5346,7 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `attendeeAddress`',
+				enum: ['attendeeAddress'],
 			},
 		},
 	}),
@@ -5355,6 +5357,7 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `attendeeDefined`',
+				enum: ['attendeeDefined'],
 			},
 		},
 	}),
@@ -5365,6 +5368,7 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `attendeePhone`',
+				enum: ['attendeePhone'],
 			},
 		},
 	}),
@@ -5375,6 +5379,7 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `integration`',
+				enum: ['integration'],
 			},
 			integration: {
 				type: 'string',
@@ -5419,6 +5424,7 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `link`',
+				enum: ['link'],
 			},
 			link: { type: 'string', format: 'uri' },
 			public: { type: 'boolean' },
@@ -5431,6 +5437,7 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `organizersDefaultApp`',
+				enum: ['organizersDefaultApp'],
 			},
 		},
 	}),
@@ -5441,6 +5448,7 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `phone`',
+				enum: ['phone'],
 			},
 			phone: { type: 'string' },
 			public: { type: 'boolean' },
@@ -5918,28 +5926,6 @@ export const definitionData1: Record<string, () => OpenApiSchema> = {
 		properties: {
 			status: { type: 'string', enum: ['success', 'error'] },
 			data: { $ref: 'InviteGuestsOutputDto' },
-		},
-	}),
-	InviteOutcomeOutputDto: () => ({
-		type: 'object',
-		required: ['email', 'reason'],
-		properties: {
-			email: { type: 'string' },
-			reason: {
-				type: 'string',
-				description:
-					'What happened to this address: `invited`; skipped as `already-invited`, `already-registered` or `cooldown` (re-invited too recently); rejected as `invalid-format`, `undeliverable` or `duplicate` (repeated in this request); or `failed`, which can be retried.',
-				enum: [
-					'invited',
-					'already-invited',
-					'already-registered',
-					'cooldown',
-					'invalid-format',
-					'undeliverable',
-					'duplicate',
-					'failed',
-				],
-			},
 		},
 	}),
 };

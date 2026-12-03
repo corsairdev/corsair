@@ -4222,7 +4222,7 @@ export const operationData2: Record<string, () => CalOperation> = {
 						'Filter bookings by event type ids. Event type ids must be separated by a comma.',
 				},
 				eventTypeId: {
-					type: 'string',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'Filter bookings by event type id.',
 				},
 				teamsIds: {
@@ -4232,7 +4232,7 @@ export const operationData2: Record<string, () => CalOperation> = {
 						'Filter bookings by team ids that user is part of. Team ids must be separated by a comma.',
 				},
 				teamId: {
-					type: 'string',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'Filter bookings by team id that user is part of',
 				},
 				afterStart: {

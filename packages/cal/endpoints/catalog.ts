@@ -62,11 +62,11 @@ export const calEndpointsNested = {
 	},
 	conferencing: {
 		connect: createCalOperation('conferencing.connect'),
-		default: createCalOperation('conferencing.default'),
 		disconnect: createCalOperation('conferencing.disconnect'),
 		getAuthUrl: createCalOperation('conferencing.getAuthUrl'),
 		getDefault: createCalOperation('conferencing.getDefault'),
 		list: createCalOperation('conferencing.list'),
+		setDefault: createCalOperation('conferencing.setDefault'),
 	},
 	contacts: {
 		addTag: createCalOperation('contacts.addTag'),
@@ -87,7 +87,7 @@ export const calEndpointsNested = {
 		getAvailable: createCalOperation('credits.getAvailable'),
 	},
 	destinationCalendars: {
-		replace: createCalOperation('destinationCalendars.replace'),
+		update: createCalOperation('destinationCalendars.update'),
 	},
 	discover: {
 		bookBusiness: createCalOperation('discover.bookBusiness'),
@@ -143,7 +143,7 @@ export const calEndpointsNested = {
 		cancel: createCalOperation('events.cancel'),
 		cancelMessage: createCalOperation('events.cancelMessage'),
 		checkIn: createCalOperation('events.checkIn'),
-		checkInMany: createCalOperation('events.checkInMany'),
+		checkInByToken: createCalOperation('events.checkInByToken'),
 		countRegistrations: createCalOperation('events.countRegistrations'),
 		create: createCalOperation('events.create'),
 		createLocation: createCalOperation('events.createLocation'),
@@ -702,11 +702,11 @@ export const calEndpointSchemas = {
 	'calendars.saveCredentials': schemaEntry('calendars.saveCredentials'),
 	'calendars.saveIcsFeed': schemaEntry('calendars.saveIcsFeed'),
 	'conferencing.connect': schemaEntry('conferencing.connect'),
-	'conferencing.default': schemaEntry('conferencing.default'),
 	'conferencing.disconnect': schemaEntry('conferencing.disconnect'),
 	'conferencing.getAuthUrl': schemaEntry('conferencing.getAuthUrl'),
 	'conferencing.getDefault': schemaEntry('conferencing.getDefault'),
 	'conferencing.list': schemaEntry('conferencing.list'),
+	'conferencing.setDefault': schemaEntry('conferencing.setDefault'),
 	'contacts.addTag': schemaEntry('contacts.addTag'),
 	'contacts.create': schemaEntry('contacts.create'),
 	'contacts.createTag': schemaEntry('contacts.createTag'),
@@ -721,7 +721,7 @@ export const calEndpointSchemas = {
 	'contacts.update': schemaEntry('contacts.update'),
 	'credits.charge': schemaEntry('credits.charge'),
 	'credits.getAvailable': schemaEntry('credits.getAvailable'),
-	'destinationCalendars.replace': schemaEntry('destinationCalendars.replace'),
+	'destinationCalendars.update': schemaEntry('destinationCalendars.update'),
 	'discover.bookBusiness': schemaEntry('discover.bookBusiness'),
 	'discover.callBusiness': schemaEntry('discover.callBusiness'),
 	'discover.getListings': schemaEntry('discover.getListings'),
@@ -771,7 +771,7 @@ export const calEndpointSchemas = {
 	'events.cancel': schemaEntry('events.cancel'),
 	'events.cancelMessage': schemaEntry('events.cancelMessage'),
 	'events.checkIn': schemaEntry('events.checkIn'),
-	'events.checkInMany': schemaEntry('events.checkInMany'),
+	'events.checkInByToken': schemaEntry('events.checkInByToken'),
 	'events.countRegistrations': schemaEntry('events.countRegistrations'),
 	'events.create': schemaEntry('events.create'),
 	'events.createLocation': schemaEntry('events.createLocation'),
@@ -1283,7 +1283,8 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'allowlists.list': {
-		description: 'Get the Cal.com IP allowlists.',
+		description:
+			'Get the Cal.com IP allowlists. Returns the IPv4 ranges Cal.com sends traffic from and receives traffic on, keyed by service. Poll this endpoint instead of hard-coding addresses, because they can change.',
 		riskLevel: 'read',
 	},
 	'bookingAttendees.add': {
@@ -1292,24 +1293,29 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'bookingAttendees.get': {
-		description: 'Get a specific attendee for a booking.',
+		description:
+			'Get a specific attendee for a booking. Retrieve a specific attendee by their ID for a booking identified by its UID. Without it, the request will fail with a 404 error.',
 		riskLevel: 'read',
 	},
 	'bookingAttendees.list': {
-		description: 'Get all attendees for a booking.',
+		description:
+			'Get all attendees for a booking. Retrieve all attendees for a specific booking by its UID. Without it, the request will fail with a 404 error.',
 		riskLevel: 'read',
 	},
 	'bookingEmailVerification.checkRequired': {
-		description: 'Check if email verification is required.',
+		description:
+			'Check if email verification is required. Checks whether email verification is required for the given email. Returns true if verification is needed.',
 		riskLevel: 'read',
 	},
 	'bookingEmailVerification.sendCode': {
-		description: 'Send email verification code.',
+		description:
+			'Email a one-time verification code to the address making a booking.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'bookingEmailVerification.verifyCode': {
-		description: 'Verify email with code.',
+		description:
+			'Verify email with code. Verifies an email address using the one-time code that was previously sent.',
 		riskLevel: 'write',
 	},
 	'bookings.addGuests': {
@@ -1351,15 +1357,18 @@ export const calEndpointMeta = {
 	},
 	'bookings.get': { description: 'Get a booking.', riskLevel: 'read' },
 	'bookings.getBySeat': {
-		description: 'Get a booking by seat UID.',
+		description:
+			'Get a booking by seat UID. Get a seated booking by its seat reference UID. This is useful when you have a seatUid from a seated booking and want to retrieve the full booking details.',
 		riskLevel: 'read',
 	},
 	'bookings.getCalendarLinks': {
-		description: "Get 'Add to Calendar' links for a booking.",
+		description:
+			"Get 'Add to Calendar' links for a booking. Retrieve calendar links for a booking that can be used to add the event to various calendar services. Returns links for Google Calendar, Microsoft Office, Microsoft Outlook, and a downloadable ICS file.",
 		riskLevel: 'read',
 	},
 	'bookings.getRoutingTrace': {
-		description: 'Get the routing trace for a booking.',
+		description:
+			'Get the routing trace for a booking. Retrieve the step-by-step routing trace for a booking identified by its UID. Shows how the booking was routed through routing forms, CRM lookups, and host selection logic.',
 		riskLevel: 'read',
 	},
 	'bookings.list': {
@@ -1368,7 +1377,7 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'bookings.listConferencingSessions': {
-		description: 'Get Video Meeting Sessions.',
+		description: 'List the video meeting sessions of a booking.',
 		riskLevel: 'read',
 	},
 	'bookings.listRecordings': {
@@ -1420,11 +1429,13 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'calendarEvents.get': {
-		description: 'Get meeting details from calendar.',
+		description:
+			'Get meeting details from calendar. Returns detailed information about a meeting including attendance metrics.',
 		riskLevel: 'read',
 	},
 	'calendarEvents.update': {
-		description: 'Update meeting details in calendar.',
+		description:
+			'Update meeting details in calendar. Updates event information in the specified calendar provider.',
 		riskLevel: 'write',
 	},
 	'calendars.checkConnection': {
@@ -1446,7 +1457,8 @@ export const calEndpointMeta = {
 	},
 	'calendars.list': { description: 'Get all calendars.', riskLevel: 'read' },
 	'calendars.listBusyTimes': {
-		description: 'Get busy times.',
+		description:
+			'Get the busy times of one or more connected calendars between two dates.',
 		riskLevel: 'read',
 	},
 	'calendars.saveCredentials': {
@@ -1458,11 +1470,8 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'conferencing.connect': {
-		description: 'Connect your conferencing application.',
-		riskLevel: 'write',
-	},
-	'conferencing.default': {
-		description: 'Set your default conferencing application.',
+		description:
+			'Connect your conferencing application. Only `google-meet` can be connected this way, and only for a user who already has a valid Google Calendar connection.',
 		riskLevel: 'write',
 	},
 	'conferencing.disconnect': {
@@ -1471,7 +1480,8 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'conferencing.getAuthUrl': {
-		description: 'Get OAuth conferencing app auth URL.',
+		description:
+			'Get OAuth conferencing app auth URL. Returns the URL to send the user to so they can authorize Zoom or Microsoft Teams.',
 		riskLevel: 'read',
 	},
 	'conferencing.getDefault': {
@@ -1482,34 +1492,45 @@ export const calEndpointMeta = {
 		description: 'List your conferencing applications.',
 		riskLevel: 'read',
 	},
+	'conferencing.setDefault': {
+		description: 'Set your default conferencing application.',
+		riskLevel: 'write',
+	},
 	'contacts.addTag': {
-		description: 'Add a tag to a contact.',
+		description:
+			"Add a tag to a contact. Puts one of the authenticated user's own tags on one of their contacts. The contact keeps every other tag, and a tag it already carries is left as it is. A team tag, another user's tag or an unknown id is refused.",
 		riskLevel: 'write',
 	},
 	'contacts.create': {
-		description: 'Add a personal contact.',
+		description:
+			"Add a personal contact. Adds a personal contact to the authenticated user's Contacts page by email, with an optional name. The email is checked for its format and mail server first, and a user holds at most 5,000 contacts.",
 		riskLevel: 'write',
 	},
 	'contacts.createTag': {
-		description: 'Create a contact tag.',
+		description:
+			"Create a contact tag. The tag is personal, never a team's, and it is also offered for the user's own links. It does not put the tag on any contact. A name the user already has is refused.",
 		riskLevel: 'write',
 	},
 	'contacts.delete': {
-		description: 'Remove a personal contact.',
+		description:
+			"Remove a personal contact. Removes one of the authenticated user's personal contacts, with its tags. It cannot be undone: adding the email again makes a new contact, without the old one's tags. A contact the user does not have is not found.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'contacts.dismissSuggestion': {
-		description: 'Dismiss a suggested contact.',
+		description:
+			"Dismiss a suggested contact. Stops suggesting an email to the authenticated user, for good. Dismissing an email that was already dismissed, or that isn't suggested, changes nothing.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'contacts.getNote': {
-		description: "Get a personal contact's note.",
+		description:
+			"Get a personal contact's note. Returns the authenticated user's private note on one of their personal contacts, as the contact drawer on the Contacts page shows it, or null when there is none. A contact the user does not have is not found.",
 		riskLevel: 'read',
 	},
 	'contacts.list': {
-		description: 'List personal contacts.',
+		description:
+			"List personal contacts. Returns the authenticated user's personal contacts from their Contacts page, ordered by stored name (nulls last), email and id, with limit/cursor pagination.",
 		riskLevel: 'read',
 	},
 	'contacts.listMeetings': {
@@ -1520,27 +1541,34 @@ export const calEndpointMeta = {
 		description: 'List suggested contacts.',
 		riskLevel: 'read',
 	},
-	'contacts.listTags': { description: 'List contact tags.', riskLevel: 'read' },
+	'contacts.listTags': {
+		description:
+			"List contact tags. Returns the authenticated user's own tags, the ones they can put on their contacts, ordered by name and id, with limit/cursor pagination. Each tag has how many of the user's contacts carry it.",
+		riskLevel: 'read',
+	},
 	'contacts.removeTag': {
-		description: 'Remove a tag from a contact.',
-		riskLevel: 'destructive',
-		irreversible: true,
+		description:
+			"Remove a tag from a contact. Takes one tag off one of the authenticated user's contacts. The contact keeps every other tag, and a tag it does not carry changes nothing. The tag itself is not deleted. A contact the user does not have is not found.",
+		riskLevel: 'write',
 	},
 	'contacts.update': {
-		description: 'Update a personal contact.',
+		description:
+			"Update a personal contact. Updates one of the authenticated user's personal contacts, changing only the fields given in the body; a body with no fields changes nothing and returns the contact as it is.",
 		riskLevel: 'write',
 	},
 	'credits.charge': {
-		description: 'Charge credits.',
+		description:
+			'Charge credits. Charge up to 10,000 credits with a covering balance. Team and organization charges require manageBilling permission. References are scoped to the caller; replays return charged: false and duplicate: true.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'credits.getAvailable': {
-		description: 'Check available credits.',
+		description:
+			'Check available credits. Check if the authenticated user (or their org/team) has available credits and return the current balance.',
 		riskLevel: 'read',
 	},
-	'destinationCalendars.replace': {
-		description: 'Update destination calendars.',
+	'destinationCalendars.update': {
+		description: 'Choose the calendar new bookings are written to.',
 		riskLevel: 'write',
 	},
 	'discover.bookBusiness': {
@@ -1570,7 +1598,8 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'discover.search': {
-		description: 'Search Discover listings.',
+		description:
+			'Search Discover listings. Searches the published Discover listings the way Cal.ai does. In-person results stay within the area you name, else around your saved ZIP code; with neither, nothing is searched and `areaNeeded` is returned.',
 		riskLevel: 'read',
 	},
 	'eventTypePrivateLinks.create': {
@@ -1591,47 +1620,55 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'eventTypeSequences.book': {
-		description: 'Book a sequence.',
+		description:
+			'Book a sequence. Books every segment of the sequence back to back from `start`, all or nothing: either each segment gets its own booking with hosts free for its window, or nothing is written.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'eventTypeSequences.get': {
-		description: "Get a sequence's booking page.",
+		description:
+			"Get a sequence's booking page. What a booker sees before booking the sequence: its segments in order, who each collective segment is with, and the questions asked once for the whole sequence. No authentication is required.",
 		riskLevel: 'read',
 	},
 	'eventTypeSequences.listSlots': {
-		description: "Get a sequence's available start times.",
+		description:
+			"Get a sequence's available start times. The times at which the whole sequence can be booked: every segment fits its own hosts, notice and booking window, back to back. Each start time is when the first segment begins.",
 		riskLevel: 'read',
 	},
 	'eventTypeWebhooks.create': {
-		description: 'Create a webhook.',
+		description: 'Create a webhook of an event type.',
 		riskLevel: 'write',
 	},
 	'eventTypeWebhooks.delete': {
-		description: 'Delete a webhook.',
+		description: 'Delete a webhook of an event type.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'eventTypeWebhooks.deleteAll': {
-		description: 'Delete all webhooks.',
+		description: 'Delete all webhooks of an event type.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'eventTypeWebhooks.get': { description: 'Get a webhook.', riskLevel: 'read' },
+	'eventTypeWebhooks.get': {
+		description: 'Get a webhook of an event type.',
+		riskLevel: 'read',
+	},
 	'eventTypeWebhooks.list': {
-		description: 'Get all webhooks.',
+		description: 'Get all webhooks of an event type.',
 		riskLevel: 'read',
 	},
 	'eventTypeWebhooks.update': {
-		description: 'Update a webhook.',
+		description: 'Update a webhook of an event type.',
 		riskLevel: 'write',
 	},
 	'eventTypes.create': {
-		description: 'Create an event type.',
+		description:
+			'Create an event type. If `bookingFields` is omitted, the event type is created with its default booking fields. At least one contact field—`email` or `attendeePhoneNumber`—must remain visible and required.',
 		riskLevel: 'write',
 	},
 	'eventTypes.createBookingField': {
-		description: 'Add custom booking fields.',
+		description:
+			'Add custom booking fields. Adds custom booking fields. Default and workflow-added fields cannot be added through this endpoint.',
 		riskLevel: 'write',
 	},
 	'eventTypes.delete': {
@@ -1640,55 +1677,75 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'eventTypes.deleteBookingField': {
-		description: 'Delete a custom booking field.',
+		description:
+			'Delete a custom booking field. Deletes the custom booking field identified by `slug`. Default fields cannot be deleted, set hidden instead.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'eventTypes.get': { description: 'Get an event type.', riskLevel: 'read' },
+	'eventTypes.get': {
+		description:
+			'Get an event type. Returns hidden booking fields only to callers who are allowed to view them.',
+		riskLevel: 'read',
+	},
 	'eventTypes.getCalendarInvites': {
-		description: 'Get event-type calendar-invite templates.',
+		description:
+			"Get event-type calendar-invite templates. Returns host and guest invite-description settings resolved from the event type, organization default when the mode is `inherit`, then Cal.com's standard description.",
 		riskLevel: 'read',
 	},
 	'eventTypes.getCrmSyncErrors': {
-		description: 'List CRM sync errors for an event type.',
+		description:
+			'List CRM sync errors for an event type. By default, only active CRM sync errors are returned; pass `includeDismissed=true` to include dismissed errors.',
 		riskLevel: 'read',
 	},
 	'eventTypes.getHistory': {
-		description: 'Get event type history.',
+		description:
+			'Get event type history. Only the event type owner and applicable administrators can view its history. General event type read access does not include access to its history.',
 		riskLevel: 'read',
 	},
 	'eventTypes.getSchedulingConfig': {
-		description: 'Get scheduling configuration.',
+		description:
+			"Get scheduling configuration. The response varies by the event type's scheduling type, and non-team event types are rejected.",
 		riskLevel: 'read',
 	},
-	'eventTypes.list': { description: 'List event types.', riskLevel: 'read' },
+	'eventTypes.list': {
+		description:
+			'List event types. Hidden event types and hidden booking fields are returned only when listing your own event types. Other callers see public event types and visible booking fields.',
+		riskLevel: 'read',
+	},
 	'eventTypes.listBookingFields': {
-		description: 'Get booking fields.',
+		description:
+			'Get booking fields. Returns default and custom booking fields, plus any read-only workflow-added fields.',
 		riskLevel: 'read',
 	},
 	'eventTypes.replaceBookingFields': {
-		description: 'Replace booking fields.',
+		description:
+			'Replace booking fields. Replaces all booking fields. Omitted custom fields are deleted, while omitted default fields are restored with their default settings. Use `PATCH` to update specific fields. Workflow-added fields are read-only and ignored.',
 		riskLevel: 'write',
 	},
 	'eventTypes.update': {
-		description: 'Update an event type.',
+		description:
+			'Update an event type. Omit `bookingFields` to keep the existing booking fields. If provided, the array replaces them, and any omitted default fields are restored with their default settings.',
 		riskLevel: 'write',
 	},
 	'eventTypes.updateBookingFields': {
-		description: 'Update booking fields.',
+		description:
+			'Update booking fields. Updates the booking fields identified by `slug`. Omitted properties keep their current values. Workflow-added fields are read-only.',
 		riskLevel: 'write',
 	},
 	'eventTypes.updateCalendarInvites': {
-		description: 'Update event-type calendar-invite templates.',
+		description:
+			'Update event-type calendar-invite templates. Updates host and/or guest settings without changing other event-type fields; omitted audiences remain unchanged.',
 		riskLevel: 'write',
 	},
 	'events.approveAllRegistrations': {
-		description: 'Approve every pending guest.',
+		description:
+			"Approve every pending guest. Approves the Event's guests waiting for approval, optionally only those matching `search` or registered for `locationId`, as the roster's Approve all does.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'events.approveRegistration': {
-		description: 'Approve a guest.',
+		description:
+			"Approve a guest. Approves one guest waiting for approval, as the roster's Approve does. On a free Event the guest gets a seat and `kind` is `confirmed`; when the Event is full the guest stays pending and `kind` is `event_full_offer_waitlist`.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1698,22 +1755,23 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'events.cancelMessage': {
-		description: 'Cancel a scheduled message.',
+		description:
+			'Cancel a scheduled message. Cancels a message that is still waiting for its `scheduledAt`, so nothing is sent. Once that time has come, or for a message sent at once, the cancel is refused.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'events.checkIn': {
-		description: 'Check in a guest by registration id.',
-		riskLevel: 'destructive',
-		irreversible: true,
+		description:
+			"Check in a guest by registration id. Records a door check-in for one registration, the roster's manual tap (no QR involved). Same access as approving/declining guests — an external co-host may also work the door.",
+		riskLevel: 'write',
 	},
-	'events.checkInMany': {
-		description: 'Check in a guest by scanned QR token.',
-		riskLevel: 'destructive',
-		irreversible: true,
+	'events.checkInByToken': {
+		description: 'Check in a guest with the token from a scanned QR code.',
+		riskLevel: 'write',
 	},
 	'events.countRegistrations': {
-		description: "Count an Event's guests.",
+		description:
+			"Count an Event's guests. Returns how many of the Event's guests are in each status, how many answered each RSVP, how many are checked in and how many seats each location holds, as the roster's tabs show them.",
 		riskLevel: 'read',
 	},
 	'events.create': {
@@ -1721,32 +1779,42 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'events.createLocation': {
-		description: 'Add a location to an Event.',
+		description:
+			"Add a location to an Event. Adds one location after the Event's existing locations and returns it with its `id`. Every existing location is kept as it is, including one this API version can't represent.",
 		riskLevel: 'write',
 	},
 	'events.declineRegistration': {
-		description: 'Decline a guest.',
+		description:
+			"Decline a guest. Declines one guest waiting for approval or on the waitlist, as the roster's Decline does, and emails them. `kind` is `declined`. A guest can be declined even when the Event is cancelled.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'events.delete': {
-		description: 'Delete an Event.',
+		description:
+			'Delete an Event. Removes an Event, its registrations and its occurrence booking. An upcoming published Event is cancelled first, notifying its guests, and disappears from listings immediately; it is permanently removed once those notices have gone out.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'events.deleteCoverImage': {
-		description: 'Remove an Event cover image.',
+		description:
+			"Remove an Event cover image. Removes the Event's cover image and any poster design. Idempotent for an Event without a cover. The authenticated user must be its owner, one of its hosts, an accepted co-host, or a member of the owning team.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'events.deleteLocation': {
-		description: 'Remove a location from an Event.',
+		description:
+			"Remove a location from an Event. Every other location is kept as it is, including one this API version can't represent. On a published paid Event, locations can't be removed. On a published Event, removing a location emails the guests.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'events.get': { description: 'Get an Event.', riskLevel: 'read' },
+	'events.get': {
+		description:
+			'Get an Event. Returns one Event by UUID. `kind` says whether it is a single Event or a series; a series also carries `sessionSummary` and `askToConfirmHoursBefore`, and its `startTime` and `endTime` span its first session to its last.',
+		riskLevel: 'read',
+	},
 	'events.getCoordinates': {
-		description: "Get an Event's coordinates.",
+		description:
+			"Get an Event's coordinates. Returns the `latitude` and `longitude` shown on the map of the Event's public page. The Event must have an address location.",
 		riskLevel: 'read',
 	},
 	'events.invite': {
@@ -1759,25 +1827,34 @@ export const calEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'events.list': { description: 'List Events.', riskLevel: 'read' },
+	'events.list': {
+		description:
+			'List Events. Returns the Events the authenticated user hosts: Events they own, plus Events they have accepted a co-host invitation to. Ordered by start time, newest first when `status` is omitted.',
+		riskLevel: 'read',
+	},
 	'events.listCoHosts': {
-		description: "List an Event's co-hosts.",
+		description:
+			"List an Event's co-hosts. Returns the Event's co-hosts in their display order, with pending and declined invitations alongside accepted co-hosts. Co-hosts are people invited by email to help run the Event without joining the owning team.",
 		riskLevel: 'read',
 	},
 	'events.listHostCandidates': {
-		description: 'Search the team members who can host an Event.',
+		description:
+			'Search the team members who can host an Event. Members whose invitation to the team is still pending are left out. `search` matches name or email, case-insensitive. The order of the members is unspecified; sort them on your side if you show them sorted.',
 		riskLevel: 'read',
 	},
 	'events.listLocations': {
-		description: "Get an Event's locations.",
+		description:
+			'Get an Event\'s locations. A location this API version can\'t represent is returned as `type: "unknown"`. The authenticated user must be its owner, one of its hosts, an accepted co-host, or a member of the owning team.',
 		riskLevel: 'read',
 	},
 	'events.listMessages': {
-		description: "List the messages sent to an Event's guests.",
+		description:
+			"List the messages sent to an Event's guests. Returns the Event's messages, newest first, with their delivery status. The authenticated user must be the Event's owner, one of its hosts, or a member of the owning team. Co-hosts cannot message guests.",
 		riskLevel: 'read',
 	},
 	'events.listRegistrations': {
-		description: "List an Event's bookings.",
+		description:
+			"List an Event's bookings. Returns the Event's guests in the statuses given by `status`, confirmed guests by default. The authenticated user must be the Event's owner, one of its hosts, an accepted co-host, or a member of the owning team.",
 		riskLevel: 'read',
 	},
 	'events.publish': {
@@ -1786,12 +1863,14 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'events.removeCoHost': {
-		description: 'Remove a co-host from an Event.',
+		description:
+			'Remove a co-host from an Event. Removes an accepted co-host, or cancels a pending invitation so its link stops working.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'events.reorderCoHosts': {
-		description: "Reorder an Event's co-hosts.",
+		description:
+			"Reorder an Event's co-hosts. Saves the display order of the Event's co-hosts.",
 		riskLevel: 'write',
 	},
 	'events.sendMessage': {
@@ -1800,73 +1879,94 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'events.undoCheckIn': {
-		description: "Undo a guest's check-in.",
-		riskLevel: 'destructive',
-		irreversible: true,
+		description:
+			"Undo a guest's check-in. Clears a mistaken door check-in. Idempotent: undoing an unchecked registration is a no-op report. Not gated by the event's check-in window — undo corrects the host's own record rather than recording attendance.",
+		riskLevel: 'write',
 	},
-	'events.update': { description: 'Update an Event.', riskLevel: 'write' },
+	'events.update': {
+		description:
+			'Update an Event. Updates the properties sent and leaves every other property as it is. `hosts`, `liveStreams`, `registrationFields`, `lineup` and `schedule` replace the whole stored list. `lineup: null` removes the lineup.',
+		riskLevel: 'write',
+	},
 	'events.updateCoordinates': {
-		description: "Update an Event's coordinates.",
+		description:
+			"Update an Event's coordinates. Moves where the Event's address location sits on the map of its public page and re-renders the map. The Event must have an address location.",
 		riskLevel: 'write',
 	},
 	'events.updateLocation': {
-		description: "Edit an Event's location.",
+		description:
+			"Edit an Event's location. Changes the fields sent and keeps the rest of the location, including its `id`. `type` is required and must match the stored location; to change it, delete the location and add a new one.",
 		riskLevel: 'write',
 	},
 	'events.uploadCoverImage': {
-		description: 'Upload an Event cover image.',
+		description:
+			"Upload an Event cover image. Uploads a JPEG, PNG or WebP image of at most 10 MB as the Event's cover, replacing the current cover and any poster design. The response carries the image's public URL and its dimensions as displayed.",
 		riskLevel: 'write',
 	},
 	'events.uploadPersonAvatar': {
-		description: 'Upload an Event person avatar.',
+		description:
+			"Upload an Event person avatar. Uploads a photo for a person in the Event's lineup or schedule and returns its public URL, which you then set as that person's `avatarUrl` when updating the Event. Uploading alone does not change the Event.",
 		riskLevel: 'write',
 	},
 	'feedback.report': {
-		description: 'Report MCP feedback.',
-		riskLevel: 'write',
+		description:
+			'Send feedback about Cal.com tools to Cal.com. It must not contain personal information.',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'insights.getAverageBookingDuration': {
-		description: 'Get average booking duration.',
+		description:
+			'Get average booking duration. Get average booking duration for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'insights.getBookingKpis': {
-		description: 'Get booking KPI stats.',
+		description:
+			'Get booking KPI stats. Get booking KPI stats for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'insights.getBookingLimitUsage': {
-		description: 'Get booking limits usage.',
+		description:
+			'Get booking limits usage. How much of each booking limit is used in the day, week, month and year containing `date` (default today), per user in scope. Counts come from the same queries booking-limit enforcement uses.',
 		riskLevel: 'read',
 	},
 	'insights.getBookingTrends': {
-		description: 'Get booking event trends.',
+		description:
+			'Get booking event trends. Get booking trend stats for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'insights.getRoutingTrends': {
-		description: 'Get routed-to users per period.',
+		description:
+			'Get routed-to users per period. Get routed-to booking counts by user and period for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'insights.listBookingMembers': {
-		description: 'Get booking member stats.',
+		description:
+			'Get booking member stats. Get booking member stats for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'insights.listFailedBookingsByField': {
-		description: 'Get failed bookings by routing field.',
+		description:
+			'Get failed bookings by routing field. Get failed booking counts grouped by routing form field for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'insights.listFormFieldOptions': {
-		description: 'Get routing form field options.',
+		description:
+			'Get routing form field options. Get routing form fields and options for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'insights.listFormResponseHeaders': {
-		description: 'Get routing form response headers.',
+		description:
+			'Get routing form response headers. Get routing form response headers for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'insights.listFormResponses': {
-		description: 'Get routing form responses.',
+		description:
+			'Get routing form responses. Get paginated routing form responses for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'insights.listFormsByStatus': {
-		description: 'Get routing forms by status.',
+		description:
+			'Get routing forms by status. Get routing form response counts by booking status for user, team, or organization insights.',
 		riskLevel: 'read',
 	},
 	'links.delete': {
@@ -1874,29 +1974,41 @@ export const calEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'links.get': { description: 'Get a link.', riskLevel: 'read' },
+	'links.get': {
+		description:
+			'Get a link. Returns hidden booking fields only to callers who are allowed to view them.',
+		riskLevel: 'read',
+	},
 	'me.clearBookingLimits': {
-		description: 'Clear my booking limits.',
+		description:
+			"Clear my booking limits. Removes all of the authenticated user's global booking limits. Only available to organization members — non-org accounts receive a 403.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'me.get': { description: 'Get my profile.', riskLevel: 'read' },
 	'me.getBookingLimits': {
-		description: 'Get my booking limits.',
+		description:
+			"Get my booking limits. Returns the authenticated user's global booking limits. Unset bounds are returned as null. Only available to organization members — non-org accounts receive a 403.",
 		riskLevel: 'read',
 	},
-	'me.getOnboarding': { description: 'Get my onboarding.', riskLevel: 'read' },
+	'me.getOnboarding': {
+		description:
+			"Get my onboarding. Returns the authenticated user's onboarding state.",
+		riskLevel: 'read',
+	},
 	'me.update': {
-		description: 'Update my profile.',
-		riskLevel: 'destructive',
-		irreversible: true,
+		description:
+			'Update my profile. A new email address takes effect once it is verified.',
+		riskLevel: 'write',
 	},
 	'me.updateBookingLimits': {
-		description: 'Update my booking limits.',
+		description:
+			"Update my booking limits. Partially updates the authenticated user's global booking limits. Only fields present in the request body are changed; omit a field to leave it untouched, or set it to null to remove that limit.",
 		riskLevel: 'write',
 	},
 	'me.updateOnboarding': {
-		description: 'Update my onboarding.',
+		description:
+			"Update my onboarding. Updates the authenticated user's personal username and/or marks onboarding complete. At least one field is required. Does not perform organization invitation acceptance or billing changes.",
 		riskLevel: 'write',
 	},
 	'notifications.disconnectIMessage': {
@@ -1936,105 +2048,117 @@ export const calEndpointMeta = {
 	},
 	'notifications.unsubscribeAppPush': {
 		description: 'Remove an app push subscription.',
-		riskLevel: 'destructive',
-		irreversible: true,
+		riskLevel: 'write',
 	},
 	'notifications.updateAgentChannel': {
 		description: 'Enable or disable an agent notification channel.',
 		riskLevel: 'write',
 	},
 	'orgAttributeOptions.assign': {
-		description: 'Assign an attribute to a user.',
+		description: 'Assign an attribute to a user of an organization.',
 		riskLevel: 'write',
 	},
 	'orgAttributeOptions.create': {
-		description: 'Create an attribute option.',
+		description: 'Create an attribute option of an organization.',
 		riskLevel: 'write',
 	},
 	'orgAttributeOptions.delete': {
-		description: 'Delete an attribute option.',
+		description: 'Delete an attribute option of an organization.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgAttributeOptions.list': {
-		description: 'Get all attribute options.',
+		description: 'Get all attribute options of an organization.',
 		riskLevel: 'read',
 	},
 	'orgAttributeOptions.listAssigned': {
-		description: 'Get all assigned attribute options by attribute ID.',
+		description:
+			'Get all assigned attribute options by attribute ID of an organization.',
 		riskLevel: 'read',
 	},
 	'orgAttributeOptions.listAssignedBySlug': {
-		description: 'Get all assigned attribute options by attribute slug.',
+		description:
+			'Get all assigned attribute options by attribute slug of an organization.',
 		riskLevel: 'read',
 	},
 	'orgAttributeOptions.listAssignmentHistory': {
-		description: 'Get attribute assignment history for a user.',
+		description:
+			'Get attribute assignment history for a user of an organization.',
 		riskLevel: 'read',
 	},
 	'orgAttributeOptions.listForUser': {
-		description: 'Get all attribute options for a user.',
+		description: 'Get all attribute options for a user of an organization.',
 		riskLevel: 'read',
 	},
 	'orgAttributeOptions.unassign': {
-		description: 'Unassign an attribute from a user.',
-		riskLevel: 'destructive',
-		irreversible: true,
+		description: 'Unassign an attribute from a user of an organization.',
+		riskLevel: 'write',
 	},
 	'orgAttributeOptions.update': {
-		description: 'Update an attribute option.',
+		description: 'Update an attribute option of an organization.',
 		riskLevel: 'write',
 	},
 	'orgAttributeOptions.updateAssignment': {
-		description: 'Update an attribute assignment for a user.',
+		description:
+			'Update an attribute assignment for a user of an organization.',
 		riskLevel: 'write',
 	},
 	'orgAttributeSyncHistory.list': {
-		description: 'Get attribute sync history.',
+		description:
+			'Get attribute sync history of an organization. Returns a paginated list of integration sync runs for the organization, including rule evaluations, applied field mappings, and team membership changes per run. Supports cursor-based pagination.',
 		riskLevel: 'read',
 	},
 	'orgAttributeSyncHistory.listForUser': {
-		description: 'Get sync history for a specific user.',
+		description:
+			'Get sync history for a specific user of an organization. Returns a paginated list of integration sync runs filtered by user within the organization, including rule evaluations, applied field mappings, and team membership changes per run.',
 		riskLevel: 'read',
 	},
 	'orgAttributes.create': {
-		description: 'Create an attribute.',
+		description: 'Create an attribute of an organization.',
 		riskLevel: 'write',
 	},
 	'orgAttributes.delete': {
-		description: 'Delete an attribute.',
+		description: 'Delete an attribute of an organization.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'orgAttributes.get': { description: 'Get an attribute.', riskLevel: 'read' },
+	'orgAttributes.get': {
+		description: 'Get an attribute of an organization.',
+		riskLevel: 'read',
+	},
 	'orgAttributes.list': {
-		description: 'Get all attributes.',
+		description: 'Get all attributes of an organization.',
 		riskLevel: 'read',
 	},
 	'orgAttributes.update': {
-		description: 'Update an attribute.',
+		description: 'Update an attribute of an organization.',
 		riskLevel: 'write',
 	},
 	'orgBookings.block': {
-		description: 'Block an organization booking attendee.',
+		description:
+			'Block an organization booking attendee. Add the email or domain of a booking attendee to the organization blocklist. All matching upcoming bookings in the organization are silently cancelled.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgBookings.list': {
-		description: 'Get organization bookings.',
+		description:
+			'Get organization bookings. Cursor-paginated org bookings listing. Pass the `pagination.nextCursor` from the previous response as the `cursor` query parameter to fetch the next page. Omit `cursor` to fetch the first page.',
 		riskLevel: 'read',
 	},
 	'orgBookings.report': {
-		description: 'Report an organization booking.',
+		description:
+			'Report an organization booking. Report a booking within the organization. A booking report is created and the reported booking along with other matching upcoming bookings are silently cancelled.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgCalendarInvites.get': {
-		description: 'Get organization calendar-invite defaults.',
+		description:
+			'Get organization calendar-invite defaults. Returns the host and guest organization defaults used when an event type inherits its calendar-invite description. OAuth clients require `ORG_PROFILE_READ`. Custom templates are limited to 5,000 characters.',
 		riskLevel: 'read',
 	},
 	'orgCalendarInvites.update': {
-		description: 'Update organization calendar-invite defaults.',
+		description:
+			'Update organization calendar-invite defaults. Updates one or both host and guest organization defaults; omitted audiences are unchanged. OAuth clients require `ORG_PROFILE_WRITE`.',
 		riskLevel: 'write',
 	},
 	'orgConferencing.disconnect': {
@@ -2043,11 +2167,13 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'orgConferencing.getAuthUrl': {
-		description: "Get OAuth conferencing app's auth URL for an organization.",
+		description:
+			"Get OAuth conferencing app's auth URL for an organization. Returns the URL to send an organization admin to so they can authorize Zoom or Microsoft Teams once for the whole organization.",
 		riskLevel: 'read',
 	},
 	'orgConferencing.list': {
-		description: 'List organization conferencing applications.',
+		description:
+			'List organization conferencing applications. Lists the conferencing apps installed on the organization itself, not those installed on its teams or members.',
 		riskLevel: 'read',
 	},
 	'orgDelegationCredentials.create': {
@@ -2064,12 +2190,13 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'orgDelegationCredentials.list': {
-		description: 'Get all delegation credentials of your organization.',
+		description:
+			'Get all delegation credentials of your organization. Optionally filter by `domain` to look up the delegation credential configured for a specific domain.',
 		riskLevel: 'read',
 	},
 	'orgDelegationCredentials.resetRotation': {
 		description:
-			"Reset a blocked delegation credential's secret rotation state.",
+			"Reset a blocked delegation credential's secret rotation state of an organization. Clears the terminal secret-rotation failure state so managed secret rotation resumes normally.",
 		riskLevel: 'write',
 	},
 	'orgDelegationCredentials.update': {
@@ -2077,26 +2204,32 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'orgDelegationCredentials.verify': {
-		description: "Verify a delegation credential's workspace setup.",
+		description:
+			"Verify a delegation credential's workspace setup of an organization. Runs the same Google Workspace / Microsoft 365 check as enabling the credential, impersonating the authenticated user, without changing the credential.",
 		riskLevel: 'write',
 	},
 	'orgMemberships.create': {
-		description: 'Create a membership.',
+		description:
+			'Create a membership of an organization. Use when the caller already knows the Cal.com user id and just needs the membership row created/updated. No notification email is sent. No organization profile is created until acceptance.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgMemberships.delete': {
-		description: 'Delete a membership.',
+		description: 'Delete a membership of an organization.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'orgMemberships.get': { description: 'Get a membership.', riskLevel: 'read' },
+	'orgMemberships.get': {
+		description: 'Get a membership of an organization.',
+		riskLevel: 'read',
+	},
 	'orgMemberships.list': {
-		description: 'Get all memberships.',
+		description: 'Get all memberships of an organization.',
 		riskLevel: 'read',
 	},
 	'orgMemberships.update': {
-		description: 'Update a membership.',
+		description:
+			'Update a membership of an organization. For anyone else the request returns `403` and the membership stays pending, because the user has to accept the invite themselves.',
 		riskLevel: 'write',
 	},
 	'orgRolePermissions.add': {
@@ -2143,24 +2276,29 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'orgRoutingFormResponses.createAndListSlots': {
-		description: 'Create routing form response and get available slots.',
+		description:
+			'Create routing form response and get available slots of an organization.',
 		riskLevel: 'write',
 	},
 	'orgRoutingFormResponses.list': {
-		description: 'Get routing form responses.',
+		description: 'Get routing form responses of an organization.',
 		riskLevel: 'read',
 	},
 	'orgRoutingFormResponses.update': {
-		description: 'Update routing form response.',
+		description: 'Update routing form response of an organization.',
 		riskLevel: 'write',
 	},
 	'orgRoutingForms.list': {
 		description: 'Get organization routing forms.',
 		riskLevel: 'read',
 	},
-	'orgSchedules.list': { description: 'Get all schedules.', riskLevel: 'read' },
+	'orgSchedules.list': {
+		description: 'Get all schedules of an organization.',
+		riskLevel: 'read',
+	},
 	'orgSecondaryDomains.create': {
-		description: 'Add a secondary domain to an organization.',
+		description:
+			'Add a secondary domain to an organization. Adds an unverified secondary domain. Publish the returned `verificationRecord` as a DNS TXT record and call the verify endpoint.',
 		riskLevel: 'write',
 	},
 	'orgSecondaryDomains.delete': {
@@ -2177,7 +2315,8 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'orgSecondaryDomains.verify': {
-		description: 'Verify a secondary domain of an organization.',
+		description:
+			'Verify a secondary domain of an organization. Checks the DNS TXT record returned in `verificationRecord` and marks the domain as verified.',
 		riskLevel: 'write',
 	},
 	'orgTeamBookings.list': {
@@ -2185,11 +2324,12 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'orgTeamBookings.listReferences': {
-		description: 'Get booking references.',
+		description: 'Get booking references of an organization team.',
 		riskLevel: 'read',
 	},
 	'orgTeamConferencing.connect': {
-		description: 'Connect your conferencing application to a team.',
+		description:
+			'Connect your conferencing application to a team. Only `google-meet` can be connected this way, and only for a team that already has a valid Google Calendar connection.',
 		riskLevel: 'write',
 	},
 	'orgTeamConferencing.disconnect': {
@@ -2198,7 +2338,8 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'orgTeamConferencing.getAuthUrl': {
-		description: "Get OAuth conferencing app's auth URL for a team.",
+		description:
+			"Get OAuth conferencing app's auth URL for a team. Returns the URL to send a team admin to so they can authorize Zoom or Microsoft Teams for the team.",
 		riskLevel: 'read',
 	},
 	'orgTeamConferencing.getDefault': {
@@ -2231,32 +2372,39 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'orgTeamEventTypeSequences.create': {
-		description: 'Create an event type sequence.',
+		description:
+			"Create an event type sequence of an organization team. Lets a booker book the team's event types back to back, as one loop.",
 		riskLevel: 'write',
 	},
 	'orgTeamEventTypeSequences.delete': {
-		description: 'Delete an event type sequence.',
+		description:
+			'Delete an event type sequence of an organization team. Loops already booked stay: each of their segments is a normal booking of its event type.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgTeamEventTypeSequences.get': {
-		description: 'Get an event type sequence.',
+		description:
+			"Get an event type sequence of an organization team. Includes whether the sequence can be booked right now and, for each segment that can't, why.",
 		riskLevel: 'read',
 	},
 	'orgTeamEventTypeSequences.list': {
-		description: 'List event type sequences.',
+		description:
+			"List event type sequences of an organization team. Returns the team's sequences in creation order, each checked against its segments' event types as they are now.",
 		riskLevel: 'read',
 	},
 	'orgTeamEventTypeSequences.update': {
-		description: 'Update an event type sequence.',
+		description:
+			'Update an event type sequence of an organization team. Changes only the fields sent; `segments` replaces every segment and is checked like a new sequence.',
 		riskLevel: 'write',
 	},
 	'orgTeamEventTypes.create': {
-		description: 'Create an organization team event type.',
+		description:
+			'Create an organization team event type. If `bookingFields` is omitted, the event type is created with its default booking fields. At least one contact field—`email` or `attendeePhoneNumber`—must remain visible and required.',
 		riskLevel: 'write',
 	},
 	'orgTeamEventTypes.createBookingField': {
-		description: 'Add custom organization team booking fields.',
+		description:
+			'Add custom organization team booking fields. Adds custom booking fields. Default and workflow-added fields cannot be added through this endpoint.',
 		riskLevel: 'write',
 	},
 	'orgTeamEventTypes.createPhoneCall': {
@@ -2270,71 +2418,81 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'orgTeamEventTypes.deleteBookingField': {
-		description: 'Delete a custom organization team booking field.',
+		description:
+			'Delete a custom organization team booking field. Deletes the custom booking field identified by `slug`. Default fields cannot be deleted, set hidden instead.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgTeamEventTypes.duplicate': {
-		description: 'Duplicate an organization team event type.',
+		description:
+			"Duplicate an organization team event type. Copies the event type into the target team, which is the source's team or another team of the same organization.",
 		riskLevel: 'write',
 	},
 	'orgTeamEventTypes.get': {
-		description: 'Get an event type.',
+		description:
+			'Get an event type of an organization team. Returns hidden booking fields only to callers who are allowed to view them.',
 		riskLevel: 'read',
 	},
 	'orgTeamEventTypes.getCalendarInvites': {
-		description: 'Get organization team event-type calendar-invite templates.',
+		description:
+			"Get organization team event-type calendar-invite templates. Returns host and guest settings resolved from the event type, organization default, then Cal.com's standard description. OAuth clients require `TEAM_EVENT_TYPE_READ`.",
 		riskLevel: 'read',
 	},
 	'orgTeamEventTypes.list': {
-		description: 'List organization team event types.',
+		description:
+			'List organization team event types. Hidden event types and hidden booking fields are returned only to team administrators or owners, and parent-organization administrators or owners. Other callers see public event types and visible booking fields.',
 		riskLevel: 'read',
 	},
 	'orgTeamEventTypes.listAll': {
-		description: 'Get all team event types.',
+		description:
+			'Get all team event types. Use the optional `sortCreatedAt` query parameter to order results by creation date (by ID). Accepts "asc" (oldest first) or "desc" (newest first). When not provided, no explicit ordering is applied.',
 		riskLevel: 'read',
 	},
 	'orgTeamEventTypes.listBookingFields': {
-		description: 'Get organization team booking fields.',
+		description:
+			'Get organization team booking fields. Returns default and custom booking fields, plus any read-only workflow-added fields.',
 		riskLevel: 'read',
 	},
 	'orgTeamEventTypes.replaceBookingFields': {
-		description: 'Replace organization team booking fields.',
+		description:
+			'Replace organization team booking fields. Replaces all booking fields. Omitted custom fields are deleted, while omitted default fields are restored with their default settings. Use `PATCH` to update specific fields.',
 		riskLevel: 'write',
 	},
 	'orgTeamEventTypes.update': {
-		description: 'Update an organization team event type.',
+		description:
+			'Update an organization team event type. Omit `bookingFields` to keep the existing booking fields. If provided, the array replaces them, and any omitted default fields are restored with their default settings.',
 		riskLevel: 'write',
 	},
 	'orgTeamEventTypes.updateBookingFields': {
-		description: 'Update organization team booking fields.',
+		description:
+			'Update organization team booking fields. Updates the booking fields identified by `slug`. Omitted properties keep their current values. Workflow-added fields are read-only.',
 		riskLevel: 'write',
 	},
 	'orgTeamEventTypes.updateCalendarInvites': {
 		description:
-			'Update organization team event-type calendar-invite templates.',
+			'Update organization team event-type calendar-invite templates. Updates one or both audiences without changing other event-type fields; omitted audiences remain unchanged. OAuth clients require `TEAM_EVENT_TYPE_WRITE`.',
 		riskLevel: 'write',
 	},
 	'orgTeamMemberships.create': {
-		description: 'Create a membership.',
+		description: 'Create a membership of an organization team.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgTeamMemberships.delete': {
-		description: 'Delete a membership.',
+		description: 'Delete a membership of an organization team.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgTeamMemberships.get': {
-		description: 'Get a membership.',
+		description: 'Get a membership of an organization team.',
 		riskLevel: 'read',
 	},
 	'orgTeamMemberships.list': {
-		description: 'Get all memberships.',
+		description: 'Get all memberships of an organization team.',
 		riskLevel: 'read',
 	},
 	'orgTeamMemberships.update': {
-		description: 'Update a membership.',
+		description: 'Update a membership of an organization team.',
 		riskLevel: 'write',
 	},
 	'orgTeamRolePermissions.add': {
@@ -2382,7 +2540,8 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'orgTeamRoutingFormResponses.createAndListSlots': {
-		description: 'Create routing form response and get available slots.',
+		description:
+			'Create routing form response and get available slots of an organization team.',
 		riskLevel: 'write',
 	},
 	'orgTeamRoutingFormResponses.list': {
@@ -2390,11 +2549,12 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'orgTeamRoutingFormResponses.update': {
-		description: 'Update routing form response.',
+		description: 'Update routing form response of an organization team.',
 		riskLevel: 'write',
 	},
 	'orgTeamRoutingForms.create': {
-		description: 'Create team routing form.',
+		description:
+			'Create team routing form. The form is created with no questions and a fallback route.',
 		riskLevel: 'write',
 	},
 	'orgTeamRoutingForms.get': {
@@ -2402,7 +2562,8 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'orgTeamRoutingForms.getHistory': {
-		description: 'Get team routing form history.',
+		description:
+			"Get team routing form history. Returns the form's change history, newest first.",
 		riskLevel: 'read',
 	},
 	'orgTeamRoutingForms.list': {
@@ -2410,11 +2571,13 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'orgTeamRoutingForms.updateFields': {
-		description: 'Edit team routing form fields.',
+		description:
+			'Edit team routing form fields. Previews by default (`dryRun` defaults to true); send `dryRun: false` with `expectedUpdatedAt` to save.',
 		riskLevel: 'write',
 	},
 	'orgTeamRoutingForms.updateRoutes': {
-		description: 'Edit team routing form routes.',
+		description:
+			'Edit team routing form routes. Previews by default (`dryRun` defaults to true); send `dryRun: false` with `expectedUpdatedAt` to save.',
 		riskLevel: 'write',
 	},
 	'orgTeamSchedules.list': {
@@ -2450,21 +2613,25 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'orgTeamVerifiedResources.requestEmailCode': {
-		description: 'Request email verification code.',
+		description:
+			'Request email verification code of an organization team. Sends a verification code to the email.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgTeamVerifiedResources.requestPhoneCode': {
-		description: 'Request phone number verification code.',
+		description:
+			'Request phone number verification code of an organization team. Sends a verification code to the phone number.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgTeamVerifiedResources.verifyEmail': {
-		description: 'Verify an email for an org team.',
+		description:
+			'Verify an email for an org team. Use code to verify an email.',
 		riskLevel: 'write',
 	},
 	'orgTeamVerifiedResources.verifyPhone': {
-		description: 'Verify a phone number for an org team.',
+		description:
+			'Verify a phone number for an org team. Use code to verify a phone number.',
 		riskLevel: 'write',
 	},
 	'orgTeamWorkflows.create': {
@@ -2516,8 +2683,7 @@ export const calEndpointMeta = {
 	'orgTeams.create': { description: 'Create a team.', riskLevel: 'write' },
 	'orgTeams.createInviteLink': {
 		description: 'Create team invite link.',
-		riskLevel: 'destructive',
-		irreversible: true,
+		riskLevel: 'write',
 	},
 	'orgTeams.delete': {
 		description: 'Delete a team.',
@@ -2536,11 +2702,13 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'orgUserConferencing.list': {
-		description: 'List conferencing apps of an organization user.',
+		description:
+			'List conferencing apps of an organization user. Lists all connected conferencing apps for a specific user within the organization, including which one is set as default.',
 		riskLevel: 'read',
 	},
 	'orgUserConferencing.setDefault': {
-		description: 'Set the default conferencing app for an organization user.',
+		description:
+			'Set the default conferencing app for an organization user. Sets the default conferencing app for a specific user within the organization.',
 		riskLevel: 'write',
 	},
 	'orgUserOutOfOffice.create': {
@@ -2565,21 +2733,24 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'orgUserSchedules.create': {
-		description: 'Create a schedule.',
+		description: 'Create a schedule of an organization member.',
 		riskLevel: 'write',
 	},
 	'orgUserSchedules.delete': {
-		description: 'Delete a schedule.',
+		description: 'Delete a schedule of an organization member.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'orgUserSchedules.get': { description: 'Get a schedule.', riskLevel: 'read' },
+	'orgUserSchedules.get': {
+		description: 'Get a schedule of an organization member.',
+		riskLevel: 'read',
+	},
 	'orgUserSchedules.list': {
-		description: 'Get all schedules.',
+		description: 'Get all schedules of an organization member.',
 		riskLevel: 'read',
 	},
 	'orgUserSchedules.update': {
-		description: 'Update a schedule.',
+		description: 'Update a schedule of an organization member.',
 		riskLevel: 'write',
 	},
 	'orgUsers.create': {
@@ -2589,25 +2760,37 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'orgUsers.delete': {
-		description: 'Delete a user.',
+		description: 'Delete a user of an organization.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'orgUsers.list': { description: 'Get all users.', riskLevel: 'read' },
-	'orgUsers.update': { description: 'Update a user.', riskLevel: 'write' },
+	'orgUsers.list': {
+		description: 'Get all users of an organization.',
+		riskLevel: 'read',
+	},
+	'orgUsers.update': {
+		description: 'Update a user of an organization.',
+		riskLevel: 'write',
+	},
 	'orgWebhooks.create': {
-		description: 'Create a webhook.',
+		description: 'Create a webhook of an organization.',
 		riskLevel: 'write',
 	},
 	'orgWebhooks.delete': {
-		description: 'Delete a webhook.',
+		description: 'Delete a webhook of an organization.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'orgWebhooks.get': { description: 'Get a webhook.', riskLevel: 'read' },
-	'orgWebhooks.list': { description: 'Get all webhooks.', riskLevel: 'read' },
+	'orgWebhooks.get': {
+		description: 'Get a webhook of an organization.',
+		riskLevel: 'read',
+	},
+	'orgWebhooks.list': {
+		description: 'Get all webhooks of an organization.',
+		riskLevel: 'read',
+	},
 	'orgWebhooks.update': {
-		description: 'Update a webhook.',
+		description: 'Update a webhook of an organization.',
 		riskLevel: 'write',
 	},
 	'outOfOffice.create': {
@@ -2628,10 +2811,15 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'routingForms.calculateSlots': {
-		description: 'Calculate slots based on routing form response.',
+		description:
+			'Calculate slots based on routing form response. It will not actually save the response just return the routed event type and slots when it can be booked.',
 		riskLevel: 'read',
 	},
-	'schedules.create': { description: 'Create a schedule.', riskLevel: 'write' },
+	'schedules.create': {
+		description:
+			'Create a schedule. Create a schedule for the authenticated user. The point of creating schedules is for event types to be available at specific times. The first goal of schedules is to have a default schedule.',
+		riskLevel: 'write',
+	},
 	'schedules.delete': {
 		description: 'Delete a schedule.',
 		riskLevel: 'destructive',
@@ -2639,10 +2827,15 @@ export const calEndpointMeta = {
 	},
 	'schedules.get': { description: 'Get a schedule.', riskLevel: 'read' },
 	'schedules.getDefault': {
-		description: 'Get default schedule.',
+		description:
+			'Get default schedule. Get the default schedule of the authenticated user.',
 		riskLevel: 'read',
 	},
-	'schedules.list': { description: 'Get all schedules.', riskLevel: 'read' },
+	'schedules.list': {
+		description:
+			'Get all schedules. Get all schedules of the authenticated user.',
+		riskLevel: 'read',
+	},
 	'schedules.update': { description: 'Update a schedule.', riskLevel: 'write' },
 	'selectedCalendars.create': {
 		description: 'Add a selected calendar.',
@@ -2655,8 +2848,7 @@ export const calEndpointMeta = {
 	},
 	'slots.deleteReservation': {
 		description: 'Delete a reserved slot.',
-		riskLevel: 'destructive',
-		irreversible: true,
+		riskLevel: 'write',
 	},
 	'slots.getReservation': {
 		description: 'Get reserved slot.',
@@ -2667,9 +2859,13 @@ export const calEndpointMeta = {
 			'Find available times for a scheduling link, event type or group of hosts.',
 		riskLevel: 'read',
 	},
-	'slots.reserve': { description: 'Reserve a slot.', riskLevel: 'write' },
+	'slots.reserve': {
+		description:
+			'Reserve a slot. Make a slot not available for others to book for a certain period of time.',
+		riskLevel: 'write',
+	},
 	'slots.updateReservation': {
-		description: 'Update a reserved slot.',
+		description: 'Update a reserved slot, or how long the reservation lasts.',
 		riskLevel: 'write',
 	},
 	'stripe.checkConnection': {
@@ -2681,37 +2877,45 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'teamBookingLimitPools.create': {
-		description: 'Create a booking limit pool.',
+		description:
+			"Create a booking limit pool of a team. Caps how many bookings each rotating host takes across the pool's round-robin event types. Set at least one interval. Requires permission to update the team's event types.",
 		riskLevel: 'write',
 	},
 	'teamBookingLimitPools.delete': {
-		description: 'Delete a booking limit pool.',
+		description:
+			"Delete a booking limit pool of a team. Deletes the pool and the hosts' own limits for it. Its event types go back to their own per-host settings.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'teamBookingLimitPools.list': {
-		description: 'List booking limit pools.',
+		description:
+			"List booking limit pools of a team. Returns the team's booking limit pools and its round-robin event types that can be in one. Requires an accepted membership of the team.",
 		riskLevel: 'read',
 	},
 	'teamBookingLimitPools.listHosts': {
-		description: "List a pool's hosts and their limits.",
+		description:
+			"List a pool's hosts and their limits of a team. Returns the rotating hosts of the pool's event types in user id order, each with their own limit and the limit enforced for them.",
 		riskLevel: 'read',
 	},
 	'teamBookingLimitPools.removeHost': {
-		description: "Clear a host's limit for a pool.",
+		description:
+			"Clear a host's limit for a pool of a team. Returns the host to the pool's limits.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'teamBookingLimitPools.replaceHost': {
-		description: "Replace a host's limit for a pool.",
+		description:
+			"Replace a host's limit for a pool of a team. Replaces the host's own limit with the intervals sent; an omitted interval returns to the pool's limit, so sending the same body again changes nothing.",
 		riskLevel: 'write',
 	},
 	'teamBookingLimitPools.update': {
-		description: 'Update a booking limit pool.',
+		description:
+			"Update a booking limit pool of a team. Changes only the fields sent. An interval sent as null is removed. Changing the mode or event types keeps every host's own limit.",
 		riskLevel: 'write',
 	},
 	'teamBookingLimitPools.updateHost': {
-		description: "Set a host's limit for a pool.",
+		description:
+			"Set a host's limit for a pool of a team. Sets the host's own limit for the intervals sent; null returns that interval to the pool's limit. Only intervals the pool limits can be set, and each is capped at the host's overall booking limit.",
 		riskLevel: 'write',
 	},
 	'teamBookings.list': { description: 'Get team bookings.', riskLevel: 'read' },
@@ -2742,11 +2946,13 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'teamEventTypes.create': {
-		description: 'Create a team event type.',
+		description:
+			'Create a team event type. If `bookingFields` is omitted, the event type is created with its default booking fields. At least one contact field—`email` or `attendeePhoneNumber`—must remain visible and required.',
 		riskLevel: 'write',
 	},
 	'teamEventTypes.createBookingField': {
-		description: 'Add custom team booking fields.',
+		description:
+			'Add custom team booking fields. Adds custom booking fields. Default and workflow-added fields cannot be added through this endpoint.',
 		riskLevel: 'write',
 	},
 	'teamEventTypes.createPhoneCall': {
@@ -2760,40 +2966,49 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'teamEventTypes.deleteBookingField': {
-		description: 'Delete a custom team booking field.',
+		description:
+			'Delete a custom team booking field. Deletes the custom booking field identified by `slug`. Default fields cannot be deleted, set hidden instead.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'teamEventTypes.get': {
-		description: 'Get a team event type.',
+		description:
+			'Get a team event type. Returns hidden booking fields only to callers who are allowed to view them.',
 		riskLevel: 'read',
 	},
 	'teamEventTypes.getCalendarInvites': {
-		description: 'Get team event-type calendar-invite templates.',
+		description:
+			"Get team event-type calendar-invite templates. Returns host and guest settings resolved from the event type, an organization default when available, then Cal.com's standard description. OAuth clients require `TEAM_EVENT_TYPE_READ`.",
 		riskLevel: 'read',
 	},
 	'teamEventTypes.list': {
-		description: 'List team event types.',
+		description:
+			'List team event types. Hidden event types and hidden booking fields are returned only to team administrators or owners, and parent-organization administrators or owners. Other callers see public event types and visible booking fields.',
 		riskLevel: 'read',
 	},
 	'teamEventTypes.listBookingFields': {
-		description: 'Get team booking fields.',
+		description:
+			'Get team booking fields. Returns default and custom booking fields, plus any read-only workflow-added fields.',
 		riskLevel: 'read',
 	},
 	'teamEventTypes.replaceBookingFields': {
-		description: 'Replace team booking fields.',
+		description:
+			'Replace team booking fields. Replaces all booking fields. Omitted custom fields are deleted, while omitted default fields are restored with their default settings. Use `PATCH` to update specific fields. Workflow-added fields are read-only and ignored.',
 		riskLevel: 'write',
 	},
 	'teamEventTypes.update': {
-		description: 'Update a team event type.',
+		description:
+			'Update a team event type. Omit `bookingFields` to keep the existing booking fields. If provided, the array replaces them, and any omitted default fields are restored with their default settings.',
 		riskLevel: 'write',
 	},
 	'teamEventTypes.updateBookingFields': {
-		description: 'Update team booking fields.',
+		description:
+			'Update team booking fields. Updates the booking fields identified by `slug`. Omitted properties keep their current values. Workflow-added fields are read-only.',
 		riskLevel: 'write',
 	},
 	'teamEventTypes.updateCalendarInvites': {
-		description: 'Update team event-type calendar-invite templates.',
+		description:
+			'Update team event-type calendar-invite templates. Updates one or both audiences without changing other event-type fields; omitted audiences remain unchanged. OAuth clients require `TEAM_EVENT_TYPE_WRITE`.',
 		riskLevel: 'write',
 	},
 	'teamEvents.create': {
@@ -2801,33 +3016,36 @@ export const calEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'teamEvents.list': {
-		description: "List a team's Events.",
+		description:
+			"List a team's Events. Returns every Event the team owns, including ones the authenticated user neither hosts nor co-hosts. The user must be an accepted member of the team, or of its parent organization.",
 		riskLevel: 'read',
 	},
 	'teamMemberships.create': {
-		description: 'Create a membership.',
+		description: 'Create a membership of a team.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'teamMemberships.delete': {
-		description: 'Delete a membership.',
+		description: 'Delete a membership of a team.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'teamMemberships.get': {
-		description: 'Get a membership.',
+		description: 'Get a membership of a team.',
 		riskLevel: 'read',
 	},
 	'teamMemberships.list': {
-		description: 'Get all memberships.',
+		description:
+			'Get all memberships of a team. Retrieve team memberships with optional filtering by email addresses. Supports pagination.',
 		riskLevel: 'read',
 	},
 	'teamMemberships.update': {
-		description: 'Update membership.',
+		description: 'Update membership of a team.',
 		riskLevel: 'write',
 	},
 	'teamRoutingFormResponses.createAndListSlots': {
-		description: 'Create routing form response and get available slots.',
+		description:
+			'Create routing form response and get available slots of a team. Only available for teams that are not part of an organization - for a team within an organization use the organization team endpoint instead.',
 		riskLevel: 'write',
 	},
 	'teamSchedules.list': {
@@ -2868,27 +3086,29 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'teamVerifiedResources.requestEmailCode': {
-		description: 'Request email verification code.',
+		description:
+			'Request email verification code of a team. Sends a verification code to the Email.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'teamVerifiedResources.requestPhoneCode': {
-		description: 'Request phone number verification code.',
+		description:
+			'Request phone number verification code of a team. Sends a verification code to the phone number.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'teamVerifiedResources.verifyEmail': {
-		description: 'Verify an email for a team.',
+		description: 'Verify an email for a team. Use code to verify an email.',
 		riskLevel: 'write',
 	},
 	'teamVerifiedResources.verifyPhone': {
-		description: 'Verify a phone number for an org team.',
+		description:
+			'Verify a phone number for an org team. Use code to verify a phone number.',
 		riskLevel: 'write',
 	},
 	'teams.createInviteLink': {
 		description: 'Create team invite link.',
-		riskLevel: 'destructive',
-		irreversible: true,
+		riskLevel: 'write',
 	},
 	'teams.delete': {
 		description: 'Delete a team.',
@@ -2898,7 +3118,11 @@ export const calEndpointMeta = {
 	'teams.get': { description: 'Get a team.', riskLevel: 'read' },
 	'teams.list': { description: 'Get teams.', riskLevel: 'read' },
 	'teams.update': { description: 'Update a team.', riskLevel: 'write' },
-	'timezones.list': { description: 'Get timezones.', riskLevel: 'read' },
+	'timezones.list': {
+		description:
+			'Get timezones. Returns the cities Cal.com knows a timezone for, as a `city` to show the user and the IANA `timezone` to store and to send back to Cal.com. Without `search` every city is returned, around 7000 of them.',
+		riskLevel: 'read',
+	},
 	'verifiedResources.getEmail': {
 		description: 'Get verified email by id.',
 		riskLevel: 'read',
@@ -2916,21 +3140,23 @@ export const calEndpointMeta = {
 		riskLevel: 'read',
 	},
 	'verifiedResources.requestEmailCode': {
-		description: 'Request email verification code.',
+		description:
+			'Request email verification code. Sends a verification code to the email.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'verifiedResources.requestPhoneCode': {
-		description: 'Request phone number verification code.',
+		description:
+			'Request phone number verification code. Sends a verification code to the phone number.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'verifiedResources.verifyEmail': {
-		description: 'Verify an email.',
+		description: 'Verify an email. Use code to verify an email.',
 		riskLevel: 'write',
 	},
 	'verifiedResources.verifyPhone': {
-		description: 'Verify a phone number.',
+		description: 'Verify a phone number. Use code to verify a phone number.',
 		riskLevel: 'write',
 	},
 	'webhooks.create': { description: 'Create a webhook.', riskLevel: 'write' },
@@ -2940,22 +3166,41 @@ export const calEndpointMeta = {
 		irreversible: true,
 	},
 	'webhooks.get': { description: 'Get a webhook.', riskLevel: 'read' },
-	'webhooks.list': { description: 'Get all webhooks.', riskLevel: 'read' },
+	'webhooks.list': {
+		description:
+			'Get all webhooks. Gets a paginated list of webhooks for the authenticated user.',
+		riskLevel: 'read',
+	},
 	'webhooks.update': { description: 'Update a webhook.', riskLevel: 'write' },
-	'workflows.create': { description: 'Create a workflow.', riskLevel: 'write' },
+	'workflows.create': {
+		description:
+			'Create a workflow. Create an event-type workflow owned by the authenticated user.',
+		riskLevel: 'write',
+	},
 	'workflows.delete': {
-		description: 'Delete your workflow.',
+		description:
+			'Delete your workflow. Delete an event-type workflow owned by the authenticated user.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
-	'workflows.get': { description: 'Get your workflow.', riskLevel: 'read' },
-	'workflows.getConditionFields': {
-		description: "Get the fields a workflow's conditions can read.",
+	'workflows.get': {
+		description:
+			'Get your workflow. Get an event-type workflow owned by the authenticated user. Routing form workflows are not addressable through this endpoint.',
 		riskLevel: 'read',
 	},
-	'workflows.list': { description: 'Get your workflows.', riskLevel: 'read' },
+	'workflows.getConditionFields': {
+		description:
+			"Get the fields a workflow's conditions can read. List the fields a conditional path on this workflow can be written against, with the comparisons each one accepts and how both read in the Cal.com app.",
+		riskLevel: 'read',
+	},
+	'workflows.list': {
+		description:
+			'Get your workflows. Get the event-type workflows owned by the authenticated user. Routing form workflows are not returned.',
+		riskLevel: 'read',
+	},
 	'workflows.update': {
-		description: 'Update your workflow.',
+		description:
+			'Update your workflow. Update an event-type workflow owned by the authenticated user.',
 		riskLevel: 'write',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof calEndpointsNested>;

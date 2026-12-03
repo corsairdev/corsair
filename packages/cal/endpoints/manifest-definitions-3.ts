@@ -92,15 +92,12 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 				],
 			},
 			bookingWindow: {
-				type: 'array',
 				description: 'Limit how far in the future this event can be booked',
-				items: {
-					oneOf: [
-						{ $ref: 'BusinessDaysWindow_2024_06_14' },
-						{ $ref: 'CalendarDaysWindow_2024_06_14' },
-						{ $ref: 'RangeWindow_2024_06_14' },
-					],
-				},
+				oneOf: [
+					{ $ref: 'BusinessDaysWindow_2024_06_14' },
+					{ $ref: 'CalendarDaysWindow_2024_06_14' },
+					{ $ref: 'RangeWindow_2024_06_14' },
+				],
 			},
 			bookerLayouts: { $ref: 'BookerLayouts_2024_06_14' },
 			confirmationPolicy: {
@@ -424,15 +421,12 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 				],
 			},
 			bookingWindow: {
-				type: 'array',
 				description: 'Limit how far in the future this event can be booked',
-				items: {
-					oneOf: [
-						{ $ref: 'BusinessDaysWindow_2024_06_14' },
-						{ $ref: 'CalendarDaysWindow_2024_06_14' },
-						{ $ref: 'RangeWindow_2024_06_14' },
-					],
-				},
+				oneOf: [
+					{ $ref: 'BusinessDaysWindow_2024_06_14' },
+					{ $ref: 'CalendarDaysWindow_2024_06_14' },
+					{ $ref: 'RangeWindow_2024_06_14' },
+				],
 			},
 			bookerLayouts: { $ref: 'BookerLayouts_2024_06_14' },
 			confirmationPolicy: {
@@ -1138,7 +1132,10 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 				enum: ['2021-10-20', '2026-07-27'],
 			},
 			teamId: { type: 'number' },
-			id: { type: 'number' },
+			id: {
+				description: 'Webhook id.',
+				anyOf: [{ type: 'string' }, { type: 'number' }],
+			},
 			subscriberUrl: { type: 'string' },
 			active: { type: 'boolean' },
 			secret: { type: 'string' },
@@ -1381,6 +1378,7 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `attendeeAddress`',
+				enum: ['attendeeAddress'],
 			},
 			address: { type: 'string', minLength: 1 },
 		},
@@ -1392,6 +1390,7 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `attendeeDefined`',
+				enum: ['attendeeDefined'],
 			},
 			location: { type: 'string', minLength: 1 },
 		},
@@ -1403,6 +1402,7 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `attendeePhone`',
+				enum: ['attendeePhone'],
 			},
 			phone: { type: 'string' },
 		},
@@ -1414,6 +1414,7 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: 'only allowed value for type is `integration`',
+				enum: ['integration'],
 			},
 			integration: {
 				type: 'string',
@@ -1459,6 +1460,7 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 				type: 'string',
 				description:
 					'only allowed value for type is `link` - it refers to link defined by the organizer.',
+				enum: ['link'],
 			},
 			link: { type: 'string', format: 'uri' },
 		},
@@ -1471,6 +1473,7 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 				type: 'string',
 				description:
 					'only allowed value for type is `phone` - it refers to phone defined by the organizer.',
+				enum: ['phone'],
 			},
 			phone: { type: 'string' },
 		},
@@ -2653,6 +2656,7 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 				type: 'string',
 				description:
 					'only allowed value for type is `address` - it refers to address defined by the organizer.',
+				enum: ['address'],
 			},
 			address: { type: 'string', minLength: 1 },
 		},
@@ -3917,7 +3921,10 @@ export const definitionData3: Record<string, () => OpenApiSchema> = {
 				enum: ['2021-10-20', '2026-07-27'],
 			},
 			userId: { type: 'number' },
-			id: { type: 'number' },
+			id: {
+				description: 'Webhook id.',
+				anyOf: [{ type: 'string' }, { type: 'number' }],
+			},
 			subscriberUrl: { type: 'string' },
 			active: { type: 'boolean' },
 			secret: { type: 'string' },

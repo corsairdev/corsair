@@ -1,6 +1,28 @@
 // Generated from the Cal.com API v2 snapshot. Run the Cal generator to update.
 import type { OpenApiSchema } from './manifest';
 export const definitionData2: Record<string, () => OpenApiSchema> = {
+	InviteOutcomeOutputDto: () => ({
+		type: 'object',
+		required: ['email', 'reason'],
+		properties: {
+			email: { type: 'string' },
+			reason: {
+				type: 'string',
+				description:
+					'What happened to this address: `invited`; skipped as `already-invited`, `already-registered` or `cooldown` (re-invited too recently); rejected as `invalid-format`, `undeliverable` or `duplicate` (repeated in this request); or `failed`, which can be retried.',
+				enum: [
+					'invited',
+					'already-invited',
+					'already-registered',
+					'cooldown',
+					'invalid-format',
+					'undeliverable',
+					'duplicate',
+					'failed',
+				],
+			},
+		},
+	}),
 	InvitedCoHostOutputDto: () => ({
 		type: 'object',
 		required: ['id', 'email', 'status'],
@@ -128,15 +150,12 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 				],
 			},
 			bookingWindow: {
-				type: 'array',
 				description: 'Limit how far in the future this event can be booked',
-				items: {
-					oneOf: [
-						{ $ref: 'BusinessDaysWindow_2024_06_14' },
-						{ $ref: 'CalendarDaysWindow_2024_06_14' },
-						{ $ref: 'RangeWindow_2024_06_14' },
-					],
-				},
+				oneOf: [
+					{ $ref: 'BusinessDaysWindow_2024_06_14' },
+					{ $ref: 'CalendarDaysWindow_2024_06_14' },
+					{ $ref: 'RangeWindow_2024_06_14' },
+				],
 			},
 			bookerLayouts: { $ref: 'BookerLayouts_2024_06_14' },
 			confirmationPolicy: {
@@ -1626,7 +1645,11 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 					'Show this question only when an earlier question has one of the listed answers. The earlier question must be a select, radio, checkbox group, multi-select, or checkbox. Send null to show it to every booker.',
 				allOf: [{ $ref: 'BookingFieldShowWhenInput_2026_06_12' }],
 			},
-			type: { type: 'string', description: "Only allowed value is 'address'." },
+			type: {
+				type: 'string',
+				description: "Only allowed value is 'address'.",
+				enum: ['address'],
+			},
 		},
 	}),
 	PartialOmitCustomCheckboxFieldInput_2026_06_12Field: () => ({
@@ -1660,6 +1683,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: "Only allowed value is 'checkbox'.",
+				enum: ['checkbox'],
 			},
 		},
 	}),
@@ -1695,6 +1719,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: "Only allowed value is 'checkboxGroup'.",
+				enum: ['checkboxGroup'],
 			},
 		},
 	}),
@@ -1726,7 +1751,11 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 					'Show this question only when an earlier question has one of the listed answers. The earlier question must be a select, radio, checkbox group, multi-select, or checkbox. Send null to show it to every booker.',
 				allOf: [{ $ref: 'BookingFieldShowWhenInput_2026_06_12' }],
 			},
-			type: { type: 'string', description: "Only allowed value is 'email'." },
+			type: {
+				type: 'string',
+				description: "Only allowed value is 'email'.",
+				enum: ['email'],
+			},
 			excludeEmails: {
 				type: 'array',
 				description:
@@ -1772,6 +1801,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: "Only allowed value is 'longText'.",
+				enum: ['longText'],
 			},
 			minLength: {
 				type: 'number',
@@ -1820,6 +1850,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: "Only allowed value is 'multiEmail'.",
+				enum: ['multiEmail'],
 			},
 		},
 	}),
@@ -1855,6 +1886,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: "Only allowed value is 'multiSelect'.",
+				enum: ['multiSelect'],
 			},
 		},
 	}),
@@ -1886,7 +1918,11 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 					'Show this question only when an earlier question has one of the listed answers. The earlier question must be a select, radio, checkbox group, multi-select, or checkbox. Send null to show it to every booker.',
 				allOf: [{ $ref: 'BookingFieldShowWhenInput_2026_06_12' }],
 			},
-			type: { type: 'string', description: "Only allowed value is 'number'." },
+			type: {
+				type: 'string',
+				description: "Only allowed value is 'number'.",
+				enum: ['number'],
+			},
 		},
 	}),
 	PartialOmitCustomPhoneFieldInput_2026_06_12Field: () => ({
@@ -1917,7 +1953,11 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 					'Show this question only when an earlier question has one of the listed answers. The earlier question must be a select, radio, checkbox group, multi-select, or checkbox. Send null to show it to every booker.',
 				allOf: [{ $ref: 'BookingFieldShowWhenInput_2026_06_12' }],
 			},
-			type: { type: 'string', description: "Only allowed value is 'phone'." },
+			type: {
+				type: 'string',
+				description: "Only allowed value is 'phone'.",
+				enum: ['phone'],
+			},
 		},
 	}),
 	PartialOmitCustomRadioGroupFieldInput_2026_06_12Field: () => ({
@@ -1952,6 +1992,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: "Only allowed value is 'radioGroup'.",
+				enum: ['radioGroup'],
 			},
 		},
 	}),
@@ -1984,7 +2025,11 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 				allOf: [{ $ref: 'BookingFieldShowWhenInput_2026_06_12' }],
 			},
 			options: { type: 'array', items: { type: 'string' } },
-			type: { type: 'string', description: "Only allowed value is 'select'." },
+			type: {
+				type: 'string',
+				description: "Only allowed value is 'select'.",
+				enum: ['select'],
+			},
 		},
 	}),
 	PartialOmitCustomShortTextFieldInput_2026_06_12Field: () => ({
@@ -2018,6 +2063,7 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 			type: {
 				type: 'string',
 				description: "Only allowed value is 'shortText'.",
+				enum: ['shortText'],
 			},
 		},
 	}),
@@ -2049,7 +2095,11 @@ export const definitionData2: Record<string, () => OpenApiSchema> = {
 					'Show this question only when an earlier question has one of the listed answers. The earlier question must be a select, radio, checkbox group, multi-select, or checkbox. Send null to show it to every booker.',
 				allOf: [{ $ref: 'BookingFieldShowWhenInput_2026_06_12' }],
 			},
-			type: { type: 'string', description: "Only allowed value is 'url'." },
+			type: {
+				type: 'string',
+				description: "Only allowed value is 'url'.",
+				enum: ['url'],
+			},
 		},
 	}),
 	PartialOmitSystemAttendeePhoneFieldInput_2026_06_12Field: () => ({

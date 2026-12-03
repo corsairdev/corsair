@@ -235,6 +235,104 @@ describe('Cal API v2 wire contract', () => {
 	});
 });
 
+describe('errors', () => {
+	const fails = async (promise: Promise<unknown>) =>
+		promise.then(
+			() => {
+				throw new Error('expected a failure');
+			},
+			(error: unknown) => error as ApiError,
+		);
+
+	it("keeps Cal's reason and leaves out what the call sent", async () => {
+		fakeFetch(
+			{
+				status: 'error',
+				path: '/v2/bookings/private7Uid',
+				error: {
+					code: 'BadRequestException',
+					message:
+						'Attendee guest@example.test cannot book private7Uid: start must be in the future',
+				},
+			},
+			400,
+		);
+		const error = await fails(
+			calEndpointsNested.bookings.get(ctx, { uid: 'private7Uid' }),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.message).toBe(
+			'Cal 400: Attendee [REDACTED] cannot book [REDACTED]: start must be in the future',
+		);
+		const dump = JSON.stringify({ ...error, message: error.message });
+		expect(dump).not.toContain('private7Uid');
+		expect(dump).not.toContain('guest@example.test');
+		expect(dump).not.toContain('fixture-token');
+	});
+
+	it('falls back to the status when the body has no reason', async () => {
+		fakeFetch('<html>gateway</html>', 418);
+		const error = await fails(calEndpointsNested.me.get(ctx, {}));
+		expect(error.message).toMatch(/^Cal 418: /);
+		expect(error.message).not.toContain('html');
+	});
+
+	it('names the fields a request got wrong', async () => {
+		const error = await fails(
+			calEndpointsNested.bookings.get(ctx, {
+				uid: 5,
+				wrong: true,
+			} as never),
+		);
+		expect(error.message).toContain('Invalid Cal request for bookings.get');
+		expect(error.message).toContain('bookings.get takes');
+	});
+
+	it('explains the variant a union value came closest to', async () => {
+		const error = await fails(
+			calEndpointsNested.bookings.updateLocation(ctx, {
+				bookingUid: 'abc',
+				location: { type: 'link' } as never,
+			}),
+		);
+		expect(error.message).toContain('location.link: ');
+	});
+
+	it.each(['', '.', '..'])('refuses the path value %j', async (uid) => {
+		const fetchMock = fakeFetch({ status: 'success' });
+		await expect(
+			calEndpointsNested.bookings.get(ctx, { uid }),
+		).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('accepts a value Cal added to an enum', async () => {
+		fakeFetch({ status: 'success', data: [{ uid: 'a', status: 'brand-new' }] });
+		await expect(
+			calEndpointsNested.bookings.list(ctx, {}),
+		).resolves.toMatchObject({ data: [{ status: 'brand-new' }] });
+	});
+
+	it('returns a response that drifted from the spec with a warning', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		const drifted = { status: 'success', data: 7 };
+		for (const call of [
+			() => calEndpointsNested.bookings.list(ctx, {}),
+			() => calEndpointsNested.webhooks.delete(ctx, { webhookId: 'w' }),
+		]) {
+			fakeFetch(drifted);
+			await expect(call()).resolves.toEqual(drifted);
+			expect(warn).toHaveBeenLastCalledWith(
+				expect.stringMatching(/^Unexpected Cal response for .*: data: /),
+			);
+		}
+		fakeFetch('a page instead of data');
+		await expect(calEndpointsNested.bookings.list(ctx, {})).rejects.toThrow(
+			'Unexpected Cal response for bookings.list',
+		);
+	});
+});
+
 describe('legacy booking operations', () => {
 	const booking = {
 		uid: 'a/b ?',

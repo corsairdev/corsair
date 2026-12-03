@@ -666,13 +666,13 @@ export const operationData1: Record<string, () => CalOperation> = {
 					description: "The IANA time zone the Event's times are shown in.",
 				},
 				description: {
-					type: 'object',
+					type: 'string',
 					nullable: true,
 					description: 'What the Event is about, shown on its page.',
 					maxLength: 5000,
 				},
 				paymentTimeoutMinutes: {
-					type: 'object',
+					type: 'integer',
 					nullable: true,
 					description:
 						"How many minutes a guest's seat is held while they pay. null uses the default of 10 minutes.",
@@ -2891,7 +2891,7 @@ export const operationData1: Record<string, () => CalOperation> = {
 						'Filter bookings by event type ids. Event type ids must be separated by a comma.',
 				},
 				eventTypeId: {
-					type: 'string',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'Filter bookings by event type id.',
 				},
 				teamsIds: {
@@ -2901,7 +2901,7 @@ export const operationData1: Record<string, () => CalOperation> = {
 						'Filter bookings by team ids that user is part of. Team ids must be separated by a comma.',
 				},
 				teamId: {
-					type: 'string',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'Filter bookings by team id that user is part of',
 				},
 				afterStart: {
@@ -3208,7 +3208,10 @@ export const operationData1: Record<string, () => CalOperation> = {
 			type: 'object',
 			properties: {
 				orgId: { type: 'number' },
-				credentialId: { type: 'string' },
+				credentialId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 			},
 			required: ['credentialId', 'orgId'],
 		},
@@ -3235,7 +3238,7 @@ export const operationData1: Record<string, () => CalOperation> = {
 						'The unique identifier of the organization the delegation credential belongs to',
 				},
 				credentialId: {
-					type: 'string',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'The unique identifier of the delegation credential',
 				},
 			},
@@ -3307,7 +3310,7 @@ export const operationData1: Record<string, () => CalOperation> = {
 						'The unique identifier of the organization the delegation credential belongs to',
 				},
 				credentialId: {
-					type: 'string',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'The unique identifier of the delegation credential',
 				},
 			},
@@ -3334,7 +3337,10 @@ export const operationData1: Record<string, () => CalOperation> = {
 			type: 'object',
 			properties: {
 				orgId: { type: 'number' },
-				credentialId: { type: 'string' },
+				credentialId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				enabled: { type: 'boolean' },
 				serviceAccountKey: {
 					type: 'array',
@@ -3376,7 +3382,7 @@ export const operationData1: Record<string, () => CalOperation> = {
 						'The unique identifier of the organization the delegation credential belongs to',
 				},
 				credentialId: {
-					type: 'string',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'The unique identifier of the delegation credential',
 				},
 			},
@@ -4851,7 +4857,7 @@ export const operationData1: Record<string, () => CalOperation> = {
 						'Filter bookings by event type ids. Event type ids must be separated by a comma.',
 				},
 				eventTypeId: {
-					type: 'string',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'Filter bookings by event type id.',
 				},
 				afterStart: {

@@ -1,4 +1,5 @@
 import type { CorsairWebhook } from 'corsair/core';
+import { logEventFromContext } from 'corsair/core';
 import type { CalContext } from '../index';
 import { persistCalBookingEvent } from '../persist';
 import type { CalWebhookTrigger } from './triggers';
@@ -9,6 +10,13 @@ import {
 	parseCalWebhookBody,
 	verifyCalWebhookSignature,
 } from './types';
+
+/** `BOOKING_NO_SHOW_UPDATED` is `bookingNoShowUpdated`, as in the registry. */
+function eventName(trigger: CalWebhookTrigger): string {
+	return trigger
+		.toLowerCase()
+		.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
+}
 
 export function webhook<T extends CalWebhookTrigger>(
 	trigger: T,
@@ -21,8 +29,7 @@ export function webhook<T extends CalWebhookTrigger>(
 				return { success: false, statusCode: 401, error: verification.error };
 			}
 			const signedPayload = parseCalWebhookBody(request.rawBody);
-			const event = calWebhookSchema(trigger).safeParse(signedPayload);
-			if (!event.success || !signedPayload) {
+			if (signedPayload?.triggerEvent !== trigger) {
 				return {
 					success: false,
 					statusCode: 400,
@@ -34,7 +41,25 @@ export function webhook<T extends CalWebhookTrigger>(
 				trigger,
 				signedPayload,
 			);
-			return { success: true, corsairEntityId, data: event.data };
+			// The event holds attendee details: log only what happened.
+			if (ctx.database) {
+				await logEventFromContext(
+					ctx,
+					`cal.webhook.${eventName(trigger)}`,
+					{ triggerEvent: trigger },
+					'completed',
+				);
+			}
+			// Cal adds fields and payload shapes per trigger and version. A signed
+			// delivery is genuine, so it is passed on as sent rather than refused.
+			const event = calWebhookSchema(trigger).safeParse(signedPayload);
+			return {
+				success: true,
+				corsairEntityId,
+				data: event.success
+					? event.data
+					: (signedPayload as CalWebhookEvent<T>),
+			};
 		},
 	};
 }

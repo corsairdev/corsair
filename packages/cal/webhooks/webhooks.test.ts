@@ -159,7 +159,11 @@ it('persists the latest booking event and maps flat times and status', async () 
 		},
 	);
 	const ctx = {
-		database: {},
+		database: {
+			db: {
+				insertInto: () => ({ values: () => ({ execute: async () => {} }) }),
+			},
+		},
 		db: {
 			bookings: {
 				findByEntityId: async () => (data ? { id: 'corsair-row', data } : null),
@@ -177,7 +181,15 @@ it('persists the latest booking event and maps flat times and status', async () 
 			status: 'CANCELLED',
 			startTime: time,
 			endTime: '2026-08-02T11:00:00Z',
-			metadata: { verificationCode: 'redacted' },
+			metadata: { source: 'website' },
+			attendees: [
+				{
+					name: 'Guest',
+					email: 'guest@example.test',
+					timeZone: 'UTC',
+					language: { locale: 'en' },
+				},
+			],
 		},
 	});
 	const older = signed(delivery('BOOKING_CREATED'));
@@ -200,7 +212,10 @@ it('persists the latest booking event and maps flat times and status', async () 
 		end: '2026-08-02T11:00:00Z',
 		webhookUpdatedAt: '2026-08-01T12:00:00Z',
 	});
-	expect(data).not.toHaveProperty('metadata');
+	expect(data).toMatchObject({
+		metadata: { source: 'website' },
+		attendees: [{ name: 'Guest', email: 'guest@example.test' }],
+	});
 
 	const flat = signed({
 		...delivery('MEETING_ENDED'),
@@ -245,4 +260,146 @@ it('acknowledges a signed booking through the bound webhook without a database',
 			payload,
 		}),
 	).resolves.toMatchObject({ success: true, data: payload });
+});
+
+it('passes a signed delivery on when its payload has a new shape', async () => {
+	const request = signed({
+		triggerEvent: 'BOOKING_CREATED',
+		createdAt: date,
+		payload: { uid: 5, title: ['new shape'] },
+	});
+	const payload =
+		request.payload as unknown as CalWebhookEvent<'BOOKING_CREATED'>;
+	await expect(
+		calWebhooksNested.bookings.bookingCreated.handler(basicContext, {
+			...request,
+			payload,
+		}),
+	).resolves.toMatchObject({ success: true, data: request.payload });
+});
+
+it('logs the trigger without attendee details', async () => {
+	const values = jest.fn((_row: { event_type: string; payload: unknown }) => ({
+		execute: async () => undefined,
+	}));
+	const ctx = {
+		database: { db: { insertInto: () => ({ values }) } },
+		db: {},
+		key: secret,
+		$getAccountId: async () => 'account',
+	} as unknown as CalContext;
+	const request = signed({
+		...delivery('BOOKING_NO_SHOW_UPDATED'),
+		payload: { uid: 'fixture', attendees: [{ email: 'guest@example.test' }] },
+	});
+	await calWebhooksNested.bookings.bookingNoShowUpdated.handler(ctx, {
+		...request,
+		payload: calWebhookSchema('BOOKING_NO_SHOW_UPDATED').parse(request.payload),
+	});
+	expect(values).toHaveBeenCalledWith(
+		expect.objectContaining({
+			event_type: 'cal.webhook.bookingNoShowUpdated',
+			payload: { triggerEvent: 'BOOKING_NO_SHOW_UPDATED' },
+		}),
+	);
+});
+
+describe('bookings that Cal reports out of order', () => {
+	function store() {
+		const rows = new Map<string, Record<string, unknown>>();
+		const ctx = {
+			database: {
+				db: {
+					insertInto: () => ({ values: () => ({ execute: async () => {} }) }),
+				},
+			},
+			db: {
+				bookings: {
+					findByEntityId: async (uid: string) =>
+						rows.has(uid) ? { id: uid, data: rows.get(uid) } : null,
+					upsertByEntityId: async (
+						uid: string,
+						value: Record<string, unknown>,
+					) => {
+						rows.set(uid, value);
+						return { id: uid };
+					},
+				},
+			},
+			key: secret,
+			$getAccountId: async () => 'account',
+		} as unknown as CalContext;
+		const deliver = async (
+			trigger: CalWebhookTrigger,
+			createdAt: string,
+			payload: Record<string, unknown>,
+		) => {
+			const request = signed({ triggerEvent: trigger, createdAt, payload });
+			const [handler] = endpointGroups.filter((endpoint) =>
+				endpoint.match({ body: request.rawBody, headers: request.headers }),
+			);
+			await (
+				handler?.handler as (
+					ctx: CalContext,
+					request: WebhookRequest<unknown>,
+				) => Promise<unknown>
+			)(ctx, request);
+		};
+		return { rows, deliver };
+	}
+
+	it('keeps a rejection that was stamped before the request', async () => {
+		const { rows, deliver } = store();
+		await deliver('BOOKING_REJECTED', '2026-08-01T10:00:00Z', {
+			uid: 'a',
+			status: 'REJECTED',
+		});
+		await deliver('BOOKING_REQUESTED', '2026-08-01T10:00:01Z', {
+			uid: 'a',
+			status: 'PENDING',
+			title: 'Intro',
+		});
+		expect(rows.get('a')).toMatchObject({ status: 'rejected', title: 'Intro' });
+	});
+
+	it('applies a cancellation that arrives late', async () => {
+		const { rows, deliver } = store();
+		await deliver('BOOKING_CREATED', '2026-08-01T10:00:05Z', {
+			uid: 'a',
+			status: 'ACCEPTED',
+			title: 'Intro',
+		});
+		await deliver('BOOKING_CANCELLED', '2026-08-01T10:00:00Z', {
+			uid: 'a',
+			status: 'CANCELLED',
+		});
+		expect(rows.get('a')).toMatchObject({
+			status: 'cancelled',
+			title: 'Intro',
+		});
+	});
+
+	it('closes the booking a reschedule replaced', async () => {
+		const { rows, deliver } = store();
+		await deliver('BOOKING_CREATED', '2026-08-01T10:00:00Z', {
+			uid: 'old',
+			status: 'ACCEPTED',
+			title: 'Intro',
+		});
+		await deliver('BOOKING_RESCHEDULED', '2026-08-01T11:00:00Z', {
+			uid: 'new',
+			status: 'ACCEPTED',
+			rescheduleUid: 'old',
+			rescheduleStartTime: time,
+		});
+		expect(rows.get('old')).toMatchObject({
+			status: 'cancelled',
+			title: 'Intro',
+			rescheduledToUid: 'new',
+		});
+		expect(rows.get('new')).toMatchObject({
+			status: 'accepted',
+			rescheduledFromUid: 'old',
+		});
+	});
 });

@@ -629,7 +629,10 @@ export const operationData3: Record<string, () => CalOperation> = {
 		input: {
 			type: 'object',
 			properties: {
-				scheduleId: { type: 'string' },
+				scheduleId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				name: { type: 'string' },
 				timeZone: { type: 'string' },
 				availability: {
@@ -691,7 +694,10 @@ export const operationData3: Record<string, () => CalOperation> = {
 			properties: {
 				integration: { type: 'string' },
 				externalId: { type: 'string' },
-				credentialId: { type: 'string' },
+				credentialId: {
+					anyOf: [{ type: 'number' }, { type: 'string' }],
+					description: '',
+				},
 				delegationCredentialId: { type: 'string' },
 			},
 			required: ['credentialId', 'externalId', 'integration'],
@@ -828,13 +834,13 @@ export const operationData3: Record<string, () => CalOperation> = {
 			required: ['end', 'start'],
 		},
 		output: {
-			oneOf: [
-				{
+			type: 'object',
+			properties: {
+				status: { type: 'string', enum: ['success', 'error'] },
+				data: {
 					type: 'object',
-					additionalProperties: { type: 'array', items: { type: 'string' } },
-				},
-				{
-					type: 'object',
+					description:
+						'Slots by date, as objects with start and, in range format, end. Seated slots add attendeesCount and bookingUid.',
 					additionalProperties: {
 						type: 'array',
 						items: {
@@ -842,11 +848,13 @@ export const operationData3: Record<string, () => CalOperation> = {
 							properties: {
 								start: { type: 'string' },
 								end: { type: 'string' },
+								attendeesCount: { type: 'number' },
+								bookingUid: { type: 'string' },
 							},
 						},
 					},
 				},
-			],
+			},
 		},
 		empty: false,
 		bodyAlternatives: [],
@@ -1124,8 +1132,7 @@ export const operationData3: Record<string, () => CalOperation> = {
 						"The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id.",
 				},
 				userId: {
-					type: 'string',
-					format: 'uuid',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'User UUID; short UUID form is accepted too.',
 				},
 				poolId: {
@@ -1161,8 +1168,7 @@ export const operationData3: Record<string, () => CalOperation> = {
 						"The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id.",
 				},
 				userId: {
-					type: 'string',
-					format: 'uuid',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'User UUID; short UUID form is accepted too.',
 				},
 				poolId: {
@@ -1259,8 +1265,7 @@ export const operationData3: Record<string, () => CalOperation> = {
 						"The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id.",
 				},
 				userId: {
-					type: 'string',
-					format: 'uuid',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'User UUID; short UUID form is accepted too.',
 				},
 				poolId: {
@@ -1339,7 +1344,7 @@ export const operationData3: Record<string, () => CalOperation> = {
 						'Filter bookings by event type ids. Event type ids must be separated by a comma.',
 				},
 				eventTypeId: {
-					type: 'string',
+					anyOf: [{ type: 'number' }, { type: 'string' }],
 					description: 'Filter bookings by event type id.',
 				},
 				afterStart: {

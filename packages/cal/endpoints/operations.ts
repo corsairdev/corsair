@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { asRecord } from 'corsair/core';
+import { asRecord, logEventFromContext } from 'corsair/core';
 import type { ApiRequestOptions, FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import { makeCalRequest } from '../client';
@@ -91,18 +91,87 @@ async function requestOptions(
 	return result;
 }
 
+type Issue = {
+	path: readonly PropertyKey[];
+	message: string;
+	code?: string;
+	keys?: readonly string[];
+	errors?: readonly (readonly Issue[])[];
+};
+
+/** For a value that fits no variant, the issues of the variant it came closest to. */
+function closestIssues(issue: Issue): Issue[] {
+	// A wrong `type` means a different variant, not a mistake in this one.
+	const distance = (issues: readonly Issue[]) =>
+		issues.reduce(
+			(sum, { code, path }) =>
+				sum + (code === 'invalid_value' && path.length === 1 ? 10 : 1),
+			0,
+		);
+	const [closest] = [...(issue.errors ?? [])].sort(
+		(a, b) => distance(a) - distance(b),
+	);
+	if (issue.code !== 'invalid_union' || !closest?.length) return [issue];
+	return closest
+		.flatMap(closestIssues)
+		.map((inner) => ({ ...inner, path: [...issue.path, ...inner.path] }));
+}
+
+/**
+ * The fields that failed and what Cal takes instead. Zod's messages name what
+ * was expected rather than the value sent, so no attendee details are quoted.
+ */
+export function describeIssues(id: string, issues: readonly Issue[]): string {
+	return issues
+		.flatMap(closestIssues)
+		.slice(0, 5)
+		.map((issue) => {
+			const where = issue.path.map(String).join('.') || 'input';
+			if (issue.code !== 'unrecognized_keys' || issue.path.length) {
+				return `${where}: ${issue.message}`;
+			}
+			const accepted = calOperation(id).fields.map(([field]) => field);
+			const count = issue.keys?.length ?? 1;
+			return `${count} unknown field${count === 1 ? '' : 's'}; ${id} takes ${accepted.join(', ') || 'no fields'}`;
+		})
+		.join('; ');
+}
+
 export function createCalOperation<Id extends CalOperationId>(
 	id: Id,
 ): CalOperationEndpoint<Id> {
 	return async (ctx, input) => {
 		const validated = inputSchema(id).safeParse(input ?? {});
-		if (!validated.success) throw new Error(`Invalid Cal request for ${id}`);
+		if (!validated.success) {
+			throw new Error(
+				`Invalid Cal request for ${id}: ${describeIssues(id, validated.error.issues)}`,
+			);
+		}
 		const fields = asRecord(validated.data) ?? {};
 		const options = await requestOptions(id, fields);
 		const result = await makeCalRequest(ctx.key, options);
 		const parsed = outputSchema(id).safeParse(result);
-		if (!parsed.success) throw new Error(`Unexpected Cal response for ${id}`);
-		await persistCalResponse(ctx, id, fields, parsed.data);
-		return parsed.data as CalOperationOutputs[Id];
+		if (!parsed.success) {
+			const detail = describeIssues(id, parsed.error.issues);
+			// Cal's spec and its responses drift, and a write has already landed:
+			// an error would invite a second booking. Return what Cal sent. Only
+			// a read that isn't JSON data at all fails.
+			if (options.method === 'GET' && (typeof result !== 'object' || !result)) {
+				throw new Error(`Unexpected Cal response for ${id}: ${detail}`);
+			}
+			console.warn(`Unexpected Cal response for ${id}: ${detail}`);
+		}
+		const response = parsed.success ? parsed.data : result;
+		await persistCalResponse(ctx, id, fields, response);
+		// Inputs and results hold attendee details: log only the operation.
+		if (ctx.database) {
+			await logEventFromContext(
+				ctx,
+				`cal.${id}`,
+				{ operationId: id },
+				'completed',
+			);
+		}
+		return response as CalOperationOutputs[Id];
 	};
 }

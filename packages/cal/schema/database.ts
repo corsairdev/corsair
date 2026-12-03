@@ -23,6 +23,7 @@ export const CalBooking = z
 		cancellationReason: z.string().nullable().optional(),
 		reschedulingReason: z.string().nullable().optional(),
 		rescheduledFromUid: z.string().nullish(),
+		rescheduledToUid: z.string().nullish(),
 		attendees: z
 			.array(
 				z

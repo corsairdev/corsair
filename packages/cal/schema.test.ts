@@ -37,7 +37,11 @@ it('updates and deletes cached records using only explicit storage fields', asyn
 	const deleteByEntityId = jest.fn();
 	const search = jest.fn().mockResolvedValue([{ entity_id: 'wh2' }]);
 	const ctx = {
-		database: {},
+		database: {
+			db: {
+				insertInto: () => ({ values: () => ({ execute: async () => {} }) }),
+			},
+		},
 		db: {
 			webhooks: {
 				upsertByEntityId,

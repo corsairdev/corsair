@@ -66,7 +66,9 @@ function build(schema: OpenApiSchema, mode: Mode): z.ZodType {
 			schema.enum.length &&
 			schema.enum.every((value) => typeof value === 'string')
 		) {
-			return z.enum(schema.enum);
+			const known = z.enum(schema.enum);
+			// Cal adds values without notice: an unknown one must not fail a read.
+			return mode === 'output' ? z.union([known, z.string()]) : known;
 		}
 		return union(
 			schema.enum.map((value) =>
@@ -144,15 +146,10 @@ function build(schema: OpenApiSchema, mode: Mode): z.ZodType {
 		const extra = schema.additionalProperties;
 		if (extra && typeof extra === 'object')
 			return z.object(shape).catchall(fromOpenApi(extra, mode));
-		if (
-			mode === 'output' ||
-			extra === true ||
-			(!fields.length && extra !== false)
-		)
-			return z.looseObject(shape);
-		// An explicit closed object rejects unknowns. Other request objects
-		// strip undocumented fields before the operation builds the wire body.
-		return extra === false ? z.strictObject(shape) : z.object(shape);
+		if (mode === 'output') return z.looseObject(shape);
+		// Nested request objects keep fields the spec leaves out, for Cal to
+		// judge. Dropping them would change what the caller asked for.
+		return extra === false ? z.strictObject(shape) : z.looseObject(shape);
 	}
 	// OpenAPI {} has no declared value type (for example metadata values).
 	return z.unknown();
@@ -206,8 +203,8 @@ export function outputSchema(id: string): z.ZodType {
 	const operation = calOperation(id);
 	let schema = operation.output
 		? fromOpenApi(operation.output, 'output')
-		: z.undefined();
-	if (operation.output && operation.empty) schema = schema.optional();
+		: z.looseObject({}).nullable();
+	if (!operation.output || operation.empty) schema = schema.optional();
 	outputSchemaCache.set(id, schema);
 	return schema;
 }

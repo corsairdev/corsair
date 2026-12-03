@@ -1472,28 +1472,6 @@ export const operationData0: Record<string, () => CalOperation> = {
 		empty: false,
 		bodyAlternatives: [],
 	}),
-	'conferencing.default': () => ({
-		id: 'conferencing.default',
-		method: 'POST',
-		path: '/v2/conferencing/{app}/default',
-		version: null,
-		request: 'none',
-		fields: [['app', 'path', 'app']],
-		input: {
-			type: 'object',
-			properties: {
-				app: {
-					type: 'string',
-					enum: ['google-meet', 'zoom', 'msteams', 'daily-video'],
-					description: 'Conferencing application type',
-				},
-			},
-			required: ['app'],
-		},
-		output: { $ref: 'SetDefaultConferencingAppOutputResponseDto' },
-		empty: false,
-		bodyAlternatives: [],
-	}),
 	'conferencing.disconnect': () => ({
 		id: 'conferencing.disconnect',
 		method: 'DELETE',
@@ -1565,6 +1543,28 @@ export const operationData0: Record<string, () => CalOperation> = {
 		fields: [],
 		input: { type: 'object', properties: {}, required: [] },
 		output: { $ref: 'ConferencingAppsOutputResponseDto' },
+		empty: false,
+		bodyAlternatives: [],
+	}),
+	'conferencing.setDefault': () => ({
+		id: 'conferencing.setDefault',
+		method: 'POST',
+		path: '/v2/conferencing/{app}/default',
+		version: null,
+		request: 'none',
+		fields: [['app', 'path', 'app']],
+		input: {
+			type: 'object',
+			properties: {
+				app: {
+					type: 'string',
+					enum: ['google-meet', 'zoom', 'msteams', 'daily-video'],
+					description: 'Conferencing application type',
+				},
+			},
+			required: ['app'],
+		},
+		output: { $ref: 'SetDefaultConferencingAppOutputResponseDto' },
 		empty: false,
 		bodyAlternatives: [],
 	}),
@@ -1996,8 +1996,8 @@ export const operationData0: Record<string, () => CalOperation> = {
 		empty: false,
 		bodyAlternatives: [],
 	}),
-	'destinationCalendars.replace': () => ({
-		id: 'destinationCalendars.replace',
+	'destinationCalendars.update': () => ({
+		id: 'destinationCalendars.update',
 		method: 'PUT',
 		path: '/v2/destination-calendars',
 		version: null,
@@ -4433,8 +4433,8 @@ export const operationData0: Record<string, () => CalOperation> = {
 		empty: false,
 		bodyAlternatives: [],
 	}),
-	'events.checkInMany': () => ({
-		id: 'events.checkInMany',
+	'events.checkInByToken': () => ({
+		id: 'events.checkInByToken',
 		method: 'POST',
 		path: '/v2/events/{uuid}/check-ins',
 		version: null,

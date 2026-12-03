@@ -63,129 +63,153 @@ export const calWebhooksNested = {
 	},
 } as const;
 export const calWebhookSchemas = {
-	'bookings.bookingCreated': schema('BOOKING_CREATED', 'Booking created.'),
+	'bookings.bookingCreated': schema(
+		'BOOKING_CREATED',
+		'A booking was made and confirmed.',
+	),
 	'bookings.bookingPaymentInitiated': schema(
 		'BOOKING_PAYMENT_INITIATED',
-		'Booking payment initiated.',
+		'An attendee started paying for a booking.',
 	),
-	'bookings.bookingPaid': schema('BOOKING_PAID', 'Booking paid.'),
+	'bookings.bookingPaid': schema('BOOKING_PAID', 'A booking was paid for.'),
 	'bookings.bookingRescheduled': schema(
 		'BOOKING_RESCHEDULED',
-		'Booking rescheduled.',
+		'A booking moved to a new time.',
 	),
 	'bookings.bookingRequested': schema(
 		'BOOKING_REQUESTED',
-		'Booking requested.',
+		'A booking was requested and waits for the host to confirm it.',
 	),
 	'bookings.bookingCancelled': schema(
 		'BOOKING_CANCELLED',
-		'Booking cancelled.',
+		'A booking was cancelled.',
 	),
-	'bookings.bookingRejected': schema('BOOKING_REJECTED', 'Booking rejected.'),
+	'bookings.bookingRejected': schema(
+		'BOOKING_REJECTED',
+		'The host declined a booking request.',
+	),
 	'bookings.bookingSeatRejected': schema(
 		'BOOKING_SEAT_REJECTED',
-		'Booking seat rejected.',
+		'The host declined a seat in a seated booking.',
 	),
 	'bookings.bookingNoShowUpdated': schema(
 		'BOOKING_NO_SHOW_UPDATED',
-		'Booking no show updated.',
+		'An attendee or the host was marked absent, or unmarked.',
 	),
 	'bookings.bookingLocationUpdated': schema(
 		'BOOKING_LOCATION_UPDATED',
-		'Booking location updated.',
+		'The location of a booking changed.',
 	),
 	'bookings.bookingTitleUpdated': schema(
 		'BOOKING_TITLE_UPDATED',
-		'Booking title updated.',
+		'The title of a booking changed.',
 	),
 	'bookings.bookingReassigned': schema(
 		'BOOKING_REASSIGNED',
-		'Booking reassigned.',
+		'A booking was reassigned to another host.',
 	),
 	'bookings.bookingSeatAccepted': schema(
 		'BOOKING_SEAT_ACCEPTED',
-		'Booking seat accepted.',
+		'The host accepted a seat in a seated booking.',
 	),
-	'bookings.meetingEnded': schema('MEETING_ENDED', 'Meeting ended.'),
-	'bookings.meetingStarted': schema('MEETING_STARTED', 'Meeting started.'),
-	'bookings.instantMeeting': schema('INSTANT_MEETING', 'Instant meeting.'),
+	'bookings.meetingEnded': schema(
+		'MEETING_ENDED',
+		'The scheduled end time of a meeting passed.',
+	),
+	'bookings.meetingStarted': schema(
+		'MEETING_STARTED',
+		'The scheduled start time of a meeting arrived.',
+	),
+	'bookings.instantMeeting': schema(
+		'INSTANT_MEETING',
+		'Someone asked for an instant meeting.',
+	),
 	'bookings.instantMeetingAccepted': schema(
 		'INSTANT_MEETING_ACCEPTED',
-		'Instant meeting accepted.',
+		'A host accepted an instant meeting.',
 	),
 	'bookings.sequenceBookingCreated': schema(
 		'SEQUENCE_BOOKING_CREATED',
-		'Sequence booking created.',
+		'A sequence of bookings was made.',
 	),
-	'routing.formSubmitted': schema('FORM_SUBMITTED', 'Form submitted.'),
+	'routing.formSubmitted': schema(
+		'FORM_SUBMITTED',
+		'A routing form was submitted.',
+	),
 	'routing.formSubmittedNoEvent': schema(
 		'FORM_SUBMITTED_NO_EVENT',
-		'Form submitted no event.',
+		'A routing form was submitted and no booking followed.',
 	),
 	'routing.routingFormFallbackHit': schema(
 		'ROUTING_FORM_FALLBACK_HIT',
-		'Routing form fallback hit.',
+		'A routing form response matched no route and took the fallback.',
 	),
 	'routing.wrongAssignmentReport': schema(
 		'WRONG_ASSIGNMENT_REPORT',
-		'Wrong assignment report.',
+		'Someone reported that a booking went to the wrong host.',
 	),
-	'video.recordingReady': schema('RECORDING_READY', 'Recording ready.'),
+	'video.recordingReady': schema(
+		'RECORDING_READY',
+		'A Cal Video recording is ready to download.',
+	),
 	'video.recordingTranscriptionGenerated': schema(
 		'RECORDING_TRANSCRIPTION_GENERATED',
-		'Recording transcription generated.',
+		'The transcript of a Cal Video recording is ready.',
 	),
 	'video.afterHostsCalVideoNoShow': schema(
 		'AFTER_HOSTS_CAL_VIDEO_NO_SHOW',
-		'After hosts Cal video no show.',
+		'The host had not joined the Cal Video call after the set time.',
 	),
 	'video.afterGuestsCalVideoNoShow': schema(
 		'AFTER_GUESTS_CAL_VIDEO_NO_SHOW',
-		'After guests Cal video no show.',
+		'The guest had not joined the Cal Video call after the set time.',
 	),
-	'system.oooCreated': schema('OOO_CREATED', 'Out-of-office created.'),
+	'system.oooCreated': schema(
+		'OOO_CREATED',
+		'An out-of-office entry was created.',
+	),
 	'system.ping': schema(
 		'PING',
-		'Verify the webhook receiver with a signed ping.',
+		'A test delivery sent from the webhook settings page.',
 	),
 	'calendars.delegationCredentialError': schema(
 		'DELEGATION_CREDENTIAL_ERROR',
-		'Delegation credential error.',
+		'A delegation credential stopped working.',
 	),
 	'calendars.delegationCredentialSecretRotationFailed': schema(
 		'DELEGATION_CREDENTIAL_SECRET_ROTATION_FAILED',
-		'Delegation credential secret rotation failed.',
+		'Rotating a delegation credential secret failed.',
 	),
 	'calendars.delegationCredentialRotationRequired': schema(
 		'DELEGATION_CREDENTIAL_ROTATION_REQUIRED',
-		'Delegation credential rotation required.',
+		'A delegation credential secret needs rotating.',
 	),
 	'calendars.delegationCredentialSecretRotated': schema(
 		'DELEGATION_CREDENTIAL_SECRET_ROTATED',
-		'Delegation credential secret rotated.',
+		'A delegation credential secret was rotated.',
 	),
 	'calendars.calendarEntryRejected': schema(
 		'CALENDAR_ENTRY_REJECTED',
-		'Calendar entry rejected.',
+		'An attendee declined the calendar invitation.',
 	),
 	'events.calEventRegistrationRequested': schema(
 		'CAL_EVENT_REGISTRATION_REQUESTED',
-		'Cal event registration requested.',
+		'A guest asked to register for a Cal Event.',
 	),
 	'events.calEventRegistrationConfirmed': schema(
 		'CAL_EVENT_REGISTRATION_CONFIRMED',
-		'Cal event registration confirmed.',
+		'A guest registration for a Cal Event was confirmed.',
 	),
 	'events.calEventRegistrationWaitlisted': schema(
 		'CAL_EVENT_REGISTRATION_WAITLISTED',
-		'Cal event registration waitlisted.',
+		'A guest joined the waitlist of a Cal Event.',
 	),
 	'events.calEventRegistrationDeclined': schema(
 		'CAL_EVENT_REGISTRATION_DECLINED',
-		'Cal event registration declined.',
+		'A guest registration for a Cal Event was declined.',
 	),
 	'events.calEventRegistrationCancelled': schema(
 		'CAL_EVENT_REGISTRATION_CANCELLED',
-		'Cal event registration cancelled.',
+		'A guest registration for a Cal Event was cancelled.',
 	),
 } as const;
