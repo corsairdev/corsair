@@ -334,6 +334,7 @@ export const BaseProviders = [
 	'giftup',
 	'gigasheet',
 	'giphy',
+	'gist',
 	'gitea',
 	'github',
 	'gitlab',
@@ -1194,6 +1195,7 @@ export const ProviderDisplayNames = {
 	giftup: 'Gift Up!',
 	gigasheet: 'Gigasheet',
 	giphy: 'Giphy',
+	gist: 'GitHub Gists',
 	gitea: 'Gitea',
 	github: 'GitHub',
 	gitlab: 'GitLab',
@@ -2061,6 +2063,7 @@ export type AllProviders =
 	| 'giftup'
 	| 'gigasheet'
 	| 'giphy'
+	| 'gist'
 	| 'gitea'
 	| 'github'
 	| 'gitlab'
