@@ -97,7 +97,7 @@ const STEPS = [
 	},
 	{
 		title: 'Paste the URL into each agent',
-		body: 'Claude, ChatGPT, Cursor, Codex, OpenCode, VS Code, Windsurf, Zed, or any client that accepts a remote MCP URL.',
+		body: 'Claude, ChatGPT, Cursor, Grok Build, Codex, OpenCode, VS Code, Devin Desktop, Zed, or any client that accepts a remote MCP URL.',
 	},
 ] as const;
 
@@ -299,7 +299,7 @@ export default function McpGatewayPage() {
 					))}
 				</CardGrid>
 				<Body className="mt-6">
-					Using Claude Code, VS Code, Codex, Hermes, OpenClaw, Windsurf or
+					Using Claude Code, VS Code, Codex, Hermes, OpenClaw, Devin Desktop or
 					another agent?{' '}
 					<a href="/connect" className={textLink}>
 						Setup for every client
