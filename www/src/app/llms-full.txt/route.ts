@@ -15,6 +15,10 @@ export async function GET() {
 		posts.map((post) => ({ ...post, body: post.body as PortableBlock[] })),
 	);
 	return new Response(body, {
-		headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+		headers: {
+			'Content-Type': 'text/plain; charset=utf-8',
+			// The file repeats the blog posts; search results should show the posts.
+			'X-Robots-Tag': 'noindex',
+		},
 	});
 }
