@@ -7,7 +7,7 @@ space's connected accounts.
     wake.ts    the code, when it runs as code
     *.ts       helpers wake.ts imports
     state/     what it remembers between runs (any files it writes)
-    runs/      one record per run, written by Corsair
+    runs/      not written by Corsair; `corsair automations` shows the last run
 
 ```markdown
 ---
@@ -87,6 +87,7 @@ export const main = async (corsair, payload, step, repo) => {
   handles what code cannot.
 - `step.ai`, `step.bool`, `step.score` call a model (metered to the person's
   credits); no key is needed or allowed in code.
+- `status: paused` in the frontmatter stops it from waking; `active` is the default.
 - `repo.read(path)` reads a file in the automation's folder; `repo.write(path, text)`
   replaces a file, and `../../` reaches the rest of the space. A run is handed only its
   own folder, so `repo.read("../../log/…")` throws. To add to a file elsewhere (a log, an
@@ -94,6 +95,8 @@ export const main = async (corsair, payload, step, repo) => {
   the run commits, and the file is created when absent (a day log gets its frontmatter).
   What a run writes is checked and committed by Corsair when it ends, so `state/` is
   there next time.
+- `repo.remove(path)` deletes a file and `repo.list()` lists the folder. A run may write
+  1 MB in total and is handed up to 2 MB of its folder.
 - Imports of other `.ts` files in the folder work; npm packages do not.
 
 `corsair run <space>/<name>` tries it once now and prints what happened, and
