@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-02T20:40:06.941Z",
-  "corsairVersion": "0.2.53",
+  "generatedAt": "2026-12-03T12:16:45.775Z",
+  "corsairVersion": "0.2.55",
   "catalogVersion": 2,
   "plugins": [
     {
@@ -1924,16 +1924,17 @@
     {
       "id": "cal",
       "displayName": "Cal.com",
-      "description": "Open scheduling platform for booking meetings, availability, and calendar integrations.",
+      "description": "Manage bookings, availability, events, calendars, and team and organization scheduling through Cal.com API v2.",
       "npmPackageName": "@corsair-dev/cal",
       "authTypes": [
-        "api_key"
+        "api_key",
+        "oauth_2"
       ],
       "defaultAuthType": "api_key",
       "counts": {
-        "api": 7,
-        "webhooks": 5,
-        "db": 1
+        "api": 419,
+        "webhooks": 38,
+        "db": 11
       },
       "docsUrl": "https://cal.com/docs/api-reference/v2/introduction"
     },
@@ -69992,74 +69993,2744 @@
     {
       "pluginId": "cal",
       "kind": "api",
+      "shortPath": "allowlists.get",
+      "haystack": "allowlists.get cal.api.allowlists.get get the cal.com ip allowlist of one service. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "allowlists.list",
+      "haystack": "allowlists.list cal.api.allowlists.list get the cal.com ip allowlists. returns the ipv4 ranges cal.com sends traffic from and receives traffic on, keyed by service. poll this endpoint instead of hard-coding addresses, because they can change. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookingAttendees.add",
+      "haystack": "bookingattendees.add cal.api.bookingattendees.add add an attendee and send their booking invitation. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookingAttendees.get",
+      "haystack": "bookingattendees.get cal.api.bookingattendees.get get a specific attendee for a booking. retrieve a specific attendee by their id for a booking identified by its uid. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookingAttendees.list",
+      "haystack": "bookingattendees.list cal.api.bookingattendees.list get all attendees for a booking. retrieve all attendees for a specific booking by its uid. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookingEmailVerification.checkRequired",
+      "haystack": "bookingemailverification.checkrequired cal.api.bookingemailverification.checkrequired check if email verification is required. checks whether email verification is required for the given email. returns true if verification is needed. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookingEmailVerification.sendCode",
+      "haystack": "bookingemailverification.sendcode cal.api.bookingemailverification.sendcode email a one-time verification code to the address making a booking. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookingEmailVerification.verifyCode",
+      "haystack": "bookingemailverification.verifycode cal.api.bookingemailverification.verifycode verify email with code. verifies an email address using the one-time code that was previously sent. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.addGuests",
+      "haystack": "bookings.addguests cal.api.bookings.addguests add guests to a booking and send their invitations. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
       "shortPath": "bookings.cancel",
-      "haystack": "bookings.cancel cal.api.bookings.cancel cancel a booking destructive"
+      "haystack": "bookings.cancel cal.api.bookings.cancel cancel a booking or recurrence and notify its participants. destructive"
     },
     {
       "pluginId": "cal",
       "kind": "api",
       "shortPath": "bookings.confirm",
-      "haystack": "bookings.confirm cal.api.bookings.confirm confirm a pending booking write"
+      "haystack": "bookings.confirm cal.api.bookings.confirm confirm a pending booking and send the confirmation to its attendees. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.confirmSeats",
+      "haystack": "bookings.confirmseats cal.api.bookings.confirmseats confirm waiting seats and email their attendees. destructive"
     },
     {
       "pluginId": "cal",
       "kind": "api",
       "shortPath": "bookings.create",
-      "haystack": "bookings.create cal.api.bookings.create create a new booking write"
+      "haystack": "bookings.create cal.api.bookings.create create a regular, recurring, seated or instant booking and notify participants as configured. destructive"
     },
     {
       "pluginId": "cal",
       "kind": "api",
       "shortPath": "bookings.decline",
-      "haystack": "bookings.decline cal.api.bookings.decline decline a pending booking write"
+      "haystack": "bookings.decline cal.api.bookings.decline decline a booking request and notify the attendee. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.declineSeats",
+      "haystack": "bookings.declineseats cal.api.bookings.declineseats decline seats and email the affected attendees. destructive"
     },
     {
       "pluginId": "cal",
       "kind": "api",
       "shortPath": "bookings.get",
-      "haystack": "bookings.get cal.api.bookings.get get a booking by uid read"
+      "haystack": "bookings.get cal.api.bookings.get get a booking. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.getBySeat",
+      "haystack": "bookings.getbyseat cal.api.bookings.getbyseat get a booking by seat uid. get a seated booking by its seat reference uid. this is useful when you have a seatuid from a seated booking and want to retrieve the full booking details. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.getCalendarLinks",
+      "haystack": "bookings.getcalendarlinks cal.api.bookings.getcalendarlinks get 'add to calendar' links for a booking. retrieve calendar links for a booking that can be used to add the event to various calendar services. returns links for google calendar, microsoft office, microsoft outlook, and a downloadable ics file. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.getRoutingTrace",
+      "haystack": "bookings.getroutingtrace cal.api.bookings.getroutingtrace get the routing trace for a booking. retrieve the step-by-step routing trace for a booking identified by its uid. shows how the booking was routed through routing forms, crm lookups, and host selection logic. read"
     },
     {
       "pluginId": "cal",
       "kind": "api",
       "shortPath": "bookings.list",
-      "haystack": "bookings.list cal.api.bookings.list list all bookings read"
+      "haystack": "bookings.list cal.api.bookings.list list bookings using filters and cursor pagination, or use take and skip with the legacy api version. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.listConferencingSessions",
+      "haystack": "bookings.listconferencingsessions cal.api.bookings.listconferencingsessions list the video meeting sessions of a booking. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.listRecordings",
+      "haystack": "bookings.listrecordings cal.api.bookings.listrecordings get all the recordings for the booking. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.listReferences",
+      "haystack": "bookings.listreferences cal.api.bookings.listreferences get booking references. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.listTranscripts",
+      "haystack": "bookings.listtranscripts cal.api.bookings.listtranscripts get cal video real time transcript download links for the booking. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.markAbsent",
+      "haystack": "bookings.markabsent cal.api.bookings.markabsent mark the host or attendees as absent and trigger configured no-show workflows. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.reassign",
+      "haystack": "bookings.reassign cal.api.bookings.reassign reassign the booking and notify the affected hosts. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.reassignToHost",
+      "haystack": "bookings.reassigntohost cal.api.bookings.reassigntohost assign the booking to a specified host and notify the affected hosts. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.requestReschedule",
+      "haystack": "bookings.requestreschedule cal.api.bookings.requestreschedule cancel the booking and email the attendee a link to choose a new time. destructive"
     },
     {
       "pluginId": "cal",
       "kind": "api",
       "shortPath": "bookings.reschedule",
-      "haystack": "bookings.reschedule cal.api.bookings.reschedule reschedule a booking to a new time write"
+      "haystack": "bookings.reschedule cal.api.bookings.reschedule move a booking or seat to a new time and notify the participants. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "bookings.updateLocation",
+      "haystack": "bookings.updatelocation cal.api.bookings.updatelocation change the booking location and send the updated calendar invitation. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendarEvents.get",
+      "haystack": "calendarevents.get cal.api.calendarevents.get get meeting details from calendar. returns detailed information about a meeting including attendance metrics. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendarEvents.update",
+      "haystack": "calendarevents.update cal.api.calendarevents.update update meeting details in calendar. updates event information in the specified calendar provider. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendars.checkConnection",
+      "haystack": "calendars.checkconnection cal.api.calendars.checkconnection check a calendar connection. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendars.checkIcsFeed",
+      "haystack": "calendars.checkicsfeed cal.api.calendars.checkicsfeed check an ics feed. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendars.disconnect",
+      "haystack": "calendars.disconnect cal.api.calendars.disconnect disconnect a calendar. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendars.getConnectUrl",
+      "haystack": "calendars.getconnecturl cal.api.calendars.getconnecturl get oauth connect url. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendars.list",
+      "haystack": "calendars.list cal.api.calendars.list get all calendars. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendars.listBusyTimes",
+      "haystack": "calendars.listbusytimes cal.api.calendars.listbusytimes get the busy times of one or more connected calendars between two dates. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendars.saveCredentials",
+      "haystack": "calendars.savecredentials cal.api.calendars.savecredentials save apple calendar credentials. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "calendars.saveIcsFeed",
+      "haystack": "calendars.saveicsfeed cal.api.calendars.saveicsfeed save an ics feed. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "conferencing.connect",
+      "haystack": "conferencing.connect cal.api.conferencing.connect connect your conferencing application. only `google-meet` can be connected this way, and only for a user who already has a valid google calendar connection. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "conferencing.disconnect",
+      "haystack": "conferencing.disconnect cal.api.conferencing.disconnect disconnect your conferencing application. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "conferencing.getAuthUrl",
+      "haystack": "conferencing.getauthurl cal.api.conferencing.getauthurl get oauth conferencing app auth url. returns the url to send the user to so they can authorize zoom or microsoft teams. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "conferencing.getDefault",
+      "haystack": "conferencing.getdefault cal.api.conferencing.getdefault get your default conferencing application. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "conferencing.list",
+      "haystack": "conferencing.list cal.api.conferencing.list list your conferencing applications. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "conferencing.setDefault",
+      "haystack": "conferencing.setdefault cal.api.conferencing.setdefault set your default conferencing application. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.addTag",
+      "haystack": "contacts.addtag cal.api.contacts.addtag add a tag to a contact. puts one of the authenticated user's own tags on one of their contacts. the contact keeps every other tag, and a tag it already carries is left as it is. a team tag, another user's tag or an unknown id is refused. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.create",
+      "haystack": "contacts.create cal.api.contacts.create add a personal contact. adds a personal contact to the authenticated user's contacts page by email, with an optional name. the email is checked for its format and mail server first, and a user holds at most 5,000 contacts. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.createTag",
+      "haystack": "contacts.createtag cal.api.contacts.createtag create a contact tag. the tag is personal, never a team's, and it is also offered for the user's own links. it does not put the tag on any contact. a name the user already has is refused. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.delete",
+      "haystack": "contacts.delete cal.api.contacts.delete remove a personal contact. removes one of the authenticated user's personal contacts, with its tags. it cannot be undone: adding the email again makes a new contact, without the old one's tags. a contact the user does not have is not found. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.dismissSuggestion",
+      "haystack": "contacts.dismisssuggestion cal.api.contacts.dismisssuggestion dismiss a suggested contact. stops suggesting an email to the authenticated user, for good. dismissing an email that was already dismissed, or that isn't suggested, changes nothing. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.getNote",
+      "haystack": "contacts.getnote cal.api.contacts.getnote get a personal contact's note. returns the authenticated user's private note on one of their personal contacts, as the contact drawer on the contacts page shows it, or null when there is none. a contact the user does not have is not found. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.list",
+      "haystack": "contacts.list cal.api.contacts.list list personal contacts. returns the authenticated user's personal contacts from their contacts page, ordered by stored name (nulls last), email and id, with limit/cursor pagination. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.listMeetings",
+      "haystack": "contacts.listmeetings cal.api.contacts.listmeetings get a personal contact's meeting history. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.listSuggestions",
+      "haystack": "contacts.listsuggestions cal.api.contacts.listsuggestions list suggested contacts. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.listTags",
+      "haystack": "contacts.listtags cal.api.contacts.listtags list contact tags. returns the authenticated user's own tags, the ones they can put on their contacts, ordered by name and id, with limit/cursor pagination. each tag has how many of the user's contacts carry it. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.removeTag",
+      "haystack": "contacts.removetag cal.api.contacts.removetag remove a tag from a contact. takes one tag off one of the authenticated user's contacts. the contact keeps every other tag, and a tag it does not carry changes nothing. the tag itself is not deleted. a contact the user does not have is not found. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "contacts.update",
+      "haystack": "contacts.update cal.api.contacts.update update a personal contact. updates one of the authenticated user's personal contacts, changing only the fields given in the body; a body with no fields changes nothing and returns the contact as it is. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "credits.charge",
+      "haystack": "credits.charge cal.api.credits.charge charge credits. charge up to 10,000 credits with a covering balance. team and organization charges require managebilling permission. references are scoped to the caller; replays return charged: false and duplicate: true. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "credits.getAvailable",
+      "haystack": "credits.getavailable cal.api.credits.getavailable check available credits. check if the authenticated user (or their org/team) has available credits and return the current balance. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "destinationCalendars.update",
+      "haystack": "destinationcalendars.update cal.api.destinationcalendars.update choose the calendar new bookings are written to. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "discover.bookBusiness",
+      "haystack": "discover.bookbusiness cal.api.discover.bookbusiness ask cal to book on a business’s website using a result from discover. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "discover.callBusiness",
+      "haystack": "discover.callbusiness cal.api.discover.callbusiness ask cal to call a business returned by discover and book on the user’s behalf. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "discover.getListings",
+      "haystack": "discover.getlistings cal.api.discover.getlistings get discover listings by id. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "discover.listFavorites",
+      "haystack": "discover.listfavorites cal.api.discover.listfavorites list your discover favorites. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "discover.requestService",
+      "haystack": "discover.requestservice cal.api.discover.requestservice request an email when a matching service provider joins discover. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "discover.search",
+      "haystack": "discover.search cal.api.discover.search search discover listings. searches the published discover listings the way cal.ai does. in-person results stay within the area you name, else around your saved zip code; with neither, nothing is searched and `areaneeded` is returned. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.approveAllRegistrations",
+      "haystack": "events.approveallregistrations cal.api.events.approveallregistrations approve every pending guest. approves the event's guests waiting for approval, optionally only those matching `search` or registered for `locationid`, as the roster's approve all does. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.approveRegistration",
+      "haystack": "events.approveregistration cal.api.events.approveregistration approve a guest. approves one guest waiting for approval, as the roster's approve does. on a free event the guest gets a seat and `kind` is `confirmed`; when the event is full the guest stays pending and `kind` is `event_full_offer_waitlist`. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.cancel",
+      "haystack": "events.cancel cal.api.events.cancel cancel a cal event and notify registered guests. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.cancelMessage",
+      "haystack": "events.cancelmessage cal.api.events.cancelmessage cancel a scheduled message. cancels a message that is still waiting for its `scheduledat`, so nothing is sent. once that time has come, or for a message sent at once, the cancel is refused. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.checkIn",
+      "haystack": "events.checkin cal.api.events.checkin check in a guest by registration id. records a door check-in for one registration, the roster's manual tap (no qr involved). same access as approving/declining guests — an external co-host may also work the door. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.checkInByToken",
+      "haystack": "events.checkinbytoken cal.api.events.checkinbytoken check in a guest with the token from a scanned qr code. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.countRegistrations",
+      "haystack": "events.countregistrations cal.api.events.countregistrations count an event's guests. returns how many of the event's guests are in each status, how many answered each rsvp, how many are checked in and how many seats each location holds, as the roster's tabs show them. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.create",
+      "haystack": "events.create cal.api.events.create create a draft cal event for the authenticated user. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.createLocation",
+      "haystack": "events.createlocation cal.api.events.createlocation add a location to an event. adds one location after the event's existing locations and returns it with its `id`. every existing location is kept as it is, including one this api version can't represent. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.declineRegistration",
+      "haystack": "events.declineregistration cal.api.events.declineregistration decline a guest. declines one guest waiting for approval or on the waitlist, as the roster's decline does, and emails them. `kind` is `declined`. a guest can be declined even when the event is cancelled. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.delete",
+      "haystack": "events.delete cal.api.events.delete delete an event. removes an event, its registrations and its occurrence booking. an upcoming published event is cancelled first, notifying its guests, and disappears from listings immediately; it is permanently removed once those notices have gone out. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.deleteCoverImage",
+      "haystack": "events.deletecoverimage cal.api.events.deletecoverimage remove an event cover image. removes the event's cover image and any poster design. idempotent for an event without a cover. the authenticated user must be its owner, one of its hosts, an accepted co-host, or a member of the owning team. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.deleteLocation",
+      "haystack": "events.deletelocation cal.api.events.deletelocation remove a location from an event. every other location is kept as it is, including one this api version can't represent. on a published paid event, locations can't be removed. on a published event, removing a location emails the guests. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.get",
+      "haystack": "events.get cal.api.events.get get an event. returns one event by uuid. `kind` says whether it is a single event or a series; a series also carries `sessionsummary` and `asktoconfirmhoursbefore`, and its `starttime` and `endtime` span its first session to its last. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.getCoordinates",
+      "haystack": "events.getcoordinates cal.api.events.getcoordinates get an event's coordinates. returns the `latitude` and `longitude` shown on the map of the event's public page. the event must have an address location. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.invite",
+      "haystack": "events.invite cal.api.events.invite send invitations to a cal event. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.inviteCoHost",
+      "haystack": "events.invitecohost cal.api.events.invitecohost invite a co-host to manage a cal event. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.list",
+      "haystack": "events.list cal.api.events.list list events. returns the events the authenticated user hosts: events they own, plus events they have accepted a co-host invitation to. ordered by start time, newest first when `status` is omitted. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.listCoHosts",
+      "haystack": "events.listcohosts cal.api.events.listcohosts list an event's co-hosts. returns the event's co-hosts in their display order, with pending and declined invitations alongside accepted co-hosts. co-hosts are people invited by email to help run the event without joining the owning team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.listHostCandidates",
+      "haystack": "events.listhostcandidates cal.api.events.listhostcandidates search the team members who can host an event. members whose invitation to the team is still pending are left out. `search` matches name or email, case-insensitive. the order of the members is unspecified; sort them on your side if you show them sorted. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.listLocations",
+      "haystack": "events.listlocations cal.api.events.listlocations get an event's locations. a location this api version can't represent is returned as `type: \"unknown\"`. the authenticated user must be its owner, one of its hosts, an accepted co-host, or a member of the owning team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.listMessages",
+      "haystack": "events.listmessages cal.api.events.listmessages list the messages sent to an event's guests. returns the event's messages, newest first, with their delivery status. the authenticated user must be the event's owner, one of its hosts, or a member of the owning team. co-hosts cannot message guests. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.listRegistrations",
+      "haystack": "events.listregistrations cal.api.events.listregistrations list an event's bookings. returns the event's guests in the statuses given by `status`, confirmed guests by default. the authenticated user must be the event's owner, one of its hosts, an accepted co-host, or a member of the owning team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.publish",
+      "haystack": "events.publish cal.api.events.publish publish a cal event so guests can view it and register. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.removeCoHost",
+      "haystack": "events.removecohost cal.api.events.removecohost remove a co-host from an event. removes an accepted co-host, or cancels a pending invitation so its link stops working. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.reorderCoHosts",
+      "haystack": "events.reordercohosts cal.api.events.reordercohosts reorder an event's co-hosts. saves the display order of the event's co-hosts. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.sendMessage",
+      "haystack": "events.sendmessage cal.api.events.sendmessage send or schedule a message to the selected event guests. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.undoCheckIn",
+      "haystack": "events.undocheckin cal.api.events.undocheckin undo a guest's check-in. clears a mistaken door check-in. idempotent: undoing an unchecked registration is a no-op report. not gated by the event's check-in window — undo corrects the host's own record rather than recording attendance. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.update",
+      "haystack": "events.update cal.api.events.update update an event. updates the properties sent and leaves every other property as it is. `hosts`, `livestreams`, `registrationfields`, `lineup` and `schedule` replace the whole stored list. `lineup: null` removes the lineup. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.updateCoordinates",
+      "haystack": "events.updatecoordinates cal.api.events.updatecoordinates update an event's coordinates. moves where the event's address location sits on the map of its public page and re-renders the map. the event must have an address location. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.updateLocation",
+      "haystack": "events.updatelocation cal.api.events.updatelocation edit an event's location. changes the fields sent and keeps the rest of the location, including its `id`. `type` is required and must match the stored location; to change it, delete the location and add a new one. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.uploadCoverImage",
+      "haystack": "events.uploadcoverimage cal.api.events.uploadcoverimage upload an event cover image. uploads a jpeg, png or webp image of at most 10 mb as the event's cover, replacing the current cover and any poster design. the response carries the image's public url and its dimensions as displayed. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "events.uploadPersonAvatar",
+      "haystack": "events.uploadpersonavatar cal.api.events.uploadpersonavatar upload an event person avatar. uploads a photo for a person in the event's lineup or schedule and returns its public url, which you then set as that person's `avatarurl` when updating the event. uploading alone does not change the event. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypePrivateLinks.create",
+      "haystack": "eventtypeprivatelinks.create cal.api.eventtypeprivatelinks.create create a private link for an event type. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypePrivateLinks.delete",
+      "haystack": "eventtypeprivatelinks.delete cal.api.eventtypeprivatelinks.delete delete a private link for an event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypePrivateLinks.list",
+      "haystack": "eventtypeprivatelinks.list cal.api.eventtypeprivatelinks.list get all private links for an event type. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypePrivateLinks.update",
+      "haystack": "eventtypeprivatelinks.update cal.api.eventtypeprivatelinks.update update a private link for an event type. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.create",
+      "haystack": "eventtypes.create cal.api.eventtypes.create create an event type. if `bookingfields` is omitted, the event type is created with its default booking fields. at least one contact field—`email` or `attendeephonenumber`—must remain visible and required. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.createBookingField",
+      "haystack": "eventtypes.createbookingfield cal.api.eventtypes.createbookingfield add custom booking fields. adds custom booking fields. default and workflow-added fields cannot be added through this endpoint. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.delete",
+      "haystack": "eventtypes.delete cal.api.eventtypes.delete delete an event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.deleteBookingField",
+      "haystack": "eventtypes.deletebookingfield cal.api.eventtypes.deletebookingfield delete a custom booking field. deletes the custom booking field identified by `slug`. default fields cannot be deleted, set hidden instead. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.get",
+      "haystack": "eventtypes.get cal.api.eventtypes.get get an event type. returns hidden booking fields only to callers who are allowed to view them. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.getCalendarInvites",
+      "haystack": "eventtypes.getcalendarinvites cal.api.eventtypes.getcalendarinvites get event-type calendar-invite templates. returns host and guest invite-description settings resolved from the event type, organization default when the mode is `inherit`, then cal.com's standard description. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.getCrmSyncErrors",
+      "haystack": "eventtypes.getcrmsyncerrors cal.api.eventtypes.getcrmsyncerrors list crm sync errors for an event type. by default, only active crm sync errors are returned; pass `includedismissed=true` to include dismissed errors. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.getHistory",
+      "haystack": "eventtypes.gethistory cal.api.eventtypes.gethistory get event type history. only the event type owner and applicable administrators can view its history. general event type read access does not include access to its history. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.getSchedulingConfig",
+      "haystack": "eventtypes.getschedulingconfig cal.api.eventtypes.getschedulingconfig get scheduling configuration. the response varies by the event type's scheduling type, and non-team event types are rejected. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.list",
+      "haystack": "eventtypes.list cal.api.eventtypes.list list event types. hidden event types and hidden booking fields are returned only when listing your own event types. other callers see public event types and visible booking fields. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.listBookingFields",
+      "haystack": "eventtypes.listbookingfields cal.api.eventtypes.listbookingfields get booking fields. returns default and custom booking fields, plus any read-only workflow-added fields. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.replaceBookingFields",
+      "haystack": "eventtypes.replacebookingfields cal.api.eventtypes.replacebookingfields replace booking fields. replaces all booking fields. omitted custom fields are deleted, while omitted default fields are restored with their default settings. use `patch` to update specific fields. workflow-added fields are read-only and ignored. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.update",
+      "haystack": "eventtypes.update cal.api.eventtypes.update update an event type. omit `bookingfields` to keep the existing booking fields. if provided, the array replaces them, and any omitted default fields are restored with their default settings. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.updateBookingFields",
+      "haystack": "eventtypes.updatebookingfields cal.api.eventtypes.updatebookingfields update booking fields. updates the booking fields identified by `slug`. omitted properties keep their current values. workflow-added fields are read-only. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypes.updateCalendarInvites",
+      "haystack": "eventtypes.updatecalendarinvites cal.api.eventtypes.updatecalendarinvites update event-type calendar-invite templates. updates host and/or guest settings without changing other event-type fields; omitted audiences remain unchanged. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypeSequences.book",
+      "haystack": "eventtypesequences.book cal.api.eventtypesequences.book book a sequence. books every segment of the sequence back to back from `start`, all or nothing: either each segment gets its own booking with hosts free for its window, or nothing is written. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypeSequences.get",
+      "haystack": "eventtypesequences.get cal.api.eventtypesequences.get get a sequence's booking page. what a booker sees before booking the sequence: its segments in order, who each collective segment is with, and the questions asked once for the whole sequence. a sequence that can't be booked right now is not found. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypeSequences.listSlots",
+      "haystack": "eventtypesequences.listslots cal.api.eventtypesequences.listslots get a sequence's available start times. the times at which the whole sequence can be booked: every segment fits its own hosts, notice and booking window, back to back. each start time is when the first segment begins. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypeWebhooks.create",
+      "haystack": "eventtypewebhooks.create cal.api.eventtypewebhooks.create create a webhook of an event type. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypeWebhooks.delete",
+      "haystack": "eventtypewebhooks.delete cal.api.eventtypewebhooks.delete delete a webhook of an event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypeWebhooks.deleteAll",
+      "haystack": "eventtypewebhooks.deleteall cal.api.eventtypewebhooks.deleteall delete all webhooks of an event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypeWebhooks.get",
+      "haystack": "eventtypewebhooks.get cal.api.eventtypewebhooks.get get a webhook of an event type. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypeWebhooks.list",
+      "haystack": "eventtypewebhooks.list cal.api.eventtypewebhooks.list get all webhooks of an event type. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "eventTypeWebhooks.update",
+      "haystack": "eventtypewebhooks.update cal.api.eventtypewebhooks.update update a webhook of an event type. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "feedback.report",
+      "haystack": "feedback.report cal.api.feedback.report send feedback about cal.com tools to cal.com. it must not contain personal information. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.getAverageBookingDuration",
+      "haystack": "insights.getaveragebookingduration cal.api.insights.getaveragebookingduration get average booking duration. get average booking duration for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.getBookingKpis",
+      "haystack": "insights.getbookingkpis cal.api.insights.getbookingkpis get booking kpi stats. get booking kpi stats for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.getBookingLimitUsage",
+      "haystack": "insights.getbookinglimitusage cal.api.insights.getbookinglimitusage get booking limits usage. how much of each booking limit is used in the day, week, month and year containing `date` (default today), per user in scope. counts come from the same queries booking-limit enforcement uses. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.getBookingTrends",
+      "haystack": "insights.getbookingtrends cal.api.insights.getbookingtrends get booking event trends. get booking trend stats for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.getRoutingTrends",
+      "haystack": "insights.getroutingtrends cal.api.insights.getroutingtrends get routed-to users per period. get routed-to booking counts by user and period for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.listBookingMembers",
+      "haystack": "insights.listbookingmembers cal.api.insights.listbookingmembers get booking member stats. get booking member stats for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.listFailedBookingsByField",
+      "haystack": "insights.listfailedbookingsbyfield cal.api.insights.listfailedbookingsbyfield get failed bookings by routing field. get failed booking counts grouped by routing form field for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.listFormFieldOptions",
+      "haystack": "insights.listformfieldoptions cal.api.insights.listformfieldoptions get routing form field options. get routing form fields and options for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.listFormResponseHeaders",
+      "haystack": "insights.listformresponseheaders cal.api.insights.listformresponseheaders get routing form response headers. get routing form response headers for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.listFormResponses",
+      "haystack": "insights.listformresponses cal.api.insights.listformresponses get routing form responses. get paginated routing form responses for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "insights.listFormsByStatus",
+      "haystack": "insights.listformsbystatus cal.api.insights.listformsbystatus get routing forms by status. get routing form response counts by booking status for user, team, or organization insights. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "links.delete",
+      "haystack": "links.delete cal.api.links.delete delete a link. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "links.get",
+      "haystack": "links.get cal.api.links.get get a link. returns hidden booking fields only to callers who are allowed to view them. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "me.clearBookingLimits",
+      "haystack": "me.clearbookinglimits cal.api.me.clearbookinglimits clear my booking limits. removes all of the authenticated user's global booking limits. only available to organization members — non-org accounts receive a 403. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "me.get",
+      "haystack": "me.get cal.api.me.get get my profile. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "me.getBookingLimits",
+      "haystack": "me.getbookinglimits cal.api.me.getbookinglimits get my booking limits. returns the authenticated user's global booking limits. unset bounds are returned as null. only available to organization members — non-org accounts receive a 403. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "me.getOnboarding",
+      "haystack": "me.getonboarding cal.api.me.getonboarding get my onboarding. returns the authenticated user's onboarding state. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "me.update",
+      "haystack": "me.update cal.api.me.update update my profile. a new email address takes effect once it is verified. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "me.updateBookingLimits",
+      "haystack": "me.updatebookinglimits cal.api.me.updatebookinglimits update my booking limits. partially updates the authenticated user's global booking limits. only fields present in the request body are changed; omit a field to leave it untouched, or set it to null to remove that limit. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "me.updateOnboarding",
+      "haystack": "me.updateonboarding cal.api.me.updateonboarding update my onboarding. updates the authenticated user's personal username and/or marks onboarding complete. at least one field is required. does not perform organization invitation acceptance or billing changes. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.disconnectIMessage",
+      "haystack": "notifications.disconnectimessage cal.api.notifications.disconnectimessage remove an imessage push subscription. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.disconnectSlack",
+      "haystack": "notifications.disconnectslack cal.api.notifications.disconnectslack remove a slack push subscription. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.disconnectTelegram",
+      "haystack": "notifications.disconnecttelegram cal.api.notifications.disconnecttelegram remove a telegram push subscription. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.getIMessageConnectLink",
+      "haystack": "notifications.getimessageconnectlink cal.api.notifications.getimessageconnectlink create an imessage push linking intent. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.getSlackConnectLink",
+      "haystack": "notifications.getslackconnectlink cal.api.notifications.getslackconnectlink create a slack push linking intent. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.getTelegramConnectLink",
+      "haystack": "notifications.gettelegramconnectlink cal.api.notifications.gettelegramconnectlink create a telegram push linking intent. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.listAgentChannels",
+      "haystack": "notifications.listagentchannels cal.api.notifications.listagentchannels get the agent notification channel selection. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.subscribeAppPush",
+      "haystack": "notifications.subscribeapppush cal.api.notifications.subscribeapppush register an app push subscription. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.unsubscribeAppPush",
+      "haystack": "notifications.unsubscribeapppush cal.api.notifications.unsubscribeapppush remove an app push subscription. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "notifications.updateAgentChannel",
+      "haystack": "notifications.updateagentchannel cal.api.notifications.updateagentchannel enable or disable an agent notification channel. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.assign",
+      "haystack": "orgattributeoptions.assign cal.api.orgattributeoptions.assign assign an attribute to a user of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.create",
+      "haystack": "orgattributeoptions.create cal.api.orgattributeoptions.create create an attribute option of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.delete",
+      "haystack": "orgattributeoptions.delete cal.api.orgattributeoptions.delete delete an attribute option of an organization. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.list",
+      "haystack": "orgattributeoptions.list cal.api.orgattributeoptions.list get all attribute options of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.listAssigned",
+      "haystack": "orgattributeoptions.listassigned cal.api.orgattributeoptions.listassigned get all assigned attribute options by attribute id of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.listAssignedBySlug",
+      "haystack": "orgattributeoptions.listassignedbyslug cal.api.orgattributeoptions.listassignedbyslug get all assigned attribute options by attribute slug of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.listAssignmentHistory",
+      "haystack": "orgattributeoptions.listassignmenthistory cal.api.orgattributeoptions.listassignmenthistory get attribute assignment history for a user of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.listForUser",
+      "haystack": "orgattributeoptions.listforuser cal.api.orgattributeoptions.listforuser get all attribute options for a user of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.unassign",
+      "haystack": "orgattributeoptions.unassign cal.api.orgattributeoptions.unassign unassign an attribute from a user of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.update",
+      "haystack": "orgattributeoptions.update cal.api.orgattributeoptions.update update an attribute option of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeOptions.updateAssignment",
+      "haystack": "orgattributeoptions.updateassignment cal.api.orgattributeoptions.updateassignment update an attribute assignment for a user of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributes.create",
+      "haystack": "orgattributes.create cal.api.orgattributes.create create an attribute of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributes.delete",
+      "haystack": "orgattributes.delete cal.api.orgattributes.delete delete an attribute of an organization. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributes.get",
+      "haystack": "orgattributes.get cal.api.orgattributes.get get an attribute of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributes.list",
+      "haystack": "orgattributes.list cal.api.orgattributes.list get all attributes of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributes.update",
+      "haystack": "orgattributes.update cal.api.orgattributes.update update an attribute of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeSyncHistory.list",
+      "haystack": "orgattributesynchistory.list cal.api.orgattributesynchistory.list get attribute sync history of an organization. returns a paginated list of integration sync runs for the organization, including rule evaluations, applied field mappings, and team membership changes per run. supports cursor-based pagination. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgAttributeSyncHistory.listForUser",
+      "haystack": "orgattributesynchistory.listforuser cal.api.orgattributesynchistory.listforuser get sync history for a specific user of an organization. returns a paginated list of integration sync runs filtered by user within the organization, including rule evaluations, applied field mappings, and team membership changes per run. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgBookings.block",
+      "haystack": "orgbookings.block cal.api.orgbookings.block block an organization booking attendee. add the email or domain of a booking attendee to the organization blocklist. all matching upcoming bookings in the organization are silently cancelled. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgBookings.list",
+      "haystack": "orgbookings.list cal.api.orgbookings.list get organization bookings. cursor-paginated org bookings listing. pass the `pagination.nextcursor` from the previous response as the `cursor` query parameter to fetch the next page. omit `cursor` to fetch the first page. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgBookings.report",
+      "haystack": "orgbookings.report cal.api.orgbookings.report report an organization booking. report a booking within the organization. a booking report is created and the reported booking along with other matching upcoming bookings are silently cancelled. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgCalendarInvites.get",
+      "haystack": "orgcalendarinvites.get cal.api.orgcalendarinvites.get get organization calendar-invite defaults. returns the host and guest organization defaults used when an event type inherits its calendar-invite description. oauth clients require `org_profile_read`. custom templates are limited to 5,000 characters. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgCalendarInvites.update",
+      "haystack": "orgcalendarinvites.update cal.api.orgcalendarinvites.update update organization calendar-invite defaults. updates one or both host and guest organization defaults; omitted audiences are unchanged. oauth clients require `org_profile_write`. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgConferencing.disconnect",
+      "haystack": "orgconferencing.disconnect cal.api.orgconferencing.disconnect disconnect organization conferencing application. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgConferencing.getAuthUrl",
+      "haystack": "orgconferencing.getauthurl cal.api.orgconferencing.getauthurl get oauth conferencing app's auth url for an organization. returns the url to send an organization admin to so they can authorize zoom or microsoft teams once for the whole organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgConferencing.list",
+      "haystack": "orgconferencing.list cal.api.orgconferencing.list list organization conferencing applications. lists the conferencing apps installed on the organization itself, not those installed on its teams or members. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgDelegationCredentials.create",
+      "haystack": "orgdelegationcredentials.create cal.api.orgdelegationcredentials.create save delegation credentials for your organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgDelegationCredentials.delete",
+      "haystack": "orgdelegationcredentials.delete cal.api.orgdelegationcredentials.delete delete delegation credentials of your organization. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgDelegationCredentials.get",
+      "haystack": "orgdelegationcredentials.get cal.api.orgdelegationcredentials.get get a delegation credential of your organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgDelegationCredentials.list",
+      "haystack": "orgdelegationcredentials.list cal.api.orgdelegationcredentials.list get all delegation credentials of your organization. optionally filter by `domain` to look up the delegation credential configured for a specific domain. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgDelegationCredentials.resetRotation",
+      "haystack": "orgdelegationcredentials.resetrotation cal.api.orgdelegationcredentials.resetrotation reset a blocked delegation credential's secret rotation state of an organization. clears the terminal secret-rotation failure state so managed secret rotation resumes normally. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgDelegationCredentials.update",
+      "haystack": "orgdelegationcredentials.update cal.api.orgdelegationcredentials.update update delegation credentials of your organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgDelegationCredentials.verify",
+      "haystack": "orgdelegationcredentials.verify cal.api.orgdelegationcredentials.verify verify a delegation credential's workspace setup of an organization. runs the same google workspace / microsoft 365 check as enabling the credential, impersonating the authenticated user, without changing the credential. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgMemberships.create",
+      "haystack": "orgmemberships.create cal.api.orgmemberships.create create a membership of an organization. use when the caller already knows the cal.com user id and just needs the membership row created/updated. no notification email is sent. no organization profile is created until acceptance. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgMemberships.delete",
+      "haystack": "orgmemberships.delete cal.api.orgmemberships.delete delete a membership of an organization. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgMemberships.get",
+      "haystack": "orgmemberships.get cal.api.orgmemberships.get get a membership of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgMemberships.list",
+      "haystack": "orgmemberships.list cal.api.orgmemberships.list get all memberships of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgMemberships.update",
+      "haystack": "orgmemberships.update cal.api.orgmemberships.update update a membership of an organization. for anyone else the request returns `403` and the membership stays pending, because the user has to accept the invite themselves. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRolePermissions.add",
+      "haystack": "orgrolepermissions.add cal.api.orgrolepermissions.add add permissions to an organization role (single or batch). write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRolePermissions.list",
+      "haystack": "orgrolepermissions.list cal.api.orgrolepermissions.list list permissions for an organization role. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRolePermissions.remove",
+      "haystack": "orgrolepermissions.remove cal.api.orgrolepermissions.remove remove a permission from an organization role. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRolePermissions.removeMany",
+      "haystack": "orgrolepermissions.removemany cal.api.orgrolepermissions.removemany remove multiple permissions from an organization role. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRolePermissions.replace",
+      "haystack": "orgrolepermissions.replace cal.api.orgrolepermissions.replace replace all permissions for an organization role. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRoles.create",
+      "haystack": "orgroles.create cal.api.orgroles.create create a new organization role. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRoles.delete",
+      "haystack": "orgroles.delete cal.api.orgroles.delete delete an organization role. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRoles.get",
+      "haystack": "orgroles.get cal.api.orgroles.get get a specific organization role. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRoles.list",
+      "haystack": "orgroles.list cal.api.orgroles.list get all organization roles. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRoles.update",
+      "haystack": "orgroles.update cal.api.orgroles.update update an organization role. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRoutingFormResponses.createAndListSlots",
+      "haystack": "orgroutingformresponses.createandlistslots cal.api.orgroutingformresponses.createandlistslots create routing form response and get available slots of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRoutingFormResponses.list",
+      "haystack": "orgroutingformresponses.list cal.api.orgroutingformresponses.list get routing form responses of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRoutingFormResponses.update",
+      "haystack": "orgroutingformresponses.update cal.api.orgroutingformresponses.update update routing form response of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgRoutingForms.list",
+      "haystack": "orgroutingforms.list cal.api.orgroutingforms.list get organization routing forms. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgSchedules.list",
+      "haystack": "orgschedules.list cal.api.orgschedules.list get all schedules of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgSecondaryDomains.create",
+      "haystack": "orgsecondarydomains.create cal.api.orgsecondarydomains.create add a secondary domain to an organization. adds an unverified secondary domain. publish the returned `verificationrecord` as a dns txt record and call the verify endpoint. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgSecondaryDomains.delete",
+      "haystack": "orgsecondarydomains.delete cal.api.orgsecondarydomains.delete remove a secondary domain from an organization. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgSecondaryDomains.get",
+      "haystack": "orgsecondarydomains.get cal.api.orgsecondarydomains.get get a secondary domain of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgSecondaryDomains.list",
+      "haystack": "orgsecondarydomains.list cal.api.orgsecondarydomains.list get all secondary domains of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgSecondaryDomains.verify",
+      "haystack": "orgsecondarydomains.verify cal.api.orgsecondarydomains.verify verify a secondary domain of an organization. checks the dns txt record returned in `verificationrecord` and marks the domain as verified. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamBookings.list",
+      "haystack": "orgteambookings.list cal.api.orgteambookings.list get organization team bookings. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamBookings.listReferences",
+      "haystack": "orgteambookings.listreferences cal.api.orgteambookings.listreferences get booking references of an organization team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamConferencing.connect",
+      "haystack": "orgteamconferencing.connect cal.api.orgteamconferencing.connect connect your conferencing application to a team. only `google-meet` can be connected this way, and only for a team that already has a valid google calendar connection. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamConferencing.disconnect",
+      "haystack": "orgteamconferencing.disconnect cal.api.orgteamconferencing.disconnect disconnect team conferencing application. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamConferencing.getAuthUrl",
+      "haystack": "orgteamconferencing.getauthurl cal.api.orgteamconferencing.getauthurl get oauth conferencing app's auth url for a team. returns the url to send a team admin to so they can authorize zoom or microsoft teams for the team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamConferencing.getDefault",
+      "haystack": "orgteamconferencing.getdefault cal.api.orgteamconferencing.getdefault get team default conferencing application. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamConferencing.list",
+      "haystack": "orgteamconferencing.list cal.api.orgteamconferencing.list list team conferencing applications. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamConferencing.setDefault",
+      "haystack": "orgteamconferencing.setdefault cal.api.orgteamconferencing.setdefault set team default conferencing application. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypePrivateLinks.create",
+      "haystack": "orgteameventtypeprivatelinks.create cal.api.orgteameventtypeprivatelinks.create create a private link for a team event type. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypePrivateLinks.delete",
+      "haystack": "orgteameventtypeprivatelinks.delete cal.api.orgteameventtypeprivatelinks.delete delete a private link for a team event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypePrivateLinks.list",
+      "haystack": "orgteameventtypeprivatelinks.list cal.api.orgteameventtypeprivatelinks.list get all private links for a team event type. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypePrivateLinks.update",
+      "haystack": "orgteameventtypeprivatelinks.update cal.api.orgteameventtypeprivatelinks.update update a private link for a team event type. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.create",
+      "haystack": "orgteameventtypes.create cal.api.orgteameventtypes.create create an organization team event type. if `bookingfields` is omitted, the event type is created with its default booking fields. at least one contact field—`email` or `attendeephonenumber`—must remain visible and required. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.createBookingField",
+      "haystack": "orgteameventtypes.createbookingfield cal.api.orgteameventtypes.createbookingfield add custom organization team booking fields. adds custom booking fields. default and workflow-added fields cannot be added through this endpoint. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.createPhoneCall",
+      "haystack": "orgteameventtypes.createphonecall cal.api.orgteameventtypes.createphonecall place an outbound call for an organization team event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.delete",
+      "haystack": "orgteameventtypes.delete cal.api.orgteameventtypes.delete delete an organization team event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.deleteBookingField",
+      "haystack": "orgteameventtypes.deletebookingfield cal.api.orgteameventtypes.deletebookingfield delete a custom organization team booking field. deletes the custom booking field identified by `slug`. default fields cannot be deleted, set hidden instead. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.duplicate",
+      "haystack": "orgteameventtypes.duplicate cal.api.orgteameventtypes.duplicate duplicate an organization team event type. copies the event type into the target team, which is the source's team or another team of the same organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.get",
+      "haystack": "orgteameventtypes.get cal.api.orgteameventtypes.get get an event type of an organization team. returns hidden booking fields only to callers who are allowed to view them. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.getCalendarInvites",
+      "haystack": "orgteameventtypes.getcalendarinvites cal.api.orgteameventtypes.getcalendarinvites get organization team event-type calendar-invite templates. returns host and guest settings resolved from the event type, organization default, then cal.com's standard description. oauth clients require `team_event_type_read`. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.list",
+      "haystack": "orgteameventtypes.list cal.api.orgteameventtypes.list list organization team event types. hidden event types and hidden booking fields are returned only to team administrators or owners, and parent-organization administrators or owners. other callers see public event types and visible booking fields. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.listAll",
+      "haystack": "orgteameventtypes.listall cal.api.orgteameventtypes.listall get all team event types. use the optional `sortcreatedat` query parameter to order results by creation date (by id). accepts \"asc\" (oldest first) or \"desc\" (newest first). when not provided, no explicit ordering is applied. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.listBookingFields",
+      "haystack": "orgteameventtypes.listbookingfields cal.api.orgteameventtypes.listbookingfields get organization team booking fields. returns default and custom booking fields, plus any read-only workflow-added fields. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.replaceBookingFields",
+      "haystack": "orgteameventtypes.replacebookingfields cal.api.orgteameventtypes.replacebookingfields replace organization team booking fields. replaces all booking fields. omitted custom fields are deleted, while omitted default fields are restored with their default settings. use `patch` to update specific fields. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.update",
+      "haystack": "orgteameventtypes.update cal.api.orgteameventtypes.update update an organization team event type. omit `bookingfields` to keep the existing booking fields. if provided, the array replaces them, and any omitted default fields are restored with their default settings. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.updateBookingFields",
+      "haystack": "orgteameventtypes.updatebookingfields cal.api.orgteameventtypes.updatebookingfields update organization team booking fields. updates the booking fields identified by `slug`. omitted properties keep their current values. workflow-added fields are read-only. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypes.updateCalendarInvites",
+      "haystack": "orgteameventtypes.updatecalendarinvites cal.api.orgteameventtypes.updatecalendarinvites update organization team event-type calendar-invite templates. updates one or both audiences without changing other event-type fields; omitted audiences remain unchanged. oauth clients require `team_event_type_write`. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypeSequences.create",
+      "haystack": "orgteameventtypesequences.create cal.api.orgteameventtypesequences.create create an event type sequence of an organization team. lets a booker book the team's event types back to back, as one loop. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypeSequences.delete",
+      "haystack": "orgteameventtypesequences.delete cal.api.orgteameventtypesequences.delete delete an event type sequence of an organization team. loops already booked stay: each of their segments is a normal booking of its event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypeSequences.get",
+      "haystack": "orgteameventtypesequences.get cal.api.orgteameventtypesequences.get get an event type sequence of an organization team. includes whether the sequence can be booked right now and, for each segment that can't, why. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypeSequences.list",
+      "haystack": "orgteameventtypesequences.list cal.api.orgteameventtypesequences.list list event type sequences of an organization team. returns the team's sequences in creation order, each checked against its segments' event types as they are now. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamEventTypeSequences.update",
+      "haystack": "orgteameventtypesequences.update cal.api.orgteameventtypesequences.update update an event type sequence of an organization team. changes only the fields sent; `segments` replaces every segment and is checked like a new sequence. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamMemberships.create",
+      "haystack": "orgteammemberships.create cal.api.orgteammemberships.create create a membership of an organization team. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamMemberships.delete",
+      "haystack": "orgteammemberships.delete cal.api.orgteammemberships.delete delete a membership of an organization team. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamMemberships.get",
+      "haystack": "orgteammemberships.get cal.api.orgteammemberships.get get a membership of an organization team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamMemberships.list",
+      "haystack": "orgteammemberships.list cal.api.orgteammemberships.list get all memberships of an organization team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamMemberships.update",
+      "haystack": "orgteammemberships.update cal.api.orgteammemberships.update update a membership of an organization team. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRolePermissions.add",
+      "haystack": "orgteamrolepermissions.add cal.api.orgteamrolepermissions.add add permissions to an organization team role (single or batch). write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRolePermissions.list",
+      "haystack": "orgteamrolepermissions.list cal.api.orgteamrolepermissions.list list permissions for an organization team role. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRolePermissions.remove",
+      "haystack": "orgteamrolepermissions.remove cal.api.orgteamrolepermissions.remove remove a permission from an organization team role. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRolePermissions.removeMany",
+      "haystack": "orgteamrolepermissions.removemany cal.api.orgteamrolepermissions.removemany remove multiple permissions from an organization team role. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRolePermissions.replace",
+      "haystack": "orgteamrolepermissions.replace cal.api.orgteamrolepermissions.replace replace all permissions for an organization team role. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoles.create",
+      "haystack": "orgteamroles.create cal.api.orgteamroles.create create a new organization team role. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoles.delete",
+      "haystack": "orgteamroles.delete cal.api.orgteamroles.delete delete an organization team role. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoles.get",
+      "haystack": "orgteamroles.get cal.api.orgteamroles.get get a specific organization team role. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoles.list",
+      "haystack": "orgteamroles.list cal.api.orgteamroles.list get all organization team roles. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoles.update",
+      "haystack": "orgteamroles.update cal.api.orgteamroles.update update an organization team role. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoutingFormResponses.createAndListSlots",
+      "haystack": "orgteamroutingformresponses.createandlistslots cal.api.orgteamroutingformresponses.createandlistslots create routing form response and get available slots of an organization team. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoutingFormResponses.list",
+      "haystack": "orgteamroutingformresponses.list cal.api.orgteamroutingformresponses.list get organization team routing form responses. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoutingFormResponses.update",
+      "haystack": "orgteamroutingformresponses.update cal.api.orgteamroutingformresponses.update update routing form response of an organization team. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoutingForms.create",
+      "haystack": "orgteamroutingforms.create cal.api.orgteamroutingforms.create create team routing form. the form is created with no questions and a fallback route. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoutingForms.get",
+      "haystack": "orgteamroutingforms.get cal.api.orgteamroutingforms.get get team routing form. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoutingForms.getHistory",
+      "haystack": "orgteamroutingforms.gethistory cal.api.orgteamroutingforms.gethistory get team routing form history. returns the form's change history, newest first. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoutingForms.list",
+      "haystack": "orgteamroutingforms.list cal.api.orgteamroutingforms.list get team routing forms. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoutingForms.updateFields",
+      "haystack": "orgteamroutingforms.updatefields cal.api.orgteamroutingforms.updatefields edit team routing form fields. previews by default (`dryrun` defaults to true); send `dryrun: false` with `expectedupdatedat` to save. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamRoutingForms.updateRoutes",
+      "haystack": "orgteamroutingforms.updateroutes cal.api.orgteamroutingforms.updateroutes edit team routing form routes. previews by default (`dryrun` defaults to true); send `dryrun: false` with `expectedupdatedat` to save. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeams.create",
+      "haystack": "orgteams.create cal.api.orgteams.create create a team. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeams.createInviteLink",
+      "haystack": "orgteams.createinvitelink cal.api.orgteams.createinvitelink create team invite link. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeams.delete",
+      "haystack": "orgteams.delete cal.api.orgteams.delete delete a team. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeams.get",
+      "haystack": "orgteams.get cal.api.orgteams.get get a team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeams.list",
+      "haystack": "orgteams.list cal.api.orgteams.list get all teams. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeams.listMine",
+      "haystack": "orgteams.listmine cal.api.orgteams.listmine get teams membership for user. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeams.update",
+      "haystack": "orgteams.update cal.api.orgteams.update update a team. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamSchedules.list",
+      "haystack": "orgteamschedules.list cal.api.orgteamschedules.list get all team member schedules. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamStripe.checkConnection",
+      "haystack": "orgteamstripe.checkconnection cal.api.orgteamstripe.checkconnection check team stripe connection. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamStripe.getConnectUrl",
+      "haystack": "orgteamstripe.getconnecturl cal.api.orgteamstripe.getconnecturl get stripe connect url for a team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamUserSchedules.list",
+      "haystack": "orgteamuserschedules.list cal.api.orgteamuserschedules.list get schedules of a team member. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamVerifiedResources.getEmail",
+      "haystack": "orgteamverifiedresources.getemail cal.api.orgteamverifiedresources.getemail get verified email of an org team by id. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamVerifiedResources.getPhone",
+      "haystack": "orgteamverifiedresources.getphone cal.api.orgteamverifiedresources.getphone get verified phone number of an org team by id. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamVerifiedResources.listEmails",
+      "haystack": "orgteamverifiedresources.listemails cal.api.orgteamverifiedresources.listemails get list of verified emails of an org team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamVerifiedResources.listPhones",
+      "haystack": "orgteamverifiedresources.listphones cal.api.orgteamverifiedresources.listphones get list of verified phone numbers of an org team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamVerifiedResources.requestEmailCode",
+      "haystack": "orgteamverifiedresources.requestemailcode cal.api.orgteamverifiedresources.requestemailcode request email verification code of an organization team. sends a verification code to the email. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamVerifiedResources.requestPhoneCode",
+      "haystack": "orgteamverifiedresources.requestphonecode cal.api.orgteamverifiedresources.requestphonecode request phone number verification code of an organization team. sends a verification code to the phone number. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamVerifiedResources.verifyEmail",
+      "haystack": "orgteamverifiedresources.verifyemail cal.api.orgteamverifiedresources.verifyemail verify an email for an org team. use code to verify an email. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamVerifiedResources.verifyPhone",
+      "haystack": "orgteamverifiedresources.verifyphone cal.api.orgteamverifiedresources.verifyphone verify a phone number for an org team. use code to verify a phone number. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.create",
+      "haystack": "orgteamworkflows.create cal.api.orgteamworkflows.create create organization team workflow for event-types. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.createForRoutingForms",
+      "haystack": "orgteamworkflows.createforroutingforms cal.api.orgteamworkflows.createforroutingforms create organization team workflow for routing-forms. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.delete",
+      "haystack": "orgteamworkflows.delete cal.api.orgteamworkflows.delete delete organization team workflow. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.deleteForRoutingForms",
+      "haystack": "orgteamworkflows.deleteforroutingforms cal.api.orgteamworkflows.deleteforroutingforms delete organization team routing-form workflow. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.get",
+      "haystack": "orgteamworkflows.get cal.api.orgteamworkflows.get get organization team workflow. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.getConditionFields",
+      "haystack": "orgteamworkflows.getconditionfields cal.api.orgteamworkflows.getconditionfields get organization team workflow condition fields. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.getForRoutingForms",
+      "haystack": "orgteamworkflows.getforroutingforms cal.api.orgteamworkflows.getforroutingforms get organization team routing form workflow. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.list",
+      "haystack": "orgteamworkflows.list cal.api.orgteamworkflows.list get organization team workflows. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.listForRoutingForms",
+      "haystack": "orgteamworkflows.listforroutingforms cal.api.orgteamworkflows.listforroutingforms get organization team routing form workflows. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.update",
+      "haystack": "orgteamworkflows.update cal.api.orgteamworkflows.update update organization team workflow. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgTeamWorkflows.updateForRoutingForms",
+      "haystack": "orgteamworkflows.updateforroutingforms cal.api.orgteamworkflows.updateforroutingforms update organization routing form team workflow. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserBookings.list",
+      "haystack": "orguserbookings.list cal.api.orguserbookings.list get all bookings for an organization user. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserConferencing.list",
+      "haystack": "orguserconferencing.list cal.api.orguserconferencing.list list conferencing apps of an organization user. lists all connected conferencing apps for a specific user within the organization, including which one is set as default. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserConferencing.setDefault",
+      "haystack": "orguserconferencing.setdefault cal.api.orguserconferencing.setdefault set the default conferencing app for an organization user. sets the default conferencing app for a specific user within the organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserOutOfOffice.create",
+      "haystack": "orguseroutofoffice.create cal.api.orguseroutofoffice.create create an out-of-office entry for a user. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserOutOfOffice.delete",
+      "haystack": "orguseroutofoffice.delete cal.api.orguseroutofoffice.delete delete an out-of-office entry for a user. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserOutOfOffice.list",
+      "haystack": "orguseroutofoffice.list cal.api.orguseroutofoffice.list get all out-of-office entries for a user. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserOutOfOffice.listAll",
+      "haystack": "orguseroutofoffice.listall cal.api.orguseroutofoffice.listall get all out-of-office entries for organization users. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserOutOfOffice.update",
+      "haystack": "orguseroutofoffice.update cal.api.orguseroutofoffice.update update an out-of-office entry for a user. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUsers.create",
+      "haystack": "orgusers.create cal.api.orgusers.create add a user to the organization and email an invitation when approval is required. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUsers.delete",
+      "haystack": "orgusers.delete cal.api.orgusers.delete delete a user of an organization. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUsers.list",
+      "haystack": "orgusers.list cal.api.orgusers.list get all users of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUsers.update",
+      "haystack": "orgusers.update cal.api.orgusers.update update a user of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserSchedules.create",
+      "haystack": "orguserschedules.create cal.api.orguserschedules.create create a schedule of an organization member. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserSchedules.delete",
+      "haystack": "orguserschedules.delete cal.api.orguserschedules.delete delete a schedule of an organization member. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserSchedules.get",
+      "haystack": "orguserschedules.get cal.api.orguserschedules.get get a schedule of an organization member. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserSchedules.list",
+      "haystack": "orguserschedules.list cal.api.orguserschedules.list get all schedules of an organization member. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgUserSchedules.update",
+      "haystack": "orguserschedules.update cal.api.orguserschedules.update update a schedule of an organization member. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgWebhooks.create",
+      "haystack": "orgwebhooks.create cal.api.orgwebhooks.create create a webhook of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgWebhooks.delete",
+      "haystack": "orgwebhooks.delete cal.api.orgwebhooks.delete delete a webhook of an organization. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgWebhooks.get",
+      "haystack": "orgwebhooks.get cal.api.orgwebhooks.get get a webhook of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgWebhooks.list",
+      "haystack": "orgwebhooks.list cal.api.orgwebhooks.list get all webhooks of an organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "orgWebhooks.update",
+      "haystack": "orgwebhooks.update cal.api.orgwebhooks.update update a webhook of an organization. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "outOfOffice.create",
+      "haystack": "outofoffice.create cal.api.outofoffice.create create an out-of-office entry for the authenticated user. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "outOfOffice.delete",
+      "haystack": "outofoffice.delete cal.api.outofoffice.delete delete an out-of-office entry for the authenticated user. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "outOfOffice.list",
+      "haystack": "outofoffice.list cal.api.outofoffice.list get all out-of-office entries for the authenticated user. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "outOfOffice.update",
+      "haystack": "outofoffice.update cal.api.outofoffice.update update an out-of-office entry for the authenticated user. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "routingForms.calculateSlots",
+      "haystack": "routingforms.calculateslots cal.api.routingforms.calculateslots calculate slots based on routing form response. it will not actually save the response just return the routed event type and slots when it can be booked. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "schedules.create",
+      "haystack": "schedules.create cal.api.schedules.create create a schedule. create a schedule for the authenticated user. the point of creating schedules is for event types to be available at specific times. the first goal of schedules is to have a default schedule. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "schedules.delete",
+      "haystack": "schedules.delete cal.api.schedules.delete delete a schedule. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "schedules.get",
+      "haystack": "schedules.get cal.api.schedules.get get a schedule. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "schedules.getDefault",
+      "haystack": "schedules.getdefault cal.api.schedules.getdefault get default schedule. get the default schedule of the authenticated user. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "schedules.list",
+      "haystack": "schedules.list cal.api.schedules.list get all schedules. get all schedules of the authenticated user. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "schedules.update",
+      "haystack": "schedules.update cal.api.schedules.update update a schedule. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "selectedCalendars.create",
+      "haystack": "selectedcalendars.create cal.api.selectedcalendars.create add a selected calendar. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "selectedCalendars.delete",
+      "haystack": "selectedcalendars.delete cal.api.selectedcalendars.delete delete a selected calendar. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "slots.deleteReservation",
+      "haystack": "slots.deletereservation cal.api.slots.deletereservation delete a reserved slot. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "slots.getReservation",
+      "haystack": "slots.getreservation cal.api.slots.getreservation get reserved slot. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "slots.list",
+      "haystack": "slots.list cal.api.slots.list find available times for a scheduling link, event type or group of hosts. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "slots.reserve",
+      "haystack": "slots.reserve cal.api.slots.reserve reserve a slot. make a slot not available for others to book for a certain period of time. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "slots.updateReservation",
+      "haystack": "slots.updatereservation cal.api.slots.updatereservation update a reserved slot, or how long the reservation lasts. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "stripe.checkConnection",
+      "haystack": "stripe.checkconnection cal.api.stripe.checkconnection check stripe connection. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "stripe.getConnectUrl",
+      "haystack": "stripe.getconnecturl cal.api.stripe.getconnecturl get stripe connect url. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamBookingLimitPools.create",
+      "haystack": "teambookinglimitpools.create cal.api.teambookinglimitpools.create create a booking limit pool of a team. caps how many bookings each rotating host takes across the pool's round-robin event types. set at least one interval. requires permission to update the team's event types. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamBookingLimitPools.delete",
+      "haystack": "teambookinglimitpools.delete cal.api.teambookinglimitpools.delete delete a booking limit pool of a team. deletes the pool and the hosts' own limits for it. its event types go back to their own per-host settings. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamBookingLimitPools.list",
+      "haystack": "teambookinglimitpools.list cal.api.teambookinglimitpools.list list booking limit pools of a team. returns the team's booking limit pools and its round-robin event types that can be in one. requires an accepted membership of the team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamBookingLimitPools.listHosts",
+      "haystack": "teambookinglimitpools.listhosts cal.api.teambookinglimitpools.listhosts list a pool's hosts and their limits of a team. returns the rotating hosts of the pool's event types in user id order, each with their own limit and the limit enforced for them. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamBookingLimitPools.removeHost",
+      "haystack": "teambookinglimitpools.removehost cal.api.teambookinglimitpools.removehost clear a host's limit for a pool of a team. returns the host to the pool's limits. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamBookingLimitPools.replaceHost",
+      "haystack": "teambookinglimitpools.replacehost cal.api.teambookinglimitpools.replacehost replace a host's limit for a pool of a team. replaces the host's own limit with the intervals sent; an omitted interval returns to the pool's limit, so sending the same body again changes nothing. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamBookingLimitPools.update",
+      "haystack": "teambookinglimitpools.update cal.api.teambookinglimitpools.update update a booking limit pool of a team. changes only the fields sent. an interval sent as null is removed. changing the mode or event types keeps every host's own limit. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamBookingLimitPools.updateHost",
+      "haystack": "teambookinglimitpools.updatehost cal.api.teambookinglimitpools.updatehost set a host's limit for a pool of a team. sets the host's own limit for the intervals sent; null returns that interval to the pool's limit. only intervals the pool limits can be set, and each is capped at the host's overall booking limit. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamBookings.list",
+      "haystack": "teambookings.list cal.api.teambookings.list get team bookings. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEvents.create",
+      "haystack": "teamevents.create cal.api.teamevents.create create a draft cal event owned by the team. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEvents.list",
+      "haystack": "teamevents.list cal.api.teamevents.list list a team's events. returns every event the team owns, including ones the authenticated user neither hosts nor co-hosts. the user must be an accepted member of the team, or of its parent organization. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.create",
+      "haystack": "teameventtypes.create cal.api.teameventtypes.create create a team event type. if `bookingfields` is omitted, the event type is created with its default booking fields. at least one contact field—`email` or `attendeephonenumber`—must remain visible and required. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.createBookingField",
+      "haystack": "teameventtypes.createbookingfield cal.api.teameventtypes.createbookingfield add custom team booking fields. adds custom booking fields. default and workflow-added fields cannot be added through this endpoint. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.createPhoneCall",
+      "haystack": "teameventtypes.createphonecall cal.api.teameventtypes.createphonecall place an outbound call for a team event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.delete",
+      "haystack": "teameventtypes.delete cal.api.teameventtypes.delete delete a team event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.deleteBookingField",
+      "haystack": "teameventtypes.deletebookingfield cal.api.teameventtypes.deletebookingfield delete a custom team booking field. deletes the custom booking field identified by `slug`. default fields cannot be deleted, set hidden instead. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.get",
+      "haystack": "teameventtypes.get cal.api.teameventtypes.get get a team event type. returns hidden booking fields only to callers who are allowed to view them. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.getCalendarInvites",
+      "haystack": "teameventtypes.getcalendarinvites cal.api.teameventtypes.getcalendarinvites get team event-type calendar-invite templates. returns host and guest settings resolved from the event type, an organization default when available, then cal.com's standard description. oauth clients require `team_event_type_read`. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.list",
+      "haystack": "teameventtypes.list cal.api.teameventtypes.list list team event types. hidden event types and hidden booking fields are returned only to team administrators or owners, and parent-organization administrators or owners. other callers see public event types and visible booking fields. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.listBookingFields",
+      "haystack": "teameventtypes.listbookingfields cal.api.teameventtypes.listbookingfields get team booking fields. returns default and custom booking fields, plus any read-only workflow-added fields. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.replaceBookingFields",
+      "haystack": "teameventtypes.replacebookingfields cal.api.teameventtypes.replacebookingfields replace team booking fields. replaces all booking fields. omitted custom fields are deleted, while omitted default fields are restored with their default settings. use `patch` to update specific fields. workflow-added fields are read-only and ignored. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.update",
+      "haystack": "teameventtypes.update cal.api.teameventtypes.update update a team event type. omit `bookingfields` to keep the existing booking fields. if provided, the array replaces them, and any omitted default fields are restored with their default settings. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.updateBookingFields",
+      "haystack": "teameventtypes.updatebookingfields cal.api.teameventtypes.updatebookingfields update team booking fields. updates the booking fields identified by `slug`. omitted properties keep their current values. workflow-added fields are read-only. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypes.updateCalendarInvites",
+      "haystack": "teameventtypes.updatecalendarinvites cal.api.teameventtypes.updatecalendarinvites update team event-type calendar-invite templates. updates one or both audiences without changing other event-type fields; omitted audiences remain unchanged. oauth clients require `team_event_type_write`. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypeWebhooks.create",
+      "haystack": "teameventtypewebhooks.create cal.api.teameventtypewebhooks.create create a webhook for a team event type. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypeWebhooks.delete",
+      "haystack": "teameventtypewebhooks.delete cal.api.teameventtypewebhooks.delete delete a webhook for a team event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypeWebhooks.deleteAll",
+      "haystack": "teameventtypewebhooks.deleteall cal.api.teameventtypewebhooks.deleteall delete all webhooks for a team event type. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypeWebhooks.get",
+      "haystack": "teameventtypewebhooks.get cal.api.teameventtypewebhooks.get get a webhook for a team event type. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypeWebhooks.list",
+      "haystack": "teameventtypewebhooks.list cal.api.teameventtypewebhooks.list get all webhooks for a team event type. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamEventTypeWebhooks.update",
+      "haystack": "teameventtypewebhooks.update cal.api.teameventtypewebhooks.update update a webhook for a team event type. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamMemberships.create",
+      "haystack": "teammemberships.create cal.api.teammemberships.create create a membership of a team. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamMemberships.delete",
+      "haystack": "teammemberships.delete cal.api.teammemberships.delete delete a membership of a team. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamMemberships.get",
+      "haystack": "teammemberships.get cal.api.teammemberships.get get a membership of a team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamMemberships.list",
+      "haystack": "teammemberships.list cal.api.teammemberships.list get all memberships of a team. retrieve team memberships with optional filtering by email addresses. supports pagination. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamMemberships.update",
+      "haystack": "teammemberships.update cal.api.teammemberships.update update membership of a team. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamRoutingFormResponses.createAndListSlots",
+      "haystack": "teamroutingformresponses.createandlistslots cal.api.teamroutingformresponses.createandlistslots create routing form response and get available slots of a team. only available for teams that are not part of an organization - for a team within an organization use the organization team endpoint instead. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teams.createInviteLink",
+      "haystack": "teams.createinvitelink cal.api.teams.createinvitelink create team invite link. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teams.delete",
+      "haystack": "teams.delete cal.api.teams.delete delete a team. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teams.get",
+      "haystack": "teams.get cal.api.teams.get get a team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teams.list",
+      "haystack": "teams.list cal.api.teams.list get teams. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teams.update",
+      "haystack": "teams.update cal.api.teams.update update a team. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamSchedules.list",
+      "haystack": "teamschedules.list cal.api.teamschedules.list get all team member schedules. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamUserOutOfOffice.create",
+      "haystack": "teamuseroutofoffice.create cal.api.teamuseroutofoffice.create create an out-of-office entry for a team member. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamUserOutOfOffice.delete",
+      "haystack": "teamuseroutofoffice.delete cal.api.teamuseroutofoffice.delete delete an out-of-office entry for a team member. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamUserOutOfOffice.list",
+      "haystack": "teamuseroutofoffice.list cal.api.teamuseroutofoffice.list get all out-of-office entries for a team member. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamUserOutOfOffice.update",
+      "haystack": "teamuseroutofoffice.update cal.api.teamuseroutofoffice.update update an out-of-office entry for a team member. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamVerifiedResources.getEmail",
+      "haystack": "teamverifiedresources.getemail cal.api.teamverifiedresources.getemail get verified email of a team by id. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamVerifiedResources.getPhone",
+      "haystack": "teamverifiedresources.getphone cal.api.teamverifiedresources.getphone get verified phone number of a team by id. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamVerifiedResources.listEmails",
+      "haystack": "teamverifiedresources.listemails cal.api.teamverifiedresources.listemails get list of verified emails of a team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamVerifiedResources.listPhones",
+      "haystack": "teamverifiedresources.listphones cal.api.teamverifiedresources.listphones get list of verified phone numbers of a team. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamVerifiedResources.requestEmailCode",
+      "haystack": "teamverifiedresources.requestemailcode cal.api.teamverifiedresources.requestemailcode request email verification code of a team. sends a verification code to the email. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamVerifiedResources.requestPhoneCode",
+      "haystack": "teamverifiedresources.requestphonecode cal.api.teamverifiedresources.requestphonecode request phone number verification code of a team. sends a verification code to the phone number. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamVerifiedResources.verifyEmail",
+      "haystack": "teamverifiedresources.verifyemail cal.api.teamverifiedresources.verifyemail verify an email for a team. use code to verify an email. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "teamVerifiedResources.verifyPhone",
+      "haystack": "teamverifiedresources.verifyphone cal.api.teamverifiedresources.verifyphone verify a phone number for an org team. use code to verify a phone number. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "timezones.list",
+      "haystack": "timezones.list cal.api.timezones.list get timezones. returns the cities cal.com knows a timezone for, as a `city` to show the user and the iana `timezone` to store and to send back to cal.com. without `search` every city is returned, around 7000 of them. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "verifiedResources.getEmail",
+      "haystack": "verifiedresources.getemail cal.api.verifiedresources.getemail get verified email by id. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "verifiedResources.getPhone",
+      "haystack": "verifiedresources.getphone cal.api.verifiedresources.getphone get verified phone number by id. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "verifiedResources.listEmails",
+      "haystack": "verifiedresources.listemails cal.api.verifiedresources.listemails get list of verified emails. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "verifiedResources.listPhones",
+      "haystack": "verifiedresources.listphones cal.api.verifiedresources.listphones get list of verified phone numbers. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "verifiedResources.requestEmailCode",
+      "haystack": "verifiedresources.requestemailcode cal.api.verifiedresources.requestemailcode request email verification code. sends a verification code to the email. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "verifiedResources.requestPhoneCode",
+      "haystack": "verifiedresources.requestphonecode cal.api.verifiedresources.requestphonecode request phone number verification code. sends a verification code to the phone number. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "verifiedResources.verifyEmail",
+      "haystack": "verifiedresources.verifyemail cal.api.verifiedresources.verifyemail verify an email. use code to verify an email. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "verifiedResources.verifyPhone",
+      "haystack": "verifiedresources.verifyphone cal.api.verifiedresources.verifyphone verify a phone number. use code to verify a phone number. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "webhooks.create",
+      "haystack": "webhooks.create cal.api.webhooks.create create a webhook. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "webhooks.delete",
+      "haystack": "webhooks.delete cal.api.webhooks.delete delete a webhook. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "webhooks.get",
+      "haystack": "webhooks.get cal.api.webhooks.get get a webhook. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "webhooks.list",
+      "haystack": "webhooks.list cal.api.webhooks.list get all webhooks. gets a paginated list of webhooks for the authenticated user. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "webhooks.update",
+      "haystack": "webhooks.update cal.api.webhooks.update update a webhook. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "workflows.create",
+      "haystack": "workflows.create cal.api.workflows.create create a workflow. create an event-type workflow owned by the authenticated user. write"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "workflows.delete",
+      "haystack": "workflows.delete cal.api.workflows.delete delete your workflow. delete an event-type workflow owned by the authenticated user. destructive"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "workflows.get",
+      "haystack": "workflows.get cal.api.workflows.get get your workflow. get an event-type workflow owned by the authenticated user. routing form workflows are not addressable through this endpoint. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "workflows.getConditionFields",
+      "haystack": "workflows.getconditionfields cal.api.workflows.getconditionfields get the fields a workflow's conditions can read. list the fields a conditional path on this workflow can be written against, with the comparisons each one accepts and how both read in the cal.com app. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "workflows.list",
+      "haystack": "workflows.list cal.api.workflows.list get your workflows. get the event-type workflows owned by the authenticated user. routing form workflows are not returned. read"
+    },
+    {
+      "pluginId": "cal",
+      "kind": "api",
+      "shortPath": "workflows.update",
+      "haystack": "workflows.update cal.api.workflows.update update your workflow. update an event-type workflow owned by the authenticated user. write"
     },
     {
       "pluginId": "cal",
       "kind": "webhook",
       "shortPath": "bookings.bookingCancelled",
-      "haystack": "bookings.bookingcancelled cal.webhooks.bookings.bookingcancelled a booking was cancelled"
+      "haystack": "bookings.bookingcancelled cal.webhooks.bookings.bookingcancelled a booking was cancelled."
     },
     {
       "pluginId": "cal",
       "kind": "webhook",
       "shortPath": "bookings.bookingCreated",
-      "haystack": "bookings.bookingcreated cal.webhooks.bookings.bookingcreated a new booking was created"
+      "haystack": "bookings.bookingcreated cal.webhooks.bookings.bookingcreated a booking was made and confirmed."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingLocationUpdated",
+      "haystack": "bookings.bookinglocationupdated cal.webhooks.bookings.bookinglocationupdated the location of a booking changed."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingNoShowUpdated",
+      "haystack": "bookings.bookingnoshowupdated cal.webhooks.bookings.bookingnoshowupdated an attendee or the host was marked absent, or unmarked."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingPaid",
+      "haystack": "bookings.bookingpaid cal.webhooks.bookings.bookingpaid a booking was paid for."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingPaymentInitiated",
+      "haystack": "bookings.bookingpaymentinitiated cal.webhooks.bookings.bookingpaymentinitiated an attendee started paying for a booking."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingReassigned",
+      "haystack": "bookings.bookingreassigned cal.webhooks.bookings.bookingreassigned a booking was reassigned to another host."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingRejected",
+      "haystack": "bookings.bookingrejected cal.webhooks.bookings.bookingrejected the host declined a booking request."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingRequested",
+      "haystack": "bookings.bookingrequested cal.webhooks.bookings.bookingrequested a booking was requested and waits for the host to confirm it."
     },
     {
       "pluginId": "cal",
       "kind": "webhook",
       "shortPath": "bookings.bookingRescheduled",
-      "haystack": "bookings.bookingrescheduled cal.webhooks.bookings.bookingrescheduled a booking was rescheduled"
+      "haystack": "bookings.bookingrescheduled cal.webhooks.bookings.bookingrescheduled a booking moved to a new time."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingSeatAccepted",
+      "haystack": "bookings.bookingseataccepted cal.webhooks.bookings.bookingseataccepted the host accepted a seat in a seated booking."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingSeatRejected",
+      "haystack": "bookings.bookingseatrejected cal.webhooks.bookings.bookingseatrejected the host declined a seat in a seated booking."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.bookingTitleUpdated",
+      "haystack": "bookings.bookingtitleupdated cal.webhooks.bookings.bookingtitleupdated the title of a booking changed."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.instantMeeting",
+      "haystack": "bookings.instantmeeting cal.webhooks.bookings.instantmeeting someone asked for an instant meeting."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.instantMeetingAccepted",
+      "haystack": "bookings.instantmeetingaccepted cal.webhooks.bookings.instantmeetingaccepted a host accepted an instant meeting."
     },
     {
       "pluginId": "cal",
       "kind": "webhook",
       "shortPath": "bookings.meetingEnded",
-      "haystack": "bookings.meetingended cal.webhooks.bookings.meetingended a meeting ended"
+      "haystack": "bookings.meetingended cal.webhooks.bookings.meetingended the scheduled end time of a meeting passed."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.meetingStarted",
+      "haystack": "bookings.meetingstarted cal.webhooks.bookings.meetingstarted the scheduled start time of a meeting arrived."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "bookings.sequenceBookingCreated",
+      "haystack": "bookings.sequencebookingcreated cal.webhooks.bookings.sequencebookingcreated a sequence of bookings was made."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "calendars.calendarEntryRejected",
+      "haystack": "calendars.calendarentryrejected cal.webhooks.calendars.calendarentryrejected an attendee declined the calendar invitation."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "calendars.delegationCredentialError",
+      "haystack": "calendars.delegationcredentialerror cal.webhooks.calendars.delegationcredentialerror a delegation credential stopped working."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "calendars.delegationCredentialRotationRequired",
+      "haystack": "calendars.delegationcredentialrotationrequired cal.webhooks.calendars.delegationcredentialrotationrequired a delegation credential secret needs rotating."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "calendars.delegationCredentialSecretRotated",
+      "haystack": "calendars.delegationcredentialsecretrotated cal.webhooks.calendars.delegationcredentialsecretrotated a delegation credential secret was rotated."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "calendars.delegationCredentialSecretRotationFailed",
+      "haystack": "calendars.delegationcredentialsecretrotationfailed cal.webhooks.calendars.delegationcredentialsecretrotationfailed rotating a delegation credential secret failed."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "events.calEventRegistrationCancelled",
+      "haystack": "events.caleventregistrationcancelled cal.webhooks.events.caleventregistrationcancelled a guest registration for a cal event was cancelled."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "events.calEventRegistrationConfirmed",
+      "haystack": "events.caleventregistrationconfirmed cal.webhooks.events.caleventregistrationconfirmed a guest registration for a cal event was confirmed."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "events.calEventRegistrationDeclined",
+      "haystack": "events.caleventregistrationdeclined cal.webhooks.events.caleventregistrationdeclined a guest registration for a cal event was declined."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "events.calEventRegistrationRequested",
+      "haystack": "events.caleventregistrationrequested cal.webhooks.events.caleventregistrationrequested a guest asked to register for a cal event."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "events.calEventRegistrationWaitlisted",
+      "haystack": "events.caleventregistrationwaitlisted cal.webhooks.events.caleventregistrationwaitlisted a guest joined the waitlist of a cal event."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "routing.formSubmitted",
+      "haystack": "routing.formsubmitted cal.webhooks.routing.formsubmitted a routing form was submitted."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "routing.formSubmittedNoEvent",
+      "haystack": "routing.formsubmittednoevent cal.webhooks.routing.formsubmittednoevent a routing form was submitted and no booking followed."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "routing.routingFormFallbackHit",
+      "haystack": "routing.routingformfallbackhit cal.webhooks.routing.routingformfallbackhit a routing form response matched no route and took the fallback."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "routing.wrongAssignmentReport",
+      "haystack": "routing.wrongassignmentreport cal.webhooks.routing.wrongassignmentreport someone reported that a booking went to the wrong host."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "system.oooCreated",
+      "haystack": "system.ooocreated cal.webhooks.system.ooocreated an out-of-office entry was created."
     },
     {
       "pluginId": "cal",
       "kind": "webhook",
       "shortPath": "system.ping",
-      "haystack": "system.ping cal.webhooks.system.ping ping test to verify webhook endpoint"
+      "haystack": "system.ping cal.webhooks.system.ping a test delivery sent from the webhook settings page."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "video.afterGuestsCalVideoNoShow",
+      "haystack": "video.afterguestscalvideonoshow cal.webhooks.video.afterguestscalvideonoshow the guest had not joined the cal video call after the set time."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "video.afterHostsCalVideoNoShow",
+      "haystack": "video.afterhostscalvideonoshow cal.webhooks.video.afterhostscalvideonoshow the host had not joined the cal video call after the set time."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "video.recordingReady",
+      "haystack": "video.recordingready cal.webhooks.video.recordingready a cal video recording is ready to download."
+    },
+    {
+      "pluginId": "cal",
+      "kind": "webhook",
+      "shortPath": "video.recordingTranscriptionGenerated",
+      "haystack": "video.recordingtranscriptiongenerated cal.webhooks.video.recordingtranscriptiongenerated the transcript of a cal video recording is ready."
     },
     {
       "pluginId": "calendly",
