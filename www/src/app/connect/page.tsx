@@ -112,12 +112,14 @@ const DIRECTORIES: {
 		label: 'Corsair on ClawHub',
 	},
 	{
-		name: 'Gemini CLI',
-		domain: 'gemini.google.com',
-		code: 'gemini extensions install https://github.com/corsairdev/agent-plugins',
-		steps: ['Run `/mcp auth corsair` in Gemini CLI to sign in.'],
-		href: 'https://github.com/corsairdev/agent-plugins',
-		label: 'corsairdev/agent-plugins',
+		name: 'Antigravity',
+		domain: 'antigravity.google',
+		code: 'agy mcp add corsair https://mcp.corsair.dev/mcp',
+		steps: [
+			'Run `/mcp` in Antigravity, pick corsair and Authenticate, then paste the code it shows.',
+		],
+		href: 'https://docs.corsair.dev/cloud/mcp',
+		label: 'Corsair docs',
 	},
 ];
 
