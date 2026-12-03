@@ -1,0 +1,142 @@
+---
+title: "FraudLabs Pro plugin"
+sidebarTitle: "Overview"
+description: "Fraud detection and SMS verification with FraudLabs Pro - screen orders and users for fraud, retrieve screening results, submit order, payment, and user feedback, and run SMS OTP verification."
+---
+
+Use **FraudLabs Pro** through Corsair: one client, typed API calls.
+
+Create an API license key in the FraudLabs Pro Merchant Area under Account, Licenses. The free Micro plan includes 500 monthly order checks with no credit card required.
+
+- **Plan tiers.** `orders.screen`, `orders.getResult`, `orders.feedback`, and `verification.*` work on the free Micro plan. `payments.feedback` and `users.*` require a higher plan tier and return HTTP 401 with error code `10061` (`UNSUPPORTED PLAN`) on unsupported plans, which this plugin classifies as a permission error rather than an invalid API key.
+- **Order items.** Pass `items` on `orders.screen` as an array of item objects (`sku`, `quantity`, `price`, plus optional `type`, `name`, `purchase_type`). The plugin serializes the array to the JSON string format that FraudLabs Pro v2 requires. Free Micro plans support up to 3 items per order.
+- **SMS verification.** `verification.send` sends a real SMS message, deducts SMS credits, and cannot be undone. Include the `<otp>` placeholder in `mesg` (up to 140 characters, no URLs). Use phone number `+11` with OTP `123456` to test in sandbox mode without spending credits.
+- **Retries and replay safety.** HTTP 429 responses retry up to three times, honoring `Retry-After` when present and falling back to exponential backoff. HTTP 5xx, timeout, and network errors replay only on read endpoints (`orders.getResult`, `users.getResult`, `verification.getResult`) and never replay POST writes or SMS sends.
+- **Inbound webhooks.** FraudLabs Pro custom status-change webhooks do not sign deliveries, so this plugin does not receive inbound webhooks.
+
+**What you get:**
+
+- 9 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/fraudlabspro better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/fraudlabspro better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/fraudlabspro better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/fraudlabspro better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { fraudlabspro } from '@corsair-dev/fraudlabspro';
+
+export const corsair = createCorsair({
+	plugins: [
+		fraudlabspro(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the FraudLabs Pro API key before the first call: `pnpm corsair setup --plugin=fraudlabspro --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+fraudlabspro()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'fraudlabspro',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Retrieve an order screening result**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fraudlabspro.api.orders.getResult({ id: '20261203-BCBQD4' });
+```
+
+
+**Screen an order for payment fraud**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fraudlabspro.api.orders.screen({
+	ip: '146.112.62.105',
+	user_order_id: 'ORD-1001',
+	amount: 79.89,
+	quantity: 1,
+	currency: 'USD',
+	email: 'buyer@example.com',
+});
+```
+
+
+See the full list on the [API](/plugins/fraudlabspro/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/fraudlabspro/api">
+    Every `fraudlabspro.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
