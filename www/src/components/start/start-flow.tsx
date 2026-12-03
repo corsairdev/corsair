@@ -22,7 +22,8 @@ import { AppIcon, ClientIcon } from './start-icons';
 import type { PassageApi } from './use-passage';
 import { usePassage } from './use-passage';
 
-const STEP_NUMBER: Record<Step, 1 | 2 | 3> = { claim: 1, pick: 2, review: 3 };
+// Two steps: the name, then the agents and sign-in. Picking apps is a side step off the second.
+const STEP_NUMBER: Record<Step, 1 | 2> = { claim: 1, pick: 2, review: 2 };
 
 /** Reports the funnel with lug.dev's event names. A name that isn't free never reaches send, so it isn't counted. */
 function useFunnelEvents(api: PassageApi): PassageApi {
@@ -66,7 +67,7 @@ function useFunnelEvents(api: PassageApi): PassageApi {
 	return { ...api, send: reported };
 }
 
-function StepHeader({ step, onBack }: { step: 1 | 2 | 3; onBack: () => void }) {
+function StepHeader({ step, onBack }: { step: 1 | 2; onBack: () => void }) {
 	return (
 		<div className="mb-4 flex h-8 items-center justify-between text-[13px] text-[#1c1c1c99]">
 			{step > 1 ? (
@@ -82,9 +83,9 @@ function StepHeader({ step, onBack }: { step: 1 | 2 | 3; onBack: () => void }) {
 				<span />
 			)}
 			<span className="flex items-center gap-2.5">
-				Step {step} of 3
+				Step {step} of 2
 				<span aria-hidden className="flex gap-1">
-					{[1, 2, 3].map((n) => (
+					{[1, 2].map((n) => (
 						<span
 							key={n}
 							className={cn(
@@ -191,7 +192,9 @@ function ChosenApps({
 				<span aria-hidden className="size-1.5 rounded-full bg-[#4a38f5]" />
 				{count
 					? `${count} ${count === 1 ? 'app' : 'apps'} · ${catalog.actionsOf(p.apps).toLocaleString('en-US')} actions`
-					: 'No apps yet'}
+					: p.step === 'pick'
+						? 'No apps picked'
+						: 'Your agent connects your apps after you sign in'}
 			</span>
 			{p.step === 'review' && first ? (
 				<span className="ml-auto flex items-center gap-1.5">
@@ -242,7 +245,7 @@ export function StartFlow({
 	}, []);
 
 	const handOff = () => {
-		if (!href || leaving || p.apps.length === 0) return;
+		if (!href || leaving) return;
 		track('lug_handoff', {
 			kind: 'claim',
 			apps: p.apps.length,
@@ -262,9 +265,8 @@ export function StartFlow({
 			? leaving
 				? 'Taking you to sign in…'
 				: 'Sign in to finish'
-			: 'Continue';
-	const disabled =
-		p.apps.length === 0 || (p.step === 'review' && (!href || leaving));
+			: 'Done';
+	const disabled = p.step === 'review' && (!href || leaving);
 
 	return (
 		<div className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-10">
@@ -275,7 +277,7 @@ export function StartFlow({
 				</h1>
 				<p className="mb-8 max-w-[560px] text-[16px] leading-relaxed text-[#1c1c1c99] md:text-[17px]">
 					One address for your apps that works in every agent you use. Name it,
-					pick the apps, choose the agents, then sign in.
+					choose your agents, then sign in. Your agent connects your apps.
 				</p>
 
 				<form
