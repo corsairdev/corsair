@@ -156,7 +156,8 @@ function build(schema: OpenApiSchema, mode: Mode): z.ZodType {
 			? object
 			: object.refine(
 					(value) =>
-						Object.values(value).filter((entry) => entry !== undefined)
+						// An extra field Cal doesn't list is not a change.
+						Object.keys(shape).filter((key) => value[key] !== undefined)
 							.length >= minimum,
 					'Include at least one change',
 				);

@@ -163,6 +163,7 @@ describe('inputs that Cal documents outside its schema types', () => {
 		expect(patch({ slug: 'choices', options: ['Sales'] })).toBe(true);
 		expect(patch({ label: 'Office' })).toBe(false);
 		expect(patch({ slug: 'notes' })).toBe(false);
+		expect(patch({ slug: 'name', field: 'name' })).toBe(false);
 		expect(patch({ slug: 'choices', options: 42 })).toBe(false);
 	});
 
