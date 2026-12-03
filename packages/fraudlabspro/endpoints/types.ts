@@ -73,6 +73,7 @@ const IpGeolocationSchema = z
 		elevation: z.union([z.number(), z.string()]).nullish(),
 		usage_type: z.union([z.string(), z.array(z.string())]).nullish(),
 		is_proxy: z.boolean().nullish(),
+		proxy_type: z.string().nullish(),
 		is_in_blacklist: z.boolean().nullish(),
 	})
 	.loose();

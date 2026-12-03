@@ -14,10 +14,11 @@ export const screen: FraudLabsProEndpoints['ordersScreen'] = (ctx, input) =>
 			output: Outputs.ordersScreen,
 		},
 		input,
-		(parsed) => ({
+		({ items, ...rest }) => ({
 			method: 'POST',
 			path: '/v2/order/screen',
-			body: parsed,
+			// FraudLabs Pro v2 expects items as a JSON-encoded string and returns HTTP 500 for a raw array.
+			body: items ? { ...rest, items: JSON.stringify(items) } : rest,
 			replayable: false,
 		}),
 		{

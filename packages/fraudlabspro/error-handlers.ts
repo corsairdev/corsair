@@ -16,6 +16,11 @@ function isTimeoutError(error: Error): boolean {
 }
 
 export const errorHandlers = {
+	PERMISSION_ERROR: {
+		match: (error: Error) =>
+			error instanceof FraudLabsProAPIError && error.isPermissionError,
+		handler: async () => ({ maxRetries: 0 }),
+	},
 	AUTH_ERROR: {
 		match: (error: Error) =>
 			error instanceof FraudLabsProAPIError && error.isAuthError,

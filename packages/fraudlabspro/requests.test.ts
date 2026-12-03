@@ -118,15 +118,19 @@ describe('orders.screen', () => {
 		const result = await Orders.screen(makeCtx(), input);
 
 		const { url, init } = lastCall();
+		const { items, ...fields } = input;
+		const body = jsonBody(init);
 		expect(url.origin + url.pathname).toBe(
 			'https://api.fraudlabspro.com/v2/order/screen',
 		);
 		expect(init.method).toBe('POST');
-		expect(jsonBody(init)).toMatchObject({
+		expect(body).toMatchObject({
 			key: TEST_API_KEY,
 			format: 'json',
-			...input,
+			...fields,
 		});
+		expect(body.items).toBe(JSON.stringify(items));
+		expect(Array.isArray(body.items)).toBe(false);
 		expect(result.fraudlabspro_id).toBe(ORDER_SCREEN_RESPONSE.fraudlabspro_id);
 		expect(result.fraudlabspro_score).toBe(
 			ORDER_SCREEN_RESPONSE.fraudlabspro_score,

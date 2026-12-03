@@ -75,12 +75,27 @@ async function matchedStrategy(handlers: CorsairErrorHandler, error: Error) {
 }
 
 describe('error handlers', () => {
+	it('does not retry a permission error', async () => {
+		const unsupported = apiError('unsupported plan', {
+			status: 401,
+			errorCode: 10061,
+		});
+		expect(await run('PERMISSION_ERROR', unsupported)).toEqual({
+			maxRetries: 0,
+		});
+		expect(entry('AUTH_ERROR').match(unsupported, context)).toBe(false);
+
+		const forbidden = apiError('forbidden', { status: 403 });
+		expect(await run('PERMISSION_ERROR', forbidden)).toEqual({
+			maxRetries: 0,
+		});
+	});
+
 	it('does not retry an auth error', async () => {
 		const cases = [
 			apiError('bad key', { errorCode: 10001 }),
 			apiError('bad key', { errorCode: 10006 }),
 			apiError('unauthorized', { status: 401 }),
-			apiError('forbidden', { status: 403 }),
 		];
 		for (const error of cases) {
 			expect(await run('AUTH_ERROR', error)).toEqual({ maxRetries: 0 });
@@ -303,7 +318,7 @@ describe('mergeErrorHandlers', () => {
 		});
 		const keys = Object.keys(merged);
 
-		expect(keys[0]).toBe('AUTH_ERROR');
+		expect(keys[0]).toBe('PERMISSION_ERROR');
 		expect(keys.at(-1)).toBe('DEFAULT');
 		expect(merged.DEFAULT?.handler).toBe(callerDefault.handler);
 		expect(merged.DEFAULT).not.toBe(errorHandlers.DEFAULT);

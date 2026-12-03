@@ -88,12 +88,20 @@ export class FraudLabsProAPIError extends Error {
 		this.isTransportError = options.isTransportError ?? false;
 	}
 
+	get isUnsupportedPlan(): boolean {
+		return this.errorCode === 10061;
+	}
+
+	get isPermissionError(): boolean {
+		return this.status === 403 || this.isUnsupportedPlan;
+	}
+
 	get isAuthError(): boolean {
 		return (
-			this.status === 401 ||
-			this.status === 403 ||
-			this.errorCode === 10001 ||
-			this.errorCode === 10006
+			!this.isUnsupportedPlan &&
+			(this.status === 401 ||
+				this.errorCode === 10001 ||
+				this.errorCode === 10006)
 		);
 	}
 

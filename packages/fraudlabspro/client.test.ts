@@ -149,6 +149,25 @@ describe('makeFraudLabsProRequest', () => {
 		});
 	});
 
+	it('classifies HTTP 401 error code 10061 as an unsupported plan', async () => {
+		respondJson(fetchMock, errorEnvelope(10061, 'UNSUPPORTED PLAN'), 401);
+
+		const error = await thrown({
+			method: 'GET',
+			path: '/v2/order/result',
+			query: { id: '20261203-NHAEUK' },
+			replayable: true,
+		});
+
+		expect(error).toMatchObject({
+			status: 401,
+			errorCode: 10061,
+			isUnsupportedPlan: true,
+			isPermissionError: true,
+			isAuthError: false,
+		});
+	});
+
 	it('throws an insufficient credits error for a 200 envelope', async () => {
 		respondJson(fetchMock, errorEnvelope(10007, 'INSUFFICIENT CREDIT'), 200);
 
