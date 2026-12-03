@@ -57,7 +57,8 @@ password.
 | Claude Code | `claude mcp add --scope user --transport http corsair <URL> && claude mcp login corsair` (an older version without `claude mcp login`: `/mcp` in Claude Code signs in) |
 | Codex | `codex mcp add corsair --url <URL>` (signs in on add; if it doesn't, `codex mcp login corsair`) |
 | Antigravity CLI | `agy mcp add corsair <URL>`, then `/mcp` → corsair → Authenticate, sign in in the browser and paste the code its last page shows |
-| Cursor | Add `{"mcpServers": {"corsair": {"url": "<URL>"}}}` to `~/.cursor/mcp.json` |
+| Cursor / Grok Build (app) | Add `{"mcpServers": {"corsair": {"url": "<URL>"}}}` to `~/.cursor/mcp.json` |
+| Grok Build (terminal) | `grok mcp add --transport http corsair <URL>`, then `/mcps`, pick corsair and press `i` to sign in |
 | VS Code | Add `{"servers": {"corsair": {"type": "http", "url": "<URL>"}}}` to `.vscode/mcp.json` |
 | Zed | Add `{"context_servers": {"corsair": {"url": "<URL>"}}}` to Zed settings |
 | Claude (app) | Tell your person: Plugins → Add → Add custom connector, name it Corsair, paste the URL, Continue, keep the detected settings, Add, then sign in |

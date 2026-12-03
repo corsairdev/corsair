@@ -74,11 +74,11 @@ const DIRECTORIES: {
 		label: 'corsair.dev in ChatGPT',
 	},
 	{
-		name: 'Cursor',
+		name: 'Cursor / Grok Build',
 		domain: 'cursor.com',
 		steps: [
-			'Open Corsair on cursor.directory and select Add to Cursor.',
-			'The first time Cursor connects, it opens Corsair to sign in and pick a path.',
+			'Open Corsair on cursor.directory and select its Add button.',
+			'The first time it connects, it opens Corsair to sign in and pick a path.',
 		],
 		href: CURSOR_DIRECTORY_URL,
 		label: 'Corsair on cursor.directory',
