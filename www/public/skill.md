@@ -56,7 +56,7 @@ password.
 | --- | --- |
 | Claude Code | `claude mcp add --scope user --transport http corsair <URL> && claude mcp login corsair` (an older version without `claude mcp login`: `/mcp` in Claude Code signs in) |
 | Codex | `codex mcp add corsair --url <URL>` (signs in on add; if it doesn't, `codex mcp login corsair`) |
-| Antigravity | `agy mcp add corsair <URL>`, then `/mcp` → corsair → Authenticate and paste the code it shows |
+| Antigravity CLI | `agy mcp add corsair <URL>`, then `/mcp` → corsair → Authenticate, sign in in the browser and paste the code its last page shows |
 | Cursor | Add `{"mcpServers": {"corsair": {"url": "<URL>"}}}` to `~/.cursor/mcp.json` |
 | VS Code | Add `{"servers": {"corsair": {"type": "http", "url": "<URL>"}}}` to `.vscode/mcp.json` |
 | Zed | Add `{"context_servers": {"corsair": {"url": "<URL>"}}}` to Zed settings |

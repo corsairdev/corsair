@@ -112,11 +112,11 @@ const DIRECTORIES: {
 		label: 'Corsair on ClawHub',
 	},
 	{
-		name: 'Antigravity',
+		name: 'Antigravity CLI',
 		domain: 'antigravity.google',
 		code: 'agy mcp add corsair https://mcp.corsair.dev/mcp',
 		steps: [
-			'Run `/mcp` in Antigravity, pick corsair and Authenticate, then paste the code it shows.',
+			'Run `/mcp` in Antigravity CLI, pick corsair and Authenticate. Sign in when your browser opens, and paste the code the last page shows.',
 		],
 		href: 'https://docs.corsair.dev/cloud/mcp',
 		label: 'Corsair docs',
