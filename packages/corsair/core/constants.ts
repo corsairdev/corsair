@@ -315,6 +315,7 @@ export const BaseProviders = [
 	'formcarry',
 	'formdesk',
 	'foursquare',
+	'fraudlabspro',
 	'freeagent',
 	'freshbooks',
 	'freshdesk',
@@ -1175,6 +1176,7 @@ export const ProviderDisplayNames = {
 	formcarry: 'Formcarry',
 	formdesk: 'Formdesk',
 	foursquare: 'Foursquare',
+	fraudlabspro: 'FraudLabs Pro',
 	freeagent: 'FreeAgent',
 	freshbooks: 'FreshBooks',
 	freshdesk: 'Freshdesk',
@@ -2042,6 +2044,7 @@ export type AllProviders =
 	| 'formcarry'
 	| 'formdesk'
 	| 'foursquare'
+	| 'fraudlabspro'
 	| 'freeagent'
 	| 'freshbooks'
 	| 'freshdesk'
