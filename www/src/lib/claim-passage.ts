@@ -39,12 +39,7 @@ export type HandleAvailabilityState =
 	| { status: 'ready'; data: LugHandleAnswer }
 	| { status: 'error' };
 
-export type Blocker =
-	| NameProblem
-	| 'blocked'
-	| 'taken'
-	| 'checking'
-	| 'no-apps';
+export type Blocker = NameProblem | 'blocked' | 'taken' | 'checking';
 
 export const MAX_APPS = 8;
 const MAX_CLIENTS = CLAIM_CLIENTS.length;
@@ -79,8 +74,8 @@ export function start(ua: string): Passage {
 
 function reachable(p: Passage, step: Step): boolean {
 	if (step === 'claim') return true;
-	if (handleProblem(p.handle)) return false;
-	return step === 'pick' || p.apps.length > 0;
+	// Apps are optional: the agent connects them after sign-in.
+	return !handleProblem(p.handle);
 }
 
 function clamp(p: Passage, step: Step): Step {
@@ -124,7 +119,7 @@ export function claimReady(
 /** What stops the visitor leaving the current step, as far as the draft alone can tell. */
 export function blocker(p: Passage): Blocker | null {
 	if (p.step === 'claim') return handleProblem(p.handle);
-	if (p.step === 'pick') return p.apps.length ? null : 'no-apps';
+	if (p.step === 'pick') return null;
 	return linkProblem(p.link);
 }
 
@@ -156,14 +151,12 @@ export function advance(
 			return { ...p, clients: [...p.clients, e.id] };
 		}
 		case 'next': {
-			const to = STEPS[STEPS.indexOf(p.step) + 1];
+			// The name leads straight to the last step. Picking apps is a side step off it, and returns to it.
+			const to: Step | undefined = p.step === 'review' ? undefined : 'review';
 			return to && !blocker(p) && reachable(p, to) ? { ...p, step: to } : p;
 		}
 		case 'back':
-			return {
-				...p,
-				step: STEPS[Math.max(0, STEPS.indexOf(p.step) - 1)] as Step,
-			};
+			return { ...p, step: p.step === 'pick' ? 'review' : 'claim' };
 		case 'goto':
 			return reachable(p, e.step) ? { ...p, step: e.step } : p;
 	}
@@ -280,8 +273,8 @@ export function restore(
 		skill: freshPick ? fromLink.skill : (draft?.skill ?? ''),
 	};
 	if (!p.handle) return p;
-	// A name in the link was typed on the homepage, which checked it: apps next.
-	if (fromLink.handle) return { ...p, step: clamp(p, 'pick') };
+	// A name in the link was typed on the homepage, which checked it: the last step next.
+	if (fromLink.handle) return { ...p, step: clamp(p, 'review') };
 	const asked = new URLSearchParams(search).get('step');
 	const step = STEPS.find((s) => s === asked) ?? 'claim';
 	return { ...p, step: clamp(p, step) };
