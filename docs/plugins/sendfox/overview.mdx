@@ -1,17 +1,20 @@
 ---
 title: "SendFox plugin"
 sidebarTitle: "Overview"
-description: "SendFox contacts, lists, campaigns, forms, and automations. Email addresses are not stored."
+description: "SendFox email marketing - contacts, lists, tags, custom fields, campaigns with stats and engagement, forms, automations, sender domains, saved templates and transactional email."
 ---
 
 Use **SendFox** through Corsair: one client, typed API calls, local DB sync.
 
-Authorization is a Bearer token. TOKEN is left unset. GET /me without a token returned HTTP 401.
+Create a personal access token in SendFox under Settings &gt; API tokens; the plugin sends it as a Bearer token to https://api.sendfox.com. On the Free plan only GET /me, the list and campaign reads, POST /contacts, tagging and transactional email work; other routes answer 402 "This endpoint requires a paid plan".
+Lists page with `page` (`current_page`, `per_page`, `total` in the response). The API allows 60 requests a minute (transactional: 5 a second); a 429 carries Retry-After.
+Sending (campaigns.send, campaigns.sendTest, campaigns.resend, a scheduled campaigns.create/update, transactional.send/sendBatch) emails real people and is marked destructive, as are deletes and unsubscribes, which SendFox cannot undo.
+The sandbox sender onboarding@sendfoxmail.com needs no DNS but only delivers to the account's own email and test addresses.
 
 **What you get:**
 
-- 18 typed API operations
-- 1 synced entity (`records`) for fast `.search()` / `.list()`
+- 74 typed API operations
+- 6 synced entities (`automations`, `campaigns`, `contactTags`, `fields`, `forms`, `lists`) for fast `.search()` / `.list()`
 
 ## Setup
 
@@ -97,20 +100,22 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**Get the authenticated account**
+**List contact lists**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sendfox.api.account.me({});
+await tenant.sendfox.api.lists.list({});
 ```
 
 
-**Create a contact. The email address is not stored**
+**Add a contact to a list**
 
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.sendfox.api.contacts.create({
-	body: { title: 'Hello' },
+	email: 'jane@example.com',
+	first_name: 'Jane',
+	lists: [123],
 });
 ```
 
@@ -119,7 +124,7 @@ See the full list on the [API](/plugins/sendfox/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.sendfox.db.<entity>.search()` and `.list()`: `records`.
+Synced entities support `tenant.sendfox.db.<entity>.search()` and `.list()`: `automations`, `campaigns`, `contactTags`, `fields`, `forms`, `lists`.
 
 See [Database](/plugins/sendfox/database) for filters and operators.
 

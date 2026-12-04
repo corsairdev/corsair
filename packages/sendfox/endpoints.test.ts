@@ -1,649 +1,2257 @@
-import { ApiError, request } from 'corsair/http';
+import { request } from 'corsair/http';
 import type { SendfoxContext } from './context';
-import {
-	accountMe,
-	automationsList,
-	campaignsGet,
-	campaignsList,
-	contactsCreate,
-	contactsGet,
-	contactsGetByEmail,
-	contactsList,
-	contactsUnsubscribe,
-	contactsUnsubscribed,
-	fieldsGet,
-	fieldsList,
-	formsList,
-	listsContacts,
-	listsCreate,
-	listsGet,
-	listsList,
-	listsRemoveContact,
-} from './endpoints';
+import * as endpoints from './endpoints';
+import { SENDFOX_ROUTES } from './endpoints/operations';
+import type { SendfoxOperationId } from './endpoints/types';
+import { EndpointOutputSchemas } from './endpoints/types';
 
-jest.mock('corsair/core', () => {
-	const actual = jest.requireActual('corsair/core');
-	return {
-		...actual,
-		logEventFromContext: jest.fn().mockResolvedValue(undefined),
-	};
-});
-
-jest.mock('corsair/http', () => {
-	const actual = jest.requireActual('corsair/http');
-	return { ...actual, request: jest.fn() };
-});
+jest.mock('corsair/core', () => ({
+	...jest.requireActual('corsair/core'),
+	logEventFromContext: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('corsair/http', () => ({
+	...jest.requireActual('corsair/http'),
+	request: jest.fn(),
+}));
 
 const mockRequest = jest.mocked(request);
 
-function context(): SendfoxContext {
+function context(): SendfoxContext & {
+	db: Record<string, { upsertByEntityId: jest.Mock }>;
+} {
+	const db: Record<string, { upsertByEntityId: jest.Mock }> = {};
+	for (const table of [
+		'automations',
+		'campaigns',
+		'contactTags',
+		'fields',
+		'forms',
+		'lists',
+	]) {
+		db[table] = { upsertByEntityId: jest.fn().mockResolvedValue(undefined) };
+	}
 	return {
-		key: 'sk_test',
+		key: 'test_key_123',
 		database: {},
-		db: {
-			records: { upsertByEntityId: jest.fn().mockResolvedValue(undefined) },
-		},
-	} as unknown as SendfoxContext;
+		db,
+	} as unknown as SendfoxContext & {
+		db: Record<string, { upsertByEntityId: jest.Mock }>;
+	};
 }
 
-describe('sendfox endpoints', () => {
-	beforeEach(() => jest.clearAllMocks());
+type Case = {
+	id: SendfoxOperationId;
+	fn: keyof typeof endpoints;
+	method: string;
+	input: Record<string, unknown>;
+	path: string;
+	query: Record<string, unknown>;
+	body: Record<string, unknown> | null;
+	response: unknown;
+};
 
-	it('covers every operation', () => {
-		for (const fn of [
-			contactsCreate,
-			listsCreate,
-			listsRemoveContact,
-			automationsList,
-			campaignsGet,
-			campaignsList,
-			fieldsGet,
-			contactsGetByEmail,
-			contactsGet,
-			contactsList,
-			listsContacts,
-			accountMe,
-			formsList,
-			listsGet,
-			listsList,
-			fieldsList,
-			contactsUnsubscribed,
-			contactsUnsubscribe,
-		]) {
-			expect(fn).toEqual(expect.any(Function));
-		}
-	});
-
-	it('POST /contacts', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await contactsCreate(ctx, { body: { title: 'Hello' } });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'POST',
-			url: '/contacts',
-			body: { title: 'Hello' },
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('POST /lists', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await listsCreate(ctx, { body: { title: 'Hello' } });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'POST',
-			url: '/lists',
-			body: { title: 'Hello' },
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('DELETE /lists/{list_id}/contacts/{contact_id}', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await listsRemoveContact(ctx, {
-			list_id: 'abc',
-			contact_id: 'abc',
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'DELETE',
-			url: '/lists/abc/contacts/abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /automations', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await automationsList(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/automations',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /campaigns/{campaign_id}', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await campaignsGet(ctx, { campaign_id: 'abc' });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/campaigns/abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /campaigns', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await campaignsList(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/campaigns',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /contact-fields', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await fieldsGet(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/contact-fields',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /contacts', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await contactsGetByEmail(ctx, { email: 'abc' });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/contacts?email=abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /contacts/{contact_id}', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await contactsGet(ctx, { contact_id: 'abc' });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/contacts/abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /contacts', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await contactsList(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/contacts',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /lists/{list_id}/contacts', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await listsContacts(ctx, { list_id: 'abc' });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/lists/abc/contacts',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /me', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await accountMe(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/me',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /forms', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await formsList(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/forms',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /lists/{list_id}', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await listsGet(ctx, { list_id: 'abc' });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/lists/abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /lists', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await listsList(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/lists',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /contact-fields', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await fieldsList(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/contact-fields',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /contacts/unsubscribed', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await contactsUnsubscribed(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/contacts/unsubscribed',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('PATCH /unsubscribe', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await contactsUnsubscribe(ctx, { body: { title: 'Hello' } });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.sendfox.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			Authorization: 'Bearer sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'PATCH',
-			url: '/unsubscribe',
-			body: { title: 'Hello' },
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-
-	it('strips provider error details', async () => {
-		mockRequest.mockRejectedValue(
-			new ApiError(
-				{ method: 'GET', url: '/secret' },
+/** One case per operation: the documented example response, a sample input and the request it must make. Generated. */
+const CASES: Case[] = [
+	{
+		id: 'contacts.list',
+		fn: 'contactsList',
+		method: 'GET',
+		input: {
+			query: 'jane',
+			'filter[status]': 'active',
+			'filter[in_list_ids]': [1, 2],
+			page: 2,
+		},
+		path: '/contacts',
+		query: {
+			query: 'jane',
+			'filter[status]': 'active',
+			'filter[in_list_ids]': [1, 2],
+			page: 2,
+		},
+		body: null,
+		response: {
+			data: [
 				{
-					url: 'https://example.test/secret?key=sk_test',
-					ok: false,
-					status: 400,
-					statusText: 'Bad',
-					body: { message: 'secret-body' },
+					id: null,
+					email: null,
+					first_name: null,
+					last_name: null,
+					ip_address: null,
+					unsubscribed_at: null,
+					bounced_at: null,
+					bounce_paused_at: null,
+					bounce_paused_until: null,
+					invalid_at: null,
+					created_at: null,
+					updated_at: null,
+					lists: [],
 				},
-				'Bad',
-			),
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'contacts.create',
+		fn: 'contactsCreate',
+		method: 'POST',
+		input: {
+			email: 'person@example.com',
+			first_name: 'Test',
+			lists: [1],
+		},
+		path: '/contacts',
+		query: {},
+		body: {
+			email: 'person@example.com',
+			first_name: 'Test',
+			lists: [1],
+		},
+		response: {
+			id: 1,
+			email: 'id_123',
+			first_name: 'id_123',
+			last_name: 'id_123',
+			ip_address: 'id_123',
+			unsubscribed_at: '2026-12-05T10:00:00.000Z',
+			bounced_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_until: '2026-12-05T10:00:00.000Z',
+			invalid_at: '2026-12-05T10:00:00.000Z',
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+			created: true,
+			subscription_status: 'subscribed',
+			resubscribe_confirmation_sent: true,
+			resubscribe_confirmation_reason: 'not_opted_out',
+		},
+	},
+	{
+		id: 'contacts.get',
+		fn: 'contactsGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/contacts/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			email: 'id_123',
+			first_name: 'id_123',
+			last_name: 'id_123',
+			ip_address: 'id_123',
+			unsubscribed_at: '2026-12-05T10:00:00.000Z',
+			bounced_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_until: '2026-12-05T10:00:00.000Z',
+			invalid_at: '2026-12-05T10:00:00.000Z',
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'contacts.update',
+		fn: 'contactsUpdate',
+		method: 'PATCH',
+		input: {
+			id: 123,
+		},
+		path: '/contacts/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			email: 'id_123',
+			first_name: 'id_123',
+			last_name: 'id_123',
+			ip_address: 'id_123',
+			unsubscribed_at: '2026-12-05T10:00:00.000Z',
+			bounced_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_until: '2026-12-05T10:00:00.000Z',
+			invalid_at: '2026-12-05T10:00:00.000Z',
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'contacts.delete',
+		fn: 'contactsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/contacts/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'contacts.activity',
+		fn: 'contactsActivity',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/contacts/123/activity',
+		query: {},
+		body: null,
+		response: {
+			contact: {
+				last_sent_at: '2026-12-05T10:00:00.000Z',
+				last_opened_at: '2026-12-05T10:00:00.000Z',
+				last_clicked_at: '2026-12-05T10:00:00.000Z',
+				unsubscribed_at: '2026-12-05T10:00:00.000Z',
+				bounced_at: '2026-12-05T10:00:00.000Z',
+			},
+			deliverables: {
+				data: [
+					{
+						campaign_title: 'id_123',
+						campaign_id: 1,
+						sent_at: '2026-12-05T10:00:00.000Z',
+						opened_at: '2026-12-05T10:00:00.000Z',
+						clicked_at: '2026-12-05T10:00:00.000Z',
+						bounced_at: '2026-12-05T10:00:00.000Z',
+						unsubscribed_at: '2026-12-05T10:00:00.000Z',
+						spam_at: '2026-12-05T10:00:00.000Z',
+					},
+				],
+			},
+		},
+	},
+	{
+		id: 'contacts.batchImport',
+		fn: 'contactsBatchImport',
+		method: 'POST',
+		input: {
+			contacts: [
+				{
+					email: 'person@example.com',
+				},
+			],
+		},
+		path: '/contacts/batch',
+		query: {},
+		body: {
+			contacts: [
+				{
+					email: 'person@example.com',
+				},
+			],
+		},
+		response: {
+			created: 1,
+			updated: 1,
+		},
+	},
+	{
+		id: 'contacts.bulkAction',
+		fn: 'contactsBulkAction',
+		method: 'POST',
+		input: {
+			action: 'apply_tag',
+			target_id: 5,
+			dry_run: true,
+			filter: {
+				status: 'active',
+			},
+		},
+		path: '/contacts/bulk-actions',
+		query: {},
+		body: {
+			action: 'apply_tag',
+			target_id: 5,
+			dry_run: true,
+			filter: {
+				status: 'active',
+			},
+		},
+		response: {
+			id: 1,
+			status: 'pending',
+			action: 'apply_tag',
+			target_id: 1,
+			dry_run: true,
+			filter: 'id_123',
+			matched_count: 1,
+			processed_count: 1,
+			error: 'id_123',
+			started_at: '2026-12-05T10:00:00.000Z',
+			completed_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'contacts.getBulkAction',
+		fn: 'contactsGetBulkAction',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/contacts/bulk-actions/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			status: 'pending',
+			action: 'apply_tag',
+			target_id: 1,
+			dry_run: true,
+			filter: 'id_123',
+			matched_count: 1,
+			processed_count: 1,
+			error: 'id_123',
+			started_at: '2026-12-05T10:00:00.000Z',
+			completed_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'contacts.unsubscribed',
+		fn: 'contactsUnsubscribed',
+		method: 'GET',
+		input: {},
+		path: '/contacts/unsubscribed',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					email: 'id_123',
+					first_name: 'id_123',
+					last_name: 'id_123',
+					ip_address: 'id_123',
+					unsubscribed_at: '2026-12-05T10:00:00.000Z',
+					bounced_at: '2026-12-05T10:00:00.000Z',
+					bounce_paused_at: '2026-12-05T10:00:00.000Z',
+					bounce_paused_until: '2026-12-05T10:00:00.000Z',
+					invalid_at: '2026-12-05T10:00:00.000Z',
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+					lists: [],
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'contacts.unsubscribe',
+		fn: 'contactsUnsubscribe',
+		method: 'PATCH',
+		input: {
+			email: 'corsair-plugin-test',
+		},
+		path: '/unsubscribe',
+		query: {},
+		body: {
+			email: 'corsair-plugin-test',
+		},
+		response: {
+			id: 1,
+			email: 'id_123',
+			first_name: 'id_123',
+			last_name: 'id_123',
+			ip_address: 'id_123',
+			unsubscribed_at: '2026-12-05T10:00:00.000Z',
+			bounced_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_until: '2026-12-05T10:00:00.000Z',
+			invalid_at: '2026-12-05T10:00:00.000Z',
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'contactTags.list',
+		fn: 'contactTagsList',
+		method: 'GET',
+		input: {},
+		path: '/contact-tags',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					user_id: 1,
+					name: 'id_123',
+					color: 'id_123',
+					contacts_count: 1,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'contactTags.create',
+		fn: 'contactTagsCreate',
+		method: 'POST',
+		input: {
+			name: 'corsair-plugin-test',
+		},
+		path: '/contact-tags',
+		query: {},
+		body: {
+			name: 'corsair-plugin-test',
+		},
+		response: {
+			id: 1,
+			user_id: 1,
+			name: 'id_123',
+			color: 'id_123',
+			contacts_count: 1,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'contactTags.get',
+		fn: 'contactTagsGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/contact-tags/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			user_id: 1,
+			name: 'id_123',
+			color: 'id_123',
+			contacts_count: 1,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'contactTags.update',
+		fn: 'contactTagsUpdate',
+		method: 'PATCH',
+		input: {
+			id: 123,
+		},
+		path: '/contact-tags/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			user_id: 1,
+			name: 'id_123',
+			color: 'id_123',
+			contacts_count: 1,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'contactTags.delete',
+		fn: 'contactTagsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/contact-tags/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'contacts.tags',
+		fn: 'contactsTags',
+		method: 'GET',
+		input: {
+			contact_id: 123,
+		},
+		path: '/contacts/123/tags',
+		query: {},
+		body: null,
+		response: [
+			{
+				id: 1,
+				user_id: 1,
+				name: 'id_123',
+				color: 'id_123',
+				contacts_count: 1,
+				created_at: '2026-12-05T10:00:00.000Z',
+				updated_at: '2026-12-05T10:00:00.000Z',
+			},
+		],
+	},
+	{
+		id: 'contacts.addTag',
+		fn: 'contactsAddTag',
+		method: 'POST',
+		input: {
+			contact_id: 123,
+			tag_id: 123,
+		},
+		path: '/contacts/123/tags/123',
+		query: {},
+		body: null,
+		response: [
+			{
+				id: 1,
+				user_id: 1,
+				name: 'id_123',
+				color: 'id_123',
+				contacts_count: 1,
+				created_at: '2026-12-05T10:00:00.000Z',
+				updated_at: '2026-12-05T10:00:00.000Z',
+			},
+		],
+	},
+	{
+		id: 'contacts.removeTag',
+		fn: 'contactsRemoveTag',
+		method: 'DELETE',
+		input: {
+			contact_id: 123,
+			tag_id: 123,
+		},
+		path: '/contacts/123/tags/123',
+		query: {},
+		body: null,
+		response: [
+			{
+				id: 1,
+				user_id: 1,
+				name: 'id_123',
+				color: 'id_123',
+				contacts_count: 1,
+				created_at: '2026-12-05T10:00:00.000Z',
+				updated_at: '2026-12-05T10:00:00.000Z',
+			},
+		],
+	},
+	{
+		id: 'campaigns.list',
+		fn: 'campaignsList',
+		method: 'GET',
+		input: {},
+		path: '/campaigns',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					title: 'id_123',
+					subject: 'id_123',
+					preview_text: 'id_123',
+					html: 'id_123',
+					from_name: 'id_123',
+					from_email: 'id_123',
+					reply_to_email: 'id_123',
+					scheduled_at: '2026-12-05T10:00:00.000Z',
+					sent_at: '2026-12-05T10:00:00.000Z',
+					timezone: 'id_123',
+					lists: [
+						{
+							id: 1,
+							name: 'id_123',
+						},
+					],
+					is_web_gated: true,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'campaigns.create',
+		fn: 'campaignsCreate',
+		method: 'POST',
+		input: {
+			title: 'corsair-plugin-test',
+			subject: 'Hi',
+			html: '<p>Hi</p>',
+			lists: [1],
+		},
+		path: '/campaigns',
+		query: {},
+		body: {
+			title: 'corsair-plugin-test',
+			subject: 'Hi',
+			html: '<p>Hi</p>',
+			lists: [1],
+		},
+		response: {
+			id: 1,
+			title: 'id_123',
+			subject: 'id_123',
+			preview_text: 'id_123',
+			html: 'id_123',
+			from_name: 'id_123',
+			from_email: 'id_123',
+			reply_to_email: 'id_123',
+			scheduled_at: '2026-12-05T10:00:00.000Z',
+			sent_at: '2026-12-05T10:00:00.000Z',
+			timezone: 'id_123',
+			lists: [
+				{
+					id: 1,
+					name: 'id_123',
+				},
+			],
+			is_web_gated: true,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'campaigns.batchStats',
+		fn: 'campaignsBatchStats',
+		method: 'GET',
+		input: {
+			'campaign_ids[]': [1, 2],
+		},
+		path: '/campaigns/stats',
+		query: {
+			'campaign_ids[]': [1, 2],
+		},
+		body: null,
+		response: {
+			data: [
+				{
+					link_stats: [
+						{
+							url: null,
+							clicks: null,
+						},
+					],
+					sent_count: 1,
+					unique_open_count: 1,
+					unique_click_count: 1,
+					unsubscribe_count: 1,
+					bounce_count: 1,
+					spam_count: 1,
+					open_rate: 1,
+					click_rate: 1,
+					unsubscribe_rate: 1,
+					bounce_rate: 1,
+					spam_rate: 1,
+					id: 1,
+				},
+			],
+		},
+	},
+	{
+		id: 'campaigns.get',
+		fn: 'campaignsGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/campaigns/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			title: 'id_123',
+			subject: 'id_123',
+			preview_text: 'id_123',
+			html: 'id_123',
+			from_name: 'id_123',
+			from_email: 'id_123',
+			reply_to_email: 'id_123',
+			scheduled_at: '2026-12-05T10:00:00.000Z',
+			sent_at: '2026-12-05T10:00:00.000Z',
+			timezone: 'id_123',
+			lists: [
+				{
+					id: 1,
+					name: 'id_123',
+				},
+			],
+			is_web_gated: true,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'campaigns.update',
+		fn: 'campaignsUpdate',
+		method: 'PATCH',
+		input: {
+			id: 123,
+		},
+		path: '/campaigns/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			title: 'id_123',
+			subject: 'id_123',
+			preview_text: 'id_123',
+			html: 'id_123',
+			from_name: 'id_123',
+			from_email: 'id_123',
+			reply_to_email: 'id_123',
+			scheduled_at: '2026-12-05T10:00:00.000Z',
+			sent_at: '2026-12-05T10:00:00.000Z',
+			timezone: 'id_123',
+			lists: [
+				{
+					id: 1,
+					name: 'id_123',
+				},
+			],
+			is_web_gated: true,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'campaigns.delete',
+		fn: 'campaignsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/campaigns/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'campaigns.send',
+		fn: 'campaignsSend',
+		method: 'POST',
+		input: {
+			id: 123,
+		},
+		path: '/campaigns/123/send',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			title: 'id_123',
+			subject: 'id_123',
+			preview_text: 'id_123',
+			html: 'id_123',
+			from_name: 'id_123',
+			from_email: 'id_123',
+			reply_to_email: 'id_123',
+			scheduled_at: '2026-12-05T10:00:00.000Z',
+			sent_at: '2026-12-05T10:00:00.000Z',
+			timezone: 'id_123',
+			lists: [
+				{
+					id: 1,
+					name: 'id_123',
+				},
+			],
+			is_web_gated: true,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'campaigns.sendTest',
+		fn: 'campaignsSendTest',
+		method: 'POST',
+		input: {
+			id: 123,
+			emails: ['person@example.com'],
+		},
+		path: '/campaigns/123/send-test',
+		query: {},
+		body: {
+			emails: ['person@example.com'],
+		},
+		response: {
+			sent: true,
+			campaign_id: 1,
+			sent_to: ['id_123'],
+			notice: 'id_123',
+		},
+	},
+	{
+		id: 'campaigns.stats',
+		fn: 'campaignsStats',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/campaigns/123/stats',
+		query: {},
+		body: null,
+		response: {
+			link_stats: [
+				{
+					url: 'id_123',
+					clicks: 1,
+				},
+			],
+			sent_count: 1,
+			unique_open_count: 1,
+			unique_click_count: 1,
+			unsubscribe_count: 1,
+			bounce_count: 1,
+			spam_count: 1,
+			open_rate: 1,
+			click_rate: 1,
+			unsubscribe_rate: 1,
+			bounce_rate: 1,
+			spam_rate: 1,
+		},
+	},
+	{
+		id: 'campaigns.engagement',
+		fn: 'campaignsEngagement',
+		method: 'GET',
+		input: {
+			id: 123,
+			type: 'openers',
+		},
+		path: '/campaigns/123/engagement',
+		query: {
+			type: 'openers',
+		},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					contact_id: 1,
+					email: 'id_123',
+					first_name: 'id_123',
+					last_name: 'id_123',
+					sent_at: '2026-12-05T10:00:00.000Z',
+					opened_at: '2026-12-05T10:00:00.000Z',
+					clicked_at: '2026-12-05T10:00:00.000Z',
+					bounced_at: '2026-12-05T10:00:00.000Z',
+					unsubscribed_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'campaigns.resend',
+		fn: 'campaignsResend',
+		method: 'POST',
+		input: {
+			id: 123,
+			audience: 'non_openers',
+		},
+		path: '/campaigns/123/resend',
+		query: {},
+		body: {
+			audience: 'non_openers',
+		},
+		response: {
+			id: 1,
+			title: 'id_123',
+			subject: 'id_123',
+			preview_text: 'id_123',
+			html: 'id_123',
+			from_name: 'id_123',
+			from_email: 'id_123',
+			reply_to_email: 'id_123',
+			scheduled_at: '2026-12-05T10:00:00.000Z',
+			sent_at: '2026-12-05T10:00:00.000Z',
+			timezone: 'id_123',
+			lists: [
+				{
+					id: 1,
+					name: 'id_123',
+				},
+			],
+			is_web_gated: true,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'forms.list',
+		fn: 'formsList',
+		method: 'GET',
+		input: {},
+		path: '/forms',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					title: 'id_123',
+					landing_page_id: 1,
+					redirect_url: 'id_123',
+					gdpr_required: true,
+					url: 'id_123',
+					lists: [
+						{
+							id: null,
+							name: null,
+							user_id: null,
+							subscribed_contacts_count: null,
+							unsubscribed_contacts_count: null,
+							public_description: null,
+							subscriber_description: null,
+							average_email_open_percent: null,
+							average_email_click_percent: null,
+							created_at: null,
+							updated_at: null,
+						},
+					],
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'forms.create',
+		fn: 'formsCreate',
+		method: 'POST',
+		input: {
+			title: 'corsair-plugin-test',
+			lists: [1, 2],
+		},
+		path: '/forms',
+		query: {},
+		body: {
+			title: 'corsair-plugin-test',
+			lists: [1, 2],
+		},
+		response: {
+			id: 1,
+			title: 'id_123',
+			landing_page_id: 1,
+			redirect_url: 'id_123',
+			gdpr_required: true,
+			url: 'id_123',
+			lists: [
+				{
+					id: 1,
+					name: 'id_123',
+					user_id: 1,
+					subscribed_contacts_count: 1,
+					unsubscribed_contacts_count: 1,
+					public_description: 'id_123',
+					subscriber_description: 'id_123',
+					average_email_open_percent: 1,
+					average_email_click_percent: 1,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'forms.get',
+		fn: 'formsGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/forms/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			title: 'id_123',
+			landing_page_id: 1,
+			redirect_url: 'id_123',
+			gdpr_required: true,
+			url: 'id_123',
+			lists: [
+				{
+					id: 1,
+					name: 'id_123',
+					user_id: 1,
+					subscribed_contacts_count: 1,
+					unsubscribed_contacts_count: 1,
+					public_description: 'id_123',
+					subscriber_description: 'id_123',
+					average_email_open_percent: 1,
+					average_email_click_percent: 1,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'forms.update',
+		fn: 'formsUpdate',
+		method: 'PATCH',
+		input: {
+			id: 123,
+		},
+		path: '/forms/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			title: 'id_123',
+			landing_page_id: 1,
+			redirect_url: 'id_123',
+			gdpr_required: true,
+			url: 'id_123',
+			lists: [
+				{
+					id: 1,
+					name: 'id_123',
+					user_id: 1,
+					subscribed_contacts_count: 1,
+					unsubscribed_contacts_count: 1,
+					public_description: 'id_123',
+					subscriber_description: 'id_123',
+					average_email_open_percent: 1,
+					average_email_click_percent: 1,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'forms.delete',
+		fn: 'formsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/forms/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'account.me',
+		fn: 'accountMe',
+		method: 'GET',
+		input: {},
+		path: '/me',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			name: 'id_123',
+			email: 'id_123',
+			contacts_count: 1,
+			contact_limit: 1,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'campaignTemplates.list',
+		fn: 'campaignTemplatesList',
+		method: 'GET',
+		input: {},
+		path: '/campaign-templates',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					name: 'id_123',
+					html: 'id_123',
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+					subject: 'id_123',
+					preview_text: 'id_123',
+					campaign_layout_id: 'id_123',
+				},
+			],
+			current_page: 1,
+			per_page: 20,
+			total: 1,
+			last_page: 1,
+			next_page_url: 'id_123',
+			prev_page_url: 'id_123',
+		},
+	},
+	{
+		id: 'campaignTemplates.get',
+		fn: 'campaignTemplatesGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/campaign-templates/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			name: 'id_123',
+			html: 'id_123',
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+			subject: 'id_123',
+			preview_text: 'id_123',
+			campaign_layout_id: 'id_123',
+		},
+	},
+	{
+		id: 'campaignSections.list',
+		fn: 'campaignSectionsList',
+		method: 'GET',
+		input: {},
+		path: '/campaign-sections',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					name: 'id_123',
+					html: 'id_123',
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			current_page: 1,
+			per_page: 20,
+			total: 1,
+			last_page: 1,
+			next_page_url: 'id_123',
+			prev_page_url: 'id_123',
+		},
+	},
+	{
+		id: 'campaignSections.get',
+		fn: 'campaignSectionsGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/campaign-sections/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			name: 'id_123',
+			html: 'id_123',
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'fields.list',
+		fn: 'fieldsList',
+		method: 'GET',
+		input: {},
+		path: '/contact-fields',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					label: 'id_123',
+					name: 'id_123',
+					type: 'text',
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'fields.create',
+		fn: 'fieldsCreate',
+		method: 'POST',
+		input: {
+			label: 'corsair-plugin-test',
+		},
+		path: '/contact-fields',
+		query: {},
+		body: {
+			label: 'corsair-plugin-test',
+		},
+		response: {
+			id: 1,
+			label: 'id_123',
+			name: 'id_123',
+			type: 'text',
+		},
+	},
+	{
+		id: 'fields.get',
+		fn: 'fieldsGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/contact-fields/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			label: 'id_123',
+			name: 'id_123',
+			type: 'text',
+		},
+	},
+	{
+		id: 'fields.update',
+		fn: 'fieldsUpdate',
+		method: 'PATCH',
+		input: {
+			id: 123,
+			label: 'corsair-plugin-test',
+		},
+		path: '/contact-fields/123',
+		query: {},
+		body: {
+			label: 'corsair-plugin-test',
+		},
+		response: {
+			id: 1,
+			label: 'id_123',
+			name: 'id_123',
+			type: 'text',
+		},
+	},
+	{
+		id: 'fields.delete',
+		fn: 'fieldsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/contact-fields/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'lists.list',
+		fn: 'listsList',
+		method: 'GET',
+		input: {},
+		path: '/lists',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					name: 'id_123',
+					user_id: 1,
+					subscribed_contacts_count: 1,
+					unsubscribed_contacts_count: 1,
+					public_description: 'id_123',
+					subscriber_description: 'id_123',
+					average_email_open_percent: 1,
+					average_email_click_percent: 1,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'lists.create',
+		fn: 'listsCreate',
+		method: 'POST',
+		input: {
+			name: 'corsair-plugin-test',
+		},
+		path: '/lists',
+		query: {},
+		body: {
+			name: 'corsair-plugin-test',
+		},
+		response: {
+			id: 1,
+			name: 'id_123',
+			user_id: 1,
+			subscribed_contacts_count: 1,
+			unsubscribed_contacts_count: 1,
+			public_description: 'id_123',
+			subscriber_description: 'id_123',
+			average_email_open_percent: 1,
+			average_email_click_percent: 1,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'lists.get',
+		fn: 'listsGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/lists/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			name: 'id_123',
+			user_id: 1,
+			subscribed_contacts_count: 1,
+			unsubscribed_contacts_count: 1,
+			public_description: 'id_123',
+			subscriber_description: 'id_123',
+			average_email_open_percent: 1,
+			average_email_click_percent: 1,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'lists.update',
+		fn: 'listsUpdate',
+		method: 'PATCH',
+		input: {
+			id: 123,
+		},
+		path: '/lists/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			name: 'id_123',
+			user_id: 1,
+			subscribed_contacts_count: 1,
+			unsubscribed_contacts_count: 1,
+			public_description: 'id_123',
+			subscriber_description: 'id_123',
+			average_email_open_percent: 1,
+			average_email_click_percent: 1,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'lists.delete',
+		fn: 'listsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/lists/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'lists.unsubscribes',
+		fn: 'listsUnsubscribes',
+		method: 'GET',
+		input: {
+			list_id: 123,
+		},
+		path: '/lists/123/unsubscribes',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					email: 'id_123',
+					first_name: 'id_123',
+					last_name: 'id_123',
+					ip_address: 'id_123',
+					unsubscribed_at: '2026-12-05T10:00:00.000Z',
+					bounced_at: '2026-12-05T10:00:00.000Z',
+					bounce_paused_at: '2026-12-05T10:00:00.000Z',
+					bounce_paused_until: '2026-12-05T10:00:00.000Z',
+					invalid_at: '2026-12-05T10:00:00.000Z',
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+					list_unsubscribed_at: '2026-12-05T10:00:00.000Z',
+					unsubscribed_scope: 'list',
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'lists.unsubscribeContact',
+		fn: 'listsUnsubscribeContact',
+		method: 'PATCH',
+		input: {
+			list_id: 123,
+			email: 'corsair-plugin-test',
+		},
+		path: '/lists/123/unsubscribe',
+		query: {},
+		body: {
+			email: 'corsair-plugin-test',
+		},
+		response: {
+			id: 1,
+			email: 'id_123',
+			first_name: 'id_123',
+			last_name: 'id_123',
+			ip_address: 'id_123',
+			unsubscribed_at: '2026-12-05T10:00:00.000Z',
+			bounced_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_until: '2026-12-05T10:00:00.000Z',
+			invalid_at: '2026-12-05T10:00:00.000Z',
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+			list_unsubscribed_at: '2026-12-05T10:00:00.000Z',
+			unsubscribed_scope: 'list',
+		},
+	},
+	{
+		id: 'lists.contacts',
+		fn: 'listsContacts',
+		method: 'GET',
+		input: {
+			list_id: 123,
+		},
+		path: '/lists/123/contacts',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					email: 'id_123',
+					first_name: 'id_123',
+					last_name: 'id_123',
+					ip_address: 'id_123',
+					unsubscribed_at: '2026-12-05T10:00:00.000Z',
+					bounced_at: '2026-12-05T10:00:00.000Z',
+					bounce_paused_at: '2026-12-05T10:00:00.000Z',
+					bounce_paused_until: '2026-12-05T10:00:00.000Z',
+					invalid_at: '2026-12-05T10:00:00.000Z',
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+					list_unsubscribed_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'lists.addContact',
+		fn: 'listsAddContact',
+		method: 'POST',
+		input: {
+			list_id: 123,
+			contact_id: 1,
+		},
+		path: '/lists/123/contacts',
+		query: {},
+		body: {
+			contact_id: 1,
+		},
+		response: {
+			id: 1,
+			email: 'id_123',
+			first_name: 'id_123',
+			last_name: 'id_123',
+			ip_address: 'id_123',
+			unsubscribed_at: '2026-12-05T10:00:00.000Z',
+			bounced_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_until: '2026-12-05T10:00:00.000Z',
+			invalid_at: '2026-12-05T10:00:00.000Z',
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'lists.removeContact',
+		fn: 'listsRemoveContact',
+		method: 'DELETE',
+		input: {
+			list_id: 123,
+			contact_id: 123,
+		},
+		path: '/lists/123/contacts/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			email: 'id_123',
+			first_name: 'id_123',
+			last_name: 'id_123',
+			ip_address: 'id_123',
+			unsubscribed_at: '2026-12-05T10:00:00.000Z',
+			bounced_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_at: '2026-12-05T10:00:00.000Z',
+			bounce_paused_until: '2026-12-05T10:00:00.000Z',
+			invalid_at: '2026-12-05T10:00:00.000Z',
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'domains.list',
+		fn: 'domainsList',
+		method: 'GET',
+		input: {},
+		path: '/domains',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					domain: 'id_123',
+					sendgrid_whitelabel_domain_id: 1,
+					validated_at: '2026-12-05T10:00:00.000Z',
+					dns: {},
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'domains.create',
+		fn: 'domainsCreate',
+		method: 'POST',
+		input: {
+			domain: 'corsair-plugin-test',
+		},
+		path: '/domains',
+		query: {},
+		body: {
+			domain: 'corsair-plugin-test',
+		},
+		response: {
+			id: 1,
+			domain: 'id_123',
+			sendgrid_whitelabel_domain_id: 1,
+			validated_at: '2026-12-05T10:00:00.000Z',
+			dns: {},
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'domains.get',
+		fn: 'domainsGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/domains/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			domain: 'id_123',
+			sendgrid_whitelabel_domain_id: 1,
+			validated_at: '2026-12-05T10:00:00.000Z',
+			dns: {},
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'domains.delete',
+		fn: 'domainsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/domains/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'domains.validate',
+		fn: 'domainsValidate',
+		method: 'POST',
+		input: {
+			id: 123,
+		},
+		path: '/domains/123/validate',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+			valid: true,
+			domain: {
+				id: 1,
+				domain: 'id_123',
+				sendgrid_whitelabel_domain_id: 1,
+				validated_at: '2026-12-05T10:00:00.000Z',
+				dns: {},
+				created_at: '2026-12-05T10:00:00.000Z',
+				updated_at: '2026-12-05T10:00:00.000Z',
+			},
+		},
+	},
+	{
+		id: 'automations.list',
+		fn: 'automationsList',
+		method: 'GET',
+		input: {},
+		path: '/automations',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 1,
+					user_id: 1,
+					title: 'id_123',
+					active: true,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+					automation_triggers: [
+						{
+							id: null,
+							automation_id: null,
+							type: null,
+							list_id: null,
+							contact_tag_id: null,
+							campaign_id: null,
+							created_at: null,
+							updated_at: null,
+						},
+					],
+					automation_items: [
+						{
+							id: null,
+							type: null,
+							automation_id: null,
+							campaign_id: null,
+							parent_item_id: null,
+							branch: null,
+							delay_hours: null,
+							send_order: null,
+							condition_type: null,
+							condition_list_id: null,
+							condition_contact_tag_id: null,
+							condition_email_link_id: null,
+							yes_path_ends: null,
+							no_path_ends: null,
+							campaign: null,
+							actions: null,
+							created_at: null,
+							updated_at: null,
+						},
+					],
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'automations.create',
+		fn: 'automationsCreate',
+		method: 'POST',
+		input: {
+			title: 'corsair-plugin-test',
+			trigger_type: 'apply_list',
+			trigger_list_id: 1,
+			active: false,
+		},
+		path: '/automations',
+		query: {},
+		body: {
+			title: 'corsair-plugin-test',
+			trigger_type: 'apply_list',
+			trigger_list_id: 1,
+			active: false,
+		},
+		response: {
+			id: 1,
+			user_id: 1,
+			title: 'id_123',
+			active: true,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+			automation_triggers: [
+				{
+					id: 1,
+					automation_id: 1,
+					type: 'apply_list',
+					list_id: 1,
+					contact_tag_id: 1,
+					campaign_id: 1,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			automation_items: [
+				{
+					id: 1,
+					type: 'email',
+					automation_id: 1,
+					campaign_id: 1,
+					parent_item_id: 1,
+					branch: 'yes',
+					delay_hours: 1,
+					send_order: 1,
+					condition_type: 'opened_previous',
+					condition_list_id: 1,
+					condition_contact_tag_id: 1,
+					condition_email_link_id: 1,
+					yes_path_ends: true,
+					no_path_ends: true,
+					campaign: {},
+					actions: [],
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+		},
+	},
+	{
+		id: 'automations.get',
+		fn: 'automationsGet',
+		method: 'GET',
+		input: {
+			id: 123,
+		},
+		path: '/automations/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			user_id: 1,
+			title: 'id_123',
+			active: true,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+			automation_triggers: [
+				{
+					id: 1,
+					automation_id: 1,
+					type: 'apply_list',
+					list_id: 1,
+					contact_tag_id: 1,
+					campaign_id: 1,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			automation_items: [
+				{
+					id: 1,
+					type: 'email',
+					automation_id: 1,
+					campaign_id: 1,
+					parent_item_id: 1,
+					branch: 'yes',
+					delay_hours: 1,
+					send_order: 1,
+					condition_type: 'opened_previous',
+					condition_list_id: 1,
+					condition_contact_tag_id: 1,
+					condition_email_link_id: 1,
+					yes_path_ends: true,
+					no_path_ends: true,
+					campaign: {},
+					actions: [],
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+		},
+	},
+	{
+		id: 'automations.update',
+		fn: 'automationsUpdate',
+		method: 'PATCH',
+		input: {
+			id: 123,
+		},
+		path: '/automations/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			user_id: 1,
+			title: 'id_123',
+			active: true,
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+			automation_triggers: [
+				{
+					id: 1,
+					automation_id: 1,
+					type: 'apply_list',
+					list_id: 1,
+					contact_tag_id: 1,
+					campaign_id: 1,
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+			automation_items: [
+				{
+					id: 1,
+					type: 'email',
+					automation_id: 1,
+					campaign_id: 1,
+					parent_item_id: 1,
+					branch: 'yes',
+					delay_hours: 1,
+					send_order: 1,
+					condition_type: 'opened_previous',
+					condition_list_id: 1,
+					condition_contact_tag_id: 1,
+					condition_email_link_id: 1,
+					yes_path_ends: true,
+					no_path_ends: true,
+					campaign: {},
+					actions: [],
+					created_at: '2026-12-05T10:00:00.000Z',
+					updated_at: '2026-12-05T10:00:00.000Z',
+				},
+			],
+		},
+	},
+	{
+		id: 'automations.delete',
+		fn: 'automationsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/automations/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'automations.addEmail',
+		fn: 'automationsAddEmail',
+		method: 'POST',
+		input: {
+			id: 123,
+			subject: 'corsair-plugin-test',
+			html: 'corsair-plugin-test',
+		},
+		path: '/automations/123/emails',
+		query: {},
+		body: {
+			subject: 'corsair-plugin-test',
+			html: 'corsair-plugin-test',
+		},
+		response: {
+			id: 1,
+			type: 'email',
+			automation_id: 1,
+			campaign_id: 1,
+			parent_item_id: 1,
+			branch: 'yes',
+			delay_hours: 1,
+			send_order: 1,
+			condition_type: 'opened_previous',
+			condition_list_id: 1,
+			condition_contact_tag_id: 1,
+			condition_email_link_id: 1,
+			yes_path_ends: true,
+			no_path_ends: true,
+			campaign: {
+				id: 1,
+				title: 'id_123',
+				subject: 'id_123',
+				preview_text: 'id_123',
+				html: 'id_123',
+				from_name: 'id_123',
+				from_email: 'id_123',
+				reply_to_email: 'id_123',
+				scheduled_at: '2026-12-05T10:00:00.000Z',
+				sent_at: '2026-12-05T10:00:00.000Z',
+				timezone: 'id_123',
+				lists: [
+					{
+						id: null,
+						name: null,
+					},
+				],
+				is_web_gated: true,
+				created_at: '2026-12-05T10:00:00.000Z',
+				updated_at: '2026-12-05T10:00:00.000Z',
+			},
+			actions: [
+				{
+					id: 1,
+					automation_email_id: 1,
+					event: 'send',
+					action: 'add',
+					contact_tag_id: 1,
+					list_id: 1,
+					link_url: 'id_123',
+					ends_automation: true,
+				},
+			],
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'automationEmails.update',
+		fn: 'automationEmailsUpdate',
+		method: 'PATCH',
+		input: {
+			id: 123,
+		},
+		path: '/automation-emails/123',
+		query: {},
+		body: null,
+		response: {
+			id: 1,
+			type: 'email',
+			automation_id: 1,
+			campaign_id: 1,
+			parent_item_id: 1,
+			branch: 'yes',
+			delay_hours: 1,
+			send_order: 1,
+			condition_type: 'opened_previous',
+			condition_list_id: 1,
+			condition_contact_tag_id: 1,
+			condition_email_link_id: 1,
+			yes_path_ends: true,
+			no_path_ends: true,
+			campaign: {
+				id: 1,
+				title: 'id_123',
+				subject: 'id_123',
+				preview_text: 'id_123',
+				html: 'id_123',
+				from_name: 'id_123',
+				from_email: 'id_123',
+				reply_to_email: 'id_123',
+				scheduled_at: '2026-12-05T10:00:00.000Z',
+				sent_at: '2026-12-05T10:00:00.000Z',
+				timezone: 'id_123',
+				lists: [
+					{
+						id: null,
+						name: null,
+					},
+				],
+				is_web_gated: true,
+				created_at: '2026-12-05T10:00:00.000Z',
+				updated_at: '2026-12-05T10:00:00.000Z',
+			},
+			actions: [
+				{
+					id: 1,
+					automation_email_id: 1,
+					event: 'send',
+					action: 'add',
+					contact_tag_id: 1,
+					list_id: 1,
+					link_url: 'id_123',
+					ends_automation: true,
+				},
+			],
+			created_at: '2026-12-05T10:00:00.000Z',
+			updated_at: '2026-12-05T10:00:00.000Z',
+		},
+	},
+	{
+		id: 'automationEmails.delete',
+		fn: 'automationEmailsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/automation-emails/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'automationEmails.addAction',
+		fn: 'automationEmailsAddAction',
+		method: 'POST',
+		input: {
+			id: 123,
+			event: 'send',
+			action: 'add',
+		},
+		path: '/automation-emails/123/actions',
+		query: {},
+		body: {
+			event: 'send',
+			action: 'add',
+		},
+		response: {
+			id: 1,
+			automation_email_id: 1,
+			event: 'send',
+			action: 'add',
+			contact_tag_id: 1,
+			list_id: 1,
+			link_url: 'id_123',
+			ends_automation: true,
+		},
+	},
+	{
+		id: 'automationEmailActions.delete',
+		fn: 'automationEmailActionsDelete',
+		method: 'DELETE',
+		input: {
+			id: 123,
+		},
+		path: '/automation-email-actions/123',
+		query: {},
+		body: null,
+		response: {
+			message: 'id_123',
+		},
+	},
+	{
+		id: 'transactional.send',
+		fn: 'transactionalSend',
+		method: 'POST',
+		input: {
+			from: 'onboarding@sendfoxmail.com',
+			to: ['person@example.com'],
+			subject: 'Hi',
+			text: 'Hello',
+		},
+		path: '/transactional/emails',
+		query: {},
+		body: {
+			from: 'onboarding@sendfoxmail.com',
+			to: ['person@example.com'],
+			subject: 'Hi',
+			text: 'Hello',
+		},
+		response: {
+			id: 'tm_4f0c9b2e7d1a5c3e8b6f2a9d',
+			status: 'queued',
+		},
+	},
+	{
+		id: 'transactional.list',
+		fn: 'transactionalList',
+		method: 'GET',
+		input: {},
+		path: '/transactional/emails',
+		query: {},
+		body: null,
+		response: {
+			data: [
+				{
+					id: 'tm_4f0c9b2e7d1a5c3e8b6f2a9d',
+					status: 'queued',
+					mode: 'live',
+					from: 'id_123',
+					to: ['id_123'],
+					cc: ['id_123'],
+					bcc: ['id_123'],
+					reply_to: 'id_123',
+					subject: 'id_123',
+					tag: 'id_123',
+					headers: {},
+					attachments: [
+						{
+							filename: 'id_123',
+							content_type: 'id_123',
+							size: 1,
+						},
+					],
+					idempotency_key: 'id_123',
+					failure: {
+						name: 'id_123',
+						message: 'id_123',
+					},
+					accepted_at: '2026-12-05T10:00:00.000Z',
+					sent_at: '2026-12-05T10:00:00.000Z',
+					delivered_at: '2026-12-05T10:00:00.000Z',
+					failed_at: '2026-12-05T10:00:00.000Z',
+					created_at: '2026-12-05T10:00:00.000Z',
+					events: [
+						{
+							event: null,
+							occurred_at: null,
+							reason: null,
+							status: null,
+						},
+					],
+				},
+			],
+			current_page: 1,
+			total: 1,
+			per_page: 1,
+		},
+	},
+	{
+		id: 'transactional.sendBatch',
+		fn: 'transactionalSendBatch',
+		method: 'POST',
+		input: {
+			emails: [
+				{
+					from: 'onboarding@sendfoxmail.com',
+					to: ['person@example.com'],
+					subject: 'Hi',
+					text: 'Hello',
+				},
+			],
+		},
+		path: '/transactional/emails/batch',
+		query: {},
+		body: {
+			emails: [
+				{
+					from: 'onboarding@sendfoxmail.com',
+					to: ['person@example.com'],
+					subject: 'Hi',
+					text: 'Hello',
+				},
+			],
+		},
+		response: {
+			data: [
+				{
+					index: 0,
+					id: 'tm_4f0c9b2e7d1a5c3e8b6f2a9d',
+					status: 'queued',
+					replayed: true,
+					error: {
+						status: 422,
+						name: 'validation_error',
+						message: 'id_123',
+						fix: 'id_123',
+						link: 'id_123',
+						errors: {},
+					},
+				},
+			],
+		},
+	},
+	{
+		id: 'transactional.get',
+		fn: 'transactionalGet',
+		method: 'GET',
+		input: {
+			id: 'em_123',
+		},
+		path: '/transactional/emails/em_123',
+		query: {},
+		body: null,
+		response: {
+			id: 'tm_4f0c9b2e7d1a5c3e8b6f2a9d',
+			status: 'queued',
+			mode: 'live',
+			from: 'id_123',
+			to: ['id_123'],
+			cc: ['id_123'],
+			bcc: ['id_123'],
+			reply_to: 'id_123',
+			subject: 'id_123',
+			tag: 'id_123',
+			headers: {},
+			attachments: [
+				{
+					filename: 'id_123',
+					content_type: 'id_123',
+					size: 1,
+				},
+			],
+			idempotency_key: 'id_123',
+			failure: {
+				name: 'id_123',
+				message: 'id_123',
+			},
+			accepted_at: '2026-12-05T10:00:00.000Z',
+			sent_at: '2026-12-05T10:00:00.000Z',
+			delivered_at: '2026-12-05T10:00:00.000Z',
+			failed_at: '2026-12-05T10:00:00.000Z',
+			created_at: '2026-12-05T10:00:00.000Z',
+			events: [
+				{
+					event: 'sent',
+					occurred_at: '2026-12-05T10:00:00.000Z',
+					reason: 'id_123',
+					status: 'id_123',
+				},
+			],
+		},
+	},
+];
+
+describe('sendfox operations', () => {
+	beforeEach(() => mockRequest.mockReset());
+
+	it('has one case per route', () => {
+		expect(CASES.map((c) => c.id).sort()).toEqual(
+			Object.keys(SENDFOX_ROUTES).sort(),
 		);
-		await expect(
-			contactsCreate(context(), { body: { title: 'Hello' } }),
-		).rejects.toMatchObject({
-			body: undefined,
-			url: '',
-		});
 	});
 
-	it('still returns the record when the database write fails', async () => {
-		mockRequest.mockResolvedValue({ id: 'rec_1' });
+	it.each(CASES.map((c) => [c.id, c] as const))('%s', async (_id, c) => {
+		mockRequest.mockResolvedValueOnce(c.response);
 		const ctx = context();
-		const upsert = ctx.db.records.upsertByEntityId as unknown as jest.Mock;
-		upsert.mockRejectedValue(new Error('db down'));
-		const warn = jest
-			.spyOn(console, 'warn')
-			.mockImplementation(() => undefined);
-		const result = await contactsCreate(ctx, { body: { title: 'Hello' } });
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(warn).toHaveBeenCalledWith('Failed to save SendFox record');
-		warn.mockRestore();
-	});
-
-	it('does not store a row without an id', async () => {
-		mockRequest.mockResolvedValue({ email: 'person@example.com' });
-		const ctx = context();
-		const result = await contactsCreate(ctx, { body: { title: 'Hello' } });
-		expect(result.records).toEqual([]);
-		expect(ctx.db.records.upsertByEntityId).not.toHaveBeenCalled();
+		const run = endpoints[c.fn] as (
+			ctx: SendfoxContext,
+			input: Record<string, unknown>,
+		) => Promise<unknown>;
+		const result = await run(ctx, c.input);
+		expect(mockRequest).toHaveBeenCalledTimes(1);
+		const [config, options] = mockRequest.mock.calls[0] ?? [];
+		expect(config?.BASE).toBe('https://api.sendfox.com');
+		expect(options).toMatchObject({ method: c.method, url: c.path });
+		expect(options?.query ?? {}).toEqual(c.query);
+		if (c.body) expect(options?.body).toEqual(c.body);
+		else expect(options?.body).toBeUndefined();
+		expect(EndpointOutputSchemas[c.id].safeParse(result).success).toBe(true);
+		expect(JSON.stringify(result)).not.toContain('test_key_123');
 	});
 });

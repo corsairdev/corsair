@@ -1,12 +1,22 @@
 import { SendfoxSchema } from './schema';
-import { RecordEntity } from './schema/database';
+import { CampaignEntity } from './schema/database';
 
 describe('SendfoxSchema', () => {
-	it('stores the id only', () => {
-		expect(Object.keys(SendfoxSchema.entities)).toEqual(['records']);
-		expect(RecordEntity.safeParse({ id: 'rec_1' }).success).toBe(true);
+	it('keeps a table per stored resource and none for contacts', () => {
+		expect(Object.keys(SendfoxSchema.entities).sort()).toEqual([
+			'automations',
+			'campaigns',
+			'contactTags',
+			'fields',
+			'forms',
+			'lists',
+		]);
+	});
+
+	it('stores campaign metadata without its HTML', () => {
 		expect(
-			RecordEntity.safeParse({ email: 'person@example.com' }).success,
-		).toBe(false);
+			CampaignEntity.parse({ id: '7', title: 'Nov', html: '<p>body</p>' }),
+		).toEqual({ id: '7', title: 'Nov' });
+		expect(CampaignEntity.safeParse({ title: 'no id' }).success).toBe(false);
 	});
 });

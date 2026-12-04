@@ -1,23 +1,11 @@
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-export const API_BASE = 'https://api.sendfox.com';
+export const SENDFOX_API_BASE = 'https://api.sendfox.com';
 
-const NO_TRANSPORT_RETRIES: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-};
-
-function config(base: string, apiKey: string | undefined): OpenAPIConfig {
+function config(apiKey: string | undefined): OpenAPIConfig {
 	return {
-		BASE: base,
+		BASE: SENDFOX_API_BASE,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
@@ -28,93 +16,110 @@ function config(base: string, apiKey: string | undefined): OpenAPIConfig {
 	};
 }
 
-function strip(error: unknown): never {
-	if (error instanceof ApiError) {
-		throw Object.assign(error, {
-			body: undefined,
-			request: undefined,
-			url: '',
-			statusText: '',
-			stack: '',
-		});
+/** One path value: an id, email or phone, never a path of its own. */
+export function segment(value: string | number): string {
+	const text = String(value);
+	if (!text || text.includes('/') || text === '.' || text === '..') {
+		throw new Error('Invalid SendFox id');
 	}
-	throw error;
+	return encodeURIComponent(text);
 }
 
-export function queryString(
-	pairs: Array<[string, string | number | undefined]>,
-): string {
-	const params = new URLSearchParams();
-	for (const [key, value] of pairs) {
-		if (value !== undefined) params.set(key, String(value));
-	}
-	const text = params.toString();
-	return text ? `?${text}` : '';
-}
+export type SendfoxRequest = {
+	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+	path: string;
+	query?: Record<string, unknown>;
+	body?: Record<string, unknown>;
+};
 
-export async function callApi(
-	base: string,
+/**
+ * One call to SendFox through core's transport, which retries a 429 three
+ * times (honouring Retry-After) and throws `ApiError` with the status.
+ */
+export async function sendfoxRequest(
 	apiKey: string | undefined,
-	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
-	url: string,
-	body?: Record<string, unknown>,
+	call: SendfoxRequest,
 ): Promise<unknown> {
-	const options: ApiRequestOptions =
-		body === undefined
-			? { method, url }
-			: { method, url, body, mediaType: 'application/json' };
 	try {
-		const result = await request(config(base, apiKey), options, {
-			rateLimitConfig: NO_TRANSPORT_RETRIES,
+		return await request<unknown>(config(apiKey), {
+			method: call.method,
+			url: call.path,
+			query: call.query,
+			...(call.body === undefined
+				? {}
+				: { body: call.body, mediaType: 'application/json' }),
 		});
-		return result;
 	} catch (error) {
-		strip(error);
+		throw error instanceof ApiError ? withReason(error) : error;
 	}
 }
 
-const ID_KEYS = ['id'] as const;
-
-function isRow(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+/**
+ * SendFox's error body says why: `{ "message": "...", "errors": { "email":
+ * [...] } }` on validation errors, `{ "error": "...", "code":
+ * "account_restricted" }` on a restricted account, and the 402 a Free plan
+ * gets outside its endpoints. The error is rebuilt with that message, the
+ * code and the names of the invalid fields, without their values or the
+ * request body (both can hold a contact's email). Status and rate-limit
+ * fields are kept.
+ */
+export function withReason(error: ApiError): ApiError {
+	const body: unknown = error.body;
+	const fields =
+		body && typeof body === 'object' && !Array.isArray(body)
+			? (body as Record<string, unknown>)
+			: {};
+	const said =
+		typeof fields.message === 'string' && fields.message
+			? fields.message
+			: typeof fields.error === 'string' && fields.error
+				? fields.error
+				: '';
+	let reason = said ? redact(said) : error.statusText || 'error';
+	if (typeof fields.code === 'string' && fields.code)
+		reason += ` (${fields.code})`;
+	if (fields.errors && typeof fields.errors === 'object') {
+		const names = Object.keys(fields.errors as Record<string, unknown>);
+		if (names.length) reason += `; invalid: ${names.join(', ')}`;
+	}
+	reason = reason.slice(0, 300);
+	return new ApiError(
+		{ method: error.request.method, url: error.request.url },
+		{
+			url: error.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: undefined,
+		},
+		`SendFox ${error.status}: ${reason}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
 }
 
-function pickId(row: Record<string, unknown>): string | undefined {
-	for (const key of ID_KEYS) {
-		const value = row[key];
-		if (typeof value === 'number' && Number.isFinite(value))
-			return String(value);
-		if (typeof value === 'string' && value.length > 0 && !value.includes('@')) {
-			return value;
-		}
-	}
-	return undefined;
+/** Masks email addresses and phone numbers a message may repeat. */
+function redact(text: string): string {
+	return text
+		.replace(/[^\s@"']+@[^\s@"']+/g, '<email>')
+		.replace(/\+?\d[\d\s-]{6,}\d/g, '<number>');
 }
 
-function unwrap(body: unknown): Record<string, unknown>[] {
-	if (Array.isArray(body)) return body.filter(isRow);
-	if (!isRow(body)) return [];
-	for (const key of [
-		'data',
-		'fields',
-		'leads',
-		'products',
-		'orders',
-		'items',
-		'records',
-		'results',
-	]) {
-		const value = body[key];
-		if (Array.isArray(value)) return value.filter(isRow);
-	}
-	return [body];
-}
-
-export function toRecords(body: unknown): { records: { id: string }[] } {
-	const records: { id: string }[] = [];
-	for (const row of unwrap(body)) {
-		const id = pickId(row);
-		if (id) records.push({ id });
-	}
-	return { records };
+/**
+ * SendFox reports failures with HTTP status codes. A test send answers 200
+ * with `{ "sent": false, "notice" }` when nothing went out; that is an error.
+ */
+export function checkResult(result: unknown): void {
+	if (!result || typeof result !== 'object' || Array.isArray(result)) return;
+	const body = result as Record<string, unknown>;
+	if (body.sent !== false) return;
+	const notice =
+		typeof body.notice === 'string' && body.notice
+			? redact(body.notice).slice(0, 300)
+			: 'nothing was sent';
+	throw new Error(`SendFox: ${notice}`);
 }

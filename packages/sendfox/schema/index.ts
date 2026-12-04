@@ -1,6 +1,6 @@
-import { RecordEntity } from './database';
+import { SendfoxEntities } from './database';
 
 export const SendfoxSchema = {
 	version: '1.0.0',
-	entities: { records: RecordEntity },
+	entities: SendfoxEntities,
 } as const;
