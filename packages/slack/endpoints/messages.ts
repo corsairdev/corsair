@@ -1,9 +1,13 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeSlackRequest } from '../client';
-import type { SlackEndpoints } from '../index';
+import type { SlackContext, SlackEndpoints } from '../index';
 import type { SlackEndpointOutputs } from './types';
 import { slackSearchParams } from './types';
 import { userKey } from './user-key';
+
+// as_user: true acts as the connecting user (their token); default is the bot.
+const actingKey = (ctx: SlackContext, input: { as_user?: boolean }) =>
+	input.as_user ? userKey(ctx, { required: true }) : ctx.key;
 
 export const postMessage: SlackEndpoints['postMessage'] = async (
 	ctx,
@@ -11,7 +15,7 @@ export const postMessage: SlackEndpoints['postMessage'] = async (
 ) => {
 	const result = await makeSlackRequest<SlackEndpointOutputs['postMessage']>(
 		'chat.postMessage',
-		ctx.key,
+		await actingKey(ctx, input),
 		{
 			method: 'POST',
 			body: input,
@@ -58,7 +62,7 @@ export const deleteMessage: SlackEndpoints['messagesDelete'] = async (
 ) => {
 	const result = await makeSlackRequest<SlackEndpointOutputs['messagesDelete']>(
 		'chat.delete',
-		ctx.key,
+		await actingKey(ctx, input),
 		{
 			method: 'POST',
 			body: {
@@ -89,7 +93,7 @@ export const deleteMessage: SlackEndpoints['messagesDelete'] = async (
 export const update: SlackEndpoints['messagesUpdate'] = async (ctx, input) => {
 	const result = await makeSlackRequest<SlackEndpointOutputs['messagesUpdate']>(
 		'chat.update',
-		ctx.key,
+		await actingKey(ctx, input),
 		{
 			method: 'POST',
 			body: input,
