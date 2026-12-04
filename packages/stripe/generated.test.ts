@@ -353,3 +353,20 @@ describe('review fixes', () => {
 		);
 	});
 });
+
+describe('nested unknown fields', () => {
+	it('counts them without naming the caller’s keys', async () => {
+		const { describeIssues: describestripe } = await import(
+			'./endpoints/operations'
+		);
+		const message = describestripe('x.y', [
+			{
+				code: 'unrecognized_keys',
+				path: ['output'],
+				keys: ['jane@example.com', 'other'],
+				message: 'Unrecognized keys: "jane@example.com", "other"',
+			},
+		]);
+		expect(message).toBe('output: 2 unknown fields');
+	});
+});

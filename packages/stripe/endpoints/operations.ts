@@ -124,7 +124,12 @@ export function describeIssues(id: string, issues: readonly Issue[]): string {
 		.slice(0, 5)
 		.map((issue) => {
 			const where = issueLocation(issue.path);
-			if (issue.code !== 'unrecognized_keys' || issue.path.length) {
+			if (issue.code === 'unrecognized_keys' && issue.path.length) {
+				// Zod's message names the keys, which are the caller's own.
+				const count = issue.keys?.length ?? 1;
+				return `${where}: ${count} unknown field${count === 1 ? '' : 's'}`;
+			}
+			if (issue.code !== 'unrecognized_keys') {
 				return `${where}: ${issue.message}`;
 			}
 			const accepted = stripeOperation(id).fields.map(([field]) => field);
