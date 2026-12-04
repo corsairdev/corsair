@@ -1,6 +1,6 @@
-import { RecordEntity } from './database';
+import { SenderEntities } from './database';
 
 export const SenderSchema = {
 	version: '1.0.0',
-	entities: { records: RecordEntity },
+	entities: SenderEntities,
 } as const;

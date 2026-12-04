@@ -1,17 +1,21 @@
 ---
 title: "Sender plugin"
 sidebarTitle: "Overview"
-description: "Sender.net subscribers, fields, groups, campaigns, and workflows. Email addresses are not stored."
+description: "Sender.net email marketing - subscribers, groups, segments, fields, campaigns and their reports, transactional emails, workflows, custom events and signed account webhooks."
 ---
 
-Use **Sender** through Corsair: one client, typed API calls, local DB sync.
+Use **Sender** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
-Authorization is a Bearer token. TOKEN is left unset. GET /v2/fields without a token returned HTTP 401.
+Create an API access token in Sender under Settings &gt; API access tokens; the plugin sends it as a Bearer token to https://api.sender.net/v2.
+Lists take page, limit, order and direction and return `data`, `links` and `meta` (current_page, last_page, total).
+Sending (campaigns.send, campaigns.schedule, transactional.send, messages.send, workflows.start) emails real people and is marked destructive. Campaign and transactional sender addresses must be on a domain verified in the Sender account.
+Webhooks: Sender signs each delivery with HMAC-SHA256 of the raw body (header X-Sender-Hmac-Sha256, lowercase hex) using the account's signing secret (Settings &gt; Webhooks), stored as the webhook signature. The body carries no topic: create each webhook with `?topic=<topic>` on its URL (for example `https://.../sender?topic=subscribers/new`). Without it, only groups/new, campaigns/new and bounces/new can be told apart by their payload.
 
 **What you get:**
 
-- 8 typed API operations
-- 1 synced entity (`records`) for fast `.search()` / `.list()`
+- 66 typed API operations
+- 7 synced entities (`campaigns`, `fields`, `groups`, `segments`, `transactionalCampaigns`, `webhooks`, and 1 more) for fast `.search()` / `.list()`
+- 8 incoming webhook event types
 
 ## Setup
 
@@ -97,21 +101,19 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List custom fields**
+**List subscribers**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sender.api.fields.list({});
+await tenant.sender.api.subscribers.list({ limit: 10 });
 ```
 
 
-**Create a custom field**
+**Create a group**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sender.api.fields.create({
-	body: { title: 'Hello' },
-});
+await tenant.sender.api.groups.create({ title: 'Newsletter' });
 ```
 
 
@@ -119,9 +121,15 @@ See the full list on the [API](/plugins/sender/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.sender.db.<entity>.search()` and `.list()`: `records`.
+Synced entities support `tenant.sender.db.<entity>.search()` and `.list()`: `campaigns`, `fields`, `groups`, `segments`, `transactionalCampaigns`, `webhooks`, `workflows`.
 
 See [Database](/plugins/sender/database) for filters and operators.
+
+## Webhooks
+
+This plugin registers **8** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/sender/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 
 ## What's next
 
@@ -131,6 +139,9 @@ See [Database](/plugins/sender/database) for filters and operators.
   </Card>
   <Card title="Database" href="/plugins/sender/database">
     Synced entities, search filters, and operators.
+  </Card>
+  <Card title="Webhooks" href="/plugins/sender/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
