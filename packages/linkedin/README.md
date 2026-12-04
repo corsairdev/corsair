@@ -1,8 +1,9 @@
 # @corsair-dev/linkedin
 
 LinkedIn plugin for Corsair. Covers member profile, posts and shares,
-comments, reactions, media (images and videos), organization pages, and
-the Ads targeting/audience APIs.
+comments, reactions, media (images and videos), organization pages and
+statistics, and the Advertising API (targeting, audience counts, ad
+accounts, campaigns and reporting).
 
 ## Authentication
 
@@ -11,16 +12,19 @@ The plugin uses **OAuth 2.0** (`oauth_2`) against LinkedIn.
 1. Create an app at the
    [LinkedIn Developer Portal](https://developer.linkedin.com/) and add
    your Corsair callback URL as an authorized redirect URL.
-2. Request the products your use case needs (e.g. _Sign In with
-   LinkedIn_, _Share on LinkedIn_, _Community Management API_,
-   _Advertising API_). Scopes are only grantable once the matching
-   product is approved for the app.
+2. Add the products your use case needs. Scopes are only grantable once
+   the matching product is approved for the app, and LinkedIn rejects the
+   whole sign-in if any requested scope is missing a product.
+   - _Sign In with LinkedIn using OpenID Connect_: `openid`, `profile`, `email`
+   - _Share on LinkedIn_: `w_member_social`
+   - _Advertising API_: `r_basicprofile`, `r_organization_social`,
+     `w_organization_social`, `r_organization_admin`,
+     `rw_organization_admin`, `r_ads`, `rw_ads`, `r_ads_reporting`
 3. Supply the client ID and secret to Corsair. The OAuth flow requests
-   these scopes: `openid`, `profile`, `email`, `r_basicprofile`,
-   `r_member_social`, `w_member_social`, `r_organization_social`,
-   `w_organization_social`, `rw_organization_admin`,
-   `r_organization_admin`, `r_organization_relationships`, `r_ads`,
-   `rw_ads`, `r_1st_connections_size`.
+   all of the scopes above. `r_member_social` (closed to new apps) and
+   `r_organization_relationships` (no longer offered) are not requested,
+   so reading a member's own posts is not available; organization posts
+   are.
 
 Access tokens are refreshed proactively before expiry, rotated refresh
 tokens are persisted, and requests are retried once on a 401 with a
@@ -28,18 +32,31 @@ force-refreshed token.
 
 ## Endpoints
 
-22 operations across these domains:
+28 operations across these domains:
 
-| Domain          | Operations                                                                                             |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| `profile`       | `getMyInfo`, `getPerson`                                                                               |
-| `posts`         | `createPost`, `createArticleShare`, `getPostContent`, `deletePost`, `deleteSharePost`, `deleteUgcPost` |
-| `comments`      | `createComment`                                                                                        |
-| `reactions`     | `listReactions`                                                                                        |
-| `images`        | `initializeImageUpload`, `registerImageUpload`, `getImage`, `getImages`                                |
-| `videos`        | `getVideos`                                                                                            |
-| `organizations` | `getCompanyInfo`, `getNetworkSize`, `getOrgPageStats`, `getShareStats`                                 |
-| `ads`           | `getAdTargetingFacets`, `getAudienceCounts`, `searchAdTargetingEntities`                               |
+| Domain          | Operations                                                                                  | Product / scope                                    |
+| --------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `profile`       | `getMyInfo`, `getPerson`                                                                    | OpenID Connect; `r_basicprofile` for `getPerson`   |
+| `posts`         | `create`, `createArticleShare`, `getContent`, `list`, `delete`, `deleteShare`, `deleteUgc` | `w_member_social` / `w_organization_social`; reads `r_organization_social` |
+| `comments`      | `create`, `list`                                                                            | same as posts                                      |
+| `reactions`     | `list`                                                                                      | `r_organization_social`                            |
+| `images`        | `initializeUpload`, `registerUpload`, `get`, `list`                                         | `w_organization_social` or `rw_ads`                |
+| `videos`        | `list`                                                                                      | `w_organization_social`, `r_ads` or `rw_ads`       |
+| `organizations` | `getCompanyInfo`, `getNetworkSize`, `getFollowerStats`, `getPageStats`, `getShareStats`     | `rw_organization_admin` (`r_organization_admin` for `getCompanyInfo`) |
+| `ads`           | `getTargetingFacets`, `getAudienceCounts`, `searchTargetingEntities`, `listAccounts`, `listCampaigns`, `getAnalytics` | Advertising API; `r_ads`; `r_ads_reporting` for `getAnalytics` |
+
+Older operations now on current endpoints, with the same names:
+
+- `posts.createArticleShare`, `posts.deleteShare`, `posts.deleteUgc` use the
+  Posts API (`/rest/posts`) instead of `/v2/ugcPosts` and `/v2/shares`.
+  `createArticleShare` now needs `article_title`, and `article_thumbnail`
+  must be an image URN: LinkedIn no longer fetches article previews.
+- `images.registerUpload` calls the Images API `initializeUpload` action,
+  which LinkedIn says replaces the Assets API; it returns `value.image` and
+  `value.uploadUrl`.
+- `organizations.getNetworkSize` reads the follower total from
+  `networkSizes`, since follower statistics no longer include it. The
+  follower breakdown is in `organizations.getFollowerStats`.
 
 ## Webhooks
 
@@ -48,17 +65,21 @@ plugin does not register any webhook handlers.
 
 ## Provider quirks
 
-- LinkedIn has two API surfaces: the legacy `/v2` endpoints and the
-  versioned `/rest` endpoints. The client sends
-  `X-Restli-Protocol-Version: 2.0.0` everywhere and a
-  `LinkedIn-Version` header on versioned REST calls.
-- Entities are addressed by URNs (`urn:li:person:...`,
-  `urn:li:share:...`, `urn:li:organization:...`); URNs inside request
-  paths must be URL-encoded, which the endpoints handle internally.
-- Comment creation requires an `actor` URN and a `message` object (not
-  a plain string) per the Social Actions API.
-- Media uploads are two-step: initialize/register the upload to get an
-  upload URL, then upload the binary to that URL.
-- Most organization and ads endpoints additionally require the app to be
-  granted the corresponding LinkedIn products; without them LinkedIn
-  returns 403 regardless of the OAuth scopes requested.
+- Every call except `/v2/userinfo` (OpenID Connect) and `/v2/people` goes
+  to the versioned `/rest` APIs with `LinkedIn-Version: 202611` and
+  `X-Restli-Protocol-Version: 2.0.0`. LinkedIn supports each version for
+  about a year, so bump `LINKEDIN_API_VERSION` in `client.ts` before
+  November 2027.
+- Query values use Rest.li 2.0 syntax: URNs are percent-encoded, while
+  structure stays as written, e.g.
+  `timeIntervals=(timeRange:(start:1,end:2),timeGranularityType:DAY)` or
+  `ids=List(urn%3Ali%3Aimage%3Aa,urn%3Ali%3Aimage%3Ab)`. `restli.ts` builds
+  these.
+- Creating a post returns 201 with no body; the post URN is in the
+  `x-restli-id` header.
+- Ad accounts and campaigns page with `pageToken` / `metadata.nextPageToken`;
+  the other list endpoints use `start` / `count`.
+- Media uploads are two-step: initialize the upload to get an upload URL
+  and the image URN, then PUT the bytes to that URL.
+- Most organization and ads endpoints also need the member to hold the
+  right page or ad account role; without it LinkedIn returns 403.
