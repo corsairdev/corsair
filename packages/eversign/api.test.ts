@@ -260,10 +260,14 @@ live(
 									? 'Corsair Plugin Test'
 									: 'Test plan',
 						);
-					await op('bulkSending.validateCsv', ops.bulkSendingValidateCsv, {
-						templateHash,
-						csv: `${header}\n${cells.join(',')}\n`,
-					});
+					const checked = await op(
+						'bulkSending.validateCsv',
+						ops.bulkSendingValidateCsv,
+						{ templateHash, csv: `${header}\n${cells.join(',')}\n` },
+					);
+					// A rejected CSV comes back as {valid: false}, not an error.
+					if (checked?.valid === false)
+						failed.push('bulkSending.validateCsv: CSV rejected');
 				}
 				await op('documents.trash (template)', ops.documentsTrash, {
 					documentHash: templateHash,
