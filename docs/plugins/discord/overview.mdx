@@ -6,9 +6,22 @@ description: "Community chat platform for servers, channels, voice, bots, and re
 
 Use **Discord** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
+Two ways to connect:
+
+- **Your own bot (`api_key`, default).** Store the bot token as the API key; calls go straight to Discord as `Authorization: Bot <token>`.
+- **Corsair's shared bot (`managed`).** A tenant adds Corsair's bot to their server through Hub. The bot token never reaches your app: every call goes to Hub (`POST /managed/discord/request`), which holds the token and only runs calls on that tenant's own servers, so `guilds.list` returns just their servers. Needs `hub` in `createCorsair()`. File uploads are not available this way yet, and a search filter takes one value per call.
+
+Things to know before you call:
+
+- **Mentions ping nobody by default.** When you leave out `allowed_mentions`, sends, edits, polls and forum posts go out with `{ parse: [] }`, so `@everyone`, `@here`, `<@id>` and `<@&role>` in the text stay plain text; replies still notify the person replied to. To ping someone, pass e.g. `allowed_mentions: { users: ["<id>"] }`.
+- **Message text is capped at 2000 characters.** Longer text is refused before anything is sent (it is not split): send several messages, or use an embed description (4096).
+- **Rate limits.** On a 429 the client waits what Discord asks (the body's `retry_after`) and retries up to 3 times. If Discord asks for more than 30 seconds, the call fails at once with the wait on `error.retryAfter` (ms) and `error.body.global` saying whether it was the global limit.
+- **Each operation names the bot permission it needs** (for example `PIN_MESSAGES`, `MANAGE_MESSAGES`, `MODERATE_MEMBERS`). Without it Discord answers 403. `members.list` and `threads.listMembers` also need the GUILD_MEMBERS privileged intent, and `messages.search` depends on MESSAGE_CONTENT.
+- **Moderation is gated.** Deleting, bulk deleting, crossposting, ending polls, timeouts, kicks, bans and deleting channels or events are `destructive`, so they need approval under the default permission modes.
+
 **What you get:**
 
-- 16 typed API operations
+- 58 typed API operations
 - 4 synced entities (`channels`, `guilds`, `members`, `messages`) for fast `.search()` / `.list()`
 - 4 incoming webhook event types
 
@@ -75,6 +88,21 @@ discord()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Discord** — your tenants connect through Hub when they sign in.
+
+Provider walkthrough: [Get Credentials](/plugins/discord/get-credentials).
+
+```ts
+discord({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 </Tabs>
