@@ -823,12 +823,12 @@ export function figma<const T extends FigmaPluginOptions>(
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
-				// Figma refreshes at /v1/oauth/refresh, not the token URL, and
-				// wants the client id and secret as HTTP Basic auth.
-				// https://developers.figma.com/docs/rest-api/oauth-apps/
+				// Figma wants the client id and secret as HTTP Basic auth. Refresh
+				// goes to the token URL; /v1/oauth/refresh is legacy since 05-2025.
+				// https://developers.figma.com/docs/rest-api/changelog/
 				return getOAuthAccessToken(ctx, {
 					plugin: 'figma',
-					tokenUrl: 'https://api.figma.com/v1/oauth/refresh',
+					tokenUrl: 'https://api.figma.com/v1/oauth/token',
 					tokenAuthMethod: 'basic',
 				});
 			}
