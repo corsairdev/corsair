@@ -31,7 +31,7 @@ function InitialFallback({
 	return (
 		<span
 			className={cn(
-				'inline-flex shrink-0 items-center justify-center rounded-sm font-[family-name:var(--landing-font-sans)] font-semibold text-white',
+				'inline-flex shrink-0 items-center justify-center rounded-sm font-[family-name:var(--font-body)] font-semibold text-primary-foreground',
 				className,
 			)}
 			style={{
@@ -74,7 +74,7 @@ export function IntegrationLogo({
 	return (
 		<span
 			className={cn(
-				'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm border border-[#1c1c1c]/8 bg-white',
+				'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm border border-foreground/8 bg-card',
 				className,
 			)}
 			style={{ width: size, height: size }}

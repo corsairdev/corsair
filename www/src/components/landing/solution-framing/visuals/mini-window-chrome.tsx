@@ -20,22 +20,22 @@ export function MiniWindowChrome({
 }) {
 	const frameClass = slice
 		? WINDOW_SLICE_FRAME[slice].default
-		: 'rounded-[6px] border border-[#ebebeb]';
+		: 'rounded-[6px] border border-border';
 
 	return (
 		<div
-			className={`flex h-full w-full flex-col overflow-hidden bg-white ${frameClass} ${className}`}
+			className={`flex h-full w-full flex-col overflow-hidden bg-card ${frameClass} ${className}`}
 		>
-			<div className="flex items-center gap-2 border-b border-[#f1f1f1] bg-[#f7f7f7] px-3 py-2">
+			<div className="flex items-center gap-2 border-b border-[#f1f1f1] bg-muted/50 px-3 py-2">
 				{showTrafficLights ? <TrafficLights /> : null}
 				<span className="relative flex-1 truncate text-center text-[12px] font-medium tracking-[0.02em]">
 					<span
-						className={`block truncate text-[#1c1c1c66] transition-opacity duration-200 ${hoverTitle ? 'group-hover/scene:opacity-0' : ''}`}
+						className={`block truncate text-foreground/40 transition-opacity duration-200 ${hoverTitle ? 'group-hover/scene:opacity-0' : ''}`}
 					>
 						{title}
 					</span>
 					{hoverTitle ? (
-						<span className="absolute inset-x-0 top-0 truncate text-[#1c1c1c] opacity-0 transition-opacity duration-200 group-hover/scene:opacity-100">
+						<span className="absolute inset-x-0 top-0 truncate text-foreground opacity-0 transition-opacity duration-200 group-hover/scene:opacity-100">
 							{hoverTitle}
 						</span>
 					) : null}

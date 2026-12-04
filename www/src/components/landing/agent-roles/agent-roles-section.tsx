@@ -81,7 +81,7 @@ export function AgentRolesSection() {
 							setClient(index);
 							setPinned(true);
 						}}
-						className="flex items-center gap-1.5 rounded-t-lg px-2.5 py-2 text-[12.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#4a38f5] sm:px-3.5"
+						className="flex items-center gap-1.5 rounded-t-lg px-2.5 py-2 text-[12.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:px-3.5"
 						style={{
 							background: selected ? skin.body : 'transparent',
 							color: selected ? skin.text : skin.muted,
@@ -123,12 +123,12 @@ export function AgentRolesSection() {
 				<div className="text-center">
 					<h2
 						id="roles-heading"
-						className="font-[family-name:var(--landing-font-serif)] text-[clamp(1.85rem,4vw,2.9rem)] font-light leading-[1.1] tracking-[-0.02em] text-[#1c1c1c]"
+						className="font-[family-name:var(--font-sign)] text-[clamp(1.85rem,4vw,2.9rem)] leading-[1.1] tracking-[0.02em] text-foreground"
 					>
 						Turn {skin.name} into{' '}
-						<span className="text-[#4a38f5]">{role.title}</span>
+						<span className="text-primary">{role.title}</span>
 					</h2>
-					<p className="mx-auto mt-3 max-w-xl text-[16px] leading-relaxed text-[#1c1c1c99]">
+					<p className="mx-auto mt-3 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
 						Connect the apps a role uses once, and your agent does the work
 						across them, asking you before anything risky. The same in any MCP
 						client.
@@ -153,10 +153,10 @@ export function AgentRolesSection() {
 								setPinned(true);
 							}}
 							className={cn(
-								'rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]',
+								'rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
 								active === index
-									? 'border-[#1c1c1c] bg-[#1c1c1c] text-white'
-									: 'border-[#1c1c1c]/12 bg-white text-[#1c1c1c99] hover:border-[#1c1c1c]/30 hover:text-[#1c1c1c]',
+									? 'border-foreground bg-foreground text-background'
+									: 'border-foreground/12 bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground',
 							)}
 						>
 							{item.title.replace(/^an? /, '')}
@@ -177,7 +177,7 @@ export function AgentRolesSection() {
 						<div className="mt-3 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
 							<Link
 								href="/integrations"
-								className="text-[13px] text-[#1c1c1c99] no-underline hover:text-[#4a38f5]"
+								className="text-[13px] text-muted-foreground no-underline hover:text-primary"
 							>
 								{item.apps.map((app) => app.name).join(', ')} and 700+ more apps
 							</Link>
@@ -185,7 +185,7 @@ export function AgentRolesSection() {
 								{item.useCase ? (
 									<Link
 										href={`/use-cases/${item.useCase}`}
-										className="text-[13px] font-medium text-[#4a38f5] no-underline hover:underline"
+										className="text-[13px] font-medium text-primary no-underline hover:underline"
 									>
 										Related use case
 									</Link>
@@ -199,7 +199,7 @@ export function AgentRolesSection() {
 				<p className="mt-5 text-center text-[14px]">
 					<Link
 						href="/use-cases"
-						className="font-medium text-[#4a38f5] no-underline hover:underline"
+						className="font-medium text-primary no-underline hover:underline"
 					>
 						See every use case
 					</Link>

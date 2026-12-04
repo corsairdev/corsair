@@ -10,7 +10,7 @@ const TS = {
 	function: '#795E26',
 	identifier: '#001080',
 	boolean: '#0000FF',
-	punctuation: '#1c1c1c',
+	punctuation: 'var(--foreground)',
 } as const;
 
 export function SelfHostVisual() {
@@ -24,7 +24,7 @@ export function SelfHostVisual() {
 					slice="center"
 					className="h-full min-h-0"
 				>
-					<pre className="min-h-0 flex-1 overflow-x-auto px-4 py-3.5 font-[family-name:var(--landing-font-mono)] text-[11px] font-normal leading-[1.65] md:text-[12px]">
+					<pre className="min-h-0 flex-1 overflow-x-auto px-4 py-3.5 font-[family-name:var(--font-code)] text-[11px] font-normal leading-[1.65] md:text-[12px]">
 						<CodeLine>
 							<TsKw>export</TsKw> <TsKw>const</TsKw> <TsId>corsair</TsId> ={' '}
 							<TsFn>createCorsair</TsFn>

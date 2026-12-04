@@ -26,7 +26,7 @@ const SOLUTION_PILLARS = [
 ] as const;
 
 const CARD_CLASS =
-	'relative flex w-full flex-col border border-[#1c1c1c1a] bg-white p-4 sm:min-h-[420px] sm:p-5 md:min-h-[480px] md:p-6 lg:h-[550px] lg:min-h-0';
+	'relative flex w-full flex-col border border-border bg-card p-4 sm:min-h-[420px] sm:p-5 md:min-h-[480px] md:p-6 lg:h-[550px] lg:min-h-0';
 
 function SolutionCard({
 	pillar,
@@ -53,10 +53,10 @@ function SolutionCard({
 			<Visual />
 
 			<div className="flex min-h-0 flex-1 flex-col gap-3 pt-5 md:pt-6">
-				<h3 className="text-lg font-medium leading-snug tracking-[-0.01em] text-[#1c1c1c] md:text-[1.125rem]">
+				<h3 className="text-lg font-medium leading-snug tracking-[-0.01em] text-foreground md:text-[1.125rem]">
 					{pillar.title}
 				</h3>
-				<p className="text-[15px] leading-[1.65] text-[#1c1c1c99] md:text-base md:leading-[1.7]">
+				<p className="text-[15px] leading-[1.65] text-muted-foreground md:text-base md:leading-[1.7]">
 					{pillar.body}
 				</p>
 			</div>
@@ -68,24 +68,24 @@ export function SolutionFramingSection() {
 	return (
 		<section
 			id="solution"
-			className="relative w-full scroll-mt-16 bg-[#f4f4f4] py-16 sm:py-20 md:py-28 lg:py-32"
+			className="relative w-full scroll-mt-16 bg-background py-16 sm:py-20 md:py-28 lg:py-32"
 			aria-labelledby="solution-heading"
 		>
 			<div className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-10">
 				<div className="mx-auto flex max-w-[720px] flex-col items-center gap-6 text-center md:max-w-[960px] md:gap-8">
-					<p className="font-[family-name:var(--landing-font-mono)] text-xs font-medium uppercase tracking-[0.02em] text-[#1c1c1c99]">
+					<p className="font-[family-name:var(--font-code)] text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
 						The solution
 					</p>
 
 					<h2
 						id="solution-heading"
-						className="w-full text-[clamp(1.75rem,3.8vw,2.75rem)] font-light leading-[1.12] tracking-[-0.02em] text-[#1c1c1c]"
+						className="w-full text-[clamp(1.75rem,3.8vw,2.75rem)] font-light leading-[1.12] tracking-[-0.02em] text-foreground"
 					>
-						<span className="font-[family-name:var(--landing-font-serif)]">
+						<span className="font-[family-name:var(--font-sign)]">
 							Corsair takes the integration layer off your plate.
 						</span>
 						<br />
-						<span className="font-[family-name:var(--landing-font-sans)]">
+						<span className="font-[family-name:var(--font-body)]">
 							Production-grade, open source, and a product you&apos;ll
 							confidently ship.
 						</span>

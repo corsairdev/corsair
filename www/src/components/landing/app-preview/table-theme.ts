@@ -10,9 +10,9 @@ export const TABLE = {
 		text: '#1c1c1c',
 		textSecondary: '#666666',
 		textTertiary: '#999999',
-		accent: '#4a38f5',
-		accentSoft: 'rgba(74, 56, 245, 0.08)',
-		accentBorder: '#4a38f5',
+		accent: 'var(--primary)',
+		accentSoft: 'color-mix(in oklab, var(--primary) 8%, transparent)',
+		accentBorder: 'var(--primary)',
 	},
 } as const;
 

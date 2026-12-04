@@ -123,7 +123,7 @@ function ToolCalls({ role, skin }: { role: AgentRole; skin: AgentClientSkin }) {
 				/>
 				<span>
 					{skin.toolLabel}
-					<span className="font-[family-name:var(--landing-font-mono)]">
+					<span className="font-[family-name:var(--font-code)]">
 						{' '}
 						· run_script
 					</span>
@@ -149,7 +149,7 @@ function ToolCalls({ role, skin }: { role: AgentRole; skin: AgentClientSkin }) {
 									{capitalize(step.text)}
 								</span>
 								<span
-									className="hidden truncate font-[family-name:var(--landing-font-mono)] text-[11px] sm:block"
+									className="hidden truncate font-[family-name:var(--font-code)] text-[11px] sm:block"
 									style={{ color: skin.muted }}
 								>
 									{step.app}.{step.tool}
@@ -229,7 +229,7 @@ function Transcript({
 				className={cn(
 					'agent-chat-in leading-relaxed',
 					skin.serifAnswer
-						? 'font-[family-name:var(--landing-font-serif)] text-[16.5px]'
+						? 'font-[family-name:var(--font-sign)] text-[16.5px]'
 						: 'text-[14.5px]',
 				)}
 				style={{ ...delay(answerAt), color: skin.text }}
@@ -282,7 +282,7 @@ function EditorSketch() {
 				{['70%', '52%', '64%', '46%', '58%', '40%'].map((width, index) => (
 					<span
 						key={index}
-						className="block h-[6px] rounded-full bg-white/10"
+						className="block h-[6px] rounded-full bg-card/10"
 						style={{ width }}
 					/>
 				))}
@@ -354,8 +354,8 @@ export function AgentChatWindow({
 			{skin.id === 'cursor' ? (
 				<div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
 					<EditorSketch />
-					<div className="flex min-w-0 flex-col bg-[#1F1F1F]">
-						<p className="border-b border-white/5 px-4 py-2.5 text-[12px] text-white/60 sm:px-6">
+					<div className="flex min-w-0 flex-col bg-[var(--board)]">
+						<p className="border-b border-white/5 px-4 py-2.5 text-[12px] text-primary-foreground/60 sm:px-6">
 							Agent
 						</p>
 						{chat}

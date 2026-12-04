@@ -39,11 +39,41 @@
 	--board: #12161b;
 }
 
-body {
-	font-size: 16px;
-	line-height: 1.55;
-	-webkit-font-smoothing: antialiased;
+/* Element defaults sit in the base layer so Tailwind utilities on the pages
+   ported from the legacy design (mb-5, text-2xl) still win over them. */
+@layer base {
+	body {
+		font-size: 16px;
+		line-height: 1.55;
+		-webkit-font-smoothing: antialiased;
+	}
+	h1,
+	h2 {
+		font-family: var(--font-sign);
+		font-weight: 400;
+		text-wrap: balance;
+		margin: 0;
+		letter-spacing: 0.04em;
+	}
+	h2 {
+		font-size: clamp(20px, 2.4vw, 26px);
+		text-transform: uppercase;
+		letter-spacing: 0.12em;
+	}
+	h3 {
+		font-family: var(--font-sign);
+		font-weight: 400;
+		font-size: 13px;
+		text-transform: uppercase;
+		letter-spacing: 0.16em;
+		margin: 0;
+	}
+	code {
+		font-family: var(--font-code);
+		font-size: 0.88em;
+	}
 }
+
 ::selection {
 	background: var(--primary);
 	color: var(--background);
@@ -66,19 +96,6 @@ body {
 	letter-spacing: 0.22em;
 	text-transform: uppercase;
 	color: var(--muted-foreground);
-}
-h1,
-h2 {
-	font-family: var(--font-sign);
-	font-weight: 400;
-	text-wrap: balance;
-	margin: 0;
-	letter-spacing: 0.04em;
-}
-h2 {
-	font-size: clamp(20px, 2.4vw, 26px);
-	text-transform: uppercase;
-	letter-spacing: 0.12em;
 }
 
 /* the name: lowercase corsair.dev, dot in rust */
@@ -297,18 +314,6 @@ section.block > .wrap {
 	margin-right: 10px;
 	background: var(--info);
 	vertical-align: 1px;
-}
-h3 {
-	font-family: var(--font-sign);
-	font-weight: 400;
-	font-size: 13px;
-	text-transform: uppercase;
-	letter-spacing: 0.16em;
-	margin: 0;
-}
-code {
-	font-family: var(--font-code);
-	font-size: 0.88em;
 }
 
 /* steps: each one its own horizontal plane, an ink rule on top and its pattern on the right */
@@ -3726,4 +3731,26 @@ svg .sacc {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 32px;
 	}
+}
+
+/* Pages ported from the legacy design keep their markup, so their .landing
+   variables (components/landing/theme.css) point at the brand tokens here.
+   `html .landing` outranks theme.css's `.landing`, whichever loads last. */
+html .landing {
+	--landing-black: var(--foreground);
+	--landing-black-60: color-mix(in oklab, var(--foreground) 60%, transparent);
+	--landing-black-40: color-mix(in oklab, var(--foreground) 40%, transparent);
+	--landing-black-20: color-mix(in oklab, var(--foreground) 20%, transparent);
+	--landing-black-10: var(--border);
+	--landing-black-5: color-mix(in oklab, var(--foreground) 5%, transparent);
+	--landing-white: var(--card);
+	--landing-neutral: var(--background);
+	--landing-blue: var(--primary);
+	--landing-blue-70: color-mix(in oklab, var(--primary) 70%, transparent);
+	--landing-highlight: var(--primary);
+	--landing-font-sans: var(--font-body);
+	--landing-font-serif: var(--font-sign);
+	--landing-font-mono: var(--font-code);
+	color: var(--foreground);
+	color-scheme: normal;
 }
