@@ -13,7 +13,14 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
+import {
+	JiraAPIError,
+	normalizeJiraSiteUrl,
+	packJiraOAuthKey,
+	resolveJiraCloudResource,
+} from './client';
 import {
 	Comments,
 	Groups,
@@ -50,7 +57,7 @@ import {
 } from './webhooks/types';
 
 export type JiraPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	/**
@@ -77,6 +84,13 @@ export type JiraPluginOptions = {
 export const jiraAuthConfig = {
 	api_key: {
 		account: ['cloud_url'] as const,
+	},
+	// OAuth calls are addressed by the site's cloud id; cloud_url names the site.
+	oauth_2: {
+		account: ['cloud_id', 'cloud_url'] as const,
+	},
+	managed: {
+		account: ['cloud_id', 'cloud_url'] as const,
 	},
 } as const satisfies PluginAuthConfig;
 
@@ -569,7 +583,107 @@ export function jira<const T extends JiraPluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('jira', 'api_key');
+			if (
+				source === 'endpoint' &&
+				(ctx.authType === 'oauth_2' || ctx.authType === 'managed')
+			) {
+				const accessToken =
+					ctx.authType === 'managed'
+						? await resolveManagedAccessToken(ctx, 'jira')
+						: await getOAuthAccessToken(ctx, {
+								plugin: 'jira',
+								tokenUrl: 'https://auth.atlassian.com/oauth/token',
+								bodyFormat: 'json',
+							});
+
+				// Find the site once and keep it with the account; look again when
+				// the configured site differs from the stored one.
+				const [storedCloudId, storedCloudUrl] = await Promise.all([
+					ctx.keys.get_cloud_id(),
+					ctx.keys.get_cloud_url(),
+				]);
+				const configuredCloudUrl = options.cloudUrl ?? storedCloudUrl;
+				// The refresh getOAuthAccessToken or resolveManagedAccessToken left
+				// on ctx, before it is wrapped below.
+				const refresh = (ctx as { _refreshAuth?: () => Promise<string> })
+					._refreshAuth;
+				let token = accessToken;
+				let cloudId = storedCloudId;
+				if (
+					!cloudId ||
+					!storedCloudUrl ||
+					(options.cloudUrl &&
+						normalizeJiraSiteUrl(options.cloudUrl) !==
+							normalizeJiraSiteUrl(storedCloudUrl))
+				) {
+					const isRefused = (error: unknown) =>
+						error instanceof JiraAPIError && error.code === '401';
+					const lookUpSite = async () => {
+						let siteToken = token;
+						let resource: Awaited<ReturnType<typeof resolveJiraCloudResource>>;
+						try {
+							resource = await resolveJiraCloudResource(
+								siteToken,
+								configuredCloudUrl,
+							);
+						} catch (error) {
+							// Core's 401 retry only wraps the endpoint call, so a refused
+							// token here would be reused until it expires. Refresh once and
+							// look again; a second refusal means the sign-in is gone.
+							if (!isRefused(error) || typeof refresh !== 'function')
+								throw error;
+							siteToken = await refresh();
+							try {
+								resource = await resolveJiraCloudResource(
+									siteToken,
+									configuredCloudUrl,
+								);
+							} catch (retryError) {
+								if (isRefused(retryError)) {
+									throw new AuthMissingError('jira', ctx.authType);
+								}
+								throw retryError;
+							}
+						}
+						// The id and URL are two writes. Clear the id first: if a later
+						// write fails, the missing id makes the next call look again, and
+						// the URL still there keeps the site that was chosen. A stored
+						// pair is never half old and half new.
+						await ctx.keys.set_cloud_id('');
+						await ctx.keys.set_cloud_url(resource.url);
+						await ctx.keys.set_cloud_id(resource.id);
+						return { id: resource.id, token: siteToken };
+					};
+					// One lookup per account at a time, so concurrent calls can't
+					// interleave the writes. Core's key manager provides single_flight
+					// per account; keys built by hand run the lookup directly.
+					const flight = (
+						ctx.keys as {
+							single_flight?: <R>(
+								name: string,
+								run: () => Promise<R>,
+							) => Promise<R>;
+						}
+					).single_flight;
+					const site =
+						typeof flight === 'function'
+							? await flight('jira-site', lookUpSite)
+							: await lookUpSite();
+					cloudId = site.id;
+					token = site.token;
+				}
+
+				// Core's 401 retry calls _refreshAuth and sends what it returns as
+				// the key, so it has to come back packed like the first one.
+				if (typeof refresh === 'function') {
+					const siteId = cloudId;
+					(ctx as { _refreshAuth?: () => Promise<string> })._refreshAuth =
+						async () => packJiraOAuthKey(siteId, await refresh());
+				}
+				return packJiraOAuthKey(cloudId, token);
+			}
+
+			throw new AuthMissingError('jira', ctx.authType);
 		},
 	} satisfies InternalJiraPlugin;
 }

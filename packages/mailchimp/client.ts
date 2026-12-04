@@ -50,6 +50,7 @@ export type MailchimpOAuthMetadata = {
  */
 const OAUTH_METADATA_CACHE_MAX = 1000;
 const oauthMetadataCache = new Map<string, MailchimpOAuthMetadata>();
+const OAUTH_METADATA_TIMEOUT_MS = 30_000;
 
 export async function fetchMailchimpOAuthMetadata(
 	accessToken: string,
@@ -65,10 +66,12 @@ export async function fetchMailchimpOAuthMetadata(
 
 	const res = await fetch(MAILCHIMP_OAUTH_METADATA_URL, {
 		headers: { Authorization: `OAuth ${accessToken}` },
+		signal: AbortSignal.timeout(OAUTH_METADATA_TIMEOUT_MS),
 	});
 	if (!res.ok) {
 		throw new MailchimpAPIError(
 			`Failed to resolve Mailchimp data center (HTTP ${res.status}).`,
+			res.status === 401 ? 'unauthorized' : undefined,
 		);
 	}
 
