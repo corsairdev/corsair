@@ -2,6 +2,8 @@ import Database from 'better-sqlite3';
 import { Kysely, SqliteDialect } from 'kysely';
 import { z } from 'zod';
 import { createCorsair } from '../core';
+import { encryptDEK, generateDEK } from '../core/auth/encryption';
+import { loadAccountDek, openJson } from '../db/data-at-rest';
 import type { CorsairKyselyDatabase } from '../db/kysely/database';
 import { SqliteDatePlugin } from '../db/kysely/sqlite-date-plugin';
 import { setupCorsair } from '../setup';
@@ -74,7 +76,13 @@ function createTestDb() {
 	};
 }
 
-type Row = { updated_at: string; data: string; version: string };
+function readRows(db: Kysely<CorsairKyselyDatabase>) {
+	return db
+		.selectFrom('corsair_entities')
+		.select(['entity_id', 'updated_at', 'data'])
+		.orderBy('entity_id')
+		.execute();
+}
 
 describe.each([
 	['plain', false],
@@ -94,12 +102,7 @@ describe.each([
 			...(sealed ? { kek: KEK, encryptDataAtRest: true } : {}),
 		});
 		await setupCorsair(corsair, { silent: true });
-		const rows = async () =>
-			(await testDb.db
-				.selectFrom('corsair_entities')
-				.select(['entity_id', 'updated_at', 'data'])
-				.orderBy('entity_id')
-				.execute()) as unknown as (Row & { entity_id: string })[];
+		const rows = () => readRows(testDb.db);
 		return { corsair, rows };
 	}
 
@@ -146,5 +149,58 @@ describe.each([
 			.filter((r, i) => r.updated_at !== before[i]!.updated_at)
 			.map((r) => r.entity_id);
 		expect(moved).toEqual(['b']);
+	});
+});
+
+describe('upsertByEntityId with encryption on', () => {
+	let testDb: ReturnType<typeof createTestDb>;
+	beforeEach(() => {
+		testDb = createTestDb();
+	});
+	afterEach(() => testDb.cleanup());
+
+	const make = (encrypt: boolean) =>
+		createCorsair({
+			plugins: [notePlugin],
+			database: testDb.db,
+			...(encrypt ? { kek: KEK, encryptDataAtRest: true } : {}),
+		});
+
+	it('seals a plaintext row on an identical upsert once encryption is enabled', async () => {
+		const plain = make(false);
+		await setupCorsair(plain, { silent: true });
+		await plain.slack.db.channels.upsertByEntityId('c1', { title: 'same' });
+		const sealed = make(true);
+		await setupCorsair(sealed, { silent: true });
+		// the account's DEK was never wrapped with this KEK: start it fresh
+		await testDb.db
+			.updateTable('corsair_accounts')
+			.set({ dek: null })
+			.execute();
+		await sealed.slack.keys.issue_new_dek();
+		await sealed.slack.db.channels.upsertByEntityId('c1', { title: 'same' });
+		const [row] = await readRows(testDb.db);
+		expect(String(row!.data)).not.toContain('same');
+		expect(String(row!.data)).toContain('_corsair_enc');
+	});
+
+	it('still writes when the stored row was sealed under a different key', async () => {
+		const first = make(true);
+		await setupCorsair(first, { silent: true });
+		await first.slack.db.channels.upsertByEntityId('c1', { title: 'one' });
+		const newDek = generateDEK();
+		await testDb.db
+			.updateTable('corsair_accounts')
+			.set({ dek: await encryptDEK(newDek, KEK) })
+			.execute();
+		const second = make(true);
+		await second.slack.db.channels.upsertByEntityId('c1', { title: 'two' });
+		const [row] = await readRows(testDb.db);
+		const account = await testDb.db
+			.selectFrom('corsair_accounts')
+			.select('id')
+			.executeTakeFirstOrThrow();
+		const dek = await loadAccountDek(testDb.db, account.id, KEK);
+		expect(openJson(row!.data, dek)).toEqual({ title: 'two' });
 	});
 });
