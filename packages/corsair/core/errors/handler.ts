@@ -4,11 +4,15 @@ import type {
 	ErrorHandler,
 	RetryStrategy,
 } from './index';
+import { errorMessageForLog, summarizeForLog } from './log-summary';
 
+// Logs where the call failed and why, and a summary of its input: the full
+// input (an issue body, an email's text) is the customer's and stays out of
+// logs. See summarizeForLog for what is kept.
 const defaultErrorHandler: ErrorHandler = async (error, context) => {
 	console.error(`[corsair:${context.pluginId}:${context.operation}]`, {
-		error: error.message,
-		input: context.input,
+		error: errorMessageForLog(String(error?.message ?? error)),
+		input: summarizeForLog(context.input),
 	});
 	return {
 		maxRetries: 0,
