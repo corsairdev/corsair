@@ -95,6 +95,12 @@ export const NocrmWebhookEventSchema = z
 	.passthrough();
 export type NocrmWebhookEvent = z.infer<typeof NocrmWebhookEventSchema>;
 
+/** The body as delivered, before the handler unwraps it. */
+export const NocrmWebhookDeliverySchema = z
+	.object({ webhook_event: NocrmWebhookEventSchema })
+	.passthrough();
+export type NocrmWebhookDelivery = z.infer<typeof NocrmWebhookDeliverySchema>;
+
 type AnyRequest = {
 	body?: unknown;
 	payload?: unknown;
@@ -173,7 +179,7 @@ export function verifyNocrmSignature(
 
 function webhookFor(
 	event: EventName,
-): CorsairWebhook<NocrmContext, NocrmWebhookEvent, NocrmWebhookEvent> {
+): CorsairWebhook<NocrmContext, NocrmWebhookDelivery, NocrmWebhookEvent> {
 	return {
 		match: (request) => eventOf(request) === event,
 		handler: async (ctx, request) => {
@@ -244,7 +250,7 @@ export const nocrmWebhookSchemas = Object.fromEntries(
 		path,
 		{
 			description: `${DESCRIPTIONS[path]} noCRM event ${NOCRM_WEBHOOK_EVENTS[path]}.`,
-			payload: NocrmWebhookEventSchema,
+			payload: NocrmWebhookDeliverySchema,
 			response: NocrmWebhookEventSchema,
 		},
 	]),
@@ -252,7 +258,7 @@ export const nocrmWebhookSchemas = Object.fromEntries(
 	WebhookPath,
 	{
 		description: string;
-		payload: typeof NocrmWebhookEventSchema;
+		payload: typeof NocrmWebhookDeliverySchema;
 		response: typeof NocrmWebhookEventSchema;
 	}
 >;

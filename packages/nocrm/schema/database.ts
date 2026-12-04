@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
-// Lead descriptions, contact emails, phone numbers, names and comments are
-// not stored: only ids and pipeline state that identify no person.
+// Stored: ids, pipeline state, and the titles and names of leads, client
+// folders, prospecting lists and teams (usually company or team names), so
+// rows can be found by name. Not stored: lead descriptions, contact emails,
+// phone numbers, people's names and comments.
 
 export const LeadEntity = z.object({
 	id: z.string().min(1),

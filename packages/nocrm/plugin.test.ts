@@ -50,6 +50,9 @@ describe('nocrm plugin', () => {
 			'teams.delete',
 			'prospects.delete',
 			'webhooks.disable',
+			'leads.assign',
+			'prospectingLists.assign',
+			'leads.assignRoundRobin',
 		])
 			expect(meta[name]?.riskLevel).toBe('destructive');
 		// The simplified API changes state with GET: those are not reads.

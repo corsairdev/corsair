@@ -321,4 +321,55 @@ describe('runOperation', () => {
 		expect(error.url).toBe('https://acme.nocrm.io/api/v2/leads/{id}');
 		expect(JSON.stringify(error)).not.toContain('person@example.com');
 	});
+
+	it('accepts blank (null) cells in prospect rows, in place', async () => {
+		mockRequest.mockResolvedValue([
+			{ id: 1, content: ['Acme', null, 'x@example.com'], spreadsheet_id: 2 },
+		]);
+		const { ctx } = context();
+		const rows = await runOperation(ctx, 'prospects.find', {
+			fieldKey: 'Company',
+			fieldValue: 'Acme',
+		});
+		expect(rows[0]?.content).toEqual(['Acme', null, 'x@example.com']);
+		expect(sent().options.query).toEqual({
+			field_key: 'Company',
+			field_value: 'Acme',
+		});
+		await expect(runOperation(ctx, 'prospects.find', {})).rejects.toThrow(
+			/email, or fieldKey with fieldValue/,
+		);
+	});
+
+	it('takes the documented role and numeric weights', async () => {
+		const { ctx } = context();
+		mockRequest.mockResolvedValue([]);
+		await runOperation(ctx, 'users.list', { role: 'non-admin' });
+		expect(sent().options.query).toEqual({ role: 'non-admin' });
+		await expect(
+			runOperation(ctx, 'leads.assignWeightedRoundRobin', {
+				leadId: 1,
+				increment: 1,
+				weightConfiguration: { '42': 'heavy' } as never,
+			}),
+		).rejects.toThrow();
+	});
+
+	it("stores a prospecting list's owner from user.id", async () => {
+		mockRequest.mockResolvedValue({
+			id: 348410,
+			title: 'List',
+			user: { id: 261909, email: 'owner@example.com' },
+		});
+		const { ctx, db } = context();
+		await runOperation(ctx, 'prospectingLists.get', { id: 348410 });
+		expect(db.prospectingLists.upsertByEntityId).toHaveBeenCalledWith(
+			'348410',
+			{
+				id: '348410',
+				title: 'List',
+				userId: '261909',
+			},
+		);
+	});
 });

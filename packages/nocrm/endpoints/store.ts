@@ -48,7 +48,8 @@ const ROWS = {
 		ProspectingListEntity.safeParse({
 			id: text(r.id),
 			title: text(r.title),
-			userId: text(r.user_id),
+			// The owner comes as user: {id, ...}; only its id is kept.
+			userId: text((r.user as Row | null | undefined)?.id) ?? text(r.user_id),
 			updatedAt: text(r.updated_at),
 		}),
 	teams: (r: Row) =>

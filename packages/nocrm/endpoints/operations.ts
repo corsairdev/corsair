@@ -181,7 +181,7 @@ const S0d90381f = z
 		position: z.unknown().nullish(),
 	})
 	.passthrough();
-const Sa4813299 = z
+const Sffb1d3b9 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -204,7 +204,7 @@ const Sa4813299 = z
 		closed_at: z.unknown().nullish(),
 		description: z.string().nullish(),
 		html_description: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		created_from: z.string().nullish(),
 		attachment_count: num.nullish(),
 		created_by_id: num.nullish(),
@@ -244,10 +244,10 @@ const S73e11591 = z
 		Department: z.string().nullish(),
 	})
 	.passthrough();
-const S28ce13a4 = z
+const Sff28eaf4 = z
 	.object({
 		first_contact_email: z.string().nullish(),
-		all_contact_emails: z.array(z.string()).nullish(),
+		all_contact_emails: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		fields: S9ace1348.nullish(),
 		fields_by_name: S73e11591.nullish(),
@@ -262,7 +262,7 @@ const S28ce13a4 = z
 		follow_ups: z.array(z.unknown()).nullish(),
 	})
 	.passthrough();
-const S79534c60 = z
+const S6eb82631 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -291,7 +291,7 @@ const S79534c60 = z
 		closed_at: z.unknown().nullish(),
 		description: z.string().nullish(),
 		html_description: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		created_from: z.string().nullish(),
 		created_by_id: num.nullish(),
 		user_id: num.nullish(),
@@ -299,7 +299,7 @@ const S79534c60 = z
 		client_folder_id: z.unknown().nullish(),
 		client_folder_name: z.unknown().nullish(),
 		attachment_count: num.nullish(),
-		extended_info: S28ce13a4.nullish(),
+		extended_info: Sff28eaf4.nullish(),
 	})
 	.passthrough();
 const Sb237f0a3 = z
@@ -330,10 +330,10 @@ const Sb8400a9c = z
 		extended_info: S00d812ef.nullish(),
 	})
 	.passthrough();
-const Se24fc647 = z
+const Sae9324b4 = z
 	.object({
 		first_contact_email: z.string().nullish(),
-		all_contact_emails: z.array(z.string()).nullish(),
+		all_contact_emails: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		fields: S9ace1348.nullish(),
 		fields_by_name: S73e11591.nullish(),
@@ -348,7 +348,7 @@ const Se24fc647 = z
 		follow_ups: z.array(z.unknown()).nullish(),
 	})
 	.passthrough();
-const S5535221e = z
+const S224d1c50 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -377,7 +377,7 @@ const S5535221e = z
 		closed_at: z.unknown().nullish(),
 		description: z.string().nullish(),
 		html_description: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		created_from: z.string().nullish(),
 		created_by_id: num.nullish(),
 		user_id: num.nullish(),
@@ -385,13 +385,13 @@ const S5535221e = z
 		client_folder_id: num.nullish(),
 		client_folder_name: z.string().nullish(),
 		attachment_count: num.nullish(),
-		extended_info: Se24fc647.nullish(),
+		extended_info: Sae9324b4.nullish(),
 	})
 	.passthrough();
-const S51d35546 = z
+const S44b6bf40 = z
 	.object({
 		first_contact_email: z.string().nullish(),
-		all_contact_emails: z.array(z.string()).nullish(),
+		all_contact_emails: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		fields: S9ace1348.nullish(),
 		fields_by_name: S73e11591.nullish(),
@@ -406,7 +406,7 @@ const S51d35546 = z
 		follow_ups: z.array(z.unknown()).nullish(),
 	})
 	.passthrough();
-const S8bba9f0b = z
+const Se84f72f9 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -435,7 +435,7 @@ const S8bba9f0b = z
 		closed_at: z.unknown().nullish(),
 		description: z.string().nullish(),
 		html_description: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		created_from: z.string().nullish(),
 		created_by_id: num.nullish(),
 		user_id: num.nullish(),
@@ -443,10 +443,10 @@ const S8bba9f0b = z
 		client_folder_id: num.nullish(),
 		client_folder_name: z.string().nullish(),
 		attachment_count: num.nullish(),
-		extended_info: S51d35546.nullish(),
+		extended_info: S44b6bf40.nullish(),
 	})
 	.passthrough();
-const S7f635fad = z
+const Sed65caa9 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -473,7 +473,7 @@ const S7f635fad = z
 		closed_at: z.unknown().nullish(),
 		description: z.string().nullish(),
 		html_description: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		created_from: z.string().nullish(),
 		attachment_count: num.nullish(),
 		created_by_id: z.unknown().nullish(),
@@ -546,7 +546,7 @@ const S6750a74f = z
 		is_outcome: z.boolean().nullish(),
 	})
 	.passthrough();
-const Se5132076 = z
+const S088c7adb = z
 	.object({
 		id: num.nullish(),
 		parent_item: z.record(z.string(), z.unknown()).nullish(),
@@ -557,7 +557,7 @@ const Se5132076 = z
 		bcc: z.string().nullish(),
 		subject: z.string().nullish(),
 		content: z.string().nullish(),
-		threaded_content: z.array(z.string()).nullish(),
+		threaded_content: z.array(z.string().nullable()).nullish(),
 		has_more_content: z.boolean().nullish(),
 		sent_at: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -569,10 +569,10 @@ const Se5132076 = z
 		user: z.record(z.string(), z.unknown()).nullish(),
 	})
 	.passthrough();
-const S84e31968 = z
-	.object({ type: z.string().nullish(), email: Se5132076.nullish() })
+const Sec66daf7 = z
+	.object({ type: z.string().nullish(), email: S088c7adb.nullish() })
 	.passthrough();
-const S8a5f8b76 = z
+const S2715b153 = z
 	.object({
 		id: num.nullish(),
 		content: z.string().nullish(),
@@ -586,7 +586,7 @@ const S8a5f8b76 = z
 		reactions: z.array(z.unknown()).nullish(),
 		user: S80eb7bdc.nullish(),
 		activity: S6750a74f.nullish(),
-		action_item: S84e31968.nullish(),
+		action_item: Sec66daf7.nullish(),
 	})
 	.passthrough();
 const Sb0f1e092 = z
@@ -620,10 +620,10 @@ const S0800a79b = z
 		activity: S6750a74f.nullish(),
 	})
 	.passthrough();
-const S77e760c3 = z
+const S1982b297 = z
 	.object({
 		first_contact_email: z.string().nullish(),
-		all_contact_emails: z.array(z.string()).nullish(),
+		all_contact_emails: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		fields: z.record(z.string(), z.unknown()).nullish(),
 		fields_by_name: z.record(z.string(), z.unknown()).nullish(),
@@ -638,7 +638,7 @@ const S77e760c3 = z
 		follow_ups: z.array(z.unknown()).nullish(),
 	})
 	.passthrough();
-const S5b0dc008 = z
+const Sc9da370f = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -667,7 +667,7 @@ const S5b0dc008 = z
 		closed_at: z.unknown().nullish(),
 		description: z.string().nullish(),
 		html_description: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		created_from: z.string().nullish(),
 		created_by_id: num.nullish(),
 		user_id: num.nullish(),
@@ -675,13 +675,13 @@ const S5b0dc008 = z
 		client_folder_id: num.nullish(),
 		client_folder_name: z.string().nullish(),
 		attachment_count: num.nullish(),
-		extended_info: S77e760c3.nullish(),
+		extended_info: S1982b297.nullish(),
 	})
 	.passthrough();
-const S87cb65e0 = z
+const S011e1520 = z
 	.object({
-		lead: S5b0dc008.nullish(),
-		matches: z.array(z.array(z.string())).nullish(),
+		lead: Sc9da370f.nullish(),
+		matches: z.array(z.array(z.string().nullable()).nullable()).nullish(),
 	})
 	.passthrough();
 const S83bcfeaa = z
@@ -704,13 +704,13 @@ const S3f3bf987 = z
 	})
 	.passthrough();
 const S65de4516 = z.object({ message: z.string().nullish() }).passthrough();
-const Sfb740eee = z
+const S8444ddcf = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
 		status: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		tasks_count: num.nullish(),
 		tasks_done_count: num.nullish(),
 		next_action_at: z.string().nullish(),
@@ -734,13 +734,13 @@ const S95c04856 = z
 		updated_at: z.string().nullish(),
 	})
 	.passthrough();
-const S4f2f8c52 = z
+const S9509f975 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
 		status: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		tasks_count: num.nullish(),
 		tasks_done_count: num.nullish(),
 		next_action_at: z.string().nullish(),
@@ -751,17 +751,17 @@ const S4f2f8c52 = z
 		tasks: z.array(S95c04856).nullish(),
 	})
 	.passthrough();
-const Sf5b6c5af = z
+const S022ee6d5 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
 		column_count: num.nullish(),
-		column_names: z.array(z.string()).nullish(),
+		column_names: z.array(z.string().nullable()).nullish(),
 		privacy: num.nullish(),
 		updated_at: z.string().nullish(),
 		created_at: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		is_archived: z.boolean().nullish(),
 		to_qualify_row_count: num.nullish(),
@@ -769,77 +769,77 @@ const Sf5b6c5af = z
 		user: S80eb7bdc.nullish(),
 	})
 	.passthrough();
-const See4793a8 = z
+const Sb8230b66 = z
 	.object({
 		id: num.nullish(),
 		lead_id: z.unknown().nullish(),
 		is_active: z.boolean().nullish(),
-		content: z.array(z.string()).nullish(),
+		content: z.array(z.string().nullable()).nullish(),
 	})
 	.passthrough();
-const Sa7ff8e67 = z
+const Sb18b3443 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
-		column_names: z.array(z.string()).nullish(),
+		column_names: z.array(z.string().nullable()).nullish(),
 		privacy: num.nullish(),
 		updated_at: z.string().nullish(),
 		created_at: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		is_archived: z.boolean().nullish(),
 		user: S80eb7bdc.nullish(),
-		spreadsheet_rows: z.array(See4793a8).nullish(),
+		spreadsheet_rows: z.array(Sb8230b66).nullish(),
 	})
 	.passthrough();
-const S2b86322e = z
+const Sfc618c17 = z
 	.object({
 		id: num.nullish(),
 		lead_id: num.nullish(),
 		is_active: z.boolean().nullish(),
-		content: z.array(z.string()).nullish(),
+		content: z.array(z.string().nullable()).nullish(),
 		comment_count: num.nullish(),
 	})
 	.passthrough();
-const S249e18c7 = z
+const S7e98d1a0 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
-		column_names: z.array(z.string()).nullish(),
+		column_names: z.array(z.string().nullable()).nullish(),
 		privacy: num.nullish(),
 		updated_at: z.string().nullish(),
 		created_at: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		user: S80eb7bdc.nullish(),
-		spreadsheet_rows: z.array(S2b86322e).nullish(),
+		spreadsheet_rows: z.array(Sfc618c17).nullish(),
 		is_archived: z.boolean().nullish(),
 	})
 	.passthrough();
-const S93fdb411 = z
+const S3c6b5116 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
 		column_count: num.nullish(),
-		column_names: z.array(z.string()).nullish(),
+		column_names: z.array(z.string().nullable()).nullish(),
 		privacy: num.nullish(),
 		updated_at: z.string().nullish(),
 		created_at: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		is_archived: z.boolean().nullish(),
 		user: S80eb7bdc.nullish(),
 	})
 	.passthrough();
-const Sf7e48d4c = z
+const S7c57185b = z
 	.object({
 		id: num.nullish(),
 		lead_id: z.unknown().nullish(),
 		is_active: z.boolean().nullish(),
-		content: z.array(z.string()).nullish(),
+		content: z.array(z.string().nullable()).nullish(),
 		spreadsheet_id: num.nullish(),
 	})
 	.passthrough();
@@ -966,7 +966,7 @@ const S192ea0b5 = z
 		email: z.string().nullish(),
 	})
 	.passthrough();
-const S289fba28 = z
+const Sba8a2811 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -982,10 +982,10 @@ const S289fba28 = z
 		starred: z.boolean().nullish(),
 		status: z.string().nullish(),
 		step: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		contact_email: z.string().nullish(),
 		first_contact_email: z.string().nullish(),
-		all_contact_emails: z.array(z.string()).nullish(),
+		all_contact_emails: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		fields: S5af41951.nullish(),
 		comment_count: num.nullish(),
@@ -995,7 +995,7 @@ const S289fba28 = z
 		client_folder: z.unknown().nullish(),
 	})
 	.passthrough();
-const Sfba939ca = z
+const S99f4830d = z
 	.object({
 		id: num.nullish(),
 		event: z.string().nullish(),
@@ -1003,7 +1003,7 @@ const Sfba939ca = z
 		has_succeeded: z.boolean().nullish(),
 		try_count: num.nullish(),
 		last_returned_code: num.nullish(),
-		data: S289fba28.nullish(),
+		data: Sba8a2811.nullish(),
 	})
 	.passthrough();
 const S09007bfd = z
@@ -1030,7 +1030,7 @@ const S9748305b = z
 		created_at: z.string().nullish(),
 	})
 	.passthrough();
-const S88b3c2e0 = z
+const S79209017 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -1046,9 +1046,9 @@ const S88b3c2e0 = z
 		starred: z.unknown().nullish(),
 		status: z.string().nullish(),
 		step: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		first_contact_email: z.string().nullish(),
-		all_contact_emails: z.array(z.string()).nullish(),
+		all_contact_emails: z.array(z.string().nullable()).nullish(),
 		permalink: z.string().nullish(),
 		fields: S09007bfd.nullish(),
 		comment_count: num.nullish(),
@@ -1058,7 +1058,7 @@ const S88b3c2e0 = z
 		client_folder: S9748305b.nullish(),
 	})
 	.passthrough();
-const S0d6190f2 = z
+const S1eeb6141 = z
 	.object({
 		id: num.nullish(),
 		event: z.string().nullish(),
@@ -1066,12 +1066,12 @@ const S0d6190f2 = z
 		has_succeeded: z.boolean().nullish(),
 		try_count: num.nullish(),
 		last_returned_code: num.nullish(),
-		data: S88b3c2e0.nullish(),
+		data: S79209017.nullish(),
 	})
 	.passthrough();
-const S4cebd2ac = z
+const S7395dd3a = z
 	.object({
-		all_contact_emails: z.array(z.string()).nullish(),
+		all_contact_emails: z.array(z.string().nullable()).nullish(),
 		first_contact_email: z.string().nullish(),
 		permalink: z.string().nullish(),
 		fields: S9ace1348.nullish(),
@@ -1088,7 +1088,7 @@ const S4cebd2ac = z
 		attachments: z.array(z.unknown()).nullish(),
 	})
 	.passthrough();
-const S66586c2b = z
+const S507635f1 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -1124,10 +1124,10 @@ const S66586c2b = z
 		client_folder_name: z.unknown().nullish(),
 		comment_count: num.nullish(),
 		attachment_count: num.nullish(),
-		extended_info: S4cebd2ac.nullish(),
+		extended_info: S7395dd3a.nullish(),
 	})
 	.passthrough();
-const S59a5c40c = z
+const S6ee55083 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -1163,10 +1163,10 @@ const S59a5c40c = z
 		client_folder_name: z.unknown().nullish(),
 		comment_count: num.nullish(),
 		attachment_count: num.nullish(),
-		extended_info: S4cebd2ac.nullish(),
+		extended_info: S7395dd3a.nullish(),
 	})
 	.passthrough();
-const S17e62f05 = z
+const S7c7c07a6 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -1202,10 +1202,10 @@ const S17e62f05 = z
 		client_folder_name: z.unknown().nullish(),
 		comment_count: num.nullish(),
 		attachment_count: num.nullish(),
-		extended_info: S4cebd2ac.nullish(),
+		extended_info: S7395dd3a.nullish(),
 	})
 	.passthrough();
-const S67734a14 = z
+const Sc7d1323f = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -1232,7 +1232,7 @@ const S67734a14 = z
 		closed_at: z.unknown().nullish(),
 		description: z.string().nullish(),
 		html_description: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
+		tags: z.array(z.string().nullable()).nullish(),
 		created_from: z.string().nullish(),
 		created_by_id: num.nullish(),
 		user_id: num.nullish(),
@@ -1241,7 +1241,7 @@ const S67734a14 = z
 		client_folder_name: z.unknown().nullish(),
 		comment_count: num.nullish(),
 		attachment_count: num.nullish(),
-		extended_info: S4cebd2ac.nullish(),
+		extended_info: S7395dd3a.nullish(),
 	})
 	.passthrough();
 const S62d127c7 = z
@@ -1258,7 +1258,7 @@ const S62d127c7 = z
 		user: S80eb7bdc.nullish(),
 	})
 	.passthrough();
-const Sc3268389 = z
+const Sc2e19b56 = z
 	.object({
 		id: num.nullish(),
 		title: z.string().nullish(),
@@ -1294,7 +1294,7 @@ const Sc3268389 = z
 		client_folder_name: z.unknown().nullish(),
 		comment_count: num.nullish(),
 		attachment_count: num.nullish(),
-		extended_info: S4cebd2ac.nullish(),
+		extended_info: S7395dd3a.nullish(),
 	})
 	.passthrough();
 
@@ -2112,7 +2112,7 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: z.array(Sa4813299),
+		output: z.array(Sffb1d3b9),
 	},
 	'leads.create': {
 		method: 'POST',
@@ -2209,7 +2209,7 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: S79534c60,
+		output: S6eb82631,
 	},
 	'leads.duplicate': {
 		method: 'POST',
@@ -2245,7 +2245,7 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: S79534c60,
+		output: S6eb82631,
 	},
 	'leads.get': {
 		method: 'GET',
@@ -2266,7 +2266,7 @@ export const NOCRM_OPERATIONS = {
 		input: z.object({
 			id: z.number().int().describe("Lead's id. The identifier of the lead."),
 		}),
-		output: S5535221e,
+		output: S224d1c50,
 	},
 	'leads.update': {
 		method: 'PUT',
@@ -2550,15 +2550,15 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: S8bba9f0b,
+		output: Se84f72f9,
 	},
 	'leads.assign': {
 		method: 'POST',
 		path: '/api/v2/leads/{id}/assign',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		title: 'Assign a lead',
 		description:
-			'Assign a lead to a collaborator. The user will be notified by email of the assignment if the preference to receive notifications is checked.',
+			'Assign a lead to a collaborator. The user will be notified by email of the assignment if the preference to receive notifications is checked. noCRM emails the new owner when their assignment notifications are on.',
 		params: [
 			{
 				name: 'id',
@@ -2584,7 +2584,7 @@ export const NOCRM_OPERATIONS = {
 				"Lead's user id or email. The new user id or user email of the lead. This update corresponds to assign the lead to a new user.",
 			),
 		}),
-		output: S5535221e,
+		output: S224d1c50,
 	},
 	'leads.listUnassigned': {
 		method: 'GET',
@@ -2613,7 +2613,7 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: z.array(S7f635fad),
+		output: z.array(Sed65caa9),
 	},
 	'leads.addToClient': {
 		method: 'POST',
@@ -2646,7 +2646,7 @@ export const NOCRM_OPERATIONS = {
 				.int()
 				.describe("Client folder's id. The identifier of a client folder"),
 		}),
-		output: S5535221e,
+		output: S224d1c50,
 	},
 	'leads.getBusinessCard': {
 		method: 'GET',
@@ -2873,7 +2873,7 @@ export const NOCRM_OPERATIONS = {
 				.min(1)
 				.describe("Comma separated lead's ids."),
 		}),
-		output: z.array(num),
+		output: z.array(num.nullable()),
 	},
 	'leadComments.list': {
 		method: 'GET',
@@ -2914,7 +2914,7 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: z.array(S8a5f8b76),
+		output: z.array(S2715b153),
 	},
 	'leadComments.create': {
 		method: 'POST',
@@ -3119,7 +3119,7 @@ export const NOCRM_OPERATIONS = {
 				.int()
 				.describe("Lead's id. The identifier of the lead."),
 		}),
-		output: z.array(S87cb65e0),
+		output: z.array(S011e1520),
 	},
 	'leadAttachments.list': {
 		method: 'GET',
@@ -3509,7 +3509,7 @@ export const NOCRM_OPERATIONS = {
 			.refine((v) => v.leadId !== undefined || v.userId !== undefined, {
 				message: 'Give leadId or userId',
 			}),
-		output: z.array(Sfb740eee),
+		output: z.array(S8444ddcf),
 	},
 	'postSalesTasks.createFromTemplate': {
 		method: 'POST',
@@ -3545,7 +3545,7 @@ export const NOCRM_OPERATIONS = {
 				.int()
 				.describe('The identifier of the post-sales process template.'),
 		}),
-		output: S4f2f8c52,
+		output: S9509f975,
 	},
 	'postSalesTasks.updateTask': {
 		method: 'PUT',
@@ -3727,7 +3727,7 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: z.array(Sf5b6c5af),
+		output: z.array(S022ee6d5),
 	},
 	'prospectingLists.create': {
 		method: 'POST',
@@ -3825,7 +3825,7 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: Sa7ff8e67,
+		output: Sb18b3443,
 	},
 	'prospectingLists.get': {
 		method: 'GET',
@@ -3846,15 +3846,15 @@ export const NOCRM_OPERATIONS = {
 		input: z.object({
 			id: z.number().int().describe("Prospecting list's identifier."),
 		}),
-		output: S249e18c7,
+		output: S7e98d1a0,
 	},
 	'prospectingLists.assign': {
 		method: 'PUT',
 		path: '/api/v2/spreadsheets/{id}/assign',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		title: 'Assign a prospecting list',
 		description:
-			'Assign a prospecting list to a collaborator. The user will be notified by email of the assignment if the preference to receive notifications is checked.',
+			'Assign a prospecting list to a collaborator. The user will be notified by email of the assignment if the preference to receive notifications is checked. noCRM emails the new owner when their assignment notifications are on.',
 		params: [
 			{
 				name: 'id',
@@ -3880,7 +3880,7 @@ export const NOCRM_OPERATIONS = {
 				"Prospecting list's user id or email. The new user id or user email of the prospecting list. This update corresponds to assign the prospecting list to a new user.",
 			),
 		}),
-		output: S93fdb411,
+		output: S3c6b5116,
 	},
 	'prospectingLists.comment': {
 		method: 'POST',
@@ -3965,7 +3965,7 @@ export const NOCRM_OPERATIONS = {
 				key: 'email',
 				in: 'query',
 				type: 'string',
-				required: true,
+				required: false,
 				description: 'Email address in the column of the prospect.',
 			},
 			{
@@ -3987,24 +3987,32 @@ export const NOCRM_OPERATIONS = {
 					'Field value corresponding to the field_key parameter. Return the prospects containing this value in the field_key. It has to be used with the field_key parameter',
 			},
 		],
-		input: z.object({
-			email: z
-				.string()
-				.describe('Email address in the column of the prospect.'),
-			fieldKey: z
-				.string()
-				.describe(
-					'Field name entered as column for the prospect. It has to be used with the field_value parameter.',
-				)
-				.optional(),
-			fieldValue: z
-				.string()
-				.describe(
-					'Field value corresponding to the field_key parameter. Return the prospects containing this value in the field_key. It has to be used with the field_key parameter',
-				)
-				.optional(),
-		}),
-		output: z.array(Sf7e48d4c),
+		input: z
+			.object({
+				email: z
+					.string()
+					.describe('Email address in the column of the prospect.')
+					.optional(),
+				fieldKey: z
+					.string()
+					.describe(
+						'Field name entered as column for the prospect. It has to be used with the field_value parameter.',
+					)
+					.optional(),
+				fieldValue: z
+					.string()
+					.describe(
+						'Field value corresponding to the field_key parameter. Return the prospects containing this value in the field_key. It has to be used with the field_key parameter',
+					)
+					.optional(),
+			})
+			.refine(
+				(v) =>
+					v.email !== undefined ||
+					(v.fieldKey !== undefined && v.fieldValue !== undefined),
+				{ message: 'Give email, or fieldKey with fieldValue' },
+			),
+		output: z.array(S7c57185b),
 	},
 	'prospects.comment': {
 		method: 'POST',
@@ -4367,7 +4375,7 @@ export const NOCRM_OPERATIONS = {
 					'Content of the prospects as a json string corresponding of an array of an array of data.',
 				),
 		}),
-		output: z.array(See4793a8),
+		output: z.array(Sb8230b66),
 	},
 	'prospects.update': {
 		method: 'PUT',
@@ -4414,7 +4422,7 @@ export const NOCRM_OPERATIONS = {
 					'Content of the prospect as a json string corresponding of an array of data.',
 				),
 		}),
-		output: See4793a8,
+		output: Sb8230b66,
 	},
 	'prospects.updateFields': {
 		method: 'PUT',
@@ -4461,7 +4469,7 @@ export const NOCRM_OPERATIONS = {
 					"Fields to update on the prospect, as a JSON hash turned into a string. Each key corresponding to a column's name of the prospecting list.",
 				),
 		}),
-		output: See4793a8,
+		output: Sb8230b66,
 	},
 	'prospects.createLead': {
 		method: 'POST',
@@ -4495,7 +4503,7 @@ export const NOCRM_OPERATIONS = {
 				.describe("Prospecting list's identifier."),
 			id: z.number().int().describe("Prospect's identifier."),
 		}),
-		output: S79534c60,
+		output: S6eb82631,
 	},
 	'prospects.delete': {
 		method: 'DELETE',
@@ -4552,7 +4560,7 @@ export const NOCRM_OPERATIONS = {
 				.string()
 				.describe('The phone number which has been called from a prospect.'),
 		}),
-		output: z.array(Sf7e48d4c),
+		output: z.array(S7c57185b),
 	},
 	'users.list': {
 		method: 'GET',
@@ -4613,7 +4621,7 @@ export const NOCRM_OPERATIONS = {
 				in: 'query',
 				type: 'string',
 				required: false,
-				enum: ['all', 'admin', 'non'],
+				enum: ['all', 'admin', 'non-admin'],
 				default: 'all',
 				description:
 					'The role of the users to return, one of all, admin, non-admin',
@@ -4645,7 +4653,7 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 			role: z
-				.enum(['all', 'admin', 'non'])
+				.enum(['all', 'admin', 'non-admin'])
 				.describe(
 					'The role of the users to return, one of all, admin, non-admin Default: all.',
 				)
@@ -5121,7 +5129,7 @@ export const NOCRM_OPERATIONS = {
 			'Return the list of all events already sent, going back up to 10 days. This request is only available for admin users.',
 		params: [],
 		input: z.object({}),
-		output: z.array(Sfba939ca),
+		output: z.array(S99f4830d),
 	},
 	'webhookEvents.get': {
 		method: 'GET',
@@ -5143,7 +5151,7 @@ export const NOCRM_OPERATIONS = {
 		input: z.object({
 			id: z.number().int().describe('The id of the webhook event'),
 		}),
-		output: S0d6190f2,
+		output: S1eeb6141,
 	},
 	'leads.setStandby': {
 		method: 'GET',
@@ -5193,7 +5201,7 @@ export const NOCRM_OPERATIONS = {
 				.describe('Activity identifier to set on the reminder.')
 				.optional(),
 		}),
-		output: S66586c2b,
+		output: S507635f1,
 	},
 	'leads.markWon': {
 		method: 'GET',
@@ -5227,7 +5235,7 @@ export const NOCRM_OPERATIONS = {
 				.describe("Lead's id. The identifier of the lead."),
 			amount: z.number().describe('Amount of the won lead.').optional(),
 		}),
-		output: S59a5c40c,
+		output: S6ee55083,
 	},
 	'leads.markCancelled': {
 		method: 'GET',
@@ -5251,7 +5259,7 @@ export const NOCRM_OPERATIONS = {
 				.int()
 				.describe("Lead's id. The identifier of the lead."),
 		}),
-		output: S59a5c40c,
+		output: S6ee55083,
 	},
 	'leads.markLost': {
 		method: 'GET',
@@ -5275,7 +5283,7 @@ export const NOCRM_OPERATIONS = {
 				.int()
 				.describe("Lead's id. The identifier of the lead."),
 		}),
-		output: S59a5c40c,
+		output: S6ee55083,
 	},
 	'leads.markTodo': {
 		method: 'GET',
@@ -5299,15 +5307,15 @@ export const NOCRM_OPERATIONS = {
 				.int()
 				.describe("Lead's id. The identifier of the lead."),
 		}),
-		output: S59a5c40c,
+		output: S6ee55083,
 	},
 	'leads.assignRandom': {
 		method: 'GET',
 		path: '/api/simple/leads/{lead_id}/assign/random',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		title: 'Assign lead randomly to a user',
 		description:
-			'Assign the lead randomly to any user of the account. An option is possible to assign a lead to any user excluding the administrators',
+			'Assign the lead randomly to any user of the account. An option is possible to assign a lead to any user excluding the administrators noCRM emails the new owner when their assignment notifications are on.',
 		params: [
 			{
 				name: 'lead_id',
@@ -5340,15 +5348,15 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: S17e62f05,
+		output: S7c7c07a6,
 	},
 	'leads.assignRandomInTeam': {
 		method: 'GET',
 		path: '/api/simple/leads/{lead_id}/assign/random_in_a_team',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		title: 'Assign lead randomly to a user in a team',
 		description:
-			'Assign the lead randomly to another user inside the specified team.',
+			'Assign the lead randomly to another user inside the specified team. noCRM emails the new owner when their assignment notifications are on.',
 		params: [
 			{
 				name: 'lead_id',
@@ -5390,15 +5398,15 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: S17e62f05,
+		output: S7c7c07a6,
 	},
 	'leads.assignRoundRobin': {
 		method: 'GET',
 		path: '/api/simple/leads/{lead_id}/assign/round_robin',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		title: 'Assign lead with a round robin pattern',
 		description:
-			'Assign the lead to any user with an equal repartition between the users.',
+			'Assign the lead to any user with an equal repartition between the users. noCRM emails the new owner when their assignment notifications are on.',
 		params: [
 			{
 				name: 'lead_id',
@@ -5478,15 +5486,15 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: S17e62f05,
+		output: S7c7c07a6,
 	},
 	'leads.assignWeightedRoundRobin': {
 		method: 'GET',
 		path: '/api/simple/leads/{lead_id}/assign/weighted_round_robin',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		title: 'Assign lead with a weighted round robin pattern',
 		description:
-			"Assigns the lead to a user based on a weighted distribution, where each user's assignment probability is determined by their configured weight.",
+			"Assigns the lead to a user based on a weighted distribution, where each user's assignment probability is determined by their configured weight. noCRM emails the new owner when their assignment notifications are on.",
 		params: [
 			{
 				name: 'lead_id',
@@ -5557,7 +5565,7 @@ export const NOCRM_OPERATIONS = {
 					'The value of the increment counter that tracks the number of leads assigned thus far.',
 				),
 			weightConfiguration: z
-				.record(z.string(), z.unknown())
+				.record(z.string(), z.number().nonnegative())
 				.describe(
 					'JSON where each key is a user ID and each value is a numeric weight that determines how frequently that user should be assigned.',
 				),
@@ -5580,7 +5588,7 @@ export const NOCRM_OPERATIONS = {
 				)
 				.optional(),
 		}),
-		output: S17e62f05,
+		output: S7c7c07a6,
 	},
 	'leads.nextStep': {
 		method: 'GET',
@@ -5605,7 +5613,7 @@ export const NOCRM_OPERATIONS = {
 				.int()
 				.describe("Lead's id. The identifier of the lead."),
 		}),
-		output: S17e62f05,
+		output: S7c7c07a6,
 	},
 	'leads.moveToStep': {
 		method: 'GET',
@@ -5638,7 +5646,7 @@ export const NOCRM_OPERATIONS = {
 				.describe("Lead's id. The identifier of the lead."),
 			stepId: z.number().int().describe("Step's identifier."),
 		}),
-		output: S17e62f05,
+		output: S7c7c07a6,
 	},
 	'leads.addTag': {
 		method: 'GET',
@@ -5671,7 +5679,7 @@ export const NOCRM_OPERATIONS = {
 				.describe("Lead's id. The identifier of the lead."),
 			tag: z.string().describe('The tag to add to the lead.'),
 		}),
-		output: S67734a14,
+		output: Sc7d1323f,
 	},
 	'leads.sendEmail': {
 		method: 'GET',
@@ -5848,7 +5856,7 @@ export const NOCRM_OPERATIONS = {
 			field: z.string().describe("Field's name to update."),
 			value: z.string().describe('New value of the field.'),
 		}),
-		output: Sc3268389,
+		output: Sc2e19b56,
 	},
 	'leads.appendToDescription': {
 		method: 'GET',
@@ -5883,7 +5891,7 @@ export const NOCRM_OPERATIONS = {
 				.string()
 				.describe("Text to append at the end of the lead's description."),
 		}),
-		output: Sc3268389,
+		output: Sc2e19b56,
 	},
 } as const satisfies Record<string, NocrmOperation>;
 
