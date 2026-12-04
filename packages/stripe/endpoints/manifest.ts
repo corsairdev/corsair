@@ -1,4 +1,4 @@
-import { definitionData, operationData } from './manifest-data';
+import { definitionData, operationData } from './generated/manifest-data';
 
 export type OpenApiSchema = {
 	$ref?: string;

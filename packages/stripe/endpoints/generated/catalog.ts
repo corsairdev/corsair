@@ -3,8 +3,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { schemaEntry } from './openapi-schema';
-import { createStripeOperation as op } from './operations';
+import { schemaEntry } from '../openapi-schema';
+import { createStripeOperation as op } from '../operations';
 export const stripeGeneratedEndpointsNested = {
 	account: {
 		get: op('account.get'),

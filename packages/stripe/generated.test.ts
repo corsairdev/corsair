@@ -11,12 +11,9 @@ import {
 	definition,
 	stripeOperation,
 	stripeOperationIds,
-} from './endpoints/generated/manifest';
-import {
-	inputSchema,
-	outputSchema,
-} from './endpoints/generated/openapi-schema';
-import { encodeStripePathValue } from './endpoints/generated/operations';
+} from './endpoints/manifest';
+import { inputSchema, outputSchema } from './endpoints/openapi-schema';
+import { encodeStripePathValue } from './endpoints/operations';
 import { errorHandlers } from './error-handlers';
 import type { StripeContext } from './index';
 import { stripe } from './index';

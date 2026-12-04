@@ -2,16 +2,16 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { asRecord, logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
-import { makeStripeApiRequest } from '../../client';
-import type { StripeContext } from '../../index';
-import type { StripeOperation } from './manifest';
-import { stripeOperation } from './manifest';
-import { inputSchema, outputSchema } from './openapi-schema';
+import { makeStripeApiRequest } from '../client';
+import type { StripeContext } from '../index';
 import type {
 	StripeOperationId,
 	StripeOperationInputs,
 	StripeOperationOutputs,
-} from './operation-types';
+} from './generated/operation-types';
+import type { StripeOperation } from './manifest';
+import { stripeOperation } from './manifest';
+import { inputSchema, outputSchema } from './openapi-schema';
 
 export type StripeOperationEndpoint<Id extends StripeOperationId> =
 	CorsairEndpoint<
