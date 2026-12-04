@@ -6,6 +6,7 @@ import {
 	MAGICPATTERNS_API_BASE,
 	MAGICPATTERNS_MCP_PATH,
 	MagicpatternsAPIError,
+	redactProviderText,
 	toTextResult,
 	tryGetStoredKey,
 } from './client';
@@ -407,6 +408,39 @@ describe('provider error text', () => {
 		expect(error.message).not.toContain('jane@acme.com');
 		expect(error.message).not.toContain('mp_abcdef123456');
 		expect(error.message).not.toContain('s3cret');
+	});
+
+	it('replaces argument values the error repeats, whatever their shape', async () => {
+		server(
+			ok({
+				isError: true,
+				content: [
+					{
+						type: 'text',
+						text: 'No such file: patients/JaneDoe/HIV-diagnosis.md. Use list_files to see this OS.',
+					},
+				],
+			}),
+		);
+		const error = (await callMagicpatternsTool(
+			'read_file',
+			{ osId: 'o', path: 'patients/JaneDoe/HIV-diagnosis.md' },
+			'mp_test',
+			false,
+		).catch(caught)) as MagicpatternsAPIError;
+		expect(error.message).toBe(
+			'No such file: [redacted]. Use list_files to see this OS.',
+		);
+	});
+
+	it('redacts a long letter-only error in linear time', () => {
+		const run = 'a'.repeat(200_000);
+		const started = Date.now();
+		expect(redactProviderText(`Bad input ${run}`)).toBe(`Bad input ${run}`);
+		expect(redactProviderText('mail jane@acme.com now')).toBe(
+			'mail [email] now',
+		);
+		expect(Date.now() - started).toBeLessThan(500);
 	});
 
 	it('redacts a JSON-RPC error message and keeps its code', async () => {

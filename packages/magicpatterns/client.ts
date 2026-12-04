@@ -113,12 +113,18 @@ export type MagicpatternsTextResult = {
 };
 
 // Magic Patterns' error text can repeat what the caller sent: a file path, a
-// URL, an address. These patterns catch what has a shape (the same rules as
-// core's redactText, which plugins can't import, plus `mp_` keys); the
-// sentence around them stays, so the error handlers still match it.
+// URL, an address ("No such file: <path>"). Two passes remove it, and the
+// sentence around it stays, so the error handlers still match the text:
+// - every string argument of the call that appears in the text is replaced,
+//   which catches values with no recognisable shape (a path, a name);
+// - patterns catch what has a shape: the rules of core's redactText, which
+//   plugins can't import, plus `mp_` keys.
 const URL_QUERY = /\b(https?:\/\/[^\s?#"'<>]+)[?#][^\s"'<>]*/gi;
+// Each part is bounded (RFC 5321 limits: 64-character local part, 63-character
+// labels), so a long run of letters with no `@` costs at most 64 steps per
+// position instead of backtracking over the whole run.
 const EMAIL =
-	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+	/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,63}/g;
 const NAMED_SECRET =
 	/(?<![A-Za-z])(token|key|secret|password|passwd|authorization)["']?\s*[=:]\s*\S+|(?<![A-Za-z])(bearer|basic)\s+\S+/gi;
 const MP_KEY = /(?<![A-Za-z0-9])mp_[A-Za-z0-9_-]{6,}/g;
@@ -126,9 +132,44 @@ const MP_KEY = /(?<![A-Za-z0-9])mp_[A-Za-z0-9_-]{6,}/g;
 // snake_case word such as an error code has no digit and is kept.
 const LONG_RUN = /[A-Za-z0-9_-]{32,}/g;
 
-/** Replaces addresses, URL query strings and key-like values in provider text. */
-export function redactProviderText(text: string): string {
-	return text
+// Shorter values (`web`, `app`, enum members) carry no customer data, and
+// replacing them would blank out ordinary words in the sentence.
+const MIN_ECHO_LENGTH = 4;
+const MAX_ECHO_VALUES = 200;
+
+/** The call's string arguments, longest first, so a value inside another goes after it. */
+// `unknown` is necessary because tool arguments are any JSON value.
+function stringValues(value: unknown, found: Set<string>): Set<string> {
+	if (found.size >= MAX_ECHO_VALUES) return found;
+	if (typeof value === 'string') {
+		if (value.length >= MIN_ECHO_LENGTH) found.add(value);
+	} else if (Array.isArray(value)) {
+		for (const item of value) stringValues(item, found);
+	} else if (typeof value === 'object' && value !== null) {
+		for (const item of Object.values(value)) stringValues(item, found);
+	}
+	return found;
+}
+
+/**
+ * Replaces the call's own argument values, then addresses, URL query strings
+ * and key-like values, in provider text.
+ */
+export function redactProviderText(
+	text: string,
+	// `unknown` is necessary because tool arguments are any JSON value.
+	args?: Record<string, unknown>,
+): string {
+	let redacted = text;
+	if (args) {
+		const values = [...stringValues(args, new Set())].sort(
+			(a, b) => b.length - a.length,
+		);
+		for (const value of values) {
+			redacted = redacted.split(value).join('[redacted]');
+		}
+	}
+	return redacted
 		.replace(URL_QUERY, '$1?[redacted]')
 		.replace(EMAIL, '[email]')
 		.replace(
@@ -143,8 +184,13 @@ export function redactProviderText(text: string): string {
 }
 
 /** Provider error text, redacted, on one line and capped in length. */
-function describe(text: string | undefined, fallback: string): string {
-	const detail = redactProviderText(text ?? '')
+function describe(
+	text: string | undefined,
+	fallback: string,
+	// `unknown` is necessary because tool arguments are any JSON value.
+	args?: Record<string, unknown>,
+): string {
+	const detail = redactProviderText(text ?? '', args)
 		.replace(/\s+/g, ' ')
 		.trim()
 		.slice(0, MAX_ERROR_TEXT);
@@ -189,10 +235,14 @@ function readReply(body: unknown, id: number): JsonRpcReply {
 	return body as JsonRpcReply;
 }
 
-function rpcError(reply: JsonRpcReply): MagicpatternsAPIError | undefined {
+function rpcError(
+	reply: JsonRpcReply,
+	// `unknown` is necessary because tool arguments are any JSON value.
+	args?: Record<string, unknown>,
+): MagicpatternsAPIError | undefined {
 	if (!reply.error) return undefined;
 	return new MagicpatternsAPIError(
-		describe(reply.error.message, 'Magic Patterns MCP request failed'),
+		describe(reply.error.message, 'Magic Patterns MCP request failed', args),
 		typeof reply.error.code === 'number' ? String(reply.error.code) : undefined,
 	);
 }
@@ -364,7 +414,7 @@ export async function callMagicpatternsTool(
 	}
 
 	const reply = readReply(body, id);
-	const error = rpcError(reply);
+	const error = rpcError(reply, args);
 	if (error) throw error;
 	const result = reply.result;
 	if (!result) {
@@ -372,7 +422,7 @@ export async function callMagicpatternsTool(
 	}
 	if (result.isError) {
 		const text = toTextResult(result.content).text;
-		const message = describe(text, 'Magic Patterns tool call failed');
+		const message = describe(text, 'Magic Patterns tool call failed', args);
 		// "MCP error -32602: Tool x not found" keeps its JSON-RPC code.
 		const code = message.match(/^MCP error (-?\d+):/)?.[1];
 		throw new MagicpatternsAPIError(message, code);
