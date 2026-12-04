@@ -4578,7 +4578,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.addRepoAccessToSelfHostedRunnerGroupInOrg': {
 		description:
-			'Add repository access to a self-hosted runner group in an organization. Adds a repository to the list of repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. For more information, see "[Create a self-hosted runner group for an... GitHub App permission: organization_self_hosted_runners (write).',
+			'Add repository access to a self-hosted runner group in an organization. Adds a repository to the list of repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. GitHub App permission: organization_self_hosted_runners (write).',
 		riskLevel: 'write',
 	},
 	'actions.addSelectedRepoToOrgSecret': {
@@ -4798,7 +4798,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.disableSelectedRepositoryGithubActionsOrganization': {
 		description:
-			'Disable a selected repository for GitHub Actions in an organization. Removes a repository from the list of selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an... GitHub App permission: organization_administration (write).',
+			'Disable a selected repository for GitHub Actions in an organization. Removes a repository from the list of selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. GitHub App permission: organization_administration (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -4840,7 +4840,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.enableSelectedRepositoryGithubActionsOrganization': {
 		description:
-			'Enable a selected repository for GitHub Actions in an organization. Adds a repository to the list of selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an... GitHub App permission: organization_administration (write).',
+			'Enable a selected repository for GitHub Actions in an organization. Adds a repository to the list of selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be must be configured to `selected`. GitHub App permission: organization_administration (write).',
 		riskLevel: 'write',
 	},
 	'actions.enableSelectedRepositorySelfHostedRunnersOrganization': {
@@ -4921,12 +4921,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.getAllowedActionsOrganization': {
 		description:
-			'Get allowed actions and reusable workflows for an organization. Gets the selected actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an... GitHub App permission: organization_administration (read).',
+			'Get allowed actions and reusable workflows for an organization. Gets the selected actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. GitHub App permission: organization_administration (read).',
 		riskLevel: 'read',
 	},
 	'actions.getAllowedActionsRepository': {
 		description:
-			'Get allowed actions and reusable workflows for a repository. Gets the settings for selected actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for a... GitHub App permission: administration (read).',
+			'Get allowed actions and reusable workflows for a repository. Gets the settings for selected actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository policy for `allowed_actions` must be configured to `selected`. GitHub App permission: administration (read).',
 		riskLevel: 'read',
 	},
 	'actions.getArtifact': {
@@ -4991,12 +4991,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.getGithubActionsDefaultWorkflowPermissionsOrganization': {
 		description:
-			'Get default workflow permissions for an organization. Gets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in an organization, as well as whether GitHub Actions can submit approving pull request reviews. For more information, see "[Setting the permissions of the GITHUB_TOKEN for your... GitHub App permission: organization_administration (read).',
+			'Get default workflow permissions for an organization. Gets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in an organization, as well as whether GitHub Actions can submit approving pull request reviews. GitHub App permission: organization_administration (read).',
 		riskLevel: 'read',
 	},
 	'actions.getGithubActionsDefaultWorkflowPermissionsRepository': {
 		description:
-			'Get default workflow permissions for a repository. Gets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in a repository, as well as if GitHub Actions can submit approving pull request reviews. For more information, see "[Setting the permissions of the GITHUB_TOKEN for your... GitHub App permission: administration (read).',
+			'Get default workflow permissions for a repository. Gets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in a repository, as well as if GitHub Actions can submit approving pull request reviews. GitHub App permission: administration (read).',
 		riskLevel: 'read',
 	},
 	'actions.getGithubActionsPermissionsOrganization': {
@@ -5146,7 +5146,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.getWorkflowAccessToRepository': {
 		description:
-			'Get the level of access for workflows outside of the repository. Gets the level of access that workflows outside of the repository have to actions and reusable workflows in the repository. This endpoint only applies to private repositories. For more information, see "[Allowing access to components in a private... GitHub App permission: administration (read).',
+			'Get the level of access for workflows outside of the repository. Gets the level of access that workflows outside of the repository have to actions and reusable workflows in the repository. This endpoint only applies to private repositories. GitHub App permission: administration (read).',
 		riskLevel: 'read',
 	},
 	'actions.getWorkflowRun': {
@@ -5291,7 +5291,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.listSelectedRepositoriesEnabledGithubActionsOrganization': {
 		description:
-			'List selected repositories enabled for GitHub Actions in an organization. Lists the selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an... GitHub App permission: organization_administration (read).',
+			'List selected repositories enabled for GitHub Actions in an organization. Lists the selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. GitHub App permission: organization_administration (read).',
 		riskLevel: 'read',
 	},
 	'actions.listSelectedRepositoriesSelfHostedRunnersOrganization': {
@@ -5370,7 +5370,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.removeRepoAccessToSelfHostedRunnerGroupInOrg': {
 		description:
-			'Remove repository access to a self-hosted runner group in an organization. Removes a repository from the list of selected repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. For more information, see "[Create a self-hosted runner group for an... GitHub App permission: organization_self_hosted_runners (write).',
+			'Remove repository access to a self-hosted runner group in an organization. Removes a repository from the list of selected repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. GitHub App permission: organization_self_hosted_runners (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -5434,12 +5434,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.setAllowedActionsOrganization': {
 		description:
-			'Set allowed actions and reusable workflows for an organization. Sets the actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an... GitHub App permission: organization_administration (write).',
+			'Set allowed actions and reusable workflows for an organization. Sets the actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. GitHub App permission: organization_administration (write).',
 		riskLevel: 'write',
 	},
 	'actions.setAllowedActionsRepository': {
 		description:
-			'Set allowed actions and reusable workflows for a repository. Sets the actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for a... GitHub App permission: administration (write).',
+			'Set allowed actions and reusable workflows for a repository. Sets the actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository permission policy for `allowed_actions` must be configured to `selected`. GitHub App permission: administration (write).',
 		riskLevel: 'write',
 	},
 	'actions.setArtifactAndLogRetentionSettingsOrganization': {
@@ -5479,12 +5479,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.setGithubActionsDefaultWorkflowPermissionsOrganization': {
 		description:
-			'Set default workflow permissions for an organization. Sets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in an organization, and sets if GitHub Actions can submit approving pull request reviews. For more information, see "[Setting the permissions of the GITHUB_TOKEN for your... GitHub App permission: organization_administration (write).',
+			'Set default workflow permissions for an organization. Sets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in an organization, and sets if GitHub Actions can submit approving pull request reviews. GitHub App permission: organization_administration (write).',
 		riskLevel: 'write',
 	},
 	'actions.setGithubActionsDefaultWorkflowPermissionsRepository': {
 		description:
-			'Set default workflow permissions for a repository. Sets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in a repository, and sets if GitHub Actions can submit approving pull request reviews. For more information, see "[Setting the permissions of the GITHUB_TOKEN for your... GitHub App permission: administration (write).',
+			'Set default workflow permissions for a repository. Sets the default workflow permissions granted to the `GITHUB_TOKEN` when running workflows in a repository, and sets if GitHub Actions can submit approving pull request reviews. GitHub App permission: administration (write).',
 		riskLevel: 'write',
 	},
 	'actions.setGithubActionsPermissionsOrganization': {
@@ -5524,7 +5524,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.setSelectedRepositoriesEnabledGithubActionsOrganization': {
 		description:
-			'Set selected repositories enabled for GitHub Actions in an organization. Replaces the list of selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an... GitHub App permission: organization_administration (write).',
+			'Set selected repositories enabled for GitHub Actions in an organization. Replaces the list of selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. GitHub App permission: organization_administration (write).',
 		riskLevel: 'write',
 	},
 	'actions.setSelectedRepositoriesSelfHostedRunnersOrganization': {
@@ -5544,7 +5544,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.setWorkflowAccessToRepository': {
 		description:
-			'Set the level of access for workflows outside of the repository. Sets the level of access that workflows outside of the repository have to actions and reusable workflows in the repository. This endpoint only applies to private repositories. For more information, see "[Allowing access to components in a private... GitHub App permission: administration (write).',
+			'Set the level of access for workflows outside of the repository. Sets the level of access that workflows outside of the repository have to actions and reusable workflows in the repository. This endpoint only applies to private repositories. GitHub App permission: administration (write).',
 		riskLevel: 'write',
 	},
 	'actions.updateEnvironmentVariable': {
@@ -5590,7 +5590,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'activity.deleteThreadSubscription': {
 		description:
-			'Delete a thread subscription. Mutes all future notifications for a conversation until you comment on the thread or get an **@mention**. If you are watching the repository of the thread, you will still receive notifications. To ignore future notifications for a repository you are watching, use the [Set a thread subscription](https://docs.github.com/rest/activity/notifications#set-a-thread-subscription) endpoint... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete a thread subscription. Mutes all future notifications for a conversation until you comment on the thread or get an **@mention**. If you are watching the repository of the thread, you will still receive notifications. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -5611,7 +5611,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'activity.getStargazerHistoryForRepo': {
 		description:
-			"Get repository star history. Returns repository stars grouped by calendar weeks, most recent first. Pages move backward toward the repository's creation week, and weeks within a page are ordered newest to oldest, so concatenating pages produces one continuous series. Weeks without stars contain zero counts. Week and day boundaries are not guaranteed to align with UTC. The `days` array contains the number of stars... GitHub App permission: metadata (read).",
+			"Get repository star history. Returns repository stars grouped by calendar weeks, most recent first. Pages move backward toward the repository's creation week, and weeks within a page are ordered newest to oldest, so concatenating pages produces one continuous series. Weeks without stars contain zero counts. Week and day boundaries are not guaranteed to align with UTC. GitHub App permission: metadata (read).",
 		riskLevel: 'read',
 	},
 	'activity.getThread': {
@@ -5656,12 +5656,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'activity.markNotificationsAsRead': {
 		description:
-			'Mark notifications as read. Marks all notifications as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." To check whether any "unread" notifications remain, you can use the [List notifications for the authenticated... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Mark notifications as read. Marks all notifications as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." To check whether any "unread" notifications remain, you can use the... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
 		riskLevel: 'write',
 	},
 	'activity.markRepoNotificationsAsRead': {
 		description:
-			'Mark repository notifications as read. Marks all notifications in a repository as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." To check whether any "unread" notifications remain, you can use the [List repository notifications for the... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Mark repository notifications as read. Marks all notifications in a repository as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." To check whether any "unread" notifications remain, you can use the... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
 		riskLevel: 'write',
 	},
 	'activity.markThreadAsDone': {
@@ -6042,13 +6042,13 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'apps.createInstallationAccessToken': {
 		description:
-			"Create an installation access token for an app. Creates an installation access token that enables a GitHub App to make authenticated API requests for the app's installation on an organization or individual account. Installation tokens expire one hour from the time you create them. Using an expired token produces a status code of `401 - Unauthorized`, and requires creating a new installation token. By default the... Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Create an installation access token for an app. Creates an installation access token that enables a GitHub App to make authenticated API requests for the app's installation on an organization or individual account. Installation tokens expire one hour from the time you create them. Using an expired token produces a status code of `401 - Unauthorized`, and requires creating a new installation token. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'apps.deleteAuthorization': {
 		description:
-			"Delete an app authorization. OAuth and GitHub application owners can revoke a grant for their application and a specific user. You must provide a valid OAuth `access_token` as an input parameter and the grant for the token's owner will be deleted. Deleting an application's grant will also delete all OAuth tokens associated with the application for the user. Once deleted, the application will have no access to the... Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Delete an app authorization. OAuth and GitHub application owners can revoke a grant for their application and a specific user. You must provide a valid OAuth `access_token` as an input parameter and the grant for the token's owner will be deleted. Deleting an application's grant will also delete all OAuth tokens associated with the application for the user. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -6066,7 +6066,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'apps.getAuthenticated': {
 		description:
-			'Get the authenticated app. Returns the GitHub App associated with the authentication credentials used. To see how many app installations are associated with this GitHub App, see the `installations_count` in the response. For more details about your app\'s installations, see the "[List installations for the authenticated app](https://docs.github.com/rest/apps/apps#list-installations-for-the-authenticated-app)"... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get the authenticated app. Returns the GitHub App associated with the authentication credentials used. To see how many app installations are associated with this GitHub App, see the `installations_count` in the response. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
 		riskLevel: 'read',
 	},
 	'apps.getBySlug': {
@@ -6318,7 +6318,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'checks.createSuite': {
 		description:
-			'Create a check suite. Creates a check suite manually. By default, check suites are automatically created when you create a [check run](https://docs.github.com/rest/checks/runs). You only need to use this endpoint for manually creating check suites when you\'ve disabled automatic creation using "[Update repository preferences for check... GitHub App permission: checks (write).',
+			'Create a check suite. Creates a check suite manually. By default, check suites are automatically created when you create a [check run](https://docs.github.com/rest/checks/runs). GitHub App permission: checks (write).',
 		riskLevel: 'write',
 	},
 	'checks.get': {
@@ -6353,7 +6353,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'checks.rerequestRun': {
 		description:
-			'Rerequest a check run. Triggers GitHub to rerequest an existing check run, without pushing new code to a repository. This endpoint will trigger the [`check_run` webhook](https://docs.github.com/webhooks/event-payloads/#check_run) event with the action `rerequested`. When a check run is `rerequested`, the `status` of the check suite it belongs to is reset to `queued` and the `conclusion` is cleared. The check run... GitHub App permission: checks (write).',
+			'Rerequest a check run. Triggers GitHub to rerequest an existing check run, without pushing new code to a repository. This endpoint will trigger the [`check_run` webhook](https://docs.github.com/webhooks/event-payloads/#check_run) event with the action `rerequested`. When a check run is `rerequested`, the `status` of the check suite it belongs to is reset to `queued` and the `conclusion` is cleared. GitHub App permission: checks (write).',
 		riskLevel: 'write',
 	},
 	'checks.rerequestSuite': {
@@ -6363,7 +6363,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'checks.setSuitesPreferences': {
 		description:
-			'Update repository preferences for check suites. Changes the default automatic flow when creating check suites. By default, a check suite is automatically created each time code is pushed to a repository. When you disable the automatic creation of check suites, you can manually [Create a check suite](https://docs.github.com/rest/checks/suites#create-a-check-suite). You must have admin permissions in the repository... GitHub App permission: checks (write).',
+			'Update repository preferences for check suites. Changes the default automatic flow when creating check suites. By default, a check suite is automatically created each time code is pushed to a repository. When you disable the automatic creation of check suites, you can manually [Create a check suite](https://docs.github.com/rest/checks/suites#create-a-check-suite). GitHub App permission: checks (write).',
 		riskLevel: 'write',
 	},
 	'checks.update': {
@@ -6455,7 +6455,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeScanning.getSarif': {
 		description:
-			'Get information about a SARIF upload. Gets information about a SARIF upload, including the status and the URL of the analysis that was uploaded so that you can retrieve details of the analysis. For more information, see "[Get a code scanning analysis for a repository](https://docs.github.com/rest/code-scanning/code-scanning#get-a-code-scanning-analysis-for-a-repository)." OAuth app tokens and personal access... GitHub App permission: security_events (read).',
+			'Get information about a SARIF upload. Gets information about a SARIF upload, including the status and the URL of the analysis that was uploaded so that you can retrieve details of the analysis. GitHub App permission: security_events (read).',
 		riskLevel: 'read',
 	},
 	'codeScanning.getVariantAnalysis': {
@@ -6475,7 +6475,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeScanning.listAlertsForOrg': {
 		description:
-			'List code scanning alerts for an organization. Lists code scanning alerts for the default branch for all eligible repositories in an organization. Eligible repositories are repositories that are owned by organizations that you own or for which you are a security manager. For more information, see "[Managing security managers in your... GitHub App permission: security_events (read).',
+			'List code scanning alerts for an organization. Lists code scanning alerts for the default branch for all eligible repositories in an organization. Eligible repositories are repositories that are owned by organizations that you own or for which you are a security manager. GitHub App permission: security_events (read).',
 		riskLevel: 'read',
 	},
 	'codeScanning.listAlertsForRepo': {
@@ -6638,7 +6638,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codespaces.addSelectedRepoToOrgSecret': {
 		description:
-			'Add selected repository to an organization secret. Adds a repository to an organization development environment secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/codespaces/organization-secrets#create-or-update-an-organization-secret). OAuth app tokens and personal access tokens (classic)... GitHub App permission: organization_codespaces_secrets (write).',
+			'Add selected repository to an organization secret. Adds a repository to an organization development environment secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/codespaces/organization-secrets#create-or-update-an-organization-secret). GitHub App permission: organization_codespaces_secrets (write).',
 		riskLevel: 'write',
 	},
 	'codespaces.checkPermissionsForDevcontainer': {
@@ -7019,7 +7019,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilot.getOrganizationCodeReviewSettings': {
 		description:
-			'Get Copilot code review settings for an organization. Gets the Copilot code review settings for an organization. Currently this is the default review effort that repositories in the organization use when they do not choose their own. For each setting, the response includes the configured value, the effective value, the default inherited when nothing is configured, whether organization administrators can edit it,... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get Copilot code review settings for an organization. Gets the Copilot code review settings for an organization. Currently this is the default review effort that repositories in the organization use when they do not choose their own. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
 		riskLevel: 'read',
 	},
 	'copilot.getRepositoryCodeReviewSettings': {
@@ -7060,7 +7060,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilot.setCopilotTeamCustomizations': {
 		description:
-			'Set Copilot customizations for a team. Replaces the entire GitHub-managed Copilot customization document for an organization team, creating it on the first write. The request body is the customization document itself. Include every plugin assignment and marketplace you want to keep. Entries omitted from the request are removed from the stored document; this endpoint does not merge changes with existing... GitHub App permission: organization_copilot_agent_settings (write).',
+			'Set Copilot customizations for a team. Replaces the entire GitHub-managed Copilot customization document for an organization team, creating it on the first write. The request body is the customization document itself. Include every plugin assignment and marketplace you want to keep. GitHub App permission: organization_copilot_agent_settings (write).',
 		riskLevel: 'write',
 	},
 	'copilot.setEnterpriseCodeReviewPolicy': {
@@ -7349,12 +7349,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'dependabot.setRepositoryAccessDefaultLevel': {
 		description:
-			"Set the default repository access level for Dependabot. Sets the default level of repository access Dependabot will have while performing an update. Available values are: - 'public' - Dependabot will only have access to public repositories, unless access is explicitly granted to non-public repositories. - 'internal' - Dependabot will only have access to public and internal repositories, unless access is... GitHub App permission: organization_administration (write).",
+			"Set the default repository access level for Dependabot. Sets the default level of repository access Dependabot will have while performing an update. Available values are: - 'public' - Dependabot will only have access to public repositories, unless access is explicitly granted to non-public repositories. GitHub App permission: organization_administration (write).",
 		riskLevel: 'write',
 	},
 	'dependabot.setRepositoryAccessDefaultLevelForEnterprise': {
 		description:
-			"Set the default repository access level for Dependabot in an enterprise. Sets the default level of repository access Dependabot will have while performing an update across organizations in the enterprise. Available values are: - 'public' - Dependabot will only have access to public repositories, unless access is explicitly granted to non-public repositories. - 'internal' - Dependabot will only have access to... GitHub App permission: enterprise_security_products (write).",
+			"Set the default repository access level for Dependabot in an enterprise. Sets the default level of repository access Dependabot will have while performing an update across organizations in the enterprise. Available values are: - 'public' - Dependabot will only have access to public repositories, unless access is explicitly granted to non-public repositories. GitHub App permission: enterprise_security_products (write).",
 		riskLevel: 'write',
 	},
 	'dependabot.setRepositoryRunnerSettings': {
@@ -7394,7 +7394,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'dependencyGraph.fetchSbomReport': {
 		description:
-			'Fetch a software bill of materials (SBOM) for a repository. Fetches a previously generated software bill of materials (SBOM) for a repository. When the SBOM is ready, the response is a 302 redirect to a temporary download URL for the SBOM in SPDX JSON format. The generated SBOM report may be retained for up to one week from the original request. The temporary download URL returned by this endpoint expires... GitHub App permission: contents (read).',
+			'Fetch a software bill of materials (SBOM) for a repository. Fetches a previously generated software bill of materials (SBOM) for a repository. When the SBOM is ready, the response is a 302 redirect to a temporary download URL for the SBOM in SPDX JSON format. The generated SBOM report may be retained for up to one week from the original request. GitHub App permission: contents (read).',
 		riskLevel: 'read',
 	},
 	'dependencyGraph.generateSbomReport': {
@@ -7508,7 +7508,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'git.createTag': {
 		description:
-			'Create a tag object. Note that creating a tag object does not create the reference that makes a tag in Git. If you want to create an annotated tag in Git, you have to do this call to create the tag object, and then [create](https://docs.github.com/rest/git/refs#create-a-reference) the `refs/tags/[tag]` reference. If you want to create a lightweight tag, you only have to... GitHub App permission: contents (write).',
+			'Create a tag object. Note that creating a tag object does not create the reference that makes a tag in Git. If you want to create an annotated tag in Git, you have to do this call to create the tag object, and then [create](https://docs.github.com/rest/git/refs#create-a-reference) the `refs/tags/[tag]` reference. GitHub App permission: contents (write).',
 		riskLevel: 'write',
 	},
 	'git.createTree': {
@@ -7670,7 +7670,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'interactions.setRestrictionsForRepo': {
 		description:
-			'Set interaction restrictions for a repository. Temporarily restricts interactions to a certain type of GitHub user within the given repository. You must have owner or admin access to set these restrictions. If an interaction limit is set for the user or organization that owns this repository, you will receive a `409 Conflict` response and will not be able to use this endpoint to change the interaction limit for a... GitHub App permission: administration (write).',
+			'Set interaction restrictions for a repository. Temporarily restricts interactions to a certain type of GitHub user within the given repository. You must have owner or admin access to set these restrictions. GitHub App permission: administration (write).',
 		riskLevel: 'write',
 	},
 	'interactions.updatePullRequestCreationCapForOrg': {
@@ -7924,7 +7924,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'issues.removeSubIssue': {
 		description:
-			'Remove sub-issue. You can use the REST API to remove a sub-issue from an issue. Removing content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the API](https://docs.github.com/rest/using-the-rest-api/rate-limits-for-the-rest-api#about-secondary-rate-limits)" and "[Best practices for using the REST... GitHub App permission: issues (write).',
+			'Remove sub-issue. You can use the REST API to remove a sub-issue from an issue. Removing content too quickly using this endpoint may result in secondary rate limiting. GitHub App permission: issues (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -8020,7 +8020,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'migrations.deleteArchiveForAuthenticatedUser': {
 		description:
-			'Delete a user migration archive. Deletes a previous migration archive. Downloadable migration archives are automatically deleted after seven days. Migration metadata, which is returned in the [List user migrations](https://docs.github.com/rest/migrations/users#list-user-migrations) and [Get a user migration status](https://docs.github.com/rest/migrations/users#get-a-user-migration-status) endpoints, will continue... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete a user migration archive. Deletes a previous migration archive. Downloadable migration archives are automatically deleted after seven days. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -8084,7 +8084,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'migrations.unlockRepoForAuthenticatedUser': {
 		description:
-			'Unlock a user repository. Unlocks a repository. You can lock repositories when you [start a user migration](https://docs.github.com/rest/migrations/users#start-a-user-migration). Once the migration is complete you can unlock each repository to begin using it again or [delete the repository](https://docs.github.com/rest/repos/repos#delete-a-repository) if you no longer need the source data. Returns a status of... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Unlock a user repository. Unlocks a repository. You can lock repositories when you [start a user migration](https://docs.github.com/rest/migrations/users#start-a-user-migration). Once the migration is complete you can unlock each repository to begin using it again or [delete the repository](https://docs.github.com/rest/repos/repos#delete-a-repository) if you no longer need the source data. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -8175,13 +8175,13 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'orgs.convertMemberToOutsideCollaborator': {
 		description:
-			'Convert an organization member to outside collaborator. When an organization member is converted to an outside collaborator, they\'ll only have access to the repositories that their current team membership allows. The user will no longer be a member of the organization. For more information, see "[Converting an organization member to an outside... GitHub App permission: members (write).',
+			"Convert an organization member to outside collaborator. When an organization member is converted to an outside collaborator, they'll only have access to the repositories that their current team membership allows. The user will no longer be a member of the organization. GitHub App permission: members (write).",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'orgs.createArtifactDeploymentRecord': {
 		description:
-			'Create an artifact deployment record. Create or update deployment records for an artifact associated with an organization. This endpoint allows you to record information about a specific artifact, such as its name, digest, environments, cluster, and deployment. The deployment name has to be unique within a cluster (i.e a combination of logical, physical environment and cluster) as it identifies unique deployment.... GitHub App permission: artifact_metadata (write).',
+			'Create an artifact deployment record. Create or update deployment records for an artifact associated with an organization. This endpoint allows you to record information about a specific artifact, such as its name, digest, environments, cluster, and deployment. The deployment name has to be unique within a cluster (i.e a combination of logical, physical environment and cluster) as it identifies unique deployment. GitHub App permission: artifact_metadata (write).',
 		riskLevel: 'write',
 	},
 	'orgs.createArtifactStorageRecord': {
@@ -8602,7 +8602,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'orgs.setClusterDeploymentRecords': {
 		description:
-			"Set cluster deployment records. Set deployment records for a given cluster. If proposed records in the 'deployments' field have identical 'cluster', 'logical_environment', 'physical_environment', and 'deployment_name' values as existing records, the existing records will be updated. If no existing records match, new records will be created. Note: Artifacts are uniquely identified by the combination of their... GitHub App permission: artifact_metadata (write).",
+			"Set cluster deployment records. Set deployment records for a given cluster. If proposed records in the 'deployments' field have identical 'cluster', 'logical_environment', 'physical_environment', and 'deployment_name' values as existing records, the existing records will be updated. If no existing records match, new records will be created. GitHub App permission: artifact_metadata (write).",
 		riskLevel: 'write',
 	},
 	'orgs.setImmutableReleasesSettings': {
@@ -8633,7 +8633,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'orgs.update': {
 		description:
-			'Update an organization. > [!WARNING] > **Closing down notice:** GitHub will replace and discontinue `members_allowed_repository_creation_type` in favor of more granular permissions. The new input parameters are `members_can_create_public_repositories`, `members_can_create_private_repositories` for all organizations and `members_can_create_internal_repositories` for organizations associated with an enterprise... GitHub App permission: organization_administration (write).',
+			'Update an organization. > [!WARNING] > **Closing down notice:** GitHub will replace and discontinue `members_allowed_repository_creation_type` in favor of more granular permissions. GitHub App permission: organization_administration (write).',
 		riskLevel: 'write',
 	},
 	'orgs.updateIssueField': {
@@ -8663,7 +8663,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'orgs.updateWebhook': {
 		description:
-			'Update an organization webhook. Updates a webhook configured in an organization. When you update a webhook, the `secret` will be overwritten. If you previously had a `secret` set, you must provide the same `secret` or set a new `secret` or the secret will be removed. If you are only updating individual webhook `config` properties, use "[Update a webhook configuration for an... GitHub App permission: organization_hooks (write).',
+			'Update an organization webhook. Updates a webhook configured in an organization. When you update a webhook, the `secret` will be overwritten. If you previously had a `secret` set, you must provide the same `secret` or set a new `secret` or the secret will be removed. GitHub App permission: organization_hooks (write).',
 		riskLevel: 'write',
 	},
 	'orgs.updateWebhookConfigForOrg': {
@@ -8814,7 +8814,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'privateRegistries.createOrgPrivateRegistry': {
 		description:
-			'Create a private registry for an organization. Creates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." For OIDC-based registries (`oidc_azure`,... GitHub App permission: organization_private_registries (write).',
+			'Create a private registry for an organization. Creates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). GitHub App permission: organization_private_registries (write).',
 		riskLevel: 'write',
 	},
 	'privateRegistries.deleteOrgPrivateRegistry': {
@@ -8840,7 +8840,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'privateRegistries.updateOrgPrivateRegistry': {
 		description:
-			'Update a private registry for an organization. Updates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." For OIDC-based registries (`oidc_azure`,... GitHub App permission: organization_private_registries (write).',
+			'Update a private registry for an organization. Updates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). GitHub App permission: organization_private_registries (write).',
 		riskLevel: 'write',
 	},
 	'projects.addFieldForOrg': {
@@ -9007,7 +9007,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'pullRequests.create': {
 		description:
-			"Create a pull request. Draft pull requests are available in public repositories with GitHub Free and GitHub Free for organizations, GitHub Pro, and legacy per-repository billing plans, and in public and private repositories with GitHub Team and GitHub Enterprise Cloud. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: pull_requests (write).",
+			'Create a pull request. Draft pull requests are available in public repositories with GitHub Free and GitHub Free for organizations, GitHub Pro, and legacy per-repository billing plans, and in public and private repositories with GitHub Team and GitHub Enterprise Cloud. GitHub App permission: pull_requests (write).',
 		riskLevel: 'write',
 	},
 	'pullRequests.createReplyForReviewComment': {
@@ -9101,17 +9101,17 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'pullRequests.requestCopilotCodeReview': {
 		description:
-			'Request a Copilot code review for a pull request. Requests a Copilot code review for a pull request. Every call expresses intent to start a new review: if no Copilot review has been requested yet, an initial request is created; if the most recent Copilot review has already completed (including if it was later dismissed or superseded), a new request is created automatically to continue the review lifecycle. If a... GitHub App permission: pull_requests (write).',
+			'Request a Copilot code review for a pull request. Requests a Copilot code review for a pull request. Every call expresses intent to start a new review: if no Copilot review has been requested yet, an initial request is created; if the most recent Copilot review has already completed (including if it was later dismissed or superseded), a new request is created automatically to continue the review lifecycle. GitHub App permission: pull_requests (write).',
 		riskLevel: 'write',
 	},
 	'pullRequests.requestReviewers': {
 		description:
-			'Request reviewers for a pull request. Requests reviews for a pull request from a given set of users and/or teams. This endpoint triggers [notifications](https://docs.github.com/github/managing-subscriptions-and-notifications-on-github/about-notifications). Creating content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the... GitHub App permission: pull_requests (write).',
+			'Request reviewers for a pull request. Requests reviews for a pull request from a given set of users and/or teams. This endpoint triggers [notifications](https://docs.github.com/github/managing-subscriptions-and-notifications-on-github/about-notifications). Creating content too quickly using this endpoint may result in secondary rate limiting. GitHub App permission: pull_requests (write).',
 		riskLevel: 'write',
 	},
 	'pullRequests.rerequestReviewers': {
 		description:
-			'Rerequest reviewers for a pull request. Rerequests reviews for a pull request from a given set of users and/or teams. This endpoint triggers [notifications](https://docs.github.com/github/managing-subscriptions-and-notifications-on-github/about-notifications). Creating content too quickly using this endpoint may result in secondary rate limiting. For more information, see "[Rate limits for the... GitHub App permission: pull_requests (write).',
+			'Rerequest reviewers for a pull request. Rerequests reviews for a pull request from a given set of users and/or teams. This endpoint triggers [notifications](https://docs.github.com/github/managing-subscriptions-and-notifications-on-github/about-notifications). Creating content too quickly using this endpoint may result in secondary rate limiting. GitHub App permission: pull_requests (write).',
 		riskLevel: 'write',
 	},
 	'pullRequests.submitReview': {
@@ -9121,7 +9121,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'pullRequests.update': {
 		description:
-			"Update a pull request. Draft pull requests are available in public repositories with GitHub Free and GitHub Free for organizations, GitHub Pro, and legacy per-repository billing plans, and in public and private repositories with GitHub Team and GitHub Enterprise Cloud. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: pull_requests (write).",
+			'Update a pull request. Draft pull requests are available in public repositories with GitHub Free and GitHub Free for organizations, GitHub Pro, and legacy per-repository billing plans, and in public and private repositories with GitHub Team and GitHub Enterprise Cloud. GitHub App permission: pull_requests (write).',
 		riskLevel: 'write',
 	},
 	'pullRequests.updateBranch': {
@@ -9236,7 +9236,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.addCollaborator': {
 		description:
-			'Add a repository collaborator. Add a user to a repository with a specified level of access. If the repository is owned by an organization, this API does not add the user to the organization - a user that has repository access without being an organization member is called an "outside collaborator" (if they are not an Enterprise Managed User) or a "repository collaborator" if they are an Enterprise Managed User.... GitHub App permission: administration (write).',
+			'Add a repository collaborator. Add a user to a repository with a specified level of access. If the repository is owned by an organization, this API does not add the user to the organization - a user that has repository access without being an organization member is called an "outside collaborator" (if they are not an Enterprise Managed User) or a "repository collaborator" if they are an Enterprise Managed User. GitHub App permission: administration (write).',
 		riskLevel: 'write',
 	},
 	'repositories.addStatusCheckContexts': {
@@ -9291,7 +9291,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.compareCommits': {
 		description:
-			'Compare two commits. Compares two commits against one another. You can compare refs (branches or tags) and commit SHAs in the same repository, or you can compare refs and commit SHAs that exist in different repositories within the same repository network, including fork branches. For more information about how to view a repository\'s network, see "[Understanding connections between... GitHub App permission: contents (read).',
+			'Compare two commits. Compares two commits against one another. You can compare refs (branches or tags) and commit SHAs in the same repository, or you can compare refs and commit SHAs that exist in different repositories within the same repository network, including fork branches. GitHub App permission: contents (read).',
 		riskLevel: 'read',
 	},
 	'repositories.createAttestation': {
@@ -9311,7 +9311,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.createCommitSignatureProtection': {
 		description:
-			"Create commit signature protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: administration (write).",
+			'Create commit signature protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (write).',
 		riskLevel: 'write',
 	},
 	'repositories.createCommitStatus': {
@@ -9346,7 +9346,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.createDispatchEvent': {
 		description:
-			'Create a repository dispatch event. You can use this endpoint to trigger a webhook event called `repository_dispatch` when you want activity that happens outside of GitHub to trigger a GitHub Actions workflow or GitHub App webhook. You must configure your GitHub Actions workflow or GitHub App to run when the `repository_dispatch` event occurs. For an example `repository_dispatch` webhook payload, see... GitHub App permission: contents (write).',
+			'Create a repository dispatch event. You can use this endpoint to trigger a webhook event called `repository_dispatch` when you want activity that happens outside of GitHub to trigger a GitHub Actions workflow or GitHub App webhook. You must configure your GitHub Actions workflow or GitHub App to run when the `repository_dispatch` event occurs. GitHub App permission: contents (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -9392,7 +9392,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.createUsingTemplate': {
 		description:
-			"Create a repository using a template. Creates a new repository using a repository template. Use the `template_owner` and `template_repo` route parameters to specify the repository to use as the template. If the repository is not public, the authenticated user must own or be a member of an organization that owns the repository. To check if a repository is available to use as a template, get the repository's... GitHub App permission: administration (write), contents (read), repository_creation (write).",
+			'Create a repository using a template. Creates a new repository using a repository template. Use the `template_owner` and `template_repo` route parameters to specify the repository to use as the template. If the repository is not public, the authenticated user must own or be a member of an organization that owns the repository. GitHub App permission: administration (write), contents (read), repository_creation (write).',
 		riskLevel: 'write',
 	},
 	'repositories.createWebhook': {
@@ -9460,7 +9460,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.deleteCommitSignatureProtection': {
 		description:
-			"Delete commit signature protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: administration (write).",
+			'Delete commit signature protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -9508,7 +9508,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.deletePullRequestReviewProtection': {
 		description:
-			"Delete pull request review protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: administration (write).",
+			'Delete pull request review protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -9633,7 +9633,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.getAppsWithAccessToProtectedBranch': {
 		description:
-			"Get apps with access to the protected branch. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub... GitHub App permission: administration (read).",
+			'Get apps with access to the protected branch. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (read).',
 		riskLevel: 'read',
 	},
 	'repositories.getAutolink': {
@@ -9692,7 +9692,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.getCommitSignatureProtection': {
 		description:
-			"Get commit signature protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: administration (read).",
+			'Get commit signature protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (read).',
 		riskLevel: 'read',
 	},
 	'repositories.getCommunityProfileMetrics': {
@@ -9796,7 +9796,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.getPullRequestReviewProtection': {
 		description:
-			"Get pull request review protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: administration (read).",
+			'Get pull request review protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (read).',
 		riskLevel: 'read',
 	},
 	'repositories.getPunchCardStats': {
@@ -9861,7 +9861,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.getTeamsWithAccessToProtectedBranch': {
 		description:
-			"Get teams with access to the protected branch. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub... GitHub App permission: administration (read).",
+			'Get teams with access to the protected branch. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (read).',
 		riskLevel: 'read',
 	},
 	'repositories.getTopPaths': {
@@ -9876,7 +9876,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.getUsersWithAccessToProtectedBranch': {
 		description:
-			"Get users with access to the protected branch. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub... GitHub App permission: administration (read).",
+			'Get users with access to the protected branch. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (read).',
 		riskLevel: 'read',
 	},
 	'repositories.getViews': {
@@ -9921,7 +9921,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.listCollaborators': {
 		description:
-			'List repository collaborators. For organization-owned repositories, the list of collaborators includes outside collaborators, organization members that are direct collaborators, organization members with access through team memberships, organization members with access through default organization permissions, and organization owners. The `permissions` hash returned in the response contains the base role... GitHub App permission: metadata (read).',
+			'List repository collaborators. For organization-owned repositories, the list of collaborators includes outside collaborators, organization members that are direct collaborators, organization members with access through team memberships, organization members with access through default organization permissions, and organization owners. GitHub App permission: metadata (read).',
 		riskLevel: 'read',
 	},
 	'repositories.listCommentsForCommit': {
@@ -10085,13 +10085,13 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.removeTeamAccessRestrictions': {
 		description:
-			"Remove team access restrictions. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: administration (write).",
+			'Remove team access restrictions. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'repositories.removeUserAccessRestrictions': {
 		description:
-			"Remove user access restrictions. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: administration (write).",
+			'Remove user access restrictions. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -10143,7 +10143,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.transfer': {
 		description:
-			'Transfer a repository. A transfer request will need to be accepted by the new owner when transferring a personal repository to another user. The response will contain the original `owner`, and the transfer will continue asynchronously. For more details on the requirements to transfer personal and organization-owned repositories, see [about repository... GitHub App permission: administration (write).',
+			'Transfer a repository. A transfer request will need to be accepted by the new owner when transferring a personal repository to another user. The response will contain the original `owner`, and the transfer will continue asynchronously. GitHub App permission: administration (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -10186,7 +10186,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.updatePullRequestReviewProtection': {
 		description:
-			"Update pull request review protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help... GitHub App permission: administration (write).",
+			'Update pull request review protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (write).',
 		riskLevel: 'write',
 	},
 	'repositories.updateReleaseAsset': {
@@ -10206,7 +10206,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.updateWebhook': {
 		description:
-			'Update a repository webhook. Updates a webhook configured in a repository. If you previously had a `secret` set, you must provide the same `secret` or set a new `secret` or the secret will be removed. If you are only updating individual webhook `config` properties, use "[Update a webhook configuration for a... GitHub App permission: repository_hooks (write).',
+			'Update a repository webhook. Updates a webhook configured in a repository. If you previously had a `secret` set, you must provide the same `secret` or set a new `secret` or the secret will be removed. GitHub App permission: repository_hooks (write).',
 		riskLevel: 'write',
 	},
 	'repositories.updateWebhookConfigForRepo': {
@@ -10216,7 +10216,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.uploadReleaseAsset': {
 		description:
-			'Upload a release asset. This endpoint makes use of a [Hypermedia relation](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia) to determine which URL to access. The endpoint you call to upload release assets is specific to your release. Use the `upload_url` returned in the response of the [Create a release... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Upload a release asset. This endpoint makes use of a [Hypermedia relation](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia) to determine which URL to access. The endpoint you call to upload release assets is specific to your release. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
 		riskLevel: 'write',
 	},
 	'search.code': {
@@ -10348,7 +10348,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'securityAdvisories.createRepositoryAdvisoryCveRequest': {
 		description:
-			'Request a CVE for a repository security advisory. If you want a CVE identification number for the security vulnerability in your project, and don\'t already have one, you can request a CVE identification number from GitHub. For more information see "[Requesting a CVE identification... GitHub App permission: repository_advisories (write).',
+			"Request a CVE for a repository security advisory. If you want a CVE identification number for the security vulnerability in your project, and don't already have one, you can request a CVE identification number from GitHub. GitHub App permission: repository_advisories (write).",
 		riskLevel: 'write',
 	},
 	'securityAdvisories.getGlobalAdvisory': {
@@ -10403,7 +10403,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'teams.addOrUpdateRepoPermissionsInOrg': {
 		description:
-			"Add or update team repository permissions. To add a repository to a team or update the team's permission on a repository, the authenticated user must have admin access to the repository, and must be able to see the team. The repository must be owned by the organization, or a direct fork of a repository owned by the organization. You will get a `422 Unprocessable Entity` status if you attempt to add a repository... GitHub App permission: members (read), administration (write).",
+			"Add or update team repository permissions. To add a repository to a team or update the team's permission on a repository, the authenticated user must have admin access to the repository, and must be able to see the team. The repository must be owned by the organization, or a direct fork of a repository owned by the organization. GitHub App permission: members (read), administration (write).",
 		riskLevel: 'write',
 	},
 	'teams.checkPermissionsForRepoInOrg': {

@@ -128,16 +128,39 @@ function closestIssues(issue: Issue): Issue[] {
 		.map((inner) => ({ ...inner, path: [...issue.path, ...inner.path] }));
 }
 
+/** A field name or list index; anything else is a caller's own key. */
+const NAMED_SEGMENT = /^(?:\d+|[a-z][a-z0-9_]*)$/;
+
+/** Maps whose keys are the caller's own (workflow inputs, properties). */
+const MAPS = new Set(['inputs', 'metadata', 'properties', 'secrets']);
+
+/**
+ * Where an issue is, without the caller's own keys: a path stops at a map
+ * or at the first key that isn't a field name, since those keys can hold
+ * personal details.
+ */
+export function issueLocation(path: readonly PropertyKey[]): string {
+	const kept: string[] = [];
+	for (const segment of path) {
+		const text = String(segment);
+		if (!NAMED_SEGMENT.test(text)) break;
+		kept.push(text);
+		if (MAPS.has(text)) break;
+	}
+	return kept.join('.') || 'input';
+}
+
 /**
  * The fields that failed and what the operation takes instead. Zod's messages
- * name what was expected rather than the value sent, so no input is quoted.
+ * name what was expected rather than the value sent, and issueLocation leaves
+ * out the caller's own keys, so no input is quoted.
  */
 export function describeIssues(id: string, issues: readonly Issue[]): string {
 	return issues
 		.flatMap(closestIssues)
 		.slice(0, 5)
 		.map((issue) => {
-			const where = issue.path.map(String).join('.') || 'input';
+			const where = issueLocation(issue.path);
 			if (issue.code !== 'unrecognized_keys' || issue.path.length) {
 				return `${where}: ${issue.message}`;
 			}
@@ -173,18 +196,19 @@ async function persist(ctx: GithubContext, id: string, response: unknown) {
 	const table = entity && ctx.db[entity];
 	if (!table) return;
 	const items = Array.isArray(response) ? response : [response];
-	try {
-		for (const item of items) {
-			const record = asRecord(item);
-			if (!record || record.id === undefined) continue;
+	// One row that fails to save doesn't stop the rest of the page.
+	for (const item of items) {
+		const record = asRecord(item);
+		if (!record || record.id === undefined) continue;
+		try {
 			// The tables hold the camelCase shape the hand-written calls store.
 			await table.upsertByEntityId(
 				String(record.id),
 				convertKeysToCamelCase(record) as never,
 			);
+		} catch (error) {
+			console.warn(`Failed to save a result of github.${id}:`, error);
 		}
-	} catch (error) {
-		console.warn(`Failed to save the result of github.${id}:`, error);
 	}
 }
 
@@ -240,7 +264,8 @@ export function createGithubOperation<Id extends GithubOperationId>(
 			);
 		}
 		const response = parsed.success ? parsed.data : result;
-		await persist(ctx, id, response);
+		// Only a response that matched its schema goes into the tables.
+		if (parsed.success) await persist(ctx, id, response);
 		// Bodies can hold secrets and file contents: log the route's ids only.
 		if (ctx.database) {
 			const ids = Object.fromEntries(
