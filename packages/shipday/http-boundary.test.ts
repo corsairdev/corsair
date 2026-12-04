@@ -1,5 +1,6 @@
 import { processWebhook } from 'corsair';
 import { AuthMissingError, createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { makeShipdayRequest, ShipdayAPIError } from './client';
 import type { ShipdayPluginOptions } from './index';
@@ -126,6 +127,28 @@ describe('shipday against the shared HTTP and webhook boundaries', () => {
 		} finally {
 			await testDb.cleanup();
 		}
+	});
+
+	it.each([
+		{ success: false, response: 'Rejected customer@example.com' },
+		{
+			errorCode: 'INVALID_STATUS',
+			errorMessage: 'Rejected customer@example.com',
+		},
+	])('handles a provider failure reported inside HTTP 200', async (body) => {
+		fetchMock.mockResolvedValueOnce(
+			new Response(JSON.stringify(body), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		const caught = await makeShipdayRequest('/orders', 'test-only', {
+			method: 'POST',
+			body: { customerEmail: 'customer@example.com' },
+		}).catch((error: unknown) => error);
+		expect(caught).toBeInstanceOf(ApiError);
+		expect(caught).toMatchObject({ status: 200, body: undefined });
+		expect(JSON.stringify(caught)).not.toContain('customer@example.com');
 	});
 
 	it('rejects a key containing whitespace or control characters without echoing it', async () => {

@@ -1,3 +1,4 @@
+import { asRecord } from 'corsair/core';
 /**
  * Shipday REST API client.
  * Official docs: https://docs.shipday.com/reference/
@@ -147,7 +148,7 @@ export async function makeShipdayRequest<T>(
 	};
 
 	try {
-		return await request<T>(
+		const response = await request<T>(
 			config(normalizedKey, base, options.partner ?? false),
 			requestOptions,
 			{
@@ -155,6 +156,26 @@ export async function makeShipdayRequest<T>(
 					method === 'GET' ? READ_RATE_LIMIT_CONFIG : WRITE_RATE_LIMIT_CONFIG,
 			},
 		);
+		const result = asRecord(response);
+		const code = result?.errorCode;
+		if (
+			result?.success === false ||
+			(typeof code === 'number' && code !== 0) ||
+			(typeof code === 'string' && code !== '' && code !== '0')
+		) {
+			throw new ApiError(
+				requestOptions,
+				{
+					url: new URL(endpoint, base).toString(),
+					ok: false,
+					status: 200,
+					statusText: '',
+					body: undefined,
+				},
+				'Shipday rejected the request',
+			);
+		}
+		return response;
 	} catch (error) {
 		if (error instanceof ApiError) throw safeApiError(error, base);
 		if (error instanceof Error) {
