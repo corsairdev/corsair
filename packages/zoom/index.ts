@@ -414,6 +414,7 @@ export function zoom<const PluginOptions extends ZoomPluginOptions>(
 			tokenUrl: 'https://zoom.us/oauth/token',
 			scopes: [
 				'meeting:read:meeting',
+				'meeting:read:list_meetings',
 				'meeting:write:meeting',
 				'user:read:user',
 				'cloud_recording:read:list_recording_files',
