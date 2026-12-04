@@ -128,6 +128,7 @@ export const ChangeRequestChangeSchema = z
 	.object({
 		resolvedAt: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('When the change was decided; null while pending.'),
 		outcome: z
@@ -142,10 +143,12 @@ export const ChangeRequestChangeSchema = z
 			.describe('The change creates a doc, a collection or a collection row.'),
 		noteUrl: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('The doc in the app; null with `noteId`.'),
 		noteId: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				'The doc the change applies to. For a change creating a doc, the created doc once approved, null until then.',
@@ -165,9 +168,10 @@ export const ChangeRequestPresentationSchema = z
 			),
 		createdAt: z.string().nullish(),
 		audienceUserIds: z.array(z.string()).nullish(),
-		assigneeUserId: z.string().nullish(),
+		assigneeUserId: z.string().nullable().nullish(),
 		threadId: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				'The agent thread behind the request; null if it never started.',
@@ -253,6 +257,7 @@ export const TagPresentationSchema = z
 			),
 		description: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				"What belongs under the tag, for people, agents and Slite's classification",
@@ -320,6 +325,7 @@ export const NoteSchema = z
 		),
 		archivedAt: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('Date of the archiving of the note (null if not archived)'),
 		lastEditedAt: z
@@ -339,7 +345,7 @@ export const NoteSchema = z
 			.nullish()
 			.describe('If note is in a collection, it will contain its column names'),
 		attributes: z
-			.array(z.string())
+			.array(z.string().nullable())
 			.nullish()
 			.describe(
 				'If note is in a collection, it will contain its attributes ordered by column, null for an empty cell',
@@ -347,22 +353,26 @@ export const NoteSchema = z
 		url: z.string().nullish().describe('Url to the note'),
 		listPosition: z
 			.number()
+			.nullable()
 			.nullish()
 			.describe(
 				'Position of the note among its siblings, matching the order shown in the Slite sidebar. Higher values come first (top of the sidebar). By default it is seeded from the creation date, so freshly created docs appear at the top; manual reordering overrides it. Combine with `orderBy=listPosition_DESC...',
 			),
 		parentNoteId: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				"Parent note id of the current note. It can be null if it's a root note.",
 			),
 		iconColor: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('Optional icon color for the note.'),
 		iconShape: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('Optional icon identifier for the note.'),
 		title: z.string().nullish().describe('Title of the note'),
@@ -384,7 +394,11 @@ export const NoteWithContentSchema = NoteSchema.and(
 
 export const PaginatedGroupsSchema = z
 	.object({
-		nextCursor: z.string().nullish().describe('Cursor for the next page'),
+		nextCursor: z
+			.string()
+			.nullable()
+			.nullish()
+			.describe('Cursor for the next page'),
 		hasNextPage: z
 			.boolean()
 			.nullish()
@@ -407,6 +421,7 @@ export const PaginatedNotesSchema = z
 			.describe('Is there any other page to fetch'),
 		nextCursor: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('Next cursor to continue fetching the paginate children'),
 	})
@@ -419,7 +434,11 @@ export const UserSchema = z
 			.nullish()
 			.describe('Role of the user in the organization'),
 		isGuest: z.boolean().nullish().describe('Whether the user is a guest'),
-		archivedAt: z.string().nullish().describe('Whether the user is archived'),
+		archivedAt: z
+			.string()
+			.nullable()
+			.nullish()
+			.describe('Whether the user is archived'),
 		displayName: z.string().nullish().describe('Display name of the user'),
 		email: z.string().nullish().describe('Email address of the user'),
 		id: z.string().nullish().describe('User ID'),
@@ -428,7 +447,11 @@ export const UserSchema = z
 
 export const PaginatedUsersSchema = z
 	.object({
-		nextCursor: z.string().nullish().describe('Cursor for the next page'),
+		nextCursor: z
+			.string()
+			.nullable()
+			.nullish()
+			.describe('Cursor for the next page'),
 		hasNextPage: z
 			.boolean()
 			.nullish()
@@ -467,14 +490,17 @@ export const SearchNoteHitSchema = z
 		),
 		archivedAt: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('Date of the archiving of the note (null if not archived)'),
 		iconColor: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('Optional icon color for the note.'),
 		iconShape: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('Optional icon identifier for the note.'),
 		lastEditedAt: z

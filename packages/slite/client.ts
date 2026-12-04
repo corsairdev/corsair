@@ -3,9 +3,17 @@ import { ApiError, request } from 'corsair/http';
 
 export const SLITE_API_BASE = 'https://api.slite.com/v1';
 
-function config(apiKey: string | undefined): OpenAPIConfig {
+/**
+ * Ask can take about 50 seconds before it answers or hands back a thread to
+ * poll, and longer with wait=true, so it gets 5 minutes; everything else
+ * keeps core's 20 seconds.
+ */
+const ASK_TIMEOUT_MS = 300_000;
+
+function config(apiKey: string | undefined, timeout?: number): OpenAPIConfig {
 	return {
 		BASE: SLITE_API_BASE,
+		...(timeout ? { TIMEOUT: timeout } : {}),
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
@@ -41,14 +49,17 @@ export async function sliteRequest(
 	call: SliteRequest,
 ): Promise<unknown> {
 	try {
-		return await request<unknown>(config(apiKey), {
-			method: call.method,
-			url: call.path,
-			query: call.query,
-			...(call.body === undefined
-				? {}
-				: { body: call.body, mediaType: 'application/json' }),
-		});
+		return await request<unknown>(
+			config(apiKey, call.path === '/ask' ? ASK_TIMEOUT_MS : undefined),
+			{
+				method: call.method,
+				url: call.path,
+				query: call.query,
+				...(call.body === undefined
+					? {}
+					: { body: call.body, mediaType: 'application/json' }),
+			},
+		);
 	} catch (error) {
 		throw error instanceof ApiError ? withReason(error) : error;
 	}
@@ -78,9 +89,9 @@ export function withReason(error: ApiError): ApiError {
 	}
 	reason = reason.slice(0, 300);
 	return new ApiError(
-		{ method: error.request.method, url: error.request.url },
+		{ method: error.request.method, url: safeUrl(error.request.url) },
 		{
-			url: error.url,
+			url: safeUrl(error.url),
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
@@ -94,6 +105,30 @@ export function withReason(error: ApiError): ApiError {
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+/**
+ * A URL safe to keep on an error: no query string (search text, emails) and
+ * no path segment that holds an email address or phone number (Sender and
+ * SendFox address subscribers by email in the path).
+ */
+export function safeUrl(url: string): string {
+	const [path = ''] = url.split(/[?#]/);
+	return path
+		.split('/')
+		.map((part) => {
+			const text = (() => {
+				try {
+					return decodeURIComponent(part);
+				} catch {
+					return part;
+				}
+			})();
+			return text.includes('@') || /^\+?\d[\d\s-]{6,}$/.test(text)
+				? '<redacted>'
+				: part;
+		})
+		.join('/');
 }
 
 /** Masks email addresses and phone numbers a message may repeat. */

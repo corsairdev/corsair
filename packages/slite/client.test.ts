@@ -1,5 +1,11 @@
 import { ApiError, request } from 'corsair/http';
-import { checkResult, segment, sliteRequest, withReason } from './client';
+import {
+	checkResult,
+	safeUrl,
+	segment,
+	sliteRequest,
+	withReason,
+} from './client';
 
 jest.mock('corsair/http', () => ({
 	...jest.requireActual('corsair/http'),
@@ -115,5 +121,18 @@ describe('slite client', () => {
 	it('refuses path values that would leave the route', () => {
 		expect(segment('abc-123')).toBe('abc-123');
 		expect(() => segment('../me')).toThrow();
+	});
+
+	it('keeps no query or email/phone path segment on error URLs', () => {
+		expect(
+			safeUrl(
+				'https://api.example.com/v2/subscribers/jane%40example.com/events?actions=%5B%22got%22%5D',
+			),
+		).toBe('https://api.example.com/v2/subscribers/<redacted>/events');
+		expect(safeUrl('/v2/subscribers/+37060000000')).toBe(
+			'/v2/subscribers/<redacted>',
+		);
+		expect(safeUrl('/users?query=jane%40example.com')).toBe('/users');
+		expect(safeUrl('/notes/abc123')).toBe('/notes/abc123');
 	});
 });

@@ -465,6 +465,7 @@ export const NotesTileInput = z.object({
 			colorHex: z.string().nullable().optional(),
 			label: z.string().describe('Content of the status'),
 		})
+		.nullable()
 		.optional()
 		.describe('If needed a tile status can be specified with its color'),
 	url: z
