@@ -5,7 +5,7 @@ import { nocrmRequest, normalizeSubdomain } from '../client';
 import type { NocrmContext } from '../context';
 import type { NocrmOperationName } from './operations';
 import { NOCRM_OPERATIONS } from './operations';
-import { saveRows } from './store';
+import { forgetRows, saveRows } from './store';
 import type { NocrmFileInput, NocrmOperation, NocrmParam } from './types';
 
 type Op<N extends NocrmOperationName> = (typeof NOCRM_OPERATIONS)[N];
@@ -129,6 +129,7 @@ export async function runOperation<N extends NocrmOperationName>(
 		);
 	}
 	await saveRows(ctx, name, parsed.data);
+	await forgetRows(ctx, name, input, parsed.data);
 	// Only the operation name and a count: inputs and answers hold contacts.
 	await logEventFromContext(
 		ctx,

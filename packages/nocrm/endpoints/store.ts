@@ -102,3 +102,38 @@ export async function saveRows(
 		}
 	}
 }
+
+/** After a delete, removes the local row so the store matches noCRM. */
+export async function forgetRows(
+	ctx: NocrmContext,
+	name: string,
+	input: Record<string, unknown>,
+	data: unknown,
+): Promise<void> {
+	const tables: Record<string, Table> = {
+		'leads.delete': 'leads',
+		'leads.deleteMany': 'leads',
+		'clients.delete': 'clientFolders',
+		'teams.delete': 'teams',
+	};
+	const table = tables[name];
+	const store = table && ctx.database ? ctx.db?.[table] : undefined;
+	if (!table || !store) return;
+	let ids: string[] = [];
+	if (name === 'leads.deleteMany') {
+		// The answer lists the ids noCRM could not delete; keep those.
+		const kept = new Set((Array.isArray(data) ? data : []).map(String));
+		ids = (Array.isArray(input.ids) ? input.ids : [])
+			.map(String)
+			.filter((id) => !kept.has(id));
+	} else if (input.id !== undefined) {
+		ids = [String(input.id)];
+	}
+	for (const id of ids) {
+		try {
+			await store.deleteByEntityId(id);
+		} catch {
+			console.warn(`Failed to remove noCRM ${table} row`);
+		}
+	}
+}

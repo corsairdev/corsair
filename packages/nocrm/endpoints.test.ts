@@ -42,6 +42,7 @@ const LEAD = {
 function context(extra: Record<string, unknown> = {}) {
 	const table = () => ({
 		upsertByEntityId: jest.fn().mockResolvedValue(undefined),
+		deleteByEntityId: jest.fn().mockResolvedValue(true),
 	});
 	const db = {
 		leads: table(),
@@ -238,6 +239,22 @@ describe('runOperation', () => {
 			offset: 0,
 		});
 		expect(sent().config.HEADERS).toMatchObject({ 'X-API-PARTNER-KEY': 'pk' });
+	});
+
+	it('removes deleted leads from the local store', async () => {
+		const { ctx, db } = context();
+		mockRequest.mockResolvedValue({ id: 9 });
+		await runOperation(ctx, 'leads.delete', { id: 9 });
+		expect(db.leads.deleteByEntityId).toHaveBeenCalledWith('9');
+		expect(db.leads.upsertByEntityId).not.toHaveBeenCalled();
+
+		mockRequest.mockResolvedValue([2]);
+		await runOperation(ctx, 'leads.deleteMany', { ids: [1, 2, 3] });
+		expect(db.leads.deleteByEntityId.mock.calls.map((c) => c[0])).toEqual([
+			'9',
+			'1',
+			'3',
+		]);
 	});
 
 	it('validates inputs before calling', async () => {
