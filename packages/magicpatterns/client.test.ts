@@ -230,6 +230,10 @@ describe('callMagicpatternsTool', () => {
 		await callMagicpatternsTool('list_os', {}, 'mp_test', false);
 		const toolConfig = mockRequest.mock.calls[2]?.[0];
 		expect(toolConfig?.HEADERS).not.toHaveProperty('mcp-session-id');
+		expect(toolConfig?.HEADERS).toHaveProperty(
+			'mcp-protocol-version',
+			'2025-06-18',
+		);
 	});
 
 	it('surfaces an initialize error instead of calling the tool', async () => {
@@ -339,6 +343,33 @@ describe('callMagicpatternsTool', () => {
 		).catch(caught)) as ApiError;
 		expect(error.status).toBe(401);
 		expect(error.request.body).toBe('[REDACTED]');
+	});
+
+	it('refuses a key a header cannot carry, without calling the server or echoing it', async () => {
+		const error = (await callMagicpatternsTool(
+			'list_os',
+			{},
+			'mp_secret\nvalue',
+			false,
+		).catch(caught)) as MagicpatternsAPIError;
+		expect(error).toBeInstanceOf(MagicpatternsAPIError);
+		expect(error.code).toBe('invalid_api_key');
+		expect(error.message).not.toContain('mp_secret');
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('refuses a text tool reply without a content array', async () => {
+		server(ok({}));
+		await expect(
+			callMagicpatternsTool('list_files', { osId: 'o' }, 'mp_test', false),
+		).rejects.toThrow('Magic Patterns returned no tool content');
+	});
+
+	it('accepts an explicit empty content array as an empty text result', async () => {
+		server(ok({ content: [] }));
+		await expect(
+			callMagicpatternsTool('done', { osId: 'o' }, 'mp_test', false),
+		).resolves.toEqual({ text: '', images: [] });
 	});
 
 	it('throws AuthMissingError for an empty key without calling the server', async () => {

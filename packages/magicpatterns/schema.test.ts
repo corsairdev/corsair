@@ -129,12 +129,12 @@ describe('Magicpatterns endpoint registry', () => {
 		}
 	});
 
-	it('marks 14 operations as writes', () => {
+	it('marks 13 operations as writes', () => {
 		expect(
 			Object.values(magicpatternsEndpointMeta).filter(
 				(meta) => meta.riskLevel === 'write',
 			),
-		).toHaveLength(14);
+		).toHaveLength(13);
 		for (const id of [
 			'projects.create',
 			'projects.setStatus',
@@ -146,7 +146,7 @@ describe('Magicpatterns endpoint registry', () => {
 		}
 	});
 
-	it('classifies feedback, paid generation, shell commands and deletes as destructive', () => {
+	it('classifies feedback, paid generation, shell commands, deletes and design-system publishing as destructive', () => {
 		const destructive = Object.entries(magicpatternsEndpointMeta)
 			.filter(([, meta]) => meta.riskLevel === 'destructive')
 			.map(([id]) => id)
@@ -158,13 +158,14 @@ describe('Magicpatterns endpoint registry', () => {
 			'images.generate',
 			'legacy.createDesign',
 			'legacy.createSlideDeck',
+			'legacy.publishDesignSystem',
 			'legacy.sendPrompt',
 			'magicos.ask',
 			'osFiles.delete',
 		]);
 	});
 
-	it('marks only deletes and shell commands as irreversible', () => {
+	it('marks only deletes, shell commands and design-system publishing as irreversible', () => {
 		const irreversible = Object.entries(magicpatternsEndpointMeta)
 			.filter(
 				([, meta]) => 'irreversible' in meta && meta.irreversible === true,
@@ -174,6 +175,7 @@ describe('Magicpatterns endpoint registry', () => {
 		expect(irreversible).toEqual([
 			'files.delete',
 			'files.runCommand',
+			'legacy.publishDesignSystem',
 			'osFiles.delete',
 		]);
 	});

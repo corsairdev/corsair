@@ -76,6 +76,10 @@ const HANDSHAKE_TIMEOUT_MS = 30_000;
 // found.", "Missing osId. ..."), so it is kept, capped in length.
 const MAX_ERROR_TEXT = 500;
 
+// Magic Patterns keys are `mp_` plus letters and digits; any visible ASCII is
+// allowed here so a format change on their side doesn't lock keys out.
+const API_KEY_PATTERN = /^[\x21-\x7e]+$/;
+
 // A session id is an opaque visible-ASCII token (MCP spec, Streamable HTTP).
 const SESSION_ID_PATTERN = /^[\x21-\x7e]{1,256}$/;
 
@@ -159,10 +163,15 @@ function rpcError(reply: JsonRpcReply): MagicpatternsAPIError | undefined {
 	);
 }
 
+/**
+ * `session` is set on every request after `initialize`: it carries the
+ * negotiated protocol version always, and the session id when the server gave
+ * one (a stateless server gives none).
+ */
 function config(
 	apiKey: string,
 	timeout: number,
-	sessionId?: string,
+	session?: { id?: string },
 ): OpenAPIConfig {
 	return {
 		BASE: MAGICPATTERNS_API_BASE,
@@ -175,12 +184,8 @@ function config(
 			Accept: 'application/json, text/event-stream',
 			Authorization: `Bearer ${apiKey}`,
 			'x-mp-agent-name': AGENT_NAME,
-			...(sessionId
-				? {
-						'mcp-session-id': sessionId,
-						'mcp-protocol-version': MCP_PROTOCOL_VERSION,
-					}
-				: {}),
+			...(session ? { 'mcp-protocol-version': MCP_PROTOCOL_VERSION } : {}),
+			...(session?.id ? { 'mcp-session-id': session.id } : {}),
 		},
 	};
 }
@@ -228,7 +233,7 @@ async function openSession(apiKey: string): Promise<string | undefined> {
 		if (error) throw error;
 	}
 	await request<unknown>(
-		config(apiKey, HANDSHAKE_TIMEOUT_MS, sessionId),
+		config(apiKey, HANDSHAKE_TIMEOUT_MS, { id: sessionId }),
 		rpc({ method: 'notifications/initialized' }),
 	);
 	return sessionId;
@@ -287,6 +292,14 @@ export async function callMagicpatternsTool(
 	if (apiKey.length === 0) {
 		throw new AuthMissingError('magicpatterns', 'api_key');
 	}
+	// A key with a space, newline or other character a header can't carry
+	// would make fetch throw an error that quotes the header value, key included.
+	if (!API_KEY_PATTERN.test(apiKey)) {
+		throw new MagicpatternsAPIError(
+			'The Magic Patterns API key contains characters an API key cannot have',
+			'invalid_api_key',
+		);
+	}
 
 	// `unknown` is necessary because the body is untrusted until readReply narrows it.
 	let body: unknown;
@@ -294,7 +307,7 @@ export async function callMagicpatternsTool(
 	try {
 		const sessionId = await openSession(apiKey);
 		body = await request<unknown>(
-			config(apiKey, TOOL_TIMEOUT_MS, sessionId),
+			config(apiKey, TOOL_TIMEOUT_MS, { id: sessionId }),
 			rpc({
 				id,
 				method: 'tools/call',
@@ -320,7 +333,16 @@ export async function callMagicpatternsTool(
 		const code = message.match(/^MCP error (-?\d+):/)?.[1];
 		throw new MagicpatternsAPIError(message, code);
 	}
-	if (!structured) return toTextResult(result.content);
+	if (!structured) {
+		// A text tool always answers with a content array (possibly empty); a
+		// reply without one is malformed, not an empty result.
+		if (!Array.isArray(result.content)) {
+			throw new MagicpatternsAPIError(
+				'Magic Patterns returned no tool content',
+			);
+		}
+		return toTextResult(result.content);
+	}
 	if (result.structuredContent === undefined) {
 		// The tool publishes an output schema, so a success carries
 		// structuredContent; a reply without it is malformed.

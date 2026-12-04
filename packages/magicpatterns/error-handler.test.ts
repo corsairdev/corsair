@@ -71,6 +71,21 @@ describe('error handler matching', () => {
 		expect(handlerFor(error)).toBe(expected);
 	});
 
+	it('routes an HTTP error by its status, not by words in its message', () => {
+		const rateLimited = new ApiError(
+			{ method: 'POST', url: '/mcp' },
+			{
+				url: `${MAGICPATTERNS_API_BASE}/mcp`,
+				ok: false,
+				status: 429,
+				statusText: 'Too Many Requests',
+				body: {},
+			},
+			'Credit limit reached for this minute: not found',
+		);
+		expect(handlerFor(rateLimited)).toBe('RATE_LIMIT_ERROR');
+	});
+
 	it('selects NOT_FOUND before SERVER_ERROR for an upstream room lookup', () => {
 		const error = new MagicpatternsAPIError(
 			'Error: API error 500: {"error":"Room not found"}',

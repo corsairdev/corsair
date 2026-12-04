@@ -43,9 +43,10 @@ made by Corsair. Pass the same `conversation` name on every call of one task:
 Magic Patterns uses it to tell one agent's writes from another's.
 
 Risk levels: reads are `read`. Creating projects and OS files, writing,
-editing and copying files, setting status and the legacy write and publish
-tools are `write`. `destructive`: deletes, `files.runCommand` (any shell
-command), work that spends credits (`magicos.ask`, `images.generate`,
+editing and copying files, setting status and the legacy write tools are
+`write`. `destructive`: deletes, `files.runCommand` (any shell command),
+`legacy.publishDesignSystem` (publishes an immutable version), work that
+spends credits (`magicos.ask`, `images.generate`,
 `legacy.createDesign`, `legacy.createSlideDeck`, `legacy.sendPrompt`), and
 `feedback.send`, which sends a message to the Magic Patterns team.
 
@@ -80,7 +81,7 @@ command), work that spends credits (`magicos.ask`, `images.generate`,
 | `legacy.listDesignSystems` | `magicpatterns.api.legacy.listDesignSystems` | `read` | List the design systems available to legacy editor designs |
 | `legacy.listVersionHistory` | `magicpatterns.api.legacy.listVersionHistory` | `read` | List the version history of a legacy design |
 | `legacy.publishArtifact` | `magicpatterns.api.legacy.publishArtifact` | `write` | Compile a legacy artifact and make it the design's active version |
-| `legacy.publishDesignSystem` | `magicpatterns.api.legacy.publishDesignSystem` | `write` | Publish a legacy design system as a new immutable version |
+| `legacy.publishDesignSystem` | `magicpatterns.api.legacy.publishDesignSystem` | `destructive` | Publish a legacy design system as a new immutable version |
 | `legacy.readArtifactFiles` | `magicpatterns.api.legacy.readArtifactFiles` | `read` | Read source files from a legacy design artifact |
 | `legacy.readDesignSystemFiles` | `magicpatterns.api.legacy.readDesignSystemFiles` | `read` | Read source files from a legacy design system |
 | `legacy.readMessageHistory` | `magicpatterns.api.legacy.readMessageHistory` | `read` | Read recent chat messages of a legacy design |

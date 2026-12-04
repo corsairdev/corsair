@@ -152,7 +152,8 @@ export const magicpatternsEndpointSchemas = {
 >;
 
 // R8: sending feedback, paid generation (MagicOS runs, images, legacy prompts), shell
-// commands and deletes are destructive; other changes to a project are writes.
+// commands, deletes and publishing an immutable design-system version are destructive;
+// other changes to a project are writes.
 export const magicpatternsEndpointMeta = {
 	'designs.grep': {
 		riskLevel: 'read',
@@ -269,7 +270,8 @@ export const magicpatternsEndpointMeta = {
 			"Compile a legacy artifact and make it the design's active version",
 	},
 	'legacy.publishDesignSystem': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Publish a legacy design system as a new immutable version',
 	},
 	'legacy.readArtifactFiles': {
