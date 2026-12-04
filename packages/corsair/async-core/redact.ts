@@ -1,0 +1,53 @@
+// Text that ends up in an error message or a log line can hold what a provider
+// echoed back: an address, a key, a token. These patterns catch what has a
+// shape. Prose has none, so it is cut short or summarised by the caller, not
+// matched here.
+
+export const EMAIL =
+	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+// A value after a credential's name and `=` or `:` (`api_key: …`,
+// `"access_token":"…"`), or after a bearer or basic scheme.
+const NAMED_SECRET =
+	/(?<![A-Za-z])(token|key|secret|password|passwd|authorization)["']?\s*[=:]\s*\S+|(?<![A-Za-z])(bearer|basic)\s+\S+/gi;
+
+// Known key prefixes, AWS key ids, an AWS-style 40-character secret, and any
+// run of 32+ key characters with both a letter and a digit in it. The
+// letter-and-digit rule keeps a long snake_case word such as an error code.
+const SECRET = new RegExp(
+	[
+		String.raw`(?<![A-Za-z0-9])(?:sk|pk|rk|ghp|gho|ghs|ghu|ghr|github_pat|xox[abprs]|ya29|AIza|ck_cloud|ck_live|mcpg|mcpk)[-_.][A-Za-z0-9._-]{6,}`,
+		String.raw`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b`,
+		String.raw`(?<![A-Za-z0-9/+])(?=[A-Za-z0-9/+]{0,39}\d)(?=[A-Za-z0-9/+]{0,39}[a-z])(?=[A-Za-z0-9/+]{0,39}[A-Z])[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])`,
+		String.raw`\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}`,
+	].join('|'),
+	'g',
+);
+
+/** Replaces addresses with `[email]` and key-like values with `[redacted]`. */
+export function redactText(text: string): string {
+	return text
+		.replace(EMAIL, '[email]')
+		.replace(
+			NAMED_SECRET,
+			(_match, name?: string, scheme?: string) =>
+				`${name ?? scheme} [redacted]`,
+		)
+		.replace(SECRET, '[redacted]');
+}
+
+/** True when the whole string is shaped like a key or token. */
+export function looksLikeSecret(text: string): boolean {
+	SECRET.lastIndex = 0;
+	const match = SECRET.exec(text);
+	SECRET.lastIndex = 0;
+	return match !== null && match[0].length === text.length;
+}
+
+/** True when the string holds an email address anywhere. */
+export function containsEmail(text: string): boolean {
+	EMAIL.lastIndex = 0;
+	const found = EMAIL.test(text);
+	EMAIL.lastIndex = 0;
+	return found;
+}

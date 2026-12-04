@@ -3,6 +3,7 @@ import type { ApiRequestOptions } from './ApiRequestOptions';
 import type { ApiResult } from './ApiResult';
 import type { OnCancel } from './CancelablePromise';
 import { CancelablePromise } from './CancelablePromise';
+import { providerReason } from './error-reason';
 import type { OpenAPIConfig } from './OpenAPI';
 import type { RateLimitConfig } from './rate-limit';
 import {
@@ -256,6 +257,20 @@ const getResponseHeader = (
 	return undefined;
 };
 
+const SAFE_ERROR_NAME = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
+
+// Read by shape, not instanceof: fetch's body parser can throw an error from
+// another realm (undici's own SyntaxError), which fails `instanceof Error`.
+const errorName = (error: unknown): string => {
+	const name =
+		typeof error === 'object' && error !== null
+			? (error as { name?: unknown }).name
+			: undefined;
+	return typeof name === 'string' && SAFE_ERROR_NAME.test(name)
+		? name
+		: 'unknown error';
+};
+
 const getResponseBody = async (
 	response: Response,
 	options?: ApiRequestOptions,
@@ -289,13 +304,30 @@ const getResponseBody = async (
 					return await response.text();
 				}
 			}
-		} catch {
+		} catch (error) {
 			// The parser's error message can quote part of the body, which may
-			// hold provider or customer data, so it is not logged.
-			console.error(`Could not parse the ${response.status} response body`);
+			// hold provider or customer data, so only the error's name is
+			// logged: SyntaxError for a malformed body, TypeError for a
+			// connection that dropped while the body was being read.
+			console.error(
+				`Could not parse the ${response.status} response body (${errorName(error)})`,
+			);
 		}
 	}
 	return undefined;
+};
+
+// The status words core names itself. A call's own `options.errors` can add
+// or replace one; its message is then used exactly as the plugin wrote it.
+const STATUS_WORDS: Record<number, string> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	403: 'Forbidden',
+	404: 'Not Found',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
 };
 
 const catchErrorCodes = (
@@ -308,42 +340,34 @@ const catchErrorCodes = (
 		rateLimitLimit?: number;
 	},
 ): void => {
-	const errors: Record<number, string> = {
-		400: 'Bad Request',
-		401: 'Unauthorized',
-		403: 'Forbidden',
-		404: 'Not Found',
-		429: 'Too Many Requests',
-		500: 'Internal Server Error',
-		502: 'Bad Gateway',
-		503: 'Service Unavailable',
-		...options.errors,
-	};
-
-	const error = errors[result.status];
-	if (error) {
-		throw new ApiError(options, result, error, rateLimitInfo);
+	const override = options.errors?.[result.status];
+	if (override) {
+		throw new ApiError(options, result, override, rateLimitInfo);
 	}
 
-	if (!result.ok) {
-		const errorStatus = result.status ?? 'unknown';
-		const errorStatusText = result.statusText ?? 'unknown';
-		const errorBody = (() => {
-			try {
-				return JSON.stringify(result.body, null, 2);
-			} catch (e) {
-				return undefined;
-			}
-		})();
+	const statusWord = STATUS_WORDS[result.status];
+	if (!statusWord && result.ok) return;
 
-		const errorMessage =
-			result.body?.message ||
-			result.body?.error ||
-			result.body?.detail ||
-			`Generic Error: status: ${errorStatus}; status text: ${errorStatusText}; body: ${errorBody}`;
+	// The provider's own reason ("insufficient balance", "Resource not
+	// accessible by integration"), one line and redacted. A bare status word
+	// sends the reader looking for the wrong cause.
+	const reason = providerReason(result.body);
 
-		throw new ApiError(options, result, errorMessage, rateLimitInfo);
+	if (statusWord) {
+		const message =
+			reason && reason.toLowerCase() !== statusWord.toLowerCase()
+				? `${statusWord}: ${reason}`
+				: statusWord;
+		throw new ApiError(options, result, message, rateLimitInfo);
 	}
+
+	// Any other failing status. The body stays on `error.body`; it is not
+	// copied into the message, where it would reach logs and agents whole.
+	const errorMessage =
+		reason ??
+		`Generic Error: status: ${result.status ?? 'unknown'}; status text: ${result.statusText || 'unknown'}`;
+
+	throw new ApiError(options, result, errorMessage, rateLimitInfo);
 };
 
 export interface RequestOptions {
