@@ -749,6 +749,10 @@ export function figma<const T extends FigmaPluginOptions>(
 			tokenUrl: 'https://api.figma.com/v1/oauth/token',
 			scopes: [
 				'file_content:read',
+				'file_versions:read',
+				'library_content:read',
+				'library_assets:read',
+				'team_library_content:read',
 				'file_comments:read',
 				'file_comments:write',
 				'current_user:read',
@@ -761,6 +765,9 @@ export function figma<const T extends FigmaPluginOptions>(
 				'library_analytics:read',
 			],
 			tokenAuthMethod: 'basic',
+			// Not here: projects:read. Figma's projects endpoints refuse public
+			// OAuth apps, so listing a team's projects or a project's files
+			// (v1/teams/:id/projects, v1/projects/:id/files) needs an api_key.
 		},
 		schema: FigmaSchema,
 		options: options,
