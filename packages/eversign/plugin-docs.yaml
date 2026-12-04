@@ -1,36 +1,58 @@
-displayName: Eversign
-description: Eversign documents, templates, bulk jobs, and audit logs. Signer emails and files are not stored.
+displayName: Eversign (Xodo Sign)
+description: Xodo Sign (formerly Eversign) e-signature documents and templates, embedded signing links, reminders, signer reassignment, PDF downloads, audit logs, file uploads, bulk sending and custom requester emails, with signed document webhooks.
 domain: eversign.com
 recommendedAuth: api_key
 overviewNote: |
-  The access key is the access_key query parameter. GET /business without a key returned HTTP 200 and missing_access_key. Signer emails and files are not stored.
+  Find the API access key under Developer in your Xodo Sign account (the free API Sandbox plan has one). It is sent as the access_key query parameter. Each call acts in one business: give businessId, set the businessId option, or the plugin uses the account's primary business (looked up once).
+
+  Sandbox mode: set the plugin's sandbox option (or sandbox on a call) and documents and templates are created as tests: not legally binding and titled "[test-only-not-binding] ...". The free sandbox plan allows unlimited sandbox documents, 2 production documents a month, and templates.
+
+  Xodo Sign reports most failures with HTTP 200 and {"success": false, "error": {"type": ...}}. The plugin turns these into an ApiError: invalid or missing key → 401, permission problems → 403, not found → 404, anything else → 400, with the type (or Xodo Sign's sentence) as the message. A list with nothing in it comes back as the error "no_result"; documents.list and templates.list return an empty list instead.
+
+  Creating a document emails its signers unless it is a draft or uses embedded signing (each signer then gets an embedded_signing_url and is only emailed with deliverEmail). Reminders, reassignment and business email verification also send email.
+
+  Webhooks: set a Webhook URL on the Developer page. Each event carries event_hash, HMAC-SHA256 of event_time followed by event_type keyed with the API key; the plugin checks it with the connection's key. The database keeps documents by hash with their state and signer counts, and businesses; signer names, emails, phone numbers and files are not stored. OAuth app connections are not covered.
 examples:
   read:
-    path: businesses.list
-    title: List businesses
-    args: {}
+    path: documents.list
+    title: Documents waiting for others to sign
+    args:
+      type: waiting_for_others
+      limit: 20
   write:
     path: documents.create
-    title: Create a document. Signer emails and files are not stored
-    args: {"business_id": "abc", "body": {"title": "Hello"}}
+    title: Send a PDF for signature (sandbox, embedded signing)
+    args:
+      sandbox: true
+      title: "Service agreement"
+      embeddedSigningEnabled: true
+      files: [{ name: "agreement.pdf", fileUrl: "https://example.com/agreement.pdf" }]
+      signers: [{ id: 1, name: "Jane Doe", email: "jane@example.com" }]
 apiNotes:
   documents.create: |
-    POST /document
-  templates.create: |
-    POST /document
-  documents.delete: |
-    DELETE /document
-  bulkJobs.status: |
-    GET /bulk_job/{bulk_id}/status
-  bulkJobs.list: |
-    GET /bulk_job
-  documents.audit: |
-    GET /document/{document_hash}/audit_log
-  businesses.list: |
-    GET /business
+    POST /document. Give each file as exactly one of fileId (from files.upload), fileUrl or fileBase64. fields has one list per file, in file order, and every field needs an identifier; leave fields out and Xodo Sign appends a signature page. Answers the whole document.
+  documents.useTemplate: |
+    POST /document with template_id. One signer entry per role, all required roles included; fields sets merge field values by identifier.
+  documents.get: |
+    GET /document?document_hash=. Works for templates too.
   documents.list: |
-    GET /document
-  templates.list: |
-    GET /document
-  documents.reassign: |
-    POST /reassign
+    GET /document?type= with all, my_action_required, waiting_for_others, completed, drafts or cancelled. Up to 500 per page; page counts from 1.
+  documents.delete: |
+    DELETE /document. Cancel a pending document, and trash a completed or draft one, before deleting it.
+  documents.downloadFinal: |
+    GET /download_final_document. Fails with document_not_completed until every required signer has signed. auditTrail appends the audit trail; documentId AT returns only the audit trail; urlOnly returns a link.
+  files.upload: |
+    POST /file as multipart with the file under "upload". Unused files are deleted after 30 days.
+  bulkSending.validateCsv: |
+    POST /template/{template_hash}/bulk/csv/validate with the CSV as multipart "csv_with_bulk_data". Returns the rows bulkJobs.create takes, or validation_errors.
+  bulkJobs.create: |
+    POST /template/{template_hash}/bulk/job. Up to 250 documents; each counts against the API quota and may be billed as overage.
+  businessEmails.create: |
+    POST /v2/business_emails with scope custom_requester. A custom requester email must be verified (sendVerification, then verify with the emailed code) before documents can use it.
+apiExamples:
+  documents.useTemplate:
+    call: "{ templateId: 'j6yMcaF4gQBIIQ', sandbox: true, signers: [{ role: 'Client', name: 'Jane Doe', email: 'jane@example.com' }], fields: [{ identifier: 'plan', value: 'Pro' }] }"
+  documents.downloadFinal:
+    call: "{ documentHash: 'j6yMcaF2gQBIIS', auditTrail: true }"
+  files.upload:
+    call: "{ file: 'https://example.com/contract.pdf' }"

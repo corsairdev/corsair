@@ -1,25 +1,12 @@
 import { ApiError, request } from 'corsair/http';
+import { forgetPrimaryBusinesses } from './client';
 import type { EversignContext } from './context';
-import {
-	bulkJobsList,
-	bulkJobsStatus,
-	businessesList,
-	documentsAudit,
-	documentsCreate,
-	documentsDelete,
-	documentsList,
-	documentsReassign,
-	templatesCreate,
-	templatesList,
-} from './endpoints';
+import * as ops from './endpoints';
 
-jest.mock('corsair/core', () => {
-	const actual = jest.requireActual('corsair/core');
-	return {
-		...actual,
-		logEventFromContext: jest.fn().mockResolvedValue(undefined),
-	};
-});
+jest.mock('corsair/core', () => ({
+	...jest.requireActual('corsair/core'),
+	logEventFromContext: jest.fn().mockResolvedValue(undefined),
+}));
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -27,406 +14,426 @@ jest.mock('corsair/http', () => {
 });
 
 const mockRequest = jest.mocked(request);
+const SIGNER = 'person@example.com';
 
-function context(): EversignContext {
-	return {
-		key: 'sk_test',
-		database: {},
-		db: {
-			records: { upsertByEntityId: jest.fn().mockResolvedValue(undefined) },
+// A document as Xodo Sign returned it in the live run (12-05), trimmed.
+const DOC = {
+	document_hash: 'bcfd30d9aa',
+	is_draft: 0,
+	is_template: 0,
+	is_completed: 0,
+	is_cancelled: 0,
+	permission: 0,
+	title: '[test-only-not-binding] corsair-plugin-test',
+	created: 1796425475,
+	completed: '',
+	files: [{ name: 'test.pdf', file_id: 'f1', pages: 1 }],
+	signers: [
+		{
+			id: 1,
+			name: 'Corsair Plugin Test',
+			email: SIGNER,
+			signed: 0,
+			deliver_email: 0,
+			embedded_signing_url: 'https://x.eversign.com/sign/abc',
+			status: 'waiting_for_signature',
 		},
+	],
+	recipients: [],
+	fields: [[]],
+	log: [{ event: 'document_created', signer: '', timestamp: 1796425476 }],
+	meta: [],
+};
+
+function context(options: Record<string, unknown> = { businessId: 7 }) {
+	const documents = {
+		upsertByEntityId: jest.fn().mockResolvedValue(undefined),
+		deleteByEntityId: jest.fn().mockResolvedValue(true),
+	};
+	const ctx = {
+		key: 'ak',
+		options,
+		database: {},
+		db: { documents, businesses: { upsertByEntityId: jest.fn() } },
 	} as unknown as EversignContext;
+	return { ctx, documents };
 }
 
-describe('eversign endpoints', () => {
-	beforeEach(() => jest.clearAllMocks());
+function sent(n = 0) {
+	const call = mockRequest.mock.calls[n];
+	if (!call) throw new Error(`no request #${n}`);
+	return call[1];
+}
 
-	it('covers every operation', () => {
-		for (const fn of [
-			documentsCreate,
-			templatesCreate,
-			documentsDelete,
-			bulkJobsStatus,
-			bulkJobsList,
-			documentsAudit,
-			businessesList,
-			documentsList,
-			templatesList,
-			documentsReassign,
-		]) {
-			expect(fn).toEqual(expect.any(Function));
-		}
-	});
+beforeEach(() => {
+	jest.resetAllMocks();
+	forgetPrimaryBusinesses();
+});
 
-	it('POST /document', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await documentsCreate(ctx, {
-			business_id: 'abc',
-			body: { title: 'Hello' },
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'POST',
-			url: '/document?access_key=sk_test&business_id=abc',
-			body: { title: 'Hello' },
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('POST /document', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await templatesCreate(ctx, {
-			business_id: 'abc',
-			body: { title: 'Hello' },
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'POST',
-			url: '/document?access_key=sk_test&business_id=abc',
-			body: { is_template: 1, title: 'Hello' },
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('DELETE /document', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await documentsDelete(ctx, {
-			business_id: 'abc',
-			document_hash: 'abc',
-			cancel: 'abc',
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'DELETE',
-			url: '/document?access_key=sk_test&business_id=abc&document_hash=abc&cancel=abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /bulk_job/{bulk_id}/status', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await bulkJobsStatus(ctx, {
-			bulk_id: 'abc',
-			business_id: 'abc',
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/bulk_job/abc/status?access_key=sk_test&business_id=abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /bulk_job', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await bulkJobsList(ctx, { business_id: 'abc', limit: 2 });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/bulk_job?access_key=sk_test&business_id=abc&limit=2',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /document/{document_hash}/audit_log', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await documentsAudit(ctx, {
-			document_hash: 'abc',
-			business_id: 'abc',
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/document/abc/audit_log?access_key=sk_test&business_id=abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /business', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await businessesList(ctx, {});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/business?access_key=sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /document', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await documentsList(ctx, {
-			business_id: 'abc',
-			type: 'abc',
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/document?access_key=sk_test&business_id=abc&type=abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /document', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await templatesList(ctx, { business_id: 'abc' });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/document?access_key=sk_test&type=templates&business_id=abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('POST /reassign', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await documentsReassign(ctx, {
-			business_id: 'abc',
-			body: { title: 'Hello' },
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe(
-			'https://api.eversign.com',
-		);
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'POST',
-			url: '/reassign?access_key=sk_test&business_id=abc',
-			body: { title: 'Hello' },
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
+describe('documents', () => {
+	const base = {
+		files: [{ name: 'a.pdf', fileUrl: 'https://example.com/a.pdf' }],
+		signers: [{ id: 1, name: 'P', email: SIGNER, deliverEmail: false }],
+	};
 
-	it('strips provider error details', async () => {
-		mockRequest.mockRejectedValue(
-			new ApiError(
-				{ method: 'GET', url: '/secret' },
-				{
-					url: 'https://example.test/secret?key=sk_test',
-					ok: false,
-					status: 400,
-					statusText: 'Bad',
-					body: { message: 'secret-body' },
-				},
-				'Bad',
-			),
-		);
-		await expect(
-			documentsCreate(context(), {
-				business_id: 'abc',
-				body: { title: 'Hello' },
+	it('sends the key and business in the query and snake_case 0/1 flags in the body', async () => {
+		mockRequest.mockResolvedValue(DOC);
+		const { ctx, documents } = context();
+		const doc = await ops.documentsCreate(ctx, {
+			...base,
+			title: 'T',
+			embeddedSigningEnabled: true,
+			useSignerOrder: false,
+			fields: [
+				[
+					{
+						type: 'signature',
+						x: 1,
+						y: 2,
+						page: 1,
+						signer: 1,
+						identifier: 's1',
+						required: true,
+						validationType: 'email_address',
+					},
+				],
+			],
+			meta: { ref: 'x' },
+		});
+		const options = sent();
+		expect(options).toMatchObject({
+			method: 'POST',
+			url: '/document',
+			query: { access_key: 'ak', business_id: 7 },
+		});
+		expect(options.body).toEqual({
+			title: 'T',
+			embedded_signing_enabled: 1,
+			use_signer_order: 0,
+			meta: { ref: 'x' },
+			files: [{ name: 'a.pdf', file_url: 'https://example.com/a.pdf' }],
+			signers: [{ id: 1, name: 'P', email: SIGNER, deliver_email: 0 }],
+			fields: [
+				[
+					{
+						type: 'signature',
+						x: 1,
+						y: 2,
+						page: 1,
+						signer: 1,
+						identifier: 's1',
+						required: 1,
+						validation_type: 'email_address',
+					},
+				],
+			],
+		});
+		expect(doc.signers?.[0]?.embedded_signing_url).toContain('https://');
+		expect(documents.upsertByEntityId).toHaveBeenCalledWith(
+			'bcfd30d9aa',
+			expect.objectContaining({
+				isSandbox: true,
+				signerCount: 1,
+				signedCount: 0,
 			}),
-		).rejects.toMatchObject({
-			body: undefined,
-			url: '',
-		});
+		);
+		expect(JSON.stringify(documents.upsertByEntityId.mock.calls)).not.toContain(
+			SIGNER,
+		);
 	});
 
-	it('still returns the record when the database write fails', async () => {
-		mockRequest.mockResolvedValue({ id: 'rec_1' });
-		const ctx = context();
-		const upsert = ctx.db.records.upsertByEntityId as unknown as jest.Mock;
-		upsert.mockRejectedValue(new Error('db down'));
-		const warn = jest
-			.spyOn(console, 'warn')
-			.mockImplementation(() => undefined);
-		const result = await documentsCreate(ctx, {
-			business_id: 'abc',
-			body: { title: 'Hello' },
-		});
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(warn).toHaveBeenCalledWith('Failed to save Eversign record');
-		warn.mockRestore();
+	it('uses sandbox mode from the option unless the call sets it', async () => {
+		mockRequest.mockResolvedValue(DOC);
+		const { ctx } = context({ businessId: 7, sandbox: true });
+		await ops.documentsCreate(ctx, base);
+		expect(sent(0).body).toMatchObject({ sandbox: 1 });
+		await ops.documentsCreate(ctx, { ...base, sandbox: false });
+		expect(sent(1).body).toMatchObject({ sandbox: 0 });
 	});
 
-	it('does not store a row without an id', async () => {
-		mockRequest.mockResolvedValue({ email: 'person@example.com' });
-		const ctx = context();
-		const result = await documentsCreate(ctx, {
-			business_id: 'abc',
-			body: { title: 'Hello' },
-		});
-		expect(result.records).toEqual([]);
-		expect(ctx.db.records.upsertByEntityId).not.toHaveBeenCalled();
+	it('wants exactly one file source and an identifier on every field', async () => {
+		const { ctx } = context();
+		await expect(
+			ops.documentsCreate(ctx, {
+				...base,
+				files: [{ name: 'a', fileId: 'x', fileUrl: 'https://e.com/a' }],
+			}),
+		).rejects.toThrow(/exactly one/);
+		await expect(
+			ops.documentsCreate(ctx, {
+				...base,
+				fields: [[{ type: 'text', x: 1, y: 1, page: 1 } as never]],
+			}),
+		).rejects.toThrow();
+		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
-	it('drops a rejected response body', async () => {
+	it('looks up the primary business once when none is given', async () => {
+		mockRequest
+			.mockResolvedValueOnce([
+				{ business_id: 1, is_primary: 0 },
+				{ business_id: 2, is_primary: 1 },
+			])
+			.mockResolvedValue(DOC);
+		const { ctx } = context({});
+		await ops.documentsGet(ctx, { documentHash: 'h' });
+		await ops.documentsGet(ctx, { documentHash: 'h' });
+		expect(sent(0).url).toBe('/business');
+		expect(sent(1).query).toMatchObject({ business_id: 2, document_hash: 'h' });
+		expect(mockRequest).toHaveBeenCalledTimes(3);
+	});
+
+	it('turns {success: false} inside HTTP 200 into an ApiError with a status', async () => {
 		mockRequest.mockResolvedValue({
 			success: false,
-			error: { info: 'secret-body' },
+			error: { code: 0, type: 'document_not_found' },
+		});
+		const { ctx } = context();
+		const error = await ops
+			.documentsGet(ctx, { documentHash: 'h' })
+			.catch((e) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(404);
+		expect(error.message).toBe('Xodo Sign error: document_not_found');
+		expect(JSON.stringify(error)).not.toContain('ak');
+
+		mockRequest.mockResolvedValue({
+			success: false,
+			error: { code: 0, type: 'invalid_access_key' },
+		});
+		expect(
+			(await ops.documentsGet(ctx, { documentHash: 'h' }).catch((e) => e))
+				.status,
+		).toBe(401);
+
+		mockRequest.mockResolvedValue({
+			success: false,
+			error: { code: 0, type: `Signer ${SIGNER} is invalid.` },
+		});
+		const sentence = await ops
+			.documentsGet(ctx, { documentHash: 'h' })
+			.catch((e) => e);
+		expect(sentence.message).toBe(
+			'Xodo Sign error: Signer [email] is invalid.',
+		);
+	});
+
+	it('returns an empty list for "no_result"', async () => {
+		mockRequest.mockResolvedValue({
+			success: false,
+			error: { code: 0, type: 'no_result' },
+		});
+		const { ctx } = context();
+		await expect(ops.templatesList(ctx, {})).resolves.toEqual([]);
+		expect(sent().query).toMatchObject({ type: 'templates' });
+		await expect(
+			ops.documentsList(ctx, { type: 'completed', limit: 5, page: 2 }),
+		).resolves.toEqual([]);
+		expect(sent(1).query).toMatchObject({
+			type: 'completed',
+			limit: 5,
+			page: 2,
+		});
+	});
+
+	it('cancels, trashes and deletes with the right flags', async () => {
+		mockRequest.mockResolvedValue({ success: true });
+		const { ctx, documents } = context();
+		await ops.documentsCancel(ctx, { documentHash: 'h' });
+		await ops.documentsTrash(ctx, { documentHash: 'h' });
+		await ops.documentsDelete(ctx, { documentHash: 'h' });
+		expect(sent(0)).toMatchObject({
+			method: 'DELETE',
+			query: { cancel: 1, document_hash: 'h' },
+		});
+		expect(sent(1).query).toMatchObject({ trash: 1 });
+		expect(sent(2).query).not.toHaveProperty('trash');
+		expect(sent(2).query).not.toHaveProperty('cancel');
+		expect(documents.deleteByEntityId).toHaveBeenCalledWith('h');
+	});
+
+	it('sends reminders and reassignments as JSON', async () => {
+		mockRequest.mockResolvedValue({ success: true });
+		const { ctx } = context();
+		await ops.documentsSendReminder(ctx, { documentHash: 'h', signerId: 1 });
+		await ops.documentsReassignSigner(ctx, {
+			documentHash: 'h',
+			signerId: 1,
+			newSignerName: 'N',
+			newSignerEmail: 'n@example.com',
+		});
+		expect(sent(0)).toMatchObject({
+			url: '/send_reminder',
+			body: { document_hash: 'h', signer_id: 1 },
+		});
+		expect(sent(1)).toMatchObject({
+			url: '/reassign',
+			body: { new_signer_name: 'N', new_signer_email: 'n@example.com' },
+		});
+	});
+
+	it('downloads PDFs as files and reports a JSON error in a download', async () => {
+		const { ctx } = context();
+		mockRequest.mockResolvedValue({
+			bytes: new TextEncoder().encode('%PDF-1.4 test'),
+			contentType: 'application/pdf',
+		});
+		const file = await ops.documentsDownloadOriginal(ctx, {
+			documentHash: 'h',
+		});
+		expect(sent()).toMatchObject({
+			url: '/download_raw_document',
+			responseType: 'binary',
+		});
+		expect(file).toMatchObject({
+			contentType: 'application/pdf',
+			byteLength: 13,
+			filename: 'h.pdf',
+		});
+
+		mockRequest.mockResolvedValue({
+			bytes: new TextEncoder().encode(
+				'{"success":false,"error":{"code":0,"type":"document_not_completed"}}',
+			),
+			contentType: 'application/json',
 		});
 		await expect(
-			documentsCreate(context(), {
-				business_id: 'abc',
-				body: { title: 'Hello' },
-			}),
-		).rejects.toThrow('Request was rejected');
+			ops.documentsDownloadFinal(ctx, { documentHash: 'h', auditTrail: true }),
+		).rejects.toThrow('document_not_completed');
+		expect(sent(1).query).toMatchObject({ audit_trail: 1 });
+	});
+
+	it('builds a template-based document from roles and merge values', async () => {
+		mockRequest.mockResolvedValue(DOC);
+		const { ctx } = context();
+		await ops.documentsUseTemplate(ctx, {
+			templateId: 't1',
+			signers: [{ role: 'Client', name: 'P', email: SIGNER }],
+			fields: [{ identifier: 'plan', value: 'Pro' }],
+		});
+		expect(sent().body).toEqual({
+			template_id: 't1',
+			signers: [{ role: 'Client', name: 'P', email: SIGNER }],
+			fields: [{ identifier: 'plan', value: 'Pro' }],
+		});
+	});
+
+	it('creates templates with is_template and required roles', async () => {
+		mockRequest.mockResolvedValue({ ...DOC, is_template: 1, permission: 1 });
+		const { ctx } = context();
+		await ops.templatesCreate(ctx, {
+			files: [{ name: 't.pdf', fileId: 'f' }],
+			signers: [{ id: 1, role: 'Client', required: true }],
+		});
+		expect(sent().body).toMatchObject({
+			is_template: 1,
+			files: [{ name: 't.pdf', file_id: 'f' }],
+			signers: [{ id: 1, role: 'Client', required: 1 }],
+		});
+	});
+});
+
+describe('files, bulk sending and business emails', () => {
+	it('uploads a file as multipart "upload"', async () => {
+		mockRequest.mockResolvedValue({ file_id: 'f1', total_pages: 1 });
+		const { ctx } = context();
+		const out = await ops.filesUpload(ctx, {
+			file: {
+				base64: Buffer.from('%PDF').toString('base64'),
+				filename: 'a.pdf',
+			},
+		});
+		const form = sent().body as FormData;
+		expect(form).toBeInstanceOf(FormData);
+		expect((form.get('upload') as File).name).toBe('a.pdf');
+		expect(out.file_id).toBe('f1');
+	});
+
+	it('returns the blank CSV as text and validates a CSV as multipart', async () => {
+		const { ctx } = context();
+		mockRequest.mockResolvedValueOnce('"Signer name","Signer email"\n');
+		const blank = await ops.bulkSendingGetBlankCsv(ctx, {
+			templateHash: 't/1',
+		});
+		expect(sent(0).url).toBe('/template/t%2F1/bulk/csv/blank');
+		expect(blank.csv).toContain('Signer email');
+
+		mockRequest.mockResolvedValueOnce([['P', SIGNER]]);
+		await ops.bulkSendingValidateCsv(ctx, {
+			templateHash: 't',
+			csv: 'a,b\n1,2\n',
+		});
+		const form = sent(1).body as FormData;
+		expect(await (form.get('csv_with_bulk_data') as File).text()).toBe(
+			'a,b\n1,2\n',
+		);
+	});
+
+	it('reads bulk jobs with paging', async () => {
+		const { ctx } = context();
+		mockRequest.mockResolvedValue({
+			pagination: { limit: 5, offset: 0, count: 0, total: 0 },
+			data: [],
+		});
+		await ops.bulkJobsList(ctx, { limit: 5 });
+		await ops.bulkJobsListDocuments(ctx, { bulkJobId: 9, offset: 10 });
+		expect(sent(0)).toMatchObject({ url: '/bulk_job', query: { limit: 5 } });
+		expect(sent(1)).toMatchObject({
+			url: '/bulk_job/9/documents',
+			query: { offset: 10 },
+		});
+	});
+
+	it('handles business emails as plain or JSON-LD lists and a 204 delete', async () => {
+		const { ctx } = context();
+		const email = {
+			hash: 'e1',
+			emailAddress: SIGNER,
+			scope: 'custom_requester',
+			status: 'unverified',
+		};
+		mockRequest.mockResolvedValueOnce({ member: [email], totalItems: 1 });
+		await expect(ops.businessEmailsList(ctx, {})).resolves.toEqual([email]);
+		mockRequest.mockResolvedValueOnce(email);
+		await ops.businessEmailsCreate(ctx, { emailAddress: SIGNER });
+		expect(sent(1)).toMatchObject({
+			method: 'POST',
+			url: '/v2/business_emails',
+			body: { emailAddress: SIGNER, scope: 'custom_requester' },
+		});
+		mockRequest.mockResolvedValueOnce(undefined);
+		await expect(
+			ops.businessEmailsDelete(ctx, { hash: 'e1' }),
+		).resolves.toEqual({ success: true });
+	});
+
+	it('rebuilds HTTP errors without the access key or bodies', async () => {
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/v2/business_emails?access_key=ak',
+					body: { emailAddress: SIGNER },
+				},
+				{
+					url: 'https://api.eversign.com/v2/business_emails?access_key=ak',
+					ok: false,
+					status: 422,
+					statusText: 'x',
+					body: { detail: 'bad' },
+				},
+				'An error occurred: bad',
+				{ retryAfter: 3 },
+			),
+		);
+		const { ctx } = context();
+		const error = await ops
+			.businessEmailsCreate(ctx, { emailAddress: SIGNER })
+			.catch((e) => e);
+		expect(error.status).toBe(422);
+		expect(error.retryAfter).toBe(3);
+		expect(error.url).toBe('https://api.eversign.com/v2/business_emails');
+		expect(JSON.stringify(error)).not.toContain('ak');
+		expect(JSON.stringify(error)).not.toContain(SIGNER);
 	});
 });

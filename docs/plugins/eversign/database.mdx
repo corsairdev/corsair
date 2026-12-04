@@ -1,21 +1,21 @@
 ---
-title: "Eversign database"
+title: "Eversign (Xodo Sign) database"
 sidebarTitle: "Database"
-description: "Eversign local sync in Corsair: the entities stored in your database, the `.search()` filters each one accepts, and the filter operators."
+description: "Eversign (Xodo Sign) local sync in Corsair: the entities stored in your database, the `.search()` filters each one accepts, and the filter operators."
 ---
 
-The Eversign plugin syncs data locally. Use `corsair.eversign.db.<entity>.search({ data, limit?, offset? })` with the filters listed per entity.
+The Eversign (Xodo Sign) plugin syncs data locally. Use `corsair.eversign.db.<entity>.search({ data, limit?, offset? })` with the filters listed per entity.
 
 <Info>
 **New to Corsair?** See [database operations](/concepts/database), [data synchronization](/concepts/integrations), and [multi-tenancy](/concepts/multi-tenancy).
 </Info>
 
-## Records
+## Businesses
 
-Path: `eversign.db.records.search`
+Path: `eversign.db.businesses.search`
 
 ```ts
-const rows = await corsair.eversign.db.records.search({
+const rows = await corsair.eversign.db.businesses.search({
     data: { /* filters below */ },
     limit: 100,
     offset: 0,
@@ -28,6 +28,42 @@ const rows = await corsair.eversign.db.records.search({
 |-------|------|-----------|
 | `entity_id` | `string` | equals, contains, startsWith, endsWith, in |
 | `id` | `string` | equals, contains, startsWith, endsWith, in |
+| `name` | `string` | equals, contains, startsWith, endsWith, in |
+| `identifier` | `string` | equals, contains, startsWith, endsWith, in |
+| `isPrimary` | `boolean` | equals |
+| `active` | `boolean` | equals |
+
+_Every `.search()` also accepts `limit` and `offset` for pagination. `.list()` is available on the same path without the `.search` suffix in code — see [database operations](/concepts/database)._
+
+---
+
+## Documents
+
+Path: `eversign.db.documents.search`
+
+```ts
+const rows = await corsair.eversign.db.documents.search({
+    data: { /* filters below */ },
+    limit: 100,
+    offset: 0,
+});
+```
+
+### Searchable filters
+
+| Field | Type | Operators |
+|-------|------|-----------|
+| `entity_id` | `string` | equals, contains, startsWith, endsWith, in |
+| `id` | `string` | equals, contains, startsWith, endsWith, in |
+| `title` | `string` | equals, contains, startsWith, endsWith, in |
+| `isTemplate` | `boolean` | equals |
+| `isDraft` | `boolean` | equals |
+| `isCompleted` | `boolean` | equals |
+| `isCancelled` | `boolean` | equals |
+| `isSandbox` | `boolean` | equals |
+| `signerCount` | `number` | equals, gt, gte, lt, lte, in |
+| `signedCount` | `number` | equals, gt, gte, lt, lte, in |
+| `created` | `number` | equals, gt, gte, lt, lte, in |
 
 _Every `.search()` also accepts `limit` and `offset` for pagination. `.list()` is available on the same path without the `.search` suffix in code — see [database operations](/concepts/database)._
 

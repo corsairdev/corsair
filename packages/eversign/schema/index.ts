@@ -1,6 +1,6 @@
-import { RecordEntity } from './database';
+import { BusinessEntity, DocumentEntity } from './database';
 
 export const EversignSchema = {
 	version: '1.0.0',
-	entities: { records: RecordEntity },
+	entities: { documents: DocumentEntity, businesses: BusinessEntity },
 } as const;

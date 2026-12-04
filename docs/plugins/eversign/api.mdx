@@ -1,7 +1,7 @@
 ---
-title: "Eversign API reference"
+title: "Eversign (Xodo Sign) API reference"
 sidebarTitle: "API"
-description: "API reference for the Eversign plugin in Corsair: every `eversign.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+description: "API reference for Eversign (Xodo Sign): every `eversign.api.*` operation with input and output types."
 ---
 
 <Info>
@@ -9,6 +9,109 @@ description: "API reference for the Eversign plugin in Corsair: every `eversign.
 </Info>
 
 ## Bulk Jobs
+
+### create
+
+`bulkJobs.create`
+
+Create and send up to 250 documents from a template; each counts against the API quota and may bill overages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eversign.api.bulkJobs.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `templateHash` | `string` | Yes | The template hash. |
+| `rows` | `any[]` | Yes | The validated rows exactly as bulkSending.validateCsv returned them (max 250 documents). |
+
+POST /template/&#123;template_hash&#125;/bulk/job. Up to 250 documents; each counts against the API quota and may be billed as overage.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### get
+
+`bulkJobs.get`
+
+Get a bulk job.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.bulkJobs.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `bulkJobId` | `number \| string` | Yes | Bulk job id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `number \| string \| null` | No | — |
+| `template_hash` | `string \| null` | No | — |
+| `business_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### getStatus
+
+`bulkJobs.getStatus`
+
+A bulk job's counts of completed, cancelled and in-progress documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.bulkJobs.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `bulkJobId` | `number \| string` | Yes | Bulk job id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_job_created_at` | `string \| null` | No | — |
+| `completed_documents` | `number \| string \| null` | No | — |
+| `cancelled_documents` | `number \| string \| null` | No | — |
+| `in_progress_documents` | `number \| string \| null` | No | — |
+| `document_count` | `number \| string \| null` | No | — |
+| `origin_template` | `Record<string, any> \| null` | No | — |
+| `bulk_job_owner` | `Record<string, any> \| null` | No | — |
+
+
+
+---
 
 ### list
 
@@ -26,11 +129,9 @@ await corsair.eversign.api.bulkJobs.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `business_id` | `string` | Yes | — |
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
-
-GET /bulk_job
 
 
 
@@ -38,14 +139,33 @@ GET /bulk_job
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="pagination full type">
 
 ```ts
 {
-  id: string
+  limit?: number | string | null,
+  offset?: number | string | null,
+  count?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```ts
+{
+  entry_id?: number | string | null,
+  template_hash?: string | null,
+  business_id?: number | string | null,
+  user_id?: number | string | null,
+  document_count?: number | string | null,
+  created_at?: string | null,
+  status?: string | null
 }[]
 ```
 </Accordion>
@@ -55,26 +175,26 @@ GET /bulk_job
 
 ---
 
-### status
+### listDocuments
 
-`bulkJobs.status`
+`bulkJobs.listDocuments`
 
-Get bulk job status.
+List a bulk job's documents.
 
 **Risk:** `read`
 
 ```ts
-await corsair.eversign.api.bulkJobs.status({});
+await corsair.eversign.api.bulkJobs.listDocuments({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `bulk_id` | `string` | Yes | — |
-| `business_id` | `string` | Yes | — |
-
-GET /bulk_job/&#123;bulk_id&#125;/status
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `bulkJobId` | `number \| string` | Yes | Bulk job id. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
 
 
 
@@ -82,18 +202,308 @@ GET /bulk_job/&#123;bulk_id&#125;/status
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `Record<string, any>[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="pagination full type">
 
 ```ts
 {
-  id: string
+  limit?: number | string | null,
+  offset?: number | string | null,
+  count?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Bulk Sending
+
+### getBlankCsv
+
+`bulkSending.getBlankCsv`
+
+A template's blank bulk-sending CSV (headers to fill).
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.bulkSending.getBlankCsv({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `templateHash` | `string` | Yes | The template hash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `csv` | `string` | Yes | — |
+
+
+
+---
+
+### validateCsv
+
+`bulkSending.validateCsv`
+
+Check a filled bulk-sending CSV; returns the rows for bulkJobs.create or the problems.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.bulkSending.validateCsv({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `templateHash` | `string` | Yes | The template hash. |
+| `csv` | `string` | Yes | The CSV text, with the headers bulkSending.getBlankCsv gave. |
+
+POST /template/&#123;template_hash&#125;/bulk/csv/validate with the CSV as multipart "csv_with_bulk_data". Returns the rows bulkJobs.create takes, or validation_errors.
+
+
+
+**Output:** `any[] \| Record<string, any>`
+
+
+---
+
+## Business Emails
+
+### create
+
+`businessEmails.create`
+
+Add a custom requester email address (unverified until confirmed).
+
+**Risk:** `write`
+
+```ts
+await corsair.eversign.api.businessEmails.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `emailAddress` | `string` | Yes | — |
+
+POST /v2/business_emails with scope custom_requester. A custom requester email must be verified (sendVerification, then verify with the emailed code) before documents can use it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | — |
+| `business` | `string \| null` | No | — |
+| `emailAddress` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`businessEmails.delete`
+
+Remove a business email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eversign.api.businessEmails.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `hash` | `string` | Yes | The business email hash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`businessEmails.get`
+
+Get a business email.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.businessEmails.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `hash` | `string` | Yes | The business email hash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | — |
+| `business` | `string \| null` | No | — |
+| `emailAddress` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`businessEmails.list`
+
+List business emails (custom requester addresses) and whether they are verified.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.businessEmails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `page` | `number` | No | — |
+| `itemsPerPage` | `number` | No | — |
+| `emailAddress` | `string` | No | — |
+| `status` | `unverified \| verified` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  hash: string,
+  business?: string | null,
+  emailAddress?: string | null,
+  scope?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null
 }[]
 ```
 </Accordion>
 </AccordionGroup>
+
+
+---
+
+### sendVerification
+
+`businessEmails.sendVerification`
+
+Email a verification code to a business email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eversign.api.businessEmails.sendVerification({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `hash` | `string` | Yes | The business email hash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | — |
+| `business` | `string \| null` | No | — |
+| `emailAddress` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+
+
+
+---
+
+### verify
+
+`businessEmails.verify`
+
+Submit the verification code from that email.
+
+**Risk:** `write`
+
+```ts
+await corsair.eversign.api.businessEmails.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `hash` | `string` | Yes | The business email hash. |
+| `code` | `string` | Yes | The code from the verification email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
 
 
 
@@ -105,7 +515,7 @@ GET /bulk_job/&#123;bulk_id&#125;/status
 
 `businesses.list`
 
-List businesses.
+List the businesses on the account.
 
 **Risk:** `read`
 
@@ -115,52 +525,96 @@ await corsair.eversign.api.businesses.list({});
 
 **Input:** _empty object_
 
-GET /business
 
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+**Output:** `object[]`
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="Output full type">
 
 ```ts
 {
-  id: string
+  business_id?: number | string | null,
+  business_status?: number | string | null,
+  business_identifier?: string | null,
+  business_name?: string | null,
+  creation_time_stamp?: number | string | null,
+  is_primary?: number | boolean | string | null
 }[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
 
 ## Documents
 
-### audit
+### auditLog
 
-`documents.audit`
+`documents.auditLog`
 
-Get a document audit log. Signer emails are not stored.
+A document's audit log, oldest event first.
 
 **Risk:** `read`
 
 ```ts
-await corsair.eversign.api.documents.audit({});
+await corsair.eversign.api.documents.auditLog({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `document_hash` | `string` | Yes | — |
-| `business_id` | `string` | Yes | — |
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `documentHash` | `string` | Yes | The document or template hash (its id). |
 
-GET /document/&#123;document_hash&#125;/audit_log
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  entry_id?: number | string | null,
+  event_type?: string | null,
+  event_assoc_signer?: number | string | null,
+  event_assoc_signer_name?: string | null,
+  event_assoc_signer_email?: string | null,
+  event_assoc_signer_additional_data?: any,
+  time_stamp?: number | string | null,
+  document_checksum?: string | null,
+  combined_checksum?: string | null,
+  client_ip?: string | null,
+  signer_ip?: string | null,
+  merged_document_file_checksum?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### cancel
+
+`documents.cancel`
+
+Cancel a pending document; signers can no longer sign it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eversign.api.documents.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `documentHash` | `string` | Yes | The document or template hash (its id). |
 
 
 
@@ -168,18 +622,7 @@ GET /document/&#123;document_hash&#125;/audit_log
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
+| `success` | `true` | Yes | — |
 
 
 
@@ -189,9 +632,9 @@ GET /document/&#123;document_hash&#125;/audit_log
 
 `documents.create`
 
-Create a document. Signer emails and files are not stored.
+Create a document and send it to its signers by email (unless isDraft, or embeddedSigningEnabled without deliverEmail). Sandbox mode makes it a non-binding test; production documents count against the plan quota.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.eversign.api.documents.create({});
@@ -201,10 +644,101 @@ await corsair.eversign.api.documents.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `business_id` | `string` | Yes | — |
-| `body` | `Record<string, any>` | No | — |
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `sandbox` | `boolean` | No | Sandbox mode: not legally binding, title marked as a test. Default: the sandbox option. |
+| `title` | `string` | No | — |
+| `message` | `string` | No | Message shown to all signers. |
+| `customRequesterName` | `string` | No | — |
+| `customRequesterEmail` | `string` | No | Sender address; must be verified (see businessEmails). |
+| `redirect` | `string` | No | URL after signing. |
+| `redirectDecline` | `string` | No | URL after declining. |
+| `client` | `string` | No | Your own reference. |
+| `expires` | `number` | No | Expiry as a Unix timestamp. Default: the business setting. |
+| `embeddedSigningEnabled` | `boolean` | No | Sign inside your page (iframe) via each signer embedded_signing_url; signers are not emailed unless deliverEmail. |
+| `meta` | `Record<string, string>` | No | Your key-value data, returned with the document. |
+| `isDraft` | `boolean` | No | Save as a draft; nothing is sent. |
+| `useSignerOrder` | `boolean` | No | — |
+| `reminders` | `boolean` | No | Automatic reminders. |
+| `requireAllSigners` | `boolean` | No | — |
+| `flexibleSigning` | `boolean` | No | No fields: signers place their own. |
+| `useHiddenTags` | `boolean` | No | Read hidden tags in the file. |
+| `files` | `object[]` | Yes | — |
+| `signers` | `object[]` | Yes | — |
+| `recipients` | `object[]` | No | CCs. |
+| `fields` | `object[]` | No | One list of fields per file, in file order. Left out, a signature page is added. |
 
-POST /document
+POST /document. Give each file as exactly one of fileId (from files.upload), fileUrl or fileBase64. fields has one list per file, in file order, and every field needs an identifier; leave fields out and Xodo Sign appends a signature page. Answers the whole document.
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  name: string,
+  fileId?: string,
+  fileUrl?: string,
+  fileBase64?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  id: number,
+  name: string,
+  email: string,
+  order?: number,
+  pin?: string,
+  smsAuthentication?: boolean,
+  phoneNumber?: string,
+  message?: string,
+  deliverEmail?: boolean,
+  language?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```ts
+{
+  name: string,
+  email: string,
+  language?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```ts
+{
+  type: signature | initials | date_signed | note | text | checkbox | radio | dropdown | attachment,
+  x: number,
+  y: number,
+  width?: number,
+  height?: number,
+  page: number,
+  signer?: number | OWNER,
+  name?: string,
+  identifier: string,
+  required?: boolean,
+  readonly?: boolean,
+  merge?: boolean,
+  validationType?: email_address | letters_only | numbers_only,
+  textStyle?: string,
+  textFont?: string,
+  textSize?: number,
+  textColor?: string,
+  value?: string | number,
+  options?: string[],
+  group?: number
+}[][]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -212,15 +746,104 @@ POST /document
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `document_hash` | `string` | Yes | — |
+| `requester_email` | `string \| null` | No | — |
+| `custom_requester_name` | `string \| null` | No | — |
+| `custom_requester_email` | `string \| null` | No | — |
+| `is_draft` | `number \| boolean \| string \| null` | No | — |
+| `is_template` | `number \| boolean \| string \| null` | No | — |
+| `is_completed` | `number \| boolean \| string \| null` | No | — |
+| `is_archived` | `number \| boolean \| string \| null` | No | — |
+| `is_deleted` | `number \| boolean \| string \| null` | No | — |
+| `is_trashed` | `number \| boolean \| string \| null` | No | — |
+| `is_cancelled` | `number \| boolean \| string \| null` | No | — |
+| `is_expired` | `number \| boolean \| string \| null` | No | — |
+| `embedded` | `number \| boolean \| string \| null` | No | — |
+| `in_person` | `number \| boolean \| string \| null` | No | — |
+| `embedded_signing_enabled` | `number \| boolean \| string \| null` | No | — |
+| `flexible_signing` | `number \| boolean \| string \| null` | No | — |
+| `permission` | `string \| number \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `use_signer_order` | `number \| boolean \| string \| null` | No | — |
+| `reminders` | `number \| boolean \| string \| null` | No | — |
+| `require_all_signers` | `number \| boolean \| string \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `redirect_decline` | `string \| null` | No | — |
+| `client` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `completed` | `number \| string \| null` | No | — |
+| `expires` | `number \| string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `signers` | `object[] \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `fields` | `Record<string, any>[][] \| null` | No | — |
+| `log` | `object[] \| null` | No | — |
+| `meta` | `Record<string, any> \| any[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="files full type">
 
 ```ts
 {
-  id: string
-}[]
+  name?: string | null,
+  file_id?: string | null,
+  pages?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: number | string | null,
+  pin?: string | null,
+  signer_authentication_sms_enabled?: number | boolean | string | null,
+  signer_authentication_phone_number?: string | null,
+  message?: string | null,
+  signed?: number | boolean | string | null,
+  signed_timestamp?: number | string | null,
+  required?: number | boolean | string | null,
+  deliver_email?: number | boolean | string | null,
+  language?: string | null,
+  declined?: number | boolean | string | null,
+  removed?: number | boolean | string | null,
+  bounced?: number | boolean | string | null,
+  sent?: number | boolean | string | null,
+  viewed?: number | boolean | string | null,
+  embedded_signing_url?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```ts
+{
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  language?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="log full type">
+
+```ts
+{
+  event?: string | null,
+  signer?: number | string | null,
+  timestamp?: number | string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -233,7 +856,7 @@ POST /document
 
 `documents.delete`
 
-Delete a document or template by hash.
+Delete a document or template for good. Cancel a pending one and trash a completed or draft one first.
 
 **Risk:** `destructive`
 
@@ -245,12 +868,10 @@ await corsair.eversign.api.documents.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `business_id` | `string` | Yes | — |
-| `document_hash` | `string` | Yes | — |
-| `cancel` | `string` | No | — |
-| `trash` | `string` | No | — |
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `documentHash` | `string` | Yes | The document or template hash (its id). |
 
-DELETE /document
+DELETE /document. Cancel a pending document, and trash a completed or draft one, before deleting it.
 
 
 
@@ -258,15 +879,232 @@ DELETE /document
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### downloadFinal
+
+`documents.downloadFinal`
+
+Download the signed PDF, optionally with the audit trail, or only its URL. Fails until the document is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.documents.downloadFinal({ documentHash: 'j6yMcaF2gQBIIS', auditTrail: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `documentHash` | `string` | Yes | The document or template hash (its id). |
+| `auditTrail` | `boolean` | No | Attach the audit trail to the PDF. |
+| `documentId` | `AT \| number` | No | AT for the audit trail only, or a file number from 0. |
+| `urlOnly` | `boolean` | No | Return a link to the PDF instead of the file. |
+
+GET /download_final_document. Fails with document_not_completed until every required signer has signed. auditTrail appends the audit trail; documentId AT returns only the audit trail; urlOnly returns a link.
+
+
+
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="Output full type">
 
 ```ts
 {
-  id: string
-}[]
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### downloadOriginal
+
+`documents.downloadOriginal`
+
+Download the original PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.documents.downloadOriginal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `documentHash` | `string` | Yes | The document or template hash (its id). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`documents.get`
+
+Get a document or template: status, signers (with embedded signing URLs), files, fields and log.
+
+**Risk:** `read`
+
+```ts
+await corsair.eversign.api.documents.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `documentHash` | `string` | Yes | The document or template hash (its id). |
+
+GET /document?document_hash=. Works for templates too.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_hash` | `string` | Yes | — |
+| `requester_email` | `string \| null` | No | — |
+| `custom_requester_name` | `string \| null` | No | — |
+| `custom_requester_email` | `string \| null` | No | — |
+| `is_draft` | `number \| boolean \| string \| null` | No | — |
+| `is_template` | `number \| boolean \| string \| null` | No | — |
+| `is_completed` | `number \| boolean \| string \| null` | No | — |
+| `is_archived` | `number \| boolean \| string \| null` | No | — |
+| `is_deleted` | `number \| boolean \| string \| null` | No | — |
+| `is_trashed` | `number \| boolean \| string \| null` | No | — |
+| `is_cancelled` | `number \| boolean \| string \| null` | No | — |
+| `is_expired` | `number \| boolean \| string \| null` | No | — |
+| `embedded` | `number \| boolean \| string \| null` | No | — |
+| `in_person` | `number \| boolean \| string \| null` | No | — |
+| `embedded_signing_enabled` | `number \| boolean \| string \| null` | No | — |
+| `flexible_signing` | `number \| boolean \| string \| null` | No | — |
+| `permission` | `string \| number \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `use_signer_order` | `number \| boolean \| string \| null` | No | — |
+| `reminders` | `number \| boolean \| string \| null` | No | — |
+| `require_all_signers` | `number \| boolean \| string \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `redirect_decline` | `string \| null` | No | — |
+| `client` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `completed` | `number \| string \| null` | No | — |
+| `expires` | `number \| string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `signers` | `object[] \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `fields` | `Record<string, any>[][] \| null` | No | — |
+| `log` | `object[] \| null` | No | — |
+| `meta` | `Record<string, any> \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  name?: string | null,
+  file_id?: string | null,
+  pages?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: number | string | null,
+  pin?: string | null,
+  signer_authentication_sms_enabled?: number | boolean | string | null,
+  signer_authentication_phone_number?: string | null,
+  message?: string | null,
+  signed?: number | boolean | string | null,
+  signed_timestamp?: number | string | null,
+  required?: number | boolean | string | null,
+  deliver_email?: number | boolean | string | null,
+  language?: string | null,
+  declined?: number | boolean | string | null,
+  removed?: number | boolean | string | null,
+  bounced?: number | boolean | string | null,
+  sent?: number | boolean | string | null,
+  viewed?: number | boolean | string | null,
+  embedded_signing_url?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```ts
+{
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  language?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="log full type">
+
+```ts
+{
+  event?: string | null,
+  signer?: number | string | null,
+  timestamp?: number | string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -279,7 +1117,7 @@ DELETE /document
 
 `documents.list`
 
-List documents. Signer emails are not stored.
+List documents by status: all, my_action_required, waiting_for_others, completed, drafts or cancelled.
 
 **Risk:** `read`
 
@@ -291,10 +1129,123 @@ await corsair.eversign.api.documents.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `business_id` | `string` | Yes | — |
-| `type` | `string` | No | — |
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `type` | `all \| my_action_required \| waiting_for_others \| completed \| drafts \| cancelled` | No | Which documents. Defaults to "all". |
+| `limit` | `number` | No | Items per page (default and max 500). |
+| `page` | `number` | No | Page number, from 1. |
 
-GET /document
+GET /document?type= with all, my_action_required, waiting_for_others, completed, drafts or cancelled. Up to 500 per page; page counts from 1.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  document_hash: string,
+  requester_email?: string | null,
+  custom_requester_name?: string | null,
+  custom_requester_email?: string | null,
+  is_draft?: number | boolean | string | null,
+  is_template?: number | boolean | string | null,
+  is_completed?: number | boolean | string | null,
+  is_archived?: number | boolean | string | null,
+  is_deleted?: number | boolean | string | null,
+  is_trashed?: number | boolean | string | null,
+  is_cancelled?: number | boolean | string | null,
+  is_expired?: number | boolean | string | null,
+  embedded?: number | boolean | string | null,
+  in_person?: number | boolean | string | null,
+  embedded_signing_enabled?: number | boolean | string | null,
+  flexible_signing?: number | boolean | string | null,
+  permission?: string | number | null,
+  template_id?: string | null,
+  title?: string | null,
+  subject?: string | null,
+  message?: string | null,
+  use_signer_order?: number | boolean | string | null,
+  reminders?: number | boolean | string | null,
+  require_all_signers?: number | boolean | string | null,
+  redirect?: string | null,
+  redirect_decline?: string | null,
+  client?: string | null,
+  created?: number | string | null,
+  completed?: number | string | null,
+  expires?: number | string | null,
+  files?: {
+    name?: string | null,
+    file_id?: string | null,
+    pages?: number | string | null
+  }[] | null,
+  signers?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    order?: number | string | null,
+    pin?: string | null,
+    signer_authentication_sms_enabled?: number | boolean | string | null,
+    signer_authentication_phone_number?: string | null,
+    message?: string | null,
+    signed?: number | boolean | string | null,
+    signed_timestamp?: number | string | null,
+    required?: number | boolean | string | null,
+    deliver_email?: number | boolean | string | null,
+    language?: string | null,
+    declined?: number | boolean | string | null,
+    removed?: number | boolean | string | null,
+    bounced?: number | boolean | string | null,
+    sent?: number | boolean | string | null,
+    viewed?: number | boolean | string | null,
+    embedded_signing_url?: string | null,
+    status?: string | null
+  }[] | null,
+  recipients?: {
+    name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    language?: string | null
+  }[] | null,
+  fields?: Record<string, any>[][] | null,
+  log?: {
+    event?: string | null,
+    signer?: number | string | null,
+    timestamp?: number | string | null
+  }[] | null,
+  meta?: Record<string, any> | any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### reassignSigner
+
+`documents.reassignSigner`
+
+Replace a signer; the owner, the old and the new signer are emailed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eversign.api.documents.reassignSigner({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `documentHash` | `string` | Yes | The document or template hash (its id). |
+| `signerId` | `number` | Yes | — |
+| `newSignerName` | `string` | Yes | — |
+| `newSignerEmail` | `string` | Yes | — |
+| `reason` | `string` | No | — |
 
 
 
@@ -302,15 +1253,255 @@ GET /document
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### sendReminder
+
+`documents.sendReminder`
+
+Email a signer a reminder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eversign.api.documents.sendReminder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `documentHash` | `string` | Yes | The document or template hash (its id). |
+| `signerId` | `number` | Yes | The signer to remind. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### trash
+
+`documents.trash`
+
+Move a document or template to the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eversign.api.documents.trash({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `documentHash` | `string` | Yes | The document or template hash (its id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### useTemplate
+
+`documents.useTemplate`
+
+Create a document from a template and send it to the signers given for its roles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eversign.api.documents.useTemplate({ templateId: 'j6yMcaF4gQBIIQ', sandbox: true, signers: [{ role: 'Client', name: 'Jane Doe', email: 'jane@example.com' }], fields: [{ identifier: 'plan', value: 'Pro' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `sandbox` | `boolean` | No | Sandbox mode: not legally binding, title marked as a test. Default: the sandbox option. |
+| `title` | `string` | No | — |
+| `message` | `string` | No | Message shown to all signers. |
+| `customRequesterName` | `string` | No | — |
+| `customRequesterEmail` | `string` | No | Sender address; must be verified (see businessEmails). |
+| `redirect` | `string` | No | URL after signing. |
+| `redirectDecline` | `string` | No | URL after declining. |
+| `client` | `string` | No | Your own reference. |
+| `expires` | `number` | No | Expiry as a Unix timestamp. Default: the business setting. |
+| `embeddedSigningEnabled` | `boolean` | No | Sign inside your page (iframe) via each signer embedded_signing_url; signers are not emailed unless deliverEmail. |
+| `meta` | `Record<string, string>` | No | Your key-value data, returned with the document. |
+| `templateId` | `string` | Yes | The template hash. |
+| `signers` | `object[]` | Yes | One entry per signer role; every required role. |
+| `recipients` | `object[]` | No | — |
+| `fields` | `object[]` | No | Values for the template merge fields, by identifier. |
+
+POST /document with template_id. One signer entry per role, all required roles included; fields sets merge field values by identifier.
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="signers full type">
 
 ```ts
 {
-  id: string
+  role: string,
+  name?: string,
+  email?: string,
+  pin?: string,
+  smsAuthentication?: boolean,
+  phoneNumber?: string,
+  message?: string,
+  deliverEmail?: boolean,
+  language?: string
 }[]
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```ts
+{
+  role: string,
+  name: string,
+  email: string,
+  language?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```ts
+{
+  identifier: string,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_hash` | `string` | Yes | — |
+| `requester_email` | `string \| null` | No | — |
+| `custom_requester_name` | `string \| null` | No | — |
+| `custom_requester_email` | `string \| null` | No | — |
+| `is_draft` | `number \| boolean \| string \| null` | No | — |
+| `is_template` | `number \| boolean \| string \| null` | No | — |
+| `is_completed` | `number \| boolean \| string \| null` | No | — |
+| `is_archived` | `number \| boolean \| string \| null` | No | — |
+| `is_deleted` | `number \| boolean \| string \| null` | No | — |
+| `is_trashed` | `number \| boolean \| string \| null` | No | — |
+| `is_cancelled` | `number \| boolean \| string \| null` | No | — |
+| `is_expired` | `number \| boolean \| string \| null` | No | — |
+| `embedded` | `number \| boolean \| string \| null` | No | — |
+| `in_person` | `number \| boolean \| string \| null` | No | — |
+| `embedded_signing_enabled` | `number \| boolean \| string \| null` | No | — |
+| `flexible_signing` | `number \| boolean \| string \| null` | No | — |
+| `permission` | `string \| number \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `use_signer_order` | `number \| boolean \| string \| null` | No | — |
+| `reminders` | `number \| boolean \| string \| null` | No | — |
+| `require_all_signers` | `number \| boolean \| string \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `redirect_decline` | `string \| null` | No | — |
+| `client` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `completed` | `number \| string \| null` | No | — |
+| `expires` | `number \| string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `signers` | `object[] \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `fields` | `Record<string, any>[][] \| null` | No | — |
+| `log` | `object[] \| null` | No | — |
+| `meta` | `Record<string, any> \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  name?: string | null,
+  file_id?: string | null,
+  pages?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: number | string | null,
+  pin?: string | null,
+  signer_authentication_sms_enabled?: number | boolean | string | null,
+  signer_authentication_phone_number?: string | null,
+  message?: string | null,
+  signed?: number | boolean | string | null,
+  signed_timestamp?: number | string | null,
+  required?: number | boolean | string | null,
+  deliver_email?: number | boolean | string | null,
+  language?: string | null,
+  declined?: number | boolean | string | null,
+  removed?: number | boolean | string | null,
+  bounced?: number | boolean | string | null,
+  sent?: number | boolean | string | null,
+  viewed?: number | boolean | string | null,
+  embedded_signing_url?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```ts
+{
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  language?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="log full type">
+
+```ts
+{
+  event?: string | null,
+  signer?: number | string | null,
+  timestamp?: number | string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -319,26 +1510,45 @@ GET /document
 
 ---
 
-### reassign
+## Files
 
-`documents.reassign`
+### upload
 
-Reassign a signer. Signer emails are not stored.
+`files.upload`
+
+Upload a file; its file_id can be used in documents for 30 days.
 
 **Risk:** `write`
 
 ```ts
-await corsair.eversign.api.documents.reassign({});
+await corsair.eversign.api.files.upload({ file: 'https://example.com/contract.pdf' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `business_id` | `string` | Yes | — |
-| `body` | `Record<string, any>` | No | — |
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `file` | `string \| object` | Yes | The PDF or office file: a public URL, or &#123;base64, filename&#125;. |
 
-POST /reassign
+POST /file as multipart with the file under "upload". Unused files are deleted after 30 days.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -346,18 +1556,8 @@ POST /reassign
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
+| `file_id` | `string` | Yes | — |
+| `total_pages` | `number \| string \| null` | No | — |
 
 
 
@@ -369,7 +1569,7 @@ POST /reassign
 
 `templates.create`
 
-Create a template. Signer emails and files are not stored.
+Create a template with signer roles and fields.
 
 **Risk:** `write`
 
@@ -381,10 +1581,91 @@ await corsair.eversign.api.templates.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `business_id` | `string` | Yes | — |
-| `body` | `Record<string, any>` | No | — |
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `sandbox` | `boolean` | No | Sandbox mode: not legally binding, title marked as a test. Default: the sandbox option. |
+| `isDraft` | `boolean` | No | — |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `useSignerOrder` | `boolean` | No | — |
+| `reminders` | `boolean` | No | — |
+| `requireAllSigners` | `boolean` | No | — |
+| `files` | `object[]` | Yes | — |
+| `signers` | `object[]` | No | Signer roles. Without roles the template is an appendix. |
+| `recipients` | `object[]` | No | — |
+| `meta` | `Record<string, string>` | No | Your key-value data, returned with the document. |
+| `fields` | `object[]` | No | — |
 
-POST /document
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  name: string,
+  fileId?: string,
+  fileUrl?: string,
+  fileBase64?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  id: number,
+  role: string,
+  name?: string,
+  email?: string,
+  order?: number,
+  pin?: string,
+  message?: string,
+  language?: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```ts
+{
+  role: string,
+  name?: string,
+  email?: string,
+  language?: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```ts
+{
+  type: signature | initials | date_signed | note | text | checkbox | radio | dropdown | attachment,
+  x: number,
+  y: number,
+  width?: number,
+  height?: number,
+  page: number,
+  signer?: number | OWNER,
+  name?: string,
+  identifier: string,
+  required?: boolean,
+  readonly?: boolean,
+  merge?: boolean,
+  validationType?: email_address | letters_only | numbers_only,
+  textStyle?: string,
+  textFont?: string,
+  textSize?: number,
+  textColor?: string,
+  value?: string | number,
+  options?: string[],
+  group?: number
+}[][]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -392,15 +1673,104 @@ POST /document
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `document_hash` | `string` | Yes | — |
+| `requester_email` | `string \| null` | No | — |
+| `custom_requester_name` | `string \| null` | No | — |
+| `custom_requester_email` | `string \| null` | No | — |
+| `is_draft` | `number \| boolean \| string \| null` | No | — |
+| `is_template` | `number \| boolean \| string \| null` | No | — |
+| `is_completed` | `number \| boolean \| string \| null` | No | — |
+| `is_archived` | `number \| boolean \| string \| null` | No | — |
+| `is_deleted` | `number \| boolean \| string \| null` | No | — |
+| `is_trashed` | `number \| boolean \| string \| null` | No | — |
+| `is_cancelled` | `number \| boolean \| string \| null` | No | — |
+| `is_expired` | `number \| boolean \| string \| null` | No | — |
+| `embedded` | `number \| boolean \| string \| null` | No | — |
+| `in_person` | `number \| boolean \| string \| null` | No | — |
+| `embedded_signing_enabled` | `number \| boolean \| string \| null` | No | — |
+| `flexible_signing` | `number \| boolean \| string \| null` | No | — |
+| `permission` | `string \| number \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `use_signer_order` | `number \| boolean \| string \| null` | No | — |
+| `reminders` | `number \| boolean \| string \| null` | No | — |
+| `require_all_signers` | `number \| boolean \| string \| null` | No | — |
+| `redirect` | `string \| null` | No | — |
+| `redirect_decline` | `string \| null` | No | — |
+| `client` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `completed` | `number \| string \| null` | No | — |
+| `expires` | `number \| string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `signers` | `object[] \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `fields` | `Record<string, any>[][] \| null` | No | — |
+| `log` | `object[] \| null` | No | — |
+| `meta` | `Record<string, any> \| any[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="files full type">
 
 ```ts
 {
-  id: string
-}[]
+  name?: string | null,
+  file_id?: string | null,
+  pages?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  id?: number | string | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: number | string | null,
+  pin?: string | null,
+  signer_authentication_sms_enabled?: number | boolean | string | null,
+  signer_authentication_phone_number?: string | null,
+  message?: string | null,
+  signed?: number | boolean | string | null,
+  signed_timestamp?: number | string | null,
+  required?: number | boolean | string | null,
+  deliver_email?: number | boolean | string | null,
+  language?: string | null,
+  declined?: number | boolean | string | null,
+  removed?: number | boolean | string | null,
+  bounced?: number | boolean | string | null,
+  sent?: number | boolean | string | null,
+  viewed?: number | boolean | string | null,
+  embedded_signing_url?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```ts
+{
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  language?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="log full type">
+
+```ts
+{
+  event?: string | null,
+  signer?: number | string | null,
+  timestamp?: number | string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -413,7 +1783,7 @@ POST /document
 
 `templates.list`
 
-List templates.
+List templates, archived templates or drafts.
 
 **Risk:** `read`
 
@@ -425,29 +1795,95 @@ await corsair.eversign.api.templates.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `business_id` | `string` | Yes | — |
+| `businessId` | `number` | No | Business to act in. Default: the businessId option, else the primary business. |
+| `type` | `templates \| templates_archived \| template_drafts` | No | Defaults to "templates". |
+| `limit` | `number` | No | Items per page (default and max 500). |
+| `page` | `number` | No | Page number, from 1. |
 
-GET /document
 
 
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+**Output:** `object[]`
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="Output full type">
 
 ```ts
 {
-  id: string
+  document_hash: string,
+  requester_email?: string | null,
+  custom_requester_name?: string | null,
+  custom_requester_email?: string | null,
+  is_draft?: number | boolean | string | null,
+  is_template?: number | boolean | string | null,
+  is_completed?: number | boolean | string | null,
+  is_archived?: number | boolean | string | null,
+  is_deleted?: number | boolean | string | null,
+  is_trashed?: number | boolean | string | null,
+  is_cancelled?: number | boolean | string | null,
+  is_expired?: number | boolean | string | null,
+  embedded?: number | boolean | string | null,
+  in_person?: number | boolean | string | null,
+  embedded_signing_enabled?: number | boolean | string | null,
+  flexible_signing?: number | boolean | string | null,
+  permission?: string | number | null,
+  template_id?: string | null,
+  title?: string | null,
+  subject?: string | null,
+  message?: string | null,
+  use_signer_order?: number | boolean | string | null,
+  reminders?: number | boolean | string | null,
+  require_all_signers?: number | boolean | string | null,
+  redirect?: string | null,
+  redirect_decline?: string | null,
+  client?: string | null,
+  created?: number | string | null,
+  completed?: number | string | null,
+  expires?: number | string | null,
+  files?: {
+    name?: string | null,
+    file_id?: string | null,
+    pages?: number | string | null
+  }[] | null,
+  signers?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    order?: number | string | null,
+    pin?: string | null,
+    signer_authentication_sms_enabled?: number | boolean | string | null,
+    signer_authentication_phone_number?: string | null,
+    message?: string | null,
+    signed?: number | boolean | string | null,
+    signed_timestamp?: number | string | null,
+    required?: number | boolean | string | null,
+    deliver_email?: number | boolean | string | null,
+    language?: string | null,
+    declined?: number | boolean | string | null,
+    removed?: number | boolean | string | null,
+    bounced?: number | boolean | string | null,
+    sent?: number | boolean | string | null,
+    viewed?: number | boolean | string | null,
+    embedded_signing_url?: string | null,
+    status?: string | null
+  }[] | null,
+  recipients?: {
+    name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    language?: string | null
+  }[] | null,
+  fields?: Record<string, any>[][] | null,
+  log?: {
+    event?: string | null,
+    signer?: number | string | null,
+    timestamp?: number | string | null
+  }[] | null,
+  meta?: Record<string, any> | any[] | null
 }[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
