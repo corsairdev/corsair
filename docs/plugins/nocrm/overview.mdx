@@ -1,17 +1,24 @@
 ---
 title: "noCRM plugin"
 sidebarTitle: "Overview"
-description: "noCRM leads and teams for one account subdomain. Descriptions and email addresses are not stored."
+description: "noCRM.io leads, pipeline steps, client folders, comments, attachments, prospecting lists and prospects, users, teams, post-sales tasks and webhooks, plus the one-call lead actions of noCRM's simplified API."
 ---
 
-Use **noCRM** through Corsair: one client, typed API calls, local DB sync.
+Use **noCRM** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
-The account subdomain is an input, and the key is the X-API-KEY header. GET /api/v2/teams on an account host with an invalid key returned HTTP 401.
+Create a key under Admin panel → Integrations → API & automations → API Keys; noCRM shows it once. Connect with the key and the account subdomain (the &lt;subdomain&gt; in https://&lt;subdomain&gt;.nocrm.io; a full URL works too). The key goes in the X-API-KEY header and acts with admin rights: a lead created without userId is unassigned. A trial account allows 2,000 requests a day. A 429 is not retried, since it can mean the day's quota is used up; the error carries retryAfter from API-RETRY-AFTER.
+
+Four routes are for registered noCRM partner integrations only and need the partnerKey option (sent as X-API-PARTNER-KEY): calls.listContacts, emailSignatures.set, leads.logCall and prospects.logCall (both call routes are deprecated by noCRM). The simplified API routes (leads.markWon, leads.assignRoundRobin, ...) change data even though noCRM serves them as GET.
+
+Webhooks: noCRM POSTs &#123;"webhook_event": &#123;...&#125;&#125; and signs it with SHA-1 of the webhook event id followed by the API key chosen for the webhook (checked live; the reference says the object id). The plugin verifies that with the connection's key and hands the handler the unwrapped event.
+
+Not covered: login, logout and log_as (user-token sessions) and partner key activation. The database keeps lead ids, titles, status, step, amount and owner id; client folders, prospecting lists, teams and users by id and name; descriptions, contact emails, phone numbers and comments are not stored.
 
 **What you get:**
 
-- 9 typed API operations
-- 1 synced entity (`records`) for fast `.search()` / `.list()`
+- 93 typed API operations
+- 5 synced entities (`clientFolders`, `leads`, `prospectingLists`, `teams`, `users`) for fast `.search()` / `.list()`
+- 28 incoming webhook event types
 
 ## Setup
 
@@ -97,21 +104,27 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List teams**
+**Leads in to-do or standby with a tag**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.nocrm.api.teams.list({ account: 'acme' });
+await tenant.nocrm.api.leads.list({
+	status: ['todo', 'standby'],
+	tags: ['prospect'],
+	limit: 50,
+});
 ```
 
 
-**Create a lead. The description is not stored**
+**Create a lead and assign it**
 
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.nocrm.api.leads.create({
-	account: 'acme',
-	body: { title: 'Hello' },
+	title: 'Acme Corp',
+	description: 'Contact: Jane Doe\nEmail: jane@acme.example',
+	userId: 'sales@yourcompany.example',
+	tags: ['inbound'],
 });
 ```
 
@@ -120,9 +133,15 @@ See the full list on the [API](/plugins/nocrm/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.nocrm.db.<entity>.search()` and `.list()`: `records`.
+Synced entities support `tenant.nocrm.db.<entity>.search()` and `.list()`: `clientFolders`, `leads`, `prospectingLists`, `teams`, `users`.
 
 See [Database](/plugins/nocrm/database) for filters and operators.
+
+## Webhooks
+
+This plugin registers **28** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/nocrm/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 
 ## What's next
 
@@ -132,6 +151,9 @@ See [Database](/plugins/nocrm/database) for filters and operators.
   </Card>
   <Card title="Database" href="/plugins/nocrm/database">
     Synced entities, search filters, and operators.
+  </Card>
+  <Card title="Webhooks" href="/plugins/nocrm/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

@@ -4,131 +4,108 @@ import type {
 	CorsairPlugin,
 	KeyBuilderContext,
 	PickAuth,
-	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
+	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { nocrmAuthConfig } from './auth';
 import type { NocrmContext } from './context';
-import {
-	leadsAddTag,
-	leadsAppend,
-	leadsAssign,
-	leadsCancel,
-	leadsCreate,
-	leadsDelete,
-	leadsDuplicate,
-	leadsStandby,
-	teamsList,
-} from './endpoints';
+import { endpointsNested } from './endpoints';
+import type { NocrmOperationName } from './endpoints/operations';
+import { NOCRM_OPERATIONS } from './endpoints/operations';
 import { EndpointInputSchemas, EndpointOutputSchemas } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { NocrmSchema } from './schema';
+import {
+	matchNocrmWebhook,
+	nocrmWebhookSchemas,
+	nocrmWebhooksNested,
+} from './webhooks';
 
 export type { NocrmContext };
+export { nocrmAuthConfig };
+export type { NocrmOperationName } from './endpoints/operations';
+export { NOCRM_OPERATIONS } from './endpoints/operations';
+export type { NocrmInput, NocrmOutput } from './endpoints/run';
+export type {
+	NocrmEndpointInputs,
+	NocrmEndpointOutputs,
+} from './endpoints/types';
+export { EndpointInputSchemas, EndpointOutputSchemas } from './endpoints/types';
+export {
+	NOCRM_WEBHOOK_EVENTS,
+	type NocrmWebhookEvent,
+	NocrmWebhookEventSchema,
+	nocrmSignature,
+	verifyNocrmSignature,
+} from './webhooks';
 
-const endpointsNested = {
-	leads: {
-		addTag: leadsAddTag,
-		append: leadsAppend,
-		assign: leadsAssign,
-		cancel: leadsCancel,
-		standby: leadsStandby,
-		create: leadsCreate,
-		delete: leadsDelete,
-		duplicate: leadsDuplicate,
-	},
-	teams: {
-		list: teamsList,
-	},
-} as const;
+type Ops = typeof NOCRM_OPERATIONS;
 
-const webhooksNested = {} as const;
+const names = Object.keys(NOCRM_OPERATIONS) as NocrmOperationName[];
 
-export const endpointSchemas = {
-	'leads.addTag': {
-		input: EndpointInputSchemas['leads.addTag'],
-		output: EndpointOutputSchemas['leads.addTag'],
-	},
-	'leads.append': {
-		input: EndpointInputSchemas['leads.append'],
-		output: EndpointOutputSchemas['leads.append'],
-	},
-	'leads.assign': {
-		input: EndpointInputSchemas['leads.assign'],
-		output: EndpointOutputSchemas['leads.assign'],
-	},
-	'leads.cancel': {
-		input: EndpointInputSchemas['leads.cancel'],
-		output: EndpointOutputSchemas['leads.cancel'],
-	},
-	'leads.standby': {
-		input: EndpointInputSchemas['leads.standby'],
-		output: EndpointOutputSchemas['leads.standby'],
-	},
-	'leads.create': {
-		input: EndpointInputSchemas['leads.create'],
-		output: EndpointOutputSchemas['leads.create'],
-	},
-	'leads.delete': {
-		input: EndpointInputSchemas['leads.delete'],
-		output: EndpointOutputSchemas['leads.delete'],
-	},
-	'leads.duplicate': {
-		input: EndpointInputSchemas['leads.duplicate'],
-		output: EndpointOutputSchemas['leads.duplicate'],
-	},
-	'teams.list': {
-		input: EndpointInputSchemas['teams.list'],
-		output: EndpointOutputSchemas['teams.list'],
-	},
-} as const satisfies RequiredPluginEndpointSchemas<typeof endpointsNested>;
+export const endpointSchemas = Object.fromEntries(
+	names.map((name) => [
+		name,
+		{ input: EndpointInputSchemas[name], output: EndpointOutputSchemas[name] },
+	]),
+) as {
+	[K in NocrmOperationName]: {
+		input: Ops[K]['input'];
+		output: Ops[K]['output'];
+	};
+} satisfies RequiredPluginEndpointSchemas<typeof endpointsNested>;
 
-const read = (description: string) =>
-	({ riskLevel: 'read', description }) as const;
-const write = (description: string) =>
-	({ riskLevel: 'write', description }) as const;
-const destructive = (description: string) =>
-	({ riskLevel: 'destructive', description }) as const;
+const endpointMeta = Object.fromEntries(
+	names.map((name) => [
+		name,
+		{
+			riskLevel: NOCRM_OPERATIONS[name].riskLevel,
+			description: NOCRM_OPERATIONS[name].description,
+		},
+	]),
+) as {
+	[K in NocrmOperationName]: {
+		riskLevel: Ops[K]['riskLevel'];
+		description: string;
+	};
+} satisfies RequiredPluginEndpointMeta<typeof endpointsNested>;
 
-const endpointMeta = {
-	'leads.addTag': write('Add a tag to a lead.'),
-	'leads.append': write(
-		'Append text to a lead. The description is not stored.',
-	),
-	'leads.assign': write('Assign a lead to a user.'),
-	'leads.cancel': write('Mark a lead cancelled.'),
-	'leads.standby': write('Put a lead on standby.'),
-	'leads.create': write('Create a lead. The description is not stored.'),
-	'leads.delete': destructive('Delete a lead.'),
-	'leads.duplicate': write('Duplicate a lead.'),
-	'teams.list': read('List teams.'),
-} as const satisfies RequiredPluginEndpointMeta<typeof endpointsNested>;
+const webhookSchemas =
+	nocrmWebhookSchemas satisfies RequiredPluginWebhookSchemas<
+		typeof nocrmWebhooksNested
+	>;
 
 const defaultAuthType = 'api_key' as const satisfies AuthTypes;
-
-export const authConfig = {
-	api_key: { account: [] as const },
-} as const satisfies PluginAuthConfig;
 
 export type NocrmPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
+	/** Account subdomain (the <subdomain> in https://<subdomain>.nocrm.io). */
+	subdomain?: string;
+	/** Public partner key, for the partner-only routes (see NocrmContextOptions). */
+	partnerKey?: string;
 	hooks?: InternalNocrmPlugin['hooks'];
+	webhookHooks?: InternalNocrmPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpointsNested>;
 };
 
-export type NocrmKeyBuilderContext = KeyBuilderContext<NocrmPluginOptions>;
+export type NocrmKeyBuilderContext = KeyBuilderContext<
+	NocrmPluginOptions,
+	typeof nocrmAuthConfig
+>;
 
 export type BaseNocrmPlugin<T extends NocrmPluginOptions> = CorsairPlugin<
 	'nocrm',
 	typeof NocrmSchema,
 	typeof endpointsNested,
-	typeof webhooksNested,
+	typeof nocrmWebhooksNested,
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof nocrmAuthConfig
 >;
 
 export type InternalNocrmPlugin = BaseNocrmPlugin<NocrmPluginOptions>;
@@ -144,24 +121,26 @@ export function nocrm<const T extends NocrmPluginOptions>(
 	};
 	return {
 		id: 'nocrm',
-		authConfig,
+		authConfig: nocrmAuthConfig,
 		schema: NocrmSchema,
 		options,
 		hooks: options.hooks,
 		endpoints: endpointsNested,
-		webhooks: webhooksNested,
+		webhooks: nocrmWebhooksNested,
+		webhookSchemas,
+		webhookHooks: options.webhookHooks,
+		pluginWebhookMatcher: matchNocrmWebhook,
 		endpointMeta,
 		endpointSchemas,
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
+		// Webhook events are signed with the API key chosen for the webhook,
+		// so the same key serves both sources.
 		keyBuilder: async (ctx: NocrmKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) return options.key;
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
-				const key = await ctx.keys.get_api_key();
-				if (!key) throw new AuthMissingError('nocrm', 'api_key');
-				return key;
-			}
-			if (source === 'endpoint') throw new AuthMissingError('nocrm', 'api_key');
-			return '';
+			if (options.key) return options.key;
+			const key =
+				ctx.authType === 'api_key' ? await ctx.keys.get_api_key() : null;
+			if (!key) throw new AuthMissingError('nocrm', 'api_key');
+			return key;
 		},
 	} satisfies InternalNocrmPlugin;
 }

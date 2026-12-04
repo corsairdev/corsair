@@ -1,83 +1,77 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 
-export const RecordSchema = z.object({
-	id: z.string().min(1),
-});
+/** Where an input goes in the request. */
+export type NocrmParamPlace = 'path' | 'query' | 'body' | 'file';
 
-export const RecordsResultSchema = z.object({
-	records: z.array(RecordSchema),
-});
-export type RecordsResult = z.infer<typeof RecordsResultSchema>;
+/**
+ * How an input is sent: `list` and `numberList` become comma-separated text in
+ * a query (and `numberList` in a body too, as noCRM's delete_multiple wants);
+ * `file` is a multipart part; everything else is sent as given.
+ */
+export type NocrmParamType =
+	| 'string'
+	| 'number'
+	| 'idOrName'
+	| 'boolean'
+	| 'list'
+	| 'numberList'
+	| 'keyValues'
+	| 'record'
+	| 'table'
+	| 'row'
+	| 'file';
 
-export const LeadsAddTagInput = z.object({
-	account: z.string().min(1),
-	lead_id: z.string().min(1),
-	tag: z.string().min(1),
-});
+export type NocrmParam = {
+	/** noCRM's parameter name (snake_case). */
+	name: string;
+	/** The input key (camelCase). */
+	key: string;
+	in: NocrmParamPlace;
+	type: NocrmParamType;
+	required: boolean;
+	enum?: readonly string[];
+	default?: string;
+	description: string;
+};
 
-export const LeadsAppendInput = z.object({
-	account: z.string().min(1),
-	lead_id: z.string().min(1),
-	body: z.record(z.string(), z.unknown()).optional(),
-});
+export type NocrmOperation = {
+	method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+	/** Path template, e.g. /api/v2/leads/{id}. */
+	path: string;
+	riskLevel: 'read' | 'write' | 'destructive';
+	title: string;
+	description: string;
+	/** Needs a registered partner key (X-API-PARTNER-KEY). */
+	partner?: boolean;
+	params: readonly NocrmParam[];
+	input: z.ZodObject;
+	output: z.ZodType;
+};
 
-export const LeadsAssignInput = z.object({
-	account: z.string().min(1),
-	lead_id: z.string().min(1),
-	body: z.record(z.string(), z.unknown()).optional(),
-});
+/** A file to upload, as base64. */
+export type NocrmFileInput = {
+	filename: string;
+	contentType: string;
+	base64: string;
+};
 
-export const LeadsCancelInput = z.object({
-	account: z.string().min(1),
-	lead_id: z.string().min(1),
-});
+import type { NocrmOperationName } from './operations';
+import { NOCRM_OPERATIONS } from './operations';
 
-export const LeadsStandbyInput = z.object({
-	account: z.string().min(1),
-	lead_id: z.string().min(1),
-	days: z.number().int().nonnegative().optional(),
-	activity_id: z.string().min(1).optional(),
-});
+type Ops = typeof NOCRM_OPERATIONS;
+const operationNames = Object.keys(NOCRM_OPERATIONS) as NocrmOperationName[];
 
-export const LeadsCreateInput = z.object({
-	account: z.string().min(1),
-	body: z.record(z.string(), z.unknown()).optional(),
-});
+export const EndpointInputSchemas = Object.fromEntries(
+	operationNames.map((name) => [name, NOCRM_OPERATIONS[name].input]),
+) as { [K in NocrmOperationName]: Ops[K]['input'] };
 
-export const LeadsDeleteInput = z.object({
-	account: z.string().min(1),
-	lead_id: z.string().min(1),
-});
+export const EndpointOutputSchemas = Object.fromEntries(
+	operationNames.map((name) => [name, NOCRM_OPERATIONS[name].output]),
+) as { [K in NocrmOperationName]: Ops[K]['output'] };
 
-export const LeadsDuplicateInput = z.object({
-	account: z.string().min(1),
-	lead_id: z.string().min(1),
-});
-
-export const TeamsListInput = z.object({
-	account: z.string().min(1),
-});
-
-export const EndpointInputSchemas = {
-	'leads.addTag': LeadsAddTagInput,
-	'leads.append': LeadsAppendInput,
-	'leads.assign': LeadsAssignInput,
-	'leads.cancel': LeadsCancelInput,
-	'leads.standby': LeadsStandbyInput,
-	'leads.create': LeadsCreateInput,
-	'leads.delete': LeadsDeleteInput,
-	'leads.duplicate': LeadsDuplicateInput,
-	'teams.list': TeamsListInput,
-} as const;
-
-export const EndpointOutputSchemas = {
-	'leads.addTag': RecordsResultSchema,
-	'leads.append': RecordsResultSchema,
-	'leads.assign': RecordsResultSchema,
-	'leads.cancel': RecordsResultSchema,
-	'leads.standby': RecordsResultSchema,
-	'leads.create': RecordsResultSchema,
-	'leads.delete': RecordsResultSchema,
-	'leads.duplicate': RecordsResultSchema,
-	'teams.list': RecordsResultSchema,
-} as const;
+export type NocrmEndpointInputs = {
+	[K in NocrmOperationName]: z.input<Ops[K]['input']>;
+};
+export type NocrmEndpointOutputs = {
+	[K in NocrmOperationName]: z.infer<Ops[K]['output']>;
+};

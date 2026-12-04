@@ -1,24 +1,14 @@
 import { ApiError, request } from 'corsair/http';
+import { normalizeSubdomain } from './client';
 import type { NocrmContext } from './context';
-import {
-	leadsAddTag,
-	leadsAppend,
-	leadsAssign,
-	leadsCancel,
-	leadsCreate,
-	leadsDelete,
-	leadsDuplicate,
-	leadsStandby,
-	teamsList,
-} from './endpoints';
+import { NOCRM_OPERATIONS } from './endpoints/operations';
+import { buildCall, runOperation } from './endpoints/run';
+import type { NocrmOperation } from './endpoints/types';
 
-jest.mock('corsair/core', () => {
-	const actual = jest.requireActual('corsair/core');
-	return {
-		...actual,
-		logEventFromContext: jest.fn().mockResolvedValue(undefined),
-	};
-});
+jest.mock('corsair/core', () => ({
+	...jest.requireActual('corsair/core'),
+	logEventFromContext: jest.fn().mockResolvedValue(undefined),
+}));
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -26,365 +16,292 @@ jest.mock('corsair/http', () => {
 });
 
 const mockRequest = jest.mocked(request);
+const op = (name: keyof typeof NOCRM_OPERATIONS) =>
+	NOCRM_OPERATIONS[name] as unknown as NocrmOperation;
 
-function context(): NocrmContext {
-	return {
-		key: 'sk_test',
+// A lead as noCRM returned it in the live run (12-05), trimmed.
+const LEAD = {
+	id: 40379412,
+	title: 'corsair-plugin-test',
+	pipeline: 'Sales',
+	step: 'Incoming',
+	step_id: 742205,
+	status: 'todo',
+	amount: 1200.0,
+	probability: 40,
+	currency: 'USD',
+	starred: true,
+	description: 'Email: person@example.com',
+	user_id: 261909,
+	client_folder_id: null,
+	tags: ['corsair-plugin-test'],
+	updated_at: '2026-12-04T22:41:10.000Z',
+	created_at: '2026-12-04T22:41:09.000Z',
+};
+
+function context(extra: Record<string, unknown> = {}) {
+	const table = () => ({
+		upsertByEntityId: jest.fn().mockResolvedValue(undefined),
+	});
+	const db = {
+		leads: table(),
+		clientFolders: table(),
+		prospectingLists: table(),
+		teams: table(),
+		users: table(),
+	};
+	const ctx = {
+		key: 'nk',
+		options: { subdomain: 'acme', ...extra },
 		database: {},
-		db: {
-			records: { upsertByEntityId: jest.fn().mockResolvedValue(undefined) },
-		},
+		db,
 	} as unknown as NocrmContext;
+	return { ctx, db };
 }
 
-describe('nocrm endpoints', () => {
-	beforeEach(() => jest.clearAllMocks());
+function sent(n = 0) {
+	const call = mockRequest.mock.calls[n];
+	if (!call) throw new Error(`no request #${n}`);
+	return { config: call[0], options: call[1] };
+}
 
-	it('covers every operation', () => {
-		for (const fn of [
-			leadsAddTag,
-			leadsAppend,
-			leadsAssign,
-			leadsCancel,
-			leadsStandby,
-			leadsCreate,
-			leadsDelete,
-			leadsDuplicate,
-			teamsList,
-		]) {
-			expect(fn).toEqual(expect.any(Function));
-		}
-	});
-
-	it('GET /api/simple/leads/{lead_id}/add_tag', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
+describe('buildCall', () => {
+	it('puts path params in the path and GET inputs in the query', () => {
+		const call = buildCall(op('leads.list'), {
+			limit: 10,
+			status: ['todo', 'standby'],
+			tags: ['a', 'b'],
+			includeUnassigned: true,
+			userId: 'someone@example.com',
 		});
-		const ctx = context();
-		const result = await leadsAddTag(ctx, {
-			account: 'acme',
-			lead_id: 'abc',
-			tag: 'abc',
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe('https://acme.nocrm.io');
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'X-API-KEY': 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+		expect(call).toMatchObject({
 			method: 'GET',
-			url: '/api/simple/leads/abc/add_tag?tag=abc',
+			path: '/api/v2/leads',
+			query: {
+				limit: '10',
+				status: 'todo,standby',
+				tags: 'a,b',
+				include_unassigned: 'true',
+				user_id: 'someone@example.com',
+			},
 		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
+		expect(call.body).toBeUndefined();
 	});
-	it('PUT /api/v2/leads/{lead_id}', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
+
+	it('sends write inputs as a snake_case JSON body', () => {
+		const call = buildCall(op('leads.update'), {
+			id: 7,
+			amount: 10,
+			starred: false,
+			tags: ['x'],
+			fields: [{ key: 'Phone', value: '1' }],
+			appendDesc: 'more',
 		});
-		const ctx = context();
-		const result = await leadsAppend(ctx, {
-			account: 'acme',
-			lead_id: 'abc',
-			body: { title: 'Hello' },
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe('https://acme.nocrm.io');
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'X-API-KEY': 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+		expect(call).toMatchObject({
 			method: 'PUT',
-			url: '/api/v2/leads/abc',
-			body: { title: 'Hello' },
+			path: '/api/v2/leads/7',
+			route: '/api/v2/leads/{id}',
+			body: {
+				amount: 10,
+				starred: false,
+				tags: ['x'],
+				fields: [{ key: 'Phone', value: '1' }],
+				append_desc: 'more',
+			},
 		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('POST /api/v2/leads/{lead_id}/assign', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await leadsAssign(ctx, {
-			account: 'acme',
-			lead_id: 'abc',
-			body: { title: 'Hello' },
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe('https://acme.nocrm.io');
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'X-API-KEY': 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'POST',
-			url: '/api/v2/leads/abc/assign',
-			body: { title: 'Hello' },
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /api/simple/leads/{lead_id}/cancelled', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await leadsCancel(ctx, { account: 'acme', lead_id: 'abc' });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe('https://acme.nocrm.io');
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'X-API-KEY': 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/api/simple/leads/abc/cancelled',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /api/simple/leads/{lead_id}/standby', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await leadsStandby(ctx, {
-			account: 'acme',
-			lead_id: 'abc',
-			days: 2,
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe('https://acme.nocrm.io');
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'X-API-KEY': 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/api/simple/leads/abc/standby?days=2',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('POST /api/v2/leads', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await leadsCreate(ctx, {
-			account: 'acme',
-			body: { title: 'Hello' },
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe('https://acme.nocrm.io');
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'X-API-KEY': 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'POST',
-			url: '/api/v2/leads',
-			body: { title: 'Hello' },
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('DELETE /api/v2/leads/{lead_id}', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await leadsDelete(ctx, { account: 'acme', lead_id: 'abc' });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe('https://acme.nocrm.io');
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'X-API-KEY': 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'DELETE',
-			url: '/api/v2/leads/abc',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('POST /api/v2/leads/{lead_id}/duplicate_lead', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await leadsDuplicate(ctx, {
-			account: 'acme',
-			lead_id: 'abc',
-		});
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe('https://acme.nocrm.io');
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'X-API-KEY': 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'POST',
-			url: '/api/v2/leads/abc/duplicate_lead',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
-	});
-	it('GET /api/v2/teams', async () => {
-		mockRequest.mockResolvedValue({
-			id: 'rec_1',
-			email: 'person@example.com',
-			content: 'secret-body',
-		});
-		const ctx = context();
-		const result = await teamsList(ctx, { account: 'acme' });
-		expect(JSON.stringify(result)).not.toContain('person@example.com');
-		expect(JSON.stringify(result)).not.toContain('secret-body');
-		expect(JSON.stringify(result)).not.toContain('sk_test');
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(ctx.db.records.upsertByEntityId).toHaveBeenCalledWith('rec_1', {
-			id: 'rec_1',
-		});
-		expect(mockRequest.mock.calls[0]?.[0]?.TOKEN).toBeUndefined();
-		expect(mockRequest.mock.calls[0]?.[0]?.BASE).toBe('https://acme.nocrm.io');
-		expect(mockRequest.mock.calls[0]?.[0]?.HEADERS).toEqual({
-			Accept: 'application/json',
-			'X-API-KEY': 'sk_test',
-		});
-		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
-			method: 'GET',
-			url: '/api/v2/teams',
-		});
-		expect(mockRequest.mock.calls[0]?.[2]?.rateLimitConfig?.maxRetries).toBe(0);
 	});
 
-	it('strips provider error details', async () => {
-		mockRequest.mockRejectedValue(
-			new ApiError(
-				{ method: 'GET', url: '/secret' },
-				{
-					url: 'https://example.test/secret?key=sk_test',
-					ok: false,
-					status: 400,
-					statusText: 'Bad',
-					body: { message: 'secret-body' },
-				},
-				'Bad',
-			),
+	it('joins delete_multiple ids into one string in the body', () => {
+		const call = buildCall(op('leads.deleteMany'), { ids: [1, 2, 3] });
+		expect(call).toMatchObject({
+			method: 'DELETE',
+			path: '/api/v2/leads/delete_multiple',
+			body: { ids: '1,2,3' },
+		});
+	});
+
+	it('sends a JSON query value for weighted round robin', () => {
+		const call = buildCall(op('leads.assignWeightedRoundRobin'), {
+			leadId: 5,
+			increment: 2,
+			weightConfiguration: { '131792': 3 },
+		});
+		expect(call.query).toEqual({
+			increment: '2',
+			weight_configuration: '{"131792":3}',
+		});
+		expect(call.path).toBe('/api/simple/leads/5/assign/weighted_round_robin');
+	});
+
+	it('encodes path values and uses PUT to assign a prospecting list', () => {
+		expect(buildCall(op('users.get'), { id: 'a b@example.com' }).path).toBe(
+			'/api/v2/users/a%20b%40example.com',
+		);
+		expect(
+			buildCall(op('prospectingLists.assign'), { id: 3, userId: 9 }),
+		).toMatchObject({
+			method: 'PUT',
+			path: '/api/v2/spreadsheets/3/assign',
+			body: { user_id: 9 },
+		});
+	});
+
+	it('fills the {prospect_id} template from prospectId', () => {
+		const call = buildCall(op('prospects.updateComment'), {
+			spreadsheetId: 1,
+			prospectId: 2,
+			id: 3,
+			content: 'c',
+		});
+		expect(call.path).toBe('/api/v2/spreadsheets/1/rows/2/comments/3');
+	});
+
+	it('uploads an attachment as multipart', async () => {
+		const call = buildCall(op('leadAttachments.create'), {
+			leadId: 4,
+			attachment: {
+				filename: 'a.txt',
+				contentType: 'text/plain',
+				base64: Buffer.from('hi').toString('base64'),
+			},
+		});
+		expect(call.body).toBeInstanceOf(FormData);
+		const file = (call.body as FormData).get('attachment') as File;
+		expect(file.name).toBe('a.txt');
+		expect(await file.text()).toBe('hi');
+	});
+
+	it('sends an empty JSON object for a bodyless PUT', () => {
+		expect(buildCall(op('webhooks.activate'), { id: 1 }).body).toEqual({});
+	});
+});
+
+describe('runOperation', () => {
+	beforeEach(() => jest.resetAllMocks());
+
+	it('calls the account host with X-API-KEY and stores the lead without contacts', async () => {
+		mockRequest.mockResolvedValue(LEAD);
+		const { ctx, db } = context();
+		const lead = await runOperation(ctx, 'leads.get', { id: 40379412 });
+		expect(sent().config.BASE).toBe('https://acme.nocrm.io');
+		expect(sent().config.HEADERS).toMatchObject({ 'X-API-KEY': 'nk' });
+		expect(sent().config.HEADERS).not.toHaveProperty('X-API-PARTNER-KEY');
+		expect(lead.title).toBe('corsair-plugin-test');
+		expect(db.leads.upsertByEntityId).toHaveBeenCalledWith(
+			'40379412',
+			expect.objectContaining({
+				status: 'todo',
+				amount: 1200,
+				stepId: '742205',
+			}),
+		);
+		expect(JSON.stringify(db.leads.upsertByEntityId.mock.calls)).not.toContain(
+			'example.com',
+		);
+	});
+
+	it('reads the subdomain from the connection when no option is set', async () => {
+		mockRequest.mockResolvedValue({ status: 200, message: 'ok' });
+		const ctx = {
+			key: 'nk',
+			options: {},
+			keys: { get_subdomain: async () => 'https://Other.nocrm.io/leads' },
+		} as unknown as NocrmContext;
+		await runOperation(ctx, 'account.ping', {});
+		expect(sent().config.BASE).toBe('https://other.nocrm.io');
+	});
+
+	it('asks for the subdomain when there is none', async () => {
+		const ctx = { key: 'nk', options: {} } as unknown as NocrmContext;
+		await expect(runOperation(ctx, 'account.ping', {})).rejects.toThrow(
+			/subdomain is not set/,
+		);
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('refuses a subdomain that is not a host label', () => {
+		expect(() => normalizeSubdomain('evil.com/x?')).toThrow();
+		expect(normalizeSubdomain('ACME')).toBe('acme');
+	});
+
+	it('needs a partner key for partner routes and sends it', async () => {
+		const { ctx } = context();
+		await expect(
+			runOperation(ctx, 'calls.listContacts', { limit: 1, offset: 0 }),
+		).rejects.toThrow(/partnerKey/);
+		expect(mockRequest).not.toHaveBeenCalled();
+
+		mockRequest.mockResolvedValue([]);
+		const withPartner = context({ partnerKey: 'pk' }).ctx;
+		await runOperation(withPartner, 'calls.listContacts', {
+			limit: 1,
+			offset: 0,
+		});
+		expect(sent().config.HEADERS).toMatchObject({ 'X-API-PARTNER-KEY': 'pk' });
+	});
+
+	it('validates inputs before calling', async () => {
+		const { ctx } = context();
+		await expect(
+			runOperation(ctx, 'leads.create', { title: 'x' }),
+		).rejects.toThrow();
+		await expect(runOperation(ctx, 'postSalesTasks.list', {})).rejects.toThrow(
+			/leadId or userId/,
 		);
 		await expect(
-			leadsAddTag(context(), { account: 'acme', lead_id: 'abc', tag: 'abc' }),
-		).rejects.toMatchObject({
-			body: undefined,
-			url: '',
-		});
-	});
-
-	it('still returns the record when the database write fails', async () => {
-		mockRequest.mockResolvedValue({ id: 'rec_1' });
-		const ctx = context();
-		const upsert = ctx.db.records.upsertByEntityId as unknown as jest.Mock;
-		upsert.mockRejectedValue(new Error('db down'));
-		const warn = jest
-			.spyOn(console, 'warn')
-			.mockImplementation(() => undefined);
-		const result = await leadsAddTag(ctx, {
-			account: 'acme',
-			lead_id: 'abc',
-			tag: 'abc',
-		});
-		expect(result.records).toEqual([{ id: 'rec_1' }]);
-		expect(warn).toHaveBeenCalledWith('Failed to save noCRM record');
-		warn.mockRestore();
-	});
-
-	it('does not store a row without an id', async () => {
-		mockRequest.mockResolvedValue({ email: 'person@example.com' });
-		const ctx = context();
-		const result = await leadsAddTag(ctx, {
-			account: 'acme',
-			lead_id: 'abc',
-			tag: 'abc',
-		});
-		expect(result.records).toEqual([]);
-		expect(ctx.db.records.upsertByEntityId).not.toHaveBeenCalled();
-	});
-
-	it('rejects an account that is not a subdomain', async () => {
+			runOperation(ctx, 'leads.logCall', { leadId: 1, direction: 'outbound' }),
+		).rejects.toThrow(/calledNumber/);
 		await expect(
-			leadsAddTag(context(), {
-				account: 'Bad_Host',
-				lead_id: 'abc',
-				tag: 'abc',
-			}),
-		).rejects.toThrow('Account must be a subdomain');
+			runOperation(ctx, 'steps.list', { direction: 'up' }),
+		).rejects.toThrow();
 		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('accepts nulls and new fields, and throws on a different shape', async () => {
+		const { ctx } = context();
+		mockRequest.mockResolvedValue([{ ...LEAD, amount: null, brand_new: 1 }]);
+		const list = await runOperation(ctx, 'leads.list', {});
+		expect(list[0]).toHaveProperty('brand_new');
+
+		mockRequest.mockResolvedValue({ not: 'a list' });
+		await expect(runOperation(ctx, 'leads.list', {})).rejects.toThrow(
+			/unexpected response to GET \/api\/v2\/leads/,
+		);
+	});
+
+	it('keeps status, retryAfter and the reason, drops bodies and the URL', async () => {
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/api/v2/leads',
+					body: { description: 'person@example.com' },
+				},
+				{
+					url: 'https://acme.nocrm.io/api/v2/leads/9',
+					ok: false,
+					status: 429,
+					statusText: 'Too Many Requests',
+					body: {
+						error: '429',
+						message: 'slow down',
+						type: 'too_many_requests',
+					},
+				},
+				'Too Many Requests: slow down',
+				{ retryAfter: 30 },
+			),
+		);
+		const { ctx } = context();
+		const error = await runOperation(ctx, 'leads.get', { id: 9 }).catch(
+			(e) => e,
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(30);
+		expect(error.message).toBe('Too Many Requests: slow down');
+		expect(error.body).toBeUndefined();
+		expect(error.url).toBe('https://acme.nocrm.io/api/v2/leads/{id}');
+		expect(JSON.stringify(error)).not.toContain('person@example.com');
 	});
 });

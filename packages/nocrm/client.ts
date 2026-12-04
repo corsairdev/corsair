@@ -1,3 +1,4 @@
+import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
 	OpenAPIConfig,
@@ -5,121 +6,119 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-const NO_TRANSPORT_RETRIES: RateLimitConfig = {
+/**
+ * noCRM answers a 429 with API-RETRY-AFTER and API-LIMIT-RESET. It can mean
+ * the daily quota (2,000 requests on a trial) is used up, and the answer does
+ * not say which, so a 429 is not retried; the error carries retryAfter.
+ */
+const NO_RETRY: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 0,
 	initialRetryDelay: 0,
 	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
+	headerNames: { retryAfter: 'api-retry-after' },
 };
 
-function config(base: string, apiKey: string | undefined): OpenAPIConfig {
-	return {
-		BASE: base,
-		VERSION: '1',
+const SUBDOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+/**
+ * Accepts the account subdomain ("acme"), its host ("acme.nocrm.io") or its
+ * URL ("https://acme.nocrm.io/leads") and returns the subdomain.
+ */
+export function normalizeSubdomain(value: string): string {
+	const host = value
+		.trim()
+		.toLowerCase()
+		.replace(/^https?:\/\//, '')
+		.replace(/\/.*$/, '')
+		.replace(/\.nocrm\.io$/, '');
+	if (!SUBDOMAIN.test(host)) {
+		throw new AuthMissingError(
+			'nocrm',
+			'api_key',
+			'noCRM subdomain must be the account name in https://<subdomain>.nocrm.io',
+		);
+	}
+	return host;
+}
+
+export type NocrmHttpCall = {
+	method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+	/** Concrete path, e.g. /api/v2/leads/42. */
+	path: string;
+	/** Path template used in errors, e.g. /api/v2/leads/{id}. */
+	route: string;
+	query?: Record<string, string>;
+	body?: Record<string, unknown> | FormData;
+};
+
+/**
+ * Rebuilds core's ApiError without the request (lead descriptions, emails),
+ * the response body or the concrete URL. Status, retryAfter and the message
+ * core built (noCRM's `message` and `type`, redacted) stay.
+ */
+function sanitize(
+	error: ApiError,
+	subdomain: string,
+	call: NocrmHttpCall,
+): ApiError {
+	const url = `https://${subdomain}.nocrm.io${call.route}`;
+	return new ApiError(
+		{ method: call.method, url },
+		{
+			url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: undefined,
+		},
+		error.message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+export async function nocrmRequest(
+	apiKey: string,
+	subdomain: string,
+	call: NocrmHttpCall,
+	partnerKey?: string,
+): Promise<unknown> {
+	if (!apiKey) throw new AuthMissingError('nocrm', 'api_key');
+	const config: OpenAPIConfig = {
+		BASE: `https://${subdomain}.nocrm.io`,
+		VERSION: '2',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		HEADERS: {
 			Accept: 'application/json',
-			'X-API-KEY': apiKey ?? '',
+			'X-API-KEY': apiKey,
+			...(partnerKey ? { 'X-API-PARTNER-KEY': partnerKey } : {}),
 		},
 	};
-}
-
-function strip(error: unknown): never {
-	if (error instanceof ApiError) {
-		throw Object.assign(error, {
-			body: undefined,
-			request: undefined,
-			url: '',
-			statusText: '',
-			stack: '',
-		});
-	}
-	throw error;
-}
-
-export function queryString(
-	pairs: Array<[string, string | number | undefined]>,
-): string {
-	const params = new URLSearchParams();
-	for (const [key, value] of pairs) {
-		if (value !== undefined) params.set(key, String(value));
-	}
-	const text = params.toString();
-	return text ? `?${text}` : '';
-}
-
-export function accountBase(account: string): string {
-	if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(account)) {
-		throw new Error('Account must be a subdomain');
-	}
-	return `https://${account}.nocrm.io`;
-}
-
-export async function callApi(
-	base: string,
-	apiKey: string | undefined,
-	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
-	url: string,
-	body?: Record<string, unknown>,
-): Promise<unknown> {
-	const options: ApiRequestOptions =
-		body === undefined
-			? { method, url }
-			: { method, url, body, mediaType: 'application/json' };
+	const isForm = call.body instanceof FormData;
+	const options: ApiRequestOptions = {
+		method: call.method,
+		url: call.path,
+		...(call.query && Object.keys(call.query).length
+			? { query: call.query }
+			: {}),
+		...(isForm
+			? { body: call.body }
+			: call.body
+				? { body: call.body, mediaType: 'application/json' }
+				: {}),
+	};
 	try {
-		const result = await request(config(base, apiKey), options, {
-			rateLimitConfig: NO_TRANSPORT_RETRIES,
+		return await request<unknown>(config, options, {
+			rateLimitConfig: NO_RETRY,
 		});
-		return result;
 	} catch (error) {
-		strip(error);
+		if (error instanceof ApiError) throw sanitize(error, subdomain, call);
+		throw error;
 	}
-}
-
-const ID_KEYS = ['id'] as const;
-
-function isRow(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
-
-function pickId(row: Record<string, unknown>): string | undefined {
-	for (const key of ID_KEYS) {
-		const value = row[key];
-		if (typeof value === 'number' && Number.isFinite(value))
-			return String(value);
-		if (typeof value === 'string' && value.length > 0 && !value.includes('@')) {
-			return value;
-		}
-	}
-	return undefined;
-}
-
-function unwrap(body: unknown): Record<string, unknown>[] {
-	if (Array.isArray(body)) return body.filter(isRow);
-	if (!isRow(body)) return [];
-	for (const key of [
-		'data',
-		'fields',
-		'leads',
-		'products',
-		'orders',
-		'items',
-		'records',
-		'results',
-	]) {
-		const value = body[key];
-		if (Array.isArray(value)) return value.filter(isRow);
-	}
-	return [body];
-}
-
-export function toRecords(body: unknown): { records: { id: string }[] } {
-	const records: { id: string }[] = [];
-	for (const row of unwrap(body)) {
-		const id = pickId(row);
-		if (id) records.push({ id });
-	}
-	return { records };
 }
