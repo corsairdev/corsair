@@ -1,11 +1,9 @@
 import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata, Viewport } from 'next';
-import { Aleo, Azeret_Mono, Host_Grotesk } from 'next/font/google';
 import Script from 'next/script';
-import type { ReactNode } from 'react';
-import './globals.css';
-import '@/components/landing/theme.css';
-import { cn } from '@/lib/utils';
+
+// What every page on corsair.dev carries, whichever root layout renders it:
+// the legacy pages under app/(legacy) and the redesigned ones under app/(site).
 
 const googleAnalyticsId = process.env.NEXT_PUBLIC_GA_ID;
 
@@ -15,33 +13,12 @@ const googleAnalyticsId = process.env.NEXT_PUBLIC_GA_ID;
 const ahrefsAnalyticsKey = 'crwd3fDrSyDxBeS+avatNw';
 const isProduction = process.env.VERCEL_ENV === 'production';
 
-const hostGrotesk = Host_Grotesk({
-	subsets: ['latin'],
-	weight: ['300', '400', '500', '600'],
-	variable: '--font-landing-sans',
-	display: 'swap',
-});
-
-const aleo = Aleo({
-	subsets: ['latin'],
-	weight: ['300'],
-	variable: '--font-landing-serif',
-	display: 'swap',
-});
-
-const azeretMono = Azeret_Mono({
-	subsets: ['latin'],
-	weight: ['300', '500'],
-	variable: '--font-landing-mono',
-	display: 'swap',
-});
-
-export const viewport: Viewport = {
+export const SITE_VIEWPORT: Viewport = {
 	width: 'device-width',
 	initialScale: 1,
 };
 
-export const metadata: Metadata = {
+export const SITE_METADATA: Metadata = {
 	metadataBase: new URL('https://corsair.dev'),
 	title: {
 		default: 'Corsair: MCP gateway, one URL for every app and agent',
@@ -120,30 +97,22 @@ const jsonLd = {
 	],
 };
 
-export default function RootLayout({
-	children,
-}: Readonly<{
-	children: ReactNode;
-}>) {
+/** The site-wide Organization, WebSite and SoftwareApplication graph. */
+export function SiteJsonLd() {
 	return (
-		<html
-			lang="en"
-			className={cn(
-				'scroll-smooth',
-				hostGrotesk.variable,
-				aleo.variable,
-				azeretMono.variable,
-			)}
-		>
-			<body className="min-h-screen antialiased">
-				<script
-					type="application/ld+json"
-					dangerouslySetInnerHTML={{
-						__html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
-					}}
-				/>
-				{children}
-			</body>
+		<script
+			type="application/ld+json"
+			dangerouslySetInnerHTML={{
+				__html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+			}}
+		/>
+	);
+}
+
+/** GA4 and Ahrefs. PostHog starts from instrumentation-client.ts. */
+export function SiteAnalytics() {
+	return (
+		<>
 			{googleAnalyticsId ? <GoogleAnalytics gaId={googleAnalyticsId} /> : null}
 			{isProduction ? (
 				<Script
@@ -152,6 +121,6 @@ export default function RootLayout({
 					strategy="afterInteractive"
 				/>
 			) : null}
-		</html>
+		</>
 	);
 }

@@ -6,7 +6,7 @@ import posthog from 'posthog-js';
 import type { FormEvent } from 'react';
 import { useEffect, useId, useState } from 'react';
 
-import { FramedPanel } from '@/app/oss/framed-panel';
+import { FramedPanel } from '@/app/(legacy)/oss/framed-panel';
 import { ENTERPRISE_CAL_URL } from '@/lib/site-links';
 import { trpcBrowser } from '@/lib/trpc-browser';
 

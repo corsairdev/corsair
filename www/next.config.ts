@@ -2,6 +2,10 @@ import type { NextConfig } from 'next';
 import { REDIRECTED_INTEGRATIONS } from './src/lib/redirected-integrations';
 
 const nextConfig: NextConfig = {
+	// app/global-not-found.tsx: the 404 for URLs outside both root layouts.
+	experimental: {
+		globalNotFound: true,
+	},
 	// The icon route reads these by a computed path, which the build can't trace.
 	outputFileTracingIncludes: {
 		'/plugin-icons/[id]': [
