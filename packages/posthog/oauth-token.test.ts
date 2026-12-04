@@ -1,7 +1,9 @@
 import {
+	CAPTURE_PROJECT_ID_REQUIRED_MESSAGE,
 	canCallPrivateApi,
 	isOAuthAccessToken,
 	isPersonalApiKey,
+	isReadRequest,
 	makePostHogApiRequest,
 	PERSONAL_KEY_REQUIRED_MESSAGE,
 	PostHogAPIError,
@@ -9,6 +11,7 @@ import {
 	packPostHogCredentials,
 	resetPostHogClientCache,
 	resolveCaptureTarget,
+	WRITE_PROJECT_ID_REQUIRED_MESSAGE,
 } from './client';
 
 jest.mock('corsair/core', () => ({
@@ -16,8 +19,11 @@ jest.mock('corsair/core', () => ({
 }));
 
 // Imported after the mock so endpoint modules get the stubbed logger.
+import { insightsCreate } from './endpoints/analytics';
 import { eventCreate } from './endpoints/events';
+import { featureFlagsDelete, surveysDelete } from './endpoints/features';
 import { projectsGet } from './endpoints/organization';
+import { logsQuery, queryRun } from './endpoints/query';
 
 // An OAuth access token (pha_...) from signing in to PostHog through Corsair
 // goes everywhere a personal key (phx_...) goes.
@@ -293,24 +299,18 @@ describe('PostHog current project for an OAuth token without a project id', () =
 		expect(paths(calls)[1]).toBe('us.posthog.com/api/projects/4321/');
 	});
 
-	it('captures to the current project', async () => {
-		const calls = mockFetch((url) => {
-			if (url.includes('/api/users/@me/')) return { status: 200, body: me };
-			if (url.includes('/api/projects/')) {
-				return { status: 200, body: { id: 4321, api_token: 'phc_current' } };
-			}
-			return { status: 200, body: { status: 1 } };
-		});
-		await eventCreate(ctxFor({ key: PHA }), {
+	it('does not capture to the current project: capture needs the connection project id', async () => {
+		const calls = mockFetch(() => ({ status: 200, body: me }));
+		const error = await eventCreate(ctxFor({ key: PHA }), {
 			distinct_id: 'user-1',
 			event: 'signed_up',
-		});
-		expect(paths(calls)).toEqual([
-			'us.posthog.com/api/users/@me/',
-			'us.posthog.com/api/projects/4321/',
-			'us.i.posthog.com/capture/',
-		]);
-		expect(jsonBody(calls[2]!).api_key).toBe('phc_current');
+		}).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(PostHogAPIError);
+		expect((error as PostHogAPIError).message).toBe(
+			CAPTURE_PROJECT_ID_REQUIRED_MESSAGE,
+		);
+		expect((error as PostHogAPIError).code).toBe('project_id');
+		expect(calls).toHaveLength(0);
 	});
 
 	it('gives the usual project id error when the lookup fails', async () => {
@@ -375,5 +375,184 @@ describe('PostHog current project for an OAuth token without a project id', () =
 			PROJECT_ID_REQUIRED_MESSAGE,
 		);
 		expect(calls).toHaveLength(0);
+	});
+});
+
+describe('PostHog writes with an OAuth token need an explicit project', () => {
+	const me = { id: 1, email: 'someone@example.com', team: { id: 4321 } };
+	const insight = { name: 'Signups', query: { kind: 'TrendsQuery' } };
+
+	const expectWriteRefused = (error: unknown) => {
+		expect(error).toBeInstanceOf(PostHogAPIError);
+		expect((error as PostHogAPIError).message).toBe(
+			WRITE_PROJECT_ID_REQUIRED_MESSAGE,
+		);
+		expect((error as PostHogAPIError).code).toBe('project_id');
+	};
+
+	it('tells reads from writes by method and path', () => {
+		expect(isReadRequest('GET', '/api/projects/{project_id}/insights/')).toBe(
+			true,
+		);
+		expect(isReadRequest('POST', '/api/projects/{project_id}/query/')).toBe(
+			true,
+		);
+		expect(
+			isReadRequest('POST', '/api/environments/{project_id}/logs/query/'),
+		).toBe(true);
+		expect(isReadRequest('POST', '/api/projects/{project_id}/insights/')).toBe(
+			false,
+		);
+		expect(
+			isReadRequest(
+				'POST',
+				'/api/projects/{project_id}/persons/query/update_property/',
+			),
+		).toBe(false);
+		expect(isReadRequest('PATCH', '/api/projects/{project_id}/query/')).toBe(
+			false,
+		);
+		expect(
+			isReadRequest('DELETE', '/api/projects/{project_id}/surveys/abc/'),
+		).toBe(false);
+		expect(isReadRequest('PUT', '/api/projects/{project_id}/x/')).toBe(false);
+	});
+
+	it.each([
+		['POST', '/api/projects/{project_id}/insights/'],
+		['PATCH', '/api/projects/{project_id}/feature_flags/5/'],
+		['PUT', '/api/projects/{project_id}/dashboards/5/'],
+		['DELETE', '/api/projects/{project_id}/surveys/abc/'],
+		['POST', '/api/projects/{project_id}/persons/9/update_property/'],
+	] as const)(
+		'refuse %s %s without calling @me or PostHog',
+		async (method, path) => {
+			const calls = mockFetch(() => ({ status: 200, body: me }));
+			const error = await makePostHogApiRequest({ key: PHA }, path, {
+				method,
+				body: {},
+			}).catch((e: unknown) => e);
+			expectWriteRefused(error);
+			expect(calls).toHaveLength(0);
+		},
+	);
+
+	it('refuse writes through the endpoints: insights.create, featureFlags.delete, surveys.delete', async () => {
+		const calls = mockFetch(() => ({ status: 200, body: me }));
+		const ctx = ctxFor({ key: PHA });
+		expectWriteRefused(
+			await insightsCreate(ctx, insight).catch((e: unknown) => e),
+		);
+		expectWriteRefused(
+			await featureFlagsDelete(ctx, { id: 5 }).catch((e: unknown) => e),
+		);
+		expectWriteRefused(
+			await surveysDelete(ctx, { id: 'abc' }).catch((e: unknown) => e),
+		);
+		expect(calls).toHaveLength(0);
+	});
+
+	it('refuse a write even after a read learned the current project', async () => {
+		const calls = mockFetch((url) =>
+			url.includes('/api/users/@me/')
+				? { status: 200, body: me }
+				: { status: 200, body: {} },
+		);
+		await makePostHogApiRequest({ key: PHA }, '/api/projects/{project_id}/');
+		const error = await makePostHogApiRequest(
+			{ key: PHA },
+			'/api/projects/{project_id}/insights/',
+			{ method: 'POST', body: insight },
+		).catch((e: unknown) => e);
+		expectWriteRefused(error);
+		expect(paths(calls)).toEqual([
+			'us.posthog.com/api/users/@me/',
+			'us.posthog.com/api/projects/4321/',
+		]);
+	});
+
+	it('go through with project_id on the call, without the @me lookup', async () => {
+		const calls = mockFetch(() => ({
+			status: 200,
+			body: { id: 1, name: 'Signups' },
+		}));
+		await insightsCreate(ctxFor({ key: PHA }), { ...insight, project_id: 77 });
+		await surveysDelete(ctxFor({ key: PHA }), { id: 'abc', project_id: '77' });
+		expect(paths(calls)).toEqual([
+			'us.posthog.com/api/projects/77/insights/',
+			'us.posthog.com/api/projects/77/surveys/abc/',
+		]);
+		expect(calls.map((c) => c.init.method)).toEqual(['POST', 'DELETE']);
+		expect(jsonBody(calls[0]!)).toMatchObject(insight);
+	});
+
+	it('go through with the connection project id', async () => {
+		const calls = mockFetch(() => ({
+			status: 200,
+			body: { id: 5, key: 'beta', deleted: true },
+		}));
+		await makePostHogApiRequest(
+			{ key: PHA, projectId: '66' },
+			'/api/projects/{project_id}/feature_flags/5/',
+			{ method: 'PATCH', body: { deleted: true } },
+		);
+		expect(paths(calls)).toEqual([
+			'us.posthog.com/api/projects/66/feature_flags/5/',
+		]);
+	});
+
+	it('treat the /query/ POST as a read: query.run uses the current project', async () => {
+		const calls = mockFetch((url) =>
+			url.includes('/api/users/@me/')
+				? { status: 200, body: me }
+				: { status: 200, body: { results: [] } },
+		);
+		await queryRun(ctxFor({ key: PHA }), { query: 'select 1' });
+		expect(paths(calls)).toEqual([
+			'us.posthog.com/api/users/@me/',
+			'us.posthog.com/api/projects/4321/query/',
+		]);
+		expect(calls[1]!.init.method).toBe('POST');
+	});
+
+	it('treat the logs query POST as a read', async () => {
+		const calls = mockFetch((url) =>
+			url.includes('/api/users/@me/')
+				? { status: 200, body: me }
+				: { status: 200, body: { results: [] } },
+		);
+		await logsQuery(ctxFor({ key: PHA }), {});
+		expect(paths(calls)).toEqual([
+			'us.posthog.com/api/users/@me/',
+			'us.posthog.com/api/environments/4321/logs/query/',
+		]);
+	});
+
+	it('leave personal keys as they were: the old project id error, then the write', async () => {
+		const calls = mockFetch(() => ({ status: 200, body: { id: 1 } }));
+		const error = await makePostHogApiRequest(
+			{ key: PHX },
+			'/api/projects/{project_id}/insights/',
+			{ method: 'POST', body: insight },
+		).catch((e: unknown) => e);
+		expect((error as PostHogAPIError).message).toBe(
+			PROJECT_ID_REQUIRED_MESSAGE,
+		);
+		expect(calls).toHaveLength(0);
+
+		await makePostHogApiRequest(
+			{ key: PHX, projectId: '12' },
+			'/api/projects/{project_id}/insights/',
+			{ method: 'POST', body: insight },
+		);
+		await makePostHogApiRequest(
+			{ key: PHX },
+			'/api/projects/{project_id}/insights/',
+			{ method: 'POST', body: insight, projectId: 13 },
+		);
+		expect(paths(calls)).toEqual([
+			'us.posthog.com/api/projects/12/insights/',
+			'us.posthog.com/api/projects/13/insights/',
+		]);
 	});
 });

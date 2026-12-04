@@ -169,7 +169,7 @@ describe('PostHog keyBuilder: managed', () => {
 		expect(keys.set_refresh_token).toHaveBeenCalledWith('phr_rotated');
 	});
 
-	it('leaves the project id out when Hub stored none, so the client finds the current project', async () => {
+	it('leaves the project id out when Hub stored none: reads use the current project, writes need project_id', async () => {
 		const keys = managedKeys({
 			accessToken: 'pha_managed',
 			expiresAt: inAnHour(),

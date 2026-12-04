@@ -74,7 +74,8 @@ export type PostHogPluginOptions = {
 	personalApiKey?: string;
 	/**
 	 * Project id; overrides the connection's `project_id`. A managed
-	 * connection without either uses the person's current PostHog project.
+	 * connection without either reads from the person's current PostHog
+	 * project; its writes and capture need a project id.
 	 */
 	projectId?: string;
 	/**
@@ -638,7 +639,7 @@ export const posthogAuthConfig = {
  * Scopes for signing in to PostHog: one for every API path the plugin calls
  * (PostHog's OpenAPI lists the scope each path needs). Analytics reads all go
  * through `/query/`, which needs `query:read`; `user:read` finds the person's
- * current project when the connection has no project id.
+ * current project for reads when the connection has no project id.
  */
 export const POSTHOG_OAUTH_SCOPES = [
 	'organization:read',
@@ -1081,7 +1082,7 @@ export function posthog<const T extends PostHogPluginOptions>(
 				}
 
 				// Hub stores no project id for a managed connection; without one the
-				// client uses the person's current project.
+				// client reads from the person's current project and refuses writes.
 				let projectId = options.projectId;
 				if (!projectId) {
 					projectId = (await ctx.keys.get_project_id()) ?? undefined;

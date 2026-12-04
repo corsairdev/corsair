@@ -48,6 +48,12 @@ export const PERSONAL_KEY_REQUIRED_MESSAGE =
 export const PROJECT_ID_REQUIRED_MESSAGE =
 	'PostHog read actions need the project id; add it to the PostHog connection or pass project_id.';
 
+export const WRITE_PROJECT_ID_REQUIRED_MESSAGE =
+	'PostHog writes through a PostHog sign-in need the project id: pass project_id, or add it to the PostHog connection (list projects with projects.list).';
+
+export const CAPTURE_PROJECT_ID_REQUIRED_MESSAGE =
+	'PostHog capture through a PostHog sign-in needs the project id on the connection: add project_id to the PostHog connection (list projects with projects.list).';
+
 /**
  * What the key builder hands every endpoint. `key` is whatever the connection
  * holds: a project token (phc_...), a personal API key (phx_...) or an OAuth
@@ -125,8 +131,8 @@ const captureTokens = new Map<string, { token: string; expiresAt: number }>();
 // Lookups in flight, so concurrent cold-start captures share one request.
 const captureTokenLookups = new Map<string, Promise<string>>();
 
-// The person's current project per OAuth token, for a connection with no
-// project id (Hub does not store one when someone signs in).
+// The person's current project per OAuth token, for reads on a connection
+// with no project id (Hub does not store one when someone signs in).
 const currentProjects = new Map<string, string>();
 const currentProjectLookups = new Map<string, Promise<string>>();
 
@@ -157,6 +163,25 @@ function assertSafeHostForPersonalKey(host: string): void {
 }
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+
+// The two query endpoints take a POST but only read: `/query/` (HogQL and
+// the other query kinds) and `/logs/query/`. Matched on the path template.
+const READ_ONLY_POST_PATH =
+	/^\/api\/(?:projects|environments)\/\{project_id\}\/(?:logs\/)?query\/$/;
+
+/** True for a request that changes nothing in PostHog. */
+export function isReadRequest(method: HttpMethod, path: string): boolean {
+	return (
+		method === 'GET' || (method === 'POST' && READ_ONLY_POST_PATH.test(path))
+	);
+}
+
+/**
+ * What a call does with the project it resolves. Only a read may fall back to
+ * an OAuth token's current project: the person can switch it in PostHog
+ * between token refreshes, and a write must not follow them there unseen.
+ */
+type ProjectUse = 'read' | 'write' | 'capture';
 
 type PostHogQuery = Record<
 	string,
@@ -257,11 +282,12 @@ function requirePersonalKey(credentials: PostHogCredentials): string {
 
 /**
  * The project a call goes to: the per-call override, then the connection's
- * project id. An OAuth token with neither uses the person's current project
- * in PostHog.
+ * project id. An OAuth token with neither reads from the person's current
+ * project in PostHog; its writes and captures are refused.
  */
 async function resolveProjectId(
 	credentials: PostHogCredentials,
+	use: ProjectUse,
 	override?: string | number,
 ): Promise<string> {
 	if (override !== undefined) {
@@ -271,7 +297,13 @@ async function resolveProjectId(
 	}
 	if (credentials.projectId) return credentials.projectId;
 	if (isOAuthAccessToken(credentials.key)) {
-		return currentProjectFor(credentials);
+		if (use === 'read') return currentProjectFor(credentials);
+		throw new PostHogAPIError(
+			use === 'capture'
+				? CAPTURE_PROJECT_ID_REQUIRED_MESSAGE
+				: WRITE_PROJECT_ID_REQUIRED_MESSAGE,
+			'project_id',
+		);
 	}
 	throw new PostHogAPIError(PROJECT_ID_REQUIRED_MESSAGE, 'project_id');
 }
@@ -326,10 +358,10 @@ async function lookUpCurrentProject(
 /**
  * Private API request with a personal API key or an OAuth access token.
  * `path` may contain `{project_id}`, filled from `options.projectId` or the
- * credentials (for an OAuth token without either, the person's current
- * project). Without a configured host the US cloud is tried first; a 401
- * there retries once on the EU cloud, and the host that answered is
- * remembered for the key.
+ * credentials. An OAuth token without either reads from the person's current
+ * project; a write needs one of them. Without a configured host the US cloud
+ * is tried first; a 401 there retries once on the EU cloud, and the host
+ * that answered is remembered for the key.
  */
 export async function makePostHogApiRequest<T>(
 	credentials: PostHogCredentials,
@@ -338,11 +370,14 @@ export async function makePostHogApiRequest<T>(
 ): Promise<T> {
 	const key = requirePersonalKey(credentials);
 	const { projectId: projectOverride, ...requestOptions } = options;
+	const use: ProjectUse = isReadRequest(requestOptions.method ?? 'GET', path)
+		? 'read'
+		: 'write';
 	const endpoint = path.includes('{project_id}')
 		? path.replace(
 				'{project_id}',
 				encodeURIComponent(
-					await resolveProjectId(credentials, projectOverride),
+					await resolveProjectId(credentials, use, projectOverride),
 				),
 			)
 		: path;
@@ -399,7 +434,8 @@ function captureHostFor(appHost: string): string {
 
 /**
  * Token and host for capture. A project token is used as is. With a personal
- * key or an OAuth token the project's `api_token` is fetched once and cached.
+ * key or an OAuth token the project's `api_token` is fetched once and cached;
+ * capture writes events, so it needs the connection's project id.
  */
 export async function resolveCaptureTarget(
 	credentials: PostHogCredentials,
@@ -414,7 +450,7 @@ export async function resolveCaptureTarget(
 	const key = requirePersonalKey(credentials);
 	const withProject: PostHogCredentials = {
 		...credentials,
-		projectId: await resolveProjectId(credentials),
+		projectId: await resolveProjectId(credentials, 'capture'),
 	};
 	const cacheKey = captureCacheKey(withProject);
 	const cached = captureTokens.get(cacheKey);
@@ -465,11 +501,8 @@ async function lookUpProjectToken(
 
 /** Forgets the cached project token, e.g. after PostHog rejected it. */
 export function invalidateCaptureToken(credentials: PostHogCredentials): void {
-	if (!canCallPrivateApi(credentials.key)) return;
-	const projectId =
-		credentials.projectId ?? currentProjects.get(credentials.key);
-	if (projectId) {
-		captureTokens.delete(captureCacheKey({ ...credentials, projectId }));
+	if (canCallPrivateApi(credentials.key) && credentials.projectId) {
+		captureTokens.delete(captureCacheKey(credentials));
 	}
 }
 
