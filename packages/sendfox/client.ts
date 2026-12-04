@@ -84,9 +84,9 @@ export function withReason(error: ApiError): ApiError {
 	}
 	reason = reason.slice(0, 300);
 	return new ApiError(
-		{ method: error.request.method, url: error.request.url },
+		{ method: error.request.method, url: safeUrl(error.request.url) },
 		{
-			url: error.url,
+			url: safeUrl(error.url),
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
@@ -100,6 +100,30 @@ export function withReason(error: ApiError): ApiError {
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+/**
+ * A URL safe to keep on an error: no query string (search text, emails) and
+ * no path segment that holds an email address or phone number (Sender and
+ * SendFox address subscribers by email in the path).
+ */
+export function safeUrl(url: string): string {
+	const [path = ''] = url.split(/[?#]/);
+	return path
+		.split('/')
+		.map((part) => {
+			const text = (() => {
+				try {
+					return decodeURIComponent(part);
+				} catch {
+					return part;
+				}
+			})();
+			return text.includes('@') || /^\+?\d[\d\s-]{6,}$/.test(text)
+				? '<redacted>'
+				: part;
+		})
+		.join('/');
 }
 
 /** Masks email addresses and phone numbers a message may repeat. */

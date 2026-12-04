@@ -12,10 +12,11 @@ export const AutomationEmailActionSchema = z
 		automation_email_id: z.number().nullish(),
 		event: z.string().nullish(),
 		action: z.string().nullish(),
-		contact_tag_id: z.number().nullish(),
-		list_id: z.number().nullish(),
+		contact_tag_id: z.number().nullable().nullish(),
+		list_id: z.number().nullable().nullish(),
 		link_url: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				'For a click action, the only link that runs it. Null means any link.',
@@ -34,6 +35,7 @@ export const CampaignSchema = z
 		subject: z.string().nullish(),
 		preview_text: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				'Inbox preview snippet shown beneath the subject line in most email clients.',
@@ -43,12 +45,13 @@ export const CampaignSchema = z
 		from_email: z.string().nullish(),
 		reply_to_email: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				"Where replies go. Empty uses the account's default reply-to, then `from_email`.",
 			),
-		scheduled_at: z.string().nullish(),
-		sent_at: z.string().nullish(),
+		scheduled_at: z.string().nullable().nullish(),
+		sent_at: z.string().nullable().nullish(),
 		timezone: z.string().nullish(),
 		lists: z
 			.array(
@@ -78,15 +81,17 @@ export const AutomationItemSchema = z
 		automation_id: z.number().nullish(),
 		campaign_id: z
 			.number()
+			.nullable()
 			.nullish()
 			.describe("The step's email. Null for a condition."),
 		parent_item_id: z
 			.number()
+			.nullable()
 			.nullish()
 			.describe(
 				"The condition this step's path belongs to. Null for a step in the main flow.",
 			),
-		branch: z.string().nullish(),
+		branch: z.string().nullable().nullish(),
 		delay_hours: z
 			.number()
 			.nullish()
@@ -96,14 +101,16 @@ export const AutomationItemSchema = z
 		send_order: z.number().nullish(),
 		condition_type: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				'What a condition checks. "Previous" is the nearest email before the condition.',
 			),
-		condition_list_id: z.number().nullish(),
-		condition_contact_tag_id: z.number().nullish(),
+		condition_list_id: z.number().nullable().nullish(),
+		condition_contact_tag_id: z.number().nullable().nullish(),
 		condition_email_link_id: z
 			.number()
+			.nullable()
 			.nullish()
 			.describe(
 				'For clicked_previous, the link that must be clicked. Null means any link.',
@@ -142,15 +149,17 @@ export const AutomationTriggerSchema = z
 			.describe(
 				'What starts the automation: a contact joining list_id (apply_list), being given contact_tag_id (apply_tag), opening campaign_id (open_campaign), or clicking a link in campaign_id (click_campaign). A contact is enrolled once per automation; a click also counts as an open.',
 			),
-		list_id: z.number().nullish(),
+		list_id: z.number().nullable().nullish(),
 		contact_tag_id: z
 			.number()
+			.nullable()
 			.nullish()
 			.describe(
 				'Set for apply_tag triggers; the automation starts when a contact is given this tag',
 			),
 		campaign_id: z
 			.number()
+			.nullable()
 			.nullish()
 			.describe(
 				'Set for open_campaign and click_campaign triggers; the campaign whose opens or clicks start the automation',
@@ -190,12 +199,13 @@ export const BulkContactActionSchema = z
 			.describe('Human-readable rendering of the filter that was applied'),
 		matched_count: z
 			.number()
+			.nullable()
 			.nullish()
 			.describe('Number of contacts the filter matched; null until counted'),
 		processed_count: z.number().nullish(),
-		error: z.string().nullish(),
-		started_at: z.string().nullish(),
-		completed_at: z.string().nullish(),
+		error: z.string().nullable().nullish(),
+		started_at: z.string().nullable().nullish(),
+		completed_at: z.string().nullable().nullish(),
 	})
 	.loose();
 
@@ -203,9 +213,9 @@ export const CampaignSectionSchema = z
 	.object({
 		id: z.number().nullish(),
 		name: z.string().nullish(),
-		html: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
+		html: z.string().nullable().nullish(),
+		created_at: z.string().nullable().nullish(),
+		updated_at: z.string().nullable().nullish(),
 	})
 	.loose();
 
@@ -239,12 +249,12 @@ export const CampaignTemplateSchema = z
 	.object({
 		id: z.number().nullish(),
 		name: z.string().nullish(),
-		html: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		subject: z.string().nullish(),
-		preview_text: z.string().nullish(),
-		campaign_layout_id: z.string().nullish(),
+		html: z.string().nullable().nullish(),
+		created_at: z.string().nullable().nullish(),
+		updated_at: z.string().nullable().nullish(),
+		subject: z.string().nullable().nullish(),
+		preview_text: z.string().nullable().nullish(),
+		campaign_layout_id: z.string().nullable().nullish(),
 	})
 	.loose();
 
@@ -255,27 +265,31 @@ export const ContactSchema = z
 		first_name: z.string().nullish(),
 		last_name: z.string().nullish(),
 		ip_address: z.string().nullish(),
-		unsubscribed_at: z.string().nullish(),
+		unsubscribed_at: z.string().nullable().nullish(),
 		bounced_at: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				"When this address hard bounced. A hard bounce also sets unsubscribed_at. If unsubscribed_at is null, or far from this date, the bounce isn't what's stopping their email; they were resubscribed or opted out separately.",
 			),
 		bounce_paused_at: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				'When this contact was last paused for repeated bounces. Can remain set after the pause has ended; read bounce_paused_until to tell.',
 			),
 		bounce_paused_until: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				"When the current repeated-bounce pause ends. Null if the contact isn't paused, or has since unsubscribed or become invalid, since no retry is coming.",
 			),
 		invalid_at: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				"When this address was found to be invalid. It isn't mailed while this is set.",
@@ -304,12 +318,14 @@ export const ContactListSchema = z
 			),
 		public_description: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				"The name subscribers see for this list on the unsubscribe and preference pages, or null to show the list's own name.",
 			),
 		subscriber_description: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe(
 				'What subscribers can expect from this list, shown below its name on the unsubscribe and preference pages. Returned by `GET /lists/{id}` and `PATCH /lists/{id}` only, not when lists are listed or embedded in a contact.',
@@ -344,6 +360,7 @@ export const ContactListMembershipSchema = ContactListSchema.and(
 		.object({
 			list_unsubscribed_at: z
 				.string()
+				.nullable()
 				.nullish()
 				.describe(
 					"When this contact left this list, or null if they have not. They stay in `lists` either way, because leaving a list does not end membership. To know whether they can be mailed from a list, check that this is null AND the contact's own `unsubscribed_at` (the account-wide opt-out) and `invalid_at` ...",
@@ -369,8 +386,8 @@ export const FormSchema = z
 	.object({
 		id: z.number().nullish(),
 		title: z.string().nullish(),
-		landing_page_id: z.number().nullish(),
-		redirect_url: z.string().nullish(),
+		landing_page_id: z.number().nullable().nullish(),
+		redirect_url: z.string().nullable().nullish(),
 		gdpr_required: z.boolean().nullish(),
 		url: z.string().nullish().describe('Public subscribe URL'),
 		lists: z
@@ -416,10 +433,12 @@ export const TransactionalEventSchema = z
 		occurred_at: z.string().nullish(),
 		reason: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe("The receiving server's response, when there is one."),
 		status: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe('SMTP status code, when there is one (e.g. 5.1.1).'),
 	})
@@ -444,9 +463,9 @@ export const TransactionalMessageSchema = z
 		to: z.array(z.string()).nullish(),
 		cc: z.array(z.string()).nullish(),
 		bcc: z.array(z.string()).nullish(),
-		reply_to: z.string().nullish(),
+		reply_to: z.string().nullable().nullish(),
 		subject: z.string().nullish(),
-		tag: z.string().nullish(),
+		tag: z.string().nullable().nullish(),
 		headers: z
 			.record(z.string(), z.unknown())
 			.nullish()
@@ -467,15 +486,15 @@ export const TransactionalMessageSchema = z
 			.describe(
 				'Only on `GET /transactional/emails/{id}`. The files sent with the email (never their content).',
 			),
-		idempotency_key: z.string().nullish(),
+		idempotency_key: z.string().nullable().nullish(),
 		failure: z
 			.object({ name: z.string().nullish(), message: z.string().nullish() })
 			.loose()
 			.nullish(),
 		accepted_at: z.string().nullish(),
-		sent_at: z.string().nullish(),
-		delivered_at: z.string().nullish(),
-		failed_at: z.string().nullish(),
+		sent_at: z.string().nullable().nullish(),
+		delivered_at: z.string().nullable().nullish(),
+		failed_at: z.string().nullable().nullish(),
 		created_at: z.string().nullish(),
 		events: z
 			.array(TransactionalEventSchema)
@@ -512,8 +531,8 @@ export const WhitelabelDomainSchema = z
 	.object({
 		id: z.number().nullish(),
 		domain: z.string().nullish(),
-		sendgrid_whitelabel_domain_id: z.number().nullish(),
-		validated_at: z.string().nullish(),
+		sendgrid_whitelabel_domain_id: z.number().nullable().nullish(),
+		validated_at: z.string().nullable().nullish(),
 		dns: z
 			.record(z.string(), z.unknown())
 			.nullish()
@@ -566,6 +585,7 @@ export const ContactsCreateOutputSchema = ContactSchema.and(
 				),
 			resubscribe_confirmation_reason: z
 				.string()
+				.nullable()
 				.nullish()
 				.describe('Why no email was sent. Null when one was.'),
 		})
@@ -580,11 +600,11 @@ export const ContactsActivityOutputSchema = z
 	.object({
 		contact: z
 			.object({
-				last_sent_at: z.string().nullish(),
-				last_opened_at: z.string().nullish(),
-				last_clicked_at: z.string().nullish(),
-				unsubscribed_at: z.string().nullish(),
-				bounced_at: z.string().nullish(),
+				last_sent_at: z.string().nullable().nullish(),
+				last_opened_at: z.string().nullable().nullish(),
+				last_clicked_at: z.string().nullable().nullish(),
+				unsubscribed_at: z.string().nullable().nullish(),
+				bounced_at: z.string().nullable().nullish(),
 			})
 			.loose()
 			.nullish(),
@@ -596,12 +616,12 @@ export const ContactsActivityOutputSchema = z
 							.object({
 								campaign_title: z.string().nullish(),
 								campaign_id: z.number().nullish(),
-								sent_at: z.string().nullish(),
-								opened_at: z.string().nullish(),
-								clicked_at: z.string().nullish(),
-								bounced_at: z.string().nullish(),
-								unsubscribed_at: z.string().nullish(),
-								spam_at: z.string().nullish(),
+								sent_at: z.string().nullable().nullish(),
+								opened_at: z.string().nullable().nullish(),
+								clicked_at: z.string().nullable().nullish(),
+								bounced_at: z.string().nullable().nullish(),
+								unsubscribed_at: z.string().nullable().nullish(),
+								spam_at: z.string().nullable().nullish(),
 							})
 							.loose(),
 					)
@@ -673,6 +693,7 @@ export const CampaignsSendTestOutputSchema = z
 			.describe('The addresses the test actually went to'),
 		notice: z
 			.string()
+			.nullable()
 			.nullish()
 			.describe("Set when the test was narrowed to the account's own address"),
 	})
@@ -687,13 +708,13 @@ export const CampaignsEngagementOutputSchema = z
 						id: z.number().nullish(),
 						contact_id: z.number().nullish(),
 						email: z.string().nullish(),
-						first_name: z.string().nullish(),
-						last_name: z.string().nullish(),
-						sent_at: z.string().nullish(),
-						opened_at: z.string().nullish(),
-						clicked_at: z.string().nullish(),
-						bounced_at: z.string().nullish(),
-						unsubscribed_at: z.string().nullish(),
+						first_name: z.string().nullable().nullish(),
+						last_name: z.string().nullable().nullish(),
+						sent_at: z.string().nullable().nullish(),
+						opened_at: z.string().nullable().nullish(),
+						clicked_at: z.string().nullable().nullish(),
+						bounced_at: z.string().nullable().nullish(),
+						unsubscribed_at: z.string().nullable().nullish(),
 					})
 					.loose(),
 			)
@@ -724,8 +745,8 @@ export const CampaignTemplatesListOutputSchema = z
 		per_page: z.number().nullish(),
 		total: z.number().nullish(),
 		last_page: z.number().nullish(),
-		next_page_url: z.string().nullish(),
-		prev_page_url: z.string().nullish(),
+		next_page_url: z.string().nullable().nullish(),
+		prev_page_url: z.string().nullable().nullish(),
 	})
 	.loose();
 
@@ -736,8 +757,8 @@ export const CampaignSectionsListOutputSchema = z
 		per_page: z.number().nullish(),
 		total: z.number().nullish(),
 		last_page: z.number().nullish(),
-		next_page_url: z.string().nullish(),
-		prev_page_url: z.string().nullish(),
+		next_page_url: z.string().nullable().nullish(),
+		prev_page_url: z.string().nullable().nullish(),
 	})
 	.loose();
 
@@ -776,6 +797,7 @@ export const ListsUnsubscribesOutputSchema = z
 						.object({
 							list_unsubscribed_at: z
 								.string()
+								.nullable()
 								.nullish()
 								.describe(
 									'When they stopped THIS list. Null if they never named it and only hold an account-wide unsubscribe.',
@@ -818,6 +840,7 @@ export const ListsContactsOutputSchema = z
 						.object({
 							list_unsubscribed_at: z
 								.string()
+								.nullable()
 								.nullish()
 								.describe(
 									'When they left THIS list, or null if they have not. A member with a stamp here is not mailed from this list, even though `unsubscribed_at` (account-wide) may be null. To know whether they can be mailed from it, check that this, `unsubscribed_at` and `invalid_at` are all null.',

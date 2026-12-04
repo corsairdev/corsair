@@ -2252,6 +2252,8 @@ describe('sendfox operations', () => {
 		if (c.body) expect(options?.body).toEqual(c.body);
 		else expect(options?.body).toBeUndefined();
 		expect(EndpointOutputSchemas[c.id].safeParse(result).success).toBe(true);
+		// The parsed result keeps every documented field of the response.
+		expect(result).toEqual(c.response);
 		expect(JSON.stringify(result)).not.toContain('test_key_123');
 	});
 });
