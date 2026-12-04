@@ -618,37 +618,59 @@ export function jira<const T extends JiraPluginOptions>(
 				) {
 					const isRefused = (error: unknown) =>
 						error instanceof JiraAPIError && error.code === '401';
-					let resource: Awaited<ReturnType<typeof resolveJiraCloudResource>>;
-					try {
-						resource = await resolveJiraCloudResource(
-							token,
-							configuredCloudUrl,
-						);
-					} catch (error) {
-						// Core's 401 retry only wraps the endpoint call, so a refused
-						// token here would be reused until it expires. Refresh once and
-						// look again; a second refusal means the sign-in is gone.
-						if (!isRefused(error) || typeof refresh !== 'function') throw error;
-						token = await refresh();
+					const lookUpSite = async () => {
+						let siteToken = token;
+						let resource: Awaited<ReturnType<typeof resolveJiraCloudResource>>;
 						try {
 							resource = await resolveJiraCloudResource(
-								token,
+								siteToken,
 								configuredCloudUrl,
 							);
-						} catch (retryError) {
-							if (isRefused(retryError)) {
-								throw new AuthMissingError('jira', ctx.authType);
+						} catch (error) {
+							// Core's 401 retry only wraps the endpoint call, so a refused
+							// token here would be reused until it expires. Refresh once and
+							// look again; a second refusal means the sign-in is gone.
+							if (!isRefused(error) || typeof refresh !== 'function')
+								throw error;
+							siteToken = await refresh();
+							try {
+								resource = await resolveJiraCloudResource(
+									siteToken,
+									configuredCloudUrl,
+								);
+							} catch (retryError) {
+								if (isRefused(retryError)) {
+									throw new AuthMissingError('jira', ctx.authType);
+								}
+								throw retryError;
 							}
-							throw retryError;
 						}
-					}
-					// The id and URL are two writes. Clear the URL first, so a failure
-					// at any step leaves no stored URL and the next call looks again,
-					// instead of pairing a new id with an old URL or the reverse.
-					await ctx.keys.set_cloud_url('');
-					await ctx.keys.set_cloud_id(resource.id);
-					await ctx.keys.set_cloud_url(resource.url);
-					cloudId = resource.id;
+						// The id and URL are two writes. Clear the id first: if a later
+						// write fails, the missing id makes the next call look again, and
+						// the URL still there keeps the site that was chosen. A stored
+						// pair is never half old and half new.
+						await ctx.keys.set_cloud_id('');
+						await ctx.keys.set_cloud_url(resource.url);
+						await ctx.keys.set_cloud_id(resource.id);
+						return { id: resource.id, token: siteToken };
+					};
+					// One lookup per account at a time, so concurrent calls can't
+					// interleave the writes. Core's key manager provides single_flight
+					// per account; keys built by hand run the lookup directly.
+					const flight = (
+						ctx.keys as {
+							single_flight?: <R>(
+								name: string,
+								run: () => Promise<R>,
+							) => Promise<R>;
+						}
+					).single_flight;
+					const site =
+						typeof flight === 'function'
+							? await flight('jira-site', lookUpSite)
+							: await lookUpSite();
+					cloudId = site.id;
+					token = site.token;
 				}
 
 				// Core's 401 retry calls _refreshAuth and sends what it returns as

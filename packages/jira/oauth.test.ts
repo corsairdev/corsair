@@ -220,33 +220,72 @@ describe('jira keyBuilder for a managed connection', () => {
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 
-	it('looks the site up again after a site write fails partway', async () => {
-		let lookups = 0;
-		global.fetch = (async () => {
-			lookups += 1;
-			return jsonResponse([jiraSite]);
-		}) as unknown as typeof fetch;
-		const site = { cloudId: 'old-site', cloudUrl: 'https://old.atlassian.net' };
+	it('keeps the chosen site when a site write fails partway', async () => {
+		const oldSite = {
+			id: 'old-id',
+			url: 'https://old.atlassian.net',
+			scopes: ['read:jira-work'],
+		};
+		const newSite = {
+			id: 'new-id',
+			url: 'https://new.atlassian.net',
+			scopes: ['read:jira-work'],
+		};
+		// Atlassian lists the new site first, so "first site" would be wrong.
+		global.fetch = (async () =>
+			jsonResponse([newSite, oldSite])) as unknown as typeof fetch;
+		const site = { cloudId: 'old-id', cloudUrl: 'https://old.atlassian.net' };
 		const keys = managedKeys(site);
 		keys.set_cloud_url.mockImplementation(async (value: string) => {
-			// The URL write for the new site fails after the id was stored.
-			if (value === 'https://acme.atlassian.net')
+			if (value === 'https://new.atlassian.net')
 				throw new Error('write failed');
 			site.cloudUrl = value;
 		});
 
 		await expect(
-			buildKey(keys, { cloudUrl: 'https://acme.atlassian.net' }).key,
+			buildKey(keys, { cloudUrl: 'https://new.atlassian.net' }).key,
 		).rejects.toThrow('write failed');
-		expect(site).toEqual({ cloudId: 'cloud-1', cloudUrl: '' });
-
-		keys.set_cloud_url.mockImplementation(async (value: string) => {
-			site.cloudUrl = value;
+		// The id is cleared, the chosen URL stays.
+		expect(site).toEqual({
+			cloudId: '',
+			cloudUrl: 'https://old.atlassian.net',
 		});
+
+		// Without a configured site, the next call looks again and finds the stored one.
 		await expect(buildKey(keys).key).resolves.toBe(
-			packJiraOAuthKey('cloud-1', 'managed-token'),
+			packJiraOAuthKey('old-id', 'managed-token'),
 		);
-		expect(lookups).toBe(2);
+		expect(site).toEqual({
+			cloudId: 'old-id',
+			cloudUrl: 'https://old.atlassian.net',
+		});
+	});
+
+	it('looks the site up once for concurrent calls on one account', async () => {
+		let lookups = 0;
+		global.fetch = (async () => {
+			lookups += 1;
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			return jsonResponse([jiraSite]);
+		}) as unknown as typeof fetch;
+		const flights = new Map<string, Promise<unknown>>();
+		const keys = {
+			...managedKeys({ cloudId: null, cloudUrl: null }),
+			single_flight: <R>(name: string, run: () => Promise<R>): Promise<R> => {
+				const existing = flights.get(name) as Promise<R> | undefined;
+				if (existing) return existing;
+				const pending = run().finally(() => flights.delete(name));
+				flights.set(name, pending);
+				return pending;
+			},
+		};
+
+		const keysOut = await Promise.all([buildKey(keys).key, buildKey(keys).key]);
+		expect(keysOut).toEqual([
+			packJiraOAuthKey('cloud-1', 'managed-token'),
+			packJiraOAuthKey('cloud-1', 'managed-token'),
+		]);
+		expect(lookups).toBe(1);
 	});
 });
 
