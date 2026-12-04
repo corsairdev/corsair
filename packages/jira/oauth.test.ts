@@ -1,4 +1,5 @@
-import { jiraTarget, packJiraOAuthKey } from './client';
+import { AuthMissingError } from 'corsair/core';
+import { jiraTarget, normalizeJiraSiteUrl, packJiraOAuthKey } from './client';
 import { jira } from './index';
 
 const hub = {
@@ -39,8 +40,11 @@ function managedKeys(site: {
 	};
 }
 
-function buildKey(keys: ReturnType<typeof managedKeys>) {
-	const plugin = jira({ authType: 'managed' });
+function buildKey(
+	keys: ReturnType<typeof managedKeys>,
+	options: { cloudUrl?: string } = {},
+) {
+	const plugin = jira({ authType: 'managed', ...options });
 	type Ctx = Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
 	const ctx = {
 		authType: 'managed',
@@ -145,5 +149,85 @@ describe('jira keyBuilder for a managed connection', () => {
 		const retry = (ctx as unknown as { _refreshAuth: () => Promise<string> })
 			._refreshAuth;
 		await expect(retry()).resolves.toBe(packJiraOAuthKey('cloud-1', 'rotated'));
+	});
+
+	function refreshableKeys(site: {
+		cloudId: string | null;
+		cloudUrl: string | null;
+	}) {
+		return {
+			...managedKeys(site),
+			set_access_token: async () => undefined,
+			set_expires_at: async () => undefined,
+			set_refresh_token: async () => undefined,
+			set_scope: async () => undefined,
+		};
+	}
+
+	const jiraSite = {
+		id: 'cloud-1',
+		url: 'https://acme.atlassian.net',
+		scopes: ['read:jira-work'],
+	};
+
+	it('refreshes once when Atlassian refuses the token during site lookup', async () => {
+		const tokensSeen: string[] = [];
+		global.fetch = (async (url: string, init?: RequestInit) => {
+			if (String(url).includes('accessible-resources')) {
+				const auth = String(
+					(init?.headers as Record<string, string>)?.Authorization,
+				);
+				tokensSeen.push(auth);
+				return auth === 'Bearer managed-token'
+					? jsonResponse({ message: 'Unauthorized' }, 401)
+					: jsonResponse([jiraSite]);
+			}
+			return jsonResponse({ access_token: 'rotated', expires_in: 3600 });
+		}) as unknown as typeof fetch;
+		const keys = refreshableKeys({ cloudId: null, cloudUrl: null });
+
+		await expect(buildKey(keys).key).resolves.toBe(
+			packJiraOAuthKey('cloud-1', 'rotated'),
+		);
+		expect(tokensSeen).toEqual(['Bearer managed-token', 'Bearer rotated']);
+	});
+
+	it('asks for a reconnect when Atlassian refuses the refreshed token too', async () => {
+		global.fetch = (async (url: string) =>
+			String(url).includes('accessible-resources')
+				? jsonResponse({ message: 'Unauthorized' }, 401)
+				: jsonResponse({
+						access_token: 'rotated',
+						expires_in: 3600,
+					})) as unknown as typeof fetch;
+		const keys = refreshableKeys({ cloudId: null, cloudUrl: null });
+
+		await expect(buildKey(keys).key).rejects.toBeInstanceOf(AuthMissingError);
+		expect(keys.set_cloud_id).not.toHaveBeenCalled();
+	});
+
+	it('treats a configured URL with spaces or a trailing slash as the stored site', async () => {
+		const fetchSpy = jest.fn();
+		global.fetch = fetchSpy as unknown as typeof fetch;
+		const keys = managedKeys({
+			cloudId: 'cloud-1',
+			cloudUrl: 'https://acme.atlassian.net',
+		});
+
+		await expect(
+			buildKey(keys, { cloudUrl: ' https://acme.atlassian.net/ ' }).key,
+		).resolves.toBe(packJiraOAuthKey('cloud-1', 'managed-token'));
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+});
+
+describe('normalizeJiraSiteUrl', () => {
+	it('drops surrounding spaces and any number of trailing slashes', () => {
+		expect(normalizeJiraSiteUrl(' https://acme.atlassian.net/// ')).toBe(
+			'https://acme.atlassian.net',
+		);
+		expect(normalizeJiraSiteUrl(`https://a${'/'.repeat(50_000)}`)).toBe(
+			'https://a',
+		);
 	});
 });

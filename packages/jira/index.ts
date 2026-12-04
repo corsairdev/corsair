@@ -15,7 +15,12 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
-import { packJiraOAuthKey, resolveJiraCloudResource } from './client';
+import {
+	JiraAPIError,
+	normalizeJiraSiteUrl,
+	packJiraOAuthKey,
+	resolveJiraCloudResource,
+} from './client';
 import {
 	Comments,
 	Groups,
@@ -598,35 +603,61 @@ export function jira<const T extends JiraPluginOptions>(
 					ctx.keys.get_cloud_url(),
 				]);
 				const configuredCloudUrl = options.cloudUrl ?? storedCloudUrl;
+				// The refresh getOAuthAccessToken or resolveManagedAccessToken left
+				// on ctx, before it is wrapped below.
+				const refresh = (ctx as { _refreshAuth?: () => Promise<string> })
+					._refreshAuth;
+				let token = accessToken;
 				let cloudId = storedCloudId;
 				if (
 					!cloudId ||
 					!storedCloudUrl ||
 					(options.cloudUrl &&
-						options.cloudUrl.replace(/\/+$/, '') !==
-							storedCloudUrl.replace(/\/+$/, ''))
+						normalizeJiraSiteUrl(options.cloudUrl) !==
+							normalizeJiraSiteUrl(storedCloudUrl))
 				) {
-					const resource = await resolveJiraCloudResource(
-						accessToken,
-						configuredCloudUrl,
-					);
-					await Promise.all([
-						ctx.keys.set_cloud_id(resource.id),
-						ctx.keys.set_cloud_url(resource.url),
-					]);
+					const isRefused = (error: unknown) =>
+						error instanceof JiraAPIError && error.code === '401';
+					let resource: Awaited<ReturnType<typeof resolveJiraCloudResource>>;
+					try {
+						resource = await resolveJiraCloudResource(
+							token,
+							configuredCloudUrl,
+						);
+					} catch (error) {
+						// Core's 401 retry only wraps the endpoint call, so a refused
+						// token here would be reused until it expires. Refresh once and
+						// look again; a second refusal means the sign-in is gone.
+						if (!isRefused(error) || typeof refresh !== 'function') throw error;
+						token = await refresh();
+						try {
+							resource = await resolveJiraCloudResource(
+								token,
+								configuredCloudUrl,
+							);
+						} catch (retryError) {
+							if (isRefused(retryError)) {
+								throw new AuthMissingError('jira', ctx.authType);
+							}
+							throw retryError;
+						}
+					}
+					// In order: if the id write fails, the old URL stays, so the next
+					// call sees the mismatch and looks again instead of pairing the
+					// new URL with the old id.
+					await ctx.keys.set_cloud_id(resource.id);
+					await ctx.keys.set_cloud_url(resource.url);
 					cloudId = resource.id;
 				}
 
 				// Core's 401 retry calls _refreshAuth and sends what it returns as
 				// the key, so it has to come back packed like the first one.
-				const refresh = (ctx as { _refreshAuth?: () => Promise<string> })
-					._refreshAuth;
 				if (typeof refresh === 'function') {
 					const siteId = cloudId;
 					(ctx as { _refreshAuth?: () => Promise<string> })._refreshAuth =
 						async () => packJiraOAuthKey(siteId, await refresh());
 				}
-				return packJiraOAuthKey(cloudId, accessToken);
+				return packJiraOAuthKey(cloudId, token);
 			}
 
 			throw new AuthMissingError('jira', ctx.authType);

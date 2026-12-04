@@ -25,8 +25,19 @@ const JIRA_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	},
 };
 
+/**
+ * A site URL without surrounding spaces or trailing slashes. A loop, not a
+ * regex: /\/+$/ backtracks badly on input with many slashes.
+ */
+export function normalizeJiraSiteUrl(url: string): string {
+	const trimmed = url.trim();
+	let end = trimmed.length;
+	while (end > 0 && trimmed.charCodeAt(end - 1) === 47 /* '/' */) end--;
+	return trimmed.slice(0, end);
+}
+
 function sanitizeCloudUrl(url: string): string {
-	return url.trim().replace(/\/+$/, '');
+	return normalizeJiraSiteUrl(url);
 }
 
 const ATLASSIAN_API_BASE = 'https://api.atlassian.com';
