@@ -1,2 +1,68 @@
 displayName: Cal.com
-description: Open scheduling platform for booking meetings, availability, and calendar integrations.
+description: Manage bookings, availability, events, calendars, and team and organization scheduling through Cal.com API v2.
+domain: cal.com
+docsUrl: https://cal.com/docs/api-reference/v2/introduction
+recommendedAuth: api_key
+overviewNote: |
+  Find a time with `slots.list`, then use its start time in `bookings.create` to book and notify the attendees.
+  Use `bookings.list` with `limit` and pass `pagination.nextCursor` as `cursor` to get the next page.
+  Existing callers can still pass `take` and `skip` for offset pagination. Use one pagination mode per call.
+
+  Use an API key or register an OAuth client in Cal.com. Cal reviews OAuth clients before other users can authorize them.
+  For OAuth, request a subset of the client's registered scopes through `oauthScopes`.
+  Team and organization scopes are opt-in.
+
+  Webhooks accept both Cal payload versions. Meeting start and end deliveries carry booking fields at the top level.
+  Configure a signing secret on each subscription so Corsair can verify the raw delivery.
+examples:
+  read:
+    path: bookings.list
+    title: List upcoming bookings
+    args:
+      status: upcoming
+      limit: 25
+  write:
+    path: contacts.create
+    title: Add a personal contact
+    args:
+      email: guest@example.test
+      name: Example Guest
+apiExamples:
+  bookings.get:
+    uid: booking_uid
+  bookings.cancel:
+    uid: booking_uid
+    cancellationReason: Schedule changed
+  bookings.create:
+    start: '2027-04-02T10:00:00Z'
+    eventTypeId: 123
+    attendee:
+      name: Example Guest
+      email: guest@example.test
+      timeZone: Europe/London
+  bookings.list:
+    status: upcoming
+    limit: 25
+  slots.list:
+    eventTypeId: 123
+    start: '2027-04-02'
+    end: '2027-04-03'
+  schedules.list: {}
+  orgTeamEventTypes.list:
+    orgId: 10
+    teamId: 20
+apiNotes:
+  bookings.create: The call may notify attendees and book their calendars. Pass an event type ID, or use an event type slug and its owner or team.
+  bookings.list: Use the response's nextCursor for subsequent pages, or pass take and skip for offset pagination. A request that mixes the two pagination modes is rejected.
+exampleWebhook:
+  path: bookings.bookingCreated
+  note: Use the booking-created hook to react after Cal delivers a signed event.
+  after: |
+    const uid = result.data?.payload.uid;
+    if (uid) await ctx.db.bookings?.findByEntityId(uid);
+dbExample:
+  entity: bookings
+  note: Find bookings saved from API results or webhook deliveries.
+  data:
+    status: accepted
+  limit: 10

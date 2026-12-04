@@ -54,14 +54,16 @@ password.
 
 | Client | Add Corsair |
 | --- | --- |
-| Claude Code | `claude mcp add --transport http corsair <URL>` then `/mcp` to sign in. Add `--scope user` to have it in every project. |
+| Claude Code | `claude mcp add --scope user --transport http corsair <URL> && claude mcp login corsair` (an older version without `claude mcp login`: `/mcp` in Claude Code signs in) |
 | Codex | `codex mcp add corsair --url <URL>` (signs in on add; if it doesn't, `codex mcp login corsair`) |
-| Gemini CLI | `gemini mcp add --transport http corsair <URL>` then `/mcp auth corsair` |
-| Cursor | Add `{"mcpServers": {"corsair": {"url": "<URL>"}}}` to `~/.cursor/mcp.json` |
+| Antigravity CLI | `agy mcp add corsair <URL>`, then `/mcp` → corsair → Authenticate, sign in in the browser and paste the code its last page shows. The app and IDE read the same `~/.gemini/config/mcp_config.json` |
+| Gemini CLI (Code Assist license or API key) | `gemini mcp add --transport http corsair <URL>` then `/mcp auth corsair` |
+| Cursor / Grok Build (app) | Add `{"mcpServers": {"corsair": {"url": "<URL>"}}}` to `~/.cursor/mcp.json` |
+| Grok Build (terminal) | `grok mcp add --transport http corsair <URL>`, then `/mcps`, pick corsair and press `i` to sign in |
 | VS Code | Add `{"servers": {"corsair": {"type": "http", "url": "<URL>"}}}` to `.vscode/mcp.json` |
 | Zed | Add `{"context_servers": {"corsair": {"url": "<URL>"}}}` to Zed settings |
 | Claude (app) | Tell your person: Plugins → Add → Add custom connector, name it Corsair, paste the URL, Continue, keep the detected settings, Add, then sign in |
-| ChatGPT | Tell your person: add a custom MCP server with the URL and choose OAuth. Personal plans get the read tools only, so you can look things up but not make changes |
+| ChatGPT | Tell your person: install Corsair from ChatGPT's plugin directory (https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde) and connect it. A custom MCP server with the URL also works, but personal plans give it the read tools only |
 
 Steps for 25+ more clients: https://corsair.dev/connect. Any client that
 supports remote MCP servers with OAuth works the same way. A client that can't

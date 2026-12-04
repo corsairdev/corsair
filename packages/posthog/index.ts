@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { packPostHogCredentials } from './client';
 import {
 	Actions,
@@ -59,7 +60,11 @@ import { matchPostHogTenantWebhook } from './webhooks/tenant-matcher';
 import { EventCapturedEventSchema } from './webhooks/types';
 
 export type PostHogPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key` takes a key you paste. `managed` signs in to PostHog Cloud
+	 * through Corsair (OAuth); Hub mints and refreshes the token.
+	 */
+	authType?: PickAuth<'api_key' | 'managed'>;
 	/**
 	 * Project token (phc_...) for capture only, or a personal API key (phx_...)
 	 * for capture and every read action.
@@ -67,7 +72,11 @@ export type PostHogPluginOptions = {
 	key?: string;
 	/** Personal API key (phx_...); takes precedence over `key`. */
 	personalApiKey?: string;
-	/** Project id; overrides the connection's `project_id`. */
+	/**
+	 * Project id; overrides the connection's `project_id`. A managed
+	 * connection without either reads from the person's current PostHog
+	 * project; its writes and capture need a project id.
+	 */
 	projectId?: string;
 	/**
 	 * PostHog app host, e.g. https://eu.posthog.com or a self-hosted URL.
@@ -623,7 +632,51 @@ const defaultAuthType = 'api_key' as const;
 
 export const posthogAuthConfig = {
 	api_key: { account: ['project_id'] as const },
+	managed: { account: ['project_id'] as const },
 } as const satisfies PluginAuthConfig;
+
+/**
+ * Scopes for signing in to PostHog: one for every API path the plugin calls
+ * (PostHog's OpenAPI lists the scope each path needs). Analytics reads all go
+ * through `/query/`, which needs `query:read`; `user:read` finds the person's
+ * current project for reads when the connection has no project id.
+ */
+export const POSTHOG_OAUTH_SCOPES = [
+	'organization:read',
+	'project:read',
+	'user:read',
+	'query:read',
+	'logs:read',
+	'insight:read',
+	'insight:write',
+	'dashboard:read',
+	'dashboard:write',
+	'person:read',
+	'person:write',
+	'cohort:read',
+	'cohort:write',
+	'action:read',
+	'action:write',
+	'annotation:read',
+	'annotation:write',
+	'event_definition:read',
+	'property_definition:read',
+	'notebook:read',
+	'notebook:write',
+	'alert:read',
+	'feature_flag:read',
+	'feature_flag:write',
+	'experiment:read',
+	'experiment:write',
+	'survey:read',
+	'survey:write',
+	'early_access_feature:read',
+	'session_recording:read',
+	'session_recording_playlist:read',
+	'batch_export:read',
+	'hog_function:read',
+	'warehouse_table:read',
+];
 
 /**
  * Risk-level metadata for each PostHog endpoint.
@@ -954,6 +1007,16 @@ export function posthog<const T extends PostHogPluginOptions>(
 	return {
 		id: 'posthog',
 		authConfig: posthogAuthConfig,
+		// For signing in through Corsair. PostHog's OAuth server serves both
+		// regions, and the client is public: PKCE (S256), no client secret,
+		// and a client id that is the URL of a metadata document Hub hosts.
+		oauthConfig: {
+			providerName: 'PostHog',
+			authUrl: 'https://oauth.posthog.com/oauth/authorize/',
+			tokenUrl: 'https://oauth.posthog.com/oauth/token/',
+			pkce: true,
+			scopes: POSTHOG_OAUTH_SCOPES,
+		},
 		schema: PostHogSchema,
 		options: options,
 		hooks: options.hooks,
@@ -1004,26 +1067,46 @@ export function posthog<const T extends PostHogPluginOptions>(
 
 			if (source === 'endpoint') {
 				let key = options.personalApiKey ?? options.key;
+				// Managed: an OAuth access token (pha_...) from signing in through
+				// Corsair. Hub mints and refreshes it; it is sent as a Bearer token
+				// like a personal key.
+				const managed = !key && authType === 'managed';
+				if (managed) {
+					key = await resolveManagedAccessToken(ctx, 'posthog');
+				}
 				if (!key && authType === 'api_key') {
 					key = (await ctx.keys.get_api_key()) ?? undefined;
 				}
 				if (!key) {
-					throw new AuthMissingError('posthog', 'api_key');
+					throw new AuthMissingError('posthog', authType);
 				}
 
+				// Hub stores no project id for a managed connection; without one the
+				// client reads from the person's current project and refuses writes.
 				let projectId = options.projectId;
-				if (!projectId && authType === 'api_key') {
+				if (!projectId) {
 					projectId = (await ctx.keys.get_project_id()) ?? undefined;
 				}
 
-				return packPostHogCredentials({
-					key,
-					...(projectId ? { projectId: String(projectId) } : {}),
-					...(options.host ? { host: options.host } : {}),
-				});
+				const pack = (token: string) =>
+					packPostHogCredentials({
+						key: token,
+						...(projectId ? { projectId: String(projectId) } : {}),
+						...(options.host ? { host: options.host } : {}),
+					});
+
+				// After a 401 core retries with whatever _refreshAuth returns, so
+				// the refreshed token keeps the project and host too.
+				const refreshAuth = (ctx as Record<string, unknown>)._refreshAuth;
+				if (managed && typeof refreshAuth === 'function') {
+					(ctx as Record<string, unknown>)._refreshAuth = async () =>
+						pack(await (refreshAuth as () => Promise<string>)());
+				}
+
+				return pack(key);
 			}
 
-			throw new AuthMissingError('posthog', 'api_key');
+			throw new AuthMissingError('posthog', authType);
 		},
 	} satisfies InternalPostHogPlugin;
 }
