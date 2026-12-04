@@ -337,3 +337,20 @@ describe('generated requests', () => {
 		expect(calls).toHaveLength(0);
 	});
 });
+
+describe('nested unknown fields', () => {
+	it('counts them without naming the caller’s keys', async () => {
+		const { describeIssues: describegithub } = await import(
+			'./endpoints/operations'
+		);
+		const message = describegithub('x.y', [
+			{
+				code: 'unrecognized_keys',
+				path: ['output'],
+				keys: ['jane@example.com', 'other'],
+				message: 'Unrecognized keys: "jane@example.com", "other"',
+			},
+		]);
+		expect(message).toBe('output: 2 unknown fields');
+	});
+});

@@ -4876,7 +4876,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.getActionsCacheRetentionLimitForEnterprise': {
 		description:
-			'Get GitHub Actions cache retention limit for an enterprise. Gets GitHub Actions cache retention limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache retention limit. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get GitHub Actions cache retention limit for an enterprise. Gets GitHub Actions cache retention limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache retention limit. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'actions.getActionsCacheRetentionLimitForOrganization': {
@@ -4891,7 +4891,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.getActionsCacheStorageLimitForEnterprise': {
 		description:
-			'Get GitHub Actions cache storage limit for an enterprise. Gets GitHub Actions cache storage limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache storage limit. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get GitHub Actions cache storage limit for an enterprise. Gets GitHub Actions cache storage limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache storage limit. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'actions.getActionsCacheStorageLimitForOrganization': {
@@ -5394,7 +5394,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.reviewCustomGatesForRun': {
 		description:
-			'Review custom deployment protection rules for a workflow run. Approve or reject custom deployment protection rules provided by a GitHub App for a workflow run. For more information, see "[Using environments for deployment](https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment)." GitHub App permission: deployments (write). Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Review custom deployment protection rules for a workflow run. Approve or reject custom deployment protection rules provided by a GitHub App for a workflow run. For more information, see "[Using environments for deployment](https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment)." GitHub App permission: deployments (write). Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'actions.reviewPendingDeploymentsForRun': {
@@ -5404,7 +5404,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.setActionsCacheRetentionLimitForEnterprise': {
 		description:
-			'Set GitHub Actions cache retention limit for an enterprise. Sets GitHub Actions cache retention limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache retention limit. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set GitHub Actions cache retention limit for an enterprise. Sets GitHub Actions cache retention limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache retention limit. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'actions.setActionsCacheRetentionLimitForOrganization': {
@@ -5419,7 +5419,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.setActionsCacheStorageLimitForEnterprise': {
 		description:
-			'Set GitHub Actions cache storage limit for an enterprise. Sets GitHub Actions cache storage limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache storage limit. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set GitHub Actions cache storage limit for an enterprise. Sets GitHub Actions cache storage limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache storage limit. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'actions.setActionsCacheStorageLimitForOrganization': {
@@ -5584,13 +5584,13 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'activity.deleteRepoSubscription': {
 		description:
-			"Delete a repository subscription. This endpoint should only be used to stop watching a repository. To control whether or not you wish to receive notifications from a repository, [set the repository's subscription manually](https://docs.github.com/rest/activity/watching#set-a-repository-subscription). Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Delete a repository subscription. This endpoint should only be used to stop watching a repository. To control whether or not you wish to receive notifications from a repository, [set the repository's subscription manually](https://docs.github.com/rest/activity/watching#set-a-repository-subscription). Not available to GitHub App user tokens: needs a personal access token.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'activity.deleteThreadSubscription': {
 		description:
-			'Delete a thread subscription. Mutes all future notifications for a conversation until you comment on the thread or get an **@mention**. If you are watching the repository of the thread, you will still receive notifications. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete a thread subscription. Mutes all future notifications for a conversation until you comment on the thread or get an **@mention**. If you are watching the repository of the thread, you will still receive notifications. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -5601,7 +5601,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'activity.getRepoSubscription': {
 		description:
-			'Get a repository subscription. Gets information about whether the authenticated user is subscribed to the repository. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a repository subscription. Gets information about whether the authenticated user is subscribed to the repository. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'activity.getStargazerCountForRepo': {
@@ -5616,22 +5616,22 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'activity.getThread': {
 		description:
-			'Get a thread. Gets information about a notification thread. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a thread. Gets information about a notification thread. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'activity.getThreadSubscriptionForAuthenticatedUser': {
 		description:
-			'Get a thread subscription for the authenticated user. This checks to see if the current user is subscribed to a thread. You can also [get a repository subscription](https://docs.github.com/rest/activity/watching#get-a-repository-subscription). Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a thread subscription for the authenticated user. This checks to see if the current user is subscribed to a thread. You can also [get a repository subscription](https://docs.github.com/rest/activity/watching#get-a-repository-subscription). Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'activity.listNotificationsForAuthenticatedUser': {
 		description:
-			'List notifications for the authenticated user. List all notifications for the current user, sorted by most recently updated. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List notifications for the authenticated user. List all notifications for the current user, sorted by most recently updated. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'activity.listRepoNotificationsForAuthenticatedUser': {
 		description:
-			'List repository notifications for the authenticated user. Lists all notifications for the current user in the specified repository. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List repository notifications for the authenticated user. Lists all notifications for the current user in the specified repository. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'activity.listReposStarredByUser': {
@@ -5656,172 +5656,172 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'activity.markNotificationsAsRead': {
 		description:
-			'Mark notifications as read. Marks all notifications as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." To check whether any "unread" notifications remain, you can use the... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Mark notifications as read. Marks all notifications as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'activity.markRepoNotificationsAsRead': {
 		description:
-			'Mark repository notifications as read. Marks all notifications in a repository as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." To check whether any "unread" notifications remain, you can use the... Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Mark repository notifications as read. Marks all notifications in a repository as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'activity.markThreadAsDone': {
 		description:
-			'Mark a thread as done. Marks a thread as "done." Marking a thread as "done" is equivalent to marking a notification in your notification inbox on GitHub as done: https://github.com/notifications. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Mark a thread as done. Marks a thread as "done." Marking a thread as "done" is equivalent to marking a notification in your notification inbox on GitHub as done: https://github.com/notifications. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'activity.markThreadAsRead': {
 		description:
-			'Mark a thread as read. Marks a thread as "read." Marking a thread as "read" is equivalent to clicking a notification in your notification inbox on GitHub: https://github.com/notifications. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Mark a thread as read. Marks a thread as "read." Marking a thread as "read" is equivalent to clicking a notification in your notification inbox on GitHub: https://github.com/notifications. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'activity.setRepoSubscription': {
 		description:
-			"Set a repository subscription. If you would like to watch a repository, set `subscribed` to `true`. If you would like to ignore notifications made within a repository, set `ignored` to `true`. If you would like to stop watching a repository, [delete the repository's subscription](https://docs.github.com/rest/activity/watching#delete-a-repository-subscription) completely. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Set a repository subscription. If you would like to watch a repository, set `subscribed` to `true`. If you would like to ignore notifications made within a repository, set `ignored` to `true`. If you would like to stop watching a repository, [delete the repository's subscription](https://docs.github.com/rest/activity/watching#delete-a-repository-subscription) completely. Not available to GitHub App user tokens: needs a personal access token.",
 		riskLevel: 'write',
 	},
 	'activity.setThreadSubscription': {
 		description:
-			'Set a thread subscription. If you are watching a repository, you receive notifications for all threads by default. Use this endpoint to ignore future notifications for threads until you comment on the thread or get an **@mention**. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set a thread subscription. If you are watching a repository, you receive notifications for all threads by default. Use this endpoint to ignore future notifications for threads until you comment on the thread or get an **@mention**. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'agentAutomations.attachAutomationTag': {
 		description:
-			'Attach an automation tag. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Attach an automation tag. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'agentAutomations.createRepoAutomation': {
 		description:
-			'Create an automation for a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Create an automation for a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'agentAutomations.createRepoAutomationTag': {
 		description:
-			'Create an automation tag in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Create an automation tag in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'agentAutomations.createRepoAutomationTask': {
 		description:
-			'Run an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Run an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'agentAutomations.deleteRepoAutomation': {
 		description:
-			'Delete an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'agentAutomations.deleteRepoAutomationTag': {
 		description:
-			'Delete an automation tag in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete an automation tag in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'agentAutomations.detachAutomationTag': {
 		description:
-			'Detach an automation tag. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Detach an automation tag. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'agentAutomations.editRepoAutomation': {
 		description:
-			'Update an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Update an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'agentAutomations.getAutomationRevision': {
 		description:
-			'Get an automation revision. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get an automation revision. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.getRepoAutomation': {
 		description:
-			'Get an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.getRepoAutomationTag': {
 		description:
-			'Get an automation tag in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get an automation tag in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.listAutomationRevisions': {
 		description:
-			'List revisions for an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List revisions for an automation. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.listAutomations': {
 		description:
-			'List automations for user. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List automations for user. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.listAvailableRepoAutomationTools': {
 		description:
-			'List available automation tools for a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List available automation tools for a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.listAvailableRepoAutomationTriggers': {
 		description:
-			'List available automation triggers for a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List available automation triggers for a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.listRepoAutomationTags': {
 		description:
-			'List automation tags in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List automation tags in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.listRepoAutomationTasks': {
 		description:
-			'List tasks for an automation in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List tasks for an automation in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.listRepoAutomations': {
 		description:
-			'List automations for a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List automations for a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentAutomations.updateRepoAutomationTag': {
 		description:
-			'Update an automation tag in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Update an automation tag in a repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'agentMerge.deleteAgentMergeEnrollment': {
 		description:
-			'Disable Agent Merge for a pull request. Disables Agent Merge for a pull request. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Disable Agent Merge for a pull request. Disables Agent Merge for a pull request. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'agentMerge.getAgentMergeEnrollment': {
 		description:
-			'Get Agent Merge configuration for a pull request. Gets the Agent Merge configuration for a pull request. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get Agent Merge configuration for a pull request. Gets the Agent Merge configuration for a pull request. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentMerge.putAgentMergeEnrollment': {
 		description:
-			'Update Agent Merge configuration for a pull request. Updates the Agent Merge configuration for a pull request, enabling Agent Merge or changing the allowed actions that Copilot is allowed to take on the pull request. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Update Agent Merge configuration for a pull request. Updates the Agent Merge configuration for a pull request, enabling Agent Merge or changing the allowed actions that Copilot is allowed to take on the pull request. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'agentTasks.createTaskInRepo': {
 		description:
-			'Start a task. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Start a task. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'agentTasks.getTaskById': {
 		description:
-			'Get a task by ID. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a task by ID. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentTasks.getTaskByRepoAndId': {
 		description:
-			'Get a task by repo. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a task by repo. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentTasks.listTasks': {
 		description:
-			'List tasks. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List tasks. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agentTasks.listTasksForRepo': {
 		description:
-			'List tasks for repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List tasks for repository. > [!NOTE] > This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'agents.addSelectedRepoToOrgSecret': {
@@ -6032,41 +6032,41 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'apps.checkToken': {
 		description:
-			'Check a token. OAuth applications and GitHub applications with OAuth authorizations can use this API method for checking OAuth token validity without exceeding the normal rate limits for failed login attempts. Authentication works differently with this particular endpoint. Invalid tokens will return `404 NOT FOUND`. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			"Check a token. OAuth applications and GitHub applications with OAuth authorizations can use this API method for checking OAuth token validity without exceeding the normal rate limits for failed login attempts. Authentication works differently with this particular endpoint. Invalid tokens will return `404 NOT FOUND`. Needs Basic authentication with the OAuth or GitHub App's client_id and client_secret.",
 		riskLevel: 'write',
 	},
 	'apps.createFromManifest': {
 		description:
-			"Create a GitHub App from a manifest. Use this endpoint to complete the handshake necessary when implementing the [GitHub App Manifest flow](https://docs.github.com/apps/building-github-apps/creating-github-apps-from-a-manifest/). When you create a GitHub App with the manifest flow, you receive a temporary `code` used to retrieve the GitHub App's `id`, `pem` (private key), and `webhook_secret`. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Create a GitHub App from a manifest. Use this endpoint to complete the handshake necessary when implementing the [GitHub App Manifest flow](https://docs.github.com/apps/building-github-apps/creating-github-apps-from-a-manifest/). When you create a GitHub App with the manifest flow, you receive a temporary `code` used to retrieve the GitHub App's `id`, `pem` (private key), and `webhook_secret`. Not available to GitHub App user tokens: needs a personal access token.",
 		riskLevel: 'write',
 	},
 	'apps.createInstallationAccessToken': {
 		description:
-			"Create an installation access token for an app. Creates an installation access token that enables a GitHub App to make authenticated API requests for the app's installation on an organization or individual account. Installation tokens expire one hour from the time you create them. Using an expired token produces a status code of `401 - Unauthorized`, and requires creating a new installation token. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Create an installation access token for an app. Creates an installation access token that enables a GitHub App to make authenticated API requests for the app's installation on an organization or individual account. Installation tokens expire one hour from the time you create them. Using an expired token produces a status code of `401 - Unauthorized`, and requires creating a new installation token. Needs a GitHub App JWT, not a user, installation or personal access token.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'apps.deleteAuthorization': {
 		description:
-			"Delete an app authorization. OAuth and GitHub application owners can revoke a grant for their application and a specific user. You must provide a valid OAuth `access_token` as an input parameter and the grant for the token's owner will be deleted. Deleting an application's grant will also delete all OAuth tokens associated with the application for the user. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Delete an app authorization. OAuth and GitHub application owners can revoke a grant for their application and a specific user. You must provide a valid OAuth `access_token` as an input parameter and the grant for the token's owner will be deleted. Deleting an application's grant will also delete all OAuth tokens associated with the application for the user. Needs Basic authentication with the OAuth or GitHub App's client_id and client_secret.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'apps.deleteInstallation': {
 		description:
-			'Delete an installation for the authenticated app. Uninstalls a GitHub App on a user, organization, or enterprise account. If you prefer to temporarily suspend an app\'s access to your account\'s resources, then we recommend the "[Suspend an app installation](https://docs.github.com/rest/apps/apps#suspend-an-app-installation)" endpoint. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete an installation for the authenticated app. Uninstalls a GitHub App on a user, organization, or enterprise account. If you prefer to temporarily suspend an app\'s access to your account\'s resources, then we recommend the "[Suspend an app installation](https://docs.github.com/rest/apps/apps#suspend-an-app-installation)" endpoint. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'apps.deleteToken': {
 		description:
-			'Delete an app token. OAuth or GitHub application owners can revoke a single token for an OAuth application or a GitHub application with an OAuth authorization. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			"Delete an app token. OAuth or GitHub application owners can revoke a single token for an OAuth application or a GitHub application with an OAuth authorization. Needs Basic authentication with the OAuth or GitHub App's client_id and client_secret.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'apps.getAuthenticated': {
 		description:
-			'Get the authenticated app. Returns the GitHub App associated with the authentication credentials used. To see how many app installations are associated with this GitHub App, see the `installations_count` in the response. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get the authenticated app. Returns the GitHub App associated with the authentication credentials used. To see how many app installations are associated with this GitHub App, see the `installations_count` in the response. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.getBySlug': {
@@ -6076,52 +6076,52 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'apps.getInstallation': {
 		description:
-			"Get an installation for the authenticated app. Enables an authenticated GitHub App to find an installation's information using the installation id. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Get an installation for the authenticated app. Enables an authenticated GitHub App to find an installation's information using the installation id. Needs a GitHub App JWT, not a user, installation or personal access token.",
 		riskLevel: 'read',
 	},
 	'apps.getOrgInstallation': {
 		description:
-			"Get an organization installation for the authenticated app. Enables an authenticated GitHub App to find the organization's installation information. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Get an organization installation for the authenticated app. Enables an authenticated GitHub App to find the organization's installation information. Needs a GitHub App JWT, not a user, installation or personal access token.",
 		riskLevel: 'read',
 	},
 	'apps.getRepoInstallation': {
 		description:
-			"Get a repository installation for the authenticated app. Enables an authenticated GitHub App to find the repository's installation information. The installation's account type will be either an organization or a user account, depending which account the repository belongs to. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Get a repository installation for the authenticated app. Enables an authenticated GitHub App to find the repository's installation information. The installation's account type will be either an organization or a user account, depending which account the repository belongs to. Needs a GitHub App JWT, not a user, installation or personal access token.",
 		riskLevel: 'read',
 	},
 	'apps.getSubscriptionPlanForAccount': {
 		description:
-			"Get a subscription plan for an account. Shows whether the user or organization account actively subscribes to a plan listed by the authenticated GitHub App. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Get a subscription plan for an account. Shows whether the user or organization account actively subscribes to a plan listed by the authenticated GitHub App. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change. Needs a GitHub App JWT, not a user, installation or personal access token.",
 		riskLevel: 'read',
 	},
 	'apps.getSubscriptionPlanForAccountStubbed': {
 		description:
-			"Get a subscription plan for an account (stubbed). Shows whether the user or organization account actively subscribes to a plan listed by the authenticated GitHub App. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Get a subscription plan for an account (stubbed). Shows whether the user or organization account actively subscribes to a plan listed by the authenticated GitHub App. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change. Needs a GitHub App JWT, not a user, installation or personal access token.",
 		riskLevel: 'read',
 	},
 	'apps.getUserInstallation': {
 		description:
-			'Get a user installation for the authenticated app. Enables an authenticated GitHub App to find the user’s installation information. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a user installation for the authenticated app. Enables an authenticated GitHub App to find the user’s installation information. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.getWebhookConfigForApp': {
 		description:
-			'Get a webhook configuration for an app. Returns the webhook configuration for a GitHub App. For more information about configuring a webhook for your app, see "[Creating a GitHub App](https://docs.github.com/developers/apps/creating-a-github-app)." Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a webhook configuration for an app. Returns the webhook configuration for a GitHub App. For more information about configuring a webhook for your app, see "[Creating a GitHub App](https://docs.github.com/developers/apps/creating-a-github-app)." Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.getWebhookDelivery': {
 		description:
-			'Get a delivery for an app webhook. Returns a delivery for the webhook configured for a GitHub App. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a delivery for an app webhook. Returns a delivery for the webhook configured for a GitHub App. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.listAccountsForPlan': {
 		description:
-			"List accounts for a plan. Returns user and organization accounts associated with the specified plan, including free plans. For per-seat pricing, you see the list of accounts that have purchased the plan, including the number of seats purchased. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"List accounts for a plan. Returns user and organization accounts associated with the specified plan, including free plans. For per-seat pricing, you see the list of accounts that have purchased the plan, including the number of seats purchased. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change. Needs a GitHub App JWT, not a user, installation or personal access token.",
 		riskLevel: 'read',
 	},
 	'apps.listAccountsForPlanStubbed': {
 		description:
-			"List accounts for a plan (stubbed). Returns repository and organization accounts associated with the specified plan, including free plans. For per-seat pricing, you see the list of accounts that have purchased the plan, including the number of seats purchased. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"List accounts for a plan (stubbed). Returns repository and organization accounts associated with the specified plan, including free plans. For per-seat pricing, you see the list of accounts that have purchased the plan, including the number of seats purchased. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change. Needs a GitHub App JWT, not a user, installation or personal access token.",
 		riskLevel: 'read',
 	},
 	'apps.listInstallationReposForAuthenticatedUser': {
@@ -6131,12 +6131,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'apps.listInstallationRequestsForAuthenticatedApp': {
 		description:
-			'List installation requests for the authenticated app. Lists all the pending installation requests for the authenticated GitHub App. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List installation requests for the authenticated app. Lists all the pending installation requests for the authenticated GitHub App. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.listInstallations': {
 		description:
-			'List installations for the authenticated app. The permissions the installation has are included under the `permissions` key. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List installations for the authenticated app. The permissions the installation has are included under the `permissions` key. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.listInstallationsForAuthenticatedUser': {
@@ -6146,17 +6146,17 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'apps.listPlans': {
 		description:
-			'List plans. Lists all plans that are part of your GitHub Marketplace listing. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List plans. Lists all plans that are part of your GitHub Marketplace listing. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.listPlansStubbed': {
 		description:
-			'List plans (stubbed). Lists all plans that are part of your GitHub Marketplace listing. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List plans (stubbed). Lists all plans that are part of your GitHub Marketplace listing. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.listReposAccessibleToInstallation': {
 		description:
-			'List repositories accessible to the app installation. List repositories that an app installation can access. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List repositories accessible to the app installation. List repositories that an app installation can access. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.listSubscriptionsForAuthenticatedUser': {
@@ -6171,12 +6171,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'apps.listWebhookDeliveries': {
 		description:
-			'List deliveries for an app webhook. Returns a list of webhook deliveries for the webhook configured for a GitHub App. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List deliveries for an app webhook. Returns a list of webhook deliveries for the webhook configured for a GitHub App. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'read',
 	},
 	'apps.redeliverWebhookDelivery': {
 		description:
-			'Redeliver a delivery for an app webhook. Redeliver a delivery for the webhook configured for a GitHub App. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Redeliver a delivery for an app webhook. Redeliver a delivery for the webhook configured for a GitHub App. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'write',
 	},
 	'apps.removeRepoFromInstallationForAuthenticatedUser': {
@@ -6187,36 +6187,36 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'apps.resetToken': {
 		description:
-			'Reset a token. OAuth applications and GitHub applications with OAuth authorizations can use this API method to reset a valid OAuth token without end-user involvement. Applications must save the "token" property in the response because changes take effect immediately. Invalid tokens will return `404 NOT FOUND`. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Reset a token. OAuth applications and GitHub applications with OAuth authorizations can use this API method to reset a valid OAuth token without end-user involvement. Applications must save the "token" property in the response because changes take effect immediately. Invalid tokens will return `404 NOT FOUND`. Needs Basic authentication with the OAuth or GitHub App\'s client_id and client_secret.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'apps.revokeInstallationAccessToken': {
 		description:
-			"Revoke an installation access token. Revokes the installation token you're using to authenticate as an installation and access this endpoint. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Revoke an installation access token. Revokes the installation token you're using to authenticate as an installation and access this endpoint. Not available to GitHub App user tokens: needs a personal access token.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'apps.scopeToken': {
 		description:
-			'Create a scoped access token. Use a non-scoped user access token to create a repository-scoped and/or permission-scoped user access token. You can specify which repositories the token can access and which permissions are granted to the token. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			"Create a scoped access token. Use a non-scoped user access token to create a repository-scoped and/or permission-scoped user access token. You can specify which repositories the token can access and which permissions are granted to the token. Needs Basic authentication with the OAuth or GitHub App's client_id and client_secret.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'apps.suspendInstallation': {
 		description:
-			"Suspend an app installation. Suspends a GitHub App on a user, organization, or enterprise account, which blocks the app from accessing the account's resources. When a GitHub App is suspended, the app's access to the GitHub API or webhook events is blocked for that account. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Suspend an app installation. Suspends a GitHub App on a user, organization, or enterprise account, which blocks the app from accessing the account's resources. When a GitHub App is suspended, the app's access to the GitHub API or webhook events is blocked for that account. Needs a GitHub App JWT, not a user, installation or personal access token.",
 		riskLevel: 'write',
 	},
 	'apps.unsuspendInstallation': {
 		description:
-			'Unsuspend an app installation. Removes a GitHub App installation suspension. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Unsuspend an app installation. Removes a GitHub App installation suspension. Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'apps.updateWebhookConfigForApp': {
 		description:
-			'Update a webhook configuration for an app. Updates the webhook configuration for a GitHub App. For more information about configuring a webhook for your app, see "[Creating a GitHub App](https://docs.github.com/developers/apps/creating-a-github-app)." Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Update a webhook configuration for an app. Updates the webhook configuration for a GitHub App. For more information about configuring a webhook for your app, see "[Creating a GitHub App](https://docs.github.com/developers/apps/creating-a-github-app)." Needs a GitHub App JWT, not a user, installation or personal access token.',
 		riskLevel: 'write',
 	},
 	'billing.createOrganizationBudget': {
@@ -6455,7 +6455,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeScanning.getSarif': {
 		description:
-			'Get information about a SARIF upload. Gets information about a SARIF upload, including the status and the URL of the analysis that was uploaded so that you can retrieve details of the analysis. GitHub App permission: security_events (read).',
+			'Get information about a SARIF upload. Gets information about a SARIF upload, including the status and the URL of the analysis that was uploaded so that you can retrieve details of the analysis. For more information, see "[Get a code scanning analysis for a repository](https://docs.github.com/rest/code-scanning/code-scanning#get-a-code-scanning-analysis-for-a-repository)." GitHub App permission: security_events (read).',
 		riskLevel: 'read',
 	},
 	'codeScanning.getVariantAnalysis': {
@@ -6525,7 +6525,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeSecurity.attachEnterpriseConfiguration': {
 		description:
-			'Attach an enterprise configuration to repositories. Attaches an enterprise code security configuration to repositories. If the repositories specified are already attached to a configuration, they will be re-attached to the provided configuration. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Attach an enterprise configuration to repositories. Attaches an enterprise code security configuration to repositories. If the repositories specified are already attached to a configuration, they will be re-attached to the provided configuration. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'codeSecurity.createConfiguration': {
@@ -6535,7 +6535,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeSecurity.createConfigurationForEnterprise': {
 		description:
-			'Create a code security configuration for an enterprise. Creates a code security configuration in an enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Create a code security configuration for an enterprise. Creates a code security configuration in an enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'codeSecurity.deleteConfiguration': {
@@ -6546,7 +6546,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeSecurity.deleteConfigurationForEnterprise': {
 		description:
-			'Delete a code security configuration for an enterprise. Deletes a code security configuration from an enterprise. Repositories attached to the configuration will retain their settings but will no longer be associated with the configuration. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete a code security configuration for an enterprise. Deletes a code security configuration from an enterprise. Repositories attached to the configuration will retain their settings but will no longer be associated with the configuration. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -6568,7 +6568,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeSecurity.getConfigurationsForEnterprise': {
 		description:
-			'Get code security configurations for an enterprise. Lists all code security configurations available in an enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get code security configurations for an enterprise. Lists all code security configurations available in an enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'codeSecurity.getConfigurationsForOrg': {
@@ -6583,7 +6583,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeSecurity.getDefaultConfigurationsForEnterprise': {
 		description:
-			'Get default code security configurations for an enterprise. Lists the default code security configurations for an enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get default code security configurations for an enterprise. Lists the default code security configurations for an enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'codeSecurity.getRepositoriesForConfiguration': {
@@ -6593,12 +6593,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeSecurity.getRepositoriesForEnterpriseConfiguration': {
 		description:
-			'Get repositories associated with an enterprise code security configuration. Lists the repositories associated with an enterprise code security configuration in an organization. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get repositories associated with an enterprise code security configuration. Lists the repositories associated with an enterprise code security configuration in an organization. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'codeSecurity.getSingleConfigurationForEnterprise': {
 		description:
-			'Retrieve a code security configuration of an enterprise. Gets a code security configuration available in an enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Retrieve a code security configuration of an enterprise. Gets a code security configuration available in an enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'codeSecurity.setConfigurationAsDefault': {
@@ -6608,7 +6608,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeSecurity.setConfigurationAsDefaultForEnterprise': {
 		description:
-			'Set a code security configuration as a default for an enterprise. Sets a code security configuration as a default to be applied to new repositories in your enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set a code security configuration as a default for an enterprise. Sets a code security configuration as a default to be applied to new repositories in your enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'codeSecurity.updateConfiguration': {
@@ -6618,7 +6618,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'codeSecurity.updateEnterpriseConfiguration': {
 		description:
-			'Update a custom code security configuration for an enterprise. Updates a code security configuration in an enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Update a custom code security configuration for an enterprise. Updates a code security configuration in an enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'codesOfConduct.getAllCodesOfConduct': {
@@ -7004,22 +7004,22 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilot.getEnterpriseCodeReviewPolicy': {
 		description:
-			"Get the Copilot code review policy for an enterprise. Gets the configured Copilot code review policy for an enterprise. This does not return a user's effective access, preview approval controls, or automatic-review rulesets. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Get the Copilot code review policy for an enterprise. Gets the configured Copilot code review policy for an enterprise. This does not return a user's effective access, preview approval controls, or automatic-review rulesets. Not available to GitHub App user tokens: needs a personal access token.",
 		riskLevel: 'read',
 	},
 	'copilot.getOrganizationCodeReviewPolicy': {
 		description:
-			'Get the Copilot code review policy for an organization. Gets the configured and effective Copilot code review policy for an organization, whether organization administrators can edit it, and whether the enterprise or the organization manages it. This does not return review effort, repository settings, preview approval controls, or automatic-review rulesets. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get the Copilot code review policy for an organization. Gets the configured and effective Copilot code review policy for an organization, whether organization administrators can edit it, and whether the enterprise or the organization manages it. This does not return review effort, repository settings, preview approval controls, or automatic-review rulesets. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'copilot.getOrganizationCodeReviewRunner': {
 		description:
-			"Get the Copilot code review runner configuration for an organization. Gets the runner configuration that Copilot code review uses for an organization. Until the organization saves a Copilot code review runner configuration, the response reports the values inherited from the organization's Copilot coding agent runner configuration, with `configured_by` set to `coding_agent`. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Get the Copilot code review runner configuration for an organization. Gets the runner configuration that Copilot code review uses for an organization. Until the organization saves a Copilot code review runner configuration, the response reports the values inherited from the organization's Copilot coding agent runner configuration, with `configured_by` set to `coding_agent`. Not available to GitHub App user tokens: needs a personal access token.",
 		riskLevel: 'read',
 	},
 	'copilot.getOrganizationCodeReviewSettings': {
 		description:
-			'Get Copilot code review settings for an organization. Gets the Copilot code review settings for an organization. Currently this is the default review effort that repositories in the organization use when they do not choose their own. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get Copilot code review settings for an organization. Gets the Copilot code review settings for an organization. Currently this is the default review effort that repositories in the organization use when they do not choose their own. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'copilot.getRepositoryCodeReviewSettings': {
@@ -7065,7 +7065,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilot.setEnterpriseCodeReviewPolicy': {
 		description:
-			'Set the Copilot code review policy for an enterprise. Sets the configured Copilot code review policy for an enterprise, using the same asynchronous propagation and notifications as enterprise settings. Policies that depend on Copilot code review keep their values. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set the Copilot code review policy for an enterprise. Sets the configured Copilot code review policy for an enterprise, using the same asynchronous propagation and notifications as enterprise settings. Policies that depend on Copilot code review keep their values. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'copilot.setEnterpriseCodingAgentPolicy': {
@@ -7075,17 +7075,17 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilot.setOrganizationCodeReviewPolicy': {
 		description:
-			'Set the Copilot code review policy for an organization. Sets the Copilot code review policy for an organization, using the same user settings propagation and notifications as organization settings. Policies that depend on Copilot code review keep their values. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set the Copilot code review policy for an organization. Sets the Copilot code review policy for an organization, using the same user settings propagation and notifications as organization settings. Policies that depend on Copilot code review keep their values. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'copilot.setOrganizationCodeReviewRunner': {
 		description:
-			'Set the Copilot code review runner configuration for an organization. Sets the runner configuration that Copilot code review uses for an organization. After a successful update, Copilot code review uses its own runner configuration and `configured_by` is `code_review`. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set the Copilot code review runner configuration for an organization. Sets the runner configuration that Copilot code review uses for an organization. After a successful update, Copilot code review uses its own runner configuration and `configured_by` is `code_review`. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'copilot.updateOrganizationCodeReviewSettings': {
 		description:
-			"Update Copilot code review settings for an organization. Updates the Copilot code review settings for an organization. Omitted settings are not changed. Set `default_review_effort` to `inherit` to clear the organization's value so repositories use the inherited default again. Changes use the same audit logging and telemetry as organization settings. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"Update Copilot code review settings for an organization. Updates the Copilot code review settings for an organization. Omitted settings are not changed. Set `default_review_effort` to `inherit` to clear the organization's value so repositories use the inherited default again. Changes use the same audit logging and telemetry as organization settings. Not available to GitHub App user tokens: needs a personal access token.",
 		riskLevel: 'write',
 	},
 	'copilot.updateRepositoryCodeReviewSettings': {
@@ -7100,7 +7100,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.addCollaboratorForUser': {
 		description:
-			'Add a collaborator to a Copilot Space for a user. Adds a collaborator to a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Add a collaborator to a Copilot Space for a user. Adds a collaborator to a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'copilotSpaces.createForOrg': {
@@ -7110,7 +7110,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.createForUser': {
 		description:
-			'Create a Copilot Space for a user. Creates a new Copilot Space owned by a user. Only the authenticated user can create spaces for their own account. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Create a Copilot Space for a user. Creates a new Copilot Space owned by a user. Only the authenticated user can create spaces for their own account. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'copilotSpaces.createResourceForOrg': {
@@ -7120,7 +7120,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.createResourceForUser': {
 		description:
-			'Create a resource for a Copilot Space for a user. Creates a new resource in a specific Copilot Space owned by a user. The authenticated user must have write permissions on the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Create a resource for a Copilot Space for a user. Creates a new resource in a specific Copilot Space owned by a user. The authenticated user must have write permissions on the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'copilotSpaces.deleteForOrg': {
@@ -7131,7 +7131,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.deleteForUser': {
 		description:
-			'Delete a Copilot Space for a user. Deletes a Copilot Space owned by a user. The authenticated user must be the owner of the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete a Copilot Space for a user. Deletes a Copilot Space owned by a user. The authenticated user must be the owner of the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -7143,7 +7143,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.deleteResourceForUser': {
 		description:
-			'Delete a resource from a Copilot Space for a user. Deletes a resource from a specific Copilot Space owned by a user. The authenticated user must have write permissions on the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete a resource from a Copilot Space for a user. Deletes a resource from a specific Copilot Space owned by a user. The authenticated user must have write permissions on the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -7154,7 +7154,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.getForUser': {
 		description:
-			'Get a Copilot Space for a user. Gets details about a specific Copilot Space owned by a user. The authenticated user must have read access to the Space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a Copilot Space for a user. Gets details about a specific Copilot Space owned by a user. The authenticated user must have read access to the Space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'copilotSpaces.getResourceForOrg': {
@@ -7164,7 +7164,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.getResourceForUser': {
 		description:
-			'Get a resource for a Copilot Space for a user. Gets a specific resource attached to a Copilot Space owned by a user. The authenticated user must have appropriate permissions to view the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a resource for a Copilot Space for a user. Gets a specific resource attached to a Copilot Space owned by a user. The authenticated user must have appropriate permissions to view the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'copilotSpaces.listCollaboratorsForOrg': {
@@ -7174,7 +7174,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.listCollaboratorsForUser': {
 		description:
-			'List collaborators for a Copilot Space for a user. Lists all collaborators for a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List collaborators for a Copilot Space for a user. Lists all collaborators for a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'copilotSpaces.listForOrg': {
@@ -7184,7 +7184,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.listForUser': {
 		description:
-			"List Copilot Spaces for a user. Lists Copilot Spaces owned by a user. The authenticated user must have read access to the user's Copilot Spaces. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"List Copilot Spaces for a user. Lists Copilot Spaces owned by a user. The authenticated user must have read access to the user's Copilot Spaces. Not available to GitHub App user tokens: needs a personal access token.",
 		riskLevel: 'read',
 	},
 	'copilotSpaces.listResourcesForOrg': {
@@ -7194,7 +7194,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.listResourcesForUser': {
 		description:
-			'List resources for a Copilot Space for a user. Lists all resources attached to a specific Copilot Space owned by a user. The authenticated user must have appropriate permissions to view the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List resources for a Copilot Space for a user. Lists all resources attached to a specific Copilot Space owned by a user. The authenticated user must have appropriate permissions to view the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'copilotSpaces.removeCollaboratorForOrg': {
@@ -7205,7 +7205,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.removeCollaboratorForUser': {
 		description:
-			'Remove a collaborator from a Copilot Space for a user. Removes a collaborator from a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Remove a collaborator from a Copilot Space for a user. Removes a collaborator from a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -7216,7 +7216,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.updateCollaboratorForUser': {
 		description:
-			'Set a collaborator role for a Copilot Space for a user. Updates the role of a collaborator for a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set a collaborator role for a Copilot Space for a user. Updates the role of a collaborator for a specific Copilot Space owned by a user. The authenticated user must be the owner of the space or have admin access to the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'copilotSpaces.updateForOrg': {
@@ -7226,7 +7226,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.updateForUser': {
 		description:
-			'Set a Copilot Space for a user. Updates a Copilot Space owned by a user. Only the authenticated user can update spaces for their own account. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set a Copilot Space for a user. Updates a Copilot Space owned by a user. Only the authenticated user can update spaces for their own account. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'copilotSpaces.updateResourceForOrg': {
@@ -7236,12 +7236,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'copilotSpaces.updateResourceForUser': {
 		description:
-			'Set a resource for a Copilot Space for a user. Updates the metadata of a resource in a specific Copilot Space owned by a user. The authenticated user must have write permissions on the space. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Set a resource for a Copilot Space for a user. Updates the metadata of a resource in a specific Copilot Space owned by a user. The authenticated user must have write permissions on the space. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'credentials.revoke': {
 		description:
-			'Revoke a list of credentials. Submit a list of credentials to be revoked. This endpoint is intended to revoke credentials the caller does not own and may have found exposed on GitHub.com or elsewhere. It can also be used for credentials associated with an old user account that you no longer have access to. Credential owners will be notified of the revocation. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Revoke a list of credentials. Submit a list of credentials to be revoked. This endpoint is intended to revoke credentials the caller does not own and may have found exposed on GitHub.com or elsewhere. It can also be used for credentials associated with an old user account that you no longer have access to. Credential owners will be notified of the revocation. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'dependabot.addSelectedRepoToOrgSecret': {
@@ -7303,7 +7303,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'dependabot.listAlertsForEnterprise': {
 		description:
-			'List Dependabot alerts for an enterprise. Lists Dependabot alerts for repositories that are owned by the specified enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List Dependabot alerts for an enterprise. Lists Dependabot alerts for repositories that are owned by the specified enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'dependabot.listAlertsForOrg': {
@@ -8020,83 +8020,83 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'migrations.deleteArchiveForAuthenticatedUser': {
 		description:
-			'Delete a user migration archive. Deletes a previous migration archive. Downloadable migration archives are automatically deleted after seven days. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete a user migration archive. Deletes a previous migration archive. Downloadable migration archives are automatically deleted after seven days. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'migrations.deleteArchiveForOrg': {
 		description:
-			'Delete an organization migration archive. Deletes a previous migration archive. Migration archives are automatically deleted after seven days. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete an organization migration archive. Deletes a previous migration archive. Migration archives are automatically deleted after seven days. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'migrations.downloadArchiveForOrg': {
 		description:
-			'Download an organization migration archive. Fetches the URL to a migration archive. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Download an organization migration archive. Fetches the URL to a migration archive. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'migrations.getArchiveForAuthenticatedUser': {
 		description:
-			'Download a user migration archive. Fetches the URL to download the migration archive as a `tar.gz` file. Depending on the resources your repository uses, the migration archive can contain JSON files with data for these objects: Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Download a user migration archive. Fetches the URL to download the migration archive as a `tar.gz` file. Depending on the resources your repository uses, the migration archive can contain JSON files with data for these objects: Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'migrations.getStatusForAuthenticatedUser': {
 		description:
-			'Get a user migration status. Fetches a single user migration. The response includes the `state` of the migration, which can be one of the following values: Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get a user migration status. Fetches a single user migration. The response includes the `state` of the migration, which can be one of the following values: Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'migrations.getStatusForOrg': {
 		description:
-			'Get an organization migration status. Fetches the status of a migration. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get an organization migration status. Fetches the status of a migration. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'migrations.listForAuthenticatedUser': {
 		description:
-			'List user migrations. Lists all migrations a user has started. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List user migrations. Lists all migrations a user has started. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'migrations.listForOrg': {
 		description:
-			'List organization migrations. Lists the most recent migrations, including both exports (which can be started through the REST API) and imports (which cannot be started using the REST API). Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List organization migrations. Lists the most recent migrations, including both exports (which can be started through the REST API) and imports (which cannot be started using the REST API). Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'migrations.listReposForAuthenticatedUser': {
 		description:
-			'List repositories for a user migration. Lists all the repositories for this user migration. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List repositories for a user migration. Lists all the repositories for this user migration. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'migrations.listReposForOrg': {
 		description:
-			'List repositories in an organization migration. List all the repositories for this organization migration. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List repositories in an organization migration. List all the repositories for this organization migration. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'migrations.startForAuthenticatedUser': {
 		description:
-			'Start a user migration. Initiates the generation of a user migration archive. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Start a user migration. Initiates the generation of a user migration archive. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'migrations.startForOrg': {
 		description:
-			'Start an organization migration. Initiates the generation of a migration archive. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Start an organization migration. Initiates the generation of a migration archive. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'migrations.unlockRepoForAuthenticatedUser': {
 		description:
-			'Unlock a user repository. Unlocks a repository. You can lock repositories when you [start a user migration](https://docs.github.com/rest/migrations/users#start-a-user-migration). Once the migration is complete you can unlock each repository to begin using it again or [delete the repository](https://docs.github.com/rest/repos/repos#delete-a-repository) if you no longer need the source data. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Unlock a user repository. Unlocks a repository. You can lock repositories when you [start a user migration](https://docs.github.com/rest/migrations/users#start-a-user-migration). Once the migration is complete you can unlock each repository to begin using it again or [delete the repository](https://docs.github.com/rest/repos/repos#delete-a-repository) if you no longer need the source data. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'migrations.unlockRepoForOrg': {
 		description:
-			'Unlock an organization repository. Unlocks a repository that was locked for migration. You should unlock each migrated repository and [delete them](https://docs.github.com/rest/repos/repos#delete-a-repository) when the migration is complete and you no longer need the source data. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Unlock an organization repository. Unlocks a repository that was locked for migration. You should unlock each migrated repository and [delete them](https://docs.github.com/rest/repos/repos#delete-a-repository) when the migration is complete and you no longer need the source data. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'oidc.createOidcCustomPropertyInclusionForEnterprise': {
 		description:
-			'Create an OIDC custom property inclusion for an enterprise. Adds a repository custom property to be included in the OIDC token for repository actions in an enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Create an OIDC custom property inclusion for an enterprise. Adds a repository custom property to be included in the OIDC token for repository actions in an enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'oidc.createOidcCustomPropertyInclusionForOrg': {
@@ -8106,7 +8106,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'oidc.deleteOidcCustomPropertyInclusionForEnterprise': {
 		description:
-			'Delete an OIDC custom property inclusion for an enterprise. Removes a repository custom property from being included in the OIDC token for repository actions in an enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete an OIDC custom property inclusion for an enterprise. Removes a repository custom property from being included in the OIDC token for repository actions in an enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -8123,7 +8123,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'oidc.listOidcCustomPropertyInclusionsForEnterprise': {
 		description:
-			'List OIDC custom property inclusions for an enterprise. Lists the repository custom properties that are included in the OIDC token for repository actions in an enterprise. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List OIDC custom property inclusions for an enterprise. Lists the repository custom properties that are included in the OIDC token for repository actions in an enterprise. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'oidc.listOidcCustomPropertyInclusionsForOrg': {
@@ -8304,18 +8304,18 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'orgs.externalPropertiesForReposCreateOrUpdateOrganizationValues': {
 		description:
-			'Create or update external custom property values for organization repositories. Create new or update existing external custom property values for repositories in a batch that belong to an organization. Each target repository will have its external custom property values updated to match the values provided in the request. GitHub App permission: organization_external_properties_for_repos (write). Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Create or update external custom property values for organization repositories. Create new or update existing external custom property values for repositories in a batch that belong to an organization. Each target repository will have its external custom property values updated to match the values provided in the request. GitHub App permission: organization_external_properties_for_repos (write). Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'orgs.externalPropertiesForReposCreateOrUpdateValuesForOrganizationProperty':
 		{
 			description:
-				'Create or update external custom property values for a property across organization repositories. Create new or update existing external custom property values for a single named property across repositories that belong to an organization. GitHub App permission: organization_external_properties_for_repos (write). Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+				'Create or update external custom property values for a property across organization repositories. Create new or update existing external custom property values for a single named property across repositories that belong to an organization. GitHub App permission: organization_external_properties_for_repos (write). Not available to GitHub App user tokens: needs a personal access token.',
 			riskLevel: 'write',
 		},
 	'orgs.externalPropertiesForReposDeleteOrganizationValues': {
 		description:
-			'Remove all external custom property values for a property across all organization repositories. Removes all external custom property values for a specified property name across all repositories that belong to an organization. GitHub App permission: organization_external_properties_for_repos (write). Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Remove all external custom property values for a property across all organization repositories. Removes all external custom property values for a specified property name across all repositories that belong to an organization. GitHub App permission: organization_external_properties_for_repos (write). Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -8326,7 +8326,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'orgs.externalPropertiesForReposGetOrganizationDefinitions': {
 		description:
-			'Get all external custom properties for a GitHub App installation in an organization. Gets all external custom properties defined for the authenticated GitHub App installation on an organization. GitHub App permission: organization_external_properties_for_repos (read). Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get all external custom properties for a GitHub App installation in an organization. Gets all external custom properties defined for the authenticated GitHub App installation on an organization. GitHub App permission: organization_external_properties_for_repos (read). Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'orgs.externalPropertiesForReposRegisterOrganizationAppInstallation': {
@@ -8691,19 +8691,19 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'packages.deletePackageVersionForAuthenticatedUser': {
 		description:
-			'Delete a package version for the authenticated user. Deletes a specific package version for a package owned by the authenticated user. If the package is public and the package version has more than 5,000 downloads, you cannot delete the package version. In this scenario, contact GitHub support for further assistance. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete a package version for the authenticated user. Deletes a specific package version for a package owned by the authenticated user. If the package is public and the package version has more than 5,000 downloads, you cannot delete the package version. In this scenario, contact GitHub support for further assistance. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'packages.deletePackageVersionForOrg': {
 		description:
-			'Delete package version for an organization. Deletes a specific package version in an organization. If the package is public and the package version has more than 5,000 downloads, you cannot delete the package version. In this scenario, contact GitHub support for further assistance. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete package version for an organization. Deletes a specific package version in an organization. If the package is public and the package version has more than 5,000 downloads, you cannot delete the package version. In this scenario, contact GitHub support for further assistance. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
 	'packages.deletePackageVersionForUser': {
 		description:
-			'Delete package version for a user. Deletes a specific package version for a user. If the package is public and the package version has more than 5,000 downloads, you cannot delete the package version. In this scenario, contact GitHub support for further assistance. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete package version for a user. Deletes a specific package version for a user. If the package is public and the package version has more than 5,000 downloads, you cannot delete the package version. In this scenario, contact GitHub support for further assistance. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -8784,37 +8784,37 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'packages.restorePackageForAuthenticatedUser': {
 		description:
-			'Restore a package for the authenticated user. Restores a package owned by the authenticated user. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Restore a package for the authenticated user. Restores a package owned by the authenticated user. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'packages.restorePackageForOrg': {
 		description:
-			'Restore a package for an organization. Restores an entire package in an organization. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Restore a package for an organization. Restores an entire package in an organization. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'packages.restorePackageForUser': {
 		description:
-			'Restore a package for a user. Restores an entire package for a user. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Restore a package for a user. Restores an entire package for a user. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'packages.restorePackageVersionForAuthenticatedUser': {
 		description:
-			'Restore a package version for the authenticated user. Restores a package version owned by the authenticated user. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Restore a package version for the authenticated user. Restores a package version owned by the authenticated user. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'packages.restorePackageVersionForOrg': {
 		description:
-			'Restore package version for an organization. Restores a specific package version in an organization. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Restore package version for an organization. Restores a specific package version in an organization. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'packages.restorePackageVersionForUser': {
 		description:
-			'Restore package version for a user. Restores a specific package version for a user. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Restore package version for a user. Restores a specific package version for a user. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'privateRegistries.createOrgPrivateRegistry': {
 		description:
-			'Create a private registry for an organization. Creates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). GitHub App permission: organization_private_registries (write).',
+			'Create a private registry for an organization. Creates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." GitHub App permission: organization_private_registries (write).',
 		riskLevel: 'write',
 	},
 	'privateRegistries.deleteOrgPrivateRegistry': {
@@ -8840,7 +8840,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'privateRegistries.updateOrgPrivateRegistry': {
 		description:
-			'Update a private registry for an organization. Updates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). GitHub App permission: organization_private_registries (write).',
+			'Update a private registry for an organization. Updates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." GitHub App permission: organization_private_registries (write).',
 		riskLevel: 'write',
 	},
 	'projects.addFieldForOrg': {
@@ -8850,7 +8850,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.addFieldForUser': {
 		description:
-			'Add field to user owned project. Add a field to a specified user owned project. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Add field to user owned project. Add a field to a specified user owned project. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'projects.addItemForOrg': {
@@ -8860,12 +8860,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.addItemForUser': {
 		description:
-			'Add item to user owned project. Add an issue or pull request item to the specified user owned project. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Add item to user owned project. Add an issue or pull request item to the specified user owned project. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'projects.createDraftItemForAuthenticatedUser': {
 		description:
-			'Create draft item for user owned project. Create draft issue item for the specified user owned project. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Create draft item for user owned project. Create draft issue item for the specified user owned project. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'projects.createDraftItemForOrg': {
@@ -8880,7 +8880,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.createViewForUser': {
 		description:
-			'Create a view for a user-owned project. Create a new view in a user-owned project. Views allow you to customize how items in a project are displayed and filtered. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Create a view for a user-owned project. Create a new view in a user-owned project. Views allow you to customize how items in a project are displayed and filtered. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'projects.deleteItemForOrg': {
@@ -8891,7 +8891,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.deleteItemForUser': {
 		description:
-			'Delete project item for user. Delete a specific item from a user-owned project. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Delete project item for user. Delete a specific item from a user-owned project. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -8902,7 +8902,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.getFieldForUser': {
 		description:
-			'Get project field for user. Get a specific field for a user-owned project. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get project field for user. Get a specific field for a user-owned project. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'projects.getForOrg': {
@@ -8912,7 +8912,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.getForUser': {
 		description:
-			'Get project for user. Get a specific user-owned project. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get project for user. Get a specific user-owned project. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'projects.getOrgItem': {
@@ -8922,7 +8922,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.getUserItem': {
 		description:
-			'Get an item for a user owned project. Get a specific item from a user-owned project. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Get an item for a user owned project. Get a specific item from a user-owned project. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'projects.listFieldsForOrg': {
@@ -8932,7 +8932,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.listFieldsForUser': {
 		description:
-			'List project fields for user. List all fields for a specific user-owned project. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List project fields for user. List all fields for a specific user-owned project. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'projects.listForOrg': {
@@ -8942,7 +8942,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.listForUser': {
 		description:
-			'List projects for user. List all projects owned by a specific user accessible by the authenticated user. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List projects for user. List all projects owned by a specific user accessible by the authenticated user. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'projects.listItemsForOrg': {
@@ -8952,7 +8952,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.listItemsForUser': {
 		description:
-			'List items for a user owned project. List all items for a specific user-owned project accessible by the authenticated user. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'List items for a user owned project. List all items for a specific user-owned project accessible by the authenticated user. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'read',
 	},
 	'projects.listViewItemsForOrg': {
@@ -8962,7 +8962,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.listViewItemsForUser': {
 		description:
-			"List items for a user project view. List items in a user project with the saved view's filter applied. Not available to GitHub App tokens: needs a personal access token or OAuth app token.",
+			"List items for a user project view. List items in a user project with the saved view's filter applied. Not available to GitHub App user tokens: needs a personal access token.",
 		riskLevel: 'read',
 	},
 	'projects.updateItemForOrg': {
@@ -8972,7 +8972,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'projects.updateItemForUser': {
 		description:
-			'Update project item for user. Update a specific item in a user-owned project. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Update project item for user. Update a specific item in a user-owned project. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'pullRequestStacks.add': {
@@ -10216,7 +10216,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'repositories.uploadReleaseAsset': {
 		description:
-			'Upload a release asset. This endpoint makes use of a [Hypermedia relation](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia) to determine which URL to access. The endpoint you call to upload release assets is specific to your release. Not available to GitHub App tokens: needs a personal access token or OAuth app token.',
+			'Upload a release asset. This endpoint makes use of a [Hypermedia relation](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia) to determine which URL to access. The endpoint you call to upload release assets is specific to your release. Not available to GitHub App user tokens: needs a personal access token.',
 		riskLevel: 'write',
 	},
 	'search.code': {
