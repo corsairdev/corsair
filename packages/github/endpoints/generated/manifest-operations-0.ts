@@ -313,7 +313,7 @@ export const operationData0: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				name: { type: 'string', description: 'The name of the variable.' },
 				value: { type: 'string', description: 'The value of the variable.' },
@@ -435,7 +435,7 @@ export const operationData0: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				secret_name: { type: 'string', description: 'The name of the secret.' },
 				encrypted_value: {
@@ -1152,7 +1152,7 @@ export const operationData0: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				secret_name: { type: 'string', description: 'The name of the secret.' },
 			},
@@ -1190,7 +1190,7 @@ export const operationData0: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 			},
 			required: ['environment_name', 'name', 'owner', 'repo'],
@@ -2677,7 +2677,7 @@ export const operationData0: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 			},
 			required: ['environment_name', 'owner', 'repo'],
@@ -2714,7 +2714,7 @@ export const operationData0: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				secret_name: { type: 'string', description: 'The name of the secret.' },
 			},
@@ -2752,7 +2752,7 @@ export const operationData0: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				name: { type: 'string', description: 'The name of the variable.' },
 			},
@@ -4243,7 +4243,7 @@ export const operationData0: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				per_page: {
 					type: 'integer',
@@ -4298,7 +4298,7 @@ export const operationData0: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				per_page: {
 					type: 'integer',

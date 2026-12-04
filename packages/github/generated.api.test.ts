@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { RepositoriesEndpoints } from './endpoints';
 import { githubGeneratedEndpointsNested as api } from './endpoints/generated/catalog';
 import type { GithubContext } from './index';
 
@@ -135,7 +136,10 @@ writes('GitHub generated operations (live writes)', () => {
 		const branch = `corsair-live-${stamp}`;
 		const label = `corsair-live-${stamp}`;
 		const path = `live/${stamp}.md`;
-		const main = await api.git.getRef(ctx, { ...target, ref: 'heads/main' });
+		// repositories.get is hand-written (camelCase): it gives the default branch.
+		const repository = await RepositoriesEndpoints.get(ctx, target);
+		const base = repository.defaultBranch ?? 'main';
+		const main = await api.git.getRef(ctx, { ...target, ref: `heads/${base}` });
 		await api.git.createRef(ctx, {
 			...target,
 			ref: `refs/heads/${branch}`,
@@ -156,7 +160,7 @@ writes('GitHub generated operations (live writes)', () => {
 				...target,
 				title: `Live test ${stamp}`,
 				head: branch,
-				base: 'main',
+				base,
 				body: 'Opened by the GitHub plugin live suite.',
 			});
 			const pull_number = pr.number ?? 0;
@@ -190,7 +194,7 @@ writes('GitHub generated operations (live writes)', () => {
 				api.pullRequests.requestReviewers(ctx, {
 					...target,
 					pull_number,
-					reviewers: [target.owner],
+					reviewers: [pr.user?.login ?? ''],
 				}),
 			).rejects.toThrow(/GitHub 422/);
 			await expect(

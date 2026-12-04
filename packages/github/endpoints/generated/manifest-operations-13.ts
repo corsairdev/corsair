@@ -1,64 +1,6 @@
 // Generated from github/rest-api-description@cc4c0f2eadf3 (2022-11-28). Run the GitHub generator to update.
 // Entries are GithubOperation values; manifest.ts reads them.
 export const operationData13: Record<string, () => unknown> = {
-	'search.commits': () => ({
-		id: 'search.commits',
-		method: 'GET',
-		path: '/search/commits',
-		request: 'none',
-		response: 'json',
-		fields: [
-			['q', 'query', 'q'],
-			['sort', 'query', 'sort'],
-			['order', 'query', 'order'],
-			['per_page', 'query', 'per_page'],
-			['page', 'query', 'page'],
-		],
-		input: {
-			type: 'object',
-			properties: {
-				q: {
-					type: 'string',
-					description:
-						'The query contains one or more search keywords and qualifiers. Qualifiers allow you to limit your search to specific areas of GitHub. The REST API supports the same qualifiers as the web interface for GitHub. To learn more about the format of the query, see [Constructing a search query](https://docs.github.com/rest/search/search#constructing-a-search-query). See "[Searching commits](https://docs.github.com/search-github/searching-on-github/searching-commits)" for a detailed list of qualifiers.',
-				},
-				sort: {
-					type: 'string',
-					enum: ['author-date', 'committer-date'],
-					description:
-						'Sorts the results of your query by `author-date` or `committer-date`. Default: [best match](https://docs.github.com/rest/search/search#ranking-search-results)',
-				},
-				order: {
-					type: 'string',
-					enum: ['desc', 'asc'],
-					description:
-						'Determines whether the first search result returned is the highest number of matches (`desc`) or lowest number of matches (`asc`). This parameter is ignored unless you provide `sort`.',
-				},
-				per_page: {
-					type: 'integer',
-					description:
-						'The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)."',
-				},
-				page: {
-					type: 'integer',
-					description:
-						'The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)."',
-				},
-			},
-			required: ['q'],
-		},
-		output: {
-			type: 'object',
-			required: ['total_count', 'incomplete_results', 'items'],
-			properties: {
-				total_count: { type: 'integer' },
-				incomplete_results: { type: 'boolean' },
-				items: { type: 'array', items: { $ref: 'commit-search-result-item' } },
-			},
-		},
-		empty: false,
-		bodyAlternatives: [],
-	}),
 	'search.labels': () => ({
 		id: 'search.labels',
 		method: 'GET',

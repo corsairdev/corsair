@@ -3,8 +3,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { schemaEntry } from './openapi-schema';
-import { createGithubOperation as op } from './operations';
+import { schemaEntry } from '../openapi-schema';
+import { createGithubOperation as op } from '../operations';
 export const githubGeneratedEndpointsNested = {
 	actions: {
 		addCustomLabelsToSelfHostedRunnerForOrg: op(
@@ -4578,7 +4578,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.addRepoAccessToSelfHostedRunnerGroupInOrg': {
 		description:
-			'Add repository access to a self-hosted runner group in an organization. Adds a repository to the list of repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. For more information, see "[Create a self-hosted runner group for an organization](#create-a-self-hosted-runner-group-for-an-organization)." GitHub App permission: organization_self_hosted_runners (write).',
+			'Add repository access to a self-hosted runner group in an organization. Adds a repository to the list of repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. For more information, see "[Create a self-hosted runner group for an... GitHub App permission: organization_self_hosted_runners (write).',
 		riskLevel: 'write',
 	},
 	'actions.addSelectedRepoToOrgSecret': {
@@ -4921,12 +4921,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.getAllowedActionsOrganization': {
 		description:
-			'Get allowed actions and reusable workflows for an organization. Gets the selected actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an organization](#set-github-actions-permissions-for-an-organization)." GitHub App permission: organization_administration (read).',
+			'Get allowed actions and reusable workflows for an organization. Gets the selected actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an... GitHub App permission: organization_administration (read).',
 		riskLevel: 'read',
 	},
 	'actions.getAllowedActionsRepository': {
 		description:
-			'Get allowed actions and reusable workflows for a repository. Gets the settings for selected actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for a repository](#set-github-actions-permissions-for-a-repository)." GitHub App permission: administration (read).',
+			'Get allowed actions and reusable workflows for a repository. Gets the settings for selected actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for a... GitHub App permission: administration (read).',
 		riskLevel: 'read',
 	},
 	'actions.getArtifact': {
@@ -5291,7 +5291,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.listSelectedRepositoriesEnabledGithubActionsOrganization': {
 		description:
-			'List selected repositories enabled for GitHub Actions in an organization. Lists the selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an organization](#set-github-actions-permissions-for-an-organization)." GitHub App permission: organization_administration (read).',
+			'List selected repositories enabled for GitHub Actions in an organization. Lists the selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an... GitHub App permission: organization_administration (read).',
 		riskLevel: 'read',
 	},
 	'actions.listSelectedRepositoriesSelfHostedRunnersOrganization': {
@@ -5370,7 +5370,7 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.removeRepoAccessToSelfHostedRunnerGroupInOrg': {
 		description:
-			'Remove repository access to a self-hosted runner group in an organization. Removes a repository from the list of selected repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. For more information, see "[Create a self-hosted runner group for an organization](#create-a-self-hosted-runner-group-for-an-organization)." GitHub App permission: organization_self_hosted_runners (write).',
+			'Remove repository access to a self-hosted runner group in an organization. Removes a repository from the list of selected repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. For more information, see "[Create a self-hosted runner group for an... GitHub App permission: organization_self_hosted_runners (write).',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -5434,12 +5434,12 @@ export const githubGeneratedEndpointMeta = {
 	},
 	'actions.setAllowedActionsOrganization': {
 		description:
-			'Set allowed actions and reusable workflows for an organization. Sets the actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an organization](#set-github-actions-permissions-for-an-organization)." GitHub App permission: organization_administration (write).',
+			'Set allowed actions and reusable workflows for an organization. Sets the actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for an... GitHub App permission: organization_administration (write).',
 		riskLevel: 'write',
 	},
 	'actions.setAllowedActionsRepository': {
 		description:
-			'Set allowed actions and reusable workflows for a repository. Sets the actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for a repository](#set-github-actions-permissions-for-a-repository)." GitHub App permission: administration (write).',
+			'Set allowed actions and reusable workflows for a repository. Sets the actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository permission policy for `allowed_actions` must be configured to `selected`. For more information, see "[Set GitHub Actions permissions for a... GitHub App permission: administration (write).',
 		riskLevel: 'write',
 	},
 	'actions.setArtifactAndLogRetentionSettingsOrganization': {

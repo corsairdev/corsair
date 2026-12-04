@@ -1755,7 +1755,7 @@ export const operationData1: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				new_name: { type: 'string', description: 'The name of the variable.' },
 				value: { type: 'string', description: 'The value of the variable.' },

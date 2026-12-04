@@ -2384,7 +2384,7 @@ export const operationData11: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				name: {
 					type: 'string',
@@ -2421,7 +2421,7 @@ export const operationData11: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				repo: {
 					type: 'string',
@@ -2939,7 +2939,7 @@ export const operationData11: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				wait_timer: { $ref: 'wait-timer' },
 				prevent_self_review: { $ref: 'prevent-self-review' },
@@ -3615,7 +3615,7 @@ export const operationData11: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 			},
 			required: ['environment_name', 'owner', 'repo'],
@@ -3857,7 +3857,7 @@ export const operationData11: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				branch_policy_id: {
 					anyOf: [{ type: 'integer' }, { type: 'string', pattern: '^[0-9]+$' }],
@@ -4257,7 +4257,7 @@ export const operationData11: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				repo: {
 					type: 'string',
@@ -4687,7 +4687,7 @@ export const operationData11: Record<string, () => unknown> = {
 				environment_name: {
 					type: 'string',
 					description:
-						'The name of the environment. The name must be URL encoded. For example, any slashes in the name must be replaced with `%2F`.',
+						'The name of the environment, as it is (`staging/eu`): the plugin encodes it.',
 				},
 				repo: {
 					type: 'string',
@@ -5308,6 +5308,42 @@ export const operationData11: Record<string, () => unknown> = {
 			required: ['comment_id', 'owner', 'repo'],
 		},
 		output: { $ref: 'commit-comment' },
+		empty: false,
+		bodyAlternatives: [],
+	}),
+	'repositories.getCommitSignatureProtection': () => ({
+		id: 'repositories.getCommitSignatureProtection',
+		method: 'GET',
+		path: '/repos/{owner}/{repo}/branches/{branch}/protection/required_signatures',
+		request: 'none',
+		response: 'json',
+		fields: [
+			['owner', 'path', 'owner'],
+			['repo', 'path', 'repo'],
+			['branch', 'path', 'branch'],
+		],
+		input: {
+			type: 'object',
+			properties: {
+				owner: {
+					type: 'string',
+					description:
+						'The account owner of the repository. The name is not case sensitive.',
+				},
+				repo: {
+					type: 'string',
+					description:
+						'The name of the repository without the `.git` extension. The name is not case sensitive.',
+				},
+				branch: {
+					type: 'string',
+					description:
+						'The name of the branch. Cannot contain wildcard characters. To use wildcard characters in branch names, use [the GraphQL API](https://docs.github.com/graphql).',
+				},
+			},
+			required: ['branch', 'owner', 'repo'],
+		},
+		output: { $ref: 'protected-branch-admin-enforced' },
 		empty: false,
 		bodyAlternatives: [],
 	}),

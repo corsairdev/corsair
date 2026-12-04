@@ -6,17 +6,17 @@ import type {
 	FileInput,
 } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
-import { GithubAPIError, makeGithubApiRequest } from '../../client';
-import type { GithubContext } from '../../index';
-import { convertKeysToCamelCase } from '../../utils';
-import type { GithubOperation } from './manifest';
-import { githubOperation } from './manifest';
-import { inputSchema, outputSchema } from './openapi-schema';
+import { GithubAPIError, makeGithubApiRequest } from '../client';
+import type { GithubContext } from '../index';
+import { convertKeysToCamelCase } from '../utils';
 import type {
 	GithubOperationId,
 	GithubOperationInputs,
 	GithubOperationOutputs,
-} from './operation-types';
+} from './generated/operation-types';
+import type { GithubOperation } from './manifest';
+import { githubOperation } from './manifest';
+import { inputSchema, outputSchema } from './openapi-schema';
 
 export type GithubOperationEndpoint<Id extends GithubOperationId> =
 	CorsairEndpoint<

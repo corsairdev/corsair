@@ -3,17 +3,14 @@ import {
 	githubGeneratedEndpointMeta,
 	githubGeneratedEndpointSchemas,
 } from './endpoints/generated/catalog';
-import type { GithubOperation } from './endpoints/generated/manifest';
+import type { GithubOperation } from './endpoints/manifest';
 import {
 	definition,
 	githubOperation,
 	githubOperationIds,
-} from './endpoints/generated/manifest';
-import {
-	inputSchema,
-	outputSchema,
-} from './endpoints/generated/openapi-schema';
-import { encodeGithubPathValue } from './endpoints/generated/operations';
+} from './endpoints/manifest';
+import { inputSchema, outputSchema } from './endpoints/openapi-schema';
+import { encodeGithubPathValue } from './endpoints/operations';
 import type { GithubContext } from './index';
 import { github } from './index';
 
