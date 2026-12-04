@@ -624,8 +624,8 @@ await corsair.kalshi.api.communications.quotes.list({});
 | `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 500. |
 | `status` | `string` | No | Filter quotes by status |
 | `quote_creator_user_id` | `string` | No | Filter quotes by quote creator user ID |
-| `user_filter` | `self` | No | Omit or leave empty to return all results. Use `self` to filter by the authenticated user. |
-| `rfq_user_filter` | `self` | No | Omit or leave empty to return all results. Use `self` to filter by the authenticated user. |
+| `user_filter` | `self \| ""` | No | Omit or leave empty to return all results. Use `self` to filter by the authenticated user. |
+| `rfq_user_filter` | `self \| ""` | No | Omit or leave empty to return all results. Use `self` to filter by the authenticated user. |
 | `rfq_creator_user_id` | `string` | No | Filter quotes by RFQ creator user ID |
 | `rfq_creator_subtrader_id` | `string` | No | Filter quotes by RFQ creator subtrader ID (FCM members only) |
 | `rfq_id` | `string` | No | Filter quotes by RFQ UUID. Pass the RFQ ID unchanged; malformed IDs return HTTP 400. |
@@ -686,9 +686,9 @@ await corsair.kalshi.api.communications.quotes.list({});
 
 `communications.rfqs.create`
 
-Create RFQ
+Create a request for quotes, which other traders see and can quote on. With replace_existing, Kalshi also closes your older RFQs in the same subaccount
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.kalshi.api.communications.rfqs.create({ market_ticker: 'KXNBAGAME-26DEC06LACMIN-MIN', rest_remainder: true });
@@ -838,7 +838,7 @@ await corsair.kalshi.api.communications.rfqs.list({});
 | `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 100. |
 | `status` | `string` | No | Filter RFQs by status |
 | `creator_user_id` | `string` | No | Filter RFQs by creator user UUID. Use user_filter=self for the authenticated user. |
-| `user_filter` | `self` | No | Omit or leave empty to return all results. Use `self` to filter by the authenticated user. |
+| `user_filter` | `self \| ""` | No | Omit or leave empty to return all results. Use `self` to filter by the authenticated user. |
 
 
 
@@ -1775,7 +1775,7 @@ await corsair.kalshi.api.events.list({});
 | `cursor` | `string` | No | Parameter to specify the pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
 | `with_nested_markets` | `boolean` | No | Parameter to specify if nested markets should be included in the response. When true, each event will include a 'markets' field containing a list of Market objects associated with that event. Historical markets settled before the historical cutoff will not be included. |
 | `with_milestones` | `boolean` | No | If true, includes related milestones as a field alongside events. |
-| `status` | `unopened \| open \| closed \| settled` | No | Filter by event status. Possible values are 'unopened', 'open', 'closed', 'settled'. Leave empty to return events with any status. |
+| `status` | `unopened \| open \| closed \| settled \| ""` | No | Filter by event status. Possible values are 'unopened', 'open', 'closed', 'settled'. Leave empty to return events with any status. |
 | `series_ticker` | `string` | No | Filter by series ticker |
 | `tickers` | `string` | No | Filter by specific event tickers. Comma-separated list of event tickers to retrieve. |
 | `min_close_ts` | `number` | No | Filter events with at least one market with close timestamp greater than this Unix timestamp (in seconds). |
@@ -4092,7 +4092,7 @@ await corsair.kalshi.api.markets.list({});
 | `min_close_ts` | `number` | No | Filter items that close after this Unix timestamp |
 | `min_settled_ts` | `number` | No | Filter items that settled after this Unix timestamp |
 | `max_settled_ts` | `number` | No | Filter items that settled before this Unix timestamp |
-| `status` | `unopened \| open \| paused \| closed \| settled` | No | Filter by market status. Leave empty to return markets with any status. |
+| `status` | `unopened \| open \| paused \| closed \| settled \| ""` | No | Filter by market status. Leave empty to return markets with any status. |
 | `tickers` | `string` | No | Filter by specific market tickers. Comma-separated list of market tickers to retrieve. |
 | `mve_filter` | `only \| exclude` | No | Filter by multivariate events (combos). 'only' returns only multivariate events, 'exclude' excludes multivariate events. |
 
@@ -4915,9 +4915,9 @@ await corsair.kalshi.api.orderGroups.trigger({ order_group_id: '3fa85f64-5717-45
 
 `orderGroups.updateLimit`
 
-Update Order Group Limit
+Change an order group's contract limit. If the group has already reached the new limit, Kalshi triggers it and cancels every resting order in the group
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.kalshi.api.orderGroups.updateLimit({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
@@ -5525,7 +5525,7 @@ await corsair.kalshi.api.orders.queuePositions({});
 
 `portfolio.balance`
 
-Get the account balance and portfolio value; balance_breakdown lists the cash on each exchange shard, and exchange_index narrows it to one
+Get the account balance and portfolio value. exchange_index narrows balance and portfolio value to one exchange shard; balance_breakdown always lists every shard, summed over all subaccounts
 
 **Risk:** `read`
 

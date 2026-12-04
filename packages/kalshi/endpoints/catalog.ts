@@ -475,8 +475,9 @@ export const kalshiEndpointMeta = {
 		description: 'Get Quotes',
 	},
 	'communications.rfqs.create': {
-		riskLevel: 'write',
-		description: 'Create RFQ',
+		riskLevel: 'destructive',
+		description:
+			'Create a request for quotes, which other traders see and can quote on. With replace_existing, Kalshi also closes your older RFQs in the same subaccount',
 	},
 	'communications.rfqs.delete': {
 		riskLevel: 'destructive',
@@ -767,8 +768,9 @@ export const kalshiEndpointMeta = {
 		description: 'Trigger Order Group',
 	},
 	'orderGroups.updateLimit': {
-		riskLevel: 'write',
-		description: 'Update Order Group Limit',
+		riskLevel: 'destructive',
+		description:
+			"Change an order group's contract limit. If the group has already reached the new limit, Kalshi triggers it and cancels every resting order in the group",
 	},
 	'orders.amend': {
 		riskLevel: 'destructive',
@@ -828,7 +830,7 @@ export const kalshiEndpointMeta = {
 	'portfolio.balance': {
 		riskLevel: 'read',
 		description:
-			'Get the account balance and portfolio value; balance_breakdown lists the cash on each exchange shard, and exchange_index narrows it to one',
+			'Get the account balance and portfolio value. exchange_index narrows balance and portfolio value to one exchange shard; balance_breakdown always lists every shard, summed over all subaccounts',
 	},
 	'portfolio.creditHistory': {
 		riskLevel: 'read',

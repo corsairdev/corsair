@@ -48,3 +48,52 @@ export type OrdersCancelInput = In['orders.cancel'];
 export type OrdersCancelResponse = Out['orders.cancel'];
 export type OrdersBatchCreateInput = In['orders.batchCreate'];
 export type OrdersBatchCreateResponse = Out['orders.batchCreate'];
+
+/** 0.1.x's camelCase keys (`ordersCreate`), each the same operation's types. */
+export type LegacyKalshiEndpointInputs = {
+	exchangeStatus: In['exchange.status'];
+	exchangeSchedule: In['exchange.schedule'];
+	marketsList: In['markets.list'];
+	marketsGet: In['markets.get'];
+	marketsOrderbook: In['markets.orderbook'];
+	marketsTrades: In['markets.trades'];
+	marketsCandlesticks: In['markets.candlesticks'];
+	eventsList: In['events.list'];
+	eventsGet: In['events.get'];
+	seriesList: In['series.list'];
+	seriesGet: In['series.get'];
+	portfolioBalance: In['portfolio.balance'];
+	portfolioPositions: In['portfolio.positions'];
+	portfolioFills: In['portfolio.fills'];
+	portfolioSettlements: In['portfolio.settlements'];
+	ordersList: In['orders.list'];
+	ordersGet: In['orders.get'];
+	ordersCreate: In['orders.create'];
+	ordersAmend: In['orders.amend'];
+	ordersCancel: In['orders.cancel'];
+	ordersBatchCreate: In['orders.batchCreate'];
+};
+
+export type LegacyKalshiEndpointOutputs = {
+	exchangeStatus: Out['exchange.status'];
+	exchangeSchedule: Out['exchange.schedule'];
+	marketsList: Out['markets.list'];
+	marketsGet: Out['markets.get'];
+	marketsOrderbook: Out['markets.orderbook'];
+	marketsTrades: Out['markets.trades'];
+	marketsCandlesticks: Out['markets.candlesticks'];
+	eventsList: Out['events.list'];
+	eventsGet: Out['events.get'];
+	seriesList: Out['series.list'];
+	seriesGet: Out['series.get'];
+	portfolioBalance: Out['portfolio.balance'];
+	portfolioPositions: Out['portfolio.positions'];
+	portfolioFills: Out['portfolio.fills'];
+	portfolioSettlements: Out['portfolio.settlements'];
+	ordersList: Out['orders.list'];
+	ordersGet: Out['orders.get'];
+	ordersCreate: Out['orders.create'];
+	ordersAmend: Out['orders.amend'];
+	ordersCancel: Out['orders.cancel'];
+	ordersBatchCreate: Out['orders.batchCreate'];
+};

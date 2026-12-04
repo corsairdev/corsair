@@ -176,7 +176,7 @@ export type KalshiCreateOrderV2RequestInput = {
 	/** Specifies how long the order remains active. Use `good_till_canceled` with `expiration_time` for an order that should rest until a specific expiration time; without `expiration_time`, `good_till_canceled` is a true good-till-canceled order. `GTT` is not a valid API value. */
 	time_in_force: 'fill_or_kill' | 'good_till_canceled' | 'immediate_or_cancel';
 	post_only?: boolean;
-	self_trade_prevention_type?: KalshiJsonValue;
+	self_trade_prevention_type?: KalshiSelfTradePreventionTypeInput;
 	/** If this flag is set to true, the order will be canceled if the order is open and trading on the exchange is paused for any reason. */
 	cancel_order_on_pause?: boolean;
 	/** Specifies whether the order place count should be capped by the member's current position. Orders with reduce_only set to true will be rejected unless time_in_force is immediate_or_cancel. */
@@ -186,7 +186,7 @@ export type KalshiCreateOrderV2RequestInput = {
 	/** The order group this order is part of */
 	order_group_id?: string;
 	/** Exchange shard index. If omitted, auto-routes when ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by ticker. */
-	exchange_index?: KalshiJsonValue;
+	exchange_index?: KalshiExchangeIndexInput;
 };
 
 /** Identifier for an exchange shard. */
@@ -200,6 +200,12 @@ export type KalshiFixedPointCountInput = string;
 
 /** Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. */
 export type KalshiFixedPointDollarsInput = string;
+
+/** Collateral an automatic rebalance leaves behind for resting orders. `none` reserves no collateral for resting orders. `max` reserves the largest single market-side commitment. `sum` reserves the summed margin of every resting order. */
+export type KalshiRestingMarginReservationInput = 'none' | 'max' | 'sum';
+
+/** The self-trade prevention type for orders. `taker_at_cross` cancels the taker order when it would trade against another order from the same user; execution stops and any partial fills already matched are executed. `maker` cancels the resting maker order and continues matching. */
+export type KalshiSelfTradePreventionTypeInput = 'taker_at_cross' | 'maker';
 
 export type KalshiTargetBalanceAllocationInputInput = {
 	/** Exchange index that receives this percentage of sweepable balance */
@@ -218,7 +224,7 @@ export type KalshiTickerPairInput = {
 };
 
 /** Omit or leave empty to return all results. Use `self` to filter by the authenticated user. */
-export type KalshiUserFilterInput = 'self';
+export type KalshiUserFilterInput = 'self' | '';
 
 /** What a weather point market measures over its window, and the unit and allowed range of its thresholds: - `precip_hours`: number of whole hours with at least 0.01 inch of precipitation. Whole hours, 0 to the length of the window. - `precip_total`: total precipitation. Hundredths of an inch, 0 to… */
 export type KalshiWeatherPointVariableInput =
@@ -265,7 +271,7 @@ export type KalshiApiKey = {
 	/** User-provided name for the API key */
 	name?: string | null;
 	/** Signing algorithm of this key, derived from its stored public key. Present for RSA and Ed25519 keys, including existing keys. Omitted when the algorithm is unknown. */
-	key_type?: KalshiJsonValue | null;
+	key_type?: KalshiApiKeyType | null;
 	/** List of scopes granted to this API key. */
 	scopes?: Array<KalshiApiKeyScope> | null;
 	/** If set, the API key is restricted to this single sub-account and may only read and trade on it. Absent/null means the key is unrestricted. */
@@ -321,7 +327,7 @@ export type KalshiBatchCancelOrdersV2Response = {
 		reduced_by?: KalshiFixedPointCount | null;
 		/** Matching engine timestamp at which the cancellation was processed, as Unix epoch milliseconds. Absent when the cancel errored. */
 		ts_ms?: number | null;
-		error?: KalshiJsonValue | null;
+		error?: KalshiErrorResponse | null;
 		[key: string]: unknown;
 	}> | null;
 	[key: string]: unknown;
@@ -341,7 +347,7 @@ export type KalshiBatchCreateOrdersV2Response = {
 		average_fee_paid?: KalshiFixedPointDollars | null;
 		/** Matching engine timestamp at which the order was processed, as Unix epoch milliseconds. Absent when the request errored. */
 		ts_ms?: number | null;
-		error?: KalshiJsonValue | null;
+		error?: KalshiErrorResponse | null;
 		[key: string]: unknown;
 	}> | null;
 	[key: string]: unknown;
@@ -551,7 +557,7 @@ export type KalshiCreateOrderGroupResponse = {
 	order_group_id?: string | null;
 	/** Subaccount number that owns the created order group (0 for primary, 1-63 for subaccounts). */
 	subaccount?: number | null;
-	exchange_index?: KalshiJsonValue | null;
+	exchange_index?: KalshiExchangeIndex | null;
 	[key: string]: unknown;
 };
 
@@ -704,6 +710,16 @@ export type KalshiEndpointTokenCost = {
 	[key: string]: unknown;
 };
 
+export type KalshiErrorResponse = {
+	/** Error code */
+	code?: string | null;
+	/** Human-readable error message */
+	message?: string | null;
+	/** Additional details about the error, if available */
+	details?: string | null;
+	[key: string]: unknown;
+};
+
 export type KalshiEventData = {
 	/** Unique identifier for this event. */
 	event_ticker?: string | null;
@@ -735,7 +751,7 @@ export type KalshiEventData = {
 	fee_type_override?: string | null;
 	/** Fee multiplier override for this event. Paired with fee_type_override. */
 	fee_multiplier_override?: number | null;
-	exchange_index?: KalshiJsonValue | null;
+	exchange_index?: KalshiExchangeIndex | null;
 	[key: string]: unknown;
 };
 
@@ -747,7 +763,7 @@ export type KalshiEventFeeChange = {
 	/** Series ticker for the event */
 	series_ticker?: string | null;
 	/** New fee type override for the event. When null, the event clears any prior override and falls back to the parent series' fee structure. */
-	fee_type_override?: KalshiJsonValue | null;
+	fee_type_override?: KalshiFeeType | null;
 	/** New fee multiplier override for the event. When null, the event clears any prior override and falls back to the parent series' fee multiplier. */
 	fee_multiplier_override?: number | null;
 	/** Timestamp when this fee change is scheduled to take effect */
@@ -860,6 +876,9 @@ export type KalshiFcmFill = {
 	taker_fee_cost?: KalshiFixedPointDollars | null;
 	[key: string]: unknown;
 };
+
+/** Fee type for a series or scheduled fee override. */
+export type KalshiFeeType = string;
 
 export type KalshiFill = {
 	/** Unique identifier for this fill */
@@ -1269,7 +1288,7 @@ export type KalshiGetOrderGroupResponse = {
 	contracts_limit_fp?: KalshiFixedPointCount | null;
 	/** List of order IDs that belong to this order group */
 	orders?: Array<string> | null;
-	exchange_index?: KalshiJsonValue | null;
+	exchange_index?: KalshiExchangeIndex | null;
 	[key: string]: unknown;
 };
 
@@ -1687,7 +1706,7 @@ export type KalshiMarket = {
 	price_ranges?: Array<KalshiPriceRange> | null;
 	/** If true, the market may be removed after determination if there is no activity on it */
 	is_provisional?: boolean | null;
-	exchange_index?: KalshiJsonValue | null;
+	exchange_index?: KalshiExchangeIndex | null;
 	[key: string]: unknown;
 };
 
@@ -1804,7 +1823,7 @@ export type KalshiMultivariateEventCollection = {
 	/** Series associated with the collection. Events produced in the collection will be associated with this series. */
 	series_ticker?: string | null;
 	/** Exchange index inherited from the collection's series. */
-	exchange_index?: KalshiJsonValue | null;
+	exchange_index?: KalshiExchangeIndex | null;
 	/** Title of the collection. */
 	title?: string | null;
 	/** Short description of the collection. */
@@ -1895,7 +1914,7 @@ export type KalshiOrder = {
 	cancel_order_on_pause?: boolean | null;
 	/** Subaccount number (0 for primary, 1-63 for subaccounts). */
 	subaccount_number?: number | null;
-	exchange_index?: KalshiJsonValue | null;
+	exchange_index?: KalshiExchangeIndex | null;
 	[key: string]: unknown;
 };
 
@@ -1906,7 +1925,7 @@ export type KalshiOrderGroup = {
 	contracts_limit_fp?: KalshiFixedPointCount | null;
 	/** Whether auto-cancel is enabled for this order group */
 	is_auto_cancel_enabled?: boolean | null;
-	exchange_index?: KalshiJsonValue | null;
+	exchange_index?: KalshiExchangeIndex | null;
 	[key: string]: unknown;
 };
 
@@ -1976,17 +1995,17 @@ export type KalshiPriceDistribution = {
 
 export type KalshiPriceDistributionHistorical = {
 	/** Price of the first trade during the candlestick period (in dollars). Null if no trades occurred. */
-	open?: KalshiJsonValue | null;
+	open?: KalshiFixedPointDollars | null;
 	/** Lowest trade price during the candlestick period (in dollars). Null if no trades occurred. */
-	low?: KalshiJsonValue | null;
+	low?: KalshiFixedPointDollars | null;
 	/** Highest trade price during the candlestick period (in dollars). Null if no trades occurred. */
-	high?: KalshiJsonValue | null;
+	high?: KalshiFixedPointDollars | null;
 	/** Price of the last trade during the candlestick period (in dollars). Null if no trades occurred. */
-	close?: KalshiJsonValue | null;
+	close?: KalshiFixedPointDollars | null;
 	/** Volume-weighted average price during the candlestick period (in dollars). Null if no trades occurred. */
-	mean?: KalshiJsonValue | null;
+	mean?: KalshiFixedPointDollars | null;
 	/** Close price from the previous candlestick period (in dollars). Null if this is the first candlestick or no prior trade exists. */
-	previous?: KalshiJsonValue | null;
+	previous?: KalshiFixedPointDollars | null;
 	[key: string]: unknown;
 };
 
@@ -2158,7 +2177,7 @@ export type KalshiSeries = {
 	/** Internal product metadata of the series. */
 	product_metadata?: Record<string, KalshiJsonValue> | null;
 	/** FeeType is a string representing the series' fee structure. Fee structures can be found at https://kalshi.com/docs/kalshi-fee-schedule.pdf. 'quadratic' is described by the General Trading Fees Table, 'quadratic_with_maker_fees' is described by the General Trading Fees Table with maker fees… */
-	fee_type?: KalshiJsonValue | null;
+	fee_type?: KalshiFeeType | null;
 	/** FeeMultiplier is a floating point multiplier applied to the fee calculations. */
 	fee_multiplier?: number | null;
 	/** AdditionalProhibitions is a list of additional trading prohibitions for this series. */
@@ -2167,7 +2186,7 @@ export type KalshiSeries = {
 	volume_fp?: KalshiFixedPointCount | null;
 	/** Timestamp of when this series' metadata was last updated. */
 	last_updated_ts?: string | null;
-	exchange_index?: KalshiJsonValue | null;
+	exchange_index?: KalshiExchangeIndex | null;
 	[key: string]: unknown;
 };
 
@@ -2177,7 +2196,7 @@ export type KalshiSeriesFeeChange = {
 	/** Series ticker this fee change applies to */
 	series_ticker?: string | null;
 	/** New fee type for the series */
-	fee_type?: KalshiJsonValue | null;
+	fee_type?: KalshiFeeType | null;
 	/** New fee multiplier for the series */
 	fee_multiplier?: number | null;
 	/** Timestamp when this fee change is scheduled to take effect */
@@ -2589,7 +2608,7 @@ export type KalshiOperationInputs = {
 		/** Whole-contract count for the RFQ. Use contracts_fp for partial contract values; if both are provided, they must match. */
 		contracts?: number;
 		/** Fixed-point number of contracts for the RFQ. Supports partial contracts in 0.01-contract increments; if contracts is also provided, both values must match. */
-		contracts_fp?: KalshiFixedPointCountInput;
+		contracts_fp?: KalshiFixedPointCountInput | null;
 		/** DEPRECATED: The target cost for the RFQ in centi-cents. Use target_cost_dollars instead. */
 		target_cost_centi_cents?: number;
 		/** The target cost for the RFQ in dollars */
@@ -2760,7 +2779,7 @@ export type KalshiOperationInputs = {
 		/** If true, includes related milestones as a field alongside events. */
 		with_milestones?: boolean;
 		/** Filter by event status. Possible values are 'unopened', 'open', 'closed', 'settled'. Leave empty to return events with any status. */
-		status?: 'unopened' | 'open' | 'closed' | 'settled';
+		status?: 'unopened' | 'open' | 'closed' | 'settled' | '';
 		/** Filter by series ticker */
 		series_ticker?: string;
 		/** Filter by specific event tickers. Comma-separated list of event tickers to retrieve. */
@@ -3085,7 +3104,7 @@ export type KalshiOperationInputs = {
 		/** Filter items that settled before this Unix timestamp */
 		max_settled_ts?: number;
 		/** Filter by market status. Leave empty to return markets with any status. */
-		status?: 'unopened' | 'open' | 'paused' | 'closed' | 'settled';
+		status?: 'unopened' | 'open' | 'paused' | 'closed' | 'settled' | '';
 		/** Filter by specific market tickers. Comma-separated list of market tickers to retrieve. */
 		tickers?: string;
 		/** Filter by multivariate events (combos). 'only' returns only multivariate events, 'exclude' excludes multivariate events. */
@@ -3169,9 +3188,9 @@ export type KalshiOperationInputs = {
 		/** Specifies the maximum number of contracts that can be matched within this group over a rolling 15-second window. Whole contracts only. Provide contracts_limit or contracts_limit_fp; if both provided they must match. */
 		contracts_limit?: number;
 		/** String representation of the maximum number of contracts that can be matched within this group over a rolling 15-second window. Provide contracts_limit or contracts_limit_fp; if both provided they must match. */
-		contracts_limit_fp?: KalshiFixedPointCountInput;
+		contracts_limit_fp?: KalshiFixedPointCountInput | null;
 		/** Identifier for an exchange shard. Defaults to 0. */
-		exchange_index?: KalshiJsonValue;
+		exchange_index?: KalshiExchangeIndexInput;
 	};
 	'orderGroups.delete': {
 		/** Order group ID */
@@ -3217,7 +3236,7 @@ export type KalshiOperationInputs = {
 		/** New maximum number of contracts that can be matched within this group over a rolling 15-second window. Whole contracts only. Provide contracts_limit or contracts_limit_fp; if both provided they must match. */
 		contracts_limit?: number;
 		/** String representation of the new maximum number of contracts that can be matched within this group over a rolling 15-second window. Provide contracts_limit or contracts_limit_fp; if both provided they must match. */
-		contracts_limit_fp?: KalshiFixedPointCountInput;
+		contracts_limit_fp?: KalshiFixedPointCountInput | null;
 	};
 	'orders.amend': {
 		/** Order ID */
@@ -3229,7 +3248,7 @@ export type KalshiOperationInputs = {
 		/** Side of the order */
 		side: KalshiBookSideInput;
 		/** New limit price in fixed-point dollars. Omit to keep the resting price. Event markets reject an explicit "0.0000", which requests a price change. */
-		price?: KalshiJsonValue;
+		price?: KalshiFixedPointDollarsInput;
 		/** Updated total/max fillable count for the order. Set this to the order's already filled count plus the desired resting remaining count after the amend. */
 		count: KalshiFixedPointCountInput;
 		/** The original client-specified order ID to be amended */
@@ -3239,7 +3258,7 @@ export type KalshiOperationInputs = {
 		/** New Unix expiration timestamp in seconds. Omit to preserve the current expiry, or use 0 to remove it (good-till-canceled). A nonzero expiry must be in the future. For an expiry-only amendment, omit the price and send the current total quantity to preserve queue position. */
 		expiration_time?: number;
 		/** Exchange shard index. If omitted, auto-routes when ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by ticker. */
-		exchange_index?: KalshiJsonValue;
+		exchange_index?: KalshiExchangeIndexInput;
 	};
 	'orders.batchCancel': {
 		/** An array of orders to cancel, each optionally specifying a subaccount. */
@@ -3249,7 +3268,7 @@ export type KalshiOperationInputs = {
 			/** Optional subaccount number to use for this cancellation (0 for primary, 1-63 for subaccounts). Subaccount-restricted API keys must omit this field or pass their locked subaccount. */
 			subaccount?: number;
 			/** Exchange shard index. If omitted, auto-routes when market_ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing. The market_ticker field is required for auto-routing. */
-			exchange_index?: KalshiJsonValue;
+			exchange_index?: KalshiExchangeIndexInput;
 			/** Market ticker. Required for auto-routing when exchange_index is omitted or -1. */
 			market_ticker?: string;
 		}>;
@@ -3288,7 +3307,7 @@ export type KalshiOperationInputs = {
 			| 'good_till_canceled'
 			| 'immediate_or_cancel';
 		post_only?: boolean;
-		self_trade_prevention_type?: KalshiJsonValue;
+		self_trade_prevention_type?: KalshiSelfTradePreventionTypeInput;
 		/** If this flag is set to true, the order will be canceled if the order is open and trading on the exchange is paused for any reason. */
 		cancel_order_on_pause?: boolean;
 		/** Specifies whether the order place count should be capped by the member's current position. Orders with reduce_only set to true will be rejected unless time_in_force is immediate_or_cancel. */
@@ -3298,7 +3317,7 @@ export type KalshiOperationInputs = {
 		/** The order group this order is part of */
 		order_group_id?: string;
 		/** Exchange shard index. If omitted, auto-routes when ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by ticker. */
-		exchange_index?: KalshiJsonValue;
+		exchange_index?: KalshiExchangeIndexInput;
 	};
 	'orders.decrease': {
 		/** Order ID */
@@ -3306,11 +3325,11 @@ export type KalshiOperationInputs = {
 		/** Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. */
 		subaccount?: number;
 		/** String representation of the number of contracts to reduce by. Exactly one of `reduce_by` or `reduce_to` must be provided. */
-		reduce_by?: KalshiFixedPointCountInput;
+		reduce_by?: KalshiFixedPointCountInput | null;
 		/** String representation of the number of contracts to reduce to. Exactly one of `reduce_by` or `reduce_to` must be provided. */
-		reduce_to?: KalshiFixedPointCountInput;
+		reduce_to?: KalshiFixedPointCountInput | null;
 		/** Exchange shard index. If omitted, auto-routes when market_ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by market ticker. */
-		exchange_index?: KalshiJsonValue;
+		exchange_index?: KalshiExchangeIndexInput;
 		/** Market ticker used for auto-routing when exchange_index is omitted or -1. */
 		market_ticker?: string;
 	};
@@ -3430,7 +3449,7 @@ export type KalshiOperationInputs = {
 	'portfolio.subaccounts.balances': Record<string, never>;
 	'portfolio.subaccounts.create': {
 		/** Identifier for an exchange shard. Defaults to 0 if unspecified. */
-		exchange_index?: KalshiJsonValue;
+		exchange_index?: KalshiExchangeIndexInput;
 	};
 	'portfolio.subaccounts.getNetting': Record<string, never>;
 	'portfolio.subaccounts.listTransfers': {
@@ -3449,7 +3468,7 @@ export type KalshiOperationInputs = {
 		/** Amount to transfer in cents. */
 		amount_cents: number;
 		/** Identifier for an exchange shard. Defaults to 0 if unspecified. */
-		exchange_index?: KalshiJsonValue;
+		exchange_index?: KalshiExchangeIndexInput;
 	};
 	'portfolio.subaccounts.updateNetting': {
 		/** Subaccount number (0 for primary, 1-63 for subaccounts). */
@@ -3461,7 +3480,7 @@ export type KalshiOperationInputs = {
 	'portfolio.targetAllocation.set': {
 		allocations: Array<KalshiTargetBalanceAllocationInputInput>;
 		/** Defaults to `sum` when omitted. */
-		resting_margin_reservation?: KalshiJsonValue;
+		resting_margin_reservation?: KalshiRestingMarginReservationInput;
 	};
 	'portfolio.transfers.create': {
 		/** Client ID for duplicate prevention. Reuse only to retry the same request: if a transfer from the same source exchange instance and shard was already accepted with this ID, the request returns 409 and creates no new transfer. The returned transfer_id is always generated by Kalshi. Only supported… */

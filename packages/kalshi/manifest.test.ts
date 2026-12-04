@@ -196,6 +196,19 @@ describe('schemas', () => {
 		).toBe(true);
 	});
 
+	it('accepts an empty status filter and refuses an empty required list', () => {
+		expect(
+			getKalshiInputSchema('markets.list').safeParse({ status: '' }).success,
+		).toBe(true);
+		expect(
+			getKalshiInputSchema('events.list').safeParse({ status: '' }).success,
+		).toBe(true);
+		expect(
+			getKalshiInputSchema('liveData.batch').safeParse({ milestone_ids: [] })
+				.success,
+		).toBe(false);
+	});
+
 	it('routes path, query and body fields', () => {
 		const where = (id: string) =>
 			Object.fromEntries(
@@ -233,6 +246,8 @@ describe('risk levels', () => {
 			'communications.rfqs.quotes.accept',
 			'apiKeys.create',
 			'apiKeys.delete',
+			'communications.rfqs.create',
+			'orderGroups.updateLimit',
 		]) {
 			expect(meta(id).riskLevel).toBe('destructive');
 		}

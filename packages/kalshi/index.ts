@@ -27,6 +27,16 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { KalshiSchema } from './schema';
 
+async function tryGetStoredKey(
+	read: () => Promise<string | null | undefined>,
+): Promise<string | null> {
+	try {
+		return (await read()) ?? null;
+	} catch {
+		return null;
+	}
+}
+
 export type KalshiPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Kalshi API key ID (a UUID). */
@@ -157,10 +167,11 @@ export function kalshi<const T extends KalshiPluginOptions>(
 
 			if (ctx.authType === 'api_key') {
 				// A store with no key for this account throws rather than
-				// answering null; either way the call is unsigned below.
+				// answering null (without a database the key store throws as
+				// soon as it's read); either way the call is unsigned below.
 				const [keyId, privateKey] = await Promise.all([
-					ctx.keys.get_api_key().catch(() => null),
-					ctx.keys.get_private_key().catch(() => null),
+					tryGetStoredKey(() => ctx.keys.get_api_key()),
+					tryGetStoredKey(() => ctx.keys.get_private_key()),
 				]);
 				if (keyId && privateKey) {
 					return serializeKalshiCredentials({

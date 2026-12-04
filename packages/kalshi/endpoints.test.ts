@@ -261,6 +261,34 @@ describe('shard funding', () => {
 	});
 });
 
+describe('fcm', () => {
+	it('moves a position between FCM subtraders with the body fields as sent', async () => {
+		mockRequest.mockResolvedValue({ position_transfer_id: 'pt-1' });
+		const input = {
+			source_subtrader_id: 'acct_trader1',
+			target_subtrader_id: 'acct_error_fix1',
+			market_ticker: MARKET,
+			position_centicount: -500,
+			price_centicents: 5600,
+		};
+		const out = await createKalshiOperation('fcm.positions.transfer')(
+			ctx(),
+			input,
+		);
+		expect(out).toEqual({ position_transfer_id: 'pt-1' });
+		const { options } = call();
+		expect(options.method).toBe('POST');
+		expect(options.url).toBe('/fcm/positions/transfers');
+		expect(options.body).toEqual(input);
+		await expect(
+			createKalshiOperation('fcm.positions.transfer')(ctx(), {
+				...input,
+				price_centicents: 10001,
+			}),
+		).rejects.toThrow(/price_centicents/);
+	});
+});
+
 describe('auth', () => {
 	it('reads market data without a key, unsigned', async () => {
 		mockRequest.mockResolvedValue({ markets: [], cursor: '' });

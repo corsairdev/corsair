@@ -1,4 +1,8 @@
 import type { z } from 'zod';
+import type {
+	LegacyKalshiEndpointInputs,
+	LegacyKalshiEndpointOutputs,
+} from './legacy-types';
 import { kalshiInputSchemas, kalshiOutputSchemas } from './openapi-schema';
 import type {
 	KalshiOperationInputs,
@@ -8,8 +12,12 @@ import type {
 // Inputs and outputs of every operation, keyed by its Corsair name
 // (`pulls.reviews.create`, `issues.list`).
 
-export type KalshiEndpointInputs = KalshiOperationInputs;
-export type KalshiEndpointOutputs = KalshiOperationOutputs;
+// The camelCase keys 0.1.x used (`ordersCreate`) are kept next to the
+// operation ids, so `KalshiEndpointInputs['ordersCreate']` still compiles.
+export type KalshiEndpointInputs = KalshiOperationInputs &
+	LegacyKalshiEndpointInputs;
+export type KalshiEndpointOutputs = KalshiOperationOutputs &
+	LegacyKalshiEndpointOutputs;
 
 export type {
 	KalshiJsonValue,
@@ -24,11 +32,11 @@ export type {
 // getters Object.defineProperty adds. schema.test.ts checks every id is present.
 export const KalshiEndpointInputSchemas =
 	kalshiInputSchemas as unknown as Readonly<
-		Record<keyof KalshiEndpointInputs, z.ZodType>
+		Record<keyof KalshiOperationInputs, z.ZodType>
 	>;
 
 export const KalshiEndpointOutputSchemas =
 	// `unknown` because TypeScript can't see the getters Object.defineProperty adds (see above).
 	kalshiOutputSchemas as unknown as Readonly<
-		Record<keyof KalshiEndpointOutputs, z.ZodType>
+		Record<keyof KalshiOperationOutputs, z.ZodType>
 	>;
