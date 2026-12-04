@@ -119,14 +119,23 @@ export type MagicpatternsTextResult = {
 //   which catches values with no recognisable shape (a path, a name);
 // - patterns catch what has a shape: the rules of core's redactText, which
 //   plugins can't import, plus `mp_` keys.
-// The part before `?`/`#` is bounded, so text with many `https://` starts and
-// no `?` costs at most 2,048 steps per start instead of rescanning the rest.
-// The query is not bounded: once `?` is found it is matched in one pass, and
-// all of it is replaced, however long.
-const URL_QUERY = /\b(https?:\/\/[^\s?#"'<>]{1,2048})[?#][^\s"'<>]*/gi;
+// Text is cut into chunks at whitespace, quotes and angle brackets, and each
+// chunk is read once: links and addresses can't span those characters, and no
+// pattern is retried over the rest of the text, so redaction stays linear.
+const CHUNK = /[^\s"'<>]+/g;
+const URL_START = /https?:\/\//i;
+
+/** `https://x.com/a?sig=1` -> `https://x.com/a?[redacted]`; the whole query goes. */
+function redactUrlQuery(chunk: string): string {
+	const start = chunk.search(URL_START);
+	if (start === -1) return chunk;
+	const query = chunk.slice(start).search(/[?#]/);
+	if (query === -1) return chunk;
+	return `${chunk.slice(0, start + query)}?[redacted]`;
+}
+
 // Each part is bounded (RFC 5321 limits: 64-character local part, 63-character
-// labels), so a long run of letters with no `@` costs at most 64 steps per
-// position instead of backtracking over the whole run.
+// labels), so a long chunk with an `@` costs at most 64 steps per position.
 const EMAIL =
 	/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,63}/g;
 const NAMED_SECRET =
@@ -174,8 +183,13 @@ export function redactProviderText(
 		}
 	}
 	return redacted
-		.replace(URL_QUERY, '$1?[redacted]')
-		.replace(EMAIL, '[email]')
+		.replace(CHUNK, (chunk) => {
+			const linkless = redactUrlQuery(chunk);
+			// Only a chunk with an `@` can hold an address.
+			return linkless.includes('@')
+				? linkless.replace(EMAIL, '[email]')
+				: linkless;
+		})
 		.replace(
 			NAMED_SECRET,
 			(_match, name?: string, scheme?: string) =>
