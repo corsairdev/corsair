@@ -28,11 +28,14 @@ export class PostHogAPIError extends Error {
 		super(message, options);
 		this.name = 'PostHogAPIError';
 
-		if (options?.cause instanceof ApiError) {
-			this.status = options.cause.status;
-			this.statusText = options.cause.statusText;
-			this.body = options.cause.body;
-			this.retryAfter = options.cause.retryAfter;
+		// A PostHogAPIError that wraps another one (the current-project lookup
+		// does) keeps its HTTP status, so the 429 and 5xx handlers still match.
+		const cause = options?.cause;
+		if (cause instanceof ApiError || cause instanceof PostHogAPIError) {
+			this.status = cause.status;
+			this.statusText = cause.statusText;
+			this.body = cause.body;
+			this.retryAfter = cause.retryAfter;
 		}
 	}
 }

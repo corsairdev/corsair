@@ -1,3 +1,4 @@
+import { ApiError } from 'corsair/http';
 import {
 	CAPTURE_PROJECT_ID_REQUIRED_MESSAGE,
 	canCallPrivateApi,
@@ -13,6 +14,7 @@ import {
 	resolveCaptureTarget,
 	WRITE_PROJECT_ID_REQUIRED_MESSAGE,
 } from './client';
+import { errorHandlers } from './error-handlers';
 
 jest.mock('corsair/core', () => ({
 	logEventFromContext: jest.fn(async () => null),
@@ -327,7 +329,54 @@ describe('PostHog current project for an OAuth token without a project id', () =
 			PROJECT_ID_REQUIRED_MESSAGE,
 		);
 		expect((error as PostHogAPIError).code).toBe('project_id');
+		expect((error as PostHogAPIError).status).toBe(403);
 		expect(paths(calls)).toEqual(['us.posthog.com/api/users/@me/']);
+	});
+
+	it('keeps the status of a failed lookup, so a 5xx read is retried', async () => {
+		mockFetch(() => ({ status: 503, body: { detail: 'unavailable' } }));
+		const error = (await makePostHogApiRequest(
+			{ key: PHA },
+			'/api/projects/{project_id}/',
+		).catch((e: unknown) => e)) as PostHogAPIError;
+		expect(error.message).toBe(PROJECT_ID_REQUIRED_MESSAGE);
+		expect(error.status).toBe(503);
+		expect(error.body).toEqual({ detail: 'unavailable' });
+		expect(errorHandlers.SERVER_ERROR.match(error)).toBe(true);
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(error, {
+				operation: 'projects.get',
+			} as never),
+		).resolves.toMatchObject({ maxRetries: 2 });
+	});
+
+	it('keeps retryAfter when one PostHog error wraps another', () => {
+		const apiError = new ApiError(
+			{ method: 'GET', url: '/api/users/@me/' },
+			{
+				url: 'https://us.posthog.com/api/users/@me/',
+				ok: false,
+				status: 429,
+				statusText: 'Too Many Requests',
+				body: { detail: 'slow down' },
+			},
+			'Too Many Requests',
+			{ retryAfter: 2000 },
+		);
+		const inner = new PostHogAPIError(apiError.message, '429', {
+			cause: apiError,
+		});
+		const outer = new PostHogAPIError(
+			PROJECT_ID_REQUIRED_MESSAGE,
+			'project_id',
+			{
+				cause: inner,
+			},
+		);
+		expect(outer.status).toBe(429);
+		expect(outer.retryAfter).toBe(2000);
+		expect(outer.message).toBe(PROJECT_ID_REQUIRED_MESSAGE);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(outer)).toBe(true);
 	});
 
 	it('gives the usual project id error when PostHog names no current project', async () => {
