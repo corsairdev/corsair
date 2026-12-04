@@ -496,13 +496,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
-/** The records in a page (`data`), a `{ data }` result, or a bare array. */
+/** Keys a page or result keeps its records under; else the body is the record. */
+const RECORD_KEYS = ['data'];
+
+/** The records in a page, a wrapped result, a bare array or a bare record. */
 export function recordsOf(body: unknown): Record<string, unknown>[] {
 	if (Array.isArray(body)) return body.filter(isRecord);
 	if (!isRecord(body)) return [];
-	const data = 'data' in body ? body['data'] : body;
-	const list = Array.isArray(data) ? data : [data];
-	return list.filter(isRecord);
+	for (const key of RECORD_KEYS) {
+		if (!(key in body)) continue;
+		const data = body[key];
+		return (Array.isArray(data) ? data : [data]).filter(isRecord);
+	}
+	return [body];
 }
 
 async function saveRecords(

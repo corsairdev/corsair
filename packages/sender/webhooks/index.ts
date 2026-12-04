@@ -149,18 +149,31 @@ export function matchSenderWebhook(request: RawWebhookRequest): boolean {
 /**
  * `X-Sender-Hmac-Sha256` must be the lowercase hex HMAC-SHA256 of the raw
  * body, keyed with the signing secret as UTF-8. Compared in constant time.
+ *
+ * After "Rotate secret", Sender may sign with the old secret for up to 10
+ * minutes. For that window, store both separated by a comma
+ * (`<new>,<old>`) and drop the old one afterwards: a delivery signed with
+ * either is accepted.
  */
 export function verifySenderSignature(
 	request: Pick<WebhookRequest<unknown>, 'headers' | 'rawBody'>,
 	secret: string,
 ): boolean {
 	const supplied = header(request.headers, 'x-sender-hmac-sha256')?.trim();
-	if (!supplied || request.rawBody === undefined || !secret) return false;
+	if (!supplied || request.rawBody === undefined) return false;
 	if (!/^[a-f0-9]{64}$/i.test(supplied)) return false;
-	const expected = createHmac('sha256', secret)
-		.update(request.rawBody, 'utf8')
-		.digest();
-	return timingSafeEqual(Buffer.from(supplied, 'hex'), expected);
+	const given = Buffer.from(supplied, 'hex');
+	const rawBody = request.rawBody;
+	return secret
+		.split(',')
+		.map((part) => part.trim())
+		.filter(Boolean)
+		.some((key) =>
+			timingSafeEqual(
+				given,
+				createHmac('sha256', key).update(rawBody, 'utf8').digest(),
+			),
+		);
 }
 
 function webhookFor<T extends SenderWebhookTopic>(

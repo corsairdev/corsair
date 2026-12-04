@@ -581,7 +581,7 @@ export const senderEndpointMeta = {
 	),
 	'workflows.get': read('Get a workflow with its report.'),
 	'workflows.steps': read(
-		"Get a workflow's steps (trigger, delays, emails, conditions) as a tree, a batch at a time.",
+		"Get a workflow's steps (trigger, delays, emails, conditions), each with its parent_id, a batch at a time: pass next_batch as batch_no for the next one.",
 	),
 	'workflows.statistics': read(
 		"Get a workflow's sent, open, click, unsubscribe and bounce totals and rates.",

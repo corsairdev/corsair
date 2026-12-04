@@ -11,7 +11,7 @@ jest.mock('corsair/core', () => ({
  * Live suite against the real Sender API. Needs SENDER_API_KEY (Settings >
  * API access tokens); skips without it. Reads everything, then writes only
  * records it creates (named corsair-plugin-test) and deletes them again.
- * It sends no email: subscribers it adds are pranay+sender-test@corsair.dev
+ * It sends no email: the subscriber it adds is pranay+sender-test-<time>@corsair.dev
  * with automations off, and nothing is sent or scheduled.
  * Run: SENDER_API_KEY=... npx jest api.test.ts
  */
@@ -22,7 +22,8 @@ if (!key) {
 }
 
 const ctx = { key } as unknown as SenderContext;
-const TEST_EMAIL = 'pranay+sender-test@corsair.dev';
+// A new address each run, so the suite only ever changes a subscriber it made.
+const TEST_EMAIL = `pranay+sender-test-${Date.now()}@corsair.dev`;
 
 live('sender live', () => {
 	it('reads every list', async () => {
@@ -46,6 +47,7 @@ live('sender live', () => {
 			title: 'corsair-plugin-test',
 		});
 		const groupId = String(group.data?.id);
+		let subscriberMade = false;
 		try {
 			await endpoints.groupsGet(ctx, { id: groupId });
 			await endpoints.groupsUpdate(ctx, {
@@ -59,6 +61,7 @@ live('sender live', () => {
 				trigger_automation: false,
 			});
 			expect(created.success).not.toBe(false);
+			subscriberMade = true;
 			await endpoints.subscribersGet(ctx, { subscriber: TEST_EMAIL });
 			await endpoints.subscribersUpdate(ctx, {
 				subscriber: TEST_EMAIL,
@@ -71,8 +74,10 @@ live('sender live', () => {
 				subscribers: [TEST_EMAIL],
 				trigger_automation: false,
 			});
-			await endpoints.subscribersDelete(ctx, { subscribers: [TEST_EMAIL] });
 		} finally {
+			if (subscriberMade) {
+				await endpoints.subscribersDelete(ctx, { subscribers: [TEST_EMAIL] });
+			}
 			await endpoints.groupsDelete(ctx, { id: groupId });
 		}
 	});

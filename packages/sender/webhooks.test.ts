@@ -61,6 +61,24 @@ describe('sender webhooks', () => {
 		).toBe(true);
 	});
 
+	it('accepts the old or new secret during a rotation', () => {
+		const body = SUBSCRIBER;
+		const both = `whsec_new, ${SECRET}`;
+		expect(verifySenderSignature(delivery(body), both)).toBe(true);
+		expect(
+			verifySenderSignature(
+				delivery(body, undefined, sign(body, 'whsec_new')),
+				both,
+			),
+		).toBe(true);
+		expect(
+			verifySenderSignature(
+				delivery(body, undefined, sign(body, 'whsec_other')),
+				both,
+			),
+		).toBe(false);
+	});
+
 	it('refuses a wrong, missing or malformed signature', () => {
 		const body = SUBSCRIBER;
 		expect(
