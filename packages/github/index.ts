@@ -11,6 +11,7 @@ import type {
 	PluginPermissionsConfig,
 	RawWebhookRequest,
 	RequiredPluginEndpointMeta,
+	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
@@ -28,6 +29,11 @@ import {
 	UsersEndpoints,
 	WorkflowsEndpoints,
 } from './endpoints';
+import {
+	githubGeneratedEndpointMeta,
+	githubGeneratedEndpointSchemas,
+	githubGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import {
 	GithubEndpointInputSchemas,
 	GithubEndpointOutputSchemas,
@@ -618,7 +624,9 @@ export type GithubWebhooks = {
 
 export type GithubBoundWebhooks = BindWebhooks<GithubWebhooks>;
 
-const githubEndpointsNested = {
+// The plugin's first 53 operations: camelCase inputs and outputs, results
+// kept in the plugin's tables.
+const githubLegacyEndpointsNested = {
 	issues: {
 		list: IssuesEndpoints.list,
 		get: IssuesEndpoints.get,
@@ -696,7 +704,22 @@ const githubEndpointsNested = {
 	},
 } as const;
 
-export const githubEndpointSchemas = {
+// Every other route of GitHub's REST API, generated from its OpenAPI
+// description (endpoints/generated). These take and return GitHub's own field
+// names. A route the hand-written operations cover is not generated again.
+const generated = githubGeneratedEndpointsNested;
+const legacy = githubLegacyEndpointsNested;
+const githubEndpointsNested = {
+	...generated,
+	...legacy,
+	issues: { ...generated.issues, ...legacy.issues },
+	pullRequests: { ...generated.pullRequests, ...legacy.pullRequests },
+	repositories: { ...generated.repositories, ...legacy.repositories },
+	users: { ...generated.users, ...legacy.users },
+	search: { ...generated.search, ...legacy.search },
+} as const;
+
+const githubLegacyEndpointSchemas = {
 	'issues.list': {
 		input: GithubEndpointInputSchemas.issuesList,
 		output: GithubEndpointOutputSchemas.issuesList,
@@ -910,6 +933,11 @@ export const githubEndpointSchemas = {
 		output: GithubEndpointOutputSchemas.searchUsers,
 	},
 } as const;
+
+export const githubEndpointSchemas = {
+	...githubGeneratedEndpointSchemas,
+	...githubLegacyEndpointSchemas,
+} satisfies RequiredPluginEndpointSchemas<typeof githubEndpointsNested>;
 
 const githubWebhooksNested = {
 	// Pull Requests
@@ -1615,7 +1643,7 @@ const defaultAuthType = 'api_key' as const;
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  * Keys are validated against the endpoint tree — invalid paths are type errors.
  */
-const githubEndpointMeta = {
+const githubLegacyEndpointMeta = {
 	'issues.list': {
 		riskLevel: 'read',
 		description:
@@ -1827,6 +1855,11 @@ const githubEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Search GitHub users and organizations',
 	},
+} as const;
+
+const githubEndpointMeta = {
+	...githubGeneratedEndpointMeta,
+	...githubLegacyEndpointMeta,
 } satisfies RequiredPluginEndpointMeta<typeof githubEndpointsNested>;
 
 export type GithubPluginOptions = {
