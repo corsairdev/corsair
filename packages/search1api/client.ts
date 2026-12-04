@@ -101,15 +101,12 @@ export async function makeSearch1APIRequest<T>(
 		return await request<T>(buildConfig(apiKey), requestOptions);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			const detail = errorDetail(error.body);
-			const hasMessage =
-				Boolean(error.message) && error.message !== '[object Object]';
-			// Core already puts the provider's reason after the status word.
-			const message = hasMessage
-				? detail && !error.message.includes(detail)
-					? `${error.message}: ${detail}`
-					: error.message
-				: detail || 'Search1API request failed';
+			// Core already puts the provider's reason after the status word,
+			// redacted. The raw body stays on `body`, out of the message.
+			const message =
+				error.message && error.message !== '[object Object]'
+					? error.message
+					: 'Search1API request failed';
 			throw new Search1APIError(message, {
 				cause: error,
 				body: error.body,

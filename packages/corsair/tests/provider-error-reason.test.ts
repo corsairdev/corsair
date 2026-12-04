@@ -278,6 +278,30 @@ describe("the call's own credentials are cut from the reason", () => {
 			{},
 			'password pw-secret expired',
 		],
+		[
+			'a short Basic password, cut where it stands alone',
+			{ USERNAME: 'acct', PASSWORD: 'h7q' },
+			{},
+			'Credential h7q was rejected',
+		],
+		[
+			'a cookie value',
+			{ HEADERS: { Cookie: 'sid=opaque-sid-value; theme=dark' } },
+			{},
+			'Session opaque-sid-value expired',
+		],
+		[
+			'a key written into the path',
+			{},
+			{ url: '/me?api_key=path-key-value' },
+			'path-key-value is not a valid key',
+		],
+		[
+			'every value of a repeated query key',
+			{},
+			{ query: { api_key: ['first-key-one', 'second-key-two'] } },
+			'second-key-two is not a valid key',
+		],
 	])('%s', async (_name, configExtra, optionsExtra, said) => {
 		respondWith(401, { message: said }, 'Unauthorized');
 		let caught: ApiError | undefined;
@@ -298,9 +322,28 @@ describe("the call's own credentials are cut from the reason", () => {
 			'k3y-value',
 			'qs-secret',
 			'pw-secret',
+			'h7q',
+			'opaque-sid-value',
+			'path-key-value',
+			'second-key-two',
 		]) {
 			expect(caught?.message).not.toContain(secret);
 		}
+	});
+});
+
+describe('redaction cost', () => {
+	it('stays linear on a long run of short words with no digit', () => {
+		const started = Date.now();
+		const reason = providerReason({ message: 'a-'.repeat(200_000) });
+		expect(Date.now() - started).toBeLessThan(1000);
+		expect(reason?.length).toBeLessThanOrEqual(300);
+	});
+
+	it('still redacts a long key-like run', () => {
+		expect(providerReason({ message: `key ${'Ab1'.repeat(12)} is bad` })).toBe(
+			'key [redacted] is bad',
+		);
 	});
 });
 

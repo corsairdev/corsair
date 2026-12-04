@@ -39,14 +39,35 @@ const asCode = (value: unknown): string | undefined =>
  * One line, cut to `max` characters, with the call's own credentials, email
  * addresses and key-shaped values replaced.
  */
+// Redaction runs on at most this much text: far more than a reason keeps, so
+// the cut never reaches what is shown, and a huge error body can't stall the
+// pattern scans.
+const MAX_SCANNED = 4000;
+
+// Shorter credentials are cut only where they stand alone, so a three-letter
+// password doesn't punch holes in the words around it.
+const SHORT_SECRET = 6;
+const escapeRegExp = (text: string) =>
+	text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export function cleanReason(
 	text: string,
 	max = MAX_REASON_LENGTH,
 	knownSecrets: readonly string[] = [],
 ): string {
-	let line = text;
+	let line = text.slice(0, MAX_SCANNED);
 	for (const secret of knownSecrets) {
-		line = line.split(secret).join('[redacted]');
+		if (!secret) continue;
+		line =
+			secret.length >= SHORT_SECRET
+				? line.split(secret).join('[redacted]')
+				: line.replace(
+						new RegExp(
+							`(?<![A-Za-z0-9])${escapeRegExp(secret)}(?![A-Za-z0-9])`,
+							'g',
+						),
+						'[redacted]',
+					);
 	}
 	line = redactText(line).replace(/\s+/g, ' ').trim();
 	return line.length > max ? `${line.slice(0, max - 1)}…` : line;

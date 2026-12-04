@@ -12,6 +12,42 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+describe('summarizeForLog: one-word text and links', () => {
+	it('summarises one-word free text, keeps ids and choices', () => {
+		expect(
+			summarizeForLog({
+				title: 'Confidential',
+				body: 'HIV-positive',
+				name: 'Jane',
+				status: 'open',
+				type: 'basketball_game',
+				owner: 'corsairdev',
+				order_id: 'o-123',
+				ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+				tag: 'bug',
+				word: 'Pending',
+			}),
+		).toEqual({
+			title: '<text, 12 chars>',
+			body: '<text, 12 chars>',
+			name: '<text, 4 chars>',
+			status: 'open',
+			type: 'basketball_game',
+			owner: 'corsairdev',
+			order_id: 'o-123',
+			ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+			tag: 'bug',
+			word: '<text, 7 chars>',
+		});
+	});
+
+	it("redacts a short signed link's query", () => {
+		expect(
+			summarizeForLog({ url: 'https://cdn.example/a?sig=short-secret' }),
+		).toEqual({ url: 'https://cdn.example/a?[redacted]' });
+	});
+});
+
 describe('summarizeForLog', () => {
 	it('keeps owner/repo and numbers of an issue create, hides title and body', () => {
 		const summary = summarizeForLog({
@@ -59,7 +95,7 @@ describe('summarizeForLog', () => {
 			clientSecret: '<redacted>',
 			id: 'cus_123',
 			opaque: '<redacted>',
-			'<email>': 'value',
+			'<email>': '<text, 5 chars>',
 		});
 	});
 

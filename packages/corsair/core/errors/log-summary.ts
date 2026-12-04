@@ -24,19 +24,43 @@ const isBinary = (value: object): number | undefined => {
 	return undefined;
 };
 
-const summarizeString = (value: string): string => {
+// Fields that hold what a person wrote: summarised even when the value is one
+// word ("Confidential" as a title is the customer's text, not an id).
+const FREE_TEXT_KEY =
+	/^(title|body|text|content|contents|message|messages|description|note|notes|comment|comments|subject|summary|prompt|query|q|search|caption|bio|reason|html|markdown|answer|question|instructions|value|data)$/i;
+
+// A plain word is kept only under a key that names an id or a choice from a
+// list (`status: "open"`, `type: "basketball_game"`); elsewhere a word
+// without a digit or separator reads as text.
+const IDENTIFIER_KEY =
+	/(^|_|[a-z])(id|ids|Id|Ids|slug|ticker|tickers|owner|repo|repository|handle|username|status|state|type|kind|side|mode|format|locale|language|currency|country|region|environment|env|method|sort|order|direction|scope|role|plan|tier|category|channel|event|source|destination|field|unit|interval|period|labels?|assignees?|reviewers?|tags?|topics?|users?|members?|teams?|login|branch|ref)$/;
+
+const PLAIN_WORD = /^[\p{L}\p{M}']+$/u;
+
+const summarizeString = (value: string, key: string | undefined): string => {
 	if (value.length > MAX_KEPT_STRING || /\s/.test(value)) {
 		return `<text, ${value.length} chars>`;
 	}
 	if (containsEmail(value)) return '<email>';
 	if (looksLikeSecret(value)) return '<redacted>';
-	return value;
+	if (key !== undefined && FREE_TEXT_KEY.test(key)) {
+		return `<text, ${value.length} chars>`;
+	}
+	if (
+		PLAIN_WORD.test(value) &&
+		!(key !== undefined && IDENTIFIER_KEY.test(key))
+	) {
+		return `<text, ${value.length} chars>`;
+	}
+	// A signed link's query (`?sig=…`) or a key inside an id-like string.
+	return redactText(value);
 };
 
 function summarize(
 	value: unknown,
 	depth: number,
 	seen: WeakSet<object>,
+	key?: string,
 ): unknown {
 	if (value === null || value === undefined) return value;
 	switch (typeof value) {
@@ -46,7 +70,7 @@ function summarize(
 		case 'bigint':
 			return value.toString();
 		case 'string':
-			return summarizeString(value);
+			return summarizeString(value, key);
 		case 'function':
 			return '<function>';
 		case 'symbol':
@@ -66,7 +90,7 @@ function summarize(
 		seen.add(object);
 		const items = object
 			.slice(0, MAX_ARRAY_ITEMS)
-			.map((item) => summarize(item, depth + 1, seen));
+			.map((item) => summarize(item, depth + 1, seen, key));
 		if (object.length > MAX_ARRAY_ITEMS) {
 			items.push(`<+${object.length - MAX_ARRAY_ITEMS} more>`);
 		}
@@ -84,7 +108,7 @@ function summarize(
 		out[safeKey] =
 			SENSITIVE_KEY.test(key) && item !== null && item !== undefined
 				? '<redacted>'
-				: summarize(item, depth + 1, seen);
+				: summarize(item, depth + 1, seen, key);
 	}
 	if (entries.length > MAX_KEYS) {
 		out['<more>'] = `<+${entries.length - MAX_KEYS} keys>`;
@@ -95,8 +119,12 @@ function summarize(
 
 /**
  * A copy of an operation's input that is safe to log. Numbers, booleans, null
- * and short strings without spaces (ids, slugs, `owner/repo`) are kept. Longer
- * or spaced text becomes `<text, N chars>`, an address `<email>`, a key-shaped
+ * and short strings without spaces that read as ids (`owner/repo`, a slug, a
+ * ticker, something with a digit or separator, or a plain word under a key
+ * that names an id or a choice such as `status`) are kept, with any URL query
+ * redacted. Longer or spaced text, a field that holds what a person wrote
+ * (`title`, `body`, `message`, ...) and a plain word elsewhere become
+ * `<text, N chars>`; an address `<email>`, a key-shaped
  * value or one under a key named like a credential `<redacted>`, bytes
  * `<binary, N bytes>`. Arrays keep their first 10 items; nesting stops at 4
  * levels.

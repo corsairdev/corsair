@@ -319,27 +319,34 @@ const getResponseBody = async (
 
 const CREDENTIAL_HEADER =
 	/authorization|api[-_]?key|token|secret|password|cookie/i;
-const MIN_SECRET_LENGTH = 6;
 
 /**
- * The credentials this call sent: values of auth-like headers (and the part
- * after a `Bearer`/`Basic`/`Token` scheme, with a Basic password decoded) and
- * of key-like query parameters. Some providers quote the key back in their
- * error text; these are cut from the reason before it goes in a message.
+ * The credentials this call sent: values of auth-like headers (the part after
+ * a `Bearer`/`Basic`/`Token` scheme too, with a Basic password decoded, and
+ * each cookie's value) and of key-like query parameters, from the query
+ * options and the final URL, every value of a repeated one. Some providers
+ * quote the key back in their error text; these are cut from the reason
+ * before it goes in a message, however short they are.
  */
 const credentialValues = (
 	headers: Headers,
 	options: ApiRequestOptions,
+	url: string,
 ): string[] => {
 	const values = new Set<string>();
 	const add = (value: unknown) => {
 		if (typeof value !== 'string') return;
 		const trimmed = value.trim();
-		if (trimmed.length >= MIN_SECRET_LENGTH) values.add(trimmed);
+		if (trimmed) values.add(trimmed);
 	};
 	headers.forEach((value, name) => {
 		if (!CREDENTIAL_HEADER.test(name)) return;
 		add(value);
+		if (/cookie/i.test(name)) {
+			for (const pair of value.split(';')) {
+				add(pair.slice(pair.indexOf('=') + 1));
+			}
+		}
 		const [scheme, ...rest] = value.trim().split(/\s+/);
 		const credential = rest.join(' ');
 		add(credential);
@@ -353,9 +360,18 @@ const credentialValues = (
 		}
 	});
 	for (const [key, value] of Object.entries(options.query ?? {})) {
-		if (isSensitiveQueryParam(key) && value !== undefined && value !== null) {
-			add(String(value));
+		if (!isSensitiveQueryParam(key)) continue;
+		for (const item of Array.isArray(value) ? value : [value]) {
+			if (item !== undefined && item !== null) add(String(item));
 		}
+	}
+	// A key written into the path itself (`/me?api_key=…`) is only in the URL.
+	try {
+		for (const [key, value] of new URL(url, 'http://localhost').searchParams) {
+			if (isSensitiveQueryParam(key)) add(value);
+		}
+	} catch {
+		// Not a URL: the query options above are all there is.
 	}
 	// Longest first, so a value is cut whole before any shorter part of it.
 	return [...values].sort((a, b) => b.length - a.length);
@@ -492,7 +508,7 @@ export const request = <T>(
 						options,
 						result,
 						rateLimitInfo,
-						credentialValues(headers, options),
+						credentialValues(headers, options, url),
 					);
 				}
 
@@ -500,7 +516,7 @@ export const request = <T>(
 					options,
 					result,
 					undefined,
-					response.ok ? [] : credentialValues(headers, options),
+					response.ok ? [] : credentialValues(headers, options, url),
 				);
 
 				resolve(result.body);

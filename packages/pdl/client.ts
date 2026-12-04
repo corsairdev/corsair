@@ -60,28 +60,6 @@ function buildConfig(apiKey: string, baseUrl?: string): OpenAPIConfig {
 	};
 }
 
-// ApiError.body is untyped: PDL envelopes, strings, and transport junk.
-function errorDetail(body: unknown): string {
-	if (body == null) return '';
-	if (typeof body === 'string') return body;
-	if (typeof body === 'object' && 'error' in body) {
-		const error = body.error;
-		if (typeof error === 'object' && error !== null) {
-			const type = 'type' in error ? error.type : undefined;
-			const message = 'message' in error ? error.message : undefined;
-			const parts = [type, message].filter(
-				(part): part is string => typeof part === 'string' && part.length > 0,
-			);
-			if (parts.length > 0) return parts.join(': ');
-		}
-	}
-	try {
-		return JSON.stringify(body);
-	} catch {
-		return String(body);
-	}
-}
-
 /**
  * PDL's list-valued params (`required`, `data_include`) are documented as
  * comma-separated strings; the shared client would serialize arrays as
@@ -129,15 +107,12 @@ export async function makePDLRequest<T>(
 		return await request<T>(buildConfig(apiKey, baseUrl), requestOptions);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			const detail = errorDetail(error.body);
-			const hasMessage =
-				Boolean(error.message) && error.message !== '[object Object]';
-			// Core already puts the provider's reason after the status word.
-			const message = hasMessage
-				? detail && !error.message.includes(detail)
-					? `${error.message}: ${detail}`
-					: error.message
-				: detail || 'PDL request failed';
+			// Core already puts the provider's reason after the status word,
+			// redacted. The raw body stays on `body`, out of the message.
+			const message =
+				error.message && error.message !== '[object Object]'
+					? error.message
+					: 'PDL request failed';
 			throw new PdlAPIError(message, {
 				cause: error,
 				body: error.body,
