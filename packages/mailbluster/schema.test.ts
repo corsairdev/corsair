@@ -1,12 +1,27 @@
 import { MailblusterSchema } from './schema';
-import { RecordEntity } from './schema/database';
+import { LeadEntity, OrderEntity } from './schema/database';
 
 describe('MailblusterSchema', () => {
-	it('stores the id only', () => {
-		expect(Object.keys(MailblusterSchema.entities)).toEqual(['records']);
-		expect(RecordEntity.safeParse({ id: 'rec_1' }).success).toBe(true);
-		expect(
-			RecordEntity.safeParse({ email: 'person@example.com' }).success,
-		).toBe(false);
+	it('keeps one table per resource', () => {
+		expect(Object.keys(MailblusterSchema.entities).sort()).toEqual([
+			'fields',
+			'leads',
+			'orders',
+			'products',
+		]);
+	});
+
+	it('stores no lead email or name', () => {
+		const row = LeadEntity.parse({
+			id: '1',
+			subscribed: true,
+			email: 'person@example.com',
+			firstName: 'Person',
+		} as never);
+		expect(row).toEqual({ id: '1', subscribed: true });
+	});
+
+	it('needs an id', () => {
+		expect(OrderEntity.safeParse({ currency: 'USD' }).success).toBe(false);
 	});
 });

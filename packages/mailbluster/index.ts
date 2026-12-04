@@ -12,7 +12,10 @@ import type {
 import { AuthMissingError } from 'corsair/core';
 import type { MailblusterContext } from './context';
 import {
+	fieldsCreate,
+	fieldsDelete,
 	fieldsList,
+	fieldsUpdate,
 	leadsCreate,
 	leadsDelete,
 	leadsGet,
@@ -33,6 +36,7 @@ import { errorHandlers } from './error-handlers';
 import { MailblusterSchema } from './schema';
 
 export type { MailblusterContext };
+export type * from './endpoints/types';
 
 const endpointsNested = {
 	leads: {
@@ -42,7 +46,10 @@ const endpointsNested = {
 		delete: leadsDelete,
 	},
 	fields: {
+		create: fieldsCreate,
 		list: fieldsList,
+		update: fieldsUpdate,
+		delete: fieldsDelete,
 	},
 	products: {
 		create: productsCreate,
@@ -62,67 +69,32 @@ const endpointsNested = {
 
 const webhooksNested = {} as const;
 
+type OperationName = keyof typeof EndpointInputSchemas;
+
+const schemaFor = <K extends OperationName>(name: K) => ({
+	input: EndpointInputSchemas[name],
+	output: EndpointOutputSchemas[name],
+});
+
 export const endpointSchemas = {
-	'leads.create': {
-		input: EndpointInputSchemas['leads.create'],
-		output: EndpointOutputSchemas['leads.create'],
-	},
-	'leads.get': {
-		input: EndpointInputSchemas['leads.get'],
-		output: EndpointOutputSchemas['leads.get'],
-	},
-	'leads.update': {
-		input: EndpointInputSchemas['leads.update'],
-		output: EndpointOutputSchemas['leads.update'],
-	},
-	'leads.delete': {
-		input: EndpointInputSchemas['leads.delete'],
-		output: EndpointOutputSchemas['leads.delete'],
-	},
-	'fields.list': {
-		input: EndpointInputSchemas['fields.list'],
-		output: EndpointOutputSchemas['fields.list'],
-	},
-	'products.create': {
-		input: EndpointInputSchemas['products.create'],
-		output: EndpointOutputSchemas['products.create'],
-	},
-	'products.list': {
-		input: EndpointInputSchemas['products.list'],
-		output: EndpointOutputSchemas['products.list'],
-	},
-	'products.get': {
-		input: EndpointInputSchemas['products.get'],
-		output: EndpointOutputSchemas['products.get'],
-	},
-	'products.update': {
-		input: EndpointInputSchemas['products.update'],
-		output: EndpointOutputSchemas['products.update'],
-	},
-	'products.delete': {
-		input: EndpointInputSchemas['products.delete'],
-		output: EndpointOutputSchemas['products.delete'],
-	},
-	'orders.create': {
-		input: EndpointInputSchemas['orders.create'],
-		output: EndpointOutputSchemas['orders.create'],
-	},
-	'orders.list': {
-		input: EndpointInputSchemas['orders.list'],
-		output: EndpointOutputSchemas['orders.list'],
-	},
-	'orders.get': {
-		input: EndpointInputSchemas['orders.get'],
-		output: EndpointOutputSchemas['orders.get'],
-	},
-	'orders.update': {
-		input: EndpointInputSchemas['orders.update'],
-		output: EndpointOutputSchemas['orders.update'],
-	},
-	'orders.delete': {
-		input: EndpointInputSchemas['orders.delete'],
-		output: EndpointOutputSchemas['orders.delete'],
-	},
+	'leads.create': schemaFor('leads.create'),
+	'leads.get': schemaFor('leads.get'),
+	'leads.update': schemaFor('leads.update'),
+	'leads.delete': schemaFor('leads.delete'),
+	'fields.create': schemaFor('fields.create'),
+	'fields.list': schemaFor('fields.list'),
+	'fields.update': schemaFor('fields.update'),
+	'fields.delete': schemaFor('fields.delete'),
+	'products.create': schemaFor('products.create'),
+	'products.list': schemaFor('products.list'),
+	'products.get': schemaFor('products.get'),
+	'products.update': schemaFor('products.update'),
+	'products.delete': schemaFor('products.delete'),
+	'orders.create': schemaFor('orders.create'),
+	'orders.list': schemaFor('orders.list'),
+	'orders.get': schemaFor('orders.get'),
+	'orders.update': schemaFor('orders.update'),
+	'orders.delete': schemaFor('orders.delete'),
 } as const satisfies RequiredPluginEndpointSchemas<typeof endpointsNested>;
 
 const read = (description: string) =>
@@ -133,20 +105,33 @@ const destructive = (description: string) =>
 	({ riskLevel: 'destructive', description }) as const;
 
 const endpointMeta = {
-	'leads.create': write('Create a lead. The email address is not stored.'),
-	'leads.get': read('Get a lead by hash. The email address is not stored.'),
-	'leads.update': write('Update a lead. The email address is not stored.'),
-	'leads.delete': destructive('Delete a lead by hash.'),
-	'fields.list': read('List custom fields.'),
-	'products.create': write('Create a product.'),
-	'products.list': read('List products.'),
-	'products.get': read('Get a product by id.'),
-	'products.update': write('Update a product.'),
+	'leads.create': destructive(
+		'Add a lead (subscriber) to the brand. With doubleOptIn it emails the lead an opt-in confirmation; a subscribed lead also receives campaigns and automations.',
+	),
+	'leads.get': read('Get one lead by email or by its MD5 email hash.'),
+	'leads.update': write(
+		'Update a lead found by email or hash: name, email, custom fields, timezone, subscription, and tags to add or remove.',
+	),
+	'leads.delete': destructive('Delete a lead. It cannot be restored.'),
+	'fields.create': write('Create a custom lead field (label and merge tag).'),
+	'fields.list': read('List the brand’s custom lead fields.'),
+	'fields.update': write('Rename a custom field or change its merge tag.'),
+	'fields.delete': destructive(
+		'Delete a custom field and the values every lead holds in it.',
+	),
+	'products.create': write('Create a product with your own id.'),
+	'products.list': read('List products, one page at a time.'),
+	'products.get': read('Get one product by id.'),
+	'products.update': write('Rename a product.'),
 	'products.delete': destructive('Delete a product.'),
-	'orders.create': write('Create an order. Customer email is not stored.'),
-	'orders.list': read('List orders.'),
-	'orders.get': read('Get an order by id.'),
-	'orders.update': write('Update an order. Customer email is not stored.'),
+	'orders.create': destructive(
+		'Record an order for a customer email. A new email becomes a lead; with customer.doubleOptIn it gets an opt-in email. Order revenue feeds campaign reports.',
+	),
+	'orders.list': read('List orders with customer, campaign and items.'),
+	'orders.get': read('Get one order by id.'),
+	'orders.update': destructive(
+		'Update an order: customer, currency, total, campaign, or replace all items. With customer.doubleOptIn it emails the customer.',
+	),
 	'orders.delete': destructive('Delete an order.'),
 } as const satisfies RequiredPluginEndpointMeta<typeof endpointsNested>;
 

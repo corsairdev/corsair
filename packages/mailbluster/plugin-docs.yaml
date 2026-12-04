@@ -1,46 +1,64 @@
 displayName: MailBluster
-description: MailBluster leads, products, orders, and custom fields. Email addresses are not stored.
+description: MailBluster leads (subscribers) with tags and custom fields, custom field definitions, and the e-commerce products and orders that feed campaign revenue reports.
 domain: mailbluster.com
 recommendedAuth: api_key
 overviewNote: |
-  The API key is the Authorization header value, without a Bearer prefix. GET /api/fields without a key returned HTTP 401.
+  Create a key in MailBluster under Brand settings → API keys. It goes in the Authorization header as is, with no Bearer prefix. Each key belongs to one brand. MailBluster allows 10 requests per second and 100 per minute; core retries a 429 after Retry-After. Custom fields are a paid feature: on the free Starter plan fields.create, fields.update and fields.delete answer 403 FeatureLocked (fields.list still works). Leads are addressed by the MD5 hash of their email; every lead operation takes either `email` (the plugin hashes it) or `leadHash`. Product and order ids are ones you choose. Errors keep MailBluster's reason ("Lead not found", "The API key is invalid") but not the request, the response body or the lead's URL. The local database keeps lead ids, subscription state and tags, field definitions, products, and order totals; emails, names, IP addresses and field values are not stored.
 examples:
   read:
-    path: fields.list
-    title: List custom fields
-    args: {}
+    path: leads.get
+    title: Look up a lead by email
+    args:
+      email: "richard@example.com"
   write:
     path: leads.create
-    title: Create a lead. The email address is not stored
-    args: {"body": {"title": "Hello"}}
+    title: Add an unsubscribed lead with a tag
+    args:
+      email: "richard@example.com"
+      subscribed: false
+      firstName: Richard
+      tags: ["Startup"]
 apiNotes:
   leads.create: |
-    POST /api/leads
+    POST /api/leads. email and subscribed are required. doubleOptIn true sends the lead an opt-in confirmation email (and ignores subscribed); it needs a connected sending provider. Without overrideExisting, an existing email fails. Missing tags are created.
   leads.get: |
-    GET /api/leads/{lead_hash}
+    GET /api/leads/{lead_hash}, the MD5 hash of the lead's lower-case email. 404 "Lead not found" when there is none.
   leads.update: |
-    PUT /api/leads/{lead_hash}
+    PUT /api/leads/{lead_hash}. Every field is optional; newEmail changes the address. addTags runs before removeTags. Answers {message, lead}.
   leads.delete: |
-    DELETE /api/leads/{lead_hash}
+    DELETE /api/leads/{lead_hash}. Answers {message, leadHash}; the plugin checks the hash matches.
+  fields.create: |
+    POST /api/fields with fieldLabel and fieldMergeTag. Paid plans only (403 FeatureLocked on Starter).
   fields.list: |
-    GET /api/fields
+    GET /api/fields. Answers {fields: [...]}, not paged.
+  fields.update: |
+    PUT /api/fields/{field_id}; both fieldLabel and fieldMergeTag are required. Paid plans only.
+  fields.delete: |
+    DELETE /api/fields/{field_id}. Leads lose their values for that field. Paid plans only.
   products.create: |
-    POST /api/products
+    POST /api/products with your own id and a name.
   products.list: |
-    GET /api/products
+    GET /api/products?pageNo=&perPage= (defaults 1 and 10). meta has total, pageNo, nextPageNo (null on the last page), perPage and totalPage.
   products.get: |
-    GET /api/products/{product_id}
+    GET /api/products/{product_id}.
   products.update: |
-    PUT /api/products/{product_id}
+    PUT /api/products/{product_id}; only name can change.
   products.delete: |
-    DELETE /api/products/{product_id}
+    DELETE /api/products/{product_id}. Answers {message, id}.
   orders.create: |
-    POST /api/orders
+    POST /api/orders with your own id, customer (email required), currency, totalPrice and items (id, name, price, quantity). A customer email with no lead becomes a new lead (subscribed unless customer.subscribed is false); products in items are created if missing. Prices come back as decimal strings ("6.30").
   orders.list: |
-    GET /api/orders
+    GET /api/orders?pageNo=&perPage=. Each order has its lead, campaign (or null) and orderItems with product.
   orders.get: |
-    GET /api/orders/{order_id}
+    GET /api/orders/{order_id}.
   orders.update: |
-    PUT /api/orders/{order_id}
+    PUT /api/orders/{order_id}. items, when given, replaces every item on the order.
   orders.delete: |
-    DELETE /api/orders/{order_id}
+    DELETE /api/orders/{order_id}. Answers {message, id}.
+apiExamples:
+  leads.update:
+    call: "{ email: 'richard@example.com', addTags: ['Customer'], removeTags: ['Trial'] }"
+  products.list:
+    call: "{ pageNo: 1, perPage: 50 }"
+  orders.create:
+    call: "{ id: 'order-1001', customer: { email: 'richard@example.com' }, currency: 'USD', totalPrice: 6.3, items: [{ id: '101', name: 'Reign HTML Template', price: 3.15, quantity: 2 }] }"

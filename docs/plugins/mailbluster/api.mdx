@@ -10,11 +10,93 @@ description: "API reference for the MailBluster plugin in Corsair: every `mailbl
 
 ## Fields
 
+### create
+
+`fields.create`
+
+Create a custom lead field (label and merge tag).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailbluster.api.fields.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldLabel` | `string` | Yes | Label shown in MailBluster. |
+| `fieldMergeTag` | `string` | Yes | Merge tag used as the key in lead `fields`. |
+
+POST /api/fields with fieldLabel and fieldMergeTag. Paid plans only (403 FeatureLocked on Starter).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```ts
+{
+  id?: number | string | null,
+  fieldLabel?: string | null,
+  fieldMergeTag?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`fields.delete`
+
+Delete a custom field and the values every lead holds in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailbluster.api.fields.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `number \| string` | Yes | — |
+
+DELETE /api/fields/&#123;field_id&#125;. Leads lose their values for that field. Paid plans only.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
 ### list
 
 `fields.list`
 
-List custom fields.
+List the brand’s custom lead fields.
 
 **Risk:** `read`
 
@@ -24,22 +106,76 @@ await corsair.mailbluster.api.fields.list({});
 
 **Input:** _empty object_
 
-GET /api/fields
+GET /api/fields. Answers &#123;fields: [...]&#125;, not paged.
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="fields full type">
 
 ```ts
 {
-  id: string
+  id?: number | string | null,
+  fieldLabel?: string | null,
+  fieldMergeTag?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`fields.update`
+
+Rename a custom field or change its merge tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailbluster.api.fields.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldLabel` | `string` | Yes | Label shown in MailBluster. |
+| `fieldMergeTag` | `string` | Yes | Merge tag used as the key in lead `fields`. |
+| `fieldId` | `number \| string` | Yes | — |
+
+PUT /api/fields/&#123;field_id&#125;; both fieldLabel and fieldMergeTag are required. Paid plans only.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```ts
+{
+  id?: number | string | null,
+  fieldLabel?: string | null,
+  fieldMergeTag?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -54,9 +190,9 @@ GET /api/fields
 
 `leads.create`
 
-Create a lead. The email address is not stored.
+Add a lead (subscriber) to the brand. With doubleOptIn it emails the lead an opt-in confirmation; a subscribed lead also receives campaigns and automations.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mailbluster.api.leads.create({});
@@ -66,9 +202,19 @@ await corsair.mailbluster.api.leads.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, any>` | No | — |
+| `email` | `string` | Yes | — |
+| `subscribed` | `boolean` | Yes | Whether the lead may receive campaigns. Ignored when doubleOptIn is true. |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `fields` | `Record<string, any>` | No | Custom field values keyed by field merge tag (see fields.list). |
+| `timezone` | `string` | No | IANA timezone, e.g. America/New_York. |
+| `ipAddress` | `string` | No | Used to look up country, city and timezone. |
+| `meta` | `Record<string, any>` | No | Deprecated by MailBluster; use fields. |
+| `doubleOptIn` | `boolean` | No | Send the lead an opt-in confirmation email (needs a connected sending provider). |
+| `tags` | `string[]` | No | Tag names; missing tags are created. |
+| `overrideExisting` | `boolean` | No | If a lead with this email exists, overwrite it instead of failing. |
 
-POST /api/leads
+POST /api/leads. email and subscribed are required. doubleOptIn true sends the lead an opt-in confirmation email (and ignores subscribed); it needs a connected sending provider. Without overrideExisting, an existing email fails. Missing tags are created.
 
 
 
@@ -76,15 +222,29 @@ POST /api/leads
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `lead` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="lead full type">
 
 ```ts
 {
-  id: string
-}[]
+  id?: number | string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  fullName?: string | null,
+  fields?: Record<string, any> | null,
+  email?: string | null,
+  timezone?: string | null,
+  ipAddress?: string | null,
+  subscribed?: boolean | null,
+  optInStatus?: string | null,
+  meta?: Record<string, any> | null,
+  tags?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -97,7 +257,7 @@ POST /api/leads
 
 `leads.delete`
 
-Delete a lead by hash.
+Delete a lead. It cannot be restored.
 
 **Risk:** `destructive`
 
@@ -109,9 +269,10 @@ await corsair.mailbluster.api.leads.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `lead_hash` | `string` | Yes | — |
+| `leadHash` | `string` | No | MD5 hash of the lead email, as MailBluster keys leads. |
+| `email` | `string` | No | The lead email. The plugin sends its MD5 hash; give this or leadHash. |
 
-DELETE /api/leads/&#123;lead_hash&#125;
+DELETE /api/leads/&#123;lead_hash&#125;. Answers &#123;message, leadHash&#125;; the plugin checks the hash matches.
 
 
 
@@ -119,18 +280,8 @@ DELETE /api/leads/&#123;lead_hash&#125;
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
+| `message` | `string \| null` | No | — |
+| `leadHash` | `string` | Yes | — |
 
 
 
@@ -140,7 +291,7 @@ DELETE /api/leads/&#123;lead_hash&#125;
 
 `leads.get`
 
-Get a lead by hash. The email address is not stored.
+Get one lead by email or by its MD5 email hash.
 
 **Risk:** `read`
 
@@ -152,9 +303,10 @@ await corsair.mailbluster.api.leads.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `lead_hash` | `string` | Yes | — |
+| `leadHash` | `string` | No | MD5 hash of the lead email, as MailBluster keys leads. |
+| `email` | `string` | No | The lead email. The plugin sends its MD5 hash; give this or leadHash. |
 
-GET /api/leads/&#123;lead_hash&#125;
+GET /api/leads/&#123;lead_hash&#125;, the MD5 hash of the lead's lower-case email. 404 "Lead not found" when there is none.
 
 
 
@@ -162,18 +314,20 @@ GET /api/leads/&#123;lead_hash&#125;
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
+| `id` | `number \| string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `fields` | `Record<string, any> \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `ipAddress` | `string \| null` | No | — |
+| `subscribed` | `boolean \| null` | No | — |
+| `optInStatus` | `string \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
 
 
 
@@ -183,22 +337,32 @@ GET /api/leads/&#123;lead_hash&#125;
 
 `leads.update`
 
-Update a lead. The email address is not stored.
+Update a lead found by email or hash: name, email, custom fields, timezone, subscription, and tags to add or remove.
 
 **Risk:** `write`
 
 ```ts
-await corsair.mailbluster.api.leads.update({});
+await corsair.mailbluster.api.leads.update({ email: 'richard@example.com', addTags: ['Customer'], removeTags: ['Trial'] });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `lead_hash` | `string` | Yes | — |
-| `body` | `Record<string, any>` | No | — |
+| `leadHash` | `string` | No | MD5 hash of the lead email, as MailBluster keys leads. |
+| `email` | `string` | No | The lead email. The plugin sends its MD5 hash; give this or leadHash. |
+| `newEmail` | `string` | No | Change the lead's email address. |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `fields` | `Record<string, any>` | No | Custom field values keyed by field merge tag (see fields.list). |
+| `timezone` | `string` | No | IANA timezone, e.g. America/New_York. |
+| `ipAddress` | `string` | No | Used to look up country, city and timezone. |
+| `meta` | `Record<string, any>` | No | Deprecated by MailBluster; use fields. |
+| `subscribed` | `boolean` | No | — |
+| `addTags` | `string[]` | No | Tags to attach (created if missing). |
+| `removeTags` | `string[]` | No | Tags to detach. Runs after addTags. |
 
-PUT /api/leads/&#123;lead_hash&#125;
+PUT /api/leads/&#123;lead_hash&#125;. Every field is optional; newEmail changes the address. addTags runs before removeTags. Answers &#123;message, lead&#125;.
 
 
 
@@ -206,15 +370,29 @@ PUT /api/leads/&#123;lead_hash&#125;
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `lead` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="lead full type">
 
 ```ts
 {
-  id: string
-}[]
+  id?: number | string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  fullName?: string | null,
+  fields?: Record<string, any> | null,
+  email?: string | null,
+  timezone?: string | null,
+  ipAddress?: string | null,
+  subscribed?: boolean | null,
+  optInStatus?: string | null,
+  meta?: Record<string, any> | null,
+  tags?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -229,21 +407,58 @@ PUT /api/leads/&#123;lead_hash&#125;
 
 `orders.create`
 
-Create an order. Customer email is not stored.
+Record an order for a customer email. A new email becomes a lead; with customer.doubleOptIn it gets an opt-in email. Order revenue feeds campaign reports.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.mailbluster.api.orders.create({});
+await corsair.mailbluster.api.orders.create({ id: 'order-1001', customer: { email: 'richard@example.com' }, currency: 'USD', totalPrice: 6.3, items: [{ id: '101', name: 'Reign HTML Template', price: 3.15, quantity: 2 }] });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, any>` | No | — |
+| `id` | `string` | Yes | Your own unique order id. |
+| `customer` | `object` | Yes | — |
+| `currency` | `string` | Yes | ISO currency code, e.g. USD. |
+| `totalPrice` | `number` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `campaignId` | `number` | No | The campaign this order came from. |
 
-POST /api/orders
+POST /api/orders with your own id, customer (email required), currency, totalPrice and items (id, name, price, quantity). A customer email with no lead becomes a new lead (subscribed unless customer.subscribed is false); products in items are created if missing. Prices come back as decimal strings ("6.30").
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```ts
+{
+  email: string,
+  firstName?: string,
+  lastName?: string,
+  fields?: Record<string, any>,
+  timezone?: string,
+  ipAddress?: string,
+  subscribed?: boolean,
+  doubleOptIn?: boolean,
+  meta?: Record<string, any>,
+  tags?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  price: number,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -251,15 +466,53 @@ POST /api/orders
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `order` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="order full type">
 
 ```ts
 {
-  id: string
-}[]
+  id?: string | number | null,
+  currency?: string | null,
+  totalPrice?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  lead?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    fullName?: string | null,
+    fields?: Record<string, any> | null,
+    email?: string | null,
+    timezone?: string | null,
+    ipAddress?: string | null,
+    subscribed?: boolean | null,
+    optInStatus?: string | null,
+    meta?: Record<string, any> | null,
+    tags?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  campaign?: {
+    id?: number | string | null,
+    name?: string | null,
+    status?: string | null,
+    recipientName?: string | null
+  } | null,
+  orderItems?: {
+    price?: string | number | null,
+    quantity?: number | null,
+    totalPrice?: string | number | null,
+    product?: {
+      id?: string | number | null,
+      name?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  }[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -284,9 +537,9 @@ await corsair.mailbluster.api.orders.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `order_id` | `string` | Yes | — |
+| `orderId` | `string` | Yes | — |
 
-DELETE /api/orders/&#123;order_id&#125;
+DELETE /api/orders/&#123;order_id&#125;. Answers &#123;message, id&#125;.
 
 
 
@@ -294,18 +547,8 @@ DELETE /api/orders/&#123;order_id&#125;
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
+| `message` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -315,7 +558,7 @@ DELETE /api/orders/&#123;order_id&#125;
 
 `orders.get`
 
-Get an order by id.
+Get one order by id.
 
 **Risk:** `read`
 
@@ -327,9 +570,9 @@ await corsair.mailbluster.api.orders.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `order_id` | `string` | Yes | — |
+| `orderId` | `string` | Yes | — |
 
-GET /api/orders/&#123;order_id&#125;
+GET /api/orders/&#123;order_id&#125;.
 
 
 
@@ -337,15 +580,64 @@ GET /api/orders/&#123;order_id&#125;
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `id` | `string \| number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `totalPrice` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `lead` | `object \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+| `orderItems` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="lead full type">
 
 ```ts
 {
-  id: string
-}[]
+  id?: number | string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  fullName?: string | null,
+  fields?: Record<string, any> | null,
+  email?: string | null,
+  timezone?: string | null,
+  ipAddress?: string | null,
+  subscribed?: boolean | null,
+  optInStatus?: string | null,
+  meta?: Record<string, any> | null,
+  tags?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```ts
+{
+  id?: number | string | null,
+  name?: string | null,
+  status?: string | null,
+  recipientName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orderItems full type">
+
+```ts
+{
+  price?: string | number | null,
+  quantity?: number | null,
+  totalPrice?: string | number | null,
+  product?: {
+    id?: string | number | null,
+    name?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -358,7 +650,7 @@ GET /api/orders/&#123;order_id&#125;
 
 `orders.list`
 
-List orders.
+List orders with customer, campaign and items.
 
 **Risk:** `read`
 
@@ -366,24 +658,82 @@ List orders.
 await corsair.mailbluster.api.orders.list({});
 ```
 
-**Input:** _empty object_
+**Input**
 
-GET /api/orders
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNo` | `number` | No | Page number, from 1. |
+| `perPage` | `number` | No | Items per page (MailBluster default 10). |
+
+GET /api/orders?pageNo=&perPage=. Each order has its lead, campaign (or null) and orderItems with product.
+
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `orders` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="orders full type">
 
 ```ts
 {
-  id: string
+  id?: string | number | null,
+  currency?: string | null,
+  totalPrice?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  lead?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    fullName?: string | null,
+    fields?: Record<string, any> | null,
+    email?: string | null,
+    timezone?: string | null,
+    ipAddress?: string | null,
+    subscribed?: boolean | null,
+    optInStatus?: string | null,
+    meta?: Record<string, any> | null,
+    tags?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  campaign?: {
+    id?: number | string | null,
+    name?: string | null,
+    status?: string | null,
+    recipientName?: string | null
+  } | null,
+  orderItems?: {
+    price?: string | number | null,
+    quantity?: number | null,
+    totalPrice?: string | number | null,
+    product?: {
+      id?: string | number | null,
+      name?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  }[] | null
 }[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  total?: number | null,
+  prevPageNo?: number | null,
+  pageNo?: number | null,
+  nextPageNo?: number | null,
+  perPage?: number | null,
+  totalPage?: number | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -396,9 +746,9 @@ GET /api/orders
 
 `orders.update`
 
-Update an order. Customer email is not stored.
+Update an order: customer, currency, total, campaign, or replace all items. With customer.doubleOptIn it emails the customer.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mailbluster.api.orders.update({});
@@ -408,10 +758,46 @@ await corsair.mailbluster.api.orders.update({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `order_id` | `string` | Yes | — |
-| `body` | `Record<string, any>` | No | — |
+| `orderId` | `string` | Yes | — |
+| `customer` | `object` | No | — |
+| `currency` | `string` | No | — |
+| `totalPrice` | `number` | No | — |
+| `items` | `object[]` | No | Replaces every item on the order. |
+| `campaignId` | `number` | No | — |
 
-PUT /api/orders/&#123;order_id&#125;
+PUT /api/orders/&#123;order_id&#125;. items, when given, replaces every item on the order.
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```ts
+{
+  email?: string,
+  firstName?: string,
+  lastName?: string,
+  fields?: Record<string, any>,
+  timezone?: string,
+  ipAddress?: string,
+  subscribed?: boolean,
+  doubleOptIn?: boolean,
+  meta?: Record<string, any>,
+  tags?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  price: number,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -419,15 +805,53 @@ PUT /api/orders/&#123;order_id&#125;
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `order` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="order full type">
 
 ```ts
 {
-  id: string
-}[]
+  id?: string | number | null,
+  currency?: string | null,
+  totalPrice?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  lead?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    fullName?: string | null,
+    fields?: Record<string, any> | null,
+    email?: string | null,
+    timezone?: string | null,
+    ipAddress?: string | null,
+    subscribed?: boolean | null,
+    optInStatus?: string | null,
+    meta?: Record<string, any> | null,
+    tags?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  campaign?: {
+    id?: number | string | null,
+    name?: string | null,
+    status?: string | null,
+    recipientName?: string | null
+  } | null,
+  orderItems?: {
+    price?: string | number | null,
+    quantity?: number | null,
+    totalPrice?: string | number | null,
+    product?: {
+      id?: string | number | null,
+      name?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  }[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -442,7 +866,7 @@ PUT /api/orders/&#123;order_id&#125;
 
 `products.create`
 
-Create a product.
+Create a product with your own id.
 
 **Risk:** `write`
 
@@ -454,9 +878,10 @@ await corsair.mailbluster.api.products.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, any>` | No | — |
+| `id` | `string` | Yes | Your own unique product id. |
+| `name` | `string` | Yes | — |
 
-POST /api/products
+POST /api/products with your own id and a name.
 
 
 
@@ -464,15 +889,19 @@ POST /api/products
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `product` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="product full type">
 
 ```ts
 {
-  id: string
-}[]
+  id?: string | number | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -497,9 +926,9 @@ await corsair.mailbluster.api.products.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `product_id` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
 
-DELETE /api/products/&#123;product_id&#125;
+DELETE /api/products/&#123;product_id&#125;. Answers &#123;message, id&#125;.
 
 
 
@@ -507,18 +936,8 @@ DELETE /api/products/&#123;product_id&#125;
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
+| `message` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -528,7 +947,7 @@ DELETE /api/products/&#123;product_id&#125;
 
 `products.get`
 
-Get a product by id.
+Get one product by id.
 
 **Risk:** `read`
 
@@ -540,9 +959,9 @@ await corsair.mailbluster.api.products.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `product_id` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
 
-GET /api/products/&#123;product_id&#125;
+GET /api/products/&#123;product_id&#125;.
 
 
 
@@ -550,18 +969,10 @@ GET /api/products/&#123;product_id&#125;
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
 
 
 
@@ -571,32 +982,56 @@ GET /api/products/&#123;product_id&#125;
 
 `products.list`
 
-List products.
+List products, one page at a time.
 
 **Risk:** `read`
 
 ```ts
-await corsair.mailbluster.api.products.list({});
+await corsair.mailbluster.api.products.list({ pageNo: 1, perPage: 50 });
 ```
 
-**Input:** _empty object_
+**Input**
 
-GET /api/products
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNo` | `number` | No | Page number, from 1. |
+| `perPage` | `number` | No | Items per page (MailBluster default 10). |
+
+GET /api/products?pageNo=&perPage= (defaults 1 and 10). meta has total, pageNo, nextPageNo (null on the last page), perPage and totalPage.
+
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `products` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="products full type">
 
 ```ts
 {
-  id: string
+  id?: string | number | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
 }[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  total?: number | null,
+  prevPageNo?: number | null,
+  pageNo?: number | null,
+  nextPageNo?: number | null,
+  perPage?: number | null,
+  totalPage?: number | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -609,7 +1044,7 @@ GET /api/products
 
 `products.update`
 
-Update a product.
+Rename a product.
 
 **Risk:** `write`
 
@@ -621,10 +1056,10 @@ await corsair.mailbluster.api.products.update({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `product_id` | `string` | Yes | — |
-| `body` | `Record<string, any>` | No | — |
+| `productId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
 
-PUT /api/products/&#123;product_id&#125;
+PUT /api/products/&#123;product_id&#125;; only name can change.
 
 
 
@@ -632,15 +1067,19 @@ PUT /api/products/&#123;product_id&#125;
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `product` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="records full type">
+<Accordion title="product full type">
 
 ```ts
 {
-  id: string
-}[]
+  id?: string | number | null,
+  name?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>

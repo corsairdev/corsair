@@ -1,5 +1,8 @@
 export {
+	fieldsCreate,
+	fieldsDelete,
 	fieldsList,
+	fieldsUpdate,
 	leadsCreate,
 	leadsDelete,
 	leadsGet,
