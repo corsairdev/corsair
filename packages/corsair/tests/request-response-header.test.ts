@@ -43,7 +43,7 @@ describe('request with responseHeader', () => {
 	});
 
 	it.each([
-		[400, 'Bad Request'],
+		[400, 'Bad Request: Daily lookup limit reached'],
 		[422, 'Daily lookup limit reached'],
 	])('keeps the error body on a %s', async (status, message) => {
 		const body = { message: 'Daily lookup limit reached', code: 'limit' };
