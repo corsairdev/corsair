@@ -10,6 +10,7 @@ if (!apiKey) {
 	);
 }
 const describeIfKey = apiKey ? describe : describe.skip;
+const paidIt = process.env.FRAUDLABSPRO_TEST_PAID_READS === '1' ? it : it.skip;
 
 describeIfKey('fraudlabspro live API', () => {
 	let corsair: ReturnType<typeof createCorsair>;
@@ -36,18 +37,19 @@ describeIfKey('fraudlabspro live API', () => {
 			mesg: 'Your verification code is <otp>.',
 			country_code: 'US',
 		});
-		expect(sent.tran_id.length).toBeGreaterThan(0);
+		expect((sent.tran_id ?? '').length).toBeGreaterThan(0);
 
 		const verified = await corsair.fraudlabspro.api.verification.getResult({
-			tran_id: sent.tran_id,
+			tran_id: sent.tran_id ?? '',
 			otp: '123456',
 		});
 		expect(verified.result).toBe('Y');
 	});
 
-	it('screens an order, reads it back, and submits feedback', async () => {
+	let orderId: string;
+	it('screens a synthetic order', async () => {
 		const screened = await corsair.fraudlabspro.api.orders.screen({
-			ip: '146.112.62.105',
+			ip: '192.0.2.10',
 			user_order_id: 'CS-LIVE-01',
 			amount: 19.99,
 			quantity: 1,
@@ -62,25 +64,30 @@ describeIfKey('fraudlabspro live API', () => {
 				},
 			],
 		});
-		expect(screened.fraudlabspro_id.length).toBeGreaterThan(0);
+		expect((screened.fraudlabspro_id ?? '').length).toBeGreaterThan(0);
 		expect(['APPROVE', 'REVIEW', 'REJECT']).toContain(
 			screened.fraudlabspro_status,
 		);
 
+		orderId = screened.fraudlabspro_id ?? '';
+	});
+
+	paidIt('retrieves the screened order and submits feedback', async () => {
+		expect(orderId).toBeTruthy();
 		const fetched = await corsair.fraudlabspro.api.orders.getResult({
-			id: screened.fraudlabspro_id,
+			id: orderId,
 		});
-		expect(fetched.fraudlabspro_id).toBe(screened.fraudlabspro_id);
+		expect(fetched.fraudlabspro_id).toBe(orderId);
 
 		const fb = await corsair.fraudlabspro.api.orders.feedback({
-			id: screened.fraudlabspro_id,
+			id: orderId,
 			action: 'IGNORE',
 			note: 'Corsair live smoke test',
 		});
-		expect(fb.fraudlabspro_id).toBe(screened.fraudlabspro_id);
+		expect(fb.fraudlabspro_id).toBe(orderId);
 	});
 
-	it('rejects a missing order id as not found', async () => {
+	paidIt('rejects a missing order id as not found', async () => {
 		let caught: FraudLabsProAPIError | undefined;
 		try {
 			await corsair.fraudlabspro.api.orders.getResult({

@@ -19,13 +19,6 @@ const FRAUDLABSPRO_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'retry-after' },
 };
 
-function redactApiKey(text: string, apiKey?: string): string {
-	if (!apiKey) return text;
-	return text
-		.replaceAll(apiKey, '[REDACTED]')
-		.replaceAll(encodeURIComponent(apiKey), '[REDACTED]');
-}
-
 export function extractFraudLabsProError(
 	body: unknown /* unknown: provider JSON before the error envelope is read. */,
 ): { errorCode?: number; errorMessage?: string } | undefined {
@@ -52,19 +45,18 @@ export function extractFraudLabsProError(
 	return { errorCode, errorMessage };
 }
 
-export class FraudLabsProAPIError extends Error {
-	readonly status?: number;
+export class FraudLabsProAPIError extends ApiError {
 	readonly errorCode?: number;
-	readonly retryAfter?: number;
 	readonly method?: 'GET' | 'POST';
 	readonly replayable: boolean;
 	readonly isTransportError: boolean;
 
-	// ApiError and response bodies stay off this object and off cause, so a key or POST body cannot leak via inspect.
+	// Keep only the provider error code. The raw request and response can contain credentials and customer data.
 	constructor(
 		message: string,
 		options: {
 			status?: number;
+			path?: string;
 			errorCode?: number;
 			retryAfter?: number;
 			method?: 'GET' | 'POST';
@@ -73,16 +65,24 @@ export class FraudLabsProAPIError extends Error {
 			cause?: Error;
 		} = {},
 	) {
+		const path = options.path ?? '/';
 		super(
+			{ method: options.method ?? 'GET', url: path },
+			{
+				url: new URL(path, FRAUDLABSPRO_API_BASE).toString(),
+				ok: false,
+				status: options.status ?? 0,
+				statusText: '',
+				body:
+					options.errorCode === undefined
+						? undefined
+						: { error: { error_code: options.errorCode } },
+			},
 			message,
-			options.isTransportError && options.cause
-				? { cause: options.cause }
-				: undefined,
+			{ retryAfter: options.retryAfter },
 		);
-		this.name = 'FraudLabsProAPIError';
-		this.status = options.status;
 		this.errorCode = options.errorCode;
-		this.retryAfter = options.retryAfter;
+		if (options.cause) this.cause = options.cause;
 		this.method = options.method;
 		this.replayable = options.replayable ?? false;
 		this.isTransportError = options.isTransportError ?? false;
@@ -138,23 +138,10 @@ export class FraudLabsProAPIError extends Error {
 	}
 }
 
-export function describeFraudLabsProError(
-	status: number | undefined,
-	errorCode: number | undefined,
-	errorMessage: string | undefined,
-	fallback: string,
-	apiKey?: string,
-): string {
-	const statusText = status === undefined ? '' : ` ${status}`;
-	const codeText = errorCode === undefined ? '' : ` (${errorCode})`;
-	const detail =
-		errorMessage !== undefined && errorMessage.length > 0
-			? errorMessage
-			: fallback;
-	return redactApiKey(
-		`FraudLabs Pro${statusText}${codeText}: ${detail}`,
-		apiKey,
-	);
+function describeFraudLabsProError(status: number, errorCode?: number): string {
+	const codeText =
+		errorCode === undefined ? '' : `, provider code ${errorCode}`;
+	return `FraudLabs Pro request failed (HTTP ${status}${codeText})`;
 }
 
 export type FraudLabsProQuery = Record<
@@ -223,15 +210,10 @@ export async function makeFraudLabsProRequest(
 		const envelopeError = extractFraudLabsProError(raw);
 		if (envelopeError) {
 			throw new FraudLabsProAPIError(
-				describeFraudLabsProError(
-					200,
-					envelopeError.errorCode,
-					envelopeError.errorMessage,
-					'FraudLabs Pro request failed',
-					apiKey,
-				),
+				describeFraudLabsProError(200, envelopeError.errorCode),
 				{
 					status: 200,
+					path: req.path,
 					errorCode: envelopeError.errorCode,
 					method: req.method,
 					replayable: req.replayable,
@@ -244,15 +226,10 @@ export async function makeFraudLabsProRequest(
 		if (error instanceof ApiError) {
 			const parsed = extractFraudLabsProError(error.body);
 			throw new FraudLabsProAPIError(
-				describeFraudLabsProError(
-					error.status,
-					parsed?.errorCode,
-					parsed?.errorMessage,
-					error.message,
-					apiKey,
-				),
+				describeFraudLabsProError(error.status, parsed?.errorCode),
 				{
 					status: error.status,
+					path: req.path,
 					errorCode: parsed?.errorCode,
 					retryAfter: error.retryAfter,
 					method: req.method,
@@ -261,10 +238,11 @@ export async function makeFraudLabsProRequest(
 			);
 		}
 		if (error instanceof Error || error instanceof DOMException) {
-			const message = redactApiKey(error.message, apiKey);
+			const message = 'FraudLabs Pro fetch failed';
 			const sanitizedCause = new Error(message);
 			sanitizedCause.name = error.name;
 			throw new FraudLabsProAPIError(message, {
+				path: req.path,
 				method: req.method,
 				replayable: req.replayable,
 				isTransportError: true,
@@ -272,6 +250,7 @@ export async function makeFraudLabsProRequest(
 			});
 		}
 		throw new FraudLabsProAPIError('Unknown FraudLabs Pro error', {
+			path: req.path,
 			method: req.method,
 			replayable: req.replayable,
 			isTransportError: true,

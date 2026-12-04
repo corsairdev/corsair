@@ -4,7 +4,7 @@ import type { FraudLabsProContext } from '..';
 import type { FraudLabsProRequest } from '../client';
 import { makeFraudLabsProRequest } from '../client';
 
-type LogFields = Record<string, string | number | boolean | undefined>;
+type LogFields = Record<string, string | number | boolean | null | undefined>;
 
 /**
  * Validates the input, sends the request, validates the response, then logs

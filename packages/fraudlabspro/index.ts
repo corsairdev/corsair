@@ -22,10 +22,17 @@ import {
 } from './endpoints/types';
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { FraudLabsProSchema } from './schema';
+import {
+	isOrderStatusChanged,
+	OrderStatusChangedSchema,
+	orderStatusChanged,
+} from './webhooks/order-status';
 
 export type FraudLabsProPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
+	webhookSecret?: string;
+	webhookHooks?: InternalFraudLabsProPlugin['webhookHooks'];
 	hooks?: InternalFraudLabsProPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof fraudLabsProEndpointsNested>;
@@ -79,6 +86,19 @@ const fraudLabsProEndpointsNested = {
 	verification: {
 		send: Verification.send,
 		getResult: Verification.getResult,
+	},
+} as const;
+
+const fraudLabsProWebhooks = {
+	orders: { statusChanged: orderStatusChanged },
+} as const;
+
+export const fraudLabsProWebhookSchemas = {
+	'orders.statusChanged': {
+		description:
+			'FraudLabs Pro changed an existing order screening decision to approve or reject.',
+		payload: OrderStatusChangedSchema,
+		response: OrderStatusChangedSchema,
 	},
 } as const;
 
@@ -137,7 +157,7 @@ export const fraudLabsProEndpointMeta = {
 			'Retrieve an existing order screening transaction result by FraudLabs Pro transaction ID or merchant order ID',
 	},
 	'orders.feedback': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update an order transaction review status to APPROVE, REJECT, REJECT_BLACKLIST, or IGNORE',
 	},
@@ -157,7 +177,7 @@ export const fraudLabsProEndpointMeta = {
 			'Retrieve an existing user screening transaction result by user transaction ID (Medium plan and above)',
 	},
 	'users.feedback': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a user screening transaction status to APPROVE, REJECT, or REJECT_BLACKLIST with a reason (Medium plan and above)',
 	},
@@ -181,7 +201,7 @@ export type BaseFraudLabsProPlugin<T extends FraudLabsProPluginOptions> =
 		'fraudlabspro',
 		typeof FraudLabsProSchema,
 		typeof fraudLabsProEndpointsNested,
-		{},
+		typeof fraudLabsProWebhooks,
 		T,
 		typeof defaultAuthType
 	>;
@@ -206,12 +226,24 @@ export function fraudlabspro<const T extends FraudLabsProPluginOptions>(
 		options: options,
 		hooks: options.hooks,
 		endpoints: fraudLabsProEndpointsNested,
-		webhooks: {},
+		webhooks: fraudLabsProWebhooks,
+		webhookHooks: options.webhookHooks,
+		webhookSchemas: fraudLabsProWebhookSchemas,
 		endpointMeta: fraudLabsProEndpointMeta,
 		endpointSchemas: fraudLabsProEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: isOrderStatusChanged,
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: FraudLabsProKeyBuilderContext, source) => {
+			if (source === 'webhook') {
+				if (options.webhookSecret) return options.webhookSecret;
+				if (!ctx.keys) return '';
+				try {
+					return (await ctx.keys.get_webhook_signature()) ?? '';
+				} catch (error) {
+					if (error instanceof AuthMissingError) return '';
+					throw error;
+				}
+			}
 			if (source === 'endpoint' && options.key) {
 				return options.key;
 			}
@@ -251,3 +283,5 @@ export type {
 	VerificationSendInput,
 	VerificationSendResponse,
 } from './endpoints/types';
+
+export type { OrderStatusChanged } from './webhooks/order-status';

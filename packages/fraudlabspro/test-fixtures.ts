@@ -12,7 +12,7 @@ import type {
 
 export const TEST_API_KEY = 'FLP_TEST_SECRET_KEY_9876543210';
 
-export const ORDER_SCREEN_RESPONSE: OrdersScreenResponse = {
+export const ORDER_SCREEN_RESPONSE = {
 	ip_geolocation: {
 		ip: '146.112.62.105',
 		continent: 'North America',
@@ -87,30 +87,30 @@ export const ORDER_SCREEN_RESPONSE: OrdersScreenResponse = {
 	fraudlabspro_rules: [],
 	api_version: '2.0.0',
 	remaining_credits: 499,
-};
+} satisfies OrdersScreenResponse;
 
-export const ORDER_RESULT_RESPONSE: OrdersGetResultResponse = {
+export const ORDER_RESULT_RESPONSE = {
 	...ORDER_SCREEN_RESPONSE,
 	api_version: undefined,
 	remaining_credits: undefined,
-};
+} satisfies OrdersGetResultResponse;
 
-export const ORDER_FEEDBACK_RESPONSE: OrdersFeedbackResponse = {
+export const ORDER_FEEDBACK_RESPONSE = {
 	fraudlabspro_id: '20261203-NHAEUK',
-};
+} satisfies OrdersFeedbackResponse;
 
-export const PAYMENT_FEEDBACK_RESPONSE: PaymentsFeedbackResponse = {
+export const PAYMENT_FEEDBACK_RESPONSE = {
 	result: 'SUCCESS',
-};
+} satisfies PaymentsFeedbackResponse;
 
-export const USER_SCREEN_RESPONSE: UsersScreenResponse = {
+export const USER_SCREEN_RESPONSE = {
 	user_score: 25,
 	user_transaction_id: '20261203-DEF3CR',
 	user_transaction_status: 'APPROVE',
 	reason: [],
-};
+} satisfies UsersScreenResponse;
 
-export const USER_RESULT_RESPONSE: UsersGetResultResponse = {
+export const USER_RESULT_RESPONSE = {
 	ip_geolocation: ORDER_SCREEN_RESPONSE.ip_geolocation,
 	email_address: ORDER_SCREEN_RESPONSE.email_address,
 	phone_number: ORDER_SCREEN_RESPONSE.phone_number,
@@ -125,22 +125,22 @@ export const USER_RESULT_RESPONSE: UsersGetResultResponse = {
 	user_transaction_id: '20261203-DEF3CR',
 	user_transaction_status: 'APPROVE',
 	user_transaction_rules: [],
-};
+} satisfies UsersGetResultResponse;
 
-export const USER_FEEDBACK_RESPONSE: UsersFeedbackResponse = {
+export const USER_FEEDBACK_RESPONSE = {
 	user_transaction_id: '20261203-DEF3CR',
-};
+} satisfies UsersFeedbackResponse;
 
 // Matches the real response from POST /v2/verification/send in sandbox mode.
-export const VERIFICATION_SEND_RESPONSE: VerificationSendResponse = {
+export const VERIFICATION_SEND_RESPONSE = {
 	tran_id: 'AAAAAAAAAA0000000000',
 	credits_remaining: '9999',
-};
+} satisfies VerificationSendResponse;
 
 // Matches the real response from GET /v2/verification/result in sandbox mode.
-export const VERIFICATION_RESULT_RESPONSE: VerificationGetResultResponse = {
+export const VERIFICATION_RESULT_RESPONSE = {
 	result: 'Y',
-};
+} satisfies VerificationGetResultResponse;
 
 export function errorEnvelope(errorCode: number, errorMessage: string) {
 	return {

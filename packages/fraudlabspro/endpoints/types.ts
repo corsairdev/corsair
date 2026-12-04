@@ -277,7 +277,7 @@ const OrdersScreenResponseSchema = z
 		credit_card: CreditCardResultSchema.nullish(),
 		device: DeviceResultSchema.nullish(),
 		user_order_id: z.string().nullish(),
-		fraudlabspro_id: z.string(),
+		fraudlabspro_id: z.string().nullish(),
 		fraudlabspro_score: z.number().nullish(),
 		fraudlabspro_status: z.string().nullish(),
 		fraudlabspro_rules: z.array(z.string()).nullish(),
@@ -318,7 +318,7 @@ export type OrdersFeedbackInput = z.input<typeof OrdersFeedbackInputSchema>;
 
 const OrdersFeedbackResponseSchema = z
 	.object({
-		fraudlabspro_id: z.string(),
+		fraudlabspro_id: z.string().nullish(),
 	})
 	.loose();
 
@@ -352,7 +352,7 @@ export type PaymentsFeedbackInput = z.input<typeof PaymentsFeedbackInputSchema>;
 
 const PaymentsFeedbackResponseSchema = z
 	.object({
-		result: z.string(),
+		result: z.string().nullish(),
 	})
 	.loose();
 
@@ -384,7 +384,7 @@ export type UsersScreenInput = z.input<typeof UsersScreenInputSchema>;
 const UsersScreenResponseSchema = z
 	.object({
 		user_score: z.number().nullish(),
-		user_transaction_id: z.string(),
+		user_transaction_id: z.string().nullish(),
 		user_transaction_status: z.string().nullish(),
 		reason: z.array(z.string()).nullish(),
 	})
@@ -408,7 +408,7 @@ const UsersGetResultResponseSchema = z
 		phone_number: PhoneNumberResultSchema.nullish(),
 		device: DeviceResultSchema.nullish(),
 		user_score: z.number().nullish(),
-		user_transaction_id: z.string(),
+		user_transaction_id: z.string().nullish(),
 		user_transaction_status: z.string().nullish(),
 		user_transaction_rules: z.array(z.string()).nullish(),
 	})
@@ -433,7 +433,7 @@ export type UsersFeedbackInput = z.input<typeof UsersFeedbackInputSchema>;
 
 const UsersFeedbackResponseSchema = z
 	.object({
-		user_transaction_id: z.string(),
+		user_transaction_id: z.string().nullish(),
 	})
 	.loose();
 
@@ -482,7 +482,7 @@ export type VerificationSendInput = z.input<typeof VerificationSendInputSchema>;
 
 const VerificationSendResponseSchema = z
 	.object({
-		tran_id: z.string(),
+		tran_id: z.string().nullish(),
 		credits_remaining: z.union([z.string(), z.number()]).nullish(),
 	})
 	.loose();
@@ -505,7 +505,7 @@ export type VerificationGetResultInput = z.input<
 
 const VerificationGetResultResponseSchema = z
 	.object({
-		result: z.string(),
+		result: z.string().nullish(),
 	})
 	.loose();
 

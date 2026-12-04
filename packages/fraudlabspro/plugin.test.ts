@@ -1,4 +1,5 @@
-import { AuthMissingError } from 'corsair/core';
+import { processWebhook } from 'corsair';
+import { AuthMissingError, createCorsair } from 'corsair/core';
 import {
 	fraudLabsProEndpointMeta,
 	fraudLabsProEndpointSchemas,
@@ -23,13 +24,7 @@ const reads = [
 	'verification.getResult',
 ] as const;
 
-const writes = [
-	'orders.screen',
-	'orders.feedback',
-	'payments.feedback',
-	'users.screen',
-	'users.feedback',
-] as const;
+const writes = ['orders.screen', 'payments.feedback', 'users.screen'] as const;
 
 // keyBuilder only reads authType and get_api_key.
 function keyContext(apiKey: string | null) {
@@ -39,6 +34,7 @@ function keyContext(apiKey: string | null) {
 		tenantId: 'default',
 		keys: {
 			get_api_key: jest.fn().mockResolvedValue(apiKey),
+			get_webhook_signature: jest.fn().mockResolvedValue(null),
 		},
 	};
 }
@@ -56,10 +52,10 @@ async function buildKey(
 describe('fraudlabspro plugin', () => {
 	const plugin = fraudlabspro();
 
-	it('registers as fraudlabspro with api_key auth and no webhooks', () => {
+	it('registers as fraudlabspro with api_key auth and order status webhooks', () => {
 		expect(plugin.id).toBe('fraudlabspro');
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.webhooks).toEqual({});
+		expect(plugin.webhooks?.orders.statusChanged).toBeDefined();
 		expect(typeof plugin.pluginWebhookMatcher).toBe('function');
 		expect(
 			plugin.pluginWebhookMatcher?.({
@@ -141,9 +137,13 @@ describe('fraudlabspro plugin', () => {
 		for (const name of writes) {
 			expect(fraudLabsProEndpointMeta[name].riskLevel).toBe('write');
 		}
-		expect(fraudLabsProEndpointMeta['verification.send'].riskLevel).toBe(
-			'destructive',
-		);
+		for (const name of [
+			'orders.feedback',
+			'users.feedback',
+			'verification.send',
+		] as const) {
+			expect(fraudLabsProEndpointMeta[name].riskLevel).toBe('destructive');
+		}
 		expect(fraudLabsProEndpointMeta['verification.send'].irreversible).toBe(
 			true,
 		);
@@ -173,13 +173,56 @@ describe('fraudlabspro keyBuilder', () => {
 		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
-	it('throws AuthMissingError when the source is webhook', async () => {
+	it('keeps endpoint credentials separate from the callback token', async () => {
 		await expect(
 			buildKey(
 				fraudlabspro({ key: 'inline-key' }),
 				keyContext('stored-key'),
 				'webhook',
 			),
-		).rejects.toBeInstanceOf(AuthMissingError);
+		).resolves.toBe('');
+	});
+});
+
+describe('FraudLabs Pro order status callbacks', () => {
+	const body = {
+		fraudlabspro_id: '20261205-TEST',
+		fraudlabspro_status: 'APPROVE',
+		amount: '10.50',
+	};
+	const token = 'test-callback-token';
+
+	it('rejects missing and incorrect callback tokens', async () => {
+		const corsair = createCorsair({
+			plugins: [fraudlabspro({ webhookSecret: token })],
+		});
+		for (const fraudlabspro_token of [undefined, 'wrong']) {
+			const result = await processWebhook(corsair, {}, body, {
+				fraudlabspro_token,
+			});
+			expect(result.response).toMatchObject({
+				success: false,
+				statusCode: 401,
+			});
+		}
+	});
+
+	it('accepts the token in the callback URL and validates the status', async () => {
+		const corsair = createCorsair({
+			plugins: [fraudlabspro({ webhookSecret: token })],
+		});
+		const query = { fraudlabspro_token: token };
+		const matched = await processWebhook(corsair, {}, body, query);
+		expect(matched.response).toEqual({ success: true });
+		const malformed = await processWebhook(
+			corsair,
+			{},
+			{ ...body, fraudlabspro_status: 'REVIEW' },
+			query,
+		);
+		expect(malformed.response).toMatchObject({
+			success: false,
+			statusCode: 400,
+		});
 	});
 });

@@ -4,19 +4,20 @@ sidebarTitle: "Overview"
 description: "Fraud detection and SMS verification with FraudLabs Pro - screen orders and users for fraud, retrieve screening results, submit order, payment, and user feedback, and run SMS OTP verification."
 ---
 
-Use **FraudLabs Pro** through Corsair: one client, typed API calls.
+Use **FraudLabs Pro** through Corsair: one client, typed API calls, and incoming webhooks.
 
 Create an API license key in the FraudLabs Pro Merchant Area under Account, Licenses. The free Micro plan includes 500 monthly order checks with no credit card required.
 
-- **Plan tiers.** `orders.screen`, `orders.getResult`, `orders.feedback`, and `verification.*` work on the free Micro plan. `payments.feedback` and `users.*` require a higher plan tier and return HTTP 401 with error code `10061` (`UNSUPPORTED PLAN`) on unsupported plans, which this plugin classifies as a permission error rather than an invalid API key.
+- **Plan tiers.** The Micro plan includes order screening and supports sandbox SMS verification. FraudLabs Pro documents `orders.getResult` as paid and `users.*` as Medium or higher. The plugin handles error code `10061` as an unsupported plan.
 - **Order items.** Pass `items` on `orders.screen` as an array of item objects (`sku`, `quantity`, `price`, plus optional `type`, `name`, `purchase_type`). The plugin serializes the array to the JSON string format that FraudLabs Pro v2 requires. Free Micro plans support up to 3 items per order.
 - **SMS verification.** `verification.send` sends a real SMS message, deducts SMS credits, and cannot be undone. Include the `<otp>` placeholder in `mesg` (up to 140 characters, no URLs). Use phone number `+11` with OTP `123456` to test in sandbox mode without spending credits.
 - **Retries and replay safety.** HTTP 429 responses retry up to three times, honoring `Retry-After` when present and falling back to exponential backoff. HTTP 5xx, timeout, and network errors replay only on read endpoints (`orders.getResult`, `users.getResult`, `verification.getResult`) and never replay POST writes or SMS sends.
-- **Inbound webhooks.** FraudLabs Pro custom status-change webhooks do not sign deliveries, so this plugin does not receive inbound webhooks.
+- **Inbound webhooks.** FraudLabs Pro posts order status changes without a signature. For a self-hosted receiver, configure a random secret with `webhookSecret` or `keys.set_webhook_signature` and add it to the merchant callback URL as `fraudlabspro_token`. Keep the URL private and redact the query string from access logs. Parse the provider's form-encoded POST body before passing it and the URL query to `processWebhook`. For multiple tenants, store distinct callback secrets and include `tenantId` in each callback URL.
 
 **What you get:**
 
 - 9 typed API operations
+- 1 incoming webhook event types
 
 ## Setup
 
@@ -115,7 +116,7 @@ await tenant.fraudlabspro.api.orders.getResult({ id: '20261203-BCBQD4' });
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.fraudlabspro.api.orders.screen({
-	ip: '146.112.62.105',
+	ip: '192.0.2.10',
 	user_order_id: 'ORD-1001',
 	amount: 79.89,
 	quantity: 1,
@@ -127,11 +128,34 @@ await tenant.fraudlabspro.api.orders.screen({
 
 See the full list on the [API](/plugins/fraudlabspro/api) page.
 
+## Webhooks
+
+Fires when FraudLabs Pro changes an order decision to approve or reject.
+
+```ts
+fraudlabspro({
+    webhookHooks: {
+        orders: {
+            statusChanged: {
+                after: async (ctx, result) => {
+                    console.log('Order decision:', result.data?.fraudlabspro_status);
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/fraudlabspro/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/fraudlabspro/api">
     Every `fraudlabspro.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/fraudlabspro/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

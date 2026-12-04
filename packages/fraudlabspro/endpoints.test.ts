@@ -156,9 +156,12 @@ describe('output schemas', () => {
 	});
 
 	it.each(outputCases)(
-		'$name rejects a missing identifier',
+		'$name accepts a missing or null identifier',
 		({ schema, fixture, idKey }) => {
-			assertRejects(schema, without(fixture, idKey));
+			const omitted = without(fixture, idKey);
+			expect(schema.parse(omitted)).toEqual(omitted);
+			const nullish = { ...omitted, [idKey]: null };
+			expect(schema.parse(nullish)).toEqual(nullish);
 		},
 	);
 
