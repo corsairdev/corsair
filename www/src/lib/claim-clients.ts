@@ -8,9 +8,12 @@ export type ClaimClient = { id: string; name: string; domain: string };
 
 export const CLAIM_CLIENTS: readonly ClaimClient[] = [
 	{ id: 'claude', name: 'Claude', domain: 'claude.ai' },
-	{ id: 'chatgpt', name: 'ChatGPT', domain: 'chatgpt.com' },
+	{ id: 'claude-code', name: 'Claude Code', domain: 'claude.ai' },
+	// One plugin: ChatGPT on the web, desktop and phone, and Codex in the ChatGPT
+	// app. Codex in a terminal or editor is added on its own.
+	{ id: 'chatgpt', name: 'ChatGPT & Codex', domain: 'chatgpt.com' },
+	{ id: 'codex', name: 'Codex CLI', domain: 'openai.com' },
 	{ id: 'cursor', name: 'Cursor', domain: 'cursor.com' },
-	{ id: 'codex', name: 'Codex', domain: 'openai.com' },
 	{ id: 'opencode', name: 'OpenCode', domain: 'opencode.ai' },
 	{ id: 'windsurf', name: 'Windsurf', domain: 'windsurf.com' },
 	{ id: 'vscode', name: 'VS Code', domain: 'code.visualstudio.com' },

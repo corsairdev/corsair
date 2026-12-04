@@ -469,6 +469,7 @@ export const BaseProviders = [
 	'loyverse',
 	'lusha',
 	'magichour',
+	'magicpatterns',
 	'mailboxlayer',
 	'mailcheck',
 	'mailchimp',
@@ -1329,6 +1330,7 @@ export const ProviderDisplayNames = {
 	loops: 'Loops',
 	loyverse: 'Loyverse',
 	magichour: 'Magic Hour',
+	magicpatterns: 'Magic Patterns',
 	lusha: 'Lusha',
 	mailboxlayer: 'MailboxLayer',
 	mailcheck: 'Mailcheck',
@@ -2197,6 +2199,7 @@ export type AllProviders =
 	| 'loops'
 	| 'loyverse'
 	| 'magichour'
+	| 'magicpatterns'
 	| 'lusha'
 	| 'mailboxlayer'
 	| 'mailcheck'
