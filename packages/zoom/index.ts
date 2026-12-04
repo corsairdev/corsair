@@ -416,6 +416,8 @@ export function zoom<const PluginOptions extends ZoomPluginOptions>(
 				'meeting:read:meeting',
 				'meeting:read:list_meetings',
 				'meeting:write:meeting',
+				'meeting:update:meeting',
+				'meeting:write:registrant',
 				'user:read:user',
 				'cloud_recording:read:list_recording_files',
 				'webinar:read:webinar',
