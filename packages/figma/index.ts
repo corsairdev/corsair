@@ -768,6 +768,8 @@ export function figma<const T extends FigmaPluginOptions>(
 			// Not here: projects:read. Figma's projects endpoints refuse public
 			// OAuth apps, so listing a team's projects or a project's files
 			// (v1/teams/:id/projects, v1/projects/:id/files) needs an api_key.
+			// Nor org:activity_log_read: activityLogs.list is for Enterprise org
+			// admins through an api_key or their own private OAuth app.
 		},
 		schema: FigmaSchema,
 		options: options,
@@ -821,9 +823,13 @@ export function figma<const T extends FigmaPluginOptions>(
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				// Figma refreshes at /v1/oauth/refresh, not the token URL, and
+				// wants the client id and secret as HTTP Basic auth.
+				// https://developers.figma.com/docs/rest-api/oauth-apps/
 				return getOAuthAccessToken(ctx, {
 					plugin: 'figma',
-					tokenUrl: 'https://api.figma.com/v1/oauth/token',
+					tokenUrl: 'https://api.figma.com/v1/oauth/refresh',
+					tokenAuthMethod: 'basic',
 				});
 			}
 

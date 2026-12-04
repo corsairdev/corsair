@@ -1,7 +1,16 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeFigmaRequest } from '../client';
+import { FigmaAPIError, makeFigmaRequest } from '../client';
 import type { FigmaEndpoints } from '../index';
 import type { FigmaEndpointOutputs } from './types';
+
+// The steps below are best effort, except for a refused token: a 401 goes
+// up so core can refresh an OAuth or managed token and call again, instead
+// of the endpoint answering with empty results.
+function rethrowIfUnauthorized(error: unknown): void {
+	if (error instanceof FigmaAPIError && error.status === 401) {
+		throw error;
+	}
+}
 
 export const discoverResources: FigmaEndpoints['designToolsDiscoverResources'] =
 	async (ctx, input) => {
@@ -24,6 +33,7 @@ export const discoverResources: FigmaEndpoints['designToolsDiscoverResources'] =
 				});
 				files.push({ key: input.file_key, ...fileResult });
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn('Failed to fetch file during discoverResources:', error);
 			}
 		}
@@ -43,6 +53,7 @@ export const discoverResources: FigmaEndpoints['designToolsDiscoverResources'] =
 					files.push(...projectResult.files);
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn(
 					'Failed to fetch project during discoverResources:',
 					error,
@@ -65,6 +76,7 @@ export const discoverResources: FigmaEndpoints['designToolsDiscoverResources'] =
 					projects.push(...teamResult.projects);
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn('Failed to fetch team during discoverResources:', error);
 			}
 		}
@@ -108,6 +120,7 @@ export const extractDesignTokens: FigmaEndpoints['designToolsExtractDesignTokens
 						variablesResult.meta.variableCollections;
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn(
 					'Failed to fetch variables during extractDesignTokens:',
 					error,
@@ -128,6 +141,7 @@ export const extractDesignTokens: FigmaEndpoints['designToolsExtractDesignTokens
 					tokens['styles'] = stylesResult.meta.styles;
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn(
 					'Failed to fetch styles during extractDesignTokens:',
 					error,
@@ -148,6 +162,7 @@ export const extractDesignTokens: FigmaEndpoints['designToolsExtractDesignTokens
 					tokens['nodes'] = nodesResult.nodes;
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn(
 					'Failed to fetch nodes during extractDesignTokens:',
 					error,
@@ -203,6 +218,7 @@ export const extractPrototypeInteractions: FigmaEndpoints['designToolsExtractPro
 				});
 			}
 		} catch (error) {
+			rethrowIfUnauthorized(error);
 			console.warn(
 				'Failed to fetch file document during extractPrototypeInteractions:',
 				error,

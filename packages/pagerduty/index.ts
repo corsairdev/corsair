@@ -304,7 +304,8 @@ export function pagerduty<const T extends PagerdutyPluginOptions>(
 			providerName: 'PagerDuty',
 			authUrl: 'https://identity.pagerduty.com/oauth/authorize',
 			tokenUrl: 'https://identity.pagerduty.com/oauth/token',
-			scopes: ['read', 'write'],
+			// Classic User OAuth takes one scope, read or write; write includes read.
+			scopes: ['write'],
 		},
 		schema: PagerdutySchema,
 		options: options,

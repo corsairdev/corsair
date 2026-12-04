@@ -406,13 +406,14 @@ export function reddit<const T extends RedditPluginOptions>(
 			// Reddit's public JSON API is anonymous; api_key auth has no credential
 			// to send, so stay anonymous (the client omits Authorization for it).
 			if (ctx.authType === 'api_key') {
-				return (await ctx.keys.get_api_key()) ?? '';
+				return '';
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'reddit',
 					tokenUrl: 'https://www.reddit.com/api/v1/access_token',
+					tokenAuthMethod: 'basic',
 				});
 			}
 
