@@ -351,6 +351,13 @@ describe('providerReason', () => {
 			{ errors: ['Name is required', 'Email is invalid'] },
 			'Name is required; Email is invalid',
 		],
+		[
+			{
+				message:
+					'Media ingestion failed for https://cdn.example.com/a.png?sig=s3cr3t&exp=1',
+			},
+			'Media ingestion failed for https://cdn.example.com/a.png?[redacted]',
+		],
 		[{ data: [] }, undefined],
 		[null, undefined],
 		['', undefined],

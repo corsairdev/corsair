@@ -24,9 +24,17 @@ const SECRET = new RegExp(
 	'g',
 );
 
-/** Replaces addresses with `[email]` and key-like values with `[redacted]`. */
+// A URL's query string and fragment: signed links (`?sig=`, `X-Amz-Signature`)
+// and tokens ride there. The scheme, host and path are kept.
+const URL_QUERY = /\b(https?:\/\/[^\s?#"'<>]+)[?#][^\s"'<>]*/gi;
+
+/**
+ * Replaces addresses with `[email]`, a URL's query string with `?[redacted]`,
+ * and key-like values with `[redacted]`.
+ */
 export function redactText(text: string): string {
 	return text
+		.replace(URL_QUERY, '$1?[redacted]')
 		.replace(EMAIL, '[email]')
 		.replace(
 			NAMED_SECRET,
