@@ -37,7 +37,10 @@ export async function makeCoinmarketcalRequest<T>(
 		// CoinMarketCal explains rejections (e.g. plan tier limits) in `{ error }`.
 		if (error instanceof ApiError) {
 			const detail = providerErrorMessage(error.body);
-			if (detail) error.message = `${error.message}: ${detail}`;
+			// Core already puts the provider's reason after the status word.
+			if (detail && !error.message.includes(detail)) {
+				error.message = `${error.message}: ${detail}`;
+			}
 		}
 		throw error;
 	}

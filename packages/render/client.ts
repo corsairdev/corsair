@@ -106,7 +106,9 @@ export async function makeRenderRequest<T>(
 		if (error instanceof ApiError) {
 			const detail = renderErrorDetail(error.body);
 			throw new RenderAPIError(
-				detail ? `${error.message}: ${detail}` : error.message,
+				detail && !error.message.includes(detail)
+					? `${error.message}: ${detail}`
+					: error.message,
 				error.status,
 				undefined,
 				error.retryAfter,

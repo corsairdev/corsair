@@ -132,8 +132,9 @@ export async function makePDLRequest<T>(
 			const detail = errorDetail(error.body);
 			const hasMessage =
 				Boolean(error.message) && error.message !== '[object Object]';
+			// Core already puts the provider's reason after the status word.
 			const message = hasMessage
-				? detail
+				? detail && !error.message.includes(detail)
 					? `${error.message}: ${detail}`
 					: error.message
 				: detail || 'PDL request failed';
