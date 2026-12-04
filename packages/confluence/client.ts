@@ -7,6 +7,7 @@ import { request } from 'corsair/http';
 
 const ATLASSIAN_ACCESSIBLE_RESOURCES_URL =
 	'https://api.atlassian.com/oauth/token/accessible-resources';
+const ACCESSIBLE_RESOURCES_TIMEOUT_MS = 30_000;
 
 const CONFLUENCE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -58,6 +59,7 @@ export async function resolveConfluenceCloudResource(
 			Accept: 'application/json',
 			Authorization: `Bearer ${accessToken}`,
 		},
+		signal: AbortSignal.timeout(ACCESSIBLE_RESOURCES_TIMEOUT_MS),
 	});
 
 	if (!response.ok) {
