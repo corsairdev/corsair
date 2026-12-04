@@ -44,7 +44,14 @@ const STATUS_FOR_TYPE: Record<string, number> = {
 
 export class EversignResponseError extends ApiError {
 	readonly type: string;
-	constructor(type: string, method: Method, route: string) {
+	/** Row-level problems sent with "validation_errors" (bulk CSV checks). */
+	readonly details?: unknown[];
+	constructor(
+		type: string,
+		method: Method,
+		route: string,
+		details?: unknown[],
+	) {
 		const status = STATUS_FOR_TYPE[type] ?? 400;
 		const url = `${EVERSIGN_API_BASE}${route}`;
 		super(
@@ -54,6 +61,7 @@ export class EversignResponseError extends ApiError {
 		);
 		this.name = 'ApiError';
 		this.type = type;
+		if (details) this.details = details;
 	}
 }
 
@@ -152,7 +160,20 @@ export async function eversignRequest(
 		return response;
 	}
 	const type = errorTypeOf(response);
-	if (type) throw new EversignResponseError(type, call.method, call.route);
+	if (type) {
+		const details =
+			(response as { details?: unknown; error?: { details?: unknown } })
+				.details ??
+			(response as { error?: { details?: unknown } }).error?.details;
+		throw new EversignResponseError(
+			type,
+			call.method,
+			call.route,
+			type === 'validation_errors' && Array.isArray(details)
+				? details
+				: undefined,
+		);
+	}
 	return response;
 }
 

@@ -436,4 +436,154 @@ describe('files, bulk sending and business emails', () => {
 		expect(JSON.stringify(error)).not.toContain('ak');
 		expect(JSON.stringify(error)).not.toContain(SIGNER);
 	});
+
+	it('returns bulk CSV validation problems instead of throwing', async () => {
+		mockRequest.mockResolvedValue({
+			success: false,
+			error: { code: 0, type: 'validation_errors' },
+			details: [
+				{
+					row: 2,
+					validation_error: 'required_entry_is_not_provided',
+					description: 'Signer email is required',
+				},
+			],
+		});
+		const { ctx } = context();
+		await expect(
+			ops.bulkSendingValidateCsv(ctx, { templateHash: 't', csv: 'a\n' }),
+		).resolves.toEqual({
+			valid: false,
+			type: 'validation_errors',
+			details: [
+				{
+					row: 2,
+					validation_error: 'required_entry_is_not_provided',
+					description: 'Signer email is required',
+				},
+			],
+		});
+	});
+
+	it('creates a bulk job from validated rows and reads it back', async () => {
+		const { ctx } = context();
+		const rows = [['P', SIGNER]];
+		mockRequest.mockResolvedValueOnce({
+			entry_id: 47,
+			status: 'DOCUMENTS_CREATED',
+		});
+		await expect(
+			ops.bulkJobsCreate(ctx, { templateHash: 't1', rows }),
+		).resolves.toMatchObject({ entry_id: 47 });
+		expect(sent(0)).toMatchObject({
+			method: 'POST',
+			url: '/template/t1/bulk/job',
+			body: rows,
+			mediaType: 'application/json',
+		});
+
+		mockRequest.mockResolvedValueOnce({
+			entry_id: 47,
+			template_hash: 't1',
+			business_id: 7,
+			document_count: 1,
+			status: 'DOCUMENTS_CREATED',
+		});
+		await expect(
+			ops.bulkJobsGet(ctx, { bulkJobId: 47 }),
+		).resolves.toMatchObject({
+			document_count: 1,
+		});
+		expect(sent(1)).toMatchObject({ method: 'GET', url: '/bulk_job/47' });
+
+		mockRequest.mockResolvedValueOnce({
+			completed_documents: 0,
+			cancelled_documents: 0,
+			in_progress_documents: 1,
+			document_count: 1,
+			origin_template: { document_hash: 't1' },
+		});
+		await expect(
+			ops.bulkJobsGetStatus(ctx, { bulkJobId: 47 }),
+		).resolves.toMatchObject({ in_progress_documents: 1 });
+		expect(sent(2).url).toBe('/bulk_job/47/status');
+
+		mockRequest.mockResolvedValueOnce({
+			success: false,
+			error: { code: 0, type: 'bulk_job_not_found' },
+		});
+		await expect(ops.bulkJobsGet(ctx, { bulkJobId: 1 })).rejects.toThrow(
+			'bulk_job_not_found',
+		);
+	});
+
+	it('sends and checks a business email verification', async () => {
+		const { ctx } = context();
+		const email = {
+			hash: 'e1',
+			emailAddress: SIGNER,
+			scope: 'custom_requester',
+			status: 'unverified',
+		};
+		mockRequest.mockResolvedValueOnce(email);
+		await expect(
+			ops.businessEmailsSendVerification(ctx, { hash: 'e1' }),
+		).resolves.toMatchObject({ hash: 'e1' });
+		expect(sent(0)).toMatchObject({
+			method: 'POST',
+			url: '/v2/business_emails/e1/send_verification',
+		});
+
+		mockRequest.mockResolvedValueOnce(undefined);
+		await expect(
+			ops.businessEmailsVerify(ctx, { hash: 'e1', code: '123456' }),
+		).resolves.toEqual({ success: true });
+		expect(sent(1)).toMatchObject({
+			method: 'POST',
+			url: '/v2/business_emails/e1/verify',
+			body: { verificationCode: '123456' },
+		});
+
+		mockRequest.mockRejectedValueOnce(
+			new ApiError(
+				{ method: 'POST', url: '/v2/business_emails/e1/verify' },
+				{
+					url: 'https://api.eversign.com/v2/business_emails/e1/verify',
+					ok: false,
+					status: 422,
+					statusText: 'x',
+					body: {},
+				},
+				'An error occurred',
+			),
+		);
+		await expect(
+			ops.businessEmailsVerify(ctx, { hash: 'e1', code: 'bad' }),
+		).rejects.toMatchObject({ status: 422 });
+	});
+
+	it('refuses more field lists than files', async () => {
+		const { ctx } = context();
+		const field = {
+			type: 'signature' as const,
+			x: 1,
+			y: 1,
+			page: 1,
+			identifier: 's',
+		};
+		await expect(
+			ops.documentsCreate(ctx, {
+				files: [{ name: 'a.pdf', fileId: 'f' }],
+				signers: [{ id: 1, name: 'P', email: SIGNER }],
+				fields: [[], [field]],
+			}),
+		).rejects.toThrow(/more lists than there are files/);
+		await expect(
+			ops.templatesCreate(ctx, {
+				files: [{ name: 'a.pdf', fileId: 'f' }],
+				fields: [[], [field]],
+			}),
+		).rejects.toThrow(/more lists than there are files/);
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
 });

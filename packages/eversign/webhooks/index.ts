@@ -67,7 +67,69 @@ export const EversignWebhookEventSchema = z
 			.nullish(),
 	})
 	.passthrough();
-export type EversignWebhookEvent = z.infer<typeof EversignWebhookEventSchema>;
+export type EversignWebhookDelivery = z.infer<
+	typeof EversignWebhookEventSchema
+>;
+
+/**
+ * What a handler returns: the event without the signer's name and email
+ * (call documents.get for the document and its signers).
+ */
+export const EversignWebhookResultSchema = z.object({
+	event_time: z.union([z.number(), z.string()]),
+	event_type: z.string(),
+	event_hash: z.string(),
+	document_hash: z.string().nullish(),
+	business_id: z.string().nullish(),
+	user_id: z.string().nullish(),
+	app_id: z.string().nullish(),
+	signer: z
+		.object({
+			id: z.string().nullish(),
+			role: z.string().nullish(),
+			order: z.string().nullish(),
+		})
+		.nullish(),
+});
+export type EversignWebhookEvent = z.infer<typeof EversignWebhookResultSchema>;
+
+const idText = (v: unknown) =>
+	typeof v === 'string' ? v || null : typeof v === 'number' ? String(v) : null;
+
+function toResult(event: EversignWebhookDelivery): EversignWebhookEvent {
+	return {
+		event_time: event.event_time,
+		event_type: event.event_type,
+		event_hash: event.event_hash,
+		document_hash: idText(event.meta?.related_document_hash),
+		business_id: idText(event.meta?.related_business_id),
+		user_id: idText(event.meta?.related_user_id),
+		app_id: idText(event.meta?.related_app_id),
+		signer: event.signer
+			? {
+					id: idText(event.signer.id),
+					role: idText(event.signer.role),
+					order: idText(event.signer.order),
+				}
+			: null,
+	};
+}
+
+/**
+ * The event hash covers only event_time and event_type, so a captured
+ * delivery could be replayed with other content. Events older than the
+ * provider's 24-hour retry window (plus a margin) or from the future are
+ * refused, which bounds that. Confirm a document's state with documents.get
+ * before acting on it.
+ */
+export const EVERSIGN_EVENT_MAX_AGE_SECONDS = 25 * 60 * 60;
+
+export function isFreshEvent(eventTime: unknown, now = Date.now()): boolean {
+	const t = Number(eventTime);
+	if (!Number.isFinite(t)) return false;
+	const age = now / 1000 - t;
+	return age <= EVERSIGN_EVENT_MAX_AGE_SECONDS && age >= -300;
+}
 
 type AnyRequest = { body?: unknown; payload?: unknown; rawBody?: string };
 
@@ -139,7 +201,11 @@ export function verifyEversignEventHash(
 
 function webhookFor(
 	type: EventType,
-): CorsairWebhook<EversignContext, EversignWebhookEvent, EversignWebhookEvent> {
+): CorsairWebhook<
+	EversignContext,
+	EversignWebhookDelivery,
+	EversignWebhookEvent
+> {
 	return {
 		match: (request) => typeOf(request) === type,
 		handler: async (ctx, request) => {
@@ -161,7 +227,17 @@ function webhookFor(
 					error: 'Invalid Xodo Sign webhook payload',
 				};
 			}
-			return { success: true, data: parsed.data };
+			if (
+				request.hubVerified !== true &&
+				!isFreshEvent(parsed.data.event_time)
+			) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Xodo Sign event is too old or from the future',
+				};
+			}
+			return { success: true, data: toResult(parsed.data) };
 		},
 	};
 }
@@ -192,7 +268,7 @@ export const eversignWebhookSchemas = Object.fromEntries(
 		{
 			description: `${DESCRIPTIONS[path]} Event ${EVERSIGN_WEBHOOK_EVENTS[path]}.`,
 			payload: EversignWebhookEventSchema,
-			response: EversignWebhookEventSchema,
+			response: EversignWebhookResultSchema,
 		},
 	]),
 ) as Record<
@@ -200,6 +276,6 @@ export const eversignWebhookSchemas = Object.fromEntries(
 	{
 		description: string;
 		payload: typeof EversignWebhookEventSchema;
-		response: typeof EversignWebhookEventSchema;
+		response: typeof EversignWebhookResultSchema;
 	}
 >;

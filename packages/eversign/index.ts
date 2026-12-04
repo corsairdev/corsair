@@ -62,9 +62,12 @@ export {
 	type EversignOutputs,
 } from './endpoints/types';
 export {
+	EVERSIGN_EVENT_MAX_AGE_SECONDS,
 	EVERSIGN_WEBHOOK_EVENTS,
+	type EversignWebhookDelivery,
 	type EversignWebhookEvent,
 	EversignWebhookEventSchema,
+	EversignWebhookResultSchema,
 	eversignEventHash,
 	verifyEversignEventHash,
 } from './webhooks';

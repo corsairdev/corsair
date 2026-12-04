@@ -375,30 +375,38 @@ const documentSettings = {
 		.describe('Your key-value data, returned with the document.'),
 };
 
-export const DocumentsCreateInput = z.object({
-	...documentSettings,
-	isDraft: z.boolean().optional().describe('Save as a draft; nothing is sent.'),
-	useSignerOrder: z.boolean().optional(),
-	reminders: z.boolean().optional().describe('Automatic reminders.'),
-	requireAllSigners: z.boolean().optional(),
-	flexibleSigning: z
-		.boolean()
-		.optional()
-		.describe('No fields: signers place their own.'),
-	useHiddenTags: z
-		.boolean()
-		.optional()
-		.describe('Read hidden tags in the file.'),
-	files: z.array(DocumentFileInput).min(1),
-	signers: z.array(SignerInput).min(1),
-	recipients: z.array(RecipientInput).optional().describe('CCs.'),
-	fields: z
-		.array(z.array(FieldInput))
-		.optional()
-		.describe(
-			'One list of fields per file, in file order. Left out, a signature page is added.',
-		),
-});
+export const DocumentsCreateInput = z
+	.object({
+		...documentSettings,
+		isDraft: z
+			.boolean()
+			.optional()
+			.describe('Save as a draft; nothing is sent.'),
+		useSignerOrder: z.boolean().optional(),
+		reminders: z.boolean().optional().describe('Automatic reminders.'),
+		requireAllSigners: z.boolean().optional(),
+		flexibleSigning: z
+			.boolean()
+			.optional()
+			.describe('No fields: signers place their own.'),
+		useHiddenTags: z
+			.boolean()
+			.optional()
+			.describe('Read hidden tags in the file.'),
+		files: z.array(DocumentFileInput).min(1),
+		signers: z.array(SignerInput).min(1),
+		recipients: z.array(RecipientInput).optional().describe('CCs.'),
+		fields: z
+			.array(z.array(FieldInput))
+			.optional()
+			.describe(
+				'One list of fields per file, in file order. Left out, a signature page is added.',
+			),
+	})
+	.refine((v) => !v.fields || v.fields.length <= v.files.length, {
+		message: 'fields has more lists than there are files',
+		path: ['fields'],
+	});
 
 const TemplateSignerInput = z.object({
 	id: z.number().int().positive(),
@@ -423,24 +431,29 @@ const TemplateRecipientInput = z.object({
 	required: z.boolean().optional(),
 });
 
-export const TemplatesCreateInput = z.object({
-	businessId,
-	sandbox: documentSettings.sandbox,
-	isDraft: z.boolean().optional(),
-	title: z.string().optional(),
-	message: z.string().optional(),
-	useSignerOrder: z.boolean().optional(),
-	reminders: z.boolean().optional(),
-	requireAllSigners: z.boolean().optional(),
-	files: z.array(DocumentFileInput).min(1),
-	signers: z
-		.array(TemplateSignerInput)
-		.optional()
-		.describe('Signer roles. Without roles the template is an appendix.'),
-	recipients: z.array(TemplateRecipientInput).optional(),
-	meta: documentSettings.meta,
-	fields: z.array(z.array(FieldInput)).optional(),
-});
+export const TemplatesCreateInput = z
+	.object({
+		businessId,
+		sandbox: documentSettings.sandbox,
+		isDraft: z.boolean().optional(),
+		title: z.string().optional(),
+		message: z.string().optional(),
+		useSignerOrder: z.boolean().optional(),
+		reminders: z.boolean().optional(),
+		requireAllSigners: z.boolean().optional(),
+		files: z.array(DocumentFileInput).min(1),
+		signers: z
+			.array(TemplateSignerInput)
+			.optional()
+			.describe('Signer roles. Without roles the template is an appendix.'),
+		recipients: z.array(TemplateRecipientInput).optional(),
+		meta: documentSettings.meta,
+		fields: z.array(z.array(FieldInput)).optional(),
+	})
+	.refine((v) => !v.fields || v.fields.length <= v.files.length, {
+		message: 'fields has more lists than there are files',
+		path: ['fields'],
+	});
 
 export const DocumentsUseTemplateInput = z.object({
 	...documentSettings,

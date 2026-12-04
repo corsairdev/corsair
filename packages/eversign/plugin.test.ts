@@ -81,11 +81,13 @@ describe('eversign plugin', () => {
 
 describe('eversign webhooks', () => {
 	const KEY = 'test-key';
+	const now = Math.floor(Date.now() / 1000);
 	const event = (overrides: Record<string, unknown> = {}) => {
+		const time = (overrides.event_time as number | undefined) ?? now;
 		const body = {
-			event_time: 1509020237,
+			event_time: time,
 			event_type: 'document_sent',
-			event_hash: eversignEventHash(1509020237, 'document_sent', KEY),
+			event_hash: eversignEventHash(time, 'document_sent', KEY),
 			meta: {
 				related_document_hash: 'uXIgmUwHpeFqjI',
 				related_user_id: '40211',
@@ -141,8 +143,20 @@ describe('eversign webhooks', () => {
 		);
 		expect(ok).toMatchObject({
 			success: true,
-			data: { event_type: 'document_sent' },
+			data: {
+				event_type: 'document_sent',
+				document_hash: 'uXIgmUwHpeFqjI',
+				signer: { id: '1', role: null, order: '1' },
+			},
 		});
+		// The signer's name and email are not handed on.
+		expect(JSON.stringify(ok)).not.toContain('paul@example.com');
+		expect(JSON.stringify(ok)).not.toContain('Paul McSign');
+		const old = await eversignWebhooksNested.documents.sent.handler(
+			ctx,
+			event({ event_time: now - 26 * 3600 }) as never,
+		);
+		expect(old).toMatchObject({ success: false, statusCode: 401 });
 		const bad = await eversignWebhooksNested.documents.sent.handler(
 			ctx,
 			event({ event_hash: '0'.repeat(64) }) as never,

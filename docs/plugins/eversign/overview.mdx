@@ -14,7 +14,7 @@ Xodo Sign reports most failures with HTTP 200 and &#123;"success": false, "error
 
 Creating a document emails its signers unless it is a draft or uses embedded signing (each signer then gets an embedded_signing_url and is only emailed with deliverEmail). Reminders, reassignment and business email verification also send email.
 
-Webhooks: set a Webhook URL on the Developer page. Each event carries event_hash, HMAC-SHA256 of event_time followed by event_type keyed with the API key; the plugin checks it with the connection's key. The database keeps documents by hash with their state and signer counts, and businesses; signer names, emails, phone numbers and files are not stored. OAuth app connections are not covered.
+Webhooks: set a Webhook URL on the Developer page. Each event carries event_hash, HMAC-SHA256 of event_time followed by event_type keyed with the API key; the plugin checks it with the connection's key and refuses events more than 25 hours old (Xodo Sign retries for 24 hours). The hash does not cover the document hash or the signer, so confirm a document's state with documents.get before acting on an event. Handlers get the event with the document, business, user and app ids and the signer's id, role and order; the signer's name and email are left out. The database keeps documents by hash with their state and signer counts, and businesses; signer names, emails, phone numbers and files are not stored. OAuth app connections are not covered.
 
 **What you get:**
 

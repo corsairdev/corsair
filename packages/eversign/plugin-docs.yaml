@@ -11,7 +11,7 @@ overviewNote: |
 
   Creating a document emails its signers unless it is a draft or uses embedded signing (each signer then gets an embedded_signing_url and is only emailed with deliverEmail). Reminders, reassignment and business email verification also send email.
 
-  Webhooks: set a Webhook URL on the Developer page. Each event carries event_hash, HMAC-SHA256 of event_time followed by event_type keyed with the API key; the plugin checks it with the connection's key. The database keeps documents by hash with their state and signer counts, and businesses; signer names, emails, phone numbers and files are not stored. OAuth app connections are not covered.
+  Webhooks: set a Webhook URL on the Developer page. Each event carries event_hash, HMAC-SHA256 of event_time followed by event_type keyed with the API key; the plugin checks it with the connection's key and refuses events more than 25 hours old (Xodo Sign retries for 24 hours). The hash does not cover the document hash or the signer, so confirm a document's state with documents.get before acting on an event. Handlers get the event with the document, business, user and app ids and the signer's id, role and order; the signer's name and email are left out. The database keeps documents by hash with their state and signer counts, and businesses; signer names, emails, phone numbers and files are not stored. OAuth app connections are not covered.
 examples:
   read:
     path: documents.list
@@ -44,11 +44,11 @@ apiNotes:
   files.upload: |
     POST /file as multipart with the file under "upload". Unused files are deleted after 30 days.
   bulkSending.validateCsv: |
-    POST /template/{template_hash}/bulk/csv/validate with the CSV as multipart "csv_with_bulk_data". Returns the rows bulkJobs.create takes, or validation_errors.
+    POST /template/{template_hash}/bulk/csv/validate with the CSV as multipart "csv_with_bulk_data". Returns the rows bulkJobs.create takes, or {valid: false, type: "validation_errors", details} with each problem's row, validation_error and description.
   bulkJobs.create: |
     POST /template/{template_hash}/bulk/job. Up to 250 documents; each counts against the API quota and may be billed as overage.
   businessEmails.create: |
-    POST /v2/business_emails with scope custom_requester. A custom requester email must be verified (sendVerification, then verify with the emailed code) before documents can use it.
+    POST /v2/business_emails with scope custom_requester. A custom requester email must be verified (sendVerification, then verify with the emailed code, sent as verificationCode) before documents can use it.
 apiExamples:
   documents.useTemplate:
     call: "{ templateId: 'j6yMcaF4gQBIIQ', sandbox: true, signers: [{ role: 'Client', name: 'Jane Doe', email: 'jane@example.com' }], fields: [{ identifier: 'plan', value: 'Pro' }] }"

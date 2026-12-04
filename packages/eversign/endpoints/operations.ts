@@ -3,7 +3,11 @@ import { logEventFromContext } from 'corsair/core';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { z } from 'zod';
 import type { EversignCall } from '../client';
-import { businessIdFor, eversignRequest } from '../client';
+import {
+	businessIdFor,
+	EversignResponseError,
+	eversignRequest,
+} from '../client';
 import type { EversignContext } from '../context';
 import { BusinessEntity, DocumentEntity } from '../schema/database';
 import type { EversignOperationName } from './types';
@@ -564,15 +568,32 @@ export const bulkSendingValidateCsv: Endpoint<
 		new Blob([i.csv], { type: 'text/csv' }),
 		'bulk.csv',
 	);
-	const result = await call(ctx, 'bulkSending.validateCsv', {
-		method: 'POST',
-		path: tpl(i.templateHash, '/bulk/csv/validate'),
-		route: '/template/{template_hash}/bulk/csv/validate',
-		body: form,
-		business: i.businessId,
-	});
-	await log(ctx, 'bulkSending.validateCsv');
-	return result;
+	try {
+		const result = await call(ctx, 'bulkSending.validateCsv', {
+			method: 'POST',
+			path: tpl(i.templateHash, '/bulk/csv/validate'),
+			route: '/template/{template_hash}/bulk/csv/validate',
+			body: form,
+			business: i.businessId,
+		});
+		await log(ctx, 'bulkSending.validateCsv', { valid: true });
+		return result;
+	} catch (error) {
+		// A CSV that fails validation is an answer, not a failure: return the
+		// problems ({row, validation_error, description}) so they can be fixed.
+		if (
+			error instanceof EversignResponseError &&
+			error.type === 'validation_errors'
+		) {
+			await log(ctx, 'bulkSending.validateCsv', { valid: false });
+			return {
+				valid: false,
+				type: 'validation_errors',
+				details: error.details ?? [],
+			};
+		}
+		throw error;
+	}
 };
 
 export const bulkJobsCreate: Endpoint<'bulkJobs.create'> = async (
@@ -760,7 +781,7 @@ export const businessEmailsVerify: Endpoint<'businessEmails.verify'> = async (
 		method: 'POST',
 		path: email(i.hash, '/verify'),
 		route: `${EMAILS}/{hash}/verify`,
-		body: { code: i.code },
+		body: { verificationCode: i.code },
 		business: i.businessId,
 	});
 	await log(ctx, 'businessEmails.verify');
