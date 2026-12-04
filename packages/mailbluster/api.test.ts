@@ -40,7 +40,8 @@ if (!key) {
 
 const ctx = { key } as MailblusterContext;
 const stamp = Date.now().toString(36);
-const email = 'pranay+mailbluster-test@corsair.dev';
+// A new address per run, so two runs never share (or delete) one lead.
+const email = `pranay+mailbluster-test-${stamp}@corsair.dev`;
 const productId = `corsair-plugin-test-${stamp}`;
 const orderId = `corsair-plugin-test-order-${stamp}`;
 const mergeTag = `corsair_plugin_test_${stamp}`;
@@ -91,7 +92,6 @@ live(
 				lastName: 'Plugin Test',
 				...(fieldId ? { fields: { [mergeTag]: 'hello' } } : {}),
 				tags: ['corsair-plugin-test'],
-				overrideExisting: true,
 			});
 			left.lead = true;
 			expect(created.lead.subscribed).toBe(false);
