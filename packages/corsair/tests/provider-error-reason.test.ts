@@ -1,5 +1,5 @@
 import type { ApiError } from '../async-core/ApiError';
-import { providerReason } from '../async-core/error-reason';
+import { cleanReason, providerReason } from '../async-core/error-reason';
 import type { OpenAPIConfig } from '../async-core/OpenAPI';
 import { DEFAULT_RATE_LIMIT_CONFIG } from '../async-core/rate-limit';
 import { request } from '../async-core/request';
@@ -338,6 +338,15 @@ describe('redaction cost', () => {
 		const reason = providerReason({ message: 'a-'.repeat(200_000) });
 		expect(Date.now() - started).toBeLessThan(1000);
 		expect(reason?.length).toBeLessThanOrEqual(300);
+	});
+
+	it('cuts a known credential that crosses the scan limit, whole', () => {
+		const cookie = 'q'.repeat(80);
+		const reason = cleanReason(`Rejected${' '.repeat(3940)}${cookie}`, 5000, [
+			cookie,
+		]);
+		expect(reason).not.toContain('qqqq');
+		expect(reason).toContain('[redacted]');
 	});
 
 	it('still redacts a long key-like run', () => {

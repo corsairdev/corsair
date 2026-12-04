@@ -39,9 +39,10 @@ const asCode = (value: unknown): string | undefined =>
  * One line, cut to `max` characters, with the call's own credentials, email
  * addresses and key-shaped values replaced.
  */
-// Redaction runs on at most this much text: far more than a reason keeps, so
-// the cut never reaches what is shown, and a huge error body can't stall the
-// pattern scans.
+// The pattern scans run on at most this much text: far more than a reason
+// keeps, so the cut never reaches what is shown, and a huge error body can't
+// stall them. The call's own credentials are cut from the whole text first
+// (plain string matches), so one that crosses the cut can't leave a piece.
 const MAX_SCANNED = 4000;
 
 // Shorter credentials are cut only where they stand alone, so a three-letter
@@ -55,7 +56,7 @@ export function cleanReason(
 	max = MAX_REASON_LENGTH,
 	knownSecrets: readonly string[] = [],
 ): string {
-	let line = text.slice(0, MAX_SCANNED);
+	let line = text;
 	for (const secret of knownSecrets) {
 		if (!secret) continue;
 		line =
@@ -69,7 +70,7 @@ export function cleanReason(
 						'[redacted]',
 					);
 	}
-	line = redactText(line).replace(/\s+/g, ' ').trim();
+	line = redactText(line.slice(0, MAX_SCANNED)).replace(/\s+/g, ' ').trim();
 	return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
 
