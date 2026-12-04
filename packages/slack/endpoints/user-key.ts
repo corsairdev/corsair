@@ -17,10 +17,20 @@ async function stored(ctx: SlackContext, name: string): Promise<string | null> {
 // The connecting user's own token, for reads only the user can make (search,
 // their DMs and private channels). It replaces the key only when that key is
 // the connection's stored one; a key the caller or a hook chose is kept.
-export async function userKey(ctx: SlackContext): Promise<string> {
+// `required` is for acting as the user: no user token is an error, never the bot.
+export async function userKey(
+	ctx: SlackContext,
+	opts?: { required?: boolean },
+): Promise<string> {
 	const [user, own] = await Promise.all([
 		stored(ctx, 'get_user_token'),
 		stored(ctx, 'get_access_token'),
 	]);
-	return user && ctx.key === own ? user : ctx.key;
+	if (user && ctx.key === own) return user;
+	if (opts?.required) {
+		throw new Error(
+			'No Slack user token is stored, so this cannot act as you. Reconnect Slack to allow posting as you.',
+		);
+	}
+	return ctx.key;
 }
