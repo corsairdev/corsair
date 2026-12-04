@@ -75,10 +75,15 @@ live('sender live', () => {
 				trigger_automation: false,
 			});
 		} finally {
-			if (subscriberMade) {
-				await endpoints.subscribersDelete(ctx, { subscribers: [TEST_EMAIL] });
+			try {
+				if (subscriberMade) {
+					await endpoints.subscribersDelete(ctx, {
+						subscribers: [TEST_EMAIL],
+					});
+				}
+			} finally {
+				await endpoints.groupsDelete(ctx, { id: groupId });
 			}
-			await endpoints.groupsDelete(ctx, { id: groupId });
 		}
 	});
 });

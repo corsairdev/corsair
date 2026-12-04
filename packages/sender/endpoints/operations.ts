@@ -13,9 +13,16 @@ import { EndpointInputSchemas, EndpointOutputSchemas } from './types';
 
 /**
  * Where an input goes: a `{name}` in the path, the query string, the query
- * string as JSON (`["a","b"]`), the query string as `[a,b]`, or the JSON body.
+ * string as JSON (`["a","b"]`), the query string as `[a,b]`, the JSON body,
+ * or a request header (`header:<Name>`).
  */
-type Location = 'path' | 'query' | 'json-query' | 'list-query' | 'body';
+type Location =
+	| 'path'
+	| 'query'
+	| 'json-query'
+	| 'list-query'
+	| 'body'
+	| `header:${string}`;
 
 type Route = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -554,10 +561,16 @@ function senderOperation<Id extends SenderOperationId>(
 		let path = route.path;
 		const query: Record<string, unknown> = {};
 		const body: Record<string, unknown> = {};
+		const headers: Record<string, string> = {};
 		let hasBody = false;
 		for (const [name, value] of Object.entries(fields)) {
 			if (value === undefined) continue;
-			switch (route.params[name] ?? 'body') {
+			const location = route.params[name] ?? 'body';
+			if (location.startsWith('header:')) {
+				headers[location.slice('header:'.length)] = String(value);
+				continue;
+			}
+			switch (location) {
 				case 'path':
 					path = path.replace(`{${name}}`, segment(value as string | number));
 					break;
@@ -582,6 +595,7 @@ function senderOperation<Id extends SenderOperationId>(
 			path,
 			query,
 			body: hasBody ? body : undefined,
+			...(Object.keys(headers).length ? { headers } : {}),
 		});
 		const result = EndpointOutputSchemas[id].parse(
 			raw,
