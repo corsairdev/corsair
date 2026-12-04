@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { NonEmptyStringSchema, PodTypeSchema } from './common';
+import { NonEmptyStringSchema, OrderIdSchema, PodTypeSchema } from './common';
 
 export const OnDemandAvailabilityInputSchema = z.object({
 	pickupAddress: NonEmptyStringSchema,
@@ -13,22 +13,22 @@ export type OnDemandAvailabilityInput = z.infer<
 >;
 
 export const OnDemandAvailabilityItemSchema = z.looseObject({
-	id: z.string().nullable().optional(),
-	name: z.string(),
-	fee: z.number().nullable().optional(),
-	pickupTime: z.string().nullable().optional(),
-	deliveryTime: z.string().nullable().optional(),
-	pickupDuration: z.number().nullable().optional(),
-	deliveryDuration: z.number().nullable().optional(),
-	error: z.boolean(),
-	errorCode: z.string().nullable().optional(),
-	errorMessage: z.string().nullable().optional(),
-	errorDescription: z.string().nullable().optional(),
-	isProd: z.boolean().optional(),
-	isInternal: z.boolean().optional(),
-	probableAssignment: z.boolean().optional(),
-	minBillableFee: z.number().nullable().optional(),
-	regulatoryFee: z.number().nullable().optional(),
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	fee: z.number().nullish(),
+	pickupTime: z.string().nullish(),
+	deliveryTime: z.string().nullish(),
+	pickupDuration: z.number().nullish(),
+	deliveryDuration: z.number().nullish(),
+	error: z.boolean().nullish(),
+	errorCode: z.string().nullish(),
+	errorMessage: z.string().nullish(),
+	errorDescription: z.string().nullish(),
+	isProd: z.boolean().nullish(),
+	isInternal: z.boolean().nullish(),
+	probableAssignment: z.boolean().nullish(),
+	minBillableFee: z.number().nullish(),
+	regulatoryFee: z.number().nullish(),
 });
 
 export type OnDemandAvailabilityItem = z.infer<
@@ -56,31 +56,46 @@ export const OnDemandAssignInputSchema = z.object({
 export type OnDemandAssignInput = z.infer<typeof OnDemandAssignInputSchema>;
 
 export const OnDemandAssignOutputSchema = z.looseObject({
-	id: z.number().int(),
-	orderId: z.number().int(),
-	companyId: z.number().int().optional(),
-	adminId: z.number().int().optional(),
-	thirdPartyName: z.string(),
-	referenceId: z.string().nullable().optional(),
-	referenceTag: z.string().nullable().optional(),
-	thirdPartyFee: z.number().nullable().optional(),
-	shipdayCharge: z.number().nullable().optional(),
-	totalBillableAmount: z.number().nullable().optional(),
-	charged: z.boolean().optional(),
-	timestamp: z.string().optional(),
-	insertedAt: z.number().int().optional(),
-	data: z.string().nullable().optional(),
-	trackingUrl: z.string().nullable().optional(),
-	driverName: z.string().nullable().optional(),
-	driverPhone: z.string().nullable().optional(),
-	driverLat: z.number().nullable().optional(),
-	driverLng: z.number().nullable().optional(),
-	driverImageUrl: z.string().nullable().optional(),
-	driverVehicleDescription: z.string().nullable().optional(),
-	tip: z.number().nullable().optional(),
-	processingFee: z.number().nullable().optional(),
-	status: z.string().optional(),
-	billable: z.boolean().optional(),
+	id: z.number().int().nullish(),
+	orderId: z.number().int().nullish(),
+	companyId: z.number().int().nullish(),
+	adminId: z.number().int().nullish(),
+	thirdPartyName: z.string().nullish(),
+	referenceId: z.string().nullish(),
+	referenceTag: z.string().nullish(),
+	thirdPartyFee: z.number().nullish(),
+	shipdayCharge: z.number().nullish(),
+	totalBillableAmount: z.number().nullish(),
+	charged: z.boolean().nullish(),
+	timestamp: z.string().nullish(),
+	insertedAt: z.number().int().nullish(),
+	data: z.string().nullish(),
+	trackingUrl: z.string().nullish(),
+	driverName: z.string().nullish(),
+	driverPhone: z.string().nullish(),
+	driverLat: z.number().nullish(),
+	driverLng: z.number().nullish(),
+	driverImageUrl: z.string().nullish(),
+	driverVehicleDescription: z.string().nullish(),
+	tip: z.number().nullish(),
+	processingFee: z.number().nullish(),
+	status: z.string().nullish(),
+	billable: z.boolean().nullish(),
 });
 
 export type OnDemandAssignOutput = z.infer<typeof OnDemandAssignOutputSchema>;
+
+export const OnDemandOrderInputSchema = z.object({ orderId: OrderIdSchema });
+export const OnDemandServicesInputSchema = z.object({});
+export const OnDemandServicesOutputSchema = z.array(
+	z.looseObject({
+		prod: z.boolean().nullish(),
+		name: z.string().nullish(),
+		status: z.boolean().nullish(),
+	}),
+);
+export const OnDemandEstimateOutputSchema = OnDemandAvailabilityItemSchema;
+export const OnDemandDetailsOutputSchema = OnDemandAssignOutputSchema;
+export const OnDemandCancelOutputSchema = z.looseObject({
+	success: z.boolean().nullish(),
+});

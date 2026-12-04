@@ -1,6 +1,6 @@
 import { makeShipdayRequest } from '../client';
 import type { ShipdayEndpoints } from '../index';
-import { runEndpoint } from './helpers';
+import { routeSegment, runEndpoint } from './helpers';
 import {
 	ShipdayEndpointInputSchemas,
 	ShipdayEndpointOutputSchemas,
@@ -28,4 +28,19 @@ export const create: ShipdayEndpoints['carriersCreate'] = (ctx, rawInput) =>
 				method: 'POST',
 				body: parsed,
 			}),
+	);
+
+export const remove: ShipdayEndpoints['carriersDelete'] = (ctx, rawInput) =>
+	runEndpoint(
+		ctx,
+		'shipday.carriers.delete',
+		ShipdayEndpointInputSchemas.carriersDelete,
+		ShipdayEndpointOutputSchemas.carriersDelete,
+		rawInput,
+		(input) =>
+			makeShipdayRequest(
+				`/carriers/${routeSegment(input.carrierId)}`,
+				ctx.key,
+				{ method: 'DELETE' },
+			),
 	);

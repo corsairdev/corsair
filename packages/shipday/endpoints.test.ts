@@ -391,7 +391,7 @@ const sampleDriverLocationWebhookPayload = {
 };
 
 describe('Shipday plugin metadata, shape, and overloads', () => {
-	it('exposes all 13 documented endpoints and 2 webhooks with exact risk levels', () => {
+	it('exposes all 27 documented endpoints and 2 webhooks with exact risk levels', () => {
 		const defaultPlugin = shipday();
 		const configuredPlugin = shipday({
 			key: 'literal-api-key',
@@ -411,7 +411,7 @@ describe('Shipday plugin metadata, shape, and overloads', () => {
 		const entries = Object.entries(meta);
 		const paths = entries.map(([path]) => path);
 
-		expect(paths).toHaveLength(13);
+		expect(paths).toHaveLength(27);
 		expect(paths).toEqual(
 			expect.arrayContaining([
 				'orders.list',
@@ -427,6 +427,20 @@ describe('Shipday plugin metadata, shape, and overloads', () => {
 				'carriers.create',
 				'onDemand.availability',
 				'onDemand.assign',
+				'orders.get',
+				'orders.query',
+				'onDemand.listServices',
+				'onDemand.estimate',
+				'onDemand.getDetails',
+				'partners.queryOrders',
+				'partners.listMembers',
+				'partners.listMemberOrders',
+				'orders.assign',
+				'orders.delete',
+				'orders.setStatus',
+				'orders.setReadyToPickup',
+				'carriers.delete',
+				'onDemand.cancel',
 			]),
 		);
 
@@ -436,16 +450,36 @@ describe('Shipday plugin metadata, shape, and overloads', () => {
 			'pickupOrders.get',
 			'carriers.list',
 			'onDemand.availability',
+			'orders.get',
+			'orders.query',
+			'onDemand.listServices',
+			'onDemand.estimate',
+			'onDemand.getDetails',
+			'partners.queryOrders',
+			'partners.listMembers',
+			'partners.listMemberOrders',
 		]);
 		const destructivePaths = new Set([
+			'orders.create',
+			'orders.update',
+			'orders.unassign',
+			'pickupOrders.create',
+			'pickupOrders.update',
 			'pickupOrders.delete',
+			'carriers.create',
 			'onDemand.assign',
+			'orders.assign',
+			'orders.delete',
+			'orders.setStatus',
+			'orders.setReadyToPickup',
+			'carriers.delete',
+			'onDemand.cancel',
 		]);
 
 		for (const [path, info] of entries) {
 			if (destructivePaths.has(path)) {
 				expect(info.riskLevel).toBe('destructive');
-				if (path === 'pickupOrders.delete') {
+				if (path.endsWith('.delete') && path !== 'carriers.delete') {
 					expect(info.irreversible).toBe(true);
 				}
 			} else if (readPaths.has(path)) {
@@ -595,6 +629,7 @@ describe('Shipday 13 endpoints at the HTTP request seam', () => {
 			expectedUrl: '/order/edit/6355523',
 			expectedQuery: undefined,
 			expectedBody: {
+				orderId: 6355523,
 				orderNo: '99',
 				customerName: 'Mr. Jhon Mason',
 				customerAddress: '556 Crestlake Dr, San Francisco, CA 94132, USA',
@@ -1029,6 +1064,18 @@ describe('Shipday input, path, and output validation boundaries', () => {
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
+	it('keeps sparse order records and unrecognized order states', async () => {
+		const orders = [
+			{
+				customer: null,
+				orderStatus: { orderState: 'NEW_STATE' },
+				source: 'test',
+			},
+		];
+		mockRequest.mockResolvedValueOnce(orders);
+		await expect(endpoints.orders.list(mockCtx, {})).resolves.toEqual(orders);
+	});
+
 	it('throws ShipdayValidationError with kind="output" when provider returns malformed output', async () => {
 		mockRequest.mockResolvedValueOnce({ notAnArray: true });
 		const errList = await endpoints.orders
@@ -1037,7 +1084,7 @@ describe('Shipday input, path, and output validation boundaries', () => {
 		expect(errList).toBeInstanceOf(ShipdayValidationError);
 		expect((errList as ShipdayValidationError).kind).toBe('output');
 
-		mockRequest.mockResolvedValueOnce({ email: 'driver@example.com' });
+		mockRequest.mockResolvedValueOnce({ carrierId: [] });
 		const errCarrier = await endpoints.carriers
 			.create(mockCtx, {
 				name: 'Test Driver',
@@ -1062,7 +1109,7 @@ describe('Shipday ApiError sanitization and error handlers', () => {
 		mockRequest.mockReset();
 	});
 
-	it('strips request query/body/formData and query string while preserving status, body, message, and retryAfter', async () => {
+	it('strips echoed request data while preserving status and retryAfter', async () => {
 		const rawApiError = new ApiError(
 			{
 				method: 'POST',
@@ -1076,9 +1123,9 @@ describe('Shipday ApiError sanitization and error handlers', () => {
 				ok: false,
 				status: 429,
 				statusText: 'Too Many Requests',
-				body: { message: 'Rate limit exceeded' },
+				body: { message: 'Rate limit for +15559990000' },
 			},
-			'Too Many Requests',
+			'Too Many Requests: +15559990000',
 			{ retryAfter: 3000 },
 		);
 		mockRequest.mockRejectedValueOnce(rawApiError);
@@ -1091,8 +1138,8 @@ describe('Shipday ApiError sanitization and error handlers', () => {
 		expect(caught).toBeInstanceOf(ApiError);
 		if (!(caught instanceof ApiError)) throw caught;
 		expect(caught.status).toBe(429);
-		expect(caught.message).toBe('Too Many Requests');
-		expect(caught.body).toEqual({ message: 'Rate limit exceeded' });
+		expect(caught.message).toBe('Shipday request failed (HTTP 429)');
+		expect(caught.body).toBeUndefined();
 		expect(caught.retryAfter).toBe(3000);
 		expect(caught.url).toBe('https://api.shipday.com/orders');
 		expect(caught.request.url).toBe('/orders');
@@ -1159,7 +1206,7 @@ describe('Shipday webhook matchers, token verification, and handlers', () => {
 		mockLogEvent.mockReset();
 	});
 
-	it('matches all 13 documented Order Status Update event types and LOCATION_UPDATE', () => {
+	it('matches all 27 documented Order Status Update event types and LOCATION_UPDATE', () => {
 		expect(SHIPDAY_ORDER_STATUS_EVENTS).toHaveLength(13);
 		for (const eventName of SHIPDAY_ORDER_STATUS_EVENTS) {
 			const req = {

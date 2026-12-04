@@ -30,7 +30,7 @@ describe('shipday against the shared HTTP and webhook boundaries', () => {
 
 	it('sends Authorization: Basic <API_KEY> (never Bearer) on GET and POST requests', async () => {
 		const { corsair, testDb } = await setup({
-			key: 'BgxsDwd00n.LNNn90QydrjgZ1K9dS13',
+			key: 'shipday-test-api-key',
 		});
 		try {
 			fetchMock.mockResolvedValueOnce(
@@ -45,7 +45,7 @@ describe('shipday against the shared HTTP and webhook boundaries', () => {
 			const [listUrl, listInit] = fetchMock.mock.calls[0] ?? [];
 			expect(String(listUrl)).toBe('https://api.shipday.com/orders');
 			expect(new Headers(listInit?.headers).get('authorization')).toBe(
-				'Basic BgxsDwd00n.LNNn90QydrjgZ1K9dS13',
+				'Basic shipday-test-api-key',
 			);
 
 			fetchMock.mockResolvedValueOnce(
@@ -73,7 +73,7 @@ describe('shipday against the shared HTTP and webhook boundaries', () => {
 			expect(String(createUrl)).toBe('https://api.shipday.com/orders');
 			expect(createInit?.method).toBe('POST');
 			expect(new Headers(createInit?.headers).get('authorization')).toBe(
-				'Basic BgxsDwd00n.LNNn90QydrjgZ1K9dS13',
+				'Basic shipday-test-api-key',
 			);
 		} finally {
 			await testDb.cleanup();

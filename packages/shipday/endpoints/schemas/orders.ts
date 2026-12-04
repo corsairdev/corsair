@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import {
 	CreditCardTypeSchema,
-	DeliveryOrderStateSchema,
 	DeliveryPaymentMethodSchema,
 	NonEmptyStringSchema,
 	OrderIdSchema,
@@ -11,103 +10,103 @@ import {
 } from './common';
 
 export const DeliveryOrderCustomerSchema = z.looseObject({
-	name: z.string(),
-	address: z.string().nullable().optional(),
-	phoneNumber: z.string().nullable().optional(),
-	emailAddress: z.string().nullable().optional(),
-	latitude: z.number().nullable().optional(),
-	longitude: z.number().nullable().optional(),
+	name: z.string().nullish(),
+	address: z.string().nullish(),
+	phoneNumber: z.string().nullish(),
+	emailAddress: z.string().nullish(),
+	latitude: z.number().nullish(),
+	longitude: z.number().nullish(),
 });
 
 export const DeliveryOrderRestaurantSchema = z.looseObject({
-	id: z.number().int().nullable().optional(),
-	name: z.string(),
-	address: z.string().nullable().optional(),
-	phoneNumber: z.string().nullable().optional(),
-	latitude: z.number().nullable().optional(),
-	longitude: z.number().nullable().optional(),
+	id: z.number().int().nullish(),
+	name: z.string().nullish(),
+	address: z.string().nullish(),
+	phoneNumber: z.string().nullish(),
+	latitude: z.number().nullish(),
+	longitude: z.number().nullish(),
 });
 
 export const DeliveryOrderAssignedCarrierSchema = z.looseObject({
-	id: z.number().int(),
-	personalId: z.union([z.number().int(), z.string()]).nullable().optional(),
-	name: z.string(),
-	codeName: z.string().nullable().optional(),
-	phoneNumber: z.string().nullable().optional(),
-	companyId: z.number().int().nullable().optional(),
-	areaId: z.number().int().nullable().optional(),
-	isOnShift: z.boolean().nullable().optional(),
-	email: z.string().nullable().optional(),
-	carrierPhoto: z.string().nullable().optional(),
-	isActive: z.boolean().nullable().optional(),
+	id: z.number().int().nullish(),
+	personalId: z.union([z.number().int(), z.string()]).nullish(),
+	name: z.string().nullish(),
+	codeName: z.string().nullish(),
+	phoneNumber: z.string().nullish(),
+	companyId: z.number().int().nullish(),
+	areaId: z.number().int().nullish(),
+	isOnShift: z.boolean().nullish(),
+	email: z.string().nullish(),
+	carrierPhoto: z.string().nullish(),
+	isActive: z.boolean().nullish(),
 });
 
 export const DeliveryOrderActivityLogSchema = z.looseObject({
-	placementTime: z.string().nullable().optional(),
-	expectedPickupTime: z.string().nullable().optional(),
-	expectedDeliveryDate: z.string().nullable().optional(),
-	expectedDeliveryTime: z.string().nullable().optional(),
-	assignedTime: z.string().nullable().optional(),
-	startTime: z.string().nullable().optional(),
-	pickedUpTime: z.string().nullable().optional(),
-	arrivedTime: z.string().nullable().optional(),
-	deliveryTime: z.string().nullable().optional(),
+	placementTime: z.string().nullish(),
+	expectedPickupTime: z.string().nullish(),
+	expectedDeliveryDate: z.string().nullish(),
+	expectedDeliveryTime: z.string().nullish(),
+	assignedTime: z.string().nullish(),
+	startTime: z.string().nullish(),
+	pickedUpTime: z.string().nullish(),
+	arrivedTime: z.string().nullish(),
+	deliveryTime: z.string().nullish(),
 });
 
 export const DeliveryOrderCostingSchema = z.looseObject({
-	totalCost: z.number().nullable().optional(),
-	deliveryFee: z.number().nullable().optional(),
-	tip: z.number().nullable().optional(),
-	discountAmount: z.number().nullable().optional(),
-	tax: z.number().nullable().optional(),
-	cashTip: z.number().nullable().optional(),
+	totalCost: z.number().nullish(),
+	deliveryFee: z.number().nullish(),
+	tip: z.number().nullish(),
+	discountAmount: z.number().nullish(),
+	tax: z.number().nullish(),
+	cashTip: z.number().nullish(),
 });
 
 export const DeliveryOrderItemSchema = z.looseObject({
-	name: z.string(),
-	quantity: z.number().int(),
-	unitPrice: z.number(),
-	addOns: z.array(z.string()).nullable().optional(),
-	detail: z.string().nullable().optional(),
+	name: z.string().nullish(),
+	quantity: z.number().int().nullish(),
+	unitPrice: z.number().nullish(),
+	addOns: z.array(z.string()).nullish(),
+	detail: z.string().nullish(),
 });
 
 export const DeliveryOrderStatusSchema = z.looseObject({
-	incomplete: z.boolean(),
-	accepted: z.boolean(),
-	orderState: DeliveryOrderStateSchema,
+	incomplete: z.boolean().nullish(),
+	accepted: z.boolean().nullish(),
+	orderState: z.string().nullish(),
 });
 
 export const ProofOfDeliverySchema = z.looseObject({
-	signaturePath: z.string().nullable().optional(),
-	latitude: z.number().nullable().optional(),
-	longitude: z.number().nullable().optional(),
-	imageUrls: z.array(z.string()).nullable().optional(),
+	signaturePath: z.string().nullish(),
+	latitude: z.number().nullish(),
+	longitude: z.number().nullish(),
+	imageUrls: z.array(z.string()).nullish(),
 });
 
 export const DeliveryOrderSchema = z.looseObject({
-	orderId: z.number().int(),
-	orderNumber: z.string(),
-	companyId: z.number().int(),
-	areaId: z.number().int().nullable().optional(),
-	customer: DeliveryOrderCustomerSchema,
-	restaurant: DeliveryOrderRestaurantSchema,
-	assignedCarrier: DeliveryOrderAssignedCarrierSchema.nullable().optional(),
-	distance: z.number().nullable().optional(),
-	activityLog: DeliveryOrderActivityLogSchema.nullable().optional(),
-	costing: DeliveryOrderCostingSchema.nullable().optional(),
-	paymentMethod: z.string().nullable().optional(),
-	orderItems: z.array(DeliveryOrderItemSchema).nullable().optional(),
-	assignedCarrierId: z.number().int().nullable().optional(),
-	orderStatus: DeliveryOrderStatusSchema.nullable().optional(),
-	trackingLink: z.string().nullable().optional(),
-	feedback: z.union([z.string(), z.number()]).nullable().optional(),
-	schedule: z.boolean().nullable().optional(),
-	parentId: z.number().int().nullable().optional(),
-	etaTime: z.string().nullable().optional(),
-	pickupInstruction: z.string().nullable().optional(),
-	deliveryInstruction: z.string().nullable().optional(),
-	deliveryWindowInMinutes: z.number().int().nullable().optional(),
-	proofOfDelivery: ProofOfDeliverySchema.nullable().optional(),
+	orderId: z.number().int().nullish(),
+	orderNumber: z.string().nullish(),
+	companyId: z.number().int().nullish(),
+	areaId: z.number().int().nullish(),
+	customer: DeliveryOrderCustomerSchema.nullish(),
+	restaurant: DeliveryOrderRestaurantSchema.nullish(),
+	assignedCarrier: DeliveryOrderAssignedCarrierSchema.nullish(),
+	distance: z.number().nullish(),
+	activityLog: DeliveryOrderActivityLogSchema.nullish(),
+	costing: DeliveryOrderCostingSchema.nullish(),
+	paymentMethod: z.string().nullish(),
+	orderItems: z.array(DeliveryOrderItemSchema).nullish(),
+	assignedCarrierId: z.number().int().nullish(),
+	orderStatus: DeliveryOrderStatusSchema.nullish(),
+	trackingLink: z.string().nullish(),
+	feedback: z.union([z.string(), z.number()]).nullish(),
+	schedule: z.boolean().nullish(),
+	parentId: z.number().int().nullish(),
+	etaTime: z.string().nullish(),
+	pickupInstruction: z.string().nullish(),
+	deliveryInstruction: z.string().nullish(),
+	deliveryWindowInMinutes: z.number().int().nullish(),
+	proofOfDelivery: ProofOfDeliverySchema.nullish(),
 });
 
 export type DeliveryOrder = z.infer<typeof DeliveryOrderSchema>;
@@ -159,9 +158,9 @@ export const OrdersCreateInputSchema = z.object({
 export type OrdersCreateInput = z.infer<typeof OrdersCreateInputSchema>;
 
 export const OrdersCreateOutputSchema = z.looseObject({
-	success: z.boolean(),
-	response: z.string().optional(),
-	orderId: z.number().int().optional(),
+	success: z.boolean().nullish(),
+	response: z.string().nullish(),
+	orderId: z.number().int().nullish(),
 });
 
 export type OrdersCreateOutput = z.infer<typeof OrdersCreateOutputSchema>;
@@ -204,8 +203,8 @@ export const OrdersUpdateInputSchema = z.object({
 export type OrdersUpdateInput = z.infer<typeof OrdersUpdateInputSchema>;
 
 export const OrdersUpdateOutputSchema = z.looseObject({
-	success: z.boolean(),
-	response: z.string().optional(),
+	success: z.boolean().nullish(),
+	response: z.string().nullish(),
 });
 
 export type OrdersUpdateOutput = z.infer<typeof OrdersUpdateOutputSchema>;
@@ -218,65 +217,73 @@ export const OrdersProgressInputSchema = z.object({
 export type OrdersProgressInput = z.input<typeof OrdersProgressInputSchema>;
 
 export const EtaFixedDataSchema = z.looseObject({
-	order: z.looseObject({
-		orderNumber: z.string(),
-	}),
-	customer: z.looseObject({
-		name: z.string(),
-		address: z.string(),
-		latitude: z.number(),
-		longitude: z.number(),
-	}),
-	restaurant: z.looseObject({
-		name: z.string(),
-		address: z.string(),
-		latitude: z.number(),
-		longitude: z.number(),
-	}),
-	carrier: z.looseObject({
-		id: z.number().int(),
-		name: z.string(),
-		phoneNumber: z.string(),
-		imagePath: z.string(),
-	}),
-	isExpired: z.boolean(),
+	order: z
+		.looseObject({
+			orderNumber: z.string().nullish(),
+		})
+		.nullish(),
+	customer: z
+		.looseObject({
+			name: z.string().nullish(),
+			address: z.string().nullish(),
+			latitude: z.number().nullish(),
+			longitude: z.number().nullish(),
+		})
+		.nullish(),
+	restaurant: z
+		.looseObject({
+			name: z.string().nullish(),
+			address: z.string().nullish(),
+			latitude: z.number().nullish(),
+			longitude: z.number().nullish(),
+		})
+		.nullish(),
+	carrier: z
+		.looseObject({
+			id: z.number().int().nullish(),
+			name: z.string().nullish(),
+			phoneNumber: z.string().nullish(),
+			imagePath: z.string().nullish(),
+		})
+		.nullish(),
+	isExpired: z.boolean().nullish(),
 });
 
 export const EtaDynamicDataSchema = z.looseObject({
-	orderStatus: z.looseObject({
-		startTime: z.string().nullable().optional(),
-		pickedTime: z.string().nullable().optional(),
-		arrivedTime: z.string().nullable().optional(),
-		deliveryTime: z.string().nullable().optional(),
-		failedDeliveryTime: z.string().nullable().optional(),
-		status: z.string(),
-	}),
+	orderStatus: z
+		.looseObject({
+			startTime: z.string().nullish(),
+			pickedTime: z.string().nullish(),
+			arrivedTime: z.string().nullish(),
+			deliveryTime: z.string().nullish(),
+			failedDeliveryTime: z.string().nullish(),
+			status: z.string().nullish(),
+		})
+		.nullish(),
 	carrierLocation: z
 		.looseObject({
-			latitude: z.number(),
-			longitude: z.number(),
+			latitude: z.number().nullish(),
+			longitude: z.number().nullish(),
 		})
-		.nullable()
-		.optional(),
-	estimatedTimeInMinutes: z.string(),
+		.nullish(),
+	estimatedTimeInMinutes: z.string().nullish(),
 	detailEta: z
 		.looseObject({
-			estimatedTimeInMinutes: z.number(),
-			pickUpTime: z.number(),
-			travelDistance: z.number(),
-			travelDistanceTime: z.number(),
-			deliveryTime: z.number(),
-			orderPosition: z.number().int(),
-			startedOrder: z.number().int(),
-			calprog: z.string(),
+			estimatedTimeInMinutes: z.number().nullish(),
+			pickUpTime: z.number().nullish(),
+			travelDistance: z.number().nullish(),
+			travelDistanceTime: z.number().nullish(),
+			deliveryTime: z.number().nullish(),
+			orderPosition: z.number().int().nullish(),
+			startedOrder: z.number().int().nullish(),
+			calprog: z.string().nullish(),
 		})
-		.nullable()
-		.optional(),
+		.nullish(),
 });
 
 export const OrdersProgressOutputSchema = z.looseObject({
-	fixedData: EtaFixedDataSchema.nullable(),
-	dynamicData: EtaDynamicDataSchema.nullable().optional(),
+	fixedData: EtaFixedDataSchema.nullish(),
+	dynamicData: EtaDynamicDataSchema.nullish(),
 });
 
 export type OrdersProgressOutput = z.infer<typeof OrdersProgressOutputSchema>;
@@ -288,8 +295,123 @@ export const OrdersUnassignInputSchema = z.object({
 export type OrdersUnassignInput = z.infer<typeof OrdersUnassignInputSchema>;
 
 export const OrdersUnassignOutputSchema = z.looseObject({
-	success: z.boolean(),
-	response: z.string().optional(),
+	success: z.boolean().nullish(),
+	response: z.string().nullish(),
 });
 
 export type OrdersUnassignOutput = z.infer<typeof OrdersUnassignOutputSchema>;
+
+export const OrdersGetInputSchema = z.object({
+	orderNumber: NonEmptyStringSchema.refine(
+		(value) => value !== '.' && value !== '..',
+	),
+});
+export const OrdersGetOutputSchema = OrdersListOutputSchema;
+
+export const OrderQueryInputSchema = z.object({
+	startTime: z.iso.datetime({ offset: true }).optional(),
+	endTime: z.iso.datetime({ offset: true }).optional(),
+	orderStatus: z.string().min(1).optional(),
+	startCursor: z
+		.number()
+		.int()
+		.min(1)
+		.optional()
+		.describe('First row to return, inclusive. Defaults to 1.'),
+	endCursor: z
+		.number()
+		.int()
+		.min(1)
+		.optional()
+		.describe('Last row to return, inclusive. Defaults to 100.'),
+});
+
+const QueryOrderAddressSchema = z.looseObject({
+	id: z.number().int().nullish(),
+	name: z.string().nullish(),
+	phone: z.string().nullish(),
+	email: z.string().nullish(),
+	address: z.string().nullish(),
+	formattedAddress: z.string().nullish(),
+	lat: z.number().nullish(),
+	lng: z.number().nullish(),
+});
+
+const QueryOrderCarrierSchema = z.looseObject({
+	id: z.number().int().nullish(),
+	name: z.string().nullish(),
+	phone: z.string().nullish(),
+	email: z.string().nullish(),
+	status: z.string().nullish(),
+	vehiclePlateNumber: z.string().nullish(),
+	vehicleDescription: z.string().nullish(),
+	note: z.string().nullish(),
+	imageUrl: z.string().nullish(),
+	partner: z.string().nullish(),
+});
+
+export const OrderQueryOutputSchema = z.array(
+	z.looseObject({
+		orderId: z.number().int().nullish(),
+		orderNumber: z.string().nullish(),
+		companyId: z.number().int().nullish(),
+		orderItem: z.string().nullish(),
+		accepted: z.boolean().nullish(),
+		placementTime: z.string().nullish(),
+		requestedPickupTime: z.string().nullish(),
+		requestedDeliveryTime: z.string().nullish(),
+		deliveryWindowInMinutes: z.number().int().nullish(),
+		assignedTime: z.string().nullish(),
+		startTime: z.string().nullish(),
+		pickedupTime: z.string().nullish(),
+		arrivedTime: z.string().nullish(),
+		deliveryTime: z.string().nullish(),
+		failedDeliveryTime: z.string().nullish(),
+		deliveryNote: z.string().nullish(),
+		deliveryInstruction: z.string().nullish(),
+		dispatcherNote: z.string().nullish(),
+		paymentMethod: z.string().nullish(),
+		orderSource: z.string().nullish(),
+		additionalId: z.string().nullish(),
+		incomplete: z.boolean().nullish(),
+		orderTotal: z.number().nullish(),
+		deliveryFee: z.number().nullish(),
+		tip: z.number().nullish(),
+		discount: z.number().nullish(),
+		tax: z.number().nullish(),
+		driverPayment: z.number().nullish(),
+		distance: z.number().nullish(),
+		carrier: QueryOrderCarrierSchema.nullish(),
+		pickup: QueryOrderAddressSchema.nullish(),
+		delivery: QueryOrderAddressSchema.nullish(),
+		status: z.string().nullish(),
+	}),
+);
+
+export const OrdersAssignInputSchema = z.object({
+	orderId: OrderIdSchema,
+	carrierId: OrderIdSchema,
+});
+export const OrdersAssignOutputSchema = OrdersUnassignOutputSchema;
+
+export const OrdersDeleteInputSchema = OrdersUnassignInputSchema;
+export const OrdersDeleteOutputSchema = z.looseObject({ success: z.boolean() });
+
+export const OrdersSetStatusInputSchema = z.object({
+	orderId: OrderIdSchema,
+	status: z.enum([
+		'STARTED',
+		'PICKED_UP',
+		'READY_TO_DELIVER',
+		'ALREADY_DELIVERED',
+		'INCOMPLETE',
+		'FAILED_DELIVERY',
+	]),
+});
+export const OrdersSetStatusOutputSchema = OrdersCreateOutputSchema;
+
+export const OrdersSetReadyToPickupInputSchema = z.object({
+	orderId: OrderIdSchema,
+	readyToPickup: z.boolean(),
+});
+export const OrdersSetReadyToPickupOutputSchema = z.looseObject({});

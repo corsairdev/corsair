@@ -35,6 +35,7 @@ export class ShipdayAPIError extends Error {
 
 export type ShipdayRequestOptions = {
 	base?: string;
+	partner?: boolean;
 	method?: ShipdayHttpMethod;
 	body?: unknown;
 	query?: ShipdayQueryParams;
@@ -58,7 +59,7 @@ const WRITE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'retry-after' },
 };
 
-function config(apiKey: string, base: string): OpenAPIConfig {
+function config(apiKey: string, base: string, partner: boolean): OpenAPIConfig {
 	// TOKEN is intentionally omitted: corsair/http overwrites Authorization with
 	// `Bearer <TOKEN>` whenever TOKEN is non-empty, whereas Shipday requires
 	// `Authorization: Basic <API_KEY>` with the raw unencoded API key.
@@ -69,7 +70,9 @@ function config(apiKey: string, base: string): OpenAPIConfig {
 		CREDENTIALS: 'omit',
 		HEADERS: {
 			Accept: 'application/json',
-			Authorization: `Basic ${apiKey}`,
+			...(partner
+				? { 'PARTNER-API-KEY': apiKey }
+				: { Authorization: `Basic ${apiKey}` }),
 		},
 	};
 }
@@ -87,28 +90,22 @@ export function serializeShipdayQuery(
 	return Object.keys(serialized).length > 0 ? serialized : undefined;
 }
 
-// Strip request query/body/URL query-string before rethrowing ApiError so
-// caller inputs are never leaked through error snapshots while keeping status,
-// provider error body, message, and rate-limit headers intact.
-function withoutRequestData(error: ApiError, base: string): ApiError {
+function safeApiError(error: ApiError, base: string): ApiError {
 	const url = new URL(error.url, base);
 	url.search = '';
-	const rebuilt = new ApiError(
+	return new ApiError(
 		{
-			...error.request,
+			method: error.request.method,
 			url: error.request.url.split('?')[0] ?? error.request.url,
-			body: undefined,
-			formData: undefined,
-			query: undefined,
 		},
 		{
 			url: url.toString(),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
-			body: error.body,
+			statusText: '',
+			body: undefined,
 		},
-		error.message,
+		`Shipday request failed (HTTP ${error.status})`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -116,8 +113,6 @@ function withoutRequestData(error: ApiError, base: string): ApiError {
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
-	if (error.stack) rebuilt.stack = error.stack;
-	return rebuilt;
 }
 
 export async function makeShipdayRequest<T>(
@@ -152,17 +147,18 @@ export async function makeShipdayRequest<T>(
 	};
 
 	try {
-		return await request<T>(config(normalizedKey, base), requestOptions, {
-			rateLimitConfig:
-				method === 'GET' ? READ_RATE_LIMIT_CONFIG : WRITE_RATE_LIMIT_CONFIG,
-		});
+		return await request<T>(
+			config(normalizedKey, base, options.partner ?? false),
+			requestOptions,
+			{
+				rateLimitConfig:
+					method === 'GET' ? READ_RATE_LIMIT_CONFIG : WRITE_RATE_LIMIT_CONFIG,
+			},
+		);
 	} catch (error) {
-		if (error instanceof ApiError) throw withoutRequestData(error, base);
+		if (error instanceof ApiError) throw safeApiError(error, base);
 		if (error instanceof Error) {
-			throw new ShipdayAPIError(error.message, {
-				cause: error,
-				method,
-			});
+			throw new ShipdayAPIError('Shipday transport request failed', { method });
 		}
 		throw new ShipdayAPIError('Unknown Shipday API error', { method });
 	}

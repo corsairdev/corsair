@@ -22,45 +22,45 @@ export const PickupOrderCustomerInputSchema = z.object({
 });
 
 export const PickupOrderRestaurantOutputSchema = z.looseObject({
-	name: z.string(),
-	address: z.string(),
-	phone: z.string().nullable().optional(),
-	latitude: z.number().nullable().optional(),
-	longitude: z.number().nullable().optional(),
+	name: z.string().nullish(),
+	address: z.string().nullish(),
+	phone: z.string().nullish(),
+	latitude: z.number().nullish(),
+	longitude: z.number().nullish(),
 });
 
 export const PickupOrderCustomerOutputSchema = z.looseObject({
-	name: z.string(),
-	phone: z.string(),
-	email: z.string().nullable().optional(),
+	name: z.string().nullish(),
+	phone: z.string().nullish(),
+	email: z.string().nullish(),
 });
 
 export const PickupOrderItemOutputSchema = z.looseObject({
-	name: z.string(),
-	quantity: z.number().int(),
-	unitPrice: z.number(),
-	addOns: z.array(z.string()).nullable().optional(),
-	detail: z.string().nullable().optional(),
+	name: z.string().nullish(),
+	quantity: z.number().int().nullish(),
+	unitPrice: z.number().nullish(),
+	addOns: z.array(z.string()).nullish(),
+	detail: z.string().nullish(),
 });
 
 export const PickupOrderDetailsSchema = z.looseObject({
-	orderId: z.number().int(),
-	orderNumber: z.string(),
-	additionalId: z.string().nullable().optional(),
-	companyId: z.number().int().nullable().optional(),
-	restaurant: PickupOrderRestaurantOutputSchema,
-	customer: PickupOrderCustomerOutputSchema,
-	tips: z.number().nullable().optional(),
-	tax: z.number().nullable().optional(),
-	discountAmount: z.number().nullable().optional(),
-	totalOrderCost: z.number().nullable().optional(),
-	orderItem: z.array(PickupOrderItemOutputSchema).nullable().optional(),
-	paymentMethod: z.string().nullable().optional(),
-	pickupInstruction: z.string().nullable().optional(),
-	expectedPickupDate: z.string().nullable().optional(),
-	expectedPickupTime: z.string().nullable().optional(),
-	orderSource: z.string().nullable().optional(),
-	status: PickupOrderStatusSchema.nullable().optional(),
+	orderId: z.number().int().nullish(),
+	orderNumber: z.string().nullish(),
+	additionalId: z.string().nullish(),
+	companyId: z.number().int().nullish(),
+	restaurant: PickupOrderRestaurantOutputSchema.nullish(),
+	customer: PickupOrderCustomerOutputSchema.nullish(),
+	tips: z.number().nullish(),
+	tax: z.number().nullish(),
+	discountAmount: z.number().nullish(),
+	totalOrderCost: z.number().nullish(),
+	orderItem: z.array(PickupOrderItemOutputSchema).nullish(),
+	paymentMethod: z.string().nullish(),
+	pickupInstruction: z.string().nullish(),
+	expectedPickupDate: z.string().nullish(),
+	expectedPickupTime: z.string().nullish(),
+	orderSource: z.string().nullish(),
+	status: z.string().nullish(),
 });
 
 export type PickupOrderDetails = z.infer<typeof PickupOrderDetailsSchema>;
@@ -91,9 +91,9 @@ export type PickupOrdersCreateInput = z.infer<
 >;
 
 export const PickupOrdersCreateOutputSchema = z.looseObject({
-	success: z.boolean(),
-	orderId: z.number().int().optional(),
-	message: z.string().optional(),
+	success: z.boolean().nullish(),
+	orderId: z.number().int().nullish(),
+	message: z.string().nullish(),
 });
 
 export type PickupOrdersCreateOutput = z.infer<
@@ -135,9 +135,9 @@ export type PickupOrdersUpdateInput = z.infer<
 >;
 
 export const PickupOrdersUpdateOutputSchema = z.looseObject({
-	success: z.boolean(),
-	orderId: z.number().int().optional(),
-	message: z.string().optional(),
+	success: z.boolean().nullish(),
+	orderId: z.number().int().nullish(),
+	message: z.string().nullish(),
 });
 
 export type PickupOrdersUpdateOutput = z.infer<

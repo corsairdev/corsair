@@ -16,7 +16,13 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { Carriers, OnDemand, Orders, PickupOrders } from './endpoints';
+import {
+	Carriers,
+	OnDemand,
+	Orders,
+	Partners,
+	PickupOrders,
+} from './endpoints';
 import type {
 	ShipdayEndpointInputs,
 	ShipdayEndpointKey,
@@ -108,6 +114,12 @@ export type ShipdayBoundWebhooks = BindWebhooks<ShipdayWebhooks>;
 
 const shipdayEndpointsNested = {
 	orders: {
+		setReadyToPickup: Orders.setReadyToPickup,
+		setStatus: Orders.setStatus,
+		delete: Orders.remove,
+		assign: Orders.assign,
+		query: Orders.query,
+		get: Orders.get,
 		list: Orders.list,
 		create: Orders.create,
 		update: Orders.update,
@@ -121,12 +133,22 @@ const shipdayEndpointsNested = {
 		delete: PickupOrders.remove,
 	},
 	carriers: {
+		delete: Carriers.remove,
 		list: Carriers.list,
 		create: Carriers.create,
 	},
 	onDemand: {
+		cancel: OnDemand.cancel,
+		getDetails: OnDemand.getDetails,
+		estimate: OnDemand.estimate,
+		listServices: OnDemand.listServices,
 		availability: OnDemand.availability,
 		assign: OnDemand.assign,
+	},
+	partners: {
+		listMemberOrders: Partners.listMemberOrders,
+		listMembers: Partners.listMembers,
+		queryOrders: Partners.queryOrders,
 	},
 } as const;
 
@@ -196,6 +218,62 @@ export const shipdayEndpointSchemas = {
 		input: ShipdayEndpointInputSchemas.onDemandAssign,
 		output: ShipdayEndpointOutputSchemas.onDemandAssign,
 	},
+	'orders.get': {
+		input: ShipdayEndpointInputSchemas.ordersGet,
+		output: ShipdayEndpointOutputSchemas.ordersGet,
+	},
+	'orders.query': {
+		input: ShipdayEndpointInputSchemas.ordersQuery,
+		output: ShipdayEndpointOutputSchemas.ordersQuery,
+	},
+	'orders.assign': {
+		input: ShipdayEndpointInputSchemas.ordersAssign,
+		output: ShipdayEndpointOutputSchemas.ordersAssign,
+	},
+	'orders.delete': {
+		input: ShipdayEndpointInputSchemas.ordersDelete,
+		output: ShipdayEndpointOutputSchemas.ordersDelete,
+	},
+	'orders.setStatus': {
+		input: ShipdayEndpointInputSchemas.ordersSetStatus,
+		output: ShipdayEndpointOutputSchemas.ordersSetStatus,
+	},
+	'orders.setReadyToPickup': {
+		input: ShipdayEndpointInputSchemas.ordersSetReadyToPickup,
+		output: ShipdayEndpointOutputSchemas.ordersSetReadyToPickup,
+	},
+	'carriers.delete': {
+		input: ShipdayEndpointInputSchemas.carriersDelete,
+		output: ShipdayEndpointOutputSchemas.carriersDelete,
+	},
+	'onDemand.listServices': {
+		input: ShipdayEndpointInputSchemas.onDemandListServices,
+		output: ShipdayEndpointOutputSchemas.onDemandListServices,
+	},
+	'onDemand.estimate': {
+		input: ShipdayEndpointInputSchemas.onDemandEstimate,
+		output: ShipdayEndpointOutputSchemas.onDemandEstimate,
+	},
+	'onDemand.getDetails': {
+		input: ShipdayEndpointInputSchemas.onDemandGetDetails,
+		output: ShipdayEndpointOutputSchemas.onDemandGetDetails,
+	},
+	'onDemand.cancel': {
+		input: ShipdayEndpointInputSchemas.onDemandCancel,
+		output: ShipdayEndpointOutputSchemas.onDemandCancel,
+	},
+	'partners.queryOrders': {
+		input: ShipdayEndpointInputSchemas.partnersQueryOrders,
+		output: ShipdayEndpointOutputSchemas.partnersQueryOrders,
+	},
+	'partners.listMembers': {
+		input: ShipdayEndpointInputSchemas.partnersListMembers,
+		output: ShipdayEndpointOutputSchemas.partnersListMembers,
+	},
+	'partners.listMemberOrders': {
+		input: ShipdayEndpointInputSchemas.partnersListMemberOrders,
+		output: ShipdayEndpointOutputSchemas.partnersListMemberOrders,
+	},
 } as const satisfies RequiredPluginEndpointSchemas<
 	typeof shipdayEndpointsNested
 >;
@@ -222,11 +300,11 @@ const shipdayEndpointMeta = {
 			'Retrieve all active delivery orders that are not delivered, failed, or incomplete',
 	},
 	'orders.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Insert a new delivery order in Shipday',
 	},
 	'orders.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Edit an existing delivery order by order ID',
 	},
 	'orders.progress': {
@@ -235,11 +313,11 @@ const shipdayEndpointMeta = {
 			'Retrieve real-time delivery progress and ETA by tracking ID (rate-limited to 3 req/min per trackingId)',
 	},
 	'orders.unassign': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Unassign a delivery order from its currently assigned driver',
 	},
 	'pickupOrders.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Insert a new pickup (takeout) order in Shipday',
 	},
 	'pickupOrders.get': {
@@ -247,7 +325,7 @@ const shipdayEndpointMeta = {
 		description: 'Retrieve pickup (takeout) order details by order ID',
 	},
 	'pickupOrders.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Edit an existing pickup (takeout) order by order ID',
 	},
 	'pickupOrders.delete': {
@@ -260,7 +338,7 @@ const shipdayEndpointMeta = {
 		description: 'Retrieve all carriers (drivers) configured in the company',
 	},
 	'carriers.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a new carrier (driver) to the Shipday company',
 	},
 	'onDemand.availability': {
@@ -272,6 +350,66 @@ const shipdayEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Assign an order to a specific 3rd-party on-demand delivery service provider',
+	},
+	'orders.get': {
+		riskLevel: 'read',
+		description: 'Retrieve delivery orders matching a merchant order number',
+	},
+	'orders.query': {
+		riskLevel: 'read',
+		description:
+			'Query delivery orders by placement time, status, and row range',
+	},
+	'orders.assign': {
+		riskLevel: 'destructive',
+		description: 'Assign a delivery order to a driver',
+	},
+	'orders.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Permanently delete a delivery order',
+	},
+	'orders.setStatus': {
+		riskLevel: 'destructive',
+		description: 'Change a delivery order status',
+	},
+	'orders.setReadyToPickup': {
+		riskLevel: 'destructive',
+		description: 'Set whether a delivery order is ready for pickup',
+	},
+	'carriers.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove a driver from the company',
+	},
+	'onDemand.listServices': {
+		riskLevel: 'read',
+		description: 'List on-demand delivery services',
+	},
+	'onDemand.estimate': {
+		riskLevel: 'read',
+		description: 'Get an on-demand delivery fee estimate for an order',
+	},
+	'onDemand.getDetails': {
+		riskLevel: 'read',
+		description: 'Retrieve the on-demand delivery details for an order',
+	},
+	'onDemand.cancel': {
+		riskLevel: 'destructive',
+		description: 'Cancel a third-party delivery assignment',
+	},
+	'partners.queryOrders': {
+		riskLevel: 'read',
+		description: 'Query orders for one or more partner member companies',
+	},
+	'partners.listMembers': {
+		riskLevel: 'read',
+		description:
+			'List the companies registered under a Shipday partner account',
+	},
+	'partners.listMemberOrders': {
+		riskLevel: 'read',
+		description: 'List completed orders for a Shipday partner member company',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof shipdayEndpointsNested>;
 
