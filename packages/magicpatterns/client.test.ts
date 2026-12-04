@@ -433,6 +433,16 @@ describe('provider error text', () => {
 		);
 	});
 
+	it('redacts many URL starts without a query in linear time', () => {
+		const urls = 'https://a/'.repeat(10_000);
+		const started = Date.now();
+		expect(redactProviderText(urls)).toBe(urls);
+		expect(Date.now() - started).toBeLessThan(500);
+		expect(redactProviderText('see https://x.com/a?sig=1 now')).toBe(
+			'see https://x.com/a?[redacted] now',
+		);
+	});
+
 	it('redacts a long letter-only error in linear time', () => {
 		const run = 'a'.repeat(200_000);
 		const started = Date.now();
