@@ -10,7 +10,6 @@ import NotFound from './(legacy)/not-found';
 // layout to render app/not-found in; Next renders this page for it instead.
 export const metadata: Metadata = {
 	title: 'Page not found | Corsair',
-	robots: { index: false },
 };
 
 export default function GlobalNotFound() {
