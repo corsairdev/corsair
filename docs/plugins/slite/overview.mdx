@@ -1,17 +1,19 @@
 ---
 title: "Slite plugin"
 sidebarTitle: "Overview"
-description: "Slite notes, search, and the authenticated user. Note content and answers are not stored."
+description: "Slite knowledge base - notes (create, read as Markdown/HTML, update, move, verify, archive, delete), search, Ask answers and custom Ask content, tags, change requests, knowledge-management lists, users and groups."
 ---
 
 Use **Slite** through Corsair: one client, typed API calls, local DB sync.
 
-The auth guide sends the key in the x-slite-api-key header. TOKEN is left unset. GET /v1/me without a key returned HTTP 401. Note content and answers are not stored.
+Create a personal API key in Slite under Settings &gt; API; the plugin sends it in the x-slite-api-key header to https://api.slite.com/v1. The key acts as its user and sees what that user sees; a read-only key refuses writes.
+Lists of notes, users and groups page with `cursor` (the response's nextCursor, with hasNextPage); search and Ask content lists page with `page` and `hitsPerPage`.
+The local notes table keeps note metadata (title, parent, URL, review state, dates), never note content.
 
 **What you get:**
 
-- 16 typed API operations
-- 1 synced entity (`records`) for fast `.search()` / `.list()`
+- 33 typed API operations
+- 2 synced entities (`notes`, `tags`) for fast `.search()` / `.list()`
 
 ## Setup
 
@@ -97,21 +99,19 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List notes**
+**Search notes**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.slite.api.notes.list({});
+await tenant.slite.api.notes.search({ query: 'onboarding', hitsPerPage: 5 });
 ```
 
 
-**Create a note. Note content is not stored**
+**Create a note from Markdown**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.slite.api.notes.create({
-	body: { title: 'Hello' },
-});
+await tenant.slite.api.notes.create({ title: 'Meeting notes', markdown: '# Decisions\n- Ship on Friday' });
 ```
 
 
@@ -119,7 +119,7 @@ See the full list on the [API](/plugins/slite/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.slite.db.<entity>.search()` and `.list()`: `records`.
+Synced entities support `tenant.slite.db.<entity>.search()` and `.list()`: `notes`, `tags`.
 
 See [Database](/plugins/slite/database) for filters and operators.
 

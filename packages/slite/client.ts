@@ -1,23 +1,11 @@
-import type {
-	ApiRequestOptions,
-	OpenAPIConfig,
-	RateLimitConfig,
-} from 'corsair/http';
+import type { OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-export const API_BASE = 'https://api.slite.com/v1';
+export const SLITE_API_BASE = 'https://api.slite.com/v1';
 
-const NO_TRANSPORT_RETRIES: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-};
-
-function config(base: string, apiKey: string | undefined): OpenAPIConfig {
+function config(apiKey: string | undefined): OpenAPIConfig {
 	return {
-		BASE: base,
+		BASE: SLITE_API_BASE,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
@@ -28,93 +16,100 @@ function config(base: string, apiKey: string | undefined): OpenAPIConfig {
 	};
 }
 
-function strip(error: unknown): never {
-	if (error instanceof ApiError) {
-		throw Object.assign(error, {
-			body: undefined,
-			request: undefined,
-			url: '',
-			statusText: '',
-			stack: '',
-		});
+/** One path value: an id, email or phone, never a path of its own. */
+export function segment(value: string | number): string {
+	const text = String(value);
+	if (!text || text.includes('/') || text === '.' || text === '..') {
+		throw new Error('Invalid Slite id');
 	}
-	throw error;
+	return encodeURIComponent(text);
 }
 
-export function queryString(
-	pairs: Array<[string, string | number | undefined]>,
-): string {
-	const params = new URLSearchParams();
-	for (const [key, value] of pairs) {
-		if (value !== undefined) params.set(key, String(value));
-	}
-	const text = params.toString();
-	return text ? `?${text}` : '';
-}
+export type SliteRequest = {
+	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+	path: string;
+	query?: Record<string, unknown>;
+	body?: Record<string, unknown>;
+};
 
-export async function callApi(
-	base: string,
+/**
+ * One call to Slite through core's transport, which retries a 429 three
+ * times (honouring Retry-After) and throws `ApiError` with the status.
+ */
+export async function sliteRequest(
 	apiKey: string | undefined,
-	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
-	url: string,
-	body?: Record<string, unknown>,
+	call: SliteRequest,
 ): Promise<unknown> {
-	const options: ApiRequestOptions =
-		body === undefined
-			? { method, url }
-			: { method, url, body, mediaType: 'application/json' };
 	try {
-		const result = await request(config(base, apiKey), options, {
-			rateLimitConfig: NO_TRANSPORT_RETRIES,
+		return await request<unknown>(config(apiKey), {
+			method: call.method,
+			url: call.path,
+			query: call.query,
+			...(call.body === undefined
+				? {}
+				: { body: call.body, mediaType: 'application/json' }),
 		});
-		return result;
 	} catch (error) {
-		strip(error);
+		throw error instanceof ApiError ? withReason(error) : error;
 	}
 }
 
-const ID_KEYS = ['id'] as const;
-
-function isRow(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+/**
+ * Slite's error body says why (`{ "message": "...", "id": "not-found" }`, or
+ * `{ "message": "Validation Failed", "details": { "<field>": {...} } }`). The
+ * error is rebuilt with that message, the error id and the names of the
+ * invalid fields, without the field values or the request body (note
+ * content, emails). Status and rate-limit fields are kept.
+ */
+export function withReason(error: ApiError): ApiError {
+	const body: unknown = error.body;
+	const fields =
+		body && typeof body === 'object' && !Array.isArray(body)
+			? (body as Record<string, unknown>)
+			: {};
+	let reason =
+		typeof fields.message === 'string' && fields.message
+			? redact(fields.message)
+			: error.statusText || 'error';
+	if (typeof fields.id === 'string' && fields.id) reason += ` (${fields.id})`;
+	if (fields.details && typeof fields.details === 'object') {
+		const names = Object.keys(fields.details as Record<string, unknown>);
+		if (names.length) reason += `; invalid: ${names.join(', ')}`;
+	}
+	reason = reason.slice(0, 300);
+	return new ApiError(
+		{ method: error.request.method, url: error.request.url },
+		{
+			url: error.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: undefined,
+		},
+		`Slite ${error.status}: ${reason}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
 }
 
-function pickId(row: Record<string, unknown>): string | undefined {
-	for (const key of ID_KEYS) {
-		const value = row[key];
-		if (typeof value === 'number' && Number.isFinite(value))
-			return String(value);
-		if (typeof value === 'string' && value.length > 0 && !value.includes('@')) {
-			return value;
-		}
-	}
-	return undefined;
+/** Masks email addresses and phone numbers a message may repeat. */
+function redact(text: string): string {
+	return text
+		.replace(/[^\s@"']+@[^\s@"']+/g, '<email>')
+		.replace(/\+?\d[\d\s-]{6,}\d/g, '<number>');
 }
 
-function unwrap(body: unknown): Record<string, unknown>[] {
-	if (Array.isArray(body)) return body.filter(isRow);
-	if (!isRow(body)) return [];
-	for (const key of [
-		'data',
-		'fields',
-		'leads',
-		'products',
-		'orders',
-		'items',
-		'records',
-		'results',
-	]) {
-		const value = body[key];
-		if (Array.isArray(value)) return value.filter(isRow);
+/**
+ * Slite answers errors with HTTP status codes. The one acknowledgement it
+ * has, `{ "ok": false }` from ask.deleteContent, means nothing was removed.
+ */
+export function checkResult(result: unknown): void {
+	if (!result || typeof result !== 'object' || Array.isArray(result)) return;
+	if ((result as Record<string, unknown>).ok === false) {
+		throw new Error('Slite: the request was not carried out');
 	}
-	return [body];
-}
-
-export function toRecords(body: unknown): { records: { id: string }[] } {
-	const records: { id: string }[] = [];
-	for (const row of unwrap(body)) {
-		const id = pickId(row);
-		if (id) records.push({ id });
-	}
-	return { records };
 }

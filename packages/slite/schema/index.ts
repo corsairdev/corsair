@@ -1,6 +1,6 @@
-import { RecordEntity } from './database';
+import { SliteEntities } from './database';
 
 export const SliteSchema = {
 	version: '1.0.0',
-	entities: { records: RecordEntity },
+	entities: SliteEntities,
 } as const;

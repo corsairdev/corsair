@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import { slite } from './index';
+import { SLITE_ROUTES } from './endpoints/operations';
+import { slite, sliteEndpointMeta } from './index';
 
 function count(tree: Record<string, unknown>): number {
 	let total = 0;
@@ -12,21 +13,55 @@ function count(tree: Record<string, unknown>): number {
 	return total;
 }
 
+const keyBuilder = (options: Parameters<typeof slite>[0] = {}) => {
+	const build = slite(options).keyBuilder;
+	if (!build) throw new Error('missing key builder');
+	return build;
+};
+
 describe('slite plugin', () => {
-	it('exposes 16 operations', () => {
+	it('exposes every route of the OpenAPI as an operation, with metadata', () => {
 		const plugin = slite();
 		expect(plugin.id).toBe('slite');
 		expect(count(plugin.endpoints as unknown as Record<string, unknown>)).toBe(
-			16,
+			33,
+		);
+		expect(Object.keys(sliteEndpointMeta).sort()).toEqual(
+			Object.keys(SLITE_ROUTES).sort(),
 		);
 	});
 
-	it('requires an api key', async () => {
-		const plugin = slite();
-		const buildKey = plugin.keyBuilder;
-		if (!buildKey) throw new Error('missing key builder');
+	it('marks irreversible deletes and merges destructive', () => {
+		for (const id of [
+			'notes.delete',
+			'tags.delete',
+			'tags.merge',
+			'ask.deleteContent',
+		] as const) {
+			expect(sliteEndpointMeta[id].riskLevel).toBe('destructive');
+		}
+		expect(sliteEndpointMeta['notes.search'].riskLevel).toBe('read');
+		expect(sliteEndpointMeta['notes.create'].riskLevel).toBe('write');
+	});
+
+	it('uses the given or stored api key, and refuses without one', async () => {
 		await expect(
-			buildKey(
+			keyBuilder({ key: 'opt' })(
+				{ authType: 'api_key', keys: {} } as never,
+				'endpoint',
+			),
+		).resolves.toBe('opt');
+		await expect(
+			keyBuilder()(
+				{
+					authType: 'api_key',
+					keys: { get_api_key: async () => 'stored' },
+				} as never,
+				'endpoint',
+			),
+		).resolves.toBe('stored');
+		await expect(
+			keyBuilder()(
 				{
 					authType: 'api_key',
 					keys: { get_api_key: async () => undefined },

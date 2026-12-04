@@ -1,119 +1,143 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import {
+	AccountMeInput,
+	AskDeleteContentInput,
+	AskGetThreadInput,
+	AskIndexContentInput,
+	AskListContentInput,
+	AskQuestionInput,
+	ChangeRequestsCreateInput,
+	ChangeRequestsGetInput,
+	GroupsGetInput,
+	GroupsSearchInput,
+	KnowledgeManagementEmptyNotesInput,
+	KnowledgeManagementInactiveNotesInput,
+	KnowledgeManagementNotesInput,
+	KnowledgeManagementPublicNotesInput,
+	NotesArchiveInput,
+	NotesChildrenInput,
+	NotesCreateInput,
+	NotesDeleteInput,
+	NotesFlagOutdatedInput,
+	NotesGetInput,
+	NotesListInput,
+	NotesOwnerInput,
+	NotesSearchInput,
+	NotesTileInput,
+	NotesUpdateInput,
+	NotesVerifyInput,
+	TagsCreateInput,
+	TagsDeleteInput,
+	TagsListInput,
+	TagsMergeInput,
+	TagsUpdateInput,
+	UsersGetInput,
+	UsersSearchInput,
+} from './inputs';
+import {
+	AskDeleteContentOutputSchema,
+	AskQuestionOutputSchema,
+	AskThreadPresentationSchema,
+	ChangeRequestResponseSchema,
+	DeleteResultSchema,
+	GroupSchema,
+	ListResultSchema,
+	MergedTagsSchema,
+	MeSchema,
+	NoteSchema,
+	NotesTileOutputSchema,
+	NoteWithContentSchema,
+	PaginatedGroupsSchema,
+	PaginatedNotesSchema,
+	PaginatedUsersSchema,
+	SearchNoteResultSchema,
+	SourceSchema,
+	TagListSchema,
+	TagPresentationSchema,
+	UserSchema,
+} from './outputs';
 
-export const RecordSchema = z.object({
-	id: z.string().min(1),
-});
-
-export const RecordsResultSchema = z.object({
-	records: z.array(RecordSchema),
-});
-export type RecordsResult = z.infer<typeof RecordsResultSchema>;
-
-export const AskQuestionInput = z.object({
-	question: z.string().min(1),
-	parentNoteId: z.string().min(1).optional(),
-});
-
-export const NotesCreateInput = z.object({
-	body: z.record(z.string(), z.unknown()).optional(),
-});
-
-export const NotesDeleteInput = z.object({
-	note_id: z.string().min(1),
-});
-
-export const NotesFlagOutdatedInput = z.object({
-	note_id: z.string().min(1),
-	body: z.record(z.string(), z.unknown()).optional(),
-});
-
-export const NotesGetInput = z.object({
-	note_id: z.string().min(1),
-	format: z.string().min(1).optional(),
-});
-
-export const NotesChildrenInput = z.object({
-	note_id: z.string().min(1),
-});
-
-export const AccountMeInput = z.object({});
-
-export const NotesListInput = z.object({
-	ownerId: z.string().min(1).optional(),
-});
-
-export const GroupsSearchInput = z.object({
-	query: z.string().min(1),
-});
-
-export const NotesSearchInput = z.object({
-	query: z.string().min(1).optional(),
-});
-
-export const UsersSearchInput = z.object({
-	query: z.string().min(1),
-});
-
-export const NotesUpdateInput = z.object({
-	note_id: z.string().min(1),
-	body: z.record(z.string(), z.unknown()).optional(),
-});
-
-export const NotesArchiveInput = z.object({
-	note_id: z.string().min(1),
-	body: z.record(z.string(), z.unknown()).optional(),
-});
-
-export const NotesOwnerInput = z.object({
-	note_id: z.string().min(1),
-	body: z.record(z.string(), z.unknown()).optional(),
-});
-
-export const NotesTileInput = z.object({
-	note_id: z.string().min(1),
-	tile_id: z.string().min(1),
-	body: z.record(z.string(), z.unknown()).optional(),
-});
-
-export const NotesVerifyInput = z.object({
-	note_id: z.string().min(1),
-	body: z.record(z.string(), z.unknown()).optional(),
-});
+export * from './inputs';
+export * from './outputs';
 
 export const EndpointInputSchemas = {
 	'ask.question': AskQuestionInput,
-	'notes.create': NotesCreateInput,
-	'notes.delete': NotesDeleteInput,
-	'notes.flagOutdated': NotesFlagOutdatedInput,
-	'notes.get': NotesGetInput,
-	'notes.children': NotesChildrenInput,
+	'ask.indexContent': AskIndexContentInput,
+	'ask.deleteContent': AskDeleteContentInput,
+	'ask.listContent': AskListContentInput,
+	'ask.getThread': AskGetThreadInput,
+	'changeRequests.create': ChangeRequestsCreateInput,
+	'changeRequests.get': ChangeRequestsGetInput,
+	'knowledgeManagement.notes': KnowledgeManagementNotesInput,
+	'knowledgeManagement.publicNotes': KnowledgeManagementPublicNotesInput,
+	'knowledgeManagement.inactiveNotes': KnowledgeManagementInactiveNotesInput,
+	'knowledgeManagement.emptyNotes': KnowledgeManagementEmptyNotesInput,
 	'account.me': AccountMeInput,
 	'notes.list': NotesListInput,
-	'groups.search': GroupsSearchInput,
-	'notes.search': NotesSearchInput,
-	'users.search': UsersSearchInput,
+	'notes.create': NotesCreateInput,
+	'notes.get': NotesGetInput,
+	'notes.delete': NotesDeleteInput,
 	'notes.update': NotesUpdateInput,
+	'notes.children': NotesChildrenInput,
+	'notes.verify': NotesVerifyInput,
+	'notes.flagOutdated': NotesFlagOutdatedInput,
 	'notes.archive': NotesArchiveInput,
 	'notes.owner': NotesOwnerInput,
 	'notes.tile': NotesTileInput,
-	'notes.verify': NotesVerifyInput,
+	'notes.search': NotesSearchInput,
+	'tags.list': TagsListInput,
+	'tags.create': TagsCreateInput,
+	'tags.update': TagsUpdateInput,
+	'tags.delete': TagsDeleteInput,
+	'tags.merge': TagsMergeInput,
+	'users.get': UsersGetInput,
+	'users.search': UsersSearchInput,
+	'groups.get': GroupsGetInput,
+	'groups.search': GroupsSearchInput,
 } as const;
 
 export const EndpointOutputSchemas = {
-	'ask.question': RecordsResultSchema,
-	'notes.create': RecordsResultSchema,
-	'notes.delete': RecordsResultSchema,
-	'notes.flagOutdated': RecordsResultSchema,
-	'notes.get': RecordsResultSchema,
-	'notes.children': RecordsResultSchema,
-	'account.me': RecordsResultSchema,
-	'notes.list': RecordsResultSchema,
-	'groups.search': RecordsResultSchema,
-	'notes.search': RecordsResultSchema,
-	'users.search': RecordsResultSchema,
-	'notes.update': RecordsResultSchema,
-	'notes.archive': RecordsResultSchema,
-	'notes.owner': RecordsResultSchema,
-	'notes.tile': RecordsResultSchema,
-	'notes.verify': RecordsResultSchema,
+	'ask.question': AskQuestionOutputSchema,
+	'ask.indexContent': SourceSchema,
+	'ask.deleteContent': AskDeleteContentOutputSchema,
+	'ask.listContent': ListResultSchema,
+	'ask.getThread': AskThreadPresentationSchema,
+	'changeRequests.create': ChangeRequestResponseSchema,
+	'changeRequests.get': ChangeRequestResponseSchema,
+	'knowledgeManagement.notes': PaginatedNotesSchema,
+	'knowledgeManagement.publicNotes': PaginatedNotesSchema,
+	'knowledgeManagement.inactiveNotes': PaginatedNotesSchema,
+	'knowledgeManagement.emptyNotes': PaginatedNotesSchema,
+	'account.me': MeSchema,
+	'notes.list': PaginatedNotesSchema,
+	'notes.create': NoteSchema,
+	'notes.get': NoteWithContentSchema,
+	'notes.delete': DeleteResultSchema,
+	'notes.update': NoteSchema,
+	'notes.children': PaginatedNotesSchema,
+	'notes.verify': NoteSchema,
+	'notes.flagOutdated': NoteSchema,
+	'notes.archive': NoteSchema,
+	'notes.owner': NoteSchema,
+	'notes.tile': NotesTileOutputSchema,
+	'notes.search': SearchNoteResultSchema,
+	'tags.list': TagListSchema,
+	'tags.create': TagPresentationSchema,
+	'tags.update': TagPresentationSchema,
+	'tags.delete': DeleteResultSchema,
+	'tags.merge': MergedTagsSchema,
+	'users.get': UserSchema,
+	'users.search': PaginatedUsersSchema,
+	'groups.get': GroupSchema,
+	'groups.search': PaginatedGroupsSchema,
 } as const;
+
+export type SliteOperationId = keyof typeof EndpointInputSchemas;
+
+export type SliteEndpointInputs = {
+	[K in SliteOperationId]: z.input<(typeof EndpointInputSchemas)[K]>;
+};
+
+export type SliteEndpointOutputs = {
+	[K in SliteOperationId]: z.output<(typeof EndpointOutputSchemas)[K]>;
+};
