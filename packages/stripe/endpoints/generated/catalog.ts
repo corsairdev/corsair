@@ -1958,7 +1958,8 @@ export const stripeGeneratedEndpointMeta = {
 	'billing.alerts.archive': {
 		description:
 			'Archive a billing alert. Archives this alert, removing it from the list view and APIs. This is non-reversible.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'billing.alerts.create': {
 		description: 'Create a billing alert. Creates a billing alert',
@@ -2445,7 +2446,8 @@ export const stripeGeneratedEndpointMeta = {
 	'entitlements.features.update': {
 		description:
 			'Updates a feature. Update a feature’s metadata or permanently deactivate it.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'ephemeralKeys.create': {
 		description:
@@ -2614,7 +2616,8 @@ export const stripeGeneratedEndpointMeta = {
 	'identity.verificationSessions.redact': {
 		description:
 			'Redact a VerificationSession. Redact a VerificationSession to remove all collected information from Stripe. This will redact the VerificationSession and all objects related to it, including VerificationReports, Events, request logs, etc.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	'identity.verificationSessions.update': {
 		description:

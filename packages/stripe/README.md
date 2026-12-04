@@ -61,7 +61,7 @@ pnpm add @corsair-dev/stripe
 | `balanceTransactions.get` | `stripe.api.balanceTransactions.get` | `read` | Retrieve a balance transaction. Retrieves the balance transaction with the given ID. |
 | `balanceTransactions.list` | `stripe.api.balanceTransactions.list` | `read` | List all balance transactions. Returns a list of transactions that have contributed to the Stripe account balance (for example, charges, transfers, and so on). The transactions return in sorted order, with the most recent transactions appearing first. |
 | `billing.alerts.activate` | `stripe.api.billing.alerts.activate` | `write` | Activate a billing alert. Reactivates this alert, allowing it to trigger again. |
-| `billing.alerts.archive` | `stripe.api.billing.alerts.archive` | `write` | Archive a billing alert. Archives this alert, removing it from the list view and APIs. This is non-reversible. |
+| `billing.alerts.archive` | `stripe.api.billing.alerts.archive` | `destructive` | Archive a billing alert. Archives this alert, removing it from the list view and APIs. This is non-reversible. |
 | `billing.alerts.create` | `stripe.api.billing.alerts.create` | `write` | Create a billing alert. Creates a billing alert |
 | `billing.alerts.deactivate` | `stripe.api.billing.alerts.deactivate` | `destructive` | Deactivate a billing alert. Deactivates this alert, preventing it from triggering. |
 | `billing.alerts.get` | `stripe.api.billing.alerts.get` | `read` | Retrieve a billing alert. Retrieves a billing alert given an ID |
@@ -171,7 +171,7 @@ pnpm add @corsair-dev/stripe
 | `entitlements.features.create` | `stripe.api.entitlements.features.create` | `write` | Create a feature. Creates a feature |
 | `entitlements.features.get` | `stripe.api.entitlements.features.get` | `read` | Retrieve a feature. Retrieves a feature |
 | `entitlements.features.list` | `stripe.api.entitlements.features.list` | `read` | List all features. Retrieve a list of features |
-| `entitlements.features.update` | `stripe.api.entitlements.features.update` | `write` | Updates a feature. Update a feature’s metadata or permanently deactivate it. |
+| `entitlements.features.update` | `stripe.api.entitlements.features.update` | `destructive` | Updates a feature. Update a feature’s metadata or permanently deactivate it. |
 | `ephemeralKeys.create` | `stripe.api.ephemeralKeys.create` | `write` | Create an ephemeral key. Creates a short-lived API key for a given resource. |
 | `ephemeralKeys.delete` | `stripe.api.ephemeralKeys.delete` | `destructive` | Immediately invalidate an ephemeral key. Invalidates a short-lived API key for a given resource. |
 | `events.get` | `stripe.api.events.get` | `read` | Retrieve an event. Retrieves the details of an event if it was created in the last 30 days. Supply the unique identifier of the event, which you might have received in a webhook. |
@@ -205,7 +205,7 @@ pnpm add @corsair-dev/stripe
 | `identity.verificationSessions.create` | `stripe.api.identity.verificationSessions.create` | `write` | Create a VerificationSession. Creates a VerificationSession object. |
 | `identity.verificationSessions.get` | `stripe.api.identity.verificationSessions.get` | `read` | Retrieve a VerificationSession. Retrieves the details of a VerificationSession that was previously created. |
 | `identity.verificationSessions.list` | `stripe.api.identity.verificationSessions.list` | `read` | List VerificationSessions. Returns a list of VerificationSessions |
-| `identity.verificationSessions.redact` | `stripe.api.identity.verificationSessions.redact` | `write` | Redact a VerificationSession. Redact a VerificationSession to remove all collected information from Stripe. This will redact the VerificationSession and all objects related to it, including VerificationReports, Events, request logs, etc. |
+| `identity.verificationSessions.redact` | `stripe.api.identity.verificationSessions.redact` | `destructive` | Redact a VerificationSession. Redact a VerificationSession to remove all collected information from Stripe. This will redact the VerificationSession and all objects related to it, including VerificationReports, Events, request logs, etc. |
 | `identity.verificationSessions.update` | `stripe.api.identity.verificationSessions.update` | `write` | Update a VerificationSession. Updates a VerificationSession object. |
 | `invoiceitems.create` | `stripe.api.invoiceitems.create` | `write` | Create an invoice item. Creates an item to be added to a draft invoice (up to 250 items per invoice). If no invoice is specified, the item will be on the next invoice created for the customer specified. |
 | `invoiceitems.delete` | `stripe.api.invoiceitems.delete` | `destructive` | Delete an invoice item. Deletes an invoice item, removing it from an invoice. Deleting invoice items is only possible when they’re not attached to invoices, or if it’s attached to a draft invoice. |

@@ -13,7 +13,7 @@ import {
 	stripeOperationIds,
 } from './endpoints/manifest';
 import { inputSchema, outputSchema } from './endpoints/openapi-schema';
-import { encodeStripePathValue } from './endpoints/operations';
+import { encodeStripePathValue, issueLocation } from './endpoints/operations';
 import { errorHandlers } from './error-handlers';
 import type { StripeContext } from './index';
 import { stripe } from './index';
@@ -261,5 +261,95 @@ describe('generated requests', () => {
 			} as never),
 		).rejects.toThrow('unknown field');
 		expect(calls).toHaveLength(0);
+	});
+});
+
+describe('review fixes', () => {
+	it('keeps sent values, emails and search filters out of errors', async () => {
+		reply(400, {
+			error: {
+				type: 'invalid_request_error',
+				code: 'email_invalid',
+				param: 'email',
+				message:
+					'Invalid email address: jane@example.com (sent as janedoe-123)',
+				payment_method: { id: 'pm_1', billing_details: { name: 'Jane' } },
+			},
+		});
+		const failure = api.customers.search(ctx, {
+			query: "email:'jane@example.com'",
+			page: 'janedoe-123',
+		});
+		await failure.catch((error: StripeAPIError) => {
+			expect(error.message).toBe(
+				'Stripe 400: Invalid email address: [REDACTED] (sent as [REDACTED]) (email_invalid, param: email)',
+			);
+			expect(error.url).toBe('https://api.stripe.com/v1/customers/search');
+			expect(error.request.url).toBe('/v1/customers/search');
+			expect(JSON.stringify(error.body)).not.toContain('Jane');
+			expect(JSON.stringify(error.body)).not.toContain('jane@');
+			expect(error.code).toBe('email_invalid');
+		});
+		await expect(failure).rejects.toMatchObject({ name: 'StripeAPIError' });
+	});
+
+	it('retries a dropped connection for reads only', async () => {
+		const handler = errorHandlers.NETWORK_ERROR.handler;
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		const context = (operation: string) =>
+			({ pluginId: 'stripe', operation, input: {} }) as never;
+		const error = new Error('fetch failed');
+		expect(await handler(error, context('promotionCodes.list'))).toEqual({
+			maxRetries: 3,
+		});
+		expect(await handler(error, context('customers.get'))).toEqual({
+			maxRetries: 3,
+		});
+		expect(await handler(error, context('refunds.create'))).toEqual({
+			maxRetries: 0,
+		});
+		expect(await handler(error, context('charges.create'))).toEqual({
+			maxRetries: 0,
+		});
+		warn.mockRestore();
+	});
+
+	it('sends nested upload fields as separate form fields', async () => {
+		reply(200, { id: 'file_1', object: 'file' });
+		await api.files.create(ctx, {
+			purpose: 'dispute_evidence',
+			file: { base64: 'aGk=', filename: 'a.txt', contentType: 'text/plain' },
+			file_link_data: { create: true, metadata: { source: 'test' } },
+		});
+		const form = calls[0]?.init.body as FormData;
+		expect(form.get('file_link_data[create]')).toBe('true');
+		expect(form.get('file_link_data[metadata][source]')).toBe('test');
+	});
+
+	it('names the field, not the caller’s own map key, in validation errors', async () => {
+		await expect(
+			api.promotionCodes.update(ctx, {
+				promotion_code: 'promo_1',
+				metadata: { 'jane@example.com': 5 },
+			} as never),
+		).rejects.toThrow(
+			/^(?!.*jane@)Invalid Stripe request for promotionCodes\.update: metadata:/,
+		);
+		expect(issueLocation(['line_items', 0, 'price'])).toBe(
+			'line_items.0.price',
+		);
+		expect(issueLocation(['metadata', 'order_id'])).toBe('metadata');
+		expect(issueLocation(['custom', 'Jane Doe', 'x'])).toBe('custom');
+	});
+
+	it('marks writes Stripe calls non-reversible as destructive', () => {
+		const meta = stripeGeneratedEndpointMeta as Record<
+			string,
+			{ riskLevel: string }
+		>;
+		expect(meta['billing.alerts.archive']?.riskLevel).toBe('destructive');
+		expect(meta['identity.verificationSessions.redact']?.riskLevel).toBe(
+			'destructive',
+		);
 	});
 });

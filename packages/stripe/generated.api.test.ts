@@ -102,18 +102,24 @@ live('Stripe generated operations (live, test mode)', () => {
 		const found = await api.customers.search(ctx, {
 			query: "email:'nobody@example.com'",
 		});
-		expect(Array.isArray(found.data ?? [])).toBe(true);
+		expect(Array.isArray(found.data)).toBe(true);
 
 		const product = await api.products.create(ctx, {
 			name: `Quote ${stamp}`,
 			default_price_data: { currency: 'usd', unit_amount: 1200 },
 		});
-		const buyer = await Customers.create(ctx, { name: `Quote ${stamp}` });
+		// Each object is cleaned up on its own, whatever fails after it exists.
+		const cleanup: Array<() => Promise<unknown>> = [
+			() => api.products.update(ctx, { id: product.id ?? '', active: false }),
+		];
 		try {
+			const buyer = await Customers.create(ctx, { name: `Quote ${stamp}` });
+			cleanup.push(() => Customers.delete(ctx, { id: buyer.id }));
 			const quote = await api.quotes.create(ctx, {
 				customer: buyer.id,
 				line_items: [{ price: String(product.default_price), quantity: 1 }],
 			});
+			cleanup.push(() => api.quotes.cancel(ctx, { quote: quote.id ?? '' }));
 			const final = await api.quotes.finalizeQuote(ctx, {
 				quote: quote.id ?? '',
 			});
@@ -121,10 +127,12 @@ live('Stripe generated operations (live, test mode)', () => {
 			const pdf = await api.quotes.pdf(ctx, { quote: quote.id ?? '' });
 			expect(pdf.contentType).toBe('application/pdf');
 			expect(pdf.byteLength).toBeGreaterThan(1000);
-			await api.quotes.cancel(ctx, { quote: quote.id ?? '' });
 		} finally {
-			await api.products.update(ctx, { id: product.id ?? '', active: false });
-			await Customers.delete(ctx, { id: buyer.id });
+			for (const step of cleanup.reverse()) {
+				await step().catch((error: unknown) =>
+					console.warn('Stripe live test cleanup failed:', error),
+				);
+			}
 		}
 	});
 

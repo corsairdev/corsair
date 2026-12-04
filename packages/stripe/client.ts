@@ -2,11 +2,17 @@ import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
 /**
- * Stripe's error as an ApiError: `status`, `retryAfter` and the error body
- * stay readable (for core's 401 refresh, the 429 handler and hosts that sort
- * provider refusals from failures), and the message carries Stripe's reason:
- * `Stripe 402: Your card was declined. (card_declined)`. The request is kept
- * without its body or query, which hold customer details.
+ * Stripe's error as an ApiError: `status` and `retryAfter` stay readable (for
+ * core's 401 refresh, the 429 handler and hosts that sort provider refusals
+ * from failures), and the message carries Stripe's reason:
+ * `Stripe 402: Your card was declined. (card_declined)`.
+ *
+ * Customer details stay out: the URLs lose their query (a search filter can
+ * hold an email), the request keeps only its method and route, and the body
+ * keeps only Stripe's error fields, not the PaymentIntent or PaymentMethod a
+ * card error carries. Stripe's message quotes what was sent ("Invalid email
+ * address: jane@example.com"), so every value the call sent and every email
+ * address in it become [REDACTED].
  */
 export class StripeAPIError extends ApiError {
 	/** Stripe's error code, such as `resource_missing` or `card_declined`. */
@@ -17,17 +23,31 @@ export class StripeAPIError extends ApiError {
 	readonly type?: string;
 
 	constructor(error: ApiError) {
+		const sent = sentValues(error);
 		const detail = stripeErrorDetail(error.body);
+		const message = detail.message && scrub(detail.message, sent);
 		super(
-			{ method: error.request.method, url: error.request.url },
+			{ method: error.request.method, url: withoutQuery(error.request.url) },
 			{
-				url: error.url,
+				url: withoutQuery(error.url),
 				ok: false,
 				status: error.status,
 				statusText: error.statusText,
-				body: error.body,
+				body: {
+					error: {
+						type: detail.type,
+						code: detail.code,
+						decline_code: detail.declineCode,
+						param: detail.param,
+						doc_url: detail.docUrl,
+						message,
+					},
+				},
 			},
-			stripeErrorMessage(error.status, error.statusText, detail),
+			stripeErrorMessage(error.status, error.statusText, {
+				...detail,
+				message,
+			}),
 			{
 				retryAfter: error.retryAfter,
 				rateLimitReset: error.rateLimitReset,
@@ -42,12 +62,49 @@ export class StripeAPIError extends ApiError {
 	}
 }
 
+function withoutQuery(url: string): string {
+	return url.split('?')[0] ?? url;
+}
+
+const EMAIL = /[^\s"'<>(),;:=@]+@[^\s"'<>(),;:=@]+\.[^\s"'<>(),;:=@]+/g;
+
+/** The values the call sent in its form body or query, longest first. */
+function sentValues(error: ApiError): string[] {
+	const found = new Set<string>();
+	const addForm = (text: string) => {
+		for (const [, value] of new URLSearchParams(text)) {
+			if (value.length >= 3) found.add(value);
+		}
+	};
+	if (typeof error.request.body === 'string') addForm(error.request.body);
+	const query = error.url.split('?')[1] ?? error.request.url.split('?')[1];
+	if (query) addForm(query);
+	for (const value of Object.values(error.request.query ?? {})) {
+		if (typeof value === 'string' && value.length >= 3) found.add(value);
+	}
+	return [...found].sort((a, b) => b.length - a.length);
+}
+
+// Whole values only, so a short one (`usd`) can't take letters out of words.
+function scrub(text: string, sent: readonly string[]): string {
+	let result = text;
+	for (const value of sent) {
+		const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		result = result.replace(
+			new RegExp(`(?<![A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`, 'g'),
+			'[REDACTED]',
+		);
+	}
+	return result.replace(EMAIL, '[REDACTED]');
+}
+
 type StripeErrorDetail = {
 	message?: string;
 	code?: string;
 	param?: string;
 	type?: string;
 	declineCode?: string;
+	docUrl?: string;
 };
 
 // `unknown` because the error body is untrusted provider JSON.
@@ -66,6 +123,7 @@ function stripeErrorDetail(body: unknown): StripeErrorDetail {
 		param: text('param'),
 		type: text('type'),
 		declineCode: text('decline_code'),
+		docUrl: text('doc_url'),
 	};
 }
 

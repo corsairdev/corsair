@@ -37,6 +37,22 @@ export function encodeStripePathValue(name: string, raw: unknown): string {
 	return encodeURIComponent(value);
 }
 
+/** Nested values as separate fields: `file_link_data[metadata][source]`. */
+function appendFields(form: FormData, name: string, value: unknown) {
+	if (value === undefined || value === null) return;
+	if (Array.isArray(value)) {
+		value.forEach((item, index) =>
+			appendFields(form, `${name}[${index}]`, item),
+		);
+	} else if (typeof value === 'object') {
+		for (const [key, inner] of Object.entries(value)) {
+			appendFields(form, `${name}[${key}]`, inner);
+		}
+	} else {
+		form.append(name, String(value));
+	}
+}
+
 async function uploadForm(fields: Record<string, unknown>): Promise<FormData> {
 	const form = new FormData();
 	for (const [name, value] of Object.entries(fields)) {
@@ -52,13 +68,8 @@ async function uploadForm(fields: Record<string, unknown>): Promise<FormData> {
 				}),
 				file.filename,
 			);
-		} else if (value !== null && typeof value === 'object') {
-			// file_link_data[create]=true and the like.
-			for (const [key, inner] of Object.entries(value)) {
-				if (inner !== undefined) form.set(`${name}[${key}]`, String(inner));
-			}
 		} else {
-			form.set(name, String(value));
+			appendFields(form, name, value);
 		}
 	}
 	return form;
@@ -83,16 +94,36 @@ function closestIssues(issue: Issue): Issue[] {
 		.map((inner) => ({ ...inner, path: [...issue.path, ...inner.path] }));
 }
 
+/** A field name or list index; anything else is a caller's own key. */
+const NAMED_SEGMENT = /^(?:\d+|[a-z][a-z0-9_]*)$/;
+
+/**
+ * Where an issue is, without the caller's own keys: a path stops at a
+ * `metadata` map or at the first key that isn't a field name, since those
+ * keys can hold personal details (`metadata.jane@example.com`).
+ */
+export function issueLocation(path: readonly PropertyKey[]): string {
+	const kept: string[] = [];
+	for (const segment of path) {
+		const text = String(segment);
+		if (!NAMED_SEGMENT.test(text)) break;
+		kept.push(text);
+		if (text === 'metadata') break;
+	}
+	return kept.join('.') || 'input';
+}
+
 /**
  * The fields that failed and what the operation takes instead. Zod's messages
- * name what was expected rather than the value sent, so no input is quoted.
+ * name what was expected rather than the value sent, and issueLocation leaves
+ * out the caller's own keys, so no input is quoted.
  */
 export function describeIssues(id: string, issues: readonly Issue[]): string {
 	return issues
 		.flatMap(closestIssues)
 		.slice(0, 5)
 		.map((issue) => {
-			const where = issue.path.map(String).join('.') || 'input';
+			const where = issueLocation(issue.path);
 			if (issue.code !== 'unrecognized_keys' || issue.path.length) {
 				return `${where}: ${issue.message}`;
 			}
@@ -133,10 +164,11 @@ async function persist(ctx: StripeContext, id: string, response: unknown) {
 	const record = asRecord(response);
 	// Lists and searches return `{ data: [...] }`.
 	const items = Array.isArray(record?.data) ? record.data : [response];
-	try {
-		for (const item of items) {
-			const object = asRecord(item);
-			if (!object || typeof object.id !== 'string') continue;
+	// One row that fails to save doesn't stop the rest of the page.
+	for (const item of items) {
+		const object = asRecord(item);
+		if (!object || typeof object.id !== 'string') continue;
+		try {
 			await table.upsertByEntityId(object.id, {
 				...object,
 				createdAt:
@@ -144,9 +176,9 @@ async function persist(ctx: StripeContext, id: string, response: unknown) {
 						? new Date(object.created * 1000)
 						: undefined,
 			} as never);
+		} catch (error) {
+			console.warn(`Failed to save a result of stripe.${id}:`, error);
 		}
-	} catch (error) {
-		console.warn(`Failed to save the result of stripe.${id}:`, error);
 	}
 }
 
@@ -211,7 +243,8 @@ export function createStripeOperation<Id extends StripeOperationId>(
 			);
 		}
 		const response = parsed.success ? parsed.data : result;
-		await persist(ctx, id, response);
+		// Only a response that matched its schema goes into the tables.
+		if (parsed.success) await persist(ctx, id, response);
 		// Inputs hold customer and payment details: log the operation and ids only.
 		if (ctx.database) {
 			const ids = Object.fromEntries(
