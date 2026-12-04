@@ -652,7 +652,8 @@ export const kalshiEndpointMeta = {
 	},
 	'incentives.dlpPrograms': {
 		riskLevel: 'read',
-		description: 'Get DLP Programs',
+		description:
+			"List designated liquidity provider programs. In Kalshi's spec, but every Kalshi host answered 404 on 2026-12-04, so expect Not Found until Kalshi serves it",
 	},
 	'incentives.programs': {
 		riskLevel: 'read',

@@ -261,6 +261,18 @@ describe('shard funding', () => {
 	});
 });
 
+describe('empty answers', () => {
+	it('reads a route documented as {} that answers with no body as success', async () => {
+		mockRequest.mockResolvedValue({ bytes: new Uint8Array(0) });
+		const out = await createKalshiOperation('orderGroups.updateLimit')(ctx(), {
+			order_group_id: 'g-1',
+			contracts_limit: 10,
+		});
+		expect(out).toEqual({ success: true });
+		expect(call().options.responseType).toBe('binary');
+	});
+});
+
 describe('fcm', () => {
 	it('moves a position between FCM subtraders with the body fields as sent', async () => {
 		mockRequest.mockResolvedValue({ position_transfer_id: 'pt-1' });

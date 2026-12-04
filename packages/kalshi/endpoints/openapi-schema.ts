@@ -343,6 +343,27 @@ function schemaFromOpenApi(
 			arraySchema = arraySchema.max(value.maxItems);
 		}
 		schema = arraySchema;
+		// `x-corsair-total` (generator live_fixes.py): the items' `field` must
+		// add up to `total`, as Kalshi requires of target allocations. An
+		// empty list is left alone.
+		const total = value['x-corsair-total'];
+		if (
+			strict &&
+			isRecord(total) &&
+			typeof total.field === 'string' &&
+			typeof total.total === 'number'
+		) {
+			const { field, total: expected } = total;
+			schema = arraySchema.refine(
+				(items) =>
+					items.length === 0 ||
+					items.reduce<number>((sum, item) => {
+						const part = isRecord(item) ? item[field] : undefined;
+						return sum + (typeof part === 'number' ? part : 0);
+					}, 0) === expected,
+				{ message: `The ${field} values must add up to ${expected}` },
+			);
+		}
 	} else if (
 		type === 'object' ||
 		isRecord(value.properties) ||

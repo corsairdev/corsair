@@ -3631,9 +3631,17 @@ export type KalshiOperationOutputs = {
 	'fcm.subtraders.blockedCategories.get': KalshiGetFCMSubtraderBlockedCategoriesResponse;
 	'fcm.subtraders.blockedCategories.update': KalshiUpdateFCMSubtraderBlockedCategoriesResponse;
 	'fcm.subtraders.create': KalshiCreateFCMSubtraderResponse;
-	'fcm.subtraders.dailyCap.delete': KalshiEmptyResponse;
+	'fcm.subtraders.dailyCap.delete':
+		| KalshiEmptyResponse
+		| {
+				/** Kalshi accepted the call; it answered with no body. */ success: true;
+		  };
 	'fcm.subtraders.dailyCap.get': KalshiGetFCMEventContractDailyCapResponse;
-	'fcm.subtraders.dailyCap.update': KalshiEmptyResponse;
+	'fcm.subtraders.dailyCap.update':
+		| KalshiEmptyResponse
+		| {
+				/** Kalshi accepted the call; it answered with no body. */ success: true;
+		  };
 	'fcm.subtraders.list': KalshiListFCMSubtradersResponse;
 	'historical.cutoff': KalshiGetHistoricalCutoffResponse;
 	'historical.fills': KalshiGetFillsResponse;
@@ -3666,12 +3674,28 @@ export type KalshiOperationOutputs = {
 	'multivariateCollections.get': KalshiGetMultivariateEventCollectionResponse;
 	'multivariateCollections.list': KalshiGetMultivariateEventCollectionsResponse;
 	'orderGroups.create': KalshiCreateOrderGroupResponse;
-	'orderGroups.delete': KalshiEmptyResponse;
+	'orderGroups.delete':
+		| KalshiEmptyResponse
+		| {
+				/** Kalshi accepted the call; it answered with no body. */ success: true;
+		  };
 	'orderGroups.get': KalshiGetOrderGroupResponse;
 	'orderGroups.list': KalshiGetOrderGroupsResponse;
-	'orderGroups.reset': KalshiEmptyResponse;
-	'orderGroups.trigger': KalshiEmptyResponse;
-	'orderGroups.updateLimit': KalshiEmptyResponse;
+	'orderGroups.reset':
+		| KalshiEmptyResponse
+		| {
+				/** Kalshi accepted the call; it answered with no body. */ success: true;
+		  };
+	'orderGroups.trigger':
+		| KalshiEmptyResponse
+		| {
+				/** Kalshi accepted the call; it answered with no body. */ success: true;
+		  };
+	'orderGroups.updateLimit':
+		| KalshiEmptyResponse
+		| {
+				/** Kalshi accepted the call; it answered with no body. */ success: true;
+		  };
 	'orders.amend': KalshiAmendOrderV2Response;
 	'orders.batchCancel': KalshiBatchCancelOrdersV2Response;
 	'orders.batchCreate': KalshiBatchCreateOrdersV2Response;
@@ -3703,7 +3727,11 @@ export type KalshiOperationOutputs = {
 		success: true;
 	};
 	'portfolio.targetAllocation.get': KalshiGetTargetBalanceAllocationResponse;
-	'portfolio.targetAllocation.set': KalshiEmptyResponse;
+	'portfolio.targetAllocation.set':
+		| KalshiEmptyResponse
+		| {
+				/** Kalshi accepted the call; it answered with no body. */ success: true;
+		  };
 	'portfolio.transfers.create': KalshiIntraExchangeInstanceTransferResponse;
 	'portfolio.transfers.get': KalshiGetIntraExchangeInstanceTransferResponse;
 	'portfolio.transfers.list': KalshiGetIntraExchangeInstanceTransfersResponse;

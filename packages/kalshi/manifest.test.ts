@@ -196,6 +196,27 @@ describe('schemas', () => {
 		).toBe(true);
 	});
 
+	it('checks that target allocations add up to 100, and lets an empty list turn rebalancing off', () => {
+		const set = getKalshiInputSchema('portfolio.targetAllocation.set');
+		expect(
+			set.safeParse({
+				allocations: [
+					{ exchange_index: 0, percent: 60 },
+					{ exchange_index: 3, percent: 40 },
+				],
+			}).success,
+		).toBe(true);
+		expect(
+			set.safeParse({
+				allocations: [
+					{ exchange_index: 0, percent: 60 },
+					{ exchange_index: 3, percent: 30 },
+				],
+			}).success,
+		).toBe(false);
+		expect(set.safeParse({ allocations: [] }).success).toBe(true);
+	});
+
 	it('accepts an empty status filter and refuses an empty required list', () => {
 		expect(
 			getKalshiInputSchema('markets.list').safeParse({ status: '' }).success,

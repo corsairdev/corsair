@@ -71,7 +71,7 @@ pnpm add @corsair-dev/kalshi
 | `historical.orders` | `kalshi.api.historical.orders` | `read` | Get Historical Orders |
 | `historical.positions` | `kalshi.api.historical.positions` | `read` | Get Historical Positions |
 | `historical.trades` | `kalshi.api.historical.trades` | `read` | Get Historical Trades |
-| `incentives.dlpPrograms` | `kalshi.api.incentives.dlpPrograms` | `read` | Get DLP Programs |
+| `incentives.dlpPrograms` | `kalshi.api.incentives.dlpPrograms` | `read` | List designated liquidity provider programs. In Kalshi's spec, but every Kalshi host answered 404 on 2026-12-04, so expect Not Found until Kalshi serves it |
 | `incentives.programs` | `kalshi.api.incentives.programs` | `read` | Get Incentives |
 | `incentives.schedules` | `kalshi.api.incentives.schedules` | `read` | Get Incentive Schedules |
 | `liveData.batch` | `kalshi.api.liveData.batch` | `read` | Get Multiple Live Data |
