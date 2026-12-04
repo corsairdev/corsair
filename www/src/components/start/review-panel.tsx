@@ -20,7 +20,7 @@ export function ReviewPanel({ api }: { api: PassageApi }) {
 					Pick all you use
 				</span>
 			</div>
-			<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+			<div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
 				{CLAIM_CLIENTS.map((c) => {
 					const on = p.clients.includes(c.id);
 					return (
