@@ -10,8 +10,9 @@ jest.mock('corsair/core', () => ({
 /**
  * Live suite against the real SendFox API with the routes a Free plan can
  * call. Needs SENDFOX_API_KEY (Settings > API tokens); skips without it.
- * Writes only a contact at Corsair's test address (pranay+sendfox-test@corsair.dev)
- * on the account's first list; SendFox may email it a list confirmation.
+ * The write test also needs SENDFOX_TEST_LIST_ID (a list kept for tests) and
+ * adds Corsair's test address (pranay+sendfox-test@corsair.dev) to it; SendFox
+ * may email that address a list confirmation.
  * Run: SENDFOX_API_KEY=... npx jest api.test.ts
  */
 const key = process.env.SENDFOX_API_KEY;
@@ -32,16 +33,20 @@ live('sendfox live', () => {
 		expect(Array.isArray(campaigns.data)).toBe(true);
 	});
 
-	it('adds the test contact to the first list', async () => {
-		// The Free plan cannot create lists (402); a new account has one.
-		const lists = await endpoints.listsList(ctx, {});
-		const list = lists.data?.[0];
-		expect(list?.id).toBeDefined();
-		const contact = await endpoints.contactsCreate(ctx, {
-			email: 'pranay+sendfox-test@corsair.dev',
-			first_name: 'Corsair',
-			lists: [Number(list?.id)],
-		});
-		expect(contact.email).toBe('pranay+sendfox-test@corsair.dev');
-	});
+	// Writes only to a list named for the test (SENDFOX_TEST_LIST_ID), so it
+	// never adds anyone to a real list or starts a list-triggered automation.
+	const listId = Number(process.env.SENDFOX_TEST_LIST_ID);
+	(listId ? it : it.skip)(
+		'adds the test contact to the test list',
+		async () => {
+			const list = await endpoints.listsGet(ctx, { id: listId });
+			expect(list.id).toBe(listId);
+			const contact = await endpoints.contactsCreate(ctx, {
+				email: 'pranay+sendfox-test@corsair.dev',
+				first_name: 'Corsair',
+				lists: [listId],
+			});
+			expect(contact.email).toBe('pranay+sendfox-test@corsair.dev');
+		},
+	);
 });

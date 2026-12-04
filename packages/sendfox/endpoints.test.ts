@@ -1193,11 +1193,13 @@ const CASES: Case[] = [
 		method: 'POST',
 		input: {
 			label: 'corsair-plugin-test',
+			type: 'text',
 		},
 		path: '/contact-fields',
 		query: {},
 		body: {
 			label: 'corsair-plugin-test',
+			type: 'text',
 		},
 		response: {
 			id: 1,
@@ -2020,14 +2022,16 @@ const CASES: Case[] = [
 		method: 'POST',
 		input: {
 			id: 123,
-			event: 'send',
+			event: 'open',
 			action: 'add',
+			contact_tag_id: 11,
 		},
 		path: '/automation-emails/123/actions',
 		query: {},
 		body: {
-			event: 'send',
+			event: 'open',
 			action: 'add',
+			contact_tag_id: 11,
 		},
 		response: {
 			id: 1,
@@ -2059,6 +2063,7 @@ const CASES: Case[] = [
 		fn: 'transactionalSend',
 		method: 'POST',
 		input: {
+			idempotencyKey: 'order-1042',
 			from: 'onboarding@sendfoxmail.com',
 			to: ['person@example.com'],
 			subject: 'Hi',
@@ -2161,16 +2166,14 @@ const CASES: Case[] = [
 			data: [
 				{
 					index: 0,
-					id: 'tm_4f0c9b2e7d1a5c3e8b6f2a9d',
+					id: 'em_1',
 					status: 'queued',
-					replayed: true,
+				},
+				{
+					index: 1,
 					error: {
-						status: 422,
-						name: 'validation_error',
-						message: 'id_123',
-						fix: 'id_123',
-						link: 'id_123',
-						errors: {},
+						type: 'validation_error',
+						message: 'The to field is required.',
 					},
 				},
 			],

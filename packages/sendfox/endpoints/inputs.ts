@@ -121,6 +121,7 @@ export const ContactsCreateInput = z.object({
 		),
 	contact_tags: z
 		.array(z.number().int())
+		.max(100)
 		.optional()
 		.describe(
 			"IDs of contact tags (see `/contact-tags`) to add, up to 100. Applies to existing and unsubscribed contacts too; a tag the contact already has is left alone. An ID the account doesn't own returns 400 and nothing is written.",
@@ -169,14 +170,16 @@ export const ContactsActivityInput = z.object({
 });
 
 export const ContactsBatchImportInput = z.object({
-	contacts: z.array(
-		z.object({
-			email: z.string(),
-			first_name: z.string().optional(),
-			last_name: z.string().optional(),
-			lists: z.array(z.number().int()).optional(),
-		}),
-	),
+	contacts: z
+		.array(
+			z.object({
+				email: z.string(),
+				first_name: z.string().optional(),
+				last_name: z.string().optional(),
+				lists: z.array(z.number().int()).optional(),
+			}),
+		)
+		.max(1000),
 });
 
 export const ContactsBulkActionInput = z.object({
@@ -419,6 +422,8 @@ export const CampaignsCreateInput = z.object({
 export const CampaignsBatchStatsInput = z.object({
 	'campaign_ids[]': z
 		.array(z.number().int().min(1))
+		.min(1)
+		.max(100)
 		.describe('Repeat campaign_ids[] for each campaign ID.'),
 });
 
@@ -491,6 +496,8 @@ export const CampaignsSendTestInput = z.object({
 	id: z.number().int(),
 	emails: z
 		.array(z.string())
+		.min(1)
+		.max(30)
 		.describe('Addresses to deliver the test to. Trimmed and de-duplicated.'),
 });
 
@@ -615,25 +622,30 @@ export const FieldsListInput = z.object({
 	page: z.number().int().min(1).optional().describe('Page number, from 1.'),
 });
 
-export const FieldsCreateInput = z.object({
-	label: z.string().describe('Human-readable field label'),
-	contact_field_type_id: z
-		.enum([
-			'0abe5601-7738-43c8-858f-81911ecf89ee',
-			'e43c6471-b3ff-4541-80c5-964c62decd15',
-			'fe7dd76c-5113-4159-bc7c-0dbf0ed8d404',
-		])
-		.optional()
-		.describe(
-			"UUID of the field's data type. Required unless type is provided; must match type if both are provided.",
-		),
-	type: z
-		.enum(['text', 'number', 'date'])
-		.optional()
-		.describe(
-			'Readable data type; required unless contact_field_type_id is provided.',
-		),
-});
+export const FieldsCreateInput = z
+	.object({
+		label: z.string().describe('Human-readable field label'),
+		contact_field_type_id: z
+			.enum([
+				'0abe5601-7738-43c8-858f-81911ecf89ee',
+				'e43c6471-b3ff-4541-80c5-964c62decd15',
+				'fe7dd76c-5113-4159-bc7c-0dbf0ed8d404',
+			])
+			.optional()
+			.describe(
+				"UUID of the field's data type. Required unless type is provided; must match type if both are provided.",
+			),
+		type: z
+			.enum(['text', 'number', 'date'])
+			.optional()
+			.describe(
+				'Readable data type; required unless contact_field_type_id is provided.',
+			),
+	})
+	.refine(
+		(v) => v.type !== undefined || v.contact_field_type_id !== undefined,
+		'Give type (text, number or date) or contact_field_type_id.',
+	);
 
 export const FieldsGetInput = z.object({
 	id: z.number().int(),
@@ -743,58 +755,82 @@ export const AutomationsListInput = z.object({
 	page: z.number().int().min(1).optional().describe('Page number, from 1.'),
 });
 
-export const AutomationsCreateInput = z.object({
-	title: z.string(),
-	trigger_type: z
-		.enum(['apply_list', 'apply_tag', 'open_campaign', 'click_campaign'])
-		.optional(),
-	trigger_list_id: z
-		.number()
-		.int()
-		.optional()
-		.describe('Required when trigger_type is apply_list'),
-	trigger_contact_tag_id: z
-		.number()
-		.int()
-		.optional()
-		.describe('Required when trigger_type is apply_tag'),
-	trigger_campaign_id: z
-		.number()
-		.int()
-		.optional()
-		.describe(
-			'Required when trigger_type is open_campaign or click_campaign. Any campaign you own, sent or not yet sent, including an email inside another automation.',
-		),
-	active: z.boolean().optional(),
-});
+export const AutomationsCreateInput = z
+	.object({
+		title: z.string(),
+		trigger_type: z
+			.enum(['apply_list', 'apply_tag', 'open_campaign', 'click_campaign'])
+			.optional(),
+		trigger_list_id: z
+			.number()
+			.int()
+			.optional()
+			.describe('Required when trigger_type is apply_list'),
+		trigger_contact_tag_id: z
+			.number()
+			.int()
+			.optional()
+			.describe('Required when trigger_type is apply_tag'),
+		trigger_campaign_id: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'Required when trigger_type is open_campaign or click_campaign. Any campaign you own, sent or not yet sent, including an email inside another automation.',
+			),
+		active: z.boolean().optional(),
+	})
+	.refine(
+		(v) =>
+			!v.trigger_type ||
+			(v.trigger_type === 'apply_list'
+				? v.trigger_list_id !== undefined
+				: v.trigger_type === 'apply_tag'
+					? v.trigger_contact_tag_id !== undefined
+					: v.trigger_campaign_id !== undefined),
+		'Give the id the trigger needs: trigger_list_id for apply_list, trigger_contact_tag_id for apply_tag, trigger_campaign_id for open_campaign or click_campaign.',
+	);
 
 export const AutomationsGetInput = z.object({
 	id: z.number().int(),
 });
 
-export const AutomationsUpdateInput = z.object({
-	id: z.number().int(),
-	title: z.string().optional(),
-	active: z.boolean().optional(),
-	trigger_type: z
-		.enum(['apply_list', 'apply_tag', 'open_campaign', 'click_campaign'])
-		.optional(),
-	trigger_list_id: z
-		.number()
-		.int()
-		.optional()
-		.describe('Required when trigger_type is apply_list'),
-	trigger_contact_tag_id: z
-		.number()
-		.int()
-		.optional()
-		.describe('Required when trigger_type is apply_tag'),
-	trigger_campaign_id: z
-		.number()
-		.int()
-		.optional()
-		.describe('Required when trigger_type is open_campaign or click_campaign'),
-});
+export const AutomationsUpdateInput = z
+	.object({
+		id: z.number().int(),
+		title: z.string().optional(),
+		active: z.boolean().optional(),
+		trigger_type: z
+			.enum(['apply_list', 'apply_tag', 'open_campaign', 'click_campaign'])
+			.optional(),
+		trigger_list_id: z
+			.number()
+			.int()
+			.optional()
+			.describe('Required when trigger_type is apply_list'),
+		trigger_contact_tag_id: z
+			.number()
+			.int()
+			.optional()
+			.describe('Required when trigger_type is apply_tag'),
+		trigger_campaign_id: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'Required when trigger_type is open_campaign or click_campaign',
+			),
+	})
+	.refine(
+		(v) =>
+			!v.trigger_type ||
+			(v.trigger_type === 'apply_list'
+				? v.trigger_list_id !== undefined
+				: v.trigger_type === 'apply_tag'
+					? v.trigger_contact_tag_id !== undefined
+					: v.trigger_campaign_id !== undefined),
+		'Give the id the trigger needs: trigger_list_id for apply_list, trigger_contact_tag_id for apply_tag, trigger_campaign_id for open_campaign or click_campaign.',
+	);
 
 export const AutomationsDeleteInput = z.object({
 	id: z.number().int(),
@@ -875,26 +911,32 @@ export const AutomationEmailsDeleteInput = z.object({
 	id: z.number().int(),
 });
 
-export const AutomationEmailsAddActionInput = z.object({
-	id: z.number().int(),
-	event: z.enum(['send', 'open', 'click']),
-	action: z.enum(['add', 'remove']),
-	contact_tag_id: z.number().int().min(1).optional(),
-	list_id: z.number().int().min(1).optional(),
-	link_url: z
-		.string()
-		.optional()
-		.describe(
-			'Click event only. Run for this link, as written in the email. Omit for any link.',
-		),
-	ends_automation: z.boolean().optional(),
-});
+export const AutomationEmailsAddActionInput = z
+	.object({
+		id: z.number().int(),
+		event: z.enum(['send', 'open', 'click']),
+		action: z.enum(['add', 'remove']),
+		contact_tag_id: z.number().int().min(1).optional(),
+		list_id: z.number().int().min(1).optional(),
+		link_url: z
+			.string()
+			.optional()
+			.describe(
+				'Click event only. Run for this link, as written in the email. Omit for any link.',
+			),
+		ends_automation: z.boolean().optional(),
+	})
+	.refine(
+		(v) => (v.contact_tag_id === undefined) !== (v.list_id === undefined),
+		'Give exactly one target: contact_tag_id or list_id.',
+	);
 
 export const AutomationEmailActionsDeleteInput = z.object({
 	id: z.number().int(),
 });
 
 export const TransactionalSendInput = z.object({
+	idempotencyKey: z.string().optional(),
 	from: z
 		.string()
 		.describe(
@@ -902,12 +944,15 @@ export const TransactionalSendInput = z.object({
 		),
 	to: z
 		.array(z.string())
+		.min(1)
+		.max(10)
 		.describe(
 			"1 to 10 addresses. to, cc and bcc together may hold at most 10, and every address counts as one email against your plan's sends, so a message to three people uses three.",
 		),
-	cc: z.array(z.string()).optional(),
+	cc: z.array(z.string()).max(10).optional(),
 	bcc: z
 		.array(z.string())
+		.max(2)
 		.optional()
 		.describe('At most 2 addresses; counts toward the 10-address total.'),
 	reply_to: z.string().nullable().optional(),
@@ -933,6 +978,7 @@ export const TransactionalSendInput = z.object({
 		),
 	headers: z
 		.record(z.string(), z.unknown())
+		.nullable()
 		.optional()
 		.describe(
 			'Custom headers, at most 20, as `{"Name": "value"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`...',
@@ -945,6 +991,7 @@ export const TransactionalSendInput = z.object({
 				content_type: z.string().optional(),
 			}),
 		)
+		.max(10)
 		.nullable()
 		.optional()
 		.describe(
@@ -972,8 +1019,80 @@ export const TransactionalListInput = z.object({
 });
 
 export const TransactionalSendBatchInput = z.object({
+	idempotencyKey: z.string().optional(),
 	emails: z
-		.array(z.unknown())
+		.array(
+			z.object({
+				from: z
+					.string()
+					.describe(
+						'Sender. Either an address or a display name followed by one in angle brackets. The domain must be plain ASCII (for an internationalized domain, use its punycode form, starting xn--) and verified under Account > Domains (a subdomain of a verified domain also works), or be the sandbox sender `onboa...',
+					),
+				to: z
+					.array(z.string())
+					.min(1)
+					.max(10)
+					.describe(
+						"1 to 10 addresses. to, cc and bcc together may hold at most 10, and every address counts as one email against your plan's sends, so a message to three people uses three.",
+					),
+				cc: z.array(z.string()).max(10).optional(),
+				bcc: z
+					.array(z.string())
+					.max(2)
+					.optional()
+					.describe('At most 2 addresses; counts toward the 10-address total.'),
+				reply_to: z.string().nullable().optional(),
+				subject: z.string(),
+				html: z
+					.string()
+					.optional()
+					.describe(
+						'HTML body, at most 500 KB (UTF-8 bytes). Send html, text, or both.',
+					),
+				text: z
+					.string()
+					.optional()
+					.describe(
+						'Plain-text body, at most 100 KB (UTF-8 bytes). Send html, text, or both.',
+					),
+				tag: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'A label for grouping in the dashboard, for per-tag open/click tracking switches, and for per-tag alerts. Lowercase letters, digits, dots, dashes and underscores. Messages without a tag are grouped by subject. Tags that look like authentication mail (`login_code`, `password_reset`, `otp`, ...) can...',
+					),
+				headers: z
+					.record(z.string(), z.unknown())
+					.nullable()
+					.optional()
+					.describe(
+						'Custom headers, at most 20, as `{"Name": "value"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`...',
+					),
+				attachments: z
+					.array(
+						z.object({
+							filename: z.string(),
+							content: z.string().describe('The file, base64-encoded.'),
+							content_type: z.string().optional(),
+						}),
+					)
+					.max(10)
+					.nullable()
+					.optional()
+					.describe(
+						'Files to attach, at most 10 and 5 MB in total once decoded. Each is `{filename, content, content_type?}` with `content` the file in base64 (line breaks are fine). `content_type` is guessed from the extension when omitted and may carry parameters, like `text/calendar; method=REQUEST` for a calenda...',
+					),
+				idempotency_key: z
+					.string()
+					.optional()
+					.describe(
+						'Optional, unique per logical email. Works like the `Idempotency-Key` header on the single route: within 24 hours the same key with the same item returns the original message (`replayed: true`); a different item is a per-item `invalid_idempotent_request` error.',
+					),
+			}),
+		)
+		.min(1)
+		.max(100)
 		.describe(
 			'1 to 100 emails. Each item takes the same fields as `POST /transactional/emails` plus an optional `idempotency_key`. The `html` and `text` of all items together may total at most 5 MB.',
 		),

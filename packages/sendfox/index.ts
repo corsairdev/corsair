@@ -527,7 +527,7 @@ export const sendfoxEndpointMeta = {
 	'contacts.activity': read('Get email activity for a contact'),
 	'contacts.batchImport': write('Batch import contacts'),
 	'contacts.bulkAction': write(
-		'Apply a tag or list change to every contact matching a filter',
+		'Apply or remove a tag, or add to or remove from a list, for every contact matching a filter (queued). dry_run: true only counts the matches; run the opposite action to undo.',
 	),
 	'contacts.getBulkAction': read('Check the progress of a bulk contact action'),
 	'contacts.unsubscribed': read('List unsubscribed contacts'),
@@ -561,7 +561,7 @@ export const sendfoxEndpointMeta = {
 		"List the contacts behind a campaign's engagement",
 	),
 	'campaigns.resend': destructive(
-		'Clone a sent campaign at part of its original audience',
+		'Clone a sent campaign for part of its audience (non-openers, openers or clickers). Without scheduled_at the clone stays a draft; with it, SendFox schedules the clone to send at that time.',
 	),
 	'forms.list': read('List forms'),
 	'forms.create': write('Create a new form'),

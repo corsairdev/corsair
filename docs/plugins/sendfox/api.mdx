@@ -1194,7 +1194,7 @@ GET /campaigns
 
 `campaigns.resend`
 
-Clone a sent campaign at part of its original audience
+Clone a sent campaign for part of its audience (non-openers, openers or clickers). Without scheduled_at the clone stays a draft; with it, SendFox schedules the clone to send at that time.
 
 **Risk:** `destructive`
 
@@ -1827,7 +1827,7 @@ POST /contacts/batch
 
 `contacts.bulkAction`
 
-Apply a tag or list change to every contact matching a filter
+Apply or remove a tag, or add to or remove from a list, for every contact matching a filter (queued). dry_run: true only counts the matches; run the opposite action to undo.
 
 **Risk:** `write`
 
@@ -4028,6 +4028,7 @@ await corsair.sendfox.api.transactional.send({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
 | `from` | `string` | Yes | Sender. Either an address or a display name followed by one in angle brackets. The domain must be plain ASCII (for an internationalized domain, use its punycode form, starting xn--) and verified under Account &gt; Domains (a subdomain of a verified domain also works), or be the sandbox sender `onboa... |
 | `to` | `string[]` | Yes | 1 to 10 addresses. to, cc and bcc together may hold at most 10, and every address counts as one email against your plan's sends, so a message to three people uses three. |
 | `cc` | `string[]` | No | — |
@@ -4037,7 +4038,7 @@ await corsair.sendfox.api.transactional.send({});
 | `html` | `string` | No | HTML body, at most 500 KB (UTF-8 bytes). Send html, text, or both. |
 | `text` | `string` | No | Plain-text body, at most 100 KB (UTF-8 bytes). Send html, text, or both. |
 | `tag` | `string \| null` | No | A label for grouping in the dashboard, for per-tag open/click tracking switches, and for per-tag alerts. Lowercase letters, digits, dots, dashes and underscores. Messages without a tag are grouped by subject. Tags that look like authentication mail (`login_code`, `password_reset`, `otp`, ...) can... |
-| `headers` | `Record<string, any>` | No | Custom headers, at most 20, as `{"Name": "value"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`... |
+| `headers` | `Record<string, any> \| null` | No | Custom headers, at most 20, as `{"Name": "value"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`... |
 | `attachments` | `object[] \| null` | No | Files to attach, at most 10 and 5 MB in total once decoded. Each is `{filename, content, content_type?}` with `content` the file in base64 (line breaks are fine). `content_type` is guessed from the extension when omitted and may carry parameters, like `text/calendar; method=REQUEST` for a calenda... |
 
 POST /transactional/emails
@@ -4084,9 +4085,36 @@ await corsair.sendfox.api.transactional.sendBatch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `emails` | `any[]` | Yes | 1 to 100 emails. Each item takes the same fields as `POST /transactional/emails` plus an optional `idempotency_key`. The `html` and `text` of all items together may total at most 5 MB. |
+| `idempotencyKey` | `string` | No | — |
+| `emails` | `object[]` | Yes | 1 to 100 emails. Each item takes the same fields as `POST /transactional/emails` plus an optional `idempotency_key`. The `html` and `text` of all items together may total at most 5 MB. |
 
 POST /transactional/emails/batch
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```ts
+{
+  from: string,
+  to: string[],
+  cc?: string[],
+  bcc?: string[],
+  reply_to?: string | null,
+  subject: string,
+  html?: string,
+  text?: string,
+  tag?: string | null,
+  headers?: Record<string, any> | null,
+  attachments?: {
+    filename: string,
+    content: string,
+    content_type?: string
+  }[] | null,
+  idempotency_key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 

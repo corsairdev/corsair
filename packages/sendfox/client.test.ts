@@ -116,6 +116,39 @@ describe('sendfox client', () => {
 		);
 	});
 
+	it('forwards extra headers and does not retry a test send', async () => {
+		mockRequest.mockResolvedValueOnce({ id: 'tm_1', status: 'queued' });
+		await sendfoxRequest('tok', {
+			method: 'POST',
+			path: '/transactional/emails',
+			body: { subject: 'x' },
+			headers: { 'Idempotency-Key': 'order-1042' },
+		});
+		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+			headers: { 'Idempotency-Key': 'order-1042' },
+		});
+		expect(mockRequest.mock.calls[0]?.[2]).toBeUndefined();
+		mockRequest.mockResolvedValueOnce({ sent: true });
+		await sendfoxRequest('tok', {
+			method: 'POST',
+			path: '/campaigns/7/send-test',
+			body: { emails: ['a@b.co'] },
+		});
+		expect(mockRequest.mock.calls[1]?.[2]).toMatchObject({
+			rateLimitConfig: { maxRetries: 0 },
+		});
+	});
+
+	it('keeps the token out of a rebuilt message', () => {
+		const token = 'tok_secret_value_123';
+		expect(
+			withReason(
+				apiError(401, { message: `Bad token ${token}`, code: token }),
+				token,
+			).message,
+		).toBe('SendFox 401: Bad token <redacted> (<redacted>)');
+	});
+
 	it('treats a test send that sent nothing as an error', () => {
 		expect(() =>
 			checkResult({ sent: false, notice: 'Daily test limit reached' }),

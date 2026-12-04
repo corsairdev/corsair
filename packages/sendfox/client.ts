@@ -1,4 +1,4 @@
-import type { OpenAPIConfig } from 'corsair/http';
+import type { OpenAPIConfig, RateLimitConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
 export const SENDFOX_API_BASE = 'https://api.sendfox.com';
@@ -30,7 +30,22 @@ export type SendfoxRequest = {
 	path: string;
 	query?: Record<string, unknown>;
 	body?: Record<string, unknown>;
+	/** Extra request headers, such as Idempotency-Key on transactional sends. */
+	headers?: Record<string, string>;
 };
+
+/**
+ * A 429 from a test send can mean the account's 30-a-day test limit is
+ * used up, with a Retry-After of hours, so core does not wait and retry it.
+ */
+const NO_RETRY: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 0,
+	backoffMultiplier: 1,
+	headerNames: { retryAfter: 'retry-after' },
+};
+const TEST_SEND = /^\/campaigns\/[^/]+\/send-test$/;
 
 /**
  * One call to SendFox through core's transport, which retries a 429 three
@@ -41,16 +56,21 @@ export async function sendfoxRequest(
 	call: SendfoxRequest,
 ): Promise<unknown> {
 	try {
-		return await request<unknown>(config(apiKey), {
-			method: call.method,
-			url: call.path,
-			query: call.query,
-			...(call.body === undefined
-				? {}
-				: { body: call.body, mediaType: 'application/json' }),
-		});
+		return await request<unknown>(
+			config(apiKey),
+			{
+				method: call.method,
+				url: call.path,
+				query: call.query,
+				...(call.headers ? { headers: call.headers } : {}),
+				...(call.body === undefined
+					? {}
+					: { body: call.body, mediaType: 'application/json' }),
+			},
+			TEST_SEND.test(call.path) ? { rateLimitConfig: NO_RETRY } : undefined,
+		);
 	} catch (error) {
-		throw error instanceof ApiError ? withReason(error) : error;
+		throw error instanceof ApiError ? withReason(error, apiKey) : error;
 	}
 }
 
@@ -63,7 +83,7 @@ export async function sendfoxRequest(
  * request body (both can hold a contact's email). Status and rate-limit
  * fields are kept.
  */
-export function withReason(error: ApiError): ApiError {
+export function withReason(error: ApiError, apiKey?: string): ApiError {
 	const body: unknown = error.body;
 	const fields =
 		body && typeof body === 'object' && !Array.isArray(body)
@@ -75,12 +95,14 @@ export function withReason(error: ApiError): ApiError {
 			: typeof fields.error === 'string' && fields.error
 				? fields.error
 				: '';
-	let reason = said ? redact(said) : error.statusText || 'error';
+	const clean = (text: string) =>
+		redact(apiKey ? text.split(apiKey).join('<redacted>') : text);
+	let reason = said ? clean(said) : error.statusText || 'error';
 	if (typeof fields.code === 'string' && fields.code)
-		reason += ` (${fields.code})`;
+		reason += ` (${clean(fields.code)})`;
 	if (fields.errors && typeof fields.errors === 'object') {
 		const names = Object.keys(fields.errors as Record<string, unknown>);
-		if (names.length) reason += `; invalid: ${names.join(', ')}`;
+		if (names.length) reason += `; invalid: ${clean(names.join(', '))}`;
 	}
 	reason = reason.slice(0, 300);
 	return new ApiError(
