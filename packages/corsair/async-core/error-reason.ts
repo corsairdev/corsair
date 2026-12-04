@@ -35,11 +35,35 @@ const asCode = (value: unknown): string | undefined =>
 		? value.trim()
 		: undefined;
 
-/** One line, redacted, cut to `max` characters. */
-export function cleanReason(text: string, max = MAX_REASON_LENGTH): string {
-	const line = redactText(text).replace(/\s+/g, ' ').trim();
+/**
+ * One line, cut to `max` characters, with the call's own credentials, email
+ * addresses and key-shaped values replaced.
+ */
+export function cleanReason(
+	text: string,
+	max = MAX_REASON_LENGTH,
+	knownSecrets: readonly string[] = [],
+): string {
+	let line = text;
+	for (const secret of knownSecrets) {
+		line = line.split(secret).join('[redacted]');
+	}
+	line = redactText(line).replace(/\s+/g, ' ').trim();
 	return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
+
+// Rails-style field errors: `{"errors": {"title": ["is too long"]}}` reads
+// "title is too long". A plain list of strings is joined. At most five fields.
+const fieldErrors = (errors: unknown): string | undefined => {
+	if (Array.isArray(errors)) return asText(errors);
+	if (!isFields(errors)) return undefined;
+	const parts: string[] = [];
+	for (const [field, value] of Object.entries(errors).slice(0, 5)) {
+		const text = asText(value);
+		if (text) parts.push(`${field} ${text.replace(/; /g, ', ')}`);
+	}
+	return parts.length > 0 ? parts.join('; ') : undefined;
+};
 
 /**
  * The provider's own short reason for refusing a call, read from the error
@@ -49,20 +73,25 @@ export function cleanReason(text: string, max = MAX_REASON_LENGTH): string {
  * Reads, in order: `error.message` (Google, Microsoft Graph, Stripe, Kalshi),
  * `message`, `error_description` (OAuth), a string `error`, `error.detail`
  * and `detail` (Brave, RFC 7807), `errors[0].message` (GraphQL, GitHub),
- * `title`, then a plain-text body. When the object the reason came from also
+ * `title`, Rails-style `errors` (`{"title": ["is too long"]}` or a list of
+ * strings), then a plain-text body. When the object the reason came from also
  * has a string `code`, or an OAuth body has a code-shaped `error` next to its
  * description, the code follows in brackets: `insufficient balance
  * (insufficient_balance)`.
  *
  * The result is one line, at most MAX_REASON_LENGTH characters, with email
- * addresses and key-like values replaced. Nothing else from the body is used.
+ * addresses, key-like values and `knownSecrets` (the call's own key or token,
+ * which some providers echo back) replaced. Nothing else from the body is used.
  */
-export function providerReason(body: unknown): string | undefined {
+export function providerReason(
+	body: unknown,
+	knownSecrets: readonly string[] = [],
+): string | undefined {
 	if (typeof body === 'string') {
 		const text = body.trim();
 		// An HTML error page is markup, not a reason.
 		if (!text || text.startsWith('<')) return undefined;
-		return cleanReason(text);
+		return cleanReason(text, MAX_REASON_LENGTH, knownSecrets);
 	}
 	if (!isFields(body)) return undefined;
 
@@ -81,6 +110,7 @@ export function providerReason(body: unknown): string | undefined {
 		[body.detail, body],
 		[firstError?.message, firstError],
 		[body.title, body],
+		[fieldErrors(body.errors), undefined],
 	];
 
 	for (const [value, holder] of candidates) {
@@ -90,11 +120,11 @@ export function providerReason(body: unknown): string | undefined {
 		let code = asCode(holder?.code);
 		if (!code && value !== body.error) code = asCode(body.error);
 		if (!code || reason.toLowerCase().includes(code.toLowerCase())) {
-			return cleanReason(reason);
+			return cleanReason(reason, MAX_REASON_LENGTH, knownSecrets);
 		}
 		// The code is kept whole: a long reason is cut to leave room for it.
-		const suffix = ` (${redactText(code)})`;
-		return `${cleanReason(reason, MAX_REASON_LENGTH - suffix.length)}${suffix}`;
+		const suffix = ` (${cleanReason(code, 64, knownSecrets)})`;
+		return `${cleanReason(reason, MAX_REASON_LENGTH - suffix.length, knownSecrets)}${suffix}`;
 	}
 	return undefined;
 }

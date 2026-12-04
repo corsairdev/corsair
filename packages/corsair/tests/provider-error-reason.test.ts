@@ -252,6 +252,58 @@ describe('ApiError message carries the provider reason', () => {
 	});
 });
 
+describe("the call's own credentials are cut from the reason", () => {
+	it.each([
+		[
+			'a bearer token',
+			{ TOKEN: 'tok-live-short' },
+			{},
+			'Bearer tok-live-short was revoked',
+		],
+		[
+			'an X-API-Key header',
+			{ HEADERS: { 'X-API-Key': 'k3y-value' } },
+			{},
+			'key k3y-value is not active',
+		],
+		[
+			'a key in the query string',
+			{},
+			{ query: { api_key: 'qs-secret' } },
+			'qs-secret is not a valid key',
+		],
+		[
+			'a Basic password',
+			{ USERNAME: 'acct', PASSWORD: 'pw-secret' },
+			{},
+			'password pw-secret expired',
+		],
+	])('%s', async (_name, configExtra, optionsExtra, said) => {
+		respondWith(401, { message: said }, 'Unauthorized');
+		let caught: ApiError | undefined;
+		try {
+			await request(
+				{ ...config, ...configExtra },
+				{ method: 'GET', url: '/me', ...optionsExtra },
+				{ rateLimitConfig: { ...DEFAULT_RATE_LIMIT_CONFIG, maxRetries: 0 } },
+			);
+		} catch (error) {
+			caught = error as ApiError;
+		}
+
+		expect(caught?.message.startsWith('Unauthorized: ')).toBe(true);
+		expect(caught?.message).toContain('[redacted]');
+		for (const secret of [
+			'tok-live-short',
+			'k3y-value',
+			'qs-secret',
+			'pw-secret',
+		]) {
+			expect(caught?.message).not.toContain(secret);
+		}
+	});
+});
+
 describe('providerReason', () => {
 	it.each([
 		[{ error: { message: 'm', code: 'c_1' } }, 'm (c_1)'],
@@ -285,6 +337,19 @@ describe('providerReason', () => {
 				code: 'insufficient_balance',
 			},
 			'insufficient_balance happened',
+		],
+		[
+			{
+				errors: {
+					title: ['is too long'],
+					body: ["can't be blank", 'is invalid'],
+				},
+			},
+			"title is too long; body can't be blank, is invalid",
+		],
+		[
+			{ errors: ['Name is required', 'Email is invalid'] },
+			'Name is required; Email is invalid',
 		],
 		[{ data: [] }, undefined],
 		[null, undefined],

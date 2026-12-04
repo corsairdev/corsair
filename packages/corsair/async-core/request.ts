@@ -1,4 +1,4 @@
-import { ApiError } from './ApiError';
+import { ApiError, isSensitiveQueryParam } from './ApiError';
 import type { ApiRequestOptions } from './ApiRequestOptions';
 import type { ApiResult } from './ApiResult';
 import type { OnCancel } from './CancelablePromise';
@@ -317,6 +317,50 @@ const getResponseBody = async (
 	return undefined;
 };
 
+const CREDENTIAL_HEADER =
+	/authorization|api[-_]?key|token|secret|password|cookie/i;
+const MIN_SECRET_LENGTH = 6;
+
+/**
+ * The credentials this call sent: values of auth-like headers (and the part
+ * after a `Bearer`/`Basic`/`Token` scheme, with a Basic password decoded) and
+ * of key-like query parameters. Some providers quote the key back in their
+ * error text; these are cut from the reason before it goes in a message.
+ */
+const credentialValues = (
+	headers: Headers,
+	options: ApiRequestOptions,
+): string[] => {
+	const values = new Set<string>();
+	const add = (value: unknown) => {
+		if (typeof value !== 'string') return;
+		const trimmed = value.trim();
+		if (trimmed.length >= MIN_SECRET_LENGTH) values.add(trimmed);
+	};
+	headers.forEach((value, name) => {
+		if (!CREDENTIAL_HEADER.test(name)) return;
+		add(value);
+		const [scheme, ...rest] = value.trim().split(/\s+/);
+		const credential = rest.join(' ');
+		add(credential);
+		if (scheme && /^basic$/i.test(scheme) && credential) {
+			try {
+				const decoded = atob(credential);
+				add(decoded.slice(decoded.indexOf(':') + 1));
+			} catch {
+				// Not base64: nothing more to strip.
+			}
+		}
+	});
+	for (const [key, value] of Object.entries(options.query ?? {})) {
+		if (isSensitiveQueryParam(key) && value !== undefined && value !== null) {
+			add(String(value));
+		}
+	}
+	// Longest first, so a value is cut whole before any shorter part of it.
+	return [...values].sort((a, b) => b.length - a.length);
+};
+
 // The status words core names itself. A call's own `options.errors` can add
 // or replace one; its message is then used exactly as the plugin wrote it.
 const STATUS_WORDS: Record<number, string> = {
@@ -339,6 +383,7 @@ const catchErrorCodes = (
 		rateLimitRemaining?: number;
 		rateLimitLimit?: number;
 	},
+	knownSecrets: readonly string[] = [],
 ): void => {
 	const override = options.errors?.[result.status];
 	if (override) {
@@ -351,7 +396,7 @@ const catchErrorCodes = (
 	// The provider's own reason ("insufficient balance", "Resource not
 	// accessible by integration"), one line and redacted. A bare status word
 	// sends the reader looking for the wrong cause.
-	const reason = providerReason(result.body);
+	const reason = providerReason(result.body, knownSecrets);
 
 	if (statusWord) {
 		const message =
@@ -443,10 +488,20 @@ export const request = <T>(
 						continue;
 					}
 
-					catchErrorCodes(options, result, rateLimitInfo);
+					catchErrorCodes(
+						options,
+						result,
+						rateLimitInfo,
+						credentialValues(headers, options),
+					);
 				}
 
-				catchErrorCodes(options, result);
+				catchErrorCodes(
+					options,
+					result,
+					undefined,
+					response.ok ? [] : credentialValues(headers, options),
+				);
 
 				resolve(result.body);
 				return;
