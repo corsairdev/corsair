@@ -112,8 +112,42 @@ export type MagicpatternsTextResult = {
 	images: Array<{ mimeType: string; byteLength: number }>;
 };
 
+// Magic Patterns' error text can repeat what the caller sent: a file path, a
+// URL, an address. These patterns catch what has a shape (the same rules as
+// core's redactText, which plugins can't import, plus `mp_` keys); the
+// sentence around them stays, so the error handlers still match it.
+const URL_QUERY = /\b(https?:\/\/[^\s?#"'<>]+)[?#][^\s"'<>]*/gi;
+const EMAIL =
+	/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+const NAMED_SECRET =
+	/(?<![A-Za-z])(token|key|secret|password|passwd|authorization)["']?\s*[=:]\s*\S+|(?<![A-Za-z])(bearer|basic)\s+\S+/gi;
+const MP_KEY = /(?<![A-Za-z0-9])mp_[A-Za-z0-9_-]{6,}/g;
+// A run of 32+ key characters with a letter and a digit in it; a long
+// snake_case word such as an error code has no digit and is kept.
+const LONG_RUN = /[A-Za-z0-9_-]{32,}/g;
+
+/** Replaces addresses, URL query strings and key-like values in provider text. */
+export function redactProviderText(text: string): string {
+	return text
+		.replace(URL_QUERY, '$1?[redacted]')
+		.replace(EMAIL, '[email]')
+		.replace(
+			NAMED_SECRET,
+			(_match, name?: string, scheme?: string) =>
+				`${name ?? scheme} [redacted]`,
+		)
+		.replace(MP_KEY, '[redacted]')
+		.replace(LONG_RUN, (run) =>
+			/\d/.test(run) && /[A-Za-z]/.test(run) ? '[redacted]' : run,
+		);
+}
+
+/** Provider error text, redacted, on one line and capped in length. */
 function describe(text: string | undefined, fallback: string): string {
-	const detail = text?.replace(/\s+/g, ' ').trim().slice(0, MAX_ERROR_TEXT);
+	const detail = redactProviderText(text ?? '')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.slice(0, MAX_ERROR_TEXT);
 	return detail || fallback;
 }
 
@@ -251,17 +285,27 @@ export function toTextResult(
 	const parts: string[] = [];
 	const images: MagicpatternsTextResult['images'] = [];
 	for (const block of content ?? []) {
-		if (block.type === 'text' && typeof block.text === 'string') {
+		if (block.type === 'text') {
+			// A text block without a string is malformed; skipping it would turn
+			// a broken reply into an empty success.
+			if (typeof block.text !== 'string') {
+				throw new MagicpatternsAPIError(
+					'Magic Patterns returned a text block without text',
+				);
+			}
 			parts.push(block.text);
 		} else if (block.type === 'image') {
+			if (typeof block.data !== 'string') {
+				throw new MagicpatternsAPIError(
+					'Magic Patterns returned an image block without data',
+				);
+			}
 			images.push({
 				mimeType: typeof block.mimeType === 'string' ? block.mimeType : '',
 				// base64: 4 characters carry 3 bytes, less the padding.
 				byteLength:
-					typeof block.data === 'string'
-						? Math.floor((block.data.length * 3) / 4) -
-							(block.data.match(/=+$/)?.[0].length ?? 0)
-						: 0,
+					Math.floor((block.data.length * 3) / 4) -
+					(block.data.match(/=+$/)?.[0].length ?? 0),
 			});
 		} else if (
 			block.type === 'resource_link' &&

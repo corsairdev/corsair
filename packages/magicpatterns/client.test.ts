@@ -380,6 +380,57 @@ describe('callMagicpatternsTool', () => {
 	});
 });
 
+describe('provider error text', () => {
+	it('keeps the sentence but redacts addresses, keys and URL queries', async () => {
+		server(
+			ok({
+				isError: true,
+				content: [
+					{
+						type: 'text',
+						text: 'No such file: notes/jane@acme.com.md (key: mp_abcdef123456) see https://www.magicpatterns.com/os/abc?token=s3cret',
+					},
+				],
+			}),
+		);
+		const error = (await callMagicpatternsTool(
+			'read_file',
+			{ osId: 'o' },
+			'mp_test',
+			false,
+		).catch(caught)) as MagicpatternsAPIError;
+		expect(error.message).toContain('No such file:');
+		expect(error.message).toContain('[email]');
+		expect(error.message).toContain(
+			'https://www.magicpatterns.com/os/abc?[redacted]',
+		);
+		expect(error.message).not.toContain('jane@acme.com');
+		expect(error.message).not.toContain('mp_abcdef123456');
+		expect(error.message).not.toContain('s3cret');
+	});
+
+	it('redacts a JSON-RPC error message and keeps its code', async () => {
+		server((id) =>
+			sse({
+				jsonrpc: '2.0',
+				id,
+				error: {
+					code: -32602,
+					message: 'Invalid params: owner jane@acme.com',
+				},
+			}),
+		);
+		const error = (await callMagicpatternsTool(
+			'list_os',
+			{},
+			'mp_test',
+			false,
+		).catch(caught)) as MagicpatternsAPIError;
+		expect(error.message).toBe('Invalid params: owner [email]');
+		expect(error.code).toBe('-32602');
+	});
+});
+
 describe('toTextResult', () => {
 	it('joins text blocks and lists pictures without their bytes', () => {
 		// 8 base64 characters with one "=" of padding = 5 bytes.
@@ -396,6 +447,18 @@ describe('toTextResult', () => {
 			images: [{ mimeType: 'image/png', byteLength: 5 }],
 		});
 		expect(JSON.stringify(result)).not.toContain('aGVsbG8');
+	});
+
+	it('rejects a text block whose text is not a string', () => {
+		expect(() => toTextResult([{ type: 'text', text: 123 as never }])).toThrow(
+			'Magic Patterns returned a text block without text',
+		);
+	});
+
+	it('rejects an image block without data', () => {
+		expect(() =>
+			toTextResult([{ type: 'image', mimeType: 'image/png' }]),
+		).toThrow('Magic Patterns returned an image block without data');
 	});
 
 	it('returns empty text for no content', () => {

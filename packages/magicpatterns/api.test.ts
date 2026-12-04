@@ -216,12 +216,15 @@ live('Magic Patterns live API', () => {
 		const { designSystems } = (await call('legacy.listDesignSystems', {})) as {
 			designSystems: Array<{ id: string; name: string }>;
 		};
-		expect(designSystems.length).toBeGreaterThan(0);
+		expect(Array.isArray(designSystems)).toBe(true);
+		// Every account has Magic Patterns' built-in systems (Base, Shadcn, MUI),
+		// but nothing here depends on that: the lookup runs only with an id.
 		const first = designSystems[0];
+		if (!first) return;
 		const system = (await call('legacy.getDesignSystem', {
-			designSystemId: first?.id,
-		})) as { name?: string };
-		expect(system).toEqual(expect.objectContaining({}));
+			designSystemId: first.id,
+		})) as { designSystemId?: string; files?: unknown[] };
+		expect(system.designSystemId).toBe(first.id);
 	});
 
 	it('an unknown project fails with Magic Patterns text', async () => {

@@ -563,7 +563,7 @@ export type MagicpatternsDesignsPreviewInput = {
 	/** For a prototype: the id of the frame to open it on, as `start.frame` names one. Omit to open it where it starts. */
 	frame?: string;
 	/** The props that frame is drawn with, as `start.args` gives them — or, previewing a frame itself, the frame's own props. */
-	args?: Record<string, never>;
+	args?: { [key: string]: MagicpatternsJsonValue };
 	/** The window to draw it in: desktop 1280×900 (default), tablet 768×1024, mobile 390×844. */
 	viewport?: 'desktop' | 'tablet' | 'mobile';
 	/** Shoot the whole page at full size rather than one window of it: up to 18,750px tall at desktop width and 20,000px narrower, less at `density` 2, and the result says how much of a longer page was left out. A page too tall for one legible picture comes back in numbered segments, top to bottom, each attached, plus the whole page joined into one picture for your user. Without it, a page up to half again as tall as the window is zoomed out to fit it, down to 67%, and a longer one shows only its top. Default false. */
