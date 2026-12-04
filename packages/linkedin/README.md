@@ -20,15 +20,26 @@ The plugin uses **OAuth 2.0** (`oauth_2`) against LinkedIn.
    - _Advertising API_: `r_basicprofile`, `r_organization_social`,
      `w_organization_social`, `r_organization_admin`,
      `rw_organization_admin`, `r_ads`, `rw_ads`, `r_ads_reporting`
-3. Supply the client ID and secret to Corsair. The OAuth flow requests
-   all of the scopes above. `r_member_social` (closed to new apps) and
-   `r_organization_relationships` (no longer offered) are not requested,
-   so reading a member's own posts is not available; organization posts
-   are.
+3. Supply the client ID and secret to Corsair. By default the plugin asks
+   for the four self-serve scopes (`LINKEDIN_SELF_SERVE_SCOPES`), so a new
+   app signs in without any LinkedIn review. Once your app has the
+   Advertising API, ask for its scopes too:
+
+   ```ts
+   import { linkedin, LINKEDIN_ADVERTISING_SCOPES } from '@corsair-dev/linkedin';
+
+   linkedin({ scopes: LINKEDIN_ADVERTISING_SCOPES });
+   ```
+
+   `r_member_social` (closed to new apps) and `r_organization_relationships`
+   (no longer offered) are never requested, so reading a member's own posts
+   is not available; organization posts are.
 
 Access tokens are refreshed proactively before expiry, rotated refresh
 tokens are persisted, and requests are retried once on a 401 with a
-force-refreshed token.
+force-refreshed token. LinkedIn only issues refresh tokens to approved
+partner apps; without one, the member signs in again when the 60-day access
+token expires.
 
 ## Endpoints
 

@@ -408,9 +408,45 @@ const linkedinEndpointMeta = {
 	},
 } satisfies RequiredPluginEndpointMeta<typeof LinkedInEndpointsNested>;
 
+/**
+ * Scopes every LinkedIn app can grant with the two self-serve products, Sign In
+ * with LinkedIn using OpenID Connect and Share on LinkedIn. The default.
+ */
+export const LINKEDIN_SELF_SERVE_SCOPES = [
+	'openid',
+	'profile',
+	'email',
+	'w_member_social',
+] as const;
+
+/**
+ * The self-serve scopes plus what the Advertising API product grants
+ * (organization pages and ads). r_member_social is closed to new apps and
+ * r_organization_relationships is no longer offered, so neither is here.
+ */
+export const LINKEDIN_ADVERTISING_SCOPES = [
+	...LINKEDIN_SELF_SERVE_SCOPES,
+	'r_basicprofile',
+	'r_organization_social',
+	'w_organization_social',
+	'r_organization_admin',
+	'rw_organization_admin',
+	'r_ads',
+	'rw_ads',
+	'r_ads_reporting',
+] as const;
+
 export type LinkedInPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
+	/**
+	 * OAuth scopes to ask for. Defaults to `LINKEDIN_SELF_SERVE_SCOPES`, which
+	 * every LinkedIn app can grant. If your app has the Advertising API
+	 * product, pass `LINKEDIN_ADVERTISING_SCOPES` to reach organization and
+	 * ads operations. LinkedIn refuses the whole sign-in when the app lacks
+	 * the product for any scope asked for.
+	 */
+	scopes?: readonly string[];
 	hooks?: InternalLinkedInPlugin['hooks'];
 	permissions?: PluginPermissionsConfig<typeof LinkedInEndpointsNested>;
 	errorHandlers?: CorsairErrorHandler;
@@ -467,25 +503,7 @@ export function linkedin<const T extends LinkedInPluginOptions>(
 			authUrl: 'https://www.linkedin.com/oauth/v2/authorization',
 			tokenUrl: 'https://www.linkedin.com/oauth/v2/accessToken',
 			tokenAuthMethod: 'body',
-			// Only scopes LinkedIn still grants: OpenID Connect + Share on
-			// LinkedIn, plus the Advertising API product. r_member_social is
-			// closed to new apps and r_organization_relationships is no longer
-			// offered. LinkedIn rejects the whole authorization when the app
-			// lacks a product for any scope asked for.
-			scopes: [
-				'openid',
-				'profile',
-				'email',
-				'w_member_social',
-				'r_basicprofile',
-				'r_organization_social',
-				'w_organization_social',
-				'r_organization_admin',
-				'rw_organization_admin',
-				'r_ads',
-				'rw_ads',
-				'r_ads_reporting',
-			],
+			scopes: [...(options.scopes ?? LINKEDIN_SELF_SERVE_SCOPES)],
 		},
 		hooks: options.hooks,
 		endpoints: LinkedInEndpointsNested,

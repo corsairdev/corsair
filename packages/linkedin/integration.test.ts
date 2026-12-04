@@ -1,4 +1,8 @@
-import { linkedin } from './index';
+import {
+	LINKEDIN_ADVERTISING_SCOPES,
+	LINKEDIN_SELF_SERVE_SCOPES,
+	linkedin,
+} from './index';
 
 describe('LinkedIn plugin', () => {
 	const plugin = linkedin();
@@ -15,10 +19,17 @@ describe('LinkedIn plugin', () => {
 		expect(plugin.oauthConfig?.tokenAuthMethod).toBe('body');
 	});
 
-	it('requests the scopes LinkedIn grants for these operations', () => {
-		const scopes = plugin.oauthConfig?.scopes ?? [];
-		// OpenID Connect + Share on LinkedIn + the Advertising API product.
-		expect([...scopes].sort()).toEqual(
+	it('asks only for the self-serve scopes by default', () => {
+		// Sign In with LinkedIn (OpenID Connect) + Share on LinkedIn: every
+		// LinkedIn app can grant these, so a new app signs in without review.
+		expect([...(plugin.oauthConfig?.scopes ?? [])].sort()).toEqual(
+			['openid', 'profile', 'email', 'w_member_social'].sort(),
+		);
+	});
+
+	it('asks for the Advertising API scopes when the app has that product', () => {
+		const ads = linkedin({ scopes: LINKEDIN_ADVERTISING_SCOPES });
+		expect([...(ads.oauthConfig?.scopes ?? [])].sort()).toEqual(
 			[
 				'openid',
 				'profile',
@@ -34,15 +45,23 @@ describe('LinkedIn plugin', () => {
 				'r_ads_reporting',
 			].sort(),
 		);
-		// Closed or no longer offered to new apps: asking for them makes
-		// LinkedIn reject the whole authorization.
-		for (const retired of [
-			'r_member_social',
-			'r_organization_relationships',
-			'r_liteprofile',
-			'r_emailaddress',
+	});
+
+	it('never offers scopes LinkedIn has closed', () => {
+		// Asking for any of these makes LinkedIn reject the whole authorization
+		// ("Unknown scope"), before the consent screen.
+		for (const scopes of [
+			LINKEDIN_SELF_SERVE_SCOPES,
+			LINKEDIN_ADVERTISING_SCOPES,
 		]) {
-			expect(scopes).not.toContain(retired);
+			for (const retired of [
+				'r_member_social',
+				'r_organization_relationships',
+				'r_liteprofile',
+				'r_emailaddress',
+			]) {
+				expect(scopes).not.toContain(retired);
+			}
 		}
 	});
 
