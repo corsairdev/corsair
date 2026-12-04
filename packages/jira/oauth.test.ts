@@ -219,6 +219,35 @@ describe('jira keyBuilder for a managed connection', () => {
 		).resolves.toBe(packJiraOAuthKey('cloud-1', 'managed-token'));
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
+
+	it('looks the site up again after a site write fails partway', async () => {
+		let lookups = 0;
+		global.fetch = (async () => {
+			lookups += 1;
+			return jsonResponse([jiraSite]);
+		}) as unknown as typeof fetch;
+		const site = { cloudId: 'old-site', cloudUrl: 'https://old.atlassian.net' };
+		const keys = managedKeys(site);
+		keys.set_cloud_url.mockImplementation(async (value: string) => {
+			// The URL write for the new site fails after the id was stored.
+			if (value === 'https://acme.atlassian.net')
+				throw new Error('write failed');
+			site.cloudUrl = value;
+		});
+
+		await expect(
+			buildKey(keys, { cloudUrl: 'https://acme.atlassian.net' }).key,
+		).rejects.toThrow('write failed');
+		expect(site).toEqual({ cloudId: 'cloud-1', cloudUrl: '' });
+
+		keys.set_cloud_url.mockImplementation(async (value: string) => {
+			site.cloudUrl = value;
+		});
+		await expect(buildKey(keys).key).resolves.toBe(
+			packJiraOAuthKey('cloud-1', 'managed-token'),
+		);
+		expect(lookups).toBe(2);
+	});
 });
 
 describe('normalizeJiraSiteUrl', () => {

@@ -642,9 +642,10 @@ export function jira<const T extends JiraPluginOptions>(
 							throw retryError;
 						}
 					}
-					// In order: if the id write fails, the old URL stays, so the next
-					// call sees the mismatch and looks again instead of pairing the
-					// new URL with the old id.
+					// The id and URL are two writes. Clear the URL first, so a failure
+					// at any step leaves no stored URL and the next call looks again,
+					// instead of pairing a new id with an old URL or the reverse.
+					await ctx.keys.set_cloud_url('');
 					await ctx.keys.set_cloud_id(resource.id);
 					await ctx.keys.set_cloud_url(resource.url);
 					cloudId = resource.id;
