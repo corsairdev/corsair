@@ -119,9 +119,11 @@ export type MagicpatternsTextResult = {
 //   which catches values with no recognisable shape (a path, a name);
 // - patterns catch what has a shape: the rules of core's redactText, which
 //   plugins can't import, plus `mp_` keys.
-// Bounded so that text with many `https://` starts and no `?` (one long run
-// of URLs) costs at most 2,048 steps per start instead of rescanning the rest.
-const URL_QUERY = /\b(https?:\/\/[^\s?#"'<>]{1,2048})[?#][^\s"'<>]{0,2048}/gi;
+// The part before `?`/`#` is bounded, so text with many `https://` starts and
+// no `?` costs at most 2,048 steps per start instead of rescanning the rest.
+// The query is not bounded: once `?` is found it is matched in one pass, and
+// all of it is replaced, however long.
+const URL_QUERY = /\b(https?:\/\/[^\s?#"'<>]{1,2048})[?#][^\s"'<>]*/gi;
 // Each part is bounded (RFC 5321 limits: 64-character local part, 63-character
 // labels), so a long run of letters with no `@` costs at most 64 steps per
 // position instead of backtracking over the whole run.

@@ -443,6 +443,15 @@ describe('provider error text', () => {
 		);
 	});
 
+	it('redacts all of a query longer than 2,048 characters', () => {
+		const long = `https://x.com/a?${'a'.repeat(5_000)}&sig=privatevalue`;
+		const started = Date.now();
+		expect(redactProviderText(`see ${long} now`)).toBe(
+			'see https://x.com/a?[redacted] now',
+		);
+		expect(Date.now() - started).toBeLessThan(500);
+	});
+
 	it('redacts a long letter-only error in linear time', () => {
 		const run = 'a'.repeat(200_000);
 		const started = Date.now();
