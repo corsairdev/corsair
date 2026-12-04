@@ -12,6 +12,7 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import {
@@ -24,6 +25,11 @@ import {
 	Sources,
 	Tokens,
 } from './endpoints';
+import {
+	stripeGeneratedEndpointMeta,
+	stripeGeneratedEndpointSchemas,
+	stripeGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import type {
 	StripeEndpointInputs,
 	StripeEndpointOutputs,
@@ -151,7 +157,8 @@ export type StripeWebhooks = {
 
 export type StripeBoundWebhooks = BindWebhooks<StripeWebhooks>;
 
-const stripeEndpointsNested = {
+// The plugin's first 22 operations, hand-written.
+const stripeLegacyEndpointsNested = {
 	balance: { get: Balance.get },
 	charges: {
 		create: Charges.create,
@@ -177,6 +184,23 @@ const stripeEndpointsNested = {
 	tokens: { create: Tokens.create },
 } as const;
 
+// Every other route of Stripe's API, generated from its OpenAPI spec
+// (endpoints/generated). A route the hand-written operations cover is not
+// generated again.
+const generated = stripeGeneratedEndpointsNested;
+const legacy = stripeLegacyEndpointsNested;
+const stripeEndpointsNested = {
+	...generated,
+	...legacy,
+	charges: { ...generated.charges, ...legacy.charges },
+	coupons: { ...generated.coupons, ...legacy.coupons },
+	customers: { ...generated.customers, ...legacy.customers },
+	paymentIntents: { ...generated.paymentIntents, ...legacy.paymentIntents },
+	prices: { ...generated.prices, ...legacy.prices },
+	sources: { ...generated.sources, ...legacy.sources },
+	tokens: { ...generated.tokens, ...legacy.tokens },
+} as const;
+
 const stripeWebhooksNested = {
 	charge: {
 		succeeded: ChargeWebhooks.succeeded,
@@ -196,7 +220,7 @@ const stripeWebhooksNested = {
 	ping: { ping: PingWebhooks.ping },
 } as const;
 
-export const stripeEndpointSchemas = {
+const stripeLegacyEndpointSchemas = {
 	'balance.get': {
 		input: StripeEndpointInputSchemas.balanceGet,
 		output: StripeEndpointOutputSchemas.balanceGet,
@@ -279,9 +303,14 @@ export const stripeEndpointSchemas = {
 	},
 } as const;
 
+export const stripeEndpointSchemas = {
+	...stripeGeneratedEndpointSchemas,
+	...stripeLegacyEndpointSchemas,
+} satisfies RequiredPluginEndpointSchemas<typeof stripeEndpointsNested>;
+
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
-const stripeEndpointMeta = {
+const stripeLegacyEndpointMeta = {
 	'balance.get': {
 		riskLevel: 'read',
 		description: 'Retrieve the current account balance',
@@ -362,6 +391,11 @@ const stripeEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create a Stripe token',
 	},
+} as const;
+
+const stripeEndpointMeta = {
+	...stripeGeneratedEndpointMeta,
+	...stripeLegacyEndpointMeta,
 } satisfies RequiredPluginEndpointMeta<typeof stripeEndpointsNested>;
 
 const stripeWebhookSchemas = {
