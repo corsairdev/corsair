@@ -1,0 +1,149 @@
+import { jiraTarget, packJiraOAuthKey } from './client';
+import { jira } from './index';
+
+const hub = {
+	apiUrl: 'https://hub.test',
+	projectApiKey: 'ck_prod_test',
+	signingSecret: 'sec',
+};
+
+const inAnHour = () => String(Math.floor(Date.now() / 1000) + 3600);
+
+function jsonResponse(body: unknown, status = 200) {
+	return {
+		ok: status >= 200 && status < 300,
+		status,
+		headers: { get: () => 'application/json' },
+		json: async () => body,
+		text: async () => JSON.stringify(body),
+	} as unknown as Response;
+}
+
+/** Keys for a managed Jira account, with the site fields kept in memory. */
+function managedKeys(site: {
+	cloudId: string | null;
+	cloudUrl: string | null;
+}) {
+	return {
+		get_access_token: async () => 'managed-token',
+		get_expires_at: async () => inAnHour(),
+		get_refresh_token: async () => 'managed-refresh',
+		get_cloud_id: async () => site.cloudId,
+		get_cloud_url: async () => site.cloudUrl,
+		set_cloud_id: jest.fn(async (value: string) => {
+			site.cloudId = value;
+		}),
+		set_cloud_url: jest.fn(async (value: string) => {
+			site.cloudUrl = value;
+		}),
+	};
+}
+
+function buildKey(keys: ReturnType<typeof managedKeys>) {
+	const plugin = jira({ authType: 'managed' });
+	type Ctx = Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
+	const ctx = {
+		authType: 'managed',
+		options: plugin.options,
+		tenantId: 'tenant-1',
+		keys,
+		hub,
+	} as unknown as Ctx;
+	return { ctx, key: plugin.keyBuilder?.(ctx, 'endpoint') };
+}
+
+describe('jiraTarget', () => {
+	it('sends an API token to the site with Basic auth', () => {
+		expect(
+			jiraTarget('me@example.com:api-token', 'https://acme.atlassian.net/'),
+		).toEqual({
+			siteBase: 'https://acme.atlassian.net',
+			authorization: `Basic ${Buffer.from('me@example.com:api-token').toString('base64')}`,
+		});
+	});
+
+	it('sends an OAuth token to the Atlassian gateway for its site with Bearer auth', () => {
+		expect(
+			jiraTarget(packJiraOAuthKey('cloud-1', 'oauth-token'), 'ignored'),
+		).toEqual({
+			siteBase: 'https://api.atlassian.com/ex/jira/cloud-1',
+			authorization: 'Bearer oauth-token',
+		});
+	});
+});
+
+describe('jira keyBuilder for a managed connection', () => {
+	const realFetch = global.fetch;
+	afterEach(() => {
+		global.fetch = realFetch;
+	});
+
+	it('finds the site once, keeps it with the account and packs the key', async () => {
+		const urls: string[] = [];
+		global.fetch = (async (url: string) => {
+			urls.push(String(url));
+			return jsonResponse([
+				{
+					id: 'confluence-site',
+					url: 'https://wiki.atlassian.net',
+					scopes: ['read:page:confluence'],
+				},
+				{
+					id: 'cloud-1',
+					url: 'https://acme.atlassian.net',
+					scopes: ['read:jira-work', 'write:jira-work'],
+				},
+			]);
+		}) as typeof fetch;
+		const keys = managedKeys({ cloudId: null, cloudUrl: null });
+
+		await expect(buildKey(keys).key).resolves.toBe(
+			packJiraOAuthKey('cloud-1', 'managed-token'),
+		);
+		expect(urls).toEqual([
+			'https://api.atlassian.com/oauth/token/accessible-resources',
+		]);
+		expect(keys.set_cloud_id).toHaveBeenCalledWith('cloud-1');
+		expect(keys.set_cloud_url).toHaveBeenCalledWith(
+			'https://acme.atlassian.net',
+		);
+	});
+
+	it('uses the stored site without asking Atlassian again', async () => {
+		const fetchSpy = jest.fn();
+		global.fetch = fetchSpy as unknown as typeof fetch;
+		const keys = managedKeys({
+			cloudId: 'cloud-1',
+			cloudUrl: 'https://acme.atlassian.net',
+		});
+
+		await expect(buildKey(keys).key).resolves.toBe(
+			packJiraOAuthKey('cloud-1', 'managed-token'),
+		);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it('packs the token the 401 retry gets back', async () => {
+		global.fetch = (async () =>
+			jsonResponse({
+				access_token: 'rotated',
+				expires_in: 3600,
+			})) as unknown as typeof fetch;
+		const keys = {
+			...managedKeys({
+				cloudId: 'cloud-1',
+				cloudUrl: 'https://acme.atlassian.net',
+			}),
+			set_access_token: async () => undefined,
+			set_expires_at: async () => undefined,
+			set_refresh_token: async () => undefined,
+			set_scope: async () => undefined,
+		};
+		const { ctx, key } = buildKey(keys);
+		await key;
+
+		const retry = (ctx as unknown as { _refreshAuth: () => Promise<string> })
+			._refreshAuth;
+		await expect(retry()).resolves.toBe(packJiraOAuthKey('cloud-1', 'rotated'));
+	});
+});

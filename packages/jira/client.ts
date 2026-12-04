@@ -29,9 +29,115 @@ function sanitizeCloudUrl(url: string): string {
 	return url.trim().replace(/\/+$/, '');
 }
 
+const ATLASSIAN_API_BASE = 'https://api.atlassian.com';
+const ACCESSIBLE_RESOURCES_URL = `${ATLASSIAN_API_BASE}/oauth/token/accessible-resources`;
+const ACCESSIBLE_RESOURCES_TIMEOUT_MS = 30_000;
+const OAUTH_KEY_PREFIX = 'atlassian-oauth:';
+
+/**
+ * The key an OAuth or managed connection hands the client: the site's cloud id
+ * and the access token. Atlassian OAuth calls go to
+ * api.atlassian.com/ex/jira/{cloudId} with a Bearer token, while an API token
+ * goes to the site URL with Basic auth, so the client needs both.
+ * https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/
+ */
+export function packJiraOAuthKey(cloudId: string, accessToken: string): string {
+	return `${OAUTH_KEY_PREFIX}${cloudId}:${accessToken}`;
+}
+
+/** Where a call goes and how it authenticates, read from the key. */
+export function jiraTarget(
+	apiKey: string,
+	cloudUrl: string,
+): { siteBase: string; authorization: string } {
+	if (apiKey.startsWith(OAUTH_KEY_PREFIX)) {
+		const rest = apiKey.slice(OAUTH_KEY_PREFIX.length);
+		const sep = rest.indexOf(':');
+		const cloudId = sep > 0 ? rest.slice(0, sep) : '';
+		const accessToken = sep > 0 ? rest.slice(sep + 1) : '';
+		if (!cloudId || !accessToken) {
+			throw new JiraAPIError(
+				'The Jira OAuth key is missing its cloud id or token.',
+			);
+		}
+		return {
+			siteBase: `${ATLASSIAN_API_BASE}/ex/jira/${encodeURIComponent(cloudId)}`,
+			authorization: `Bearer ${accessToken}`,
+		};
+	}
+	return {
+		siteBase: sanitizeCloudUrl(cloudUrl),
+		// Jira Cloud API tokens use Basic auth: base64(email:apiToken)
+		authorization: `Basic ${Buffer.from(apiKey).toString('base64')}`,
+	};
+}
+
+export type JiraCloudResource = { id: string; url: string };
+
+function isJiraResource(value: unknown): value is JiraCloudResource & {
+	scopes: string[];
+} {
+	if (!value || typeof value !== 'object') return false;
+	const resource = value as Record<string, unknown>;
+	return (
+		typeof resource.id === 'string' &&
+		typeof resource.url === 'string' &&
+		Array.isArray(resource.scopes) &&
+		resource.scopes.some(
+			(scope) => typeof scope === 'string' && scope.includes('jira'),
+		)
+	);
+}
+
+/**
+ * The Jira site an OAuth token can reach. Prefers the configured or stored site
+ * URL; otherwise the first Jira site Atlassian lists, since a managed connection
+ * has no way to name one.
+ * https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/#3-1-get-the-cloudid-for-your-site
+ */
+export async function resolveJiraCloudResource(
+	accessToken: string,
+	cloudUrl?: string | null,
+): Promise<JiraCloudResource> {
+	const response = await fetch(ACCESSIBLE_RESOURCES_URL, {
+		headers: {
+			Accept: 'application/json',
+			Authorization: `Bearer ${accessToken}`,
+		},
+		signal: AbortSignal.timeout(ACCESSIBLE_RESOURCES_TIMEOUT_MS),
+	});
+	if (!response.ok) {
+		throw new JiraAPIError(
+			`Failed to find the Jira site for this account (${response.status}).`,
+			String(response.status),
+		);
+	}
+
+	const payload = (await response.json()) as unknown;
+	const resources = Array.isArray(payload)
+		? payload.filter(isJiraResource)
+		: [];
+	if (resources.length === 0) {
+		throw new JiraAPIError('Atlassian returned no Jira site for this account.');
+	}
+
+	const wanted = cloudUrl ? sanitizeCloudUrl(cloudUrl) : undefined;
+	const match = wanted
+		? resources.find((resource) => sanitizeCloudUrl(resource.url) === wanted)
+		: undefined;
+	if (wanted && !match) {
+		throw new JiraAPIError(
+			`This Atlassian account can't reach the Jira site ${wanted}.`,
+		);
+	}
+	const selected = match ?? resources[0]!;
+	return { id: selected.id, url: selected.url };
+}
+
 /**
  * Makes a request to the Jira REST API v3.
- * The apiKey should be in "email:apiToken" format for Basic auth (Jira Cloud).
+ * The apiKey is "email:apiToken" for Basic auth, or a key from
+ * packJiraOAuthKey for an OAuth or managed connection.
  */
 export async function makeJiraRequest<T>(
 	endpoint: string,
@@ -44,10 +150,10 @@ export async function makeJiraRequest<T>(
 	} = {},
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
-	const cleanUrl = sanitizeCloudUrl(cloudUrl);
+	const { siteBase, authorization } = jiraTarget(apiKey, cloudUrl);
 
 	const config: OpenAPIConfig = {
-		BASE: `${cleanUrl}/rest/api/3`,
+		BASE: `${siteBase}/rest/api/3`,
 		VERSION: '3',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
@@ -55,8 +161,7 @@ export async function makeJiraRequest<T>(
 		HEADERS: {
 			'Content-Type': 'application/json',
 			Accept: 'application/json',
-			// Jira Cloud uses Basic auth: base64(email:apiToken)
-			Authorization: `Basic ${Buffer.from(apiKey).toString('base64')}`,
+			Authorization: authorization,
 		},
 	};
 
@@ -120,13 +225,13 @@ export async function uploadJiraAttachment<T>(
 	const blob = new Blob([new Uint8Array(buffer)], { type: mimeType });
 	formData.append('file', blob, file.name);
 
-	const cleanUrl = sanitizeCloudUrl(cloudUrl);
+	const { siteBase, authorization } = jiraTarget(apiKey, cloudUrl);
 	const response = await fetch(
-		`${cleanUrl}/rest/api/3/issue/${issueIdOrKey}/attachments`,
+		`${siteBase}/rest/api/3/issue/${issueIdOrKey}/attachments`,
 		{
 			method: 'POST',
 			headers: {
-				Authorization: `Basic ${Buffer.from(apiKey).toString('base64')}`,
+				Authorization: authorization,
 				'X-Atlassian-Token': 'no-check',
 				Accept: 'application/json',
 				// Content-Type is intentionally omitted — fetch sets it with the multipart boundary
@@ -149,7 +254,8 @@ export async function uploadJiraAttachment<T>(
 
 /**
  * Makes a request to the Jira Agile REST API v1.0 (for boards/sprints).
- * The apiKey should be in "email:apiToken" format for Basic auth (Jira Cloud).
+ * The apiKey is "email:apiToken" for Basic auth, or a key from
+ * packJiraOAuthKey for an OAuth or managed connection.
  */
 export async function makeJiraAgileRequest<T>(
 	endpoint: string,
@@ -162,10 +268,10 @@ export async function makeJiraAgileRequest<T>(
 	} = {},
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
-	const cleanUrl = sanitizeCloudUrl(cloudUrl);
+	const { siteBase, authorization } = jiraTarget(apiKey, cloudUrl);
 
 	const config: OpenAPIConfig = {
-		BASE: `${cleanUrl}/rest/agile/1.0`,
+		BASE: `${siteBase}/rest/agile/1.0`,
 		VERSION: '1.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
@@ -173,7 +279,7 @@ export async function makeJiraAgileRequest<T>(
 		HEADERS: {
 			'Content-Type': 'application/json',
 			Accept: 'application/json',
-			Authorization: `Basic ${Buffer.from(apiKey).toString('base64')}`,
+			Authorization: authorization,
 		},
 	};
 
