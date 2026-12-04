@@ -1,9 +1,20 @@
 displayName: Stripe
 description: Payment infrastructure for accepting charges, subscriptions, invoices, and online checkout flows.
+domain: stripe.com
+docsUrl: https://docs.stripe.com/api
+overviewNote: |
+  The plugin covers Stripe's whole API (version 2026-11-18.endive): 557 operations, from customers, payments and subscriptions to promotion codes, coupons, invoices, Checkout, Billing, Connect, Issuing, Terminal, Treasury, Tax and test helpers. The first 20 are hand-written; the rest are generated from [Stripe's OpenAPI spec](https://github.com/stripe/openapi) and named like Stripe's own libraries, with `get` for retrieve: `promotionCodes.update`, `customers.listBalanceTransactions`, `checkout.sessions.expire`, `testHelpers.testClocks.advance`.
+
+  Every operation takes Stripe's own field names. Nested fields and lists are sent in Stripe's bracket form (`metadata[key]`, `line_items[0][price]`), an empty string clears a field, and `expand` takes a list of paths. Generated calls pin `Stripe-Version: 2026-11-18.endive` and send an idempotency key with every POST. Errors carry Stripe's reason, code and HTTP status: `Stripe 404: No such promotion code: 'promo_x' (resource_missing)`.
+
+  A restricted key answers 403 for anything its permissions leave out. Test helpers work only with test-mode keys.
 examples:
   read:
-    path: customers.list
-    title: List customers
+    path: promotionCodes.list
+    title: List active promotion codes
+    args:
+      active: true
+      limit: 10
   write:
     path: paymentIntents.create
     title: Create a payment intent

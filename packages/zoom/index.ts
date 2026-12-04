@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	ArchiveFiles,
 	Devices,
@@ -61,7 +62,7 @@ import {
 } from './webhooks/types';
 
 export type ZoomPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalZoomPlugin['hooks'];
@@ -373,6 +374,9 @@ export const zoomAuthConfig = {
 	oauth_2: {
 		account: ['account_id'] as const,
 	},
+	managed: {
+		account: ['account_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 const defaultAuthType = 'oauth_2' as const;
@@ -404,6 +408,35 @@ export function zoom<const PluginOptions extends ZoomPluginOptions>(
 	return {
 		id: 'zoom',
 		authConfig: zoomAuthConfig,
+		oauthConfig: {
+			providerName: 'Zoom',
+			authUrl: 'https://zoom.us/oauth/authorize',
+			tokenUrl: 'https://zoom.us/oauth/token',
+			// Granular scopes for each route the plugin calls, names checked on
+			// https://developers.zoom.us/docs/integrations/oauth-scopes-granular/
+			// Not here: devices.list, reports.dailyUsage and archiveFiles.list,
+			// which Zoom only offers with :admin (or :master) scopes, so they
+			// need an admin-installed app.
+			scopes: [
+				'meeting:read:meeting',
+				'meeting:read:list_meetings',
+				'meeting:write:meeting',
+				'meeting:update:meeting',
+				'meeting:write:registrant',
+				'meeting:read:summary',
+				'meeting:read:list_past_participants',
+				'user:read:user',
+				'cloud_recording:read:list_recording_files',
+				'cloud_recording:read:list_user_recordings',
+				'cloud_recording:delete:meeting_recording',
+				'webinar:read:webinar',
+				'webinar:read:list_webinars',
+				'webinar:write:webinar',
+				'webinar:write:registrant',
+				'webinar:read:list_past_participants',
+			],
+			tokenAuthMethod: 'basic',
+		},
 		schema: ZoomSchema,
 		options: options,
 		hooks: options.hooks,
@@ -453,6 +486,10 @@ export function zoom<const PluginOptions extends ZoomPluginOptions>(
 				}
 
 				return res;
+			}
+
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'zoom');
 			}
 
 			throw new AuthMissingError('zoom', 'oauth_2');
