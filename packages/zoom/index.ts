@@ -414,8 +414,9 @@ export function zoom<const PluginOptions extends ZoomPluginOptions>(
 			tokenUrl: 'https://zoom.us/oauth/token',
 			// Granular scopes for each route the plugin calls, names checked on
 			// https://developers.zoom.us/docs/integrations/oauth-scopes-granular/
-			// Not here: devices.list and reports.dailyUsage, which Zoom only
-			// offers with :admin scopes, so they need an admin-installed app.
+			// Not here: devices.list, reports.dailyUsage and archiveFiles.list,
+			// which Zoom only offers with :admin (or :master) scopes, so they
+			// need an admin-installed app.
 			scopes: [
 				'meeting:read:meeting',
 				'meeting:read:list_meetings',
@@ -433,7 +434,6 @@ export function zoom<const PluginOptions extends ZoomPluginOptions>(
 				'webinar:write:webinar',
 				'webinar:write:registrant',
 				'webinar:read:list_past_participants',
-				'archiving:read:list_archived_files',
 			],
 			tokenAuthMethod: 'basic',
 		},
