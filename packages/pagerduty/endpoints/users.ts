@@ -9,7 +9,7 @@ export const get: PagerdutyEndpoints['usersGet'] = async (ctx, input) => {
 	>(`users/${input.id}`, ctx.key, {
 		authType: ctx.options.authType,
 		query: {
-			...(input.include && { 'include[]': input.include.join(',') }),
+			...(input.include && { 'include[]': input.include }),
 		},
 	});
 
