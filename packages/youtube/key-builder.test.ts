@@ -1,4 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
+import { YoutubeEndpointInputSchemas } from './endpoints/types';
 import { youtube } from './index';
 
 // Lives outside api.test.ts, which CI skips (it holds the live API tests).
@@ -160,5 +161,25 @@ describe('YouTube keyBuilder', () => {
 		expect(youtube().oauthConfig?.scopes).toEqual([
 			'https://www.googleapis.com/auth/youtube.force-ssl',
 		]);
+	});
+});
+
+describe('YouTube channels.getStatistics parts', () => {
+	const schema = YoutubeEndpointInputSchemas.channelsGetStatistics;
+
+	it('refuses auditDetails, which needs a partner scope the plugin does not request', () => {
+		expect(
+			schema.safeParse({ mine: true, part: 'snippet, auditDetails' }).success,
+		).toBe(false);
+	});
+
+	it('accepts the parts youtube.force-ssl covers', () => {
+		expect(
+			schema.safeParse({
+				mine: true,
+				part: 'snippet,statistics,contentDetails',
+			}).success,
+		).toBe(true);
+		expect(schema.safeParse({ mine: true }).success).toBe(true);
 	});
 });

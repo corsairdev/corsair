@@ -518,7 +518,25 @@ const ChannelsGetStatisticsInputSchema = z.object({
 		.boolean()
 		.optional()
 		.describe("Get statistics for the authenticated user's channel"),
-	part: z.string().optional(),
+	// auditDetails needs youtubepartner-channel-audit, a partner scope Corsair
+	// doesn't request, so asking for it is refused before it reaches YouTube.
+	part: z
+		.string()
+		.optional()
+		.describe(
+			'Comma-separated channel parts, e.g. snippet,statistics,contentDetails. auditDetails is not supported.',
+		)
+		.refine(
+			(part) =>
+				!part
+					?.split(',')
+					.map((p) => p.trim())
+					.includes('auditDetails'),
+			{
+				message:
+					'auditDetails needs the youtubepartner-channel-audit scope, which this plugin does not request',
+			},
+		),
 	forHandle: z
 		.string()
 		.optional()
