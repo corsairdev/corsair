@@ -39,4 +39,49 @@ live('Shipday API live smoke read', () => {
 		const carriers = await corsair.shipday.api.carriers.list({});
 		expect(Array.isArray(carriers)).toBe(true);
 	});
+
+	// One order to our own test number and address, never assigned to a driver,
+	// deleted again at the end.
+	it('creates, reads, edits and deletes an order', async () => {
+		const orderNumber = `corsair-plugin-test-${Date.now()}`;
+		const base = {
+			customerName: 'Corsair Plugin Test',
+			customerAddress: '1 Market St, San Francisco, CA 94105',
+			customerEmail: 'pranay+shipday-test@corsair.dev',
+			customerPhoneNumber: '+16282569603',
+			restaurantName: 'Corsair Plugin Test Kitchen',
+			restaurantAddress: '100 Pine St, San Francisco, CA 94111',
+		};
+		const created = await corsair.shipday.api.orders.create({
+			orderNumber,
+			...base,
+		});
+		const orderId = created.orderId;
+		expect(typeof orderId).toBe('number');
+		try {
+			const found = await corsair.shipday.api.orders.get({ orderNumber });
+			expect(found[0]?.orderId).toBe(orderId);
+			const updated = await corsair.shipday.api.orders.update({
+				orderId: orderId as number,
+				orderNo: orderNumber,
+				...base,
+				deliveryInstruction: 'corsair live test edit',
+			});
+			expect(updated.success).toBe(true);
+			await corsair.shipday.api.orders.setReadyToPickup({
+				orderId: orderId as number,
+				readyToPickup: true,
+			});
+			const estimates = await corsair.shipday.api.onDemand.estimate({
+				orderId: orderId as number,
+			});
+			expect(Array.isArray(estimates)).toBe(true);
+			const details = await corsair.shipday.api.onDemand.getDetails({
+				orderId: orderId as number,
+			});
+			expect(details).toBeNull();
+		} finally {
+			await corsair.shipday.api.orders.delete({ orderId: orderId as number });
+		}
+	});
 });

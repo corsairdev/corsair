@@ -94,8 +94,14 @@ export const OnDemandServicesOutputSchema = z.array(
 		status: z.boolean().nullish(),
 	}),
 );
-export const OnDemandEstimateOutputSchema = OnDemandAvailabilityItemSchema;
-export const OnDemandDetailsOutputSchema = OnDemandAssignOutputSchema;
+// Live 12-05: one row per delivery service, errors such as
+// TPD_OUTSIDE_SERVICE_AREA included as rows.
+export const OnDemandEstimateOutputSchema = OnDemandAvailabilityOutputSchema;
+// Live 12-05: an order with no third-party delivery answers 200 with no body.
+export const OnDemandDetailsOutputSchema = z.preprocess(
+	(value) => (value === '' || value === undefined ? null : value),
+	OnDemandAssignOutputSchema.nullable(),
+);
 export const OnDemandCancelOutputSchema = z.looseObject({
 	success: z.boolean().nullish(),
 });

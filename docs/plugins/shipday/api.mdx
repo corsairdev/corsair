@@ -285,29 +285,37 @@ await corsair.shipday.api.onDemand.estimate({ orderId: 6355523 });
 |------|------|----------|-------------|
 | `orderId` | `number \| string` | Yes | — |
 
+Returns one row per delivery service. A service that can't take the order comes back as a row with `error: true` and a `failureCode` such as `TPD_OUTSIDE_SERVICE_AREA`.
 
 
-**Output**
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `fee` | `number \| null` | No | — |
-| `pickupTime` | `string \| null` | No | — |
-| `deliveryTime` | `string \| null` | No | — |
-| `pickupDuration` | `number \| null` | No | — |
-| `deliveryDuration` | `number \| null` | No | — |
-| `error` | `boolean \| null` | No | — |
-| `errorCode` | `string \| null` | No | — |
-| `errorMessage` | `string \| null` | No | — |
-| `errorDescription` | `string \| null` | No | — |
-| `isProd` | `boolean \| null` | No | — |
-| `isInternal` | `boolean \| null` | No | — |
-| `probableAssignment` | `boolean \| null` | No | — |
-| `minBillableFee` | `number \| null` | No | — |
-| `regulatoryFee` | `number \| null` | No | — |
+**Output:** `object[]`
 
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  fee?: number | null,
+  pickupTime?: string | null,
+  deliveryTime?: string | null,
+  pickupDuration?: number | null,
+  deliveryDuration?: number | null,
+  error?: boolean | null,
+  errorCode?: string | null,
+  errorMessage?: string | null,
+  errorDescription?: string | null,
+  isProd?: boolean | null,
+  isInternal?: boolean | null,
+  probableAssignment?: boolean | null,
+  minBillableFee?: number | null,
+  regulatoryFee?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -330,38 +338,11 @@ await corsair.shipday.api.onDemand.getDetails({ orderId: 6355523 });
 |------|------|----------|-------------|
 | `orderId` | `number \| string` | Yes | — |
 
+Returns `null` when the order has no third-party delivery (Shipday answers 200 with an empty body).
 
 
-**Output**
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `orderId` | `number \| null` | No | — |
-| `companyId` | `number \| null` | No | — |
-| `adminId` | `number \| null` | No | — |
-| `thirdPartyName` | `string \| null` | No | — |
-| `referenceId` | `string \| null` | No | — |
-| `referenceTag` | `string \| null` | No | — |
-| `thirdPartyFee` | `number \| null` | No | — |
-| `shipdayCharge` | `number \| null` | No | — |
-| `totalBillableAmount` | `number \| null` | No | — |
-| `charged` | `boolean \| null` | No | — |
-| `timestamp` | `string \| null` | No | — |
-| `insertedAt` | `number \| null` | No | — |
-| `data` | `string \| null` | No | — |
-| `trackingUrl` | `string \| null` | No | — |
-| `driverName` | `string \| null` | No | — |
-| `driverPhone` | `string \| null` | No | — |
-| `driverLat` | `number \| null` | No | — |
-| `driverLng` | `number \| null` | No | — |
-| `driverImageUrl` | `string \| null` | No | — |
-| `driverVehicleDescription` | `string \| null` | No | — |
-| `tip` | `number \| null` | No | — |
-| `processingFee` | `number \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `billable` | `boolean \| null` | No | — |
-
+**Output:** `unknown`
 
 
 ---
@@ -1473,6 +1454,8 @@ await corsair.shipday.api.pickupOrders.create({ orderNumber: '99qT5A', restauran
 | `expectedPickupTime` | `string` | No | — |
 | `orderSource` | `string` | No | — |
 
+Accounts without the pickup feature get HTTP 400 with `Pickup order feature is not available.`
+
 <AccordionGroup>
 <Accordion title="restaurant full type">
 
@@ -1727,3 +1710,4 @@ await corsair.shipday.api.pickupOrders.update({ orderId: 643528, orderNumber: '9
 
 
 ---
+

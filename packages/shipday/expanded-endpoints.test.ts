@@ -76,13 +76,31 @@ describe('Shipday full reference endpoints', () => {
 			invoke: () => onDemand.estimate({ orderId: 42 }),
 			route: '/on-demand/estimate/42',
 			method: 'GET',
-			response: { id: 'estimate-42', fee: 5.25 },
+			response: [
+				{ id: 'estimate-42', name: 'DoorDash', fee: 5.25, error: false },
+				{
+					id: null,
+					name: 'Uber',
+					fee: null,
+					error: true,
+					failureCode: 'TPD_OUTSIDE_SERVICE_AREA',
+					errorMessage: 'Delivery address not within service area',
+				},
+			],
 		},
 		{
 			invoke: () => onDemand.getDetails({ orderId: 42 }),
 			route: '/on-demand/details/42',
 			method: 'GET',
 			response: assignment,
+		},
+		{
+			invoke: () => onDemand.getDetails({ orderId: 43 }),
+			route: '/on-demand/details/43',
+			method: 'GET',
+			status: 200,
+			response: undefined,
+			expected: null,
 		},
 		{
 			invoke: () => onDemand.cancel({ orderId: 42 }),
@@ -145,7 +163,7 @@ describe('Shipday full reference endpoints', () => {
 			);
 			try {
 				await expect(testCase.invoke()).resolves.toEqual(
-					testCase.expected ?? testCase.response,
+					'expected' in testCase ? testCase.expected : testCase.response,
 				);
 				expect(fetchMock).toHaveBeenCalledTimes(1);
 				const [url, options] = fetchMock.mock.calls[0] ?? [];
