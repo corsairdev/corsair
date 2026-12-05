@@ -106,13 +106,14 @@ export default async function Home() {
 							</li>
 							<li>
 								<span className="why-n">
-									1 <small>search</small>
+									&lt;200 <small>ms</small>
 								</span>
 								<h3>More context, less digging</h3>
 								<p>
-									One search covers every connected app, and your agents leave
-									notes for each other in a shared repo, so each one starts with
-									what the last one learned.
+									One search covers every connected app, and Corsair’s own share
+									of it takes under 200 ms. Your agents leave notes for each
+									other in a shared repo, so each one starts with what the last
+									one learned.
 								</p>
 							</li>
 						</ul>
