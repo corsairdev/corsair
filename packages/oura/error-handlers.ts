@@ -41,7 +41,7 @@ export const errorHandlers = {
 		},
 		handler: async (error, context) => {
 			console.log(
-				`[OURA:${context.operation}] Authentication failed - check your personal access token`,
+				`[OURA:${context.operation}] Authentication failed - the Oura access token is missing, expired or revoked`,
 			);
 
 			return {

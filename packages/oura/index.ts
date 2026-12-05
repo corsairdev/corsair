@@ -13,7 +13,9 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
+import { OURA_AUTH_URL, OURA_TOKEN_URL } from './client';
 import { Profile, Summary } from './endpoints';
 import type {
 	OuraEndpointInputs,
@@ -35,7 +37,7 @@ import type {
 } from './webhooks/types';
 
 export type OuraPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalOuraPlugin['hooks'];
@@ -157,7 +159,18 @@ export const ouraAuthConfig = {
 	api_key: {
 		account: ['user_id'] as const,
 	},
+	oauth_2: {
+		account: ['user_id'] as const,
+	},
+	managed: {
+		account: ['user_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
+
+// Every operation reads /usercollection/personal_info (email, personal) or a
+// daily summary (daily). Oura treats an empty scope as "all scopes", so the
+// list stays explicit.
+const ouraOAuthScopes = ['email', 'personal', 'daily'];
 
 export type BaseOuraPlugin<T extends OuraPluginOptions> = CorsairPlugin<
 	'oura',
@@ -182,6 +195,15 @@ export function oura<const T extends OuraPluginOptions>(
 	return {
 		id: 'oura',
 		authConfig: ouraAuthConfig,
+		oauthConfig: {
+			providerName: 'Oura',
+			authUrl: OURA_AUTH_URL,
+			tokenUrl: OURA_TOKEN_URL,
+			scopes: ouraOAuthScopes,
+			tokenAuthMethod: 'body',
+			// Oura recommends PKCE (S256) for the authorization code flow.
+			pkce: true,
+		},
 		schema: OuraSchema,
 		options: options,
 		hooks: options.hooks,
@@ -200,8 +222,6 @@ export function oura<const T extends OuraPluginOptions>(
 			...options.errorHandlers,
 		},
 		keyBuilder: async (ctx: OuraKeyBuilderContext, source) => {
-			const authType = ctx.authType;
-
 			if (source === 'webhook' && options.webhookSecret) {
 				return options.webhookSecret;
 			}
@@ -228,7 +248,20 @@ export function oura<const T extends OuraPluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('oura', 'api_key');
+			// Oura refresh tokens are single use; getOAuthAccessToken runs one
+			// refresh at a time per tenant and stores the rotated token.
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'oura',
+					tokenUrl: OURA_TOKEN_URL,
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'oura');
+			}
+
+			throw new AuthMissingError('oura', ctx.authType);
 		},
 	} satisfies InternalOuraPlugin;
 }

@@ -17,6 +17,12 @@ export class OuraAPIError extends Error {
 
 const OURA_API_BASE = 'https://api.ouraring.com/v2';
 
+export const OURA_AUTH_URL = 'https://cloud.ouraring.com/oauth/authorize';
+export const OURA_TOKEN_URL = 'https://api.ouraring.com/oauth/token';
+
+// Oura may reject requests without a User-Agent with a 403.
+const OURA_USER_AGENT = 'Corsair Oura integration';
+
 const OURA_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 3,
@@ -47,6 +53,7 @@ export async function makeOuraRequest<T>(
 		HEADERS: {
 			'Content-Type': 'application/json',
 			Authorization: `Bearer ${apiKey}`,
+			'User-Agent': OURA_USER_AGENT,
 		},
 	};
 
