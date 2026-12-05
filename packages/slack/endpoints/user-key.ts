@@ -27,7 +27,7 @@ export class SlackUserTokenError extends Error {
 	) {
 		super(
 			reason === 'not_connected'
-				? `slack.${operation} acts as the person, and this Slack connection has no user token (only the workspace bot). Reconnect Slack and approve the "act as you" permissions to use it.`
+				? `slack.${operation} acts as the person, and this Slack connection has no user token (only the workspace bot). With Corsair's sign-in, reconnect Slack and approve the "act as you" permissions. With your own Slack app, add the User Token Scopes the method needs and store the person's token as the account's user_token.`
 				: reason === 'key_chosen'
 					? `slack.${operation} acts as the person, but this call runs with a key chosen by the caller or a hook, so the connection's user token is not used. Run it without that key.`
 					: `slack.${operation} acts as the person, and the stored Slack user token could not be read. Try again; if it keeps failing, reconnect Slack.`,

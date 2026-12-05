@@ -91,6 +91,21 @@ describe('generated Slack operations', () => {
 		expect(call.form.get('user_ids')).toBe('["U1","U2"]');
 	});
 
+	it('joins id lists Slack reads as comma-separated, keeps JSON for structured arrays', async () => {
+		await createSlackOperation('userGroups.setUsers')(ctxWith(null), {
+			usergroup: 'S1',
+			users: ['U1', 'U2'],
+		});
+		expect(lastCall().form.get('users')).toBe('U1,U2');
+		await createSlackOperation('canvases.edit')(ctxWith(null), {
+			canvas_id: 'F1',
+			changes: [{ operation: 'insert_at_end' }],
+		});
+		expect(lastCall().form.get('changes')).toBe(
+			'[{"operation":"insert_at_end"}]',
+		);
+	});
+
 	it('schedules as the bot by default, never sending as_user', async () => {
 		await createSlackOperation('messages.schedule')(ctxWith('xoxp-user'), {
 			channel: 'C1',

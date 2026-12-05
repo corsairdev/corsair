@@ -17,6 +17,7 @@ export const operationData0: Record<string, () => unknown> = {
 				'search:read.users',
 			],
 		},
+		csv: ['channel_types', 'content_types'],
 		input: {
 			type: 'object',
 			properties: {
@@ -172,6 +173,7 @@ export const operationData0: Record<string, () => unknown> = {
 		token: 'both',
 		defaultUser: true,
 		scopes: {},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -228,6 +230,7 @@ export const operationData0: Record<string, () => unknown> = {
 		token: 'both',
 		defaultUser: true,
 		scopes: {},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -273,6 +276,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['bookmarks:write'],
 			user: ['bookmarks:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -389,6 +393,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['bookmarks:write'],
 			user: ['bookmarks:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -484,6 +489,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['bookmarks:read'],
 			user: ['bookmarks:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -529,6 +535,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['bookmarks:write'],
 			user: ['bookmarks:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -572,6 +579,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['users:read'],
 			user: ['users:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -637,6 +645,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['calls:write'],
 			user: ['calls:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -744,6 +753,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['calls:write'],
 			user: ['calls:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -783,6 +793,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['calls:read'],
 			user: ['calls:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -848,6 +859,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['calls:write'],
 			user: ['calls:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -896,6 +908,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['calls:write'],
 			user: ['calls:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -944,6 +957,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['calls:write'],
 			user: ['calls:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1024,6 +1038,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['canvases:write'],
 			user: ['canvases:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1084,6 +1099,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['canvases:write'],
 			user: ['canvases:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1149,6 +1165,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['canvases:write'],
 			user: ['canvases:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1205,6 +1222,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['canvases:write'],
 			user: ['canvases:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1239,6 +1257,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['canvases:write'],
 			user: ['canvases:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1286,6 +1305,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['canvases:read'],
 			user: ['canvases:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1329,6 +1349,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['canvases:read'],
 			user: ['canvases:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1381,6 +1402,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['chat:write'],
 			user: ['chat:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1421,6 +1443,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['chat:write'],
 			user: ['chat:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1466,6 +1489,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['chat:write'],
 			user: ['chat:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1588,6 +1612,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['chat:write'],
 			user: ['chat:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1714,6 +1739,7 @@ export const operationData0: Record<string, () => unknown> = {
 		token: 'both',
 		defaultUser: false,
 		scopes: {},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1787,6 +1813,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1849,6 +1876,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:manage'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1883,6 +1911,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['canvases:write'],
 			user: ['canvases:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1938,6 +1967,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:manage'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -1972,6 +2002,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:manage'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -2012,6 +2043,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -2078,6 +2110,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:manage'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -2123,6 +2156,7 @@ export const operationData0: Record<string, () => unknown> = {
 			],
 			user: ['groups:write', 'im:write', 'mpim:write', 'channels:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -2162,6 +2196,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:manage'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -2216,6 +2251,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:manage'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -2252,6 +2288,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:manage'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -2333,6 +2370,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			user: ['dnd:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {},
@@ -2356,6 +2394,7 @@ export const operationData0: Record<string, () => unknown> = {
 		scopes: {
 			user: ['dnd:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {},
@@ -2380,6 +2419,7 @@ export const operationData0: Record<string, () => unknown> = {
 			bot: ['dnd:read'],
 			user: ['dnd:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {

@@ -20,6 +20,8 @@ export type SlackOperation = {
 	/** Use the person's token when `as_user` isn't given (user-only methods and reads). */
 	defaultUser: boolean;
 	scopes: { bot?: string[]; user?: string[] };
+	/** Id lists Slack reads as "U1,U2" in a form body; arrays are joined. */
+	csv: string[];
 	input: OpenApiSchema;
 	output: OpenApiSchema;
 };

@@ -86,6 +86,10 @@ export function createSlackOperation<Id extends SlackOperationId>(
 		const { as_user: asUser, ...fields } = (asRecord(validated.data) ??
 			{}) as Record<string, unknown> & { as_user?: boolean };
 		const operation = slackOperation(id);
+		for (const name of operation.csv) {
+			const value = fields[name];
+			if (Array.isArray(value)) fields[name] = value.join(',');
+		}
 		const token = await tokenFor(ctx, operation, asUser);
 		const call = (key: string) =>
 			makeSlackFormRequest<unknown>(operation.method, key, fields);

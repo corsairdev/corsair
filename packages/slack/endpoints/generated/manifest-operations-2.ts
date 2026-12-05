@@ -10,6 +10,7 @@ export const operationData2: Record<string, () => unknown> = {
 			bot: ['users.profile:read'],
 			user: ['users.profile:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -58,6 +59,7 @@ export const operationData2: Record<string, () => unknown> = {
 			bot: ['usergroups:read'],
 			user: ['usergroups:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -108,6 +110,7 @@ export const operationData2: Record<string, () => unknown> = {
 			bot: ['usergroups:write'],
 			user: ['usergroups:write'],
 		},
+		csv: ['users', 'additional_channels'],
 		input: {
 			type: 'object',
 			properties: {
@@ -236,6 +239,7 @@ export const operationData2: Record<string, () => unknown> = {
 		scopes: {
 			user: ['users.profile:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {},
@@ -259,6 +263,7 @@ export const operationData2: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['conversations.connect:manage', 'team:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -291,6 +296,7 @@ export const operationData2: Record<string, () => unknown> = {
 			bot: ['users:read.email'],
 			user: ['users:read.email'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -388,6 +394,7 @@ export const operationData2: Record<string, () => unknown> = {
 			bot: ['users:write'],
 			user: ['users:write'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -423,6 +430,7 @@ export const operationData2: Record<string, () => unknown> = {
 			bot: ['bookmarks:write'],
 			user: ['bookmarks:write'],
 		},
+		csv: ['trigger_ids'],
 		input: {
 			type: 'object',
 			properties: {
@@ -470,6 +478,7 @@ export const operationData2: Record<string, () => unknown> = {
 			bot: ['bookmarks:read'],
 			user: ['bookmarks:read'],
 		},
+		csv: ['channel_ids'],
 		input: {
 			type: 'object',
 			properties: {
@@ -519,6 +528,7 @@ export const operationData2: Record<string, () => unknown> = {
 			bot: ['bookmarks:write'],
 			user: ['bookmarks:write'],
 		},
+		csv: ['trigger_ids'],
 		input: {
 			type: 'object',
 			properties: {
@@ -566,6 +576,7 @@ export const operationData2: Record<string, () => unknown> = {
 			bot: ['bookmarks:write'],
 			user: ['bookmarks:write'],
 		},
+		csv: ['trigger_ids'],
 		input: {
 			type: 'object',
 			properties: {
@@ -612,6 +623,7 @@ export const operationData2: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['triggers:write'],
 		},
+		csv: ['user_ids', 'channel_ids', 'team_ids', 'org_ids'],
 		input: {
 			type: 'object',
 			properties: {
@@ -703,6 +715,7 @@ export const operationData2: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['triggers:read'],
 		},
+		csv: [],
 		input: {
 			type: 'object',
 			properties: {
@@ -740,6 +753,7 @@ export const operationData2: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['triggers:write'],
 		},
+		csv: ['user_ids', 'channel_ids', 'team_ids', 'org_ids'],
 		input: {
 			type: 'object',
 			properties: {
@@ -831,6 +845,7 @@ export const operationData2: Record<string, () => unknown> = {
 		scopes: {
 			bot: ['triggers:write'],
 		},
+		csv: ['user_ids', 'channel_ids', 'team_ids', 'org_ids'],
 		input: {
 			type: 'object',
 			properties: {
