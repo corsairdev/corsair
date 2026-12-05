@@ -942,6 +942,9 @@ const withinRecipientLimit = (v: {
 	cc?: string[] | undefined;
 	bcc?: string[] | undefined;
 }) => v.to.length + (v.cc?.length ?? 0) + (v.bcc?.length ?? 0) <= 10;
+const BODY_MESSAGE = 'Send html, text, or both.';
+const hasBody = (v: { html?: string | undefined; text?: string | undefined }) =>
+	v.html !== undefined || v.text !== undefined;
 
 export const TransactionalSendInput = z
 	.object({
@@ -1007,7 +1010,8 @@ export const TransactionalSendInput = z
 				'Files to attach, at most 10 and 5 MB in total once decoded. Each is `{filename, content, content_type?}` with `content` the file in base64 (line breaks are fine). `content_type` is guessed from the extension when omitted and may carry parameters, like `text/calendar; method=REQUEST` for a calenda...',
 			),
 	})
-	.refine(withinRecipientLimit, RECIPIENT_LIMIT_MESSAGE);
+	.refine(withinRecipientLimit, RECIPIENT_LIMIT_MESSAGE)
+	.refine(hasBody, BODY_MESSAGE);
 
 export const TransactionalListInput = z.object({
 	status: z
@@ -1105,7 +1109,8 @@ export const TransactionalSendBatchInput = z.object({
 							'Optional, unique per logical email. Works like the `Idempotency-Key` header on the single route: within 24 hours the same key with the same item returns the original message (`replayed: true`); a different item is a per-item `invalid_idempotent_request` error.',
 						),
 				})
-				.refine(withinRecipientLimit, RECIPIENT_LIMIT_MESSAGE),
+				.refine(withinRecipientLimit, RECIPIENT_LIMIT_MESSAGE)
+				.refine(hasBody, BODY_MESSAGE),
 		)
 		.min(1)
 		.max(100)

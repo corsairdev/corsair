@@ -40,6 +40,7 @@ describe('sendfox plugin', () => {
 			'transactional.sendBatch',
 			'contacts.unsubscribe',
 			'contacts.delete',
+			'contacts.bulkAction',
 			'lists.delete',
 		] as const) {
 			expect(sendfoxEndpointMeta[id].riskLevel).toBe('destructive');

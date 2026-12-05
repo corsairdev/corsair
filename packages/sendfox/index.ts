@@ -526,7 +526,7 @@ export const sendfoxEndpointMeta = {
 	'contacts.delete': destructive('Delete a contact'),
 	'contacts.activity': read('Get email activity for a contact'),
 	'contacts.batchImport': write('Batch import contacts'),
-	'contacts.bulkAction': write(
+	'contacts.bulkAction': destructive(
 		'Apply or remove a tag, or add to or remove from a list, for every contact matching a filter (queued). dry_run: true only counts the matches. Bulk writes cannot be undone: removing a tag again also strips it from contacts that had it before.',
 	),
 	'contacts.getBulkAction': read('Check the progress of a bulk contact action'),

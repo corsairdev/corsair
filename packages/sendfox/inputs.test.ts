@@ -68,4 +68,20 @@ describe('transactional send inputs', () => {
 			}).success,
 		).toBe(false);
 	});
+
+	it('requires html or text in every email', () => {
+		const noBody = {
+			from: base.from,
+			subject: base.subject,
+			to: addresses(1),
+		};
+		expect(TransactionalSendInput.safeParse(noBody).success).toBe(false);
+		expect(
+			TransactionalSendBatchInput.safeParse({ emails: [noBody] }).success,
+		).toBe(false);
+		expect(
+			TransactionalSendInput.safeParse({ ...noBody, html: '<p>Hi</p>' })
+				.success,
+		).toBe(true);
+	});
 });
