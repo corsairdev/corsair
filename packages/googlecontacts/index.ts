@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	ContactGroupsEndpoints,
 	ContactsEndpoints,
@@ -28,7 +29,7 @@ import { errorHandlers } from './error-handlers';
 import { GoogleContactsSchema } from './schema';
 
 export type GoogleContactsPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	hooks?: InternalGoogleContactsPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	/**
@@ -259,6 +260,9 @@ export const googleContactsAuthConfig = {
 	oauth_2: {
 		account: [] as const,
 	},
+	managed: {
+		account: [] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type BaseGoogleContactsPlugin<T extends GoogleContactsPluginOptions> =
@@ -315,6 +319,9 @@ export function googlecontacts<const T extends GoogleContactsPluginOptions>(
 		},
 		// The token always comes from the stored OAuth connection, never from options.
 		keyBuilder: async (ctx: GoogleContactsKeyBuilderContext) => {
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'googlecontacts');
+			}
 			if (ctx.authType !== 'oauth_2') {
 				throw new AuthMissingError('googlecontacts', 'oauth_2');
 			}
