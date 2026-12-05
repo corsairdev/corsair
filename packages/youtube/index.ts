@@ -14,7 +14,7 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	CaptionsEndpoints,
@@ -739,12 +739,13 @@ export function youtube<const T extends YoutubePluginOptions>(
 				return options.key;
 			}
 
+			// Google access tokens last an hour: refresh through the stored
+			// refresh token (or Hub, when it holds the client secret).
 			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
-				const res = await ctx.keys.get_access_token();
-				if (!res) {
-					throw new AuthMissingError('youtube', 'oauth_2');
-				}
-				return res;
+				return getOAuthAccessToken(ctx, {
+					plugin: 'youtube',
+					tokenUrl: 'https://oauth2.googleapis.com/token',
+				});
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'managed') {
