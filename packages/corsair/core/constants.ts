@@ -418,6 +418,7 @@ export const BaseProviders = [
 	'ip2proxy',
 	'ip2whois',
 	'jigsawstack',
+	'jina',
 	'jira',
 	'jobnimbus',
 	'jotform',
@@ -1287,6 +1288,7 @@ export const ProviderDisplayNames = {
 	ip2proxy: 'IP2Proxy',
 	ip2whois: 'IP2WHOIS',
 	jigsawstack: 'JigsawStack',
+	jina: 'Jina',
 	jira: 'Jira',
 	jobnimbus: 'JobNimbus',
 	jotform: 'Jotform',
@@ -2163,6 +2165,7 @@ export type AllProviders =
 	| 'ip2proxy'
 	| 'ip2whois'
 	| 'jigsawstack'
+	| 'jina'
 	| 'jira'
 	| 'jobnimbus'
 	| 'jotform'
