@@ -76,6 +76,24 @@ describe('jiraTarget', () => {
 	});
 });
 
+describe('jira oauthConfig', () => {
+	it('asks for the granular scopes the agile API needs next to the classic ones', () => {
+		const scopes = jira().oauthConfig?.scopes ?? [];
+		// /rest/agile/1.0 answers 401 "scope does not match" to classic scopes alone.
+		expect(scopes).toEqual(
+			expect.arrayContaining([
+				'read:jira-work',
+				'write:jira-work',
+				'read:board-scope:jira-software',
+				'read:project:jira',
+				'read:sprint:jira-software',
+				'write:sprint:jira-software',
+				'offline_access',
+			]),
+		);
+	});
+});
+
 describe('jira keyBuilder for a managed connection', () => {
 	const realFetch = global.fetch;
 	afterEach(() => {
