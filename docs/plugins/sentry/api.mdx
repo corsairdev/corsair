@@ -8,6 +8,156 @@ description: "API reference for the Sentry plugin in Corsair: every `sentry.api.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Alert Workflows
+
+### get
+
+`alertWorkflows.get`
+
+Read an alert workflow and its triggers and actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.alertWorkflows.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `workflowId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `createdBy` | `string \| null` | Yes | — |
+| `dateCreated` | `string` | Yes | — |
+| `dateUpdated` | `string` | Yes | — |
+| `triggers` | `Record<string, any> \| null` | Yes | — |
+| `actionFilters` | `Record<string, any>[] \| null` | Yes | — |
+| `environment` | `string \| null` | Yes | — |
+| `config` | `Record<string, any>` | Yes | — |
+| `detectorIds` | `string[] \| null` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `lastTriggered` | `string \| null` | Yes | — |
+| `owner` | `string \| null` | Yes | — |
+
+
+
+---
+
+### list
+
+`alertWorkflows.list`
+
+List alert workflows for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.alertWorkflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `sortBy` | `string` | No | — |
+| `perPage` | `number` | No | — |
+| `id` | `number[]` | No | — |
+| `detector` | `number[]` | No | — |
+| `type` | `alert[]` | No | — |
+| `project` | `(string \| number)[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  type: string,
+  organizationId: string,
+  createdBy: string | null,
+  dateCreated: string,
+  dateUpdated: string,
+  triggers: Record<string, any> | null,
+  actionFilters: Record<string, any>[] | null,
+  environment: string | null,
+  config: Record<string, any>,
+  detectorIds: string[] | null,
+  enabled: boolean,
+  lastTriggered: string | null,
+  owner: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Deploys
+
+### list
+
+`deploys.list`
+
+List deploys for a release, including environment and deployment time.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.deploys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  environment: string,
+  dateStarted: string | null,
+  dateFinished: string,
+  name: string | null,
+  url: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## Events
 
 ### get
@@ -585,6 +735,46 @@ await corsair.sentry.api.organizations.update({});
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## Ownership
+
+### get
+
+`ownership.get`
+
+Read project ownership rules and auto-assignment settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.ownership.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `Record<string, any> \| null` | No | — |
+| `raw` | `string \| null` | Yes | — |
+| `fallthrough` | `boolean` | Yes | — |
+| `dateCreated` | `string \| null` | Yes | — |
+| `lastUpdated` | `string \| null` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `autoAssignment` | `string` | Yes | — |
+| `codeownersAutoSync` | `boolean \| null` | Yes | — |
 
 
 

@@ -23,6 +23,7 @@ import {
 	Releases,
 	Teams,
 } from './endpoints';
+import * as Triage from './endpoints/triage';
 import {
 	SentryEndpointInputSchemas,
 	SentryEndpointOutputSchemas,
@@ -87,6 +88,10 @@ type SentryEndpoint<K extends keyof SentryEndpointOutputs> = CorsairEndpoint<
 >;
 
 export type SentryEndpoints = {
+	deploysList: SentryEndpoint<'deploysList'>;
+	ownershipGet: SentryEndpoint<'ownershipGet'>;
+	alertWorkflowsList: SentryEndpoint<'alertWorkflowsList'>;
+	alertWorkflowsGet: SentryEndpoint<'alertWorkflowsGet'>;
 	eventsGet: SentryEndpoint<'eventsGet'>;
 	eventsList: SentryEndpoint<'eventsList'>;
 	issuesGet: SentryEndpoint<'issuesGet'>;
@@ -138,6 +143,12 @@ export type SentryWebhooks = {
 export type SentryBoundWebhooks = BindWebhooks<SentryWebhooks>;
 
 const sentryEndpointsNested = {
+	deploys: { list: Triage.deploysList },
+	ownership: { get: Triage.ownershipGet },
+	alertWorkflows: {
+		list: Triage.alertWorkflowsList,
+		get: Triage.alertWorkflowsGet,
+	},
 	events: {
 		get: Events.get,
 		list: Events.list,
@@ -198,6 +209,22 @@ const sentryWebhooksNested = {
 } as const;
 
 export const sentryEndpointSchemas = {
+	'deploys.list': {
+		input: SentryEndpointInputSchemas.deploysList,
+		output: SentryEndpointOutputSchemas.deploysList,
+	},
+	'ownership.get': {
+		input: SentryEndpointInputSchemas.ownershipGet,
+		output: SentryEndpointOutputSchemas.ownershipGet,
+	},
+	'alertWorkflows.list': {
+		input: SentryEndpointInputSchemas.alertWorkflowsList,
+		output: SentryEndpointOutputSchemas.alertWorkflowsList,
+	},
+	'alertWorkflows.get': {
+		input: SentryEndpointInputSchemas.alertWorkflowsGet,
+		output: SentryEndpointOutputSchemas.alertWorkflowsGet,
+	},
 	'events.get': {
 		input: SentryEndpointInputSchemas.eventsGet,
 		output: SentryEndpointOutputSchemas.eventsGet,
@@ -351,6 +378,23 @@ const sentryWebhookSchemas = {
 const defaultAuthType = 'api_key' as const;
 
 const sentryEndpointMeta = {
+	'deploys.list': {
+		riskLevel: 'read',
+		description:
+			'List deploys for a release, including environment and deployment time.',
+	},
+	'ownership.get': {
+		riskLevel: 'read',
+		description: 'Read project ownership rules and auto-assignment settings.',
+	},
+	'alertWorkflows.list': {
+		riskLevel: 'read',
+		description: 'List alert workflows for an organization.',
+	},
+	'alertWorkflows.get': {
+		riskLevel: 'read',
+		description: 'Read an alert workflow and its triggers and actions.',
+	},
 	'events.get': {
 		riskLevel: 'read',
 		description: 'Get an event by ID',

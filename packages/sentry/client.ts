@@ -37,7 +37,10 @@ export async function makeSentryRequest<T>(
 		// Body values vary by endpoint (strings, numbers, arrays, nested objects);
 		// unknown keeps callers type-safe while avoiding a premature union.
 		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
+		query?: Record<
+			string,
+			string | number | boolean | Array<string | number> | undefined
+		>;
 	} = {},
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
