@@ -935,69 +935,79 @@ export const AutomationEmailActionsDeleteInput = z.object({
 	id: z.number().int(),
 });
 
-export const TransactionalSendInput = z.object({
-	idempotencyKey: z.string().optional(),
-	from: z
-		.string()
-		.describe(
-			'Sender. Either an address or a display name followed by one in angle brackets. The domain must be plain ASCII (for an internationalized domain, use its punycode form, starting xn--) and verified under Account > Domains (a subdomain of a verified domain also works), or be the sandbox sender `onboa...',
-		),
-	to: z
-		.array(z.string())
-		.min(1)
-		.max(10)
-		.describe(
-			"1 to 10 addresses. to, cc and bcc together may hold at most 10, and every address counts as one email against your plan's sends, so a message to three people uses three.",
-		),
-	cc: z.array(z.string()).max(10).optional(),
-	bcc: z
-		.array(z.string())
-		.max(2)
-		.optional()
-		.describe('At most 2 addresses; counts toward the 10-address total.'),
-	reply_to: z.string().nullable().optional(),
-	subject: z.string(),
-	html: z
-		.string()
-		.optional()
-		.describe(
-			'HTML body, at most 500 KB (UTF-8 bytes). Send html, text, or both.',
-		),
-	text: z
-		.string()
-		.optional()
-		.describe(
-			'Plain-text body, at most 100 KB (UTF-8 bytes). Send html, text, or both.',
-		),
-	tag: z
-		.string()
-		.nullable()
-		.optional()
-		.describe(
-			'A label for grouping in the dashboard, for per-tag open/click tracking switches, and for per-tag alerts. Lowercase letters, digits, dots, dashes and underscores. Messages without a tag are grouped by subject. Tags that look like authentication mail (`login_code`, `password_reset`, `otp`, ...) can...',
-		),
-	headers: z
-		.record(z.string(), z.unknown())
-		.nullable()
-		.optional()
-		.describe(
-			'Custom headers, at most 20, as `{"Name": "value"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`...',
-		),
-	attachments: z
-		.array(
-			z.object({
-				filename: z.string(),
-				content: z.string().describe('The file, base64-encoded.'),
-				content_type: z.string().optional(),
-			}),
-		)
-		.max(10)
-		.nullable()
-		.optional()
-		.describe(
-			'Files to attach, at most 10 and 5 MB in total once decoded. Each is `{filename, content, content_type?}` with `content` the file in base64 (line breaks are fine). `content_type` is guessed from the extension when omitted and may carry parameters, like `text/calendar; method=REQUEST` for a calenda...',
-		),
-});
+const RECIPIENT_LIMIT_MESSAGE =
+	'to, cc and bcc together may hold at most 10 addresses.';
+const withinRecipientLimit = (v: {
+	to: string[];
+	cc?: string[] | undefined;
+	bcc?: string[] | undefined;
+}) => v.to.length + (v.cc?.length ?? 0) + (v.bcc?.length ?? 0) <= 10;
+
+export const TransactionalSendInput = z
+	.object({
+		idempotencyKey: z.string().min(1).max(256).optional(),
+		from: z
+			.string()
+			.describe(
+				'Sender. Either an address or a display name followed by one in angle brackets. The domain must be plain ASCII (for an internationalized domain, use its punycode form, starting xn--) and verified under Account > Domains (a subdomain of a verified domain also works), or be the sandbox sender `onboa...',
+			),
+		to: z
+			.array(z.string())
+			.min(1)
+			.max(10)
+			.describe(
+				"1 to 10 addresses. to, cc and bcc together may hold at most 10, and every address counts as one email against your plan's sends, so a message to three people uses three.",
+			),
+		cc: z.array(z.string()).max(10).optional(),
+		bcc: z
+			.array(z.string())
+			.max(2)
+			.optional()
+			.describe('At most 2 addresses; counts toward the 10-address total.'),
+		reply_to: z.string().nullable().optional(),
+		subject: z.string(),
+		html: z
+			.string()
+			.optional()
+			.describe(
+				'HTML body, at most 500 KB (UTF-8 bytes). Send html, text, or both.',
+			),
+		text: z
+			.string()
+			.optional()
+			.describe(
+				'Plain-text body, at most 100 KB (UTF-8 bytes). Send html, text, or both.',
+			),
+		tag: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				'A label for grouping in the dashboard, for per-tag open/click tracking switches, and for per-tag alerts. Lowercase letters, digits, dots, dashes and underscores. Messages without a tag are grouped by subject. Tags that look like authentication mail (`login_code`, `password_reset`, `otp`, ...) can...',
+			),
+		headers: z
+			.record(z.string(), z.unknown())
+			.nullable()
+			.optional()
+			.describe(
+				'Custom headers, at most 20, as `{"Name": "value"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`...',
+			),
+		attachments: z
+			.array(
+				z.object({
+					filename: z.string(),
+					content: z.string().describe('The file, base64-encoded.'),
+					content_type: z.string().optional(),
+				}),
+			)
+			.max(10)
+			.nullable()
+			.optional()
+			.describe(
+				'Files to attach, at most 10 and 5 MB in total once decoded. Each is `{filename, content, content_type?}` with `content` the file in base64 (line breaks are fine). `content_type` is guessed from the extension when omitted and may carry parameters, like `text/calendar; method=REQUEST` for a calenda...',
+			),
+	})
+	.refine(withinRecipientLimit, RECIPIENT_LIMIT_MESSAGE);
 
 export const TransactionalListInput = z.object({
 	status: z
@@ -1019,77 +1029,83 @@ export const TransactionalListInput = z.object({
 });
 
 export const TransactionalSendBatchInput = z.object({
-	idempotencyKey: z.string().optional(),
+	idempotencyKey: z.string().min(1).max(256).optional(),
 	emails: z
 		.array(
-			z.object({
-				from: z
-					.string()
-					.describe(
-						'Sender. Either an address or a display name followed by one in angle brackets. The domain must be plain ASCII (for an internationalized domain, use its punycode form, starting xn--) and verified under Account > Domains (a subdomain of a verified domain also works), or be the sandbox sender `onboa...',
-					),
-				to: z
-					.array(z.string())
-					.min(1)
-					.max(10)
-					.describe(
-						"1 to 10 addresses. to, cc and bcc together may hold at most 10, and every address counts as one email against your plan's sends, so a message to three people uses three.",
-					),
-				cc: z.array(z.string()).max(10).optional(),
-				bcc: z
-					.array(z.string())
-					.max(2)
-					.optional()
-					.describe('At most 2 addresses; counts toward the 10-address total.'),
-				reply_to: z.string().nullable().optional(),
-				subject: z.string(),
-				html: z
-					.string()
-					.optional()
-					.describe(
-						'HTML body, at most 500 KB (UTF-8 bytes). Send html, text, or both.',
-					),
-				text: z
-					.string()
-					.optional()
-					.describe(
-						'Plain-text body, at most 100 KB (UTF-8 bytes). Send html, text, or both.',
-					),
-				tag: z
-					.string()
-					.nullable()
-					.optional()
-					.describe(
-						'A label for grouping in the dashboard, for per-tag open/click tracking switches, and for per-tag alerts. Lowercase letters, digits, dots, dashes and underscores. Messages without a tag are grouped by subject. Tags that look like authentication mail (`login_code`, `password_reset`, `otp`, ...) can...',
-					),
-				headers: z
-					.record(z.string(), z.unknown())
-					.nullable()
-					.optional()
-					.describe(
-						'Custom headers, at most 20, as `{"Name": "value"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`...',
-					),
-				attachments: z
-					.array(
-						z.object({
-							filename: z.string(),
-							content: z.string().describe('The file, base64-encoded.'),
-							content_type: z.string().optional(),
-						}),
-					)
-					.max(10)
-					.nullable()
-					.optional()
-					.describe(
-						'Files to attach, at most 10 and 5 MB in total once decoded. Each is `{filename, content, content_type?}` with `content` the file in base64 (line breaks are fine). `content_type` is guessed from the extension when omitted and may carry parameters, like `text/calendar; method=REQUEST` for a calenda...',
-					),
-				idempotency_key: z
-					.string()
-					.optional()
-					.describe(
-						'Optional, unique per logical email. Works like the `Idempotency-Key` header on the single route: within 24 hours the same key with the same item returns the original message (`replayed: true`); a different item is a per-item `invalid_idempotent_request` error.',
-					),
-			}),
+			z
+				.object({
+					from: z
+						.string()
+						.describe(
+							'Sender. Either an address or a display name followed by one in angle brackets. The domain must be plain ASCII (for an internationalized domain, use its punycode form, starting xn--) and verified under Account > Domains (a subdomain of a verified domain also works), or be the sandbox sender `onboa...',
+						),
+					to: z
+						.array(z.string())
+						.min(1)
+						.max(10)
+						.describe(
+							"1 to 10 addresses. to, cc and bcc together may hold at most 10, and every address counts as one email against your plan's sends, so a message to three people uses three.",
+						),
+					cc: z.array(z.string()).max(10).optional(),
+					bcc: z
+						.array(z.string())
+						.max(2)
+						.optional()
+						.describe(
+							'At most 2 addresses; counts toward the 10-address total.',
+						),
+					reply_to: z.string().nullable().optional(),
+					subject: z.string(),
+					html: z
+						.string()
+						.optional()
+						.describe(
+							'HTML body, at most 500 KB (UTF-8 bytes). Send html, text, or both.',
+						),
+					text: z
+						.string()
+						.optional()
+						.describe(
+							'Plain-text body, at most 100 KB (UTF-8 bytes). Send html, text, or both.',
+						),
+					tag: z
+						.string()
+						.nullable()
+						.optional()
+						.describe(
+							'A label for grouping in the dashboard, for per-tag open/click tracking switches, and for per-tag alerts. Lowercase letters, digits, dots, dashes and underscores. Messages without a tag are grouped by subject. Tags that look like authentication mail (`login_code`, `password_reset`, `otp`, ...) can...',
+						),
+					headers: z
+						.record(z.string(), z.unknown())
+						.nullable()
+						.optional()
+						.describe(
+							'Custom headers, at most 20, as `{"Name": "value"}`. Allowed: `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id`, `X-Entity-Ref-ID`, `References`, `In-Reply-To`, and any other `X-*` header except `X-SendFox-*` and `X-SG-*`. Headers SendFox or SendGrid set (`From`, `To`, `Cc`, `Bcc`, `Reply-To`...',
+						),
+					attachments: z
+						.array(
+							z.object({
+								filename: z.string(),
+								content: z.string().describe('The file, base64-encoded.'),
+								content_type: z.string().optional(),
+							}),
+						)
+						.max(10)
+						.nullable()
+						.optional()
+						.describe(
+							'Files to attach, at most 10 and 5 MB in total once decoded. Each is `{filename, content, content_type?}` with `content` the file in base64 (line breaks are fine). `content_type` is guessed from the extension when omitted and may carry parameters, like `text/calendar; method=REQUEST` for a calenda...',
+						),
+					idempotency_key: z
+						.string()
+						.min(1)
+						.max(256)
+						.optional()
+						.describe(
+							'Optional, unique per logical email. Works like the `Idempotency-Key` header on the single route: within 24 hours the same key with the same item returns the original message (`replayed: true`); a different item is a per-item `invalid_idempotent_request` error.',
+						),
+				})
+				.refine(withinRecipientLimit, RECIPIENT_LIMIT_MESSAGE),
 		)
 		.min(1)
 		.max(100)
