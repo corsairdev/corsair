@@ -74,6 +74,16 @@ export const createPost: LinkedInEndpoints['CreatePost'] = async (
 	ctx,
 	input,
 ) => {
+	// The schema refuses this too, but a caller can reach the handler without
+	// it; publishing a text-only post and dropping the alt text would hide
+	// that the image is missing.
+	if (input.image_alt_text && !input.image_urn) {
+		throw new LinkedInAPIError(
+			'image_alt_text requires image_urn: attach the image the alt text describes.',
+			400,
+			'invalid_input',
+		);
+	}
 	const body: Record<string, unknown> = {
 		author: input.author,
 		commentary: input.commentary,

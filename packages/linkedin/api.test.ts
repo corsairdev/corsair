@@ -1471,3 +1471,18 @@ describe('Rest.li values', () => {
 		expect(toRestli("it's")).toBe('it%27s');
 	});
 });
+
+describe('posts.create without the schema', () => {
+	it('refuses alt text without an image before publishing anything', async () => {
+		mockRequest.mockClear();
+		const tree = linkedin().endpoints as unknown as EndpointTree;
+		await expect(
+			tree.posts!.create!(mockCtx, {
+				author: PERSON_URN,
+				commentary: 'Hello',
+				image_alt_text: 'A chart',
+			}),
+		).rejects.toThrow('image_alt_text requires image_urn');
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+});
