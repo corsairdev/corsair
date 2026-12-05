@@ -91,13 +91,50 @@ export function serializeShipdayQuery(
 	return Object.keys(serialized).length > 0 ? serialized : undefined;
 }
 
+// Every fixed path segment Shipday routes use. Any other segment came from
+// caller input (order numbers, ids, tracking ids) and is replaced in error URLs
+// so customer data never lands in an error.
+const STATIC_PATH_SEGMENTS = new Set([
+	'assign',
+	'availability',
+	'cancel',
+	'carriers',
+	'completedOrders',
+	'details',
+	'edit',
+	'estimate',
+	'members',
+	'meta',
+	'on-demand',
+	'order',
+	'orders',
+	'partner',
+	'pickup-orders',
+	'progress',
+	'query',
+	'services',
+	'status',
+	'unassign',
+]);
+
+export function redactShipdayPath(path: string): string {
+	return path
+		.split('/')
+		.map((segment) =>
+			segment === '' || STATIC_PATH_SEGMENTS.has(segment) ? segment : ':id',
+		)
+		.join('/');
+}
+
 function safeApiError(error: ApiError, base: string): ApiError {
 	const url = new URL(error.url, base);
 	url.search = '';
+	url.pathname = redactShipdayPath(url.pathname);
+	const requestPath = error.request.url.split('?')[0] ?? error.request.url;
 	return new ApiError(
 		{
 			method: error.request.method,
-			url: error.request.url.split('?')[0] ?? error.request.url,
+			url: redactShipdayPath(requestPath),
 		},
 		{
 			url: url.toString(),

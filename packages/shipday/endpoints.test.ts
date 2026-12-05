@@ -2,6 +2,7 @@ import { logEventFromContext } from 'corsair/core';
 import { ApiError, request } from 'corsair/http';
 import {
 	makeShipdayRequest,
+	redactShipdayPath,
 	SHIPDAY_API_BASE,
 	ShipdayAPIError,
 } from './client';
@@ -1146,6 +1147,49 @@ describe('Shipday ApiError sanitization and error handlers', () => {
 		expect(caught.request.body).toBeUndefined();
 		expect(caught.request.query).toBeUndefined();
 		expect(caught.request.formData).toBeUndefined();
+	});
+
+	it('replaces caller values in error paths with :id', async () => {
+		const path = `/orders/${encodeURIComponent('customer@example.com')}`;
+		mockRequest.mockRejectedValueOnce(
+			new ApiError(
+				{ method: 'GET', url: path },
+				{
+					url: `https://api.shipday.com${path}`,
+					ok: false,
+					status: 404,
+					statusText: 'Not Found',
+					body: undefined,
+				},
+				'Not Found',
+				{ retryAfter: 1000 },
+			),
+		);
+
+		const caught = await makeShipdayRequest(path, 'key-123').catch(
+			(e: unknown) => e,
+		);
+
+		expect(caught).toBeInstanceOf(ApiError);
+		if (!(caught instanceof ApiError)) throw caught;
+		expect(caught.status).toBe(404);
+		expect(caught.retryAfter).toBe(1000);
+		expect(caught.url).toBe('https://api.shipday.com/orders/:id');
+		expect(caught.request.url).toBe('/orders/:id');
+		expect(JSON.stringify(caught)).not.toContain('example.com');
+		expect(mockRequest.mock.calls[0]?.[1]?.url).toBe(path);
+	});
+
+	it('keeps fixed route words when redacting nested paths', () => {
+		expect(redactShipdayPath('/orders/assign/42/7')).toBe(
+			'/orders/assign/:id/:id',
+		);
+		expect(redactShipdayPath('/partner/members/9/completedOrders')).toBe(
+			'/partner/members/:id/completedOrders',
+		);
+		expect(redactShipdayPath('/on-demand/services')).toBe(
+			'/on-demand/services',
+		);
 	});
 
 	it('wraps non-ApiError Error in ShipdayAPIError', async () => {
