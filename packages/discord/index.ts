@@ -19,6 +19,7 @@ import {
 	Channels,
 	GuildAssets,
 	Guilds,
+	Interactions,
 	Invites,
 	Members,
 	Messages,
@@ -172,6 +173,8 @@ export type DiscordEndpoints = {
 	emojisList: DiscordEndpoint<'emojisList'>;
 	stickersList: DiscordEndpoint<'stickersList'>;
 	auditLogList: DiscordEndpoint<'auditLogList'>;
+	interactionsEditOriginal: DiscordEndpoint<'interactionsEditOriginal'>;
+	interactionsFollowUp: DiscordEndpoint<'interactionsFollowUp'>;
 };
 
 // ── Webhook Types ──────────────────────────────────────────────────────────────
@@ -284,6 +287,10 @@ const discordEndpointsNested = {
 	},
 	auditLog: {
 		list: GuildAssets.listAuditLog,
+	},
+	interactions: {
+		editOriginal: Interactions.editOriginal,
+		followUp: Interactions.followUp,
 	},
 } as const;
 
@@ -527,6 +534,14 @@ export const discordEndpointSchemas = {
 	'auditLog.list': {
 		input: DiscordEndpointInputSchemas.auditLogList,
 		output: DiscordEndpointOutputSchemas.auditLogList,
+	},
+	'interactions.editOriginal': {
+		input: DiscordEndpointInputSchemas.interactionsEditOriginal,
+		output: DiscordEndpointOutputSchemas.interactionsEditOriginal,
+	},
+	'interactions.followUp': {
+		input: DiscordEndpointInputSchemas.interactionsFollowUp,
+		output: DiscordEndpointOutputSchemas.interactionsFollowUp,
 	},
 } as const;
 
@@ -868,6 +883,16 @@ const discordEndpointMeta = {
 		description:
 			"Read a server's audit log, filtered by user or action type (limit up to 100). With no cursor or with before (an entry id) entries come newest first; with after they come oldest first. Needs VIEW_AUDIT_LOG",
 	},
+	'interactions.editOriginal': {
+		riskLevel: 'write',
+		description:
+			'Replace the first reply to a slash command, button, select or modal: after a command, the "thinking" placeholder; after a button or select, the message it is on. Pass the interaction event\'s application_id and token; it works for 15 minutes. Mentions ping nobody unless allowed_mentions says so',
+	},
+	'interactions.followUp': {
+		riskLevel: 'destructive',
+		description:
+			"Send another message in answer to a slash command, button, select or modal (flags 64: only the person who used it sees it). Pass the interaction event's application_id and token; it works for 15 minutes",
+	},
 } satisfies RequiredPluginEndpointMeta<typeof discordEndpointsNested>;
 
 export const discordAuthConfig = {
@@ -1034,6 +1059,8 @@ export type {
 	GuildMember,
 	GuildsGetInput,
 	GuildsListInput,
+	InteractionsEditOriginalInput,
+	InteractionsFollowUpInput,
 	Invite,
 	InvitesCreateInput,
 	InvitesListInput,
