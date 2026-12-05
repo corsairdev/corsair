@@ -7,11 +7,14 @@ export const create: CalendlyEndpoints['webhookSubscriptionsCreate'] = async (
 	ctx,
 	input,
 ) => {
+	// Calendly's field is signing_key; signature_secret is the plugin's old name.
+	const { signature_secret, signing_key, ...rest } = input;
+	const key = signing_key ?? signature_secret;
 	const result = await makeCalendlyRequest<
 		CalendlyEndpointOutputs['webhookSubscriptionsCreate']
 	>('webhook_subscriptions', ctx.key, {
 		method: 'POST',
-		body: input,
+		body: { ...rest, ...(key ? { signing_key: key } : {}) },
 	});
 
 	if (result.resource && ctx.db.webhookSubscriptions) {

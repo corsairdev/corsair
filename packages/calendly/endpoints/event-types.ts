@@ -199,13 +199,39 @@ export const update: CalendlyEndpoints['eventTypesUpdate'] = async (
 
 export const updateAvailability: CalendlyEndpoints['eventTypesUpdateAvailability'] =
 	async (ctx, input) => {
-		const { uuid: _, ...body } = input;
+		const {
+			uuid,
+			rules,
+			timezone,
+			user_availability_schedule,
+			user,
+			availability_setting,
+		} = input;
+		const eventType = uuid.startsWith('https://')
+			? uuid
+			: `https://api.calendly.com/event_types/${uuid}`;
+		// The client sends query params only on GET and DELETE, so the
+		// event_type filter this PATCH needs goes in the path.
 		const result = await makeCalendlyRequest<
 			CalendlyEndpointOutputs['eventTypesUpdateAvailability']
-		>(`event_types/${input.uuid}/user_availability_schedule`, ctx.key, {
-			method: 'POST',
-			body,
-		});
+		>(
+			`event_type_availability_schedules?event_type=${encodeURIComponent(eventType)}`,
+			ctx.key,
+			{
+				method: 'PATCH',
+				body: {
+					availability_rule: {
+						...(rules ? { rules } : {}),
+						...(timezone ? { timezone } : {}),
+						...(user_availability_schedule
+							? { user_availability_schedule }
+							: {}),
+						...(user ? { user } : {}),
+					},
+					...(availability_setting ? { availability_setting } : {}),
+				},
+			},
+		);
 
 		await logEventFromContext(
 			ctx,
