@@ -1,9 +1,12 @@
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 export class CalendlyAPIError extends Error {
 	constructor(
 		message: string,
+		// Kept so core can tell a 401 apart and refresh an OAuth token once.
+		public readonly status?: number,
+		public readonly retryAfter?: number,
 		public readonly code?: string,
 	) {
 		super(message);
@@ -53,6 +56,9 @@ export async function makeCalendlyRequest<T>(
 		const response = await request<T>(config, requestOptions);
 		return response;
 	} catch (error) {
+		if (error instanceof ApiError) {
+			throw new CalendlyAPIError(error.message, error.status, error.retryAfter);
+		}
 		if (error instanceof Error) {
 			throw new CalendlyAPIError(error.message);
 		}

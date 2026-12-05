@@ -13,7 +13,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	ActivityLog,
 	EventTypes,
@@ -42,6 +43,7 @@ import {
 	RoutingFormWebhooks,
 	UserWebhooks,
 } from './webhooks';
+import { resolveCalendlyOAuthWebhookTenantLink } from './webhooks/oauth-tenant-link';
 import { matchCalendlyTenantWebhook } from './webhooks/tenant-matcher';
 import type {
 	CalendlyWebhookOutputs,
@@ -62,7 +64,7 @@ import {
 } from './webhooks/types';
 
 export type CalendlyPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalCalendlyPlugin['hooks'];
@@ -681,7 +683,41 @@ export const calendlyAuthConfig = {
 	api_key: {
 		account: ['organization', 'user_uri'] as const,
 	},
+	oauth_2: {
+		account: ['organization', 'user_uri'] as const,
+	},
+	managed: {
+		account: ['organization', 'user_uri'] as const,
+	},
 } as const satisfies PluginAuthConfig;
+
+const CALENDLY_TOKEN_URL = 'https://auth.calendly.com/oauth/token';
+
+// The scopes of Corsair's Calendly OAuth app. Not asked for, so these need an
+// api_key (a personal access token with the scope) or an app of your own:
+// data_compliance:write (scheduledEvents.deleteData, invitees.deleteData) and
+// outgoing_communications:read (activityLog.listOutgoingCommunications).
+// https://developer.calendly.com/docs/authentication/scopes
+export const calendlyOAuthScopes = [
+	'availability:read',
+	'availability:write',
+	'event_types:read',
+	'event_types:write',
+	'locations:read',
+	'routing_forms:read',
+	'shares:read',
+	'shares:write',
+	'scheduled_events:read',
+	'scheduled_events:write',
+	'scheduling_links:write',
+	'groups:read',
+	'organizations:read',
+	'organizations:write',
+	'users:read',
+	'activity_log:read',
+	'webhooks:read',
+	'webhooks:write',
+];
 
 const calendlyWebhookSchemas = {
 	'invitees.created': {
@@ -741,6 +777,16 @@ export function calendly<const T extends CalendlyPluginOptions>(
 	return {
 		id: 'calendly',
 		authConfig: calendlyAuthConfig,
+		oauthConfig: {
+			providerName: 'Calendly',
+			authUrl: 'https://auth.calendly.com/oauth/authorize',
+			tokenUrl: CALENDLY_TOKEN_URL,
+			scopes: calendlyOAuthScopes,
+			// Calendly takes the client secret as HTTP Basic auth and refuses a
+			// sign-in link without an S256 code_challenge.
+			tokenAuthMethod: 'basic',
+			pkce: true,
+		},
 		schema: CalendlySchema,
 		options: options,
 		hooks: options.hooks,
@@ -755,6 +801,7 @@ export function calendly<const T extends CalendlyPluginOptions>(
 			return 'calendly-webhook-signature' in headers;
 		},
 		pluginTenantWebhookMatcher: matchCalendlyTenantWebhook,
+		oauthWebhookTenantLinkResolver: resolveCalendlyOAuthWebhookTenantLink,
 		errorHandlers: {
 			...errorHandlers,
 			...options.errorHandlers,
@@ -786,6 +833,20 @@ export function calendly<const T extends CalendlyPluginOptions>(
 					throw new AuthMissingError('calendly', 'api_key');
 				}
 				return res;
+			}
+
+			// Calendly access tokens last 2 hours; each refresh rotates the
+			// refresh token, which the shared helper stores.
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'calendly',
+					tokenUrl: CALENDLY_TOKEN_URL,
+					tokenAuthMethod: 'basic',
+				});
+			}
+
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'calendly');
 			}
 
 			throw new AuthMissingError('calendly', 'api_key');
