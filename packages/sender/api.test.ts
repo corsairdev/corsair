@@ -86,4 +86,24 @@ live('sender live', () => {
 			}
 		}
 	});
+
+	// The free plan allows one webhook, so this needs an account with none set.
+	it('creates, reads, updates and deletes a webhook', async () => {
+		const created = await endpoints.webhooksCreate(ctx, {
+			url: 'https://example.com/corsair-plugin-test',
+			topic: 'subscribers/new',
+		});
+		const id = String(created.data.id);
+		try {
+			const got = await endpoints.webhooksGet(ctx, { id });
+			expect(got.url).toBe('https://example.com/corsair-plugin-test');
+			const updated = await endpoints.webhooksUpdate(ctx, {
+				id,
+				url: 'https://example.com/corsair-plugin-test-2',
+			});
+			expect(updated.success).toBe(true);
+		} finally {
+			await endpoints.webhooksDelete(ctx, { id });
+		}
+	});
 });

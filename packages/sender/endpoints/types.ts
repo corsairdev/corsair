@@ -92,6 +92,7 @@ import {
 	TransactionalCampaignResultSchema,
 	TransactionalCampaignsPageSchema,
 	TransactionalReportSchema,
+	WebhookResultSchema,
 	WebhookSchema,
 	WebhooksPageSchema,
 	WorkflowPerformanceSchema,
@@ -237,8 +238,8 @@ export const EndpointOutputSchemas = {
 	'events.create': AckSchema,
 	'webhooks.list': WebhooksPageSchema,
 	'webhooks.get': WebhookSchema,
-	'webhooks.create': WebhookSchema,
-	'webhooks.update': WebhookSchema,
+	'webhooks.create': WebhookResultSchema,
+	'webhooks.update': AckSchema,
 	'webhooks.delete': AckSchema,
 } as const;
 

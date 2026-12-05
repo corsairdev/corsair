@@ -421,6 +421,8 @@ export const SegmentsPageSchema = page(SegmentSchema);
 export const SegmentResultSchema = single(SegmentSchema);
 
 export const WebhooksPageSchema = page(WebhookSchema);
+/** Create answers `{ success, message, data }`; get answers the bare webhook. */
+export const WebhookResultSchema = single(WebhookSchema);
 
 export const TransactionalCampaignsPageSchema = page(
 	TransactionalCampaignSchema,

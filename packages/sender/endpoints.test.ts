@@ -2611,16 +2611,21 @@ const CASES: Case[] = [
 			topic: 'groups/new-subscriber',
 			relation_id: 'eZVD4w',
 		},
+		// Live 12-05: create wraps the webhook in data, with status still null.
 		response: {
-			id: 'QbY0Wa',
-			account_id: 'Eqqve',
-			url: 'https://webhook.site/da83f596-5bc3-48d3-8bab-f8203a5847af',
-			topic: 'groups/new-subscriber',
-			group: 'eZVD4w',
-			total_deliveries: 0,
-			total_failures: 0,
-			response_time: 0,
-			status: 'ACTIVE',
+			success: true,
+			message: 'Success',
+			data: {
+				id: 'QbY0Wa',
+				account_id: 'Eqqve',
+				url: 'https://example.com/hook?topic=groups/new-subscriber',
+				topic: 'groups/new-subscriber',
+				group: 'eZVD4w',
+				total_deliveries: 0,
+				total_failures: 0,
+				response_time: 0,
+				status: null,
+			},
 		},
 	},
 	{
@@ -2636,17 +2641,8 @@ const CASES: Case[] = [
 		body: {
 			status: 'PAUSED',
 		},
-		response: {
-			id: '1829',
-			account_id: 'egy29b',
-			url: 'https://hooks.zapier.com/hooks/catch/12345',
-			topic: 'campaigns/new',
-			group: null,
-			total_deliveries: 117,
-			total_failures: 0,
-			response_time: 172,
-			status: 'PAUSED',
-		},
+		// Live 12-05: update answers only an acknowledgement.
+		response: { success: true, message: 'Hook updated' },
 	},
 	{
 		id: 'webhooks.delete',
