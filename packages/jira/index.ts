@@ -527,10 +527,17 @@ export function jira<const T extends JiraPluginOptions>(
 			providerName: 'Jira',
 			authUrl: 'https://auth.atlassian.com/authorize',
 			tokenUrl: 'https://auth.atlassian.com/oauth/token',
+			// Classic scopes cover the platform API (/rest/api/3). The agile API
+			// (/rest/agile/1.0, behind sprints.*) refuses them with 401 "scope does
+			// not match" and takes only these granular scopes.
 			scopes: [
 				'read:jira-work',
 				'write:jira-work',
 				'read:jira-user',
+				'read:board-scope:jira-software',
+				'read:project:jira',
+				'read:sprint:jira-software',
+				'write:sprint:jira-software',
 				'offline_access',
 			],
 			authParams: { audience: 'api.atlassian.com', prompt: 'consent' },
