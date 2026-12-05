@@ -512,6 +512,19 @@ const ChannelResourceSchema = z
 	})
 	.loose();
 
+export const AUDIT_DETAILS_REFUSED =
+	'auditDetails needs the youtubepartner-channel-audit scope, which this plugin does not request';
+
+/** Whether a channels `part` list asks for auditDetails. */
+export function requestsAuditDetails(part: string | undefined): boolean {
+	return (
+		part
+			?.split(',')
+			.map((p) => p.trim())
+			.includes('auditDetails') ?? false
+	);
+}
+
 const ChannelsGetStatisticsInputSchema = z.object({
 	id: z.string().optional().describe('Channel ID(s), comma-separated'),
 	mine: z
@@ -526,17 +539,9 @@ const ChannelsGetStatisticsInputSchema = z.object({
 		.describe(
 			'Comma-separated channel parts, e.g. snippet,statistics,contentDetails. auditDetails is not supported.',
 		)
-		.refine(
-			(part) =>
-				!part
-					?.split(',')
-					.map((p) => p.trim())
-					.includes('auditDetails'),
-			{
-				message:
-					'auditDetails needs the youtubepartner-channel-audit scope, which this plugin does not request',
-			},
-		),
+		.refine((part) => !requestsAuditDetails(part), {
+			message: AUDIT_DETAILS_REFUSED,
+		}),
 	forHandle: z
 		.string()
 		.optional()
