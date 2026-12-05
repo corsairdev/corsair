@@ -16,6 +16,7 @@ import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { LinearEndpointInputs, LinearEndpointOutputs } from './endpoints';
 import { Comments, Issues, Projects, Teams, Users } from './endpoints';
+import * as Planning from './endpoints/planning';
 import {
 	LinearEndpointInputSchemas,
 	LinearEndpointOutputSchemas,
@@ -80,6 +81,11 @@ type LinearEndpoint<K extends keyof LinearEndpointOutputs> = CorsairEndpoint<
 >;
 
 export type LinearEndpoints = {
+	cyclesList: LinearEndpoint<'cyclesList'>;
+	workflowStatesList: LinearEndpoint<'workflowStatesList'>;
+	issueLabelsList: LinearEndpoint<'issueLabelsList'>;
+	issueRelationsList: LinearEndpoint<'issueRelationsList'>;
+	issueRelationsCreate: LinearEndpoint<'issueRelationsCreate'>;
 	issuesList: LinearEndpoint<'issuesList'>;
 	issuesGet: LinearEndpoint<'issuesGet'>;
 	issuesCreate: LinearEndpoint<'issuesCreate'>;
@@ -142,6 +148,13 @@ const linearWebhooksNested = {
 } as const;
 
 const linearEndpointsNested = {
+	cycles: { list: Planning.cyclesList },
+	workflowStates: { list: Planning.workflowStatesList },
+	issueLabels: { list: Planning.issueLabelsList },
+	issueRelations: {
+		list: Planning.issueRelationsList,
+		create: Planning.issueRelationsCreate,
+	},
 	issues: {
 		list: Issues.list,
 		get: Issues.get,
@@ -173,6 +186,26 @@ const linearEndpointsNested = {
 } as const;
 
 export const linearEndpointSchemas = {
+	'cycles.list': {
+		input: LinearEndpointInputSchemas.cyclesList,
+		output: LinearEndpointOutputSchemas.cyclesList,
+	},
+	'workflowStates.list': {
+		input: LinearEndpointInputSchemas.workflowStatesList,
+		output: LinearEndpointOutputSchemas.workflowStatesList,
+	},
+	'issueLabels.list': {
+		input: LinearEndpointInputSchemas.issueLabelsList,
+		output: LinearEndpointOutputSchemas.issueLabelsList,
+	},
+	'issueRelations.list': {
+		input: LinearEndpointInputSchemas.issueRelationsList,
+		output: LinearEndpointOutputSchemas.issueRelationsList,
+	},
+	'issueRelations.create': {
+		input: LinearEndpointInputSchemas.issueRelationsCreate,
+		output: LinearEndpointOutputSchemas.issueRelationsCreate,
+	},
 	'issues.list': {
 		input: LinearEndpointInputSchemas.issuesList,
 		output: LinearEndpointOutputSchemas.issuesList,
@@ -310,6 +343,30 @@ export const linearAuthConfig = {
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
 const linearEndpointMeta = {
+	'cycles.list': {
+		riskLevel: 'read',
+		description:
+			'List cycles, optionally by team, with their dates and IDs for issue assignment.',
+	},
+	'workflowStates.list': {
+		riskLevel: 'read',
+		description:
+			'List workflow states, optionally by team, with IDs usable in issues.update.',
+	},
+	'issueLabels.list': {
+		riskLevel: 'read',
+		description: 'List issue labels across the workspace or for a single team.',
+	},
+	'issueRelations.list': {
+		riskLevel: 'read',
+		description:
+			'List outgoing or incoming relations for one issue. For blocks, the source blocks the target.',
+	},
+	'issueRelations.create': {
+		riskLevel: 'write',
+		description:
+			'Link two issues. For blocks, issueId blocks relatedIssueId. For duplicate, issueId is the duplicate.',
+	},
 	'issues.list': {
 		riskLevel: 'read',
 		description:

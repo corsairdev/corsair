@@ -420,7 +420,27 @@ const CommentsDeleteInputSchema = z.object({
 	id: z.string(),
 });
 
+const PlanningListInput = z.object({
+	teamId: z.string().min(1).optional(),
+	first: z.number().int().min(1).max(250).optional(),
+	after: z.string().optional(),
+	includeArchived: z.boolean().optional(),
+});
+const RelationType = z.enum(['blocks', 'duplicate', 'related']);
+
 export const LinearEndpointInputSchemas = {
+	cyclesList: PlanningListInput,
+	workflowStatesList: PlanningListInput,
+	issueLabelsList: PlanningListInput,
+	issueRelationsList: PlanningListInput.omit({ teamId: true }).extend({
+		issueId: z.string().min(1),
+		direction: z.enum(['outgoing', 'incoming']).optional(),
+	}),
+	issueRelationsCreate: z.object({
+		issueId: z.string().min(1),
+		relatedIssueId: z.string().min(1),
+		type: RelationType,
+	}),
 	issuesList: IssuesListInputSchema,
 	issuesGet: IssuesGetInputSchema,
 	issuesCreate: IssuesCreateInputSchema,
@@ -1003,7 +1023,55 @@ const CommentTestSchema = z.object({
 	archivedAt: z.coerce.date().nullable().optional(),
 });
 
+const PlanningTeam = TeamSchema.pick({ id: true, name: true, key: true });
+const RelationIssue = z.object({
+	id: z.string(),
+	identifier: z.string(),
+	title: z.string(),
+});
+const IssueRelation = z.object({
+	id: z.string(),
+	type: z.string(),
+	issue: RelationIssue,
+	relatedIssue: RelationIssue,
+});
+function planningConnection<T extends z.ZodType>(node: T) {
+	return z.object({ nodes: z.array(node), pageInfo: PageInfoSchema });
+}
+
 export const LinearEndpointOutputSchemas = {
+	cyclesList: planningConnection(
+		z.object({
+			id: z.string(),
+			number: z.number(),
+			name: z.string().nullable(),
+			startsAt: z.string(),
+			endsAt: z.string(),
+			team: PlanningTeam,
+		}),
+	),
+	workflowStatesList: planningConnection(
+		z.object({
+			id: z.string(),
+			name: z.string(),
+			type: z.string(),
+			position: z.number(),
+			team: PlanningTeam,
+		}),
+	),
+	issueLabelsList: planningConnection(
+		z.object({
+			id: z.string(),
+			name: z.string(),
+			color: z.string(),
+			team: PlanningTeam.nullable(),
+		}),
+	),
+	issueRelationsList: planningConnection(IssueRelation),
+	issueRelationsCreate: z.object({
+		success: z.boolean(),
+		issueRelation: IssueRelation,
+	}),
 	issuesList: IssueListGetConnectionSchema,
 	issuesGet: IssueListGetSchema,
 	issuesCreate: PartialIssueSchema,

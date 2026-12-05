@@ -1,0 +1,85 @@
+import { makeLinearRequest } from '../client';
+import {
+	cyclesList,
+	issueLabelsList,
+	issueRelationsCreate,
+	issueRelationsList,
+	workflowStatesList,
+} from './planning';
+import { LinearEndpointInputSchemas } from './types';
+
+jest.mock('../client', () => ({ makeLinearRequest: jest.fn() }));
+const request = jest.mocked(makeLinearRequest);
+const ctx = { key: 'test-key' } as never;
+const page = {
+	nodes: [],
+	pageInfo: { hasNextPage: false, hasPreviousPage: false },
+};
+beforeEach(() => request.mockReset());
+
+it.each([
+	['cycles', cyclesList, 'CycleFilter'],
+	['workflowStates', workflowStatesList, 'WorkflowStateFilter'],
+	['issueLabels', issueLabelsList, 'IssueLabelFilter'],
+] as const)(
+	'lists %s for the selected team and cursor',
+	async (resource, list, filterType) => {
+		request.mockResolvedValue({ result: page });
+		expect(
+			await list(ctx, {
+				teamId: 'team',
+				first: 5,
+				after: 'cursor',
+				includeArchived: true,
+			}),
+		).toEqual(page);
+		const [query, key, variables] = request.mock.calls[0]!;
+		expect(query).toContain('result: ' + resource + '(');
+		expect(query).toContain('$filter: ' + filterType);
+		expect(key).toBe('test-key');
+		expect(variables).toEqual({
+			filter: { team: { id: { eq: 'team' } } },
+			first: 5,
+			after: 'cursor',
+			includeArchived: true,
+		});
+	},
+);
+it.each([
+	['incoming', 'inverseRelations'],
+	['outgoing', 'relations'],
+] as const)('lists %s links', async (direction, field) => {
+	request.mockResolvedValue({ issue: { links: page } });
+	expect(
+		await issueRelationsList(ctx, { issueId: 'ENG-1', direction }),
+	).toEqual(page);
+	expect(request.mock.calls[0]![0]).toContain('links: ' + field + '(');
+	expect(request.mock.calls[0]![2]).toMatchObject({ id: 'ENG-1', first: 50 });
+});
+it('preserves the direction of a blocking relation', async () => {
+	const input = {
+		issueId: 'ENG-1',
+		relatedIssueId: 'ENG-2',
+		type: 'blocks',
+	} as const;
+	const payload = { success: true, issueRelation: { id: 'new' } };
+	request.mockResolvedValue({ issueRelationCreate: payload });
+	expect(await issueRelationsCreate(ctx, input)).toEqual(payload);
+	expect(request).toHaveBeenCalledWith(
+		expect.stringContaining('IssueRelationCreateInput!'),
+		'test-key',
+		{ input },
+	);
+});
+it('rejects invalid pagination and unsupported relation types', () => {
+	expect(
+		LinearEndpointInputSchemas.cyclesList.safeParse({ first: 251 }).success,
+	).toBe(false);
+	expect(
+		LinearEndpointInputSchemas.issueRelationsCreate.safeParse({
+			issueId: 'ENG-1',
+			relatedIssueId: 'ENG-2',
+			type: 'blockedBy',
+		}).success,
+	).toBe(false);
+});

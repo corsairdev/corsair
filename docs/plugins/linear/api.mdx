@@ -1051,6 +1051,266 @@ await corsair.linear.api.comments.update({});
 
 ---
 
+## Cycles
+
+### list
+
+`cycles.list`
+
+List cycles, optionally by team, with their dates and IDs for issue assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.cycles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `includeArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```ts
+{
+  id: string,
+  number: number,
+  name: string | null,
+  startsAt: string,
+  endsAt: string,
+  team: {
+    id: string,
+    name: string,
+    key: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  hasNextPage: boolean,
+  hasPreviousPage: boolean,
+  startCursor?: string | null,
+  endCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Issue Labels
+
+### list
+
+`issueLabels.list`
+
+List issue labels across the workspace or for a single team.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.issueLabels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `includeArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  color: string,
+  team: {
+    id: string,
+    name: string,
+    key: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  hasNextPage: boolean,
+  hasPreviousPage: boolean,
+  startCursor?: string | null,
+  endCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Issue Relations
+
+### create
+
+`issueRelations.create`
+
+Link two issues. For blocks, issueId blocks relatedIssueId. For duplicate, issueId is the duplicate.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.issueRelations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string` | Yes | — |
+| `relatedIssueId` | `string` | Yes | — |
+| `type` | `blocks \| duplicate \| related` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `issueRelation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issueRelation full type">
+
+```ts
+{
+  id: string,
+  type: string,
+  issue: {
+    id: string,
+    identifier: string,
+    title: string
+  },
+  relatedIssue: {
+    id: string,
+    identifier: string,
+    title: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`issueRelations.list`
+
+List outgoing or incoming relations for one issue. For blocks, the source blocks the target.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.issueRelations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `includeArchived` | `boolean` | No | — |
+| `issueId` | `string` | Yes | — |
+| `direction` | `outgoing \| incoming` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```ts
+{
+  id: string,
+  type: string,
+  issue: {
+    id: string,
+    identifier: string,
+    title: string
+  },
+  relatedIssue: {
+    id: string,
+    identifier: string,
+    title: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  hasNextPage: boolean,
+  hasPreviousPage: boolean,
+  startCursor?: string | null,
+  endCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Issues
 
 ### create
@@ -1439,7 +1699,7 @@ await corsair.linear.api.issues.list({});
 | `assignee` | `string` | No | "me" for the connected user, an email address, or a name (matches names containing it, case-insensitive) |
 | `creator` | `string` | No | Who created the issue: "me", an email address, or a name |
 | `stateName` | `string` | No | Workflow state name such as "In Progress" (case-insensitive) |
-| `stateType` | `triage \| backlog \| unstarted \| started \| completed \| canceled` | No | Workflow state type |
+| `stateType` | `triage \| backlog \| unstarted \| started \| completed \| canceled \| duplicate` | No | Workflow state type |
 | `teamKey` | `string` | No | Short team key such as "ENG" (not the UUID, which is teamId) |
 | `label` | `string[]` | No | Label names (case-insensitive); the issue must have all of them |
 | `priority` | `0 \| 1 \| 2 \| 3 \| 4` | No | 0 none, 1 urgent, 2 high, 3 medium, 4 low |
@@ -2568,6 +2828,73 @@ await corsair.linear.api.users.list({});
   admin: boolean,
   createdAt?: Date | null,
   updatedAt?: Date | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```ts
+{
+  hasNextPage: boolean,
+  hasPreviousPage: boolean,
+  startCursor?: string | null,
+  endCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workflow States
+
+### list
+
+`workflowStates.list`
+
+List workflow states, optionally by team, with IDs usable in issues.update.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.workflowStates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `includeArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  type: string,
+  position: number,
+  team: {
+    id: string,
+    name: string,
+    key: string
+  }
 }[]
 ```
 </Accordion>
