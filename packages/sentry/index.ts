@@ -12,7 +12,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { SentryEndpointInputs, SentryEndpointOutputs } from './endpoints';
 import {
 	Events,
@@ -61,7 +62,7 @@ import {
 } from './webhooks/types';
 
 export type SentryPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalSentryPlugin['hooks'];
@@ -460,7 +461,37 @@ export const sentryAuthConfig = {
 	api_key: {
 		account: ['installation_id', 'organization_slug'] as const,
 	},
+	oauth_2: {
+		account: ['installation_id', 'organization_slug'] as const,
+	},
+	managed: {
+		account: ['installation_id', 'organization_slug'] as const,
+	},
 } as const satisfies PluginAuthConfig;
+
+const SENTRY_OAUTH_TOKEN_URL = 'https://sentry.io/oauth/token/';
+
+// Each operation's scope, read from the scope maps in Sentry's API: org:write
+// (organizations.create/update), project:admin (projects.delete),
+// project:releases (releases.*), team:admin (teams.delete) and event:admin
+// (issues.delete). The read and write scopes stay listed next to the admin
+// ones because a token only gets the scopes that the signed-in user's role
+// also has: a Member's role has project:read but not project:admin.
+// org:admin, member:* and alerts:* are not requested: no operation uses them.
+const SENTRY_OAUTH_SCOPES = [
+	'org:read',
+	'org:write',
+	'project:read',
+	'project:write',
+	'project:admin',
+	'project:releases',
+	'team:read',
+	'team:write',
+	'team:admin',
+	'event:read',
+	'event:write',
+	'event:admin',
+];
 
 export type BaseSentryPlugin<T extends SentryPluginOptions> = CorsairPlugin<
 	'sentry',
@@ -486,6 +517,18 @@ export function sentry<const T extends SentryPluginOptions>(
 	return {
 		id: 'sentry',
 		authConfig: sentryAuthConfig,
+		// Sentry takes the client secret in the token request body, and refuses a
+		// request that also sends it as Basic auth. It recommends PKCE (S256) for
+		// every client. Access tokens last 30 days; each refresh issues a new
+		// refresh token and invalidates the old one.
+		oauthConfig: {
+			providerName: 'Sentry',
+			authUrl: 'https://sentry.io/oauth/authorize/',
+			tokenUrl: SENTRY_OAUTH_TOKEN_URL,
+			scopes: SENTRY_OAUTH_SCOPES,
+			tokenAuthMethod: 'body' as const,
+			pkce: true,
+		},
 		schema: SentrySchema,
 		options: options,
 		hooks: options.hooks,
@@ -539,7 +582,21 @@ export function sentry<const T extends SentryPluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('sentry', 'api_key');
+			// The client sends every key as a Bearer token, which Sentry takes for
+			// auth tokens and OAuth access tokens alike.
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'sentry',
+					tokenUrl: SENTRY_OAUTH_TOKEN_URL,
+					tokenAuthMethod: 'body',
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'sentry');
+			}
+
+			throw new AuthMissingError('sentry', ctx.authType);
 		},
 	} satisfies InternalSentryPlugin;
 }
