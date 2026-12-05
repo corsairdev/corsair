@@ -1,0 +1,167 @@
+displayName: SendFox
+description: SendFox email marketing - contacts, lists, tags, custom fields, campaigns with stats and engagement, forms, automations, sender domains, saved templates and transactional email.
+domain: sendfox.com
+recommendedAuth: api_key
+overviewNote: |
+  Create a personal access token in SendFox under Settings > API tokens; the plugin sends it as a Bearer token to https://api.sendfox.com. The Free plan gets a limited set: the account, list, campaign and stats reads, reading custom fields, templates, sections, automations and forms, adding contacts (to a list too) and tagging them, and transactional email. Other routes answer 402 "This endpoint requires a paid plan"; SendFox's API docs list which plan reaches each route.
+  Lists page with `page` (`current_page`, `per_page`, `total` in the response). The API allows 60 requests a minute (transactional: 5 a second); a 429 carries Retry-After.
+  Sending (campaigns.send, campaigns.sendTest, campaigns.resend, a scheduled campaigns.create/update, transactional.send/sendBatch) emails real people and is marked destructive, as are deletes and unsubscribes, which SendFox cannot undo.
+  The sandbox sender onboarding@sendfoxmail.com needs no DNS but only delivers to the account's own email and test addresses.
+examples:
+  read:
+    path: lists.list
+    title: List contact lists
+    args: {}
+  write:
+    path: contacts.create
+    title: Add a contact to a list
+    args: {"email": "jane@example.com", "first_name": "Jane", "lists": [123]}
+apiNotes:
+  contacts.list: |
+    GET /contacts
+  contacts.create: |
+    POST /contacts
+  contacts.get: |
+    GET /contacts/{id}
+  contacts.update: |
+    PATCH /contacts/{id}
+  contacts.delete: |
+    DELETE /contacts/{id}
+  contacts.activity: |
+    GET /contacts/{id}/activity
+  contacts.batchImport: |
+    POST /contacts/batch
+  contacts.bulkAction: |
+    POST /contacts/bulk-actions
+  contacts.getBulkAction: |
+    GET /contacts/bulk-actions/{id}
+  contacts.unsubscribed: |
+    GET /contacts/unsubscribed
+  contacts.unsubscribe: |
+    PATCH /unsubscribe
+  contactTags.list: |
+    GET /contact-tags
+  contactTags.create: |
+    POST /contact-tags
+  contactTags.get: |
+    GET /contact-tags/{id}
+  contactTags.update: |
+    PATCH /contact-tags/{id}
+  contactTags.delete: |
+    DELETE /contact-tags/{id}
+  contacts.tags: |
+    GET /contacts/{contact_id}/tags
+  contacts.addTag: |
+    POST /contacts/{contact_id}/tags/{tag_id}
+  contacts.removeTag: |
+    DELETE /contacts/{contact_id}/tags/{tag_id}
+  campaigns.list: |
+    GET /campaigns
+  campaigns.create: |
+    POST /campaigns
+  campaigns.batchStats: |
+    GET /campaigns/stats
+  campaigns.get: |
+    GET /campaigns/{id}
+  campaigns.update: |
+    PATCH /campaigns/{id}
+  campaigns.delete: |
+    DELETE /campaigns/{id}
+  campaigns.send: |
+    POST /campaigns/{id}/send
+  campaigns.sendTest: |
+    POST /campaigns/{id}/send-test
+  campaigns.stats: |
+    GET /campaigns/{id}/stats
+  campaigns.engagement: |
+    GET /campaigns/{id}/engagement
+  campaigns.resend: |
+    POST /campaigns/{id}/resend
+  forms.list: |
+    GET /forms
+  forms.create: |
+    POST /forms
+  forms.get: |
+    GET /forms/{id}
+  forms.update: |
+    PATCH /forms/{id}
+  forms.delete: |
+    DELETE /forms/{id}
+  account.me: |
+    GET /me
+  campaignTemplates.list: |
+    GET /campaign-templates
+  campaignTemplates.get: |
+    GET /campaign-templates/{id}
+  campaignSections.list: |
+    GET /campaign-sections
+  campaignSections.get: |
+    GET /campaign-sections/{id}
+  fields.list: |
+    GET /contact-fields
+  fields.create: |
+    POST /contact-fields
+  fields.get: |
+    GET /contact-fields/{id}
+  fields.update: |
+    PATCH /contact-fields/{id}
+  fields.delete: |
+    DELETE /contact-fields/{id}
+  lists.list: |
+    GET /lists
+  lists.create: |
+    POST /lists
+  lists.get: |
+    GET /lists/{id}
+  lists.update: |
+    PATCH /lists/{id}
+  lists.delete: |
+    DELETE /lists/{id}
+  lists.unsubscribes: |
+    GET /lists/{list_id}/unsubscribes
+  lists.unsubscribeContact: |
+    PATCH /lists/{list_id}/unsubscribe
+  lists.contacts: |
+    GET /lists/{list_id}/contacts
+  lists.addContact: |
+    POST /lists/{list_id}/contacts
+  lists.removeContact: |
+    DELETE /lists/{list_id}/contacts/{contact_id}
+  domains.list: |
+    GET /domains
+  domains.create: |
+    POST /domains
+  domains.get: |
+    GET /domains/{id}
+  domains.delete: |
+    DELETE /domains/{id}
+  domains.validate: |
+    POST /domains/{id}/validate
+  automations.list: |
+    GET /automations
+  automations.create: |
+    POST /automations
+  automations.get: |
+    GET /automations/{id}
+  automations.update: |
+    PATCH /automations/{id}
+  automations.delete: |
+    DELETE /automations/{id}
+  automations.addEmail: |
+    POST /automations/{id}/emails
+  automationEmails.update: |
+    PATCH /automation-emails/{id}
+  automationEmails.delete: |
+    DELETE /automation-emails/{id}
+  automationEmails.addAction: |
+    POST /automation-emails/{id}/actions
+  automationEmailActions.delete: |
+    DELETE /automation-email-actions/{id}
+  transactional.send: |
+    POST /transactional/emails
+  transactional.list: |
+    GET /transactional/emails
+  transactional.sendBatch: |
+    POST /transactional/emails/batch
+  transactional.get: |
+    GET /transactional/emails/{id}

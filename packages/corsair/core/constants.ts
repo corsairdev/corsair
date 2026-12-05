@@ -470,6 +470,7 @@ export const BaseProviders = [
 	'lusha',
 	'magichour',
 	'magicpatterns',
+	'mailbluster',
 	'mailboxlayer',
 	'mailcheck',
 	'mailchimp',
@@ -531,6 +532,7 @@ export const BaseProviders = [
 	'neverbounce',
 	'newsapi',
 	'nextdns',
+	'nocrm',
 	'northflank',
 	'notion',
 	'ntfy',
@@ -682,6 +684,8 @@ export const BaseProviders = [
 	'semanticscholar',
 	'semrush',
 	'sendbird',
+	'sender',
+	'sendfox',
 	'sendgrid',
 	'sensibo',
 	'sentry',
@@ -709,6 +713,7 @@ export const BaseProviders = [
 	'sitespeakai',
 	'slack',
 	'slackbot',
+	'slite',
 	'smsalert',
 	'smtp2go',
 	'snapchat',
@@ -1332,6 +1337,7 @@ export const ProviderDisplayNames = {
 	magichour: 'Magic Hour',
 	magicpatterns: 'Magic Patterns',
 	lusha: 'Lusha',
+	mailbluster: 'MailBluster',
 	mailboxlayer: 'MailboxLayer',
 	mailcheck: 'Mailcheck',
 	mailchimp: 'Mailchimp',
@@ -1393,6 +1399,7 @@ export const ProviderDisplayNames = {
 	neverbounce: 'NeverBounce',
 	newsapi: 'NewsAPI',
 	nextdns: 'NextDNS',
+	nocrm: 'noCRM',
 	northflank: 'Northflank',
 	notion: 'Notion',
 	ntfy: 'ntfy',
@@ -1544,6 +1551,8 @@ export const ProviderDisplayNames = {
 	semanticscholar: 'Semantic Scholar',
 	semrush: 'Semrush',
 	sendbird: 'Sendbird',
+	sender: 'Sender',
+	sendfox: 'SendFox',
 	sendgrid: 'SendGrid',
 	sensibo: 'Sensibo',
 	sentry: 'Sentry',
@@ -1571,6 +1580,7 @@ export const ProviderDisplayNames = {
 	sitespeakai: 'SiteSpeakAI',
 	slack: 'Slack',
 	slackbot: 'Slackbot',
+	slite: 'Slite',
 	smsalert: 'SMS Alert',
 	smtp2go: 'SMTP2GO',
 	snapchat: 'Snapchat',
@@ -2201,6 +2211,7 @@ export type AllProviders =
 	| 'magichour'
 	| 'magicpatterns'
 	| 'lusha'
+	| 'mailbluster'
 	| 'mailboxlayer'
 	| 'mailcheck'
 	| 'mailchimp'
@@ -2262,6 +2273,7 @@ export type AllProviders =
 	| 'neverbounce'
 	| 'newsapi'
 	| 'nextdns'
+	| 'nocrm'
 	| 'northflank'
 	| 'notion'
 	| 'ntfy'
@@ -2413,6 +2425,8 @@ export type AllProviders =
 	| 'semanticscholar'
 	| 'semrush'
 	| 'sendbird'
+	| 'sender'
+	| 'sendfox'
 	| 'sendgrid'
 	| 'sensibo'
 	| 'sentry'
@@ -2440,6 +2454,7 @@ export type AllProviders =
 	| 'sitespeakai'
 	| 'slack'
 	| 'slackbot'
+	| 'slite'
 	| 'smsalert'
 	| 'smtp2go'
 	| 'snapchat'

@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeDiscordRequest } from '../client';
+import { discordPath, makeDiscordRequest } from '../client';
 import type { DiscordEndpoints } from '../index';
 import type { DiscordEndpointOutputs } from './types';
 
@@ -18,7 +18,7 @@ export const get: DiscordEndpoints['guildsGet'] = async (ctx, input) => {
 	const { guild_id, ...query } = input;
 
 	const result = await makeDiscordRequest<DiscordEndpointOutputs['guildsGet']>(
-		`guilds/${guild_id}`,
+		discordPath`guilds/${guild_id}`,
 		ctx.key,
 		{ query },
 	);
