@@ -55,6 +55,21 @@ export function describeIssues(id: string, issues: readonly Issue[]): string {
 }
 
 /**
+ * An id list given as an array or as a JSON array string ('["U1","U2"]').
+ * A plain "U1,U2" string is already what Slack reads and stays as it is.
+ */
+function idList(value: unknown): unknown[] | null {
+	if (Array.isArray(value)) return value;
+	if (typeof value !== 'string' || !value.trim().startsWith('[')) return null;
+	try {
+		const parsed: unknown = JSON.parse(value);
+		return Array.isArray(parsed) ? parsed : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
  * The token for this call. User-only methods need the person's token.
  * Either-token methods follow `as_user`; without it, reads use the person's
  * token when the connection has one (it sees their DMs and private channels)
@@ -87,8 +102,8 @@ export function createSlackOperation<Id extends SlackOperationId>(
 			{}) as Record<string, unknown> & { as_user?: boolean };
 		const operation = slackOperation(id);
 		for (const name of operation.csv) {
-			const value = fields[name];
-			if (Array.isArray(value)) fields[name] = value.join(',');
+			const ids = idList(fields[name]);
+			if (ids) fields[name] = ids.join(',');
 		}
 		const token = await tokenFor(ctx, operation, asUser);
 		const call = (key: string) =>

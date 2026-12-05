@@ -97,6 +97,16 @@ describe('generated Slack operations', () => {
 			users: ['U1', 'U2'],
 		});
 		expect(lastCall().form.get('users')).toBe('U1,U2');
+		await createSlackOperation('userGroups.setUsers')(ctxWith(null), {
+			usergroup: 'S1',
+			users: '["U3","U4"]',
+		});
+		expect(lastCall().form.get('users')).toBe('U3,U4');
+		await createSlackOperation('userGroups.setUsers')(ctxWith(null), {
+			usergroup: 'S1',
+			users: 'U5,U6',
+		});
+		expect(lastCall().form.get('users')).toBe('U5,U6');
 		await createSlackOperation('canvases.edit')(ctxWith(null), {
 			canvas_id: 'F1',
 			changes: [{ operation: 'insert_at_end' }],
