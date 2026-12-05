@@ -18,7 +18,7 @@ import {
 	DiscordEndpointInputSchemas,
 	DiscordEndpointOutputSchemas,
 } from './endpoints/types';
-import { discordEndpointSchemas } from './index';
+import { discord, discordEndpointSchemas } from './index';
 
 // The event log is core's; these tests only check what the plugin hands it.
 jest.mock('corsair/core', () => ({
@@ -771,11 +771,11 @@ const cases: Case[] = [
 	{
 		op: 'scheduledEvents.modify',
 		run: ScheduledEvents.modify as Case['run'],
-		input: { guild_id: '9', event_id: '1', status: 4 },
+		input: { guild_id: '9', event_id: '1', status: 2 },
 		method: 'PATCH',
 		path: 'guilds/9/scheduled-events/1',
-		body: { status: 4 },
-		response: { ...scheduledEvent, status: 4 },
+		body: { status: 2 },
+		response: { ...scheduledEvent, status: 2 },
 	},
 	{
 		op: 'scheduledEvents.delete',
@@ -784,6 +784,24 @@ const cases: Case[] = [
 		method: 'DELETE',
 		path: 'guilds/9/scheduled-events/1',
 		expected: { success: true },
+	},
+	{
+		op: 'scheduledEvents.end',
+		run: ScheduledEvents.end as Case['run'],
+		input: { guild_id: '9', event_id: '1' },
+		method: 'PATCH',
+		path: 'guilds/9/scheduled-events/1',
+		body: { status: 3 },
+		response: { ...scheduledEvent, status: 3 },
+	},
+	{
+		op: 'scheduledEvents.cancel',
+		run: ScheduledEvents.cancel as Case['run'],
+		input: { guild_id: '9', event_id: '1' },
+		method: 'PATCH',
+		path: 'guilds/9/scheduled-events/1',
+		body: { status: 4 },
+		response: { ...scheduledEvent, status: 4 },
 	},
 	{
 		op: 'invites.create',
@@ -1047,6 +1065,164 @@ describe('message safety defaults', () => {
 			'completed',
 		);
 		expect(JSON.stringify(log.mock.calls)).not.toContain('secret plans');
+	});
+});
+
+describe('risk levels', () => {
+	const meta = discord().endpointMeta as Record<
+		string,
+		{ riskLevel: string; irreversible?: boolean }
+	>;
+
+	it('sending a message, reply, poll or forum post is destructive but not irreversible', () => {
+		for (const op of [
+			'messages.send',
+			'messages.reply',
+			'polls.send',
+			'threads.createForumPost',
+		]) {
+			expect(meta[op]).toMatchObject({ riskLevel: 'destructive' });
+			expect(meta[op]?.irreversible).toBeUndefined();
+		}
+		expect(meta['messages.edit']?.riskLevel).toBe('write');
+	});
+
+	it('ending or cancelling an event is destructive and irreversible; ordinary edits are write', () => {
+		for (const op of ['scheduledEvents.end', 'scheduledEvents.cancel']) {
+			expect(meta[op]).toMatchObject({
+				riskLevel: 'destructive',
+				irreversible: true,
+			});
+		}
+		expect(meta['scheduledEvents.modify']?.riskLevel).toBe('write');
+	});
+});
+
+describe('scheduledEvents.modify', () => {
+	const originalFetch = globalThis.fetch;
+	let fetched = 0;
+	beforeEach(() => {
+		fetched = 0;
+		globalThis.fetch = (async () => {
+			fetched++;
+			return new Response(JSON.stringify(scheduledEvent), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			});
+		}) as typeof fetch;
+	});
+	afterEach(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	it('refuses status 3 and 4 and points at scheduledEvents.end / cancel', async () => {
+		for (const status of [3, 4]) {
+			const error = await ScheduledEvents.modify(ctxFor('t'), {
+				guild_id: '9',
+				event_id: '1',
+				status,
+			} as never).catch((e: unknown) => e);
+			expect(error).toMatchObject({ code: 'status_needs_own_operation' });
+			expect((error as Error).message).toContain('scheduledEvents.end');
+		}
+		expect(fetched).toBe(0);
+		expect(
+			DiscordEndpointInputSchemas.scheduledEventsModify.safeParse({
+				guild_id: '9',
+				event_id: '1',
+				status: 3,
+			}).success,
+		).toBe(false);
+	});
+
+	it('allows turning an event external with channel_id: null', () => {
+		expect(
+			DiscordEndpointInputSchemas.scheduledEventsModify.safeParse({
+				guild_id: '9',
+				event_id: '1',
+				entity_type: 3,
+				channel_id: null,
+				entity_metadata: { location: 'corsair.dev/live' },
+				scheduled_end_time: '2026-12-10T20:00:00Z',
+			}).success,
+		).toBe(true);
+	});
+});
+
+describe('channels.modify forum tags', () => {
+	const originalFetch = globalThis.fetch;
+	let sent: Record<string, unknown> | undefined;
+	beforeEach(() => {
+		globalThis.fetch = (async (_url: string | URL, init?: RequestInit) => {
+			sent = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+			return new Response(JSON.stringify(textChannel), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			});
+		}) as typeof fetch;
+	});
+	afterEach(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	it('keeps tag ids, so renaming a tag updates it instead of replacing it', async () => {
+		const input = {
+			channel_id: '15',
+			available_tags: [
+				{ id: '111', name: 'bug (renamed)', moderated: false },
+				{ name: 'new tag' },
+			],
+		};
+		expect(
+			DiscordEndpointInputSchemas.channelsModify.parse(input)
+				.available_tags?.[0],
+		).toMatchObject({ id: '111' });
+		await Channels.modify(ctxFor('t'), input);
+		expect(sent?.available_tags).toEqual(input.available_tags);
+	});
+
+	it('create still takes tags without ids', () => {
+		const parsed = DiscordEndpointInputSchemas.channelsCreate.parse({
+			guild_id: '9',
+			name: 'ideas',
+			type: 15,
+			available_tags: [{ id: '111', name: 'bug' }],
+		});
+		expect(parsed.available_tags?.[0]).toEqual({ name: 'bug' });
+	});
+});
+
+describe('messages.bulkDelete local cleanup', () => {
+	const originalFetch = globalThis.fetch;
+	afterEach(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	it('removes every other local row when one fails, and still returns success', async () => {
+		globalThis.fetch = (async () =>
+			new Response(null, { status: 204 })) as typeof fetch;
+		const deleted: string[] = [];
+		const ctx = {
+			key: 't',
+			db: {
+				messages: {
+					deleteByEntityId: async (id: string) => {
+						if (id === '2') throw new Error('row locked');
+						deleted.push(id);
+					},
+				},
+			},
+			$getAccountId: async () => 'acct',
+			database: undefined,
+		} as never;
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		const result = await Messages.bulkDelete(ctx, {
+			channel_id: '10',
+			messages: ['1', '2', '3'],
+		});
+		expect(result).toEqual({ success: true });
+		expect(deleted).toEqual(['1', '3']);
+		warn.mockRestore();
 	});
 });
 

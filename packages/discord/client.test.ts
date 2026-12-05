@@ -2,6 +2,7 @@ import { ReconnectRequiredError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import {
 	DISCORD_MANAGED_REQUEST_PATH,
+	DISCORD_MANAGED_TIMEOUT_MS,
 	DiscordAPIError,
 	discordPath,
 	discordRetryAfterMs,
@@ -454,6 +455,107 @@ describe('Discord client', () => {
 			await expect(
 				makeDiscordRequest('users/@me/guilds', managedKey),
 			).rejects.toMatchObject({ code: 'hub_invalid_response' });
+		});
+
+		it('prefers the Discord body retry_after over Hub retryAfter on the error', async () => {
+			replies.push(() =>
+				json(200, {
+					status: 429,
+					body: { message: 'slow down', retry_after: 64.57, global: false },
+					retryAfter: 65,
+				}),
+			);
+			const error = await makeDiscordRequest(
+				'channels/1/messages',
+				managedKey,
+				{
+					method: 'POST',
+					body: { content: 'x' },
+				},
+			).catch((e: unknown) => e);
+			expect((error as ApiError).retryAfter).toBe(64570);
+			expect(discordRetryAfterMs(error)).toBe(64570);
+		});
+
+		it('gives Hub-key guidance for a Hub 401 and bot-token guidance for a Discord 401', async () => {
+			const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+			replies.push(() => json(401, { error: 'Invalid project API key' }));
+			const hubError = await makeDiscordRequest(
+				'users/@me/guilds',
+				managedKey,
+			).catch((e: unknown) => e);
+			replies.push(() =>
+				json(200, {
+					status: 401,
+					body: { message: '401: Unauthorized', code: 0 },
+				}),
+			);
+			const discordError = await makeDiscordRequest(
+				'users/@me/guilds',
+				managedKey,
+			).catch((e: unknown) => e);
+			const context = { operation: 'guilds.list' } as never;
+			expect(errorHandlers.AUTH_ERROR.match(hubError as Error)).toBe(true);
+			expect(errorHandlers.AUTH_ERROR.match(discordError as Error)).toBe(true);
+			await errorHandlers.AUTH_ERROR.handler(hubError as Error, context);
+			await errorHandlers.AUTH_ERROR.handler(discordError as Error, context);
+			expect(warn.mock.calls[0]?.[0]).toContain('hub.projectApiKey');
+			expect(warn.mock.calls[1]?.[0]).toContain('bot token');
+			warn.mockRestore();
+		});
+
+		describe('deadline', () => {
+			beforeEach(() => jest.useFakeTimers());
+			afterEach(() => jest.useRealTimers());
+
+			it('gives up on a Hub that never answers, and does not send a write again', async () => {
+				globalThis.fetch = ((_url: string | URL, init?: RequestInit) => {
+					calls.push({
+						url: String(_url),
+						method: 'POST',
+						headers: {},
+						body: undefined,
+					});
+					return new Promise<Response>((_resolve, reject) => {
+						init?.signal?.addEventListener('abort', () =>
+							reject(new DOMException('aborted', 'AbortError')),
+						);
+					});
+				}) as typeof fetch;
+				const pending = makeDiscordRequest('channels/1/messages', managedKey, {
+					method: 'POST',
+					body: { content: 'x' },
+				}).catch((e: unknown) => e);
+				await jest.advanceTimersByTimeAsync(DISCORD_MANAGED_TIMEOUT_MS + 1);
+				const error = await pending;
+				expect(error).toMatchObject({ code: 'hub_timeout' });
+				expect((error as Error).message).toContain(
+					'check before sending it again',
+				);
+				expect(calls).toHaveLength(1);
+			});
+
+			it('also covers a Hub that answers but never finishes the body', async () => {
+				let aborted = false;
+				globalThis.fetch = (async (_url: string | URL, init?: RequestInit) => {
+					init?.signal?.addEventListener('abort', () => {
+						aborted = true;
+					});
+					// Headers arrive; the body never ends.
+					return new Response(new ReadableStream({ start() {} }), {
+						status: 200,
+					});
+				}) as typeof fetch;
+				const pending = makeDiscordRequest(
+					'users/@me/guilds',
+					managedKey,
+				).catch((e: unknown) => e);
+				await jest.advanceTimersByTimeAsync(DISCORD_MANAGED_TIMEOUT_MS + 1);
+				const error = await pending;
+				expect(error).toMatchObject({ code: 'hub_timeout' });
+				expect((error as Error).message).toContain('Try again');
+				expect(aborted).toBe(true);
+			});
 		});
 
 		it('refuses multipart uploads in managed mode', async () => {

@@ -35,12 +35,17 @@ export const errorHandlers = {
 			};
 		},
 	},
-	/** 401: the bot token is wrong or was reset. */
+	/**
+	 * 401 from Discord: the bot token is wrong or was reset. 401 from Hub
+	 * (managed mode): Hub did not accept the Corsair project key.
+	 */
 	AUTH_ERROR: {
 		match: (error) => statusOf(error) === 401,
-		handler: async (_error, context) => {
+		handler: async (error, context) => {
 			console.warn(
-				`[DISCORD:${context.operation}] Authentication failed: check the bot token, or reconnect Discord`,
+				error instanceof DiscordAPIError && error.code === 'hub_refused'
+					? `[DISCORD:${context.operation}] Corsair Hub refused the project key: check hub.projectApiKey (and hub.apiUrl) in createCorsair()`
+					: `[DISCORD:${context.operation}] Authentication failed: check the bot token, or reconnect Discord`,
 			);
 			return { maxRetries: 0 };
 		},

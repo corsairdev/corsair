@@ -408,6 +408,45 @@ function discordReason(body: unknown): string | undefined {
 	return message.replace(/\s+/g, ' ').trim().slice(0, 300);
 }
 
+/**
+ * How long a managed call may take, Hub's answer and its body included.
+ * Discord itself answers in well under a second; past this Hub or the
+ * network is stuck.
+ */
+export const DISCORD_MANAGED_TIMEOUT_MS = 30_000;
+
+/**
+ * Runs the Hub round trip under one deadline (the request and reading the
+ * answer). A timed-out call is never sent again: a write may already have
+ * reached Discord.
+ */
+async function withHubDeadline<T>(
+	method: DiscordHttpMethod,
+	run: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+	const controller = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const deadline = new Promise<never>((_resolve, reject) => {
+		timer = setTimeout(() => {
+			controller.abort();
+			const seconds = Math.round(DISCORD_MANAGED_TIMEOUT_MS / 1000);
+			reject(
+				new DiscordAPIError(
+					method === 'GET'
+						? `Corsair Hub did not answer the Discord call within ${seconds} seconds. Try again.`
+						: `Corsair Hub did not answer the Discord call within ${seconds} seconds. It may still have reached Discord, so check before sending it again.`,
+					'hub_timeout',
+				),
+			);
+		}, DISCORD_MANAGED_TIMEOUT_MS);
+	});
+	try {
+		return await Promise.race([run(controller.signal), deadline]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 async function sendThroughHub<T>(
 	managed: DiscordManagedCredentials,
 	path: string,
@@ -431,12 +470,18 @@ async function sendThroughHub<T>(
 	};
 
 	const apiUrl = managed.hub.apiUrl.replace(/\/+$/, '');
-	const response = await fetch(`${apiUrl}${DISCORD_MANAGED_REQUEST_PATH}`, {
-		method: 'POST',
-		headers: hubHeaders(managed.hub),
-		body: JSON.stringify(proxyRequest),
-	});
-	const payload = await readHubJson(response);
+	const { response, payload } = await withHubDeadline(
+		method,
+		async (signal) => {
+			const answer = await fetch(`${apiUrl}${DISCORD_MANAGED_REQUEST_PATH}`, {
+				method: 'POST',
+				headers: hubHeaders(managed.hub),
+				body: JSON.stringify(proxyRequest),
+				signal,
+			});
+			return { response: answer, payload: await readHubJson(answer) };
+		},
+	);
 	if (response.status !== 200) {
 		throwHubRefusal(payload, response.status);
 	}
@@ -454,7 +499,9 @@ async function sendThroughHub<T>(
 		const url = `${DISCORD_API_BASE}/${path}`;
 		const statusText = STATUS_TEXT[status] ?? '';
 		const reason = discordReason(discordBody);
-		const retrySeconds = retryAfter ?? readRetryAfterSeconds(discordBody);
+		// Discord's body retry_after (seconds, with decimals) first, as with
+		// your own bot; Hub's retryAfter when the body has none.
+		const retrySeconds = readRetryAfterSeconds(discordBody) ?? retryAfter;
 		throw new ApiError(
 			{
 				method,

@@ -149,12 +149,14 @@ export const bulkDelete: DiscordEndpoints['messagesBulkDelete'] = async (
 		{ method: 'POST', body: { messages: input.messages } },
 	);
 	if (ctx.db.messages) {
-		try {
-			for (const id of input.messages) {
+		// Discord already deleted them all; one stale local row must not keep
+		// the rest, or fail the call.
+		for (const id of input.messages) {
+			try {
 				await ctx.db.messages.deleteByEntityId(id);
+			} catch (error) {
+				console.warn('Failed to delete message from database:', error);
 			}
-		} catch (error) {
-			console.warn('Failed to delete messages from database:', error);
 		}
 	}
 	await logEventFromContext(

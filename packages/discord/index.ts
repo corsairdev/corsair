@@ -165,6 +165,8 @@ export type DiscordEndpoints = {
 	scheduledEventsCreate: DiscordEndpoint<'scheduledEventsCreate'>;
 	scheduledEventsModify: DiscordEndpoint<'scheduledEventsModify'>;
 	scheduledEventsDelete: DiscordEndpoint<'scheduledEventsDelete'>;
+	scheduledEventsEnd: DiscordEndpoint<'scheduledEventsEnd'>;
+	scheduledEventsCancel: DiscordEndpoint<'scheduledEventsCancel'>;
 	invitesCreate: DiscordEndpoint<'invitesCreate'>;
 	invitesList: DiscordEndpoint<'invitesList'>;
 	emojisList: DiscordEndpoint<'emojisList'>;
@@ -267,6 +269,8 @@ const discordEndpointsNested = {
 		create: ScheduledEvents.create,
 		modify: ScheduledEvents.modify,
 		delete: ScheduledEvents.del,
+		end: ScheduledEvents.end,
+		cancel: ScheduledEvents.cancel,
 	},
 	invites: {
 		create: Invites.create,
@@ -496,6 +500,14 @@ export const discordEndpointSchemas = {
 		input: DiscordEndpointInputSchemas.scheduledEventsDelete,
 		output: DiscordEndpointOutputSchemas.scheduledEventsDelete,
 	},
+	'scheduledEvents.end': {
+		input: DiscordEndpointInputSchemas.scheduledEventsEnd,
+		output: DiscordEndpointOutputSchemas.scheduledEventsEnd,
+	},
+	'scheduledEvents.cancel': {
+		input: DiscordEndpointInputSchemas.scheduledEventsCancel,
+		output: DiscordEndpointOutputSchemas.scheduledEventsCancel,
+	},
 	'invites.create': {
 		input: DiscordEndpointInputSchemas.invitesCreate,
 		output: DiscordEndpointOutputSchemas.invitesCreate,
@@ -560,12 +572,12 @@ const defaultAuthType: AuthTypes = 'api_key' as const;
  */
 const discordEndpointMeta = {
 	'messages.send': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Send a message to a channel. Text is capped at 2000 characters and mentions ping nobody unless allowed_mentions says so. Needs SEND_MESSAGES (SEND_MESSAGES_IN_THREADS in a thread)',
 	},
 	'messages.reply': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Reply to a message. By default pings only the author replied to. Needs SEND_MESSAGES and READ_MESSAGE_HISTORY',
 	},
@@ -621,7 +633,7 @@ const discordEndpointMeta = {
 		description: 'Unpin a message. Needs PIN_MESSAGES',
 	},
 	'polls.send': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Post a poll: a question with up to 10 answers, open for up to 32 days. Needs SEND_MESSAGES and SEND_POLLS',
 	},
@@ -647,7 +659,7 @@ const discordEndpointMeta = {
 			'Start a thread from an existing message. Needs CREATE_PUBLIC_THREADS',
 	},
 	'threads.createForumPost': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a post in a forum or media channel: a thread with its first message and tags. Needs SEND_MESSAGES',
 	},
@@ -657,17 +669,18 @@ const discordEndpointMeta = {
 	},
 	'threads.leave': {
 		riskLevel: 'write',
-		description: 'Remove the bot from a thread',
+		description:
+			'Remove the bot from a thread. The thread must not be archived',
 	},
 	'threads.addMember': {
 		riskLevel: 'write',
 		description:
-			'Add a member to a thread. Needs SEND_MESSAGES_IN_THREADS in the thread',
+			'Add a member to a thread. The thread must not be archived. Needs SEND_MESSAGES_IN_THREADS in the thread',
 	},
 	'threads.removeMember': {
 		riskLevel: 'write',
 		description:
-			'Remove a member from a thread. Needs MANAGE_THREADS, or being the creator of a private thread',
+			'Remove a member from a thread. The thread must not be archived. Needs MANAGE_THREADS, or being the creator of a private thread',
 	},
 	'threads.listMembers': {
 		riskLevel: 'read',
@@ -812,13 +825,25 @@ const discordEndpointMeta = {
 	'scheduledEvents.modify': {
 		riskLevel: 'write',
 		description:
-			"Change, start, end or cancel a scheduled event. Needs MANAGE_EVENTS, or CREATE_EVENTS for the bot's own events",
+			"Change a scheduled event's name, time, place or description, or start it (status 2). Ending or cancelling is scheduledEvents.end / scheduledEvents.cancel. Needs MANAGE_EVENTS, or CREATE_EVENTS for the bot's own events",
 	},
 	'scheduledEvents.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			"Delete a scheduled event. Needs MANAGE_EVENTS, or CREATE_EVENTS for the bot's own events",
+	},
+	'scheduledEvents.end': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"End an active event now (status 3, completed); it can't be restarted. Needs MANAGE_EVENTS, or CREATE_EVENTS for the bot's own events",
+	},
+	'scheduledEvents.cancel': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Cancel an event that hasn't started (status 4, canceled); it can't be brought back. Needs MANAGE_EVENTS, or CREATE_EVENTS for the bot's own events",
 	},
 	'invites.create': {
 		riskLevel: 'write',
@@ -841,7 +866,7 @@ const discordEndpointMeta = {
 	'auditLog.list': {
 		riskLevel: 'read',
 		description:
-			"Read a server's audit log, newest first (filter by user or action type; page with before/after, limit up to 100). Needs VIEW_AUDIT_LOG",
+			"Read a server's audit log, filtered by user or action type (limit up to 100). With no cursor or with before (an entry id) entries come newest first; with after they come oldest first. Needs VIEW_AUDIT_LOG",
 	},
 } satisfies RequiredPluginEndpointMeta<typeof discordEndpointsNested>;
 
@@ -985,7 +1010,7 @@ export type {
 	DiscordManagedProxyRequest,
 	DiscordRequestOptions,
 } from './client';
-export { DiscordAPIError } from './client';
+export { DiscordAPIError, discordRetryAfterMs } from './client';
 export type {
 	Attachment,
 	AuditLog,
@@ -1051,8 +1076,10 @@ export type {
 	RolesListInput,
 	RolesModifyInput,
 	ScheduledEvent,
+	ScheduledEventsCancelInput,
 	ScheduledEventsCreateInput,
 	ScheduledEventsDeleteInput,
+	ScheduledEventsEndInput,
 	ScheduledEventsGetInput,
 	ScheduledEventsListInput,
 	ScheduledEventsModifyInput,

@@ -833,6 +833,20 @@ const ForumTagInputSchema = z.object({
 	emoji_name: z.string().nullable().optional(),
 });
 
+/**
+ * On modify, `available_tags` replaces the whole list. A tag sent with its
+ * `id` (from channels.get) is updated in place, so posts keep it; one sent
+ * without an id is created as a new tag, and any tag left out is removed.
+ */
+const ForumTagModifySchema = ForumTagInputSchema.extend({
+	id: z
+		.string()
+		.optional()
+		.describe(
+			'Id of an existing tag to keep or rename; leave out for a new tag',
+		),
+});
+
 export const ChannelsCreateInputSchema = z.object({
 	guild_id: z.string(),
 	name: z.string().min(1).max(100),
@@ -869,7 +883,13 @@ export const ChannelsModifyInputSchema = z.object({
 		.nullable()
 		.optional(),
 	default_auto_archive_duration: z.number().int().nullable().optional(),
-	available_tags: z.array(ForumTagInputSchema).max(20).optional(),
+	available_tags: z
+		.array(ForumTagModifySchema)
+		.max(20)
+		.optional()
+		.describe(
+			'Replaces the whole tag list: send every tag to keep, with its id; tags left out are removed',
+		),
 	flags: z.number().int().optional(),
 });
 export type ChannelsModifyInput = z.infer<typeof ChannelsModifyInputSchema>;
@@ -1130,21 +1150,38 @@ export const ScheduledEventsModifyInputSchema = z.object({
 	scheduled_start_time: z.string().optional(),
 	scheduled_end_time: z.string().optional(),
 	entity_type: EntityTypeSchema.optional(),
-	channel_id: z.string().nullable().optional(),
+	channel_id: z
+		.string()
+		.nullable()
+		.optional()
+		.describe(
+			'Stage or voice channel. To turn the event into an external one (entity_type 3), send channel_id: null together with entity_metadata.location and scheduled_end_time',
+		),
 	entity_metadata: z
 		.object({ location: z.string().min(1).max(100) })
 		.nullable()
-		.optional(),
+		.optional()
+		.describe('Where an external event happens'),
 	status: z
-		.union([z.literal(2), z.literal(3), z.literal(4)])
+		.literal(2)
 		.optional()
 		.describe(
-			'2 start a scheduled event, 3 end an active one, 4 cancel a scheduled one',
+			'2 starts a scheduled event now. To end or cancel an event use scheduledEvents.end or scheduledEvents.cancel',
 		),
 });
 export type ScheduledEventsModifyInput = z.infer<
 	typeof ScheduledEventsModifyInputSchema
 >;
+
+/** Ends an active event (status 3) or cancels a scheduled one (status 4). */
+export const ScheduledEventsFinishInputSchema = z.object({
+	guild_id: z.string(),
+	event_id: z.string(),
+});
+export type ScheduledEventsEndInput = z.infer<
+	typeof ScheduledEventsFinishInputSchema
+>;
+export type ScheduledEventsCancelInput = ScheduledEventsEndInput;
 
 export const ScheduledEventsDeleteInputSchema = z.object({
 	guild_id: z.string(),
@@ -1278,8 +1315,16 @@ export const AuditLogListInputSchema = z.object({
 		.int()
 		.optional()
 		.describe('Audit log event type, e.g. 72 message delete, 22 ban add'),
-	before: z.string().optional().describe('Entry id: entries older than this'),
-	after: z.string().optional().describe('Entry id: entries newer than this'),
+	before: z
+		.string()
+		.optional()
+		.describe(
+			'Entry id: entries older than this, newest first (also the order with no cursor)',
+		),
+	after: z
+		.string()
+		.optional()
+		.describe('Entry id: entries newer than this, oldest first'),
 	limit: z.number().int().min(1).max(100).optional(),
 });
 export type AuditLogListInput = z.infer<typeof AuditLogListInputSchema>;
@@ -1383,6 +1428,8 @@ export const DiscordEndpointInputSchemas = {
 	scheduledEventsCreate: ScheduledEventsCreateInputSchema,
 	scheduledEventsModify: ScheduledEventsModifyInputSchema,
 	scheduledEventsDelete: ScheduledEventsDeleteInputSchema,
+	scheduledEventsEnd: ScheduledEventsFinishInputSchema,
+	scheduledEventsCancel: ScheduledEventsFinishInputSchema,
 	invitesCreate: InvitesCreateInputSchema,
 	invitesList: InvitesListInputSchema,
 	emojisList: GuildAssetsListInputSchema,
@@ -1450,6 +1497,8 @@ export const DiscordEndpointOutputSchemas = {
 	scheduledEventsCreate: ScheduledEventSchema,
 	scheduledEventsModify: ScheduledEventSchema,
 	scheduledEventsDelete: SuccessResponseSchema,
+	scheduledEventsEnd: ScheduledEventSchema,
+	scheduledEventsCancel: ScheduledEventSchema,
 	invitesCreate: InviteSchema,
 	invitesList: z.array(InviteSchema),
 	emojisList: z.array(EmojiSchema),

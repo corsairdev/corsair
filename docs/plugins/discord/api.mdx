@@ -14,7 +14,7 @@ description: "API reference for the Discord plugin in Corsair: every `discord.ap
 
 `auditLog.list`
 
-Read a server's audit log, newest first (filter by user or action type; page with before/after, limit up to 100). Needs VIEW_AUDIT_LOG
+Read a server's audit log, filtered by user or action type (limit up to 100). With no cursor or with before (an entry id) entries come newest first; with after they come oldest first. Needs VIEW_AUDIT_LOG
 
 **Risk:** `read`
 
@@ -29,8 +29,8 @@ await corsair.discord.api.auditLog.list({});
 | `guild_id` | `string` | Yes | — |
 | `user_id` | `string` | No | Entries by this user |
 | `action_type` | `number` | No | Audit log event type, e.g. 72 message delete, 22 ban add |
-| `before` | `string` | No | Entry id: entries older than this |
-| `after` | `string` | No | Entry id: entries newer than this |
+| `before` | `string` | No | Entry id: entries older than this, newest first (also the order with no cursor) |
+| `after` | `string` | No | Entry id: entries newer than this, oldest first |
 | `limit` | `number` | No | — |
 
 
@@ -785,7 +785,7 @@ await corsair.discord.api.channels.modify({});
 | `parent_id` | `string \| null` | No | — |
 | `permission_overwrites` | `object[] \| null` | No | — |
 | `default_auto_archive_duration` | `number \| null` | No | — |
-| `available_tags` | `object[]` | No | — |
+| `available_tags` | `object[]` | No | Replaces the whole tag list: send every tag to keep, with its id; tags left out are removed |
 | `flags` | `number` | No | — |
 
 <AccordionGroup>
@@ -808,7 +808,8 @@ await corsair.discord.api.channels.modify({});
   name: string,
   moderated?: boolean,
   emoji_id?: string | null,
-  emoji_name?: string | null
+  emoji_name?: string | null,
+  id?: string
 }[]
 ```
 </Accordion>
@@ -4280,7 +4281,7 @@ await corsair.discord.api.messages.pin({});
 
 Reply to a message. By default pings only the author replied to. Needs SEND_MESSAGES and READ_MESSAGE_HISTORY
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.discord.api.messages.reply({});
@@ -5476,7 +5477,7 @@ await corsair.discord.api.messages.search({});
 
 Send a message to a channel. Text is capped at 2000 characters and mentions ping nobody unless allowed_mentions says so. Needs SEND_MESSAGES (SEND_MESSAGES_IN_THREADS in a thread)
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.discord.api.messages.send({});
@@ -6684,7 +6685,7 @@ await corsair.discord.api.polls.listVoters({});
 
 Post a poll: a question with up to 10 answers, open for up to 32 days. Needs SEND_MESSAGES and SEND_POLLS
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.discord.api.polls.send({});
@@ -7573,6 +7574,85 @@ await corsair.discord.api.roles.modify({});
 
 ## Scheduled Events
 
+### cancel
+
+`scheduledEvents.cancel`
+
+Cancel an event that hasn't started (status 4, canceled); it can't be brought back. Needs MANAGE_EVENTS, or CREATE_EVENTS for the bot's own events
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.discord.api.scheduledEvents.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `guild_id` | `string` | Yes | — |
+| `channel_id` | `string \| null` | Yes | — |
+| `creator_id` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `scheduled_start_time` | `string` | Yes | — |
+| `scheduled_end_time` | `string \| null` | Yes | — |
+| `privacy_level` | `number` | Yes | — |
+| `status` | `number` | Yes | — |
+| `entity_type` | `number` | Yes | — |
+| `entity_id` | `string \| null` | Yes | — |
+| `entity_metadata` | `object \| null` | No | — |
+| `creator` | `object` | No | — |
+| `user_count` | `number` | No | — |
+| `image` | `string \| null` | No | — |
+| `recurrence_rule` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity_metadata full type">
+
+```ts
+{
+  location?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  discriminator: string,
+  global_name: string | null,
+  avatar: string | null,
+  bot?: boolean,
+  system?: boolean,
+  email?: string | null,
+  verified?: boolean,
+  locale?: string,
+  premium_type?: number,
+  public_flags?: number,
+  flags?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### create
 
 `scheduledEvents.create`
@@ -7696,6 +7776,85 @@ await corsair.discord.api.scheduledEvents.delete({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `true` | Yes | — |
+
+
+
+---
+
+### end
+
+`scheduledEvents.end`
+
+End an active event now (status 3, completed); it can't be restarted. Needs MANAGE_EVENTS, or CREATE_EVENTS for the bot's own events
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.discord.api.scheduledEvents.end({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `guild_id` | `string` | Yes | — |
+| `channel_id` | `string \| null` | Yes | — |
+| `creator_id` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `scheduled_start_time` | `string` | Yes | — |
+| `scheduled_end_time` | `string \| null` | Yes | — |
+| `privacy_level` | `number` | Yes | — |
+| `status` | `number` | Yes | — |
+| `entity_type` | `number` | Yes | — |
+| `entity_id` | `string \| null` | Yes | — |
+| `entity_metadata` | `object \| null` | No | — |
+| `creator` | `object` | No | — |
+| `user_count` | `number` | No | — |
+| `image` | `string \| null` | No | — |
+| `recurrence_rule` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity_metadata full type">
+
+```ts
+{
+  location?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```ts
+{
+  id: string,
+  username: string,
+  discriminator: string,
+  global_name: string | null,
+  avatar: string | null,
+  bot?: boolean,
+  system?: boolean,
+  email?: string | null,
+  verified?: boolean,
+  locale?: string,
+  premium_type?: number,
+  public_flags?: number,
+  flags?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -7854,7 +8013,7 @@ await corsair.discord.api.scheduledEvents.list({});
 
 `scheduledEvents.modify`
 
-Change, start, end or cancel a scheduled event. Needs MANAGE_EVENTS, or CREATE_EVENTS for the bot's own events
+Change a scheduled event's name, time, place or description, or start it (status 2). Ending or cancelling is scheduledEvents.end / scheduledEvents.cancel. Needs MANAGE_EVENTS, or CREATE_EVENTS for the bot's own events
 
 **Risk:** `write`
 
@@ -7873,9 +8032,9 @@ await corsair.discord.api.scheduledEvents.modify({});
 | `scheduled_start_time` | `string` | No | — |
 | `scheduled_end_time` | `string` | No | — |
 | `entity_type` | `1 \| 2 \| 3` | No | 1 stage channel, 2 voice channel, 3 external (somewhere else; needs entity_metadata.location and scheduled_end_time) |
-| `channel_id` | `string \| null` | No | — |
-| `entity_metadata` | `object \| null` | No | — |
-| `status` | `2 \| 3 \| 4` | No | 2 start a scheduled event, 3 end an active one, 4 cancel a scheduled one |
+| `channel_id` | `string \| null` | No | Stage or voice channel. To turn the event into an external one (entity_type 3), send channel_id: null together with entity_metadata.location and scheduled_end_time |
+| `entity_metadata` | `object \| null` | No | Where an external event happens |
+| `status` | `2` | No | 2 starts a scheduled event now. To end or cancel an event use scheduledEvents.end or scheduledEvents.cancel |
 
 <AccordionGroup>
 <Accordion title="entity_metadata full type">
@@ -8016,7 +8175,7 @@ await corsair.discord.api.stickers.list({});
 
 `threads.addMember`
 
-Add a member to a thread. Needs SEND_MESSAGES_IN_THREADS in the thread
+Add a member to a thread. The thread must not be archived. Needs SEND_MESSAGES_IN_THREADS in the thread
 
 **Risk:** `write`
 
@@ -8185,7 +8344,7 @@ await corsair.discord.api.threads.create({});
 
 Create a post in a forum or media channel: a thread with its first message and tags. Needs SEND_MESSAGES
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.discord.api.threads.createForumPost({});
@@ -8990,7 +9149,7 @@ await corsair.discord.api.threads.join({});
 
 `threads.leave`
 
-Remove the bot from a thread
+Remove the bot from a thread. The thread must not be archived
 
 **Risk:** `write`
 
@@ -9699,7 +9858,7 @@ await corsair.discord.api.threads.modify({});
 
 `threads.removeMember`
 
-Remove a member from a thread. Needs MANAGE_THREADS, or being the creator of a private thread
+Remove a member from a thread. The thread must not be archived. Needs MANAGE_THREADS, or being the creator of a private thread
 
 **Risk:** `write`
 

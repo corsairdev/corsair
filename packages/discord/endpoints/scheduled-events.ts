@@ -1,10 +1,14 @@
 import { logEventFromContext } from 'corsair/core';
-import { discordPath, makeDiscordRequest } from '../client';
+import { DiscordAPIError, discordPath, makeDiscordRequest } from '../client';
 import type { DiscordEndpoints } from '../index';
 import type { DiscordEndpointOutputs } from './types';
 
 /** GUILD_ONLY, the only privacy level Discord has. */
 const GUILD_ONLY = 2;
+
+/** https://discord.com/developers/docs/resources/guild-scheduled-event#guild-scheduled-event-object-guild-scheduled-event-status */
+const COMPLETED = 3;
+const CANCELED = 4;
 
 export const list: DiscordEndpoints['scheduledEventsList'] = async (
 	ctx,
@@ -67,6 +71,17 @@ export const modify: DiscordEndpoints['scheduledEventsModify'] = async (
 	input,
 ) => {
 	const { guild_id, event_id, ...body } = input;
+	// Ending or cancelling can't be undone, so it is its own (destructive)
+	// operation; modify only changes details or starts an event.
+	const status: unknown = (body as { status?: unknown }).status;
+	if (status !== undefined && status !== 2) {
+		throw new DiscordAPIError(
+			status === COMPLETED || status === CANCELED
+				? 'Ending or cancelling an event cannot be undone, so modify does not do it: use scheduledEvents.end (active event) or scheduledEvents.cancel (scheduled event).'
+				: 'modify only takes status 2 (start the event); use scheduledEvents.end or scheduledEvents.cancel to finish one.',
+			'status_needs_own_operation',
+		);
+	}
 	const result = await makeDiscordRequest<
 		DiscordEndpointOutputs['scheduledEventsModify']
 	>(discordPath`guilds/${guild_id}/scheduled-events/${event_id}`, ctx.key, {
@@ -99,3 +114,26 @@ export const del: DiscordEndpoints['scheduledEventsDelete'] = async (
 	);
 	return { success: true as const };
 };
+
+async function finishEvent(
+	ctx: Parameters<DiscordEndpoints['scheduledEventsEnd']>[0],
+	input: { guild_id: string; event_id: string },
+	status: typeof COMPLETED | typeof CANCELED,
+	event: string,
+) {
+	const result = await makeDiscordRequest<
+		DiscordEndpointOutputs['scheduledEventsEnd']
+	>(
+		discordPath`guilds/${input.guild_id}/scheduled-events/${input.event_id}`,
+		ctx.key,
+		{ method: 'PATCH', body: { status } },
+	);
+	await logEventFromContext(ctx, event, { ...input }, 'completed');
+	return result;
+}
+
+export const end: DiscordEndpoints['scheduledEventsEnd'] = (ctx, input) =>
+	finishEvent(ctx, input, COMPLETED, 'discord.scheduledEvents.end');
+
+export const cancel: DiscordEndpoints['scheduledEventsCancel'] = (ctx, input) =>
+	finishEvent(ctx, input, CANCELED, 'discord.scheduledEvents.cancel');
