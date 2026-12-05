@@ -72,7 +72,53 @@ describe('messages acting as the user', () => {
 	it('fails instead of falling back to the bot when there is no user token', async () => {
 		await expect(
 			postMessage(ctxWith(null), { channel: 'D1', text: 'hi', as_user: true }),
-		).rejects.toThrow('Reconnect Slack to allow posting as you');
+		).rejects.toThrow('has no user token');
 		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it("never sends Slack's retired as_user field", async () => {
+		await postMessage(ctxWith('xoxp-user'), {
+			channel: 'D1',
+			text: 'hi',
+			as_user: true,
+		});
+		await deleteMessage(ctxWith('xoxp-user'), {
+			channel: 'D1',
+			ts: '1',
+			as_user: true,
+		});
+		for (const call of mockRequest.mock.calls) {
+			expect(JSON.stringify(call[1])).not.toContain('as_user');
+		}
+	});
+
+	it('says when a chosen key, not a missing sign-in, blocks acting as the user', async () => {
+		const ctx = {
+			key: 'xoxb-chosen',
+			keys: {
+				get_access_token: async () => 'xoxb-bot',
+				get_user_token: async () => 'xoxp-user',
+			},
+			db: {},
+		} as unknown as SlackContext;
+		await expect(
+			postMessage(ctx, { channel: 'D1', text: 'hi', as_user: true }),
+		).rejects.toThrow('key chosen by the caller');
+	});
+
+	it('says when the stored user token could not be read', async () => {
+		const ctx = {
+			key: 'xoxb-bot',
+			keys: {
+				get_access_token: async () => 'xoxb-bot',
+				get_user_token: async () => {
+					throw new Error('vault down');
+				},
+			},
+			db: {},
+		} as unknown as SlackContext;
+		await expect(
+			postMessage(ctx, { channel: 'D1', text: 'hi', as_user: true }),
+		).rejects.toThrow('could not be read');
 	});
 });

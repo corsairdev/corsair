@@ -1,16 +1,24 @@
 displayName: Slack
 description: Team messaging platform for channels, direct messages, files, and workplace collaboration.
 recommendedAuth: managed
+domain: slack.com
+docsUrl: https://docs.slack.dev/reference/methods
+overviewNote: |
+  The plugin covers 142 operations: every Slack Web API method a workspace token can call, apart from Enterprise Grid org administration (`admin.*`) and methods that only work inside a Slack app's own runtime (views, dialogs, workflow functions, assistant threads). The first 47 operations (channels, messages, users, user groups, files, reactions, stars) are hand-written. The rest are generated from [Slack's method reference](https://docs.slack.dev/reference/methods), take Slack's own argument names, and call one method each: `messages.schedule` calls `chat.scheduleMessage`, `reminders.add` calls `reminders.add`.
+
+  A Slack connection holds the workspace bot's token and, when the person approved it, their own user token. Methods Slack allows only for a person (reminders, Do Not Disturb, `files.search`, `messages.searchAll`) use the user token and fail with a clear error when the connection has none. Methods that take either token act as the Corsair bot for writes; pass `as_user: true` to act as the person, under their name. Reads use the person's token when there is one, so they see the person's DMs and private channels. Scheduled messages are listed and deleted only with the token that scheduled them, so pass the same `as_user` to `messages.schedule`, `messages.listScheduled` and `messages.deleteScheduled`. Slack retired reading reminders and stars through the API in 2023 (its Later tab replaced them), so the plugin can create a reminder but not list or delete one.
 examples:
   read:
     path: channels.list
     title: List channels
   write:
-    path: messages.post
-    title: Post a message
+    path: messages.schedule
+    title: Schedule a message as yourself
     args:
       channel: C01234567
+      post_at: 1893456000
       text: Hello from Corsair
+      as_user: true
 dbExample:
   entity: channels
   note: Search synced channels without hitting Slack's API.
