@@ -21,6 +21,8 @@ pnpm add @corsair-dev/discord
 | `emojis.list` | `discord.api.emojis.list` | `read` | List a server's custom emojis |
 | `guilds.get` | `discord.api.guilds.get` | `read` | Get info about a server |
 | `guilds.list` | `discord.api.guilds.list` | `read` | List the servers the bot is in (with Corsair's shared bot, only your own servers) |
+| `interactions.editOriginal` | `discord.api.interactions.editOriginal` | `write` | Replace the first reply to a slash command, button, select or modal: after a command, the "thinking" placeholder; after a button or select, the message it is on. Pass the interaction event's application_id and token; it works for 15 minutes. Mentions ping nobody unless allowed_mentions says so |
+| `interactions.followUp` | `discord.api.interactions.followUp` | `destructive` | Send another message in answer to a slash command, button, select or modal (flags 64: only the person who used it sees it). Pass the interaction event's application_id and token; it works for 15 minutes |
 | `invites.create` | `discord.api.invites.create` | `write` | Create an invite link to a channel (by default it expires in 24 hours with unlimited uses). Needs CREATE_INSTANT_INVITE |
 | `invites.list` | `discord.api.invites.list` | `read` | List a server's invites. Needs MANAGE_GUILD or VIEW_AUDIT_LOG |
 | `members.addRole` | `discord.api.members.addRole` | `write` | Give a member a role. Needs MANAGE_ROLES, and the role must be below the bot's highest role |

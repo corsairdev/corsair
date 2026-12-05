@@ -152,6 +152,11 @@ export type DiscordRequestOptions = {
 	 * managed route carries JSON, so a managed call with form data is refused.
 	 */
 	formData?: Record<string, unknown>;
+	/**
+	 * False for an interaction's own routes (webhooks/{app}/{token}/...): the
+	 * token in the path authorizes them, so no bot token is sent.
+	 */
+	auth?: boolean;
 };
 
 const MAX_RATE_LIMIT_RETRIES = 3;
@@ -253,7 +258,7 @@ async function sendDirect<T>(
 	path: string,
 	options: DiscordRequestOptions,
 ): Promise<T> {
-	const { method = 'GET', body, query, formData } = options;
+	const { method = 'GET', body, query, formData, auth = true } = options;
 	const config: OpenAPIConfig = {
 		BASE: DISCORD_API_BASE,
 		VERSION: '1.0.0',
@@ -262,7 +267,7 @@ async function sendDirect<T>(
 		HEADERS: {
 			// With form data, fetch sets the multipart boundary itself.
 			...(formData ? {} : { 'Content-Type': 'application/json' }),
-			Authorization: `Bot ${botToken}`,
+			...(auth ? { Authorization: `Bot ${botToken}` } : {}),
 		},
 	};
 	const sendsBody = method === 'POST' || method === 'PUT' || method === 'PATCH';

@@ -1,6 +1,7 @@
 import * as Channels from './channels';
 import * as GuildAssets from './guild-assets';
 import * as Guilds from './guilds';
+import * as Interactions from './interactions';
 import * as Invites from './invites';
 import * as Members from './members';
 import * as Messages from './messages';
@@ -14,6 +15,7 @@ export {
 	GuildAssets,
 	Channels,
 	Guilds,
+	Interactions,
 	Invites,
 	Members,
 	Messages,

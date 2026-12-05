@@ -1,9 +1,11 @@
 import { logEventFromContext } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { packDiscordManagedCredentials } from './client';
 import {
 	Channels,
 	GuildAssets,
 	Guilds,
+	Interactions,
 	Invites,
 	Members,
 	Messages,
@@ -259,7 +261,13 @@ type Case = {
 	body?: unknown;
 	response?: unknown;
 	expected?: unknown;
+	/** An interaction's own route: its token authorizes it, no bot token goes. */
+	noBotToken?: true;
 };
+
+// An interaction token, as Discord hands them out (URL-safe base64, long).
+const INTERACTION_TOKEN = `aW50ZXJhY3Rpb246MTU3ODUxNDU4MTkwMTI4MzQwODp${'Zm9v'.repeat(20)}`;
+const APP_ID = '1578514581901283408';
 
 const inAnHour = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 
@@ -853,6 +861,39 @@ const cases: Case[] = [
 		path: `channels/10/messages/20/reactions/${encodeURIComponent('👍')}/@me`,
 		expected: { success: true },
 	},
+	{
+		op: 'interactions.editOriginal',
+		run: Interactions.editOriginal as Case['run'],
+		input: {
+			application_id: APP_ID,
+			token: INTERACTION_TOKEN,
+			content: 'Done',
+		},
+		method: 'PATCH',
+		path: `webhooks/${APP_ID}/${INTERACTION_TOKEN}/messages/@original`,
+		body: { content: 'Done', allowed_mentions: { parse: [] } },
+		response: message,
+		noBotToken: true,
+	},
+	{
+		op: 'interactions.followUp',
+		run: Interactions.followUp as Case['run'],
+		input: {
+			application_id: APP_ID,
+			token: INTERACTION_TOKEN,
+			content: 'Only you can see this',
+			flags: 64,
+		},
+		method: 'POST',
+		path: `webhooks/${APP_ID}/${INTERACTION_TOKEN}`,
+		body: {
+			content: 'Only you can see this',
+			flags: 64,
+			allowed_mentions: { parse: [] },
+		},
+		response: message,
+		noBotToken: true,
+	},
 ];
 
 describe('Discord operations', () => {
@@ -929,7 +970,9 @@ describe('Discord operations', () => {
 					Object.entries(c.query ?? {}).map(([k, v]) => [k, String(v)]),
 				),
 			);
-			expect(call.headers.authorization).toBe('Bot bot-token');
+			expect(call.headers.authorization).toBe(
+				c.noBotToken ? undefined : 'Bot bot-token',
+			);
 			if (c.body !== undefined) expect(call.body).toEqual(c.body);
 			if (c.method === 'GET' || c.method === 'DELETE') {
 				expect(call.body).toBeUndefined();
@@ -964,6 +1007,80 @@ describe('Discord operations', () => {
 			});
 			outputSchemaFor(c.op).output.parse(result);
 		});
+	});
+});
+
+describe('interaction answers keep the token out of errors and events', () => {
+	const originalFetch = globalThis.fetch;
+	afterEach(() => {
+		globalThis.fetch = originalFetch;
+		jest.mocked(logEventFromContext).mockClear();
+	});
+
+	it.each([
+		['with a bot token', 'bot-token'],
+		[
+			'managed',
+			packDiscordManagedCredentials({
+				hub: { apiUrl: 'https://hub.example.test', projectApiKey: 'ck_test' },
+				tenantId: 't1',
+			}),
+		],
+	])(
+		'%s: a refusal names the route with {token}, keeping status',
+		async (_mode, key) => {
+			const managed = key.startsWith('{');
+			globalThis.fetch = (async () =>
+				managed
+					? new Response(
+							JSON.stringify({
+								status: 404,
+								body: { message: 'Unknown Webhook', code: 10015 },
+							}),
+							{ status: 200, headers: { 'Content-Type': 'application/json' } },
+						)
+					: new Response(
+							JSON.stringify({ message: 'Unknown Webhook', code: 10015 }),
+							{
+								status: 404,
+								headers: { 'Content-Type': 'application/json' },
+							},
+						)) as typeof fetch;
+			const error = await Interactions.editOriginal(ctxFor(key), {
+				application_id: APP_ID,
+				token: INTERACTION_TOKEN,
+				content: 'late',
+			}).catch((e: unknown) => e);
+			expect(error).toBeInstanceOf(ApiError);
+			expect((error as ApiError).status).toBe(404);
+			expect((error as ApiError).url).toContain(
+				`webhooks/${APP_ID}/{token}/messages/@original`,
+			);
+			expect(JSON.stringify(error)).not.toContain(INTERACTION_TOKEN);
+			expect(String((error as Error).message)).not.toContain(INTERACTION_TOKEN);
+		},
+	);
+
+	it('logs the message id, never the token', async () => {
+		globalThis.fetch = (async () =>
+			new Response(JSON.stringify(message), {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			})) as typeof fetch;
+		await Interactions.followUp(ctxFor('bot-token'), {
+			application_id: APP_ID,
+			token: INTERACTION_TOKEN,
+			content: 'x',
+		});
+		expect(
+			JSON.stringify(jest.mocked(logEventFromContext).mock.calls),
+		).not.toContain(INTERACTION_TOKEN);
+		expect(jest.mocked(logEventFromContext)).toHaveBeenCalledWith(
+			expect.anything(),
+			'discord.interactions.followUp',
+			{ application_id: APP_ID, message_id: message.id },
+			'completed',
+		);
 	});
 });
 

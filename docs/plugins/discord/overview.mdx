@@ -18,11 +18,12 @@ Things to know before you call:
 - **Message text is capped at 2000 characters.** Longer text is refused before anything is sent (it is not split): send several messages, or use an embed description (4096).
 - **Rate limits.** On a 429 the client waits what Discord asks and retries up to 3 times. If Discord asks for more than 30 seconds, the call fails at once. To wait yourself, use the body's `retry_after` (seconds, with decimals) first: `error.body.retry_after`. `error.retryAfter` (ms) is the fallback; with your own bot it comes from the response headers. `discordRetryAfterMs(error)` returns the right one in ms, and `error.body.global` says whether it was the global limit.
 - **Each operation names the bot permission it needs** (for example `PIN_MESSAGES`, `MANAGE_MESSAGES`, `MODERATE_MEMBERS`). What happens without it depends on the operation: most writes get a 403, but some reads quietly return less, for example `messages.list` and `messages.listPins` return an empty list without READ_MESSAGE_HISTORY. `members.list` and `threads.listMembers` also need the GUILD_MEMBERS privileged intent, and `messages.search` depends on MESSAGE_CONTENT.
+- **Answering slash commands, buttons, selects and modals.** They arrive as `interactions.*` webhooks. With Corsair's shared bot, Hub has already answered Discord within its 3 seconds: "thinking" for a command or modal, a deferred update for a button or select. Finish the answer with `interactions.editOriginal` (it replaces "thinking", or the message the button is on) or add messages with `interactions.followUp`, passing the event's `application_id` and `token`. The token works for 15 minutes. Autocomplete gets no suggestions through the shared bot.
 - **Sending and moderation are gated.** Sending a message, reply, poll or forum post, and deleting, bulk deleting, crossposting, ending polls, timeouts, kicks, bans, deleting channels or events, and ending or cancelling events are `destructive`, so they need approval under the default permission modes. Editing a message stays `write`.
 
 **What you get:**
 
-- 60 typed API operations
+- 62 typed API operations
 - 4 synced entities (`channels`, `guilds`, `members`, `messages`) for fast `.search()` / `.list()`
 - 4 incoming webhook event types
 

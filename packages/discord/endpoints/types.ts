@@ -586,6 +586,54 @@ export const MessagesDeleteInputSchema = z.object({
 });
 export type MessagesDeleteInput = z.infer<typeof MessagesDeleteInputSchema>;
 
+// ── Interactions ───────────────────────────────────────────────────────────────
+// Answering a slash command, button, select or modal after the first reply.
+// The interaction's token (from the interaction event) authorizes these for
+// 15 minutes; no bot token is sent.
+
+const InteractionRefFields = {
+	application_id: z
+		.string()
+		.min(1)
+		.describe("The interaction's application_id, from the interaction event"),
+	token: z
+		.string()
+		.min(1)
+		.describe(
+			"The interaction's token, from the interaction event. It works for 15 minutes after the interaction",
+		),
+};
+
+export const InteractionsEditOriginalInputSchema = z.object({
+	...InteractionRefFields,
+	content: MessageContentSchema.optional(),
+	embeds: z.array(EmbedSchema).max(10).optional(),
+	components: MessageComponentsSchema.optional(),
+	allowed_mentions: AllowedMentionsInputSchema.optional(),
+});
+export type InteractionsEditOriginalInput = z.infer<
+	typeof InteractionsEditOriginalInputSchema
+>;
+
+export const InteractionsFollowUpInputSchema = z.object({
+	...InteractionRefFields,
+	content: MessageContentSchema.optional(),
+	embeds: z.array(EmbedSchema).max(10).optional(),
+	components: MessageComponentsSchema.optional(),
+	allowed_mentions: AllowedMentionsInputSchema.optional(),
+	tts: z.boolean().optional(),
+	flags: z
+		.number()
+		.int()
+		.describe(
+			'Message flags bitfield: 64 shows the message only to the person who used the command, 4 hides link embeds, 4096 sends silently',
+		)
+		.optional(),
+});
+export type InteractionsFollowUpInput = z.infer<
+	typeof InteractionsFollowUpInputSchema
+>;
+
 const AutoArchiveDurationSchema = z.union([
 	z.literal(60),
 	z.literal(1440),
@@ -1435,6 +1483,8 @@ export const DiscordEndpointInputSchemas = {
 	emojisList: GuildAssetsListInputSchema,
 	stickersList: GuildAssetsListInputSchema,
 	auditLogList: AuditLogListInputSchema,
+	interactionsEditOriginal: InteractionsEditOriginalInputSchema,
+	interactionsFollowUp: InteractionsFollowUpInputSchema,
 } as const;
 
 export type DiscordEndpointInputs = {
@@ -1504,6 +1554,8 @@ export const DiscordEndpointOutputSchemas = {
 	emojisList: z.array(EmojiSchema),
 	stickersList: z.array(StickerSchema),
 	auditLogList: AuditLogSchema,
+	interactionsEditOriginal: MessageSchema,
+	interactionsFollowUp: MessageSchema,
 } as const;
 
 export type DiscordEndpointOutputs = {
