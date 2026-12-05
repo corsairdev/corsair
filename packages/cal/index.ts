@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { calOAuthConfig, createCalOAuthKeyBuilder } from './auth';
 import {
 	calEndpointMeta,
@@ -29,7 +30,7 @@ import { signatureHeader } from './webhooks/types';
 
 export { calEndpointSchemas };
 export type CalPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	/** Request a nonempty subset of the scopes registered on the Cal OAuth client. */
@@ -46,6 +47,7 @@ const account = ['organization_id', 'user_id'] as const;
 export const calAuthConfig = {
 	api_key: { account },
 	oauth_2: { account },
+	managed: { account },
 } as const satisfies PluginAuthConfig;
 
 export type CalContext = CorsairPluginContext<
@@ -147,6 +149,9 @@ export function cal<const T extends CalPluginOptions>(
 			}
 			if (options.key) return options.key;
 			if (ctx.authType === 'oauth_2') return oauthKey(ctx);
+			// Hub holds Corsair's Cal client and refreshes the token.
+			if (ctx.authType === 'managed')
+				return resolveManagedAccessToken(ctx, 'cal');
 			const key = await ctx.keys?.get_api_key();
 			if (!key) throw new AuthMissingError('cal', 'api_key');
 			return key;
