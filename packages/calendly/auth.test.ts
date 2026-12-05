@@ -373,4 +373,38 @@ describe('makeCalendlyRequest', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status: 401 });
 	});
+
+	it('drops the invitee details a failed booking sent, keeping status and rate limits', async () => {
+		const invitee = { email: 'ada@example.com', name: 'Ada Lovelace' };
+		mockRequest.mockRejectedValue(
+			new ApiError(
+				{ method: 'POST', url: 'invitees', body: { invitee } },
+				{
+					url: 'https://api.calendly.com/invitees',
+					ok: false,
+					status: 429,
+					statusText: 'Too Many Requests',
+					body: { title: 'Rate limit exceeded' },
+				},
+				'Too Many Requests',
+				{ retryAfter: 30, rateLimitRemaining: 0 },
+			),
+		);
+		const error = await makeCalendlyRequest('invitees', 'token', {
+			method: 'POST',
+			body: { invitee },
+		}).catch((e: unknown) => e);
+
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({
+			status: 429,
+			statusText: 'Too Many Requests',
+			retryAfter: 30,
+			rateLimitRemaining: 0,
+			body: { title: 'Rate limit exceeded' },
+			request: { method: 'POST', url: 'invitees' },
+		});
+		expect((error as ApiError).request).not.toHaveProperty('body');
+		expect(JSON.stringify(error)).not.toContain('ada@example.com');
+	});
 });
