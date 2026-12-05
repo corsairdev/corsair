@@ -207,6 +207,19 @@ export const updateAvailability: CalendlyEndpoints['eventTypesUpdateAvailability
 			user,
 			availability_setting,
 		} = input;
+		// Calendly takes one mode per request: a named schedule, or custom hours
+		// (rules and/or timezone). Both or neither is a 400 there; say so here.
+		const customHours = rules !== undefined || timezone !== undefined;
+		if (user_availability_schedule && customHours) {
+			throw new Error(
+				'Pass either user_availability_schedule or rules/timezone, not both',
+			);
+		}
+		if (!user_availability_schedule && !customHours) {
+			throw new Error(
+				'Pass user_availability_schedule, or rules and/or timezone',
+			);
+		}
 		const eventType = uuid.startsWith('https://')
 			? uuid
 			: `https://api.calendly.com/event_types/${uuid}`;

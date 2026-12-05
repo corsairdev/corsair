@@ -532,8 +532,10 @@ const calendlyEndpointMeta = {
 		description: 'List invitees for a scheduled event',
 	},
 	'invitees.create': {
-		riskLevel: 'write',
-		description: 'Create an invitee for a one-off event type',
+		// Books the slot and Calendly emails the invitee, so it needs approval.
+		riskLevel: 'destructive',
+		description:
+			'Book a time on an event type for an invitee (Calendly notifies them)',
 	},
 	'invitees.deleteData': {
 		riskLevel: 'destructive',

@@ -435,12 +435,12 @@ const InviteesCreateInputSchema = z.object({
 	event_guests: z.array(z.string()).max(10).optional(),
 	tracking: z
 		.object({
-			utm_campaign: z.string(),
-			utm_source: z.string(),
-			utm_medium: z.string(),
-			utm_content: z.string(),
-			utm_term: z.string(),
-			salesforce_uuid: z.string(),
+			utm_campaign: z.string().nullable(),
+			utm_source: z.string().nullable(),
+			utm_medium: z.string().nullable(),
+			utm_content: z.string().nullable(),
+			utm_term: z.string().nullable(),
+			salesforce_uuid: z.string().nullable(),
 		})
 		.partial()
 		.optional(),

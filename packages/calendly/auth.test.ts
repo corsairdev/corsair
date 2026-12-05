@@ -353,7 +353,7 @@ describe('makeCalendlyRequest', () => {
 		expect(config.HEADERS).toMatchObject({ Authorization: 'Bearer token-1' });
 	});
 
-	it('keeps the HTTP status so core can refresh after a 401', async () => {
+	it('rethrows core ApiError with its status so handlers and refresh see it', async () => {
 		mockRequest.mockRejectedValue(
 			new ApiError(
 				{ method: 'GET', url: 'users/me' },
@@ -367,8 +367,10 @@ describe('makeCalendlyRequest', () => {
 				'Unauthorized',
 			),
 		);
-		await expect(
-			makeCalendlyRequest('users/me', 'expired'),
-		).rejects.toMatchObject({ name: 'CalendlyAPIError', status: 401 });
+		const error = await makeCalendlyRequest('users/me', 'expired').catch(
+			(e: unknown) => e,
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({ status: 401 });
 	});
 });

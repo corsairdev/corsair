@@ -56,8 +56,11 @@ export async function makeCalendlyRequest<T>(
 		const response = await request<T>(config, requestOptions);
 		return response;
 	} catch (error) {
+		// Core's ApiError passes through as it is: the plugin's error handlers
+		// match on instanceof ApiError, and core reads its status to refresh an
+		// OAuth token after a 401.
 		if (error instanceof ApiError) {
-			throw new CalendlyAPIError(error.message, error.status, error.retryAfter);
+			throw error;
 		}
 		if (error instanceof Error) {
 			throw new CalendlyAPIError(error.message);

@@ -63,6 +63,17 @@ describe('invitees.create', () => {
 		});
 	});
 
+	it('accepts null tracking values, as Calendly does', () => {
+		expect(
+			CalendlyEndpointInputSchemas.inviteesCreate.safeParse({
+				event_type: 'https://api.calendly.com/event_types/ET1',
+				start_time: '2026-12-10T15:00:00Z',
+				invitee: { email: 'ada@example.com', timezone: 'UTC' },
+				tracking: { utm_source: null, utm_campaign: 'launch' },
+			}).success,
+		).toBe(true);
+	});
+
 	it('refuses the old shape that had no slot or invitee', () => {
 		expect(
 			CalendlyEndpointInputSchemas.inviteesCreate.safeParse({
@@ -123,6 +134,27 @@ describe('eventTypes.updateAvailability', () => {
 				availability_setting: 'host',
 			},
 		});
+	});
+});
+
+describe('eventTypes.updateAvailability modes', () => {
+	it('refuses a named schedule together with custom hours', async () => {
+		await expect(
+			updateAvailability(ctx, {
+				uuid: 'ET1',
+				timezone: 'UTC',
+				user_availability_schedule:
+					'https://api.calendly.com/user_availability_schedules/S1',
+			}),
+		).rejects.toThrow(/not both/);
+		expect(mockRequest).not.toHaveBeenCalled();
+	});
+
+	it('refuses a request with neither mode', async () => {
+		await expect(updateAvailability(ctx, { uuid: 'ET1' })).rejects.toThrow(
+			/user_availability_schedule, or rules/,
+		);
+		expect(mockRequest).not.toHaveBeenCalled();
 	});
 });
 
@@ -204,6 +236,15 @@ describe('webhookSubscriptions.create', () => {
 		const body = sent().body as Record<string, unknown>;
 		expect(body.signing_key).toBe('k2');
 		expect(body).not.toHaveProperty('signature_secret');
+	});
+
+	it('falls back to signature_secret when signing_key is empty', async () => {
+		await createWebhookSubscription(ctx, {
+			...base,
+			signing_key: '',
+			signature_secret: 'k3',
+		});
+		expect((sent().body as Record<string, unknown>).signing_key).toBe('k3');
 	});
 
 	it('sends no key when none is given', async () => {
