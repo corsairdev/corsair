@@ -681,6 +681,7 @@ export const BaseProviders = [
 	'semanticscholar',
 	'semrush',
 	'sendbird',
+	'sender',
 	'sendfox',
 	'sendgrid',
 	'sensibo',
@@ -709,6 +710,7 @@ export const BaseProviders = [
 	'sitespeakai',
 	'slack',
 	'slackbot',
+	'slite',
 	'smsalert',
 	'smtp2go',
 	'snapchat',
@@ -1543,6 +1545,7 @@ export const ProviderDisplayNames = {
 	semanticscholar: 'Semantic Scholar',
 	semrush: 'Semrush',
 	sendbird: 'Sendbird',
+	sender: 'Sender',
 	sendfox: 'SendFox',
 	sendgrid: 'SendGrid',
 	sensibo: 'Sensibo',
@@ -1571,6 +1574,7 @@ export const ProviderDisplayNames = {
 	sitespeakai: 'SiteSpeakAI',
 	slack: 'Slack',
 	slackbot: 'Slackbot',
+	slite: 'Slite',
 	smsalert: 'SMS Alert',
 	smtp2go: 'SMTP2GO',
 	snapchat: 'Snapchat',
@@ -2412,6 +2416,7 @@ export type AllProviders =
 	| 'semanticscholar'
 	| 'semrush'
 	| 'sendbird'
+	| 'sender'
 	| 'sendfox'
 	| 'sendgrid'
 	| 'sensibo'
@@ -2440,6 +2445,7 @@ export type AllProviders =
 	| 'sitespeakai'
 	| 'slack'
 	| 'slackbot'
+	| 'slite'
 	| 'smsalert'
 	| 'smtp2go'
 	| 'snapchat'
