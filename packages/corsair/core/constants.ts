@@ -682,6 +682,7 @@ export const BaseProviders = [
 	'semrush',
 	'sendbird',
 	'sender',
+	'sendfox',
 	'sendgrid',
 	'sensibo',
 	'sentry',
@@ -1545,6 +1546,7 @@ export const ProviderDisplayNames = {
 	semrush: 'Semrush',
 	sendbird: 'Sendbird',
 	sender: 'Sender',
+	sendfox: 'SendFox',
 	sendgrid: 'SendGrid',
 	sensibo: 'Sensibo',
 	sentry: 'Sentry',
@@ -2415,6 +2417,7 @@ export type AllProviders =
 	| 'semrush'
 	| 'sendbird'
 	| 'sender'
+	| 'sendfox'
 	| 'sendgrid'
 	| 'sensibo'
 	| 'sentry'
