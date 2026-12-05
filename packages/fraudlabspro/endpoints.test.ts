@@ -326,6 +326,17 @@ describe('ordersFeedback input', () => {
 	});
 });
 
+describe('ordersFeedback action', () => {
+	it('rejects IGNORE, which the API answers with error 10014', () => {
+		expect(() =>
+			Inputs.ordersFeedback.parse({
+				id: '20261203-BCBQD4',
+				action: 'IGNORE',
+			}),
+		).toThrow(ZodError);
+	});
+});
+
 describe('usersFeedback input', () => {
 	it('rejects IGNORE', () => {
 		expect(() =>

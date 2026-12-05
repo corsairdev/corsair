@@ -10,7 +10,6 @@ if (!apiKey) {
 	);
 }
 const describeIfKey = apiKey ? describe : describe.skip;
-const paidIt = process.env.FRAUDLABSPRO_TEST_PAID_READS === '1' ? it : it.skip;
 
 describeIfKey('fraudlabspro live API', () => {
 	let corsair: ReturnType<typeof createCorsair>;
@@ -72,7 +71,7 @@ describeIfKey('fraudlabspro live API', () => {
 		orderId = screened.fraudlabspro_id ?? '';
 	});
 
-	paidIt('retrieves the screened order and submits feedback', async () => {
+	it('retrieves the screened order and submits feedback', async () => {
 		expect(orderId).toBeTruthy();
 		const fetched = await corsair.fraudlabspro.api.orders.getResult({
 			id: orderId,
@@ -81,13 +80,13 @@ describeIfKey('fraudlabspro live API', () => {
 
 		const fb = await corsair.fraudlabspro.api.orders.feedback({
 			id: orderId,
-			action: 'IGNORE',
+			action: 'REJECT',
 			note: 'Corsair live smoke test',
 		});
 		expect(fb.fraudlabspro_id).toBe(orderId);
 	});
 
-	paidIt('rejects a missing order id as not found', async () => {
+	it('rejects a missing order id as not found', async () => {
 		let caught: FraudLabsProAPIError | undefined;
 		try {
 			await corsair.fraudlabspro.api.orders.getResult({

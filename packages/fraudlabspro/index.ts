@@ -159,7 +159,7 @@ export const fraudLabsProEndpointMeta = {
 	'orders.feedback': {
 		riskLevel: 'destructive',
 		description:
-			'Update an order transaction review status to APPROVE, REJECT, REJECT_BLACKLIST, or IGNORE',
+			'Update an order transaction review status to APPROVE, REJECT or REJECT_BLACKLIST',
 	},
 	'payments.feedback': {
 		riskLevel: 'write',

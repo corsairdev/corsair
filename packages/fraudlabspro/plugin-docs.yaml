@@ -5,7 +5,7 @@ recommendedAuth: api_key
 overviewNote: |
   Create an API license key in the FraudLabs Pro Merchant Area under Account, Licenses. The free Micro plan includes 500 monthly order checks with no credit card required.
 
-  - **Plan tiers.** The Micro plan includes order screening and supports sandbox SMS verification. FraudLabs Pro documents `orders.getResult` as paid and `users.*` as Medium or higher. The plugin handles error code `10061` as an unsupported plan.
+  - **Plan tiers.** The Micro plan includes order screening and supports sandbox SMS verification. FraudLabs Pro documents `orders.getResult` as paid (a free Micro key could read results in our December 2026 test) and `users.*` as Medium or higher. The plugin handles error code `10061` as an unsupported plan.
   - **Order items.** Pass `items` on `orders.screen` as an array of item objects (`sku`, `quantity`, `price`, plus optional `type`, `name`, `purchase_type`). The plugin serializes the array to the JSON string format that FraudLabs Pro v2 requires. Free Micro plans support up to 3 items per order.
   - **SMS verification.** `verification.send` sends a real SMS message, deducts SMS credits, and cannot be undone. Include the `<otp>` placeholder in `mesg` (up to 140 characters, no URLs). Use phone number `+11` with OTP `123456` to test in sandbox mode without spending credits.
   - **Retries and replay safety.** HTTP 429 responses retry up to three times, honoring `Retry-After` when present and falling back to exponential backoff. HTTP 5xx, timeout, and network errors replay only on read endpoints (`orders.getResult`, `users.getResult`, `verification.getResult`) and never replay POST writes or SMS sends.
@@ -52,8 +52,8 @@ apiExamples:
     call: "{ tran_id: 'AAAAAAAAAA0000000000', otp: '123456' }"
 apiNotes:
   orders.screen: 'Pass items as a structured array; the plugin serializes it to the JSON string FraudLabs Pro v2 expects. Valid payment_mode values are creditcard, paypal, cod, bankdeposit, giftcard, crypto, wired, and others. Valid ship_method values are standard_delivery and local_pickup.'
-  orders.getResult: 'Requires a paid plan. Accepts either a FraudLabs Pro transaction ID or the merchant user_order_id submitted during screening.'
-  orders.feedback: 'Valid actions are APPROVE, REJECT, REJECT_BLACKLIST, and IGNORE. Approving an already approved transaction returns error code 10012.'
+  orders.getResult: 'FraudLabs Pro lists this as paid, but a free Micro key read results in our December 2026 test. Accepts either a FraudLabs Pro transaction ID or the merchant user_order_id submitted during screening.'
+  orders.feedback: 'Valid actions are APPROVE, REJECT and REJECT_BLACKLIST; the API refuses IGNORE with error code 10014. Approving an already approved transaction returns error code 10012.'
   payments.feedback: 'Reports payment status and the payment gateway message. If the provider returns error code 10061, check plan access.'
   users.screen: 'Available on the Medium plan and above. Unsupported plans return HTTP 401 with error code 10061.'
   users.getResult: 'Available on the Medium plan and above.'
