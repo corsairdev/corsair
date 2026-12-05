@@ -199,7 +199,7 @@ const OrdersScreenInputSchema = z.object({
 	username: z.string().optional(),
 	bin_no: z
 		.string()
-		.regex(/^\d{6,8}$/, 'BIN must be 6 to 8 digits')
+		.regex(/^(?:\d{6}|\d{8})$/, 'BIN must be 6 or 8 digits')
 		.optional()
 		.describe('First 6 or 8 digits of the credit card number.'),
 	card_hash: z

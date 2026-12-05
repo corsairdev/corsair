@@ -302,6 +302,7 @@ describe('ordersScreen input', () => {
 		['amount above 10000000', { ip: VALID_IP, amount: 10_000_001 }],
 		['quantity above 100000', { ip: VALID_IP, quantity: 100_001 }],
 		['5-digit bin_no', { ip: VALID_IP, bin_no: '12345' }],
+		['7-digit bin_no', { ip: VALID_IP, bin_no: '1234567' }],
 		['non-digit bin_no', { ip: VALID_IP, bin_no: '12345a' }],
 		['2-character avs_result', { ip: VALID_IP, avs_result: 'YY' }],
 		['2-character cvv_result', { ip: VALID_IP, cvv_result: 'NN' }],
