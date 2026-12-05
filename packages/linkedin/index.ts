@@ -315,12 +315,12 @@ const linkedinEndpointMeta = {
 	'comments.create': {
 		riskLevel: 'write',
 		description:
-			'Comment on a LinkedIn post, or reply to a comment. Scopes: w_member_social or w_organization_social.',
+			'Comment on a LinkedIn post, or reply to a comment. Scopes: w_member_social or w_organization_social per the Posts API. The 202611 Comments reference lists the Community Management *_feed scopes instead; which it enforces is unconfirmed.',
 	},
 	'comments.list': {
 		riskLevel: 'read',
 		description:
-			'List comments on a LinkedIn post or comment. Scope: r_organization_social.',
+			'List comments on a LinkedIn post or comment. Scope: r_organization_social per the Posts API. The 202611 Comments reference lists the Community Management *_feed scopes instead; which it enforces is unconfirmed.',
 	},
 	'reactions.list': {
 		riskLevel: 'read',

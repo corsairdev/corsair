@@ -148,10 +148,9 @@ export const listAdCampaigns: LinkedInEndpoints['ListAdCampaigns'] = async (
 	ctx,
 	input,
 ) => {
-	const hasCriteria =
-		(input.status?.length ?? 0) > 0 ||
-		(input.type?.length ?? 0) > 0 ||
-		(input.campaign_group?.length ?? 0) > 0;
+	// LinkedIn's search needs a criterion; without a status, leave out the
+	// campaigns being deleted or removed, whatever other filters are set.
+	const hasStatus = (input.status?.length ?? 0) > 0;
 
 	const result = await makeAuthenticatedLinkedInRequest<
 		LinkedInEndpointOutputs['ListAdCampaigns']
@@ -163,7 +162,7 @@ export const listAdCampaigns: LinkedInEndpoints['ListAdCampaigns'] = async (
 			query: {
 				q: 'search',
 				search: searchCriteria({
-					status: hasCriteria ? input.status : DEFAULT_CAMPAIGN_STATUSES,
+					status: hasStatus ? input.status : DEFAULT_CAMPAIGN_STATUSES,
 					type: input.type,
 					campaignGroup: input.campaign_group,
 				}),

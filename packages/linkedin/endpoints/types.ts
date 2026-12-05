@@ -155,6 +155,9 @@ const CreatePostInputSchema = z
 			.optional()
 			.describe('Alt text for the attached image. Requires image_urn.'),
 	})
+	.refine((data) => !data.image_alt_text || !!data.image_urn, {
+		message: 'image_alt_text requires image_urn.',
+	})
 	.refine((data) => !(data.article_url && data.image_urn), {
 		message:
 			'A post can attach either an article (article_url) or an image (image_urn), not both.',
@@ -305,7 +308,7 @@ const CreateCommentInputSchema = z
 		message: z.string().describe('The text of the comment.'),
 	})
 	.describe(
-		'Create a comment, or a reply to a comment, on a LinkedIn post. Scopes: w_member_social or w_organization_social.',
+		'Create a comment, or a reply to a comment, on a LinkedIn post. Scopes: w_member_social or w_organization_social per the Posts API. The 202611 Comments reference lists the Community Management *_feed scopes instead; which it enforces is unconfirmed.',
 	);
 
 const ListCommentsInputSchema = z
@@ -319,7 +322,7 @@ const ListCommentsInputSchema = z
 		count: CountInput,
 	})
 	.describe(
-		'List comments on a LinkedIn post or comment. Scope: r_organization_social for organization posts.',
+		'List comments on a LinkedIn post or comment. Scope: r_organization_social for organization posts per the Posts API. The 202611 Comments reference lists the Community Management *_feed scopes instead; which it enforces is unconfirmed.',
 	);
 
 const ListReactionsInputSchema = z
@@ -506,6 +509,13 @@ const GetFollowerStatsInputSchema = z
 			.optional()
 			.describe('Bucket size for a time range. Defaults to DAY.'),
 	})
+	.refine(
+		(data) => !data.time_integrated || data.time_integrated.start !== undefined,
+		{
+			message:
+				'time_integrated needs start for follower statistics (LinkedIn requires timeRange.start).',
+		},
+	)
 	.describe(
 		"Retrieve an organization's follower statistics: lifetime follower demographics or follower gains over time. Scope: rw_organization_admin.",
 	);
@@ -654,7 +664,7 @@ const SearchAdTargetingEntitiesInputSchema = z
 			.optional()
 			.describe('Language for entity names. LinkedIn defaults to en_US.'),
 	})
-	.refine((data) => !!(data.facet || data.type), {
+	.refine((data) => !!(data.facet ?? data.type)?.trim(), {
 		message: 'searchTargetingEntities requires facet (e.g. "locations").',
 	})
 	.describe(

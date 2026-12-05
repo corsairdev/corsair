@@ -31,9 +31,11 @@ The plugin uses **OAuth 2.0** (`oauth_2`) against LinkedIn.
    linkedin({ scopes: LINKEDIN_ADVERTISING_SCOPES });
    ```
 
-   `r_member_social` (closed to new apps) and `r_organization_relationships`
-   (no longer offered) are never requested, so reading a member's own posts
-   is not available; organization posts are.
+   Neither preset asks for `r_member_social` (closed to new apps) or
+   `r_organization_relationships` (no longer offered), so with the presets
+   reading a member's own posts is not available; organization posts are. An
+   app LinkedIn has already approved for `r_member_social` can add it to
+   `scopes` itself.
 
 Access tokens are refreshed proactively before expiry, rotated refresh
 tokens are persisted, and requests are retried once on a 401 with a
@@ -49,9 +51,10 @@ token expires.
 | --------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `profile`       | `getMyInfo`, `getPerson`                                                                    | OpenID Connect; `r_basicprofile` for `getPerson`   |
 | `posts`         | `create`, `createArticleShare`, `getContent`, `list`, `delete`, `deleteShare`, `deleteUgc` | `w_member_social` / `w_organization_social`; reads `r_organization_social` |
-| `comments`      | `create`, `list`                                                                            | same as posts                                      |
+| `comments`      | `create`, `list`                                                                            | same as posts per the Posts API (the Comments reference lists the Community Management `*_feed` scopes; unconfirmed which LinkedIn enforces) |
 | `reactions`     | `list`                                                                                      | `r_organization_social`                            |
-| `images`        | `initializeUpload`, `registerUpload`, `get`, `list`                                         | `w_organization_social` or `rw_ads`                |
+| `images`        | `initializeUpload`, `registerUpload`                                                        | `w_member_social` for the member's own images; `w_organization_social` or `rw_ads` for an organization or ad account |
+| `images`        | `get`, `list`                                                                               | `w_organization_social` or `rw_ads`                |
 | `videos`        | `list`                                                                                      | `w_organization_social`, `r_ads` or `rw_ads`       |
 | `organizations` | `getCompanyInfo`, `getNetworkSize`, `getFollowerStats`, `getPageStats`, `getShareStats`     | `rw_organization_admin` (`r_organization_admin` for `getCompanyInfo`) |
 | `ads`           | `getTargetingFacets`, `getAudienceCounts`, `searchTargetingEntities`, `listAccounts`, `listCampaigns`, `getAnalytics` | Advertising API; `r_ads`; `r_ads_reporting` for `getAnalytics` |

@@ -42,9 +42,11 @@ export function toRestli(value: unknown): string {
 	if (value !== null && typeof value === 'object') {
 		const parts = Object.entries(value as Record<string, unknown>)
 			.filter(([, v]) => v !== undefined)
-			.map(([k, v]) => `${encodeRestliValue(k)}:${toRestli(v)}`);
+			.map(([k, v]) => `${toRestli(k)}:${toRestli(v)}`);
 		return `(${parts.join(',')})`;
 	}
+	// Rest.li 2.0 writes an empty string as '', so List('') isn't List().
+	if (value === '') return "''";
 	if (
 		typeof value === 'string' ||
 		typeof value === 'number' ||

@@ -7,6 +7,7 @@ import {
 import { errorHandlers } from './error-handlers';
 import type { LinkedInContext } from './index';
 import { linkedin } from './index';
+import { restliList, toRestli } from './restli';
 
 jest.mock('corsair/http', () => {
 	const original = jest.requireActual('corsair/http');
@@ -1265,8 +1266,18 @@ describe('LinkedIn endpoint behavior (mocked HTTP)', () => {
 				type: ['SPONSORED_UPDATES'],
 				campaign_group: ['urn:li:sponsoredCampaignGroup:602277684'],
 			});
+			// Without a status, the default still leaves out campaigns being
+			// deleted or removed, whatever other filters are set.
 			expect(lastCall().options.url).toBe(
-				'/rest/adAccounts/506289162/adCampaigns?q=search&search=(type:(values:List(SPONSORED_UPDATES)),campaignGroup:(values:List(urn%3Ali%3AsponsoredCampaignGroup%3A602277684)))',
+				'/rest/adAccounts/506289162/adCampaigns?q=search&search=(status:(values:List(ACTIVE,PAUSED,ARCHIVED,COMPLETED,CANCELED,DRAFT)),type:(values:List(SPONSORED_UPDATES)),campaignGroup:(values:List(urn%3Ali%3AsponsoredCampaignGroup%3A602277684)))',
+			);
+
+			await call('ads', 'listCampaigns', {
+				ad_account: '506289162',
+				status: ['REMOVED'],
+			});
+			expect(lastCall().options.url).toBe(
+				'/rest/adAccounts/506289162/adCampaigns?q=search&search=(status:(values:List(REMOVED)))',
 			);
 		});
 
@@ -1404,5 +1415,59 @@ describe('LinkedIn endpoint behavior (mocked HTTP)', () => {
 				errorHandlers.RATE_LIMIT_ERROR.match(new Error('Bad Request')),
 			).toBe(false);
 		});
+	});
+});
+
+describe('input checks', () => {
+	it('rejects image alt text without an image', () => {
+		const schema = LinkedInEndpointInputSchemas.CreatePost;
+		const base = { author: PERSON_URN, commentary: 'Hello' };
+		expect(
+			schema.safeParse({ ...base, image_alt_text: 'A chart' }).success,
+		).toBe(false);
+		expect(
+			schema.safeParse({
+				...base,
+				image_urn: 'urn:li:image:C4E10AQ',
+				image_alt_text: 'A chart',
+			}).success,
+		).toBe(true);
+	});
+
+	it('requires a start when follower statistics get a time range', () => {
+		const schema = LinkedInEndpointInputSchemas.GetFollowerStats;
+		expect(
+			schema.safeParse({
+				organization_urn: ORG_URN,
+				time_integrated: { end: 1 },
+			}).success,
+		).toBe(false);
+		expect(
+			schema.safeParse({
+				organization_urn: ORG_URN,
+				time_integrated: { start: 0, end: 1 },
+			}).success,
+		).toBe(true);
+		expect(schema.safeParse({ organization_urn: ORG_URN }).success).toBe(true);
+	});
+
+	it('rejects a blank facet even when the older type is set', () => {
+		const schema = LinkedInEndpointInputSchemas.SearchAdTargetingEntities;
+		expect(
+			schema.safeParse({ query: 'eng', facet: '', type: 'fieldsOfStudy' })
+				.success,
+		).toBe(false);
+		expect(
+			schema.safeParse({ query: 'eng', type: 'fieldsOfStudy' }).success,
+		).toBe(true);
+	});
+});
+
+describe('Rest.li values', () => {
+	it("writes an empty string as '' so it differs from an empty list", () => {
+		expect(restliList(['']).restli).toBe("List('')");
+		expect(restliList([]).restli).toBe('List()');
+		expect(toRestli({ '': '' })).toBe("('':'')");
+		expect(toRestli("it's")).toBe('it%27s');
 	});
 });
