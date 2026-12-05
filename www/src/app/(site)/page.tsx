@@ -19,8 +19,16 @@ import {
 	ConnectScreen,
 	RepoScreen,
 } from '@/components/site/step-screens';
+import { TokenCalculator } from '@/components/site/token-calculator';
 import { getAppNames } from '@/lib/site/catalog';
+import { CORSAIR, MCP_SERVERS } from '@/lib/site/mcp-cost';
 import { getSkills, skillBySlug } from '@/lib/site/skills';
+
+const PLAIN_TOOLS = MCP_SERVERS.reduce((n, s) => n + s.tools, 0);
+const PLAIN_TOKENS = MCP_SERVERS.reduce((n, s) => n + s.tokens, 0);
+const GITHUB = MCP_SERVERS.find((s) => s.id === 'github');
+const k = (n: number) =>
+	n < 10_000 ? `${(n / 1000).toFixed(1)}K` : `${Math.round(n / 1000)}K`;
 
 // One skill from each kind of work, as a taste of /skills.
 const FEATURED_SKILLS = ['morning-brief', 'revenue-digest', 'team-standup'];
@@ -72,6 +80,55 @@ export default async function Home() {
 							</div>
 							<PosterBlocks />
 						</div>
+						<ul className="why" aria-label="Why Corsair">
+							<li>
+								<span className="why-n">
+									{k(CORSAIR.tokens)} <small>vs</small> {k(PLAIN_TOKENS)}
+								</span>
+								<h3>Fewer tokens on tools</h3>
+								<p>
+									Your agent sees {CORSAIR.tools} tools however many apps you
+									connect. GitHub, Linear and Slack’s own MCP servers load{' '}
+									{PLAIN_TOOLS} tools before it reads a word.
+								</p>
+							</li>
+							<li>
+								<span className="why-n">
+									{GITHUB?.corsairOperations.toLocaleString('en-US')}{' '}
+									<small>vs</small> {GITHUB?.tools}
+								</span>
+								<h3>The whole API, not a subset</h3>
+								<p>
+									Corsair wraps each app’s full API. GitHub’s MCP server ships{' '}
+									{GITHUB?.tools} tools; through Corsair your agent reaches
+									every GitHub API operation.
+								</p>
+							</li>
+							<li>
+								<span className="why-n">
+									1 <small>search</small>
+								</span>
+								<h3>More context, less digging</h3>
+								<p>
+									One search covers every connected app, and your agents leave
+									notes for each other in a shared repo, so each one starts with
+									what the last one learned.
+								</p>
+							</li>
+						</ul>
+					</div>
+				</section>
+
+				<section className="block" id="tokens">
+					<div className="wrap">
+						<div className="center-head">
+							<h2>What your MCP servers cost your agent</h2>
+							<p>
+								Every MCP server you add puts its whole tool list in your
+								agent’s context window. Corsair keeps that list short.
+							</p>
+						</div>
+						<TokenCalculator />
 					</div>
 				</section>
 
