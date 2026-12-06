@@ -633,6 +633,16 @@ if (args[0] === 'pr' && args[1] === 'list') {
 			assert.notEqual(remoteHead(), pushed);
 		});
 
+		it('commits a refreshed plugin catalog with the rebuild', () => {
+			writeCatalog([plugin('a'), plugin('b')]);
+			write('plugin-catalogs/fal.json', '{\n  "entries": []\n}\n');
+			assert.equal(run(added), 'opened');
+			assert.equal(
+				git(['show', `${remoteHead()}:plugin-catalogs/fal.json`], remote),
+				'{\n  "entries": []\n}',
+			);
+		});
+
 		it('closes the PR when main no longer needs it', () => {
 			setPrs([{ number: 7 }]);
 			assert.equal(run({}), 'closed');

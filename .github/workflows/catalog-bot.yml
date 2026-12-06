@@ -69,6 +69,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts --filter . --filter "./packages/**" --filter "./adapters/**"
 
+      # New models and endpoints appear every few days, so each run, the daily one
+      # included, lists them again before the rebuild copies them into
+      # explorer/data (plugin-catalogs/README.md). Only plugin-catalogs/*.mjs run
+      # here, not the plugins, so this step alone gets Replicate's token. A
+      # provider that is down leaves its last list and fails nothing else.
+      - name: Refresh plugin catalogs
+        continue-on-error: true
+        env:
+          REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
+        run: node scripts/refresh-plugin-catalogs.mjs
+
       # The build imports the plugins in chunks, one child process at a time, and
       # each chunk has this limit. The runner has 16 GB.
       - name: Rebuild the catalog

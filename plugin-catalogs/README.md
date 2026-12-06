@@ -19,6 +19,10 @@ Refresh the lists with the key a source names in `needs` set in the environment
 without its key, or one that fails, keeps its last list, so a refresh without
 any key still updates the public ones.
 
+The catalog bot (`.github/workflows/catalog-bot.yml`) refreshes them on every
+run, daily at least, so new models and endpoints reach its PR within a day.
+By hand:
+
 ```sh
 pnpm refresh:plugin-catalogs                  # all; add --only anyapi,fal for some
 pnpm build:explorer-catalog
