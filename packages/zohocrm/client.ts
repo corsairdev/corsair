@@ -22,7 +22,9 @@ export type ZohoCrmRegion =
 	| 'ca'
 	| 'cn'
 	| 'sa'
-	| 'uk';
+	| 'uk'
+	| 'ae'
+	| 'sg';
 
 export const ZOHOCRM_REGIONS: readonly ZohoCrmRegion[] = [
 	'us',
@@ -34,6 +36,8 @@ export const ZOHOCRM_REGIONS: readonly ZohoCrmRegion[] = [
 	'cn',
 	'sa',
 	'uk',
+	'ae',
+	'sg',
 ];
 
 /** Each data center's top-level domain (Zoho's multi-DC table). */
@@ -47,6 +51,8 @@ const REGION_TLD: Record<ZohoCrmRegion, string> = {
 	cn: 'com.cn',
 	sa: 'sa',
 	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 };
 
 function regionOf(region: string | undefined): ZohoCrmRegion {

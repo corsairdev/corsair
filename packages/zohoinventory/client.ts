@@ -29,7 +29,9 @@ export type ZohoInventoryRegion =
 	| 'ca'
 	| 'cn'
 	| 'sa'
-	| 'uk';
+	| 'uk'
+	| 'ae'
+	| 'sg';
 
 const REGION_TLD: Record<ZohoInventoryRegion, string> = {
 	us: 'com',
@@ -41,6 +43,8 @@ const REGION_TLD: Record<ZohoInventoryRegion, string> = {
 	cn: 'com.cn',
 	sa: 'sa',
 	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 };
 
 /** Canada OAuth uses accounts.zohocloud.ca; API stays on zohoapis.ca. */
@@ -54,6 +58,8 @@ const OAUTH_HOST: Record<ZohoInventoryRegion, string> = {
 	cn: 'accounts.zoho.com.cn',
 	sa: 'accounts.zoho.sa',
 	uk: 'accounts.zoho.uk',
+	ae: 'accounts.zoho.ae',
+	sg: 'accounts.zoho.sg',
 };
 
 function regionTld(region?: ZohoInventoryRegion): string {

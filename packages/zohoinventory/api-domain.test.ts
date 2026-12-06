@@ -211,4 +211,18 @@ describe('zohoinventory data center from the stored api_domain', () => {
 			/^https:\/\/www\.zohoapis\.com\/inventory\/v1\/items\?/,
 		);
 	});
+
+	it.each([
+		['https://www.zohoapis.ae', 'ae'],
+		['https://api.zoho.ae', 'ae'],
+		['https://www.zohoapis.sg', 'sg'],
+		['https://api.zoho.sg', 'sg'],
+	] as const)('maps %s to the %s data center', async (apiDomain, region) => {
+		await expect(listItemsUrl({}, apiDomain)).resolves.toMatch(
+			new RegExp(`^https://www\\.zohoapis\\.${region}/inventory/v1/items\\?`),
+		);
+		expect(zohoinventory({ region }).oauthConfig?.tokenUrl).toBe(
+			`https://accounts.zoho.${region}/oauth/v2/token`,
+		);
+	});
 });

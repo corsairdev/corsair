@@ -30,6 +30,7 @@ const REGION_DOMAIN: Record<ZohoBooksRegion, string> = {
 	ae: 'ae',
 	cn: 'com.cn',
 	uk: 'uk',
+	sg: 'sg',
 };
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoBooksRegion, string> = {
@@ -43,6 +44,7 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoBooksRegion, string> = {
 	ae: 'accounts.zoho.ae',
 	cn: 'accounts.zoho.com.cn',
 	uk: 'accounts.zoho.uk',
+	sg: 'accounts.zoho.sg',
 };
 
 export const MAX_BINARY_RESPONSE_BYTES = 10 * 1024 * 1024;

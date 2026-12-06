@@ -162,4 +162,19 @@ describe('zohomail data center from the stored api_domain', () => {
 			'https://accounts.zoho.uk/oauth/v2/token',
 		);
 	});
+
+	it.each([
+		['https://www.zohoapis.ae', 'ae'],
+		['https://api.zoho.ae', 'ae'],
+		['https://www.zohoapis.sg', 'sg'],
+		['https://api.zoho.sg', 'sg'],
+	] as const)('maps %s to the %s data center', async (apiDomain, region) => {
+		expect(regionFromZohoApiDomain(apiDomain)).toBe(region);
+		await expect(listFoldersUrl({}, apiDomain)).resolves.toBe(
+			`https://mail.zoho.${region}/api/accounts/42/folders`,
+		);
+		expect(zohoOAuthTokenUrl(region)).toBe(
+			`https://accounts.zoho.${region}/oauth/v2/token`,
+		);
+	});
 });

@@ -166,4 +166,19 @@ describe('zohobooks data center from the stored api_domain', () => {
 			'https://accounts.zoho.uk/oauth/v2/token',
 		);
 	});
+
+	it.each([
+		['https://www.zohoapis.ae', 'ae'],
+		['https://api.zoho.ae', 'ae'],
+		['https://www.zohoapis.sg', 'sg'],
+		['https://api.zoho.sg', 'sg'],
+	] as const)('maps %s to the %s data center', async (apiDomain, region) => {
+		expect(zohoBooksRegionFromApiDomain(apiDomain)).toBe(region);
+		await expect(listOrganizationsUrl({}, apiDomain)).resolves.toBe(
+			`https://www.zohoapis.${region}/books/v3/organizations`,
+		);
+		expect(zohobooks({ region }).oauthConfig?.tokenUrl).toBe(
+			`https://accounts.zoho.${region}/oauth/v2/token`,
+		);
+	});
 });

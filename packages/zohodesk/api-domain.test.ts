@@ -238,4 +238,18 @@ describe('zohodesk data center from the stored api_domain', () => {
 			'https://accounts.zoho.uk/oauth/v2/token',
 		);
 	});
+
+	it.each([
+		['https://www.zohoapis.ae', 'ae'],
+		['https://api.zoho.ae', 'ae'],
+		['https://www.zohoapis.sg', 'sg'],
+		['https://api.zoho.sg', 'sg'],
+	] as const)('maps %s to the %s data center', async (apiDomain, region) => {
+		await expect(agentCountUrl({}, apiDomain)).resolves.toBe(
+			`https://desk.zoho.${region}/api/v1/agents/count`,
+		);
+		expect(zohodesk({ region }).oauthConfig?.tokenUrl).toBe(
+			`https://accounts.zoho.${region}/oauth/v2/token`,
+		);
+	});
 });

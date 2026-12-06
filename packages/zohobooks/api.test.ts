@@ -18,6 +18,7 @@ const supportedRegions: readonly string[] = [
 	'sa',
 	'ae',
 	'uk',
+	'sg',
 ];
 
 function isRegion(value: string | undefined): value is ZohoBooksRegion {

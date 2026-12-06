@@ -200,4 +200,19 @@ describe('zohocrm data center from the stored api_domain', () => {
 			'https://accounts.zoho.uk/oauth/v2/token',
 		);
 	});
+
+	it.each([
+		['https://www.zohoapis.ae', 'ae'],
+		['https://api.zoho.ae', 'ae'],
+		['https://www.zohoapis.sg', 'sg'],
+		['https://api.zoho.sg', 'sg'],
+	] as const)('maps %s to the %s data center', async (apiDomain, region) => {
+		expect(zohocrmRegionFromApiDomain(apiDomain)).toBe(region);
+		await expect(listApisUrl({}, apiDomain)).resolves.toBe(
+			`https://www.zohoapis.${region}/crm/v8/__apis`,
+		);
+		expect(zohocrm({ region }).oauthConfig?.tokenUrl).toBe(
+			`https://accounts.zoho.${region}/oauth/v2/token`,
+		);
+	});
 });

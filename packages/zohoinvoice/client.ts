@@ -10,7 +10,9 @@ export type ZohoInvoiceRegion =
 	| 'ca'
 	| 'cn'
 	| 'sa'
-	| 'uk';
+	| 'uk'
+	| 'ae'
+	| 'sg';
 
 const REGION_TLD: Record<ZohoInvoiceRegion, string> = {
 	us: 'com',
@@ -22,6 +24,8 @@ const REGION_TLD: Record<ZohoInvoiceRegion, string> = {
 	cn: 'com.cn',
 	sa: 'sa',
 	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 };
 
 function regionTld(region: ZohoInvoiceRegion = 'us'): string {
