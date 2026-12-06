@@ -62,7 +62,15 @@ it('preserves the direction of a blocking relation', async () => {
 		relatedIssueId: 'ENG-2',
 		type: 'blocks',
 	} as const;
-	const payload = { success: true, issueRelation: { id: 'new' } };
+	const payload = {
+		success: true,
+		issueRelation: {
+			id: 'new',
+			type: 'blocks',
+			issue: { id: 'a', identifier: 'ENG-1', title: 'First' },
+			relatedIssue: { id: 'b', identifier: 'ENG-2', title: 'Second' },
+		},
+	};
 	request.mockResolvedValue({ issueRelationCreate: payload });
 	expect(await issueRelationsCreate(ctx, input)).toEqual(payload);
 	expect(request).toHaveBeenCalledWith(
@@ -82,4 +90,11 @@ it('rejects invalid pagination and unsupported relation types', () => {
 			type: 'blockedBy',
 		}).success,
 	).toBe(false);
+});
+
+it('validates calls and replies at runtime', async () => {
+	await expect(cyclesList(ctx, { first: 0 })).rejects.toThrow();
+	expect(request).not.toHaveBeenCalled();
+	request.mockResolvedValue({ result: { nodes: [] } });
+	await expect(cyclesList(ctx, {})).rejects.toThrow();
 });
