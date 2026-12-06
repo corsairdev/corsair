@@ -1,13 +1,17 @@
 import { logEventFromContext } from 'corsair/core';
 import { getSentryPage, makeSentryRequest } from '../client';
 import type { SentryEndpoints } from '../index';
-import type { SentryEndpointOutputs } from './types';
-import { SentryEndpointOutputSchemas } from './types';
+
+import {
+	SentryEndpointInputSchemas,
+	SentryEndpointOutputSchemas,
+} from './types';
 
 export const deploysList: SentryEndpoints['deploysList'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
+	const input = SentryEndpointInputSchemas.deploysList.parse(rawInput);
 	const response = SentryEndpointOutputSchemas.deploysList.parse(
 		await getSentryPage(
 			`organizations/${encodeURIComponent(input.organizationSlug)}/releases/${encodeURIComponent(input.version)}/deploys/`,
@@ -26,13 +30,14 @@ export const deploysList: SentryEndpoints['deploysList'] = async (
 
 export const ownershipGet: SentryEndpoints['ownershipGet'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
-	const response = await makeSentryRequest<
-		SentryEndpointOutputs['ownershipGet']
-	>(
-		`projects/${encodeURIComponent(input.organizationSlug)}/${encodeURIComponent(input.projectSlug)}/ownership/`,
-		ctx.key,
+	const input = SentryEndpointInputSchemas.ownershipGet.parse(rawInput);
+	const response = SentryEndpointOutputSchemas.ownershipGet.parse(
+		await makeSentryRequest(
+			`projects/${encodeURIComponent(input.organizationSlug)}/${encodeURIComponent(input.projectSlug)}/ownership/`,
+			ctx.key,
+		),
 	);
 	await logEventFromContext(
 		ctx,
@@ -45,8 +50,9 @@ export const ownershipGet: SentryEndpoints['ownershipGet'] = async (
 
 export const alertWorkflowsList: SentryEndpoints['alertWorkflowsList'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
+	const input = SentryEndpointInputSchemas.alertWorkflowsList.parse(rawInput);
 	const response = SentryEndpointOutputSchemas.alertWorkflowsList.parse(
 		await getSentryPage(
 			`organizations/${encodeURIComponent(input.organizationSlug)}/workflows/`,
@@ -74,13 +80,14 @@ export const alertWorkflowsList: SentryEndpoints['alertWorkflowsList'] = async (
 
 export const alertWorkflowsGet: SentryEndpoints['alertWorkflowsGet'] = async (
 	ctx,
-	input,
+	rawInput,
 ) => {
-	const response = await makeSentryRequest<
-		SentryEndpointOutputs['alertWorkflowsGet']
-	>(
-		`organizations/${encodeURIComponent(input.organizationSlug)}/workflows/${encodeURIComponent(input.workflowId)}/`,
-		ctx.key,
+	const input = SentryEndpointInputSchemas.alertWorkflowsGet.parse(rawInput);
+	const response = SentryEndpointOutputSchemas.alertWorkflowsGet.parse(
+		await makeSentryRequest(
+			`organizations/${encodeURIComponent(input.organizationSlug)}/workflows/${encodeURIComponent(input.workflowId)}/`,
+			ctx.key,
+		),
 	);
 	await logEventFromContext(
 		ctx,

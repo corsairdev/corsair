@@ -370,8 +370,11 @@ const DeploySchema = z.object({
 	name: z.string().nullable(),
 	url: z.string().nullable(),
 });
+// Sentry defines these as open JSON objects. Ownership rules and alert actions
+// carry different fields depending on the configured integration and trigger.
+const sentrySettings = z.record(z.string(), z.unknown());
 const OwnershipSchema = z.object({
-	schema: z.record(z.string(), z.unknown()).nullable().optional(),
+	schema: sentrySettings.nullable().optional(),
 	raw: z.string().nullable(),
 	fallthrough: z.boolean(),
 	dateCreated: z.string().nullable(),
@@ -388,10 +391,10 @@ const AlertWorkflowSchema = z.object({
 	createdBy: z.string().nullable(),
 	dateCreated: z.string(),
 	dateUpdated: z.string(),
-	triggers: z.record(z.string(), z.unknown()).nullable(),
-	actionFilters: z.array(z.record(z.string(), z.unknown())).nullable(),
+	triggers: sentrySettings.nullable(),
+	actionFilters: z.array(sentrySettings).nullable(),
 	environment: z.string().nullable(),
-	config: z.record(z.string(), z.unknown()),
+	config: sentrySettings,
 	detectorIds: z.array(z.string()).nullable(),
 	enabled: z.boolean(),
 	lastTriggered: z.string().nullable(),

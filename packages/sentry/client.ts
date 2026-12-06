@@ -137,6 +137,7 @@ export async function getSentryPage(
 					/;\s*rel="next"/i.test(link) && /;\s*results="true"/i.test(link),
 			);
 		const nextCursor = next?.match(/;\s*cursor="([^"]+)"/i)?.[1] ?? null;
+		// Deploys and workflows have different wire shapes. Their endpoint schemas validate this JSON.
 		const items: unknown = await response.json();
 		return { items, nextCursor, hasMore: nextCursor !== null };
 	}

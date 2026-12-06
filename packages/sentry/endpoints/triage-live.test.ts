@@ -1,4 +1,5 @@
 import { makeSentryRequest } from '../client';
+import type { SentryContext } from '../index';
 import {
 	alertWorkflowsGet,
 	alertWorkflowsList,
@@ -8,7 +9,11 @@ import {
 import { SentryEndpointOutputSchemas as outputs } from './types';
 
 const key = process.env.SENTRY_PERSONAL_TOKEN;
-const ctx = { key, $getAccountId: async () => null } as never;
+// These handlers only use the key and event logger. A database-free context skips event persistence.
+const ctx = {
+	key: key ?? '',
+	$getAccountId: async () => 'test-account',
+} as SentryContext;
 if (!key)
 	console.warn(
 		'Skipping Sentry live reads because SENTRY_PERSONAL_TOKEN is missing.',

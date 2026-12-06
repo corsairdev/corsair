@@ -1,4 +1,5 @@
 import { makeSentryRequest } from '../client';
+import type { SentryContext } from '../index';
 import {
 	alertWorkflowsGet,
 	alertWorkflowsList,
@@ -12,7 +13,11 @@ jest.mock('../client', () => ({
 	makeSentryRequest: jest.fn(),
 }));
 const request = jest.mocked(makeSentryRequest);
-const ctx = { key: 'key', $getAccountId: async () => null } as never;
+// These handlers only use the key and event logger. A database-free context skips event persistence.
+const ctx = {
+	key: 'key',
+	$getAccountId: async () => 'test-account',
+} as SentryContext;
 beforeEach(() => request.mockReset());
 afterEach(() => jest.restoreAllMocks());
 it('loads the deploy page for a URL-encoded version', async () => {
@@ -35,10 +40,19 @@ it('loads the deploy page for a URL-encoded version', async () => {
 	);
 });
 it('reads project ownership settings', async () => {
-	request.mockResolvedValue({ raw: null });
+	const expected = {
+		raw: null,
+		fallthrough: false,
+		dateCreated: null,
+		lastUpdated: null,
+		isActive: true,
+		autoAssignment: 'Off',
+		codeownersAutoSync: null,
+	};
+	request.mockResolvedValue(expected);
 	expect(
 		await ownershipGet(ctx, { organizationSlug: 'org', projectSlug: 'web' }),
-	).toEqual({ raw: null });
+	).toEqual(expected);
 	expect(request).toHaveBeenCalledWith('projects/org/web/ownership/', 'key');
 });
 it('passes alert filters and pagination', async () => {
@@ -63,10 +77,27 @@ it('passes alert filters and pagination', async () => {
 	expect(url.searchParams.get('cursor')).toBe('next');
 });
 it('reads a workflow by id', async () => {
-	request.mockResolvedValue({ id: '42' });
+	const expected = {
+		id: '42',
+		name: 'Alerts',
+		type: 'alert',
+		organizationId: '1',
+		createdBy: null,
+		dateCreated: '2026-01-01',
+		dateUpdated: '2026-01-01',
+		triggers: null,
+		actionFilters: [],
+		environment: null,
+		config: {},
+		detectorIds: [],
+		enabled: true,
+		lastTriggered: null,
+		owner: null,
+	};
+	request.mockResolvedValue(expected);
 	expect(
 		await alertWorkflowsGet(ctx, { organizationSlug: 'org', workflowId: '42' }),
-	).toEqual({ id: '42' });
+	).toEqual(expected);
 	expect(request).toHaveBeenCalledWith(
 		'organizations/org/workflows/42/',
 		'key',
@@ -95,4 +126,23 @@ it('retries the same page after a rate limit and handles a missing Link header',
 		String(fetchPage.mock.calls[1]?.[0]),
 	);
 	expect(result).toEqual({ items: [], nextCursor: null, hasMore: false });
+});
+
+it('rejects invalid inputs before transport and rejects malformed get replies', async () => {
+	const fetchPage = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		alertWorkflowsList(ctx, { organizationSlug: 'org', perPage: 0 }),
+	).rejects.toThrow();
+	expect(fetchPage).not.toHaveBeenCalled();
+	await expect(
+		alertWorkflowsGet(ctx, { organizationSlug: 'org', workflowId: 'bad' }),
+	).rejects.toThrow();
+	expect(request).not.toHaveBeenCalled();
+	request.mockResolvedValue({});
+	await expect(
+		ownershipGet(ctx, { organizationSlug: 'org', projectSlug: 'web' }),
+	).rejects.toThrow();
+	await expect(
+		alertWorkflowsGet(ctx, { organizationSlug: 'org', workflowId: '42' }),
+	).rejects.toThrow();
 });
