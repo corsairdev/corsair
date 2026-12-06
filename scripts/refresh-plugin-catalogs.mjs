@@ -1,8 +1,9 @@
 // Rewrites plugin-catalogs/<id>.json for every plugin-catalogs/<id>.mjs
-// (scripts/plugin-catalogs.mjs says why), then run the explorer build to carry
-// the entries into explorer/data. Every source is public: no key needed.
+// (scripts/plugin-catalogs.mjs says why). Run with the keys a source needs in
+// the environment, then the explorer build to carry the entries into
+// explorer/data:
 //
-//   pnpm refresh:plugin-catalogs [--only anyapi,fal]
+//   REPLICATE_API_TOKEN=<your token> pnpm refresh:plugin-catalogs [--only anyapi,fal]
 //   pnpm build:explorer-catalog
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

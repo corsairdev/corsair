@@ -1,5 +1,5 @@
 // Some plugins run hundreds of things through one generic action: anyapi's
-// endpoints by SKU, Apify's Actors, fal's models. Their
+// endpoints by SKU, Apify's Actors, fal's and Replicate's models. Their
 // endpoint metadata only says "run one by id", so nothing reading the catalog
 // can tell that anyapi transcribes Instagram reels.
 //
@@ -12,11 +12,9 @@
 // build copies one into explorer/data/plugins/<id>.json as `catalog`, which
 // Hub reads. The explorer build itself makes no requests and needs no key.
 //
-// A source reads a catalog its provider publishes, with no key: anyone can
-// refresh the lists, and no secret is involved. Replicate is not one, since
-// its API answers nothing without a token. A source that fails keeps its last
-// snapshot. Make, n8n and the like are not sources either: they run each
-// person's own workflows, which no listing made here can see.
+// A source that needs a key it doesn't have, or fails, keeps its last
+// snapshot. Make, n8n and the like are not sources: they run each person's
+// own workflows, which no listing made here can see.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -26,7 +24,8 @@ import { pathToFileURL } from 'node:url';
  * @typedef {{
  *   via: string,
  *   hint: string,
- *   read: (tools: { get: typeof getJson, sleep: (ms: number) => Promise<void> }) => Promise<CatalogEntry[]>,
+ *   needs?: string,
+ *   read: (tools: { get: typeof getJson, env: Record<string, string | undefined>, sleep: (ms: number) => Promise<void> }) => Promise<CatalogEntry[]>,
  * }} CatalogSource
  */
 
@@ -37,9 +36,12 @@ const DESCRIPTION_CHARS = 240;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** A JSON GET with a time limit. A 429 waits as told (or 2, 4, 8 s) and tries again. */
-export async function getJson(url) {
+export async function getJson(url, headers = {}) {
 	for (let attempt = 0; ; attempt++) {
-		const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+		const res = await fetch(url, {
+			headers,
+			signal: AbortSignal.timeout(20_000),
+		});
 		if (res.status === 429 && attempt < 4) {
 			const after = Number(res.headers.get('retry-after'));
 			await sleep(
@@ -90,12 +92,13 @@ export function cleanEntries(entries) {
 
 /**
  * Lists each plugin's catalog and rewrites its snapshot. Returns what happened
- * per plugin: 'written', 'unchanged' or 'failed'. Never
+ * per plugin: 'written', 'unchanged', 'skipped' (no key) or 'failed'. Never
  * throws for one source; the others still run.
  */
 export async function refreshCatalogs({
 	root,
 	only,
+	env = process.env,
 	get = getJson,
 	now = () => new Date().toISOString(),
 	log = console,
@@ -111,7 +114,14 @@ export async function refreshCatalogs({
 			try {
 				/** @type {CatalogSource} */
 				const source = await load(join(dir, `${id}.mjs`));
-				const entries = cleanEntries(await source.read({ get, sleep }));
+				if (source.needs && !env[source.needs]) {
+					log.log(
+						`${id}: skipped, ${source.needs} is not set; its snapshot stays.`,
+					);
+					results[id] = 'skipped';
+					return;
+				}
+				const entries = cleanEntries(await source.read({ get, env, sleep }));
 				if (entries.length === 0) throw new Error('no entries');
 				const before = readSnapshot(root, id);
 				const snapshot = { via: source.via, hint: source.hint, entries };

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import anyapi from '../plugin-catalogs/anyapi.mjs';
 import apify from '../plugin-catalogs/apify.mjs';
 import fal from '../plugin-catalogs/fal.mjs';
+import replicate from '../plugin-catalogs/replicate.mjs';
 import {
 	catalogPlugins,
 	cleanEntries,
@@ -53,6 +54,10 @@ test('writes each snapshot, and a source that fails or lacks its key keeps the l
 	const { root, load } = tree(
 		{
 			ok: source([{ args: { id: '1' }, description: 'one' }]),
+			keyed: source([], {
+				needs: 'KEY',
+				read: async () => assert.fail('read without its key'),
+			}),
 			broken: source([], {
 				read: async () => {
 					throw new Error('HTTP 503');
@@ -60,17 +65,19 @@ test('writes each snapshot, and a source that fails or lacks its key keeps the l
 			}),
 			empty: source([]),
 		},
-		{ broken: kept, empty: kept },
+		{ keyed: kept, broken: kept, empty: kept },
 	);
 	const results = await refreshCatalogs({
 		root,
 		load,
+		env: {},
 		now: () => 'T',
 		log: quiet,
 	});
 	assert.deepEqual(results, {
 		broken: 'failed',
 		empty: 'failed',
+		keyed: 'skipped',
 		ok: 'written',
 	});
 	assert.deepEqual(readSnapshot(root, 'ok'), {
@@ -79,7 +86,7 @@ test('writes each snapshot, and a source that fails or lacks its key keeps the l
 		entries: [{ args: { id: '1' }, description: 'one' }],
 		refreshedAt: 'T',
 	});
-	for (const id of ['broken', 'empty']) {
+	for (const id of ['keyed', 'broken', 'empty']) {
 		assert.deepEqual(readSnapshot(root, id), kept, id);
 	}
 });
@@ -172,9 +179,35 @@ test("each plugin's source reads its provider's catalog into entries with the ar
 			],
 			has_more: false,
 		},
+		'https://api.replicate.com/v1/collections': {
+			results: [{ slug: 'speech-to-text', name: 'Speech to text' }],
+		},
+		'https://api.replicate.com/v1/collections/speech-to-text': {
+			models: [
+				{
+					owner: 'openai',
+					name: 'whisper',
+					is_official: true,
+					description: 'Transcribe',
+				},
+				{
+					owner: 'm1guelpf',
+					name: 'whisper-subtitles',
+					is_official: false,
+					latest_version: { id: 'v1' },
+					description: 'Subtitles',
+				},
+				{ owner: 'x', name: 'no-version', is_official: false },
+			],
+		},
 	};
 	const tools = {
-		get: async (url) => pages[url] ?? assert.fail(`unexpected ${url}`),
+		get: async (url, headers) => {
+			if (url.startsWith('https://api.replicate.com'))
+				assert.equal(headers?.Authorization, 'Bearer t');
+			return pages[url] ?? assert.fail(`unexpected ${url}`);
+		},
+		env: { REPLICATE_API_TOKEN: 't' },
 		sleep: async () => {},
 	};
 	assert.deepEqual(await anyapi.read(tools), [
@@ -193,6 +226,18 @@ test("each plugin's source reads its provider's catalog into entries with the ar
 		{
 			args: { endpointId: 'fal-ai/veo3' },
 			description: 'Veo 3: text-to-video: Video',
+		},
+	]);
+	assert.equal(replicate.needs, 'REPLICATE_API_TOKEN');
+	assert.deepEqual(await replicate.read(tools), [
+		{
+			args: { owner: 'openai', name: 'whisper' },
+			description: 'openai/whisper: Speech to text: Transcribe',
+		},
+		{
+			via: 'predictions.create',
+			args: { version: 'v1' },
+			description: 'm1guelpf/whisper-subtitles: Speech to text: Subtitles',
 		},
 	]);
 });
