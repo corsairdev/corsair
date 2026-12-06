@@ -11,11 +11,17 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { LinearEndpointInputs, LinearEndpointOutputs } from './endpoints';
 import { Comments, Issues, Projects, Teams, Users } from './endpoints';
+import {
+	linearGeneratedEndpointMeta,
+	linearGeneratedEndpointSchemas,
+	linearGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import * as Planning from './endpoints/planning';
 import {
 	LinearEndpointInputSchemas,
@@ -147,7 +153,7 @@ const linearWebhooksNested = {
 	},
 } as const;
 
-const linearEndpointsNested = {
+const linearLegacyEndpointsNested = {
 	cycles: { list: Planning.cyclesList },
 	workflowStates: { list: Planning.workflowStatesList },
 	issueLabels: { list: Planning.issueLabelsList },
@@ -185,7 +191,28 @@ const linearEndpointsNested = {
 	},
 } as const;
 
-export const linearEndpointSchemas = {
+// Every other root field of Linear's GraphQL API, generated from its schema
+// (endpoints/generated). These take Linear's own arguments (`input`, `filter`,
+// `first`/`after`) and return the fields the generator selects. A field the
+// hand-written operations above call is not generated again, and where both
+// trees have a group the hand-written operations win.
+const generated = linearGeneratedEndpointsNested;
+const legacy = linearLegacyEndpointsNested;
+const linearEndpointsNested = {
+	...generated,
+	...legacy,
+	cycles: { ...generated.cycles, ...legacy.cycles },
+	workflowStates: { ...generated.workflowStates, ...legacy.workflowStates },
+	issueLabels: { ...generated.issueLabels, ...legacy.issueLabels },
+	issueRelations: { ...generated.issueRelations, ...legacy.issueRelations },
+	issues: { ...generated.issues, ...legacy.issues },
+	comments: { ...generated.comments, ...legacy.comments },
+	projects: { ...generated.projects, ...legacy.projects },
+	teams: { ...generated.teams, ...legacy.teams },
+	users: { ...generated.users, ...legacy.users },
+} as const;
+
+const linearLegacyEndpointSchemas = {
 	'cycles.list': {
 		input: LinearEndpointInputSchemas.cyclesList,
 		output: LinearEndpointOutputSchemas.cyclesList,
@@ -280,6 +307,11 @@ export const linearEndpointSchemas = {
 	},
 } as const;
 
+export const linearEndpointSchemas = {
+	...linearGeneratedEndpointSchemas,
+	...linearLegacyEndpointSchemas,
+} satisfies RequiredPluginEndpointSchemas<typeof linearEndpointsNested>;
+
 const linearWebhookSchemas = {
 	'issues.create': {
 		description: 'A new issue was created',
@@ -342,7 +374,7 @@ export const linearAuthConfig = {
  * Risk-level metadata for each Linear endpoint.
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
-const linearEndpointMeta = {
+const linearLegacyEndpointMeta = {
 	'cycles.list': {
 		riskLevel: 'read',
 		description:
@@ -431,6 +463,11 @@ const linearEndpointMeta = {
 		description: 'List users in the workspace',
 	},
 	'users.get': { riskLevel: 'read', description: 'Get a specific user' },
+} satisfies RequiredPluginEndpointMeta<typeof linearLegacyEndpointsNested>;
+
+const linearEndpointMeta = {
+	...linearGeneratedEndpointMeta,
+	...linearLegacyEndpointMeta,
 } satisfies RequiredPluginEndpointMeta<typeof linearEndpointsNested>;
 
 export type BaseLinearPlugin<T extends LinearPluginOptions> = CorsairPlugin<
@@ -585,6 +622,18 @@ export type {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type {
+	LinearJsonValue,
+	LinearOperationId,
+	LinearOperationInputs,
+	LinearOperationOutputs,
+} from './endpoints/generated/operation-types';
+export {
+	createLinearOperation,
+	getLinearInputSchema,
+	getLinearOutputSchema,
+	LINEAR_OPERATION_IDS,
+} from './endpoints/generated-index';
+export type {
 	Comment,
 	CommentConnection,
 	CommentCreateResponse,
@@ -627,3 +676,5 @@ export type {
 	WorkflowStateType,
 } from './endpoints/types';
 export * from './error-handlers';
+export type { LinearGraphQLCall } from './graphql-client';
+export { LinearGraphQLError } from './graphql-client';

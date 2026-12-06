@@ -1,5 +1,18 @@
 displayName: Linear
-description: Issue tracking tool for software teams managing projects, cycles, and product roadmaps.
+description: Issue tracking for software teams. The plugin covers Linear's whole GraphQL API, 431 operations over issues, comments, projects, cycles, initiatives, documents, labels, views, customers, releases, notifications, integrations and workspace settings.
+docsUrl: https://linear.app/developers/graphql
+overviewNote: |
+  The plugin covers every query and mutation of Linear's public GraphQL API (`https://api.linear.app/graphql`), read from the schema Linear publishes in [linear/linear](https://github.com/linear/linear/blob/63a5eabc37c5798436cbd002e93a989bbd3a6c2b/packages/sdk/src/schema.graphql). 23 operations are written by hand: `issues.list` (structured search fields, no GraphQL needed), `issues.get/create/update/delete`, `comments.list/create/update/delete`, `projects.list/get/create/update/delete`, `teams.list/get`, `users.list/get`, `cycles.list`, `workflowStates.list`, `issueLabels.list` and `issueRelations.list/create`. They keep their results in the plugin's tables.
+
+  The other 408 are generated, one per root field, and take Linear's own arguments: `documents.create({ input: { title, content, teamId } })`, `issues.search({ term, first })`, `issueLabels.update({ id, input })`. Each sends a fixed GraphQL document. It selects the result's scalar and enum fields, plus `id` and the name, title, key or identifier of each related record. Lists return `{ nodes, pageInfo }` and take `first`/`after` (or `last`/`before`), `filter`, `orderBy` and `includeArchived`; pass `pageInfo.endCursor` as `after` for the next page. A mutation returns Linear's payload, `success` with the changed record. A payload that comes back `success: false` is raised as an error. Connections inside a record, such as an issue's comments, have their own list operations.
+
+  Filters are checked one level deep. A comparator such as `{ title: { contains: "login" } }` is checked field by field. A nested filter such as `{ assignee: { email: { eq: "..." } } }` or `and: [...]` goes to Linear as given, and Linear's error names a field it doesn't know.
+
+  Linear answers most failures with HTTP 200 and a GraphQL error. The generated operations raise these as `LinearGraphQLError` with a status: 401 `AUTHENTICATION_ERROR`, 403 `FORBIDDEN`, 404 "Entity not found", 429 `RATELIMITED`, otherwise 400. A failure with an HTTP error status (400 for a query Linear can't run, 401 for a bad key) stays core's `ApiError`, with Linear's message and without the values you sent. An API key gets 5,000 requests and 6,000,000 complexity points an hour. Every list stays under Linear's 10,000-point limit per query at `first: 250` (checked live); `customViews.list` leaves out each view's 200 display preferences for that, and `customViews.get` returns them.
+
+  Some operations need more than an API key. The `oauthApplications.*` operations need an OAuth token from an app, and Linear refuses `users.listMySessions` for API keys. Customer requests (`customers.*`, `customerNeeds.*`), Jira project sync and user session lists answer 403 or "Feature not available" in workspaces without those features.
+
+  Not wrapped: fields Linear marks `@deprecated`, roadmaps (replaced by initiatives), `issueSearch` (deprecated in favour of `issues.search`), Linear's sign-in, logout and push-notification fields, its product analytics, workspace deletion, the release fields that need a pipeline access key, and integration installs that finish an OAuth flow started in Linear's app (Slack, GitHub, Figma, ...).
 examples:
   read:
     path: issues.list
