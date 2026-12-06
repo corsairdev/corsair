@@ -197,7 +197,7 @@ const notionEndpointMeta = {
 		description: 'List unresolved comments on a page or block.',
 	},
 	'comments.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Start a page or block discussion, or reply using discussion_id. Supply rich_text or markdown.',
 	},

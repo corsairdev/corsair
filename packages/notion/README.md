@@ -14,7 +14,7 @@ pnpm add @corsair-dev/notion
 |-----------|--------------|------|-------------|
 | `blocks.appendBlock` | `notion.api.blocks.appendBlock` | `write` | Append new blocks to a block or page |
 | `blocks.getManyChildBlocks` | `notion.api.blocks.getManyChildBlocks` | `read` | Page body as blocks, one level only. Call again with the id of any block that has has_children true. Pass the page id as block_id for top-level content. Up to 100 blocks per call; while has_more is true, pass next_cursor as start_cursor |
-| `comments.create` | `notion.api.comments.create` | `write` | Start a page or block discussion, or reply using discussion_id. Supply rich_text or markdown. |
+| `comments.create` | `notion.api.comments.create` | `destructive` | Start a page or block discussion, or reply using discussion_id. Supply rich_text or markdown. |
 | `comments.delete` | `notion.api.comments.delete` | `destructive` | Delete a comment created by the connection. |
 | `comments.get` | `notion.api.comments.get` | `read` | Retrieve one comment by ID. |
 | `comments.list` | `notion.api.comments.list` | `read` | List unresolved comments on a page or block. |
