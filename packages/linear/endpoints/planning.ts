@@ -32,6 +32,7 @@ async function listPlanningResource<T>(
 	ctx: LinearContext,
 	rawInput: LinearEndpointInputs['cyclesList'],
 	resource: keyof typeof lists,
+	// GraphQL returns resource-specific JSON. Only the selected schema establishes T.
 	outputSchema: { parse(value: unknown): T },
 ): Promise<T> {
 	const input = inputs.cyclesList.parse(rawInput);
@@ -42,6 +43,7 @@ async function listPlanningResource<T>(
   }
  }`;
 	const { result } = await makeLinearRequest<{
+		// A generic request type cannot validate the remote payload.
 		result: unknown;
 	}>(query, ctx.key, {
 		first: input.first ?? 50,

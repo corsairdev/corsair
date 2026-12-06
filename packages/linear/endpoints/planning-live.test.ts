@@ -1,9 +1,16 @@
 import { makeLinearRequest } from '../client';
+import type { LinearContext } from '../index';
 import * as p from './planning';
 import { LinearEndpointOutputSchemas as outputs } from './types';
 
 const key = process.env.LINEAR_API_KEY;
-const ctx = { key, $getAccountId: async () => null } as never;
+// These handlers only use the key and event logger. A database-free context skips event persistence.
+const ctx = {
+	key: key ?? '',
+	$getAccountId: async () => 'test-account',
+} as LinearContext;
+if (!key)
+	console.warn('Skipping Linear live reads because LINEAR_API_KEY is missing.');
 const liveTest = key ? it : it.skip;
 liveTest(
 	'checks live read operations and validates responses without printing workspace data',

@@ -1,4 +1,5 @@
 import { makeLinearRequest } from '../client';
+import type { LinearContext } from '../index';
 import {
 	cyclesList,
 	issueLabelsList,
@@ -10,7 +11,11 @@ import { LinearEndpointInputSchemas } from './types';
 
 jest.mock('../client', () => ({ makeLinearRequest: jest.fn() }));
 const request = jest.mocked(makeLinearRequest);
-const ctx = { key: 'test-key' } as never;
+// These handlers only use the key and event logger. A database-free context skips event persistence.
+const ctx = {
+	key: 'test-key',
+	$getAccountId: async () => 'test-account',
+} as LinearContext;
 const page = {
 	nodes: [],
 	pageInfo: { hasNextPage: false, hasPreviousPage: false },

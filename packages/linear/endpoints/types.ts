@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+export const WorkflowStateTypeSchema = z.enum([
+	'triage',
+	'backlog',
+	'unstarted',
+	'started',
+	'completed',
+	'canceled',
+	'duplicate',
+]);
+
 export const IssuePrioritySchema = z.union([
 	z.literal(0),
 	z.literal(1),
@@ -180,18 +190,7 @@ const IssuesListInputSchema = z.object({
 		.string()
 		.optional()
 		.describe('Workflow state name such as "In Progress" (case-insensitive)'),
-	stateType: z
-		.enum([
-			'triage',
-			'backlog',
-			'unstarted',
-			'started',
-			'completed',
-			'canceled',
-			'duplicate',
-		])
-		.optional()
-		.describe('Workflow state type'),
+	stateType: WorkflowStateTypeSchema.optional().describe('Workflow state type'),
 	teamKey: z
 		.string()
 		.optional()
@@ -492,14 +491,6 @@ export const TeamSchema = z.object({
 	updatedAt: z.coerce.date().nullable().optional(),
 	archivedAt: z.coerce.date().nullable().optional(),
 });
-
-export const WorkflowStateTypeSchema = z.enum([
-	'backlog',
-	'unstarted',
-	'started',
-	'completed',
-	'canceled',
-]);
 
 export const WorkflowStateSchema = z.object({
 	id: z.string(),
