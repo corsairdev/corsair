@@ -1812,7 +1812,6 @@ export const operationData1: Record<string, () => unknown> = {
 		field: 'verifyGitHubEnterpriseServerInstallation',
 		document:
 			'query IntegrationsVerifyGitHubEnterpriseServerInstallation($integrationId: String!) { verifyGitHubEnterpriseServerInstallation(integrationId: $integrationId) { success } }',
-		payload: true,
 		input: {
 			type: 'object',
 			properties: {
@@ -1893,7 +1892,6 @@ export const operationData1: Record<string, () => unknown> = {
 		field: 'issueImportCheckCSV',
 		document:
 			'query IssueImportsCheckCsv($csvUrl: String!, $service: String!) { issueImportCheckCSV(csvUrl: $csvUrl, service: $service) { success } }',
-		payload: true,
 		input: {
 			type: 'object',
 			properties: {
@@ -1918,7 +1916,6 @@ export const operationData1: Record<string, () => unknown> = {
 		field: 'issueImportJqlCheck',
 		document:
 			'query IssueImportsCheckJql($jiraEmail: String!, $jiraHostname: String!, $jiraProject: String!, $jiraToken: String!, $jql: String!) { issueImportJqlCheck(jiraEmail: $jiraEmail, jiraHostname: $jiraHostname, jiraProject: $jiraProject, jiraToken: $jiraToken, jql: $jql) { count error success } }',
-		payload: true,
 		input: {
 			type: 'object',
 			properties: {

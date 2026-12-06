@@ -25,6 +25,7 @@ import { linear, linearEndpointSchemas } from './index';
 const mockRequest = jest.fn();
 jest.mock('corsair/http', () => ({
 	...jest.requireActual('corsair/http'),
+	// `unknown` because the mock forwards whatever core's request() receives.
 	request: (...args: unknown[]) => mockRequest(...args),
 }));
 
@@ -196,6 +197,7 @@ describe('generated manifest', () => {
 
 	it('keeps the hand-written operations and merges both trees', () => {
 		const plugin = linear();
+		// `unknown` because the test only checks which endpoints exist.
 		const tree = plugin.endpoints as Record<string, Record<string, unknown>>;
 		let count = 0;
 		for (const [group, actions] of Object.entries(tree)) {
@@ -345,6 +347,7 @@ describe('generated operation calls', () => {
 		});
 		const error = await createLinearOperation('attachments.listForUrl')(ctx, {
 			url: 'ENG-404-private-title',
+			// `unknown` because a rejection can be any value.
 		}).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(LinearGraphQLError);
 		expect((error as LinearGraphQLError).status).toBe(404);
@@ -364,6 +367,7 @@ describe('generated operation calls', () => {
 				errors: [{ message: 'nope', path: ['viewer'], extensions: { code } }],
 			});
 			const error = await createLinearOperation('users.me')(ctx, {}).catch(
+				// `unknown` because a rejection can be any value.
 				(e: unknown) => e,
 			);
 			expect((error as LinearGraphQLError).status).toBe(status);
@@ -424,6 +428,7 @@ describe('generated operation calls', () => {
 	});
 
 	it('scrubs values sent at any depth from error messages', async () => {
+		// `unknown` because the filter is nested test data of any depth.
 		let filter: Record<string, unknown> = {
 			user: { email: { eq: 'ada@example.com' } },
 		};
@@ -486,6 +491,7 @@ describe('generated operation calls', () => {
 		);
 		const error = (await createLinearOperation('issueLabels.create')(ctx, {
 			input: { name: 'private-name' },
+			// `unknown` because a rejection can be any value.
 		}).catch((e: unknown) => e)) as ApiError;
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error.status).toBe(400);

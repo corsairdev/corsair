@@ -1318,7 +1318,7 @@ export const linearGeneratedEndpointMeta = {
 			'Reopens a resolved thread and clears its resolution time, resolving user, and selected resolving reply. Pass the root comment ID. An already unresolved thread is returned unchanged.',
 	},
 	'contacts.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Submits a message to Linear support on behalf of the authenticated user. Delivery happens after the request succeeds.',
 	},
@@ -2215,7 +2215,7 @@ export const linearGeneratedEndpointMeta = {
 			'Applies the same update input to one to 50 issues. The batch runs as one transaction, so a failed update rolls back the other updates. Use the returned issues to read the resulting values.',
 	},
 	'issues.createCsvExport': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Queues a workspace CSV export and emails the requesting user a download link when it is ready. Success confirms scheduling, not completion. Private and restricted teams are excluded unless explicitly selected by their UUIDs.',
 	},

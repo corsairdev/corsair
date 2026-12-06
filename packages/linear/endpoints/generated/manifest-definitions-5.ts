@@ -1,6 +1,33 @@
 // Generated from linear/linear@63a5eabc37c5 (packages/sdk/src/schema.graphql, 2026-12-02). Run the Linear generator to update.
 // Entries are LinearJsonSchema values; manifest.ts reads them (generated.test.ts checks every one).
 export const definitionData5: Record<string, () => unknown> = {
+	SlaStatusComparator: () => ({
+		type: 'object',
+		properties: {
+			eq: { $ref: 'SlaStatus', description: 'Matches the given value.' },
+			in: {
+				type: 'array',
+				items: { $ref: 'SlaStatus' },
+				description:
+					'Matches any value in the list. An empty list matches nothing.',
+			},
+			neq: { $ref: 'SlaStatus', description: 'Excludes the given value.' },
+			nin: {
+				type: 'array',
+				items: { $ref: 'SlaStatus' },
+				description:
+					'Excludes every value in the list, and includes null. An empty list adds no restriction.',
+			},
+			null: {
+				type: 'boolean',
+				description:
+					'Set to true to match resources with no value, or false to require a value. For example, `{ null: true }` finds unset values; `{ eq: null }` is not a substitute.',
+			},
+		},
+		additionalProperties: false,
+		description:
+			'Conditions on an issue’s SLA state, such as whether it is at risk or has breached. Use the SlaStatus values rather than comparing the display text.',
+	}),
 	SourceMetadataComparator: () => ({
 		type: 'object',
 		properties: {

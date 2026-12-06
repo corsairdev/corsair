@@ -4371,7 +4371,7 @@ export const definitionData4: Record<string, () => unknown> = {
 		properties: {
 			results: {
 				type: 'array',
-				items: { $ref: 'SemanticSearchResultSummary' },
+				items: { $ref: 'SemanticSearchResult' },
 				description:
 					'The list of matching search results, ordered by relevance score.',
 			},
@@ -4379,13 +4379,37 @@ export const definitionData4: Record<string, () => unknown> = {
 		description:
 			'A relevance-ordered set of matches across the requested resource types. This endpoint returns one bounded result list rather than a paginated connection; use the type-specific search queries when you need cursor pagination.',
 	}),
-	SemanticSearchResultSummary: () => ({
+	SemanticSearchResult: () => ({
 		type: 'object',
 		properties: {
+			document: {
+				$ref: 'DocumentSummary',
+				description:
+					'The document entity, if this search result is of type Document. Null for other result types.',
+			},
 			id: {
 				type: 'string',
 				description:
 					"The resource's unique, stable identifier. Use this value in queries and mutations that accept the resource's ID.",
+			},
+			initiative: {
+				$ref: 'InitiativeSummary',
+				description:
+					'The initiative entity, if this search result is of type Initiative. Null for other result types.',
+			},
+			issue: {
+				$ref: 'IssueSummary',
+				description:
+					'The issue entity, if this search result is of type Issue. Null for other result types.',
+			},
+			project: {
+				$ref: 'ProjectSummary',
+				description:
+					'The project entity, if this search result is of type Project. Null for other result types.',
+			},
+			type: {
+				$ref: 'SemanticSearchResultType',
+				description: 'The type of the semantic search result.',
 			},
 		},
 		description:
@@ -4476,32 +4500,5 @@ export const definitionData4: Record<string, () => unknown> = {
 		],
 		description:
 			"An issue's SLA risk or outcome. Canceled issues and issues without an SLA have no status.",
-	}),
-	SlaStatusComparator: () => ({
-		type: 'object',
-		properties: {
-			eq: { $ref: 'SlaStatus', description: 'Matches the given value.' },
-			in: {
-				type: 'array',
-				items: { $ref: 'SlaStatus' },
-				description:
-					'Matches any value in the list. An empty list matches nothing.',
-			},
-			neq: { $ref: 'SlaStatus', description: 'Excludes the given value.' },
-			nin: {
-				type: 'array',
-				items: { $ref: 'SlaStatus' },
-				description:
-					'Excludes every value in the list, and includes null. An empty list adds no restriction.',
-			},
-			null: {
-				type: 'boolean',
-				description:
-					'Set to true to match resources with no value, or false to require a value. For example, `{ null: true }` finds unset values; `{ eq: null }` is not a substitute.',
-			},
-		},
-		additionalProperties: false,
-		description:
-			'Conditions on an issue’s SLA state, such as whether it is at risk or has breached. Use the SlaStatus values rather than comparing the display text.',
 	}),
 };

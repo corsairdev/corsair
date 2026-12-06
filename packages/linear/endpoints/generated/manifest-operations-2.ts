@@ -603,7 +603,6 @@ export const operationData2: Record<string, () => unknown> = {
 		field: 'organizationExists',
 		document:
 			'query OrganizationsExists($urlKey: String!) { organizationExists(urlKey: $urlKey) { exists success } }',
-		payload: true,
 		input: {
 			type: 'object',
 			properties: {
@@ -2452,7 +2451,7 @@ export const operationData2: Record<string, () => unknown> = {
 		kind: 'query',
 		field: 'semanticSearch',
 		document:
-			'query SearchSemantic($filters: SemanticSearchFilters, $includeArchived: Boolean, $maxResults: Int, $query: String!, $types: [SemanticSearchResultType!]) { semanticSearch(filters: $filters, includeArchived: $includeArchived, maxResults: $maxResults, query: $query, types: $types) { results { id } } }',
+			'query SearchSemantic($filters: SemanticSearchFilters, $includeArchived: Boolean, $maxResults: Int, $query: String!, $types: [SemanticSearchResultType!]) { semanticSearch(filters: $filters, includeArchived: $includeArchived, maxResults: $maxResults, query: $query, types: $types) { results { document { id title } id initiative { id name } issue { id identifier title } project { id name } type } } }',
 		input: {
 			type: 'object',
 			properties: {

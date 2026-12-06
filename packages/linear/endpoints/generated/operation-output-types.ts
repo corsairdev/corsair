@@ -4367,13 +4367,23 @@ export type LinearRepositorySuggestionsPayload = {
 /** A relevance-ordered set of matches across the requested resource types. This endpoint returns one bounded result list rather than a paginated connection; use the type-specific search queries when you need cursor pagination. */
 export type LinearSemanticSearchPayload = {
 	/** The list of matching search results, ordered by relevance score. */
-	results?: Array<LinearSemanticSearchResultSummary> | null;
+	results?: Array<LinearSemanticSearchResult> | null;
 };
 
 /** One match from a search across several resource types. id identifies the matched resource, and type tells you which of the issue, project, initiative, or document fields to select. The other resource fields return null. */
-export type LinearSemanticSearchResultSummary = {
+export type LinearSemanticSearchResult = {
+	/** The document entity, if this search result is of type Document. Null for other result types. */
+	document?: LinearDocumentSummary | null;
 	/** The resource's unique, stable identifier. Use this value in queries and mutations that accept the resource's ID. */
 	id?: string | null;
+	/** The initiative entity, if this search result is of type Initiative. Null for other result types. */
+	initiative?: LinearInitiativeSummary | null;
+	/** The issue entity, if this search result is of type Issue. Null for other result types. */
+	issue?: LinearIssueSummary | null;
+	/** The project entity, if this search result is of type Project. Null for other result types. */
+	project?: LinearProjectSummary | null;
+	/** The type of the semantic search result. */
+	type?: string | null;
 };
 
 /** A custom domain that Linear can use to send Asks email on behalf of your workspace. Publish the returned dnsRecords in your domain’s DNS configuration, then wait for verification or request a refresh through the intake address. Domain ownership, DKIM, and MAIL FROM verification must all complete… */

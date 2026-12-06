@@ -78,7 +78,8 @@ function payloadFailure(
 ): LinearGraphQLError {
 	const record =
 		typeof result === 'object' && result !== null
-			? (result as { success?: unknown; error?: unknown })
+			? // `unknown` because the payload is provider JSON until the output schema parses it.
+				(result as { success?: unknown; error?: unknown })
 			: {};
 	if (record.success !== false) {
 		return new LinearGraphQLError(
@@ -128,7 +129,8 @@ export function createLinearOperation<Id extends LinearOperationId>(
 		if (operation.payload) {
 			const success =
 				typeof result === 'object' && result !== null
-					? (result as { success?: unknown }).success
+					? // `unknown` because the payload is provider JSON until the output schema parses it.
+						(result as { success?: unknown }).success
 					: undefined;
 			if (success !== true) {
 				throw payloadFailure(operation.field, result, variables, ctx.key);

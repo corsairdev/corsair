@@ -71,11 +71,14 @@ function fromJsonSchema(
 			nestsInputObjects(definition)
 		) {
 			// `unknown` is necessary because Linear validates this nested input itself.
-			return z
-				.record(z.string(), z.unknown())
-				.describe(
-					`A Linear ${reference} object (see Linear's GraphQL schema); Linear checks its fields.`,
-				);
+			return (
+				z
+					// `unknown` because Linear validates this nested input object itself.
+					.record(z.string(), z.unknown())
+					.describe(
+						`A Linear ${reference} object (see Linear's GraphQL schema); Linear checks its fields.`,
+					)
+			);
 		}
 		const cacheKey = `${mode}:${reference}`;
 		const cached = cache.get(cacheKey);
@@ -178,6 +181,7 @@ export function linearOperationFor(id: string): LinearOperation {
 // `unknown` is necessary because each operation's input has its own fields.
 export function getLinearInputSchema(
 	id: string,
+	// `unknown` because each operation's input has its own fields.
 ): z.ZodType<Record<string, unknown>> {
 	let schema = inputSchemas.get(id);
 	if (!schema) {

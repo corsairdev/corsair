@@ -60,9 +60,11 @@ const pause = () => new Promise((resolve) => setTimeout(resolve, 150));
 // `unknown` because each operation returns its own shape; the run only reads ids and counts.
 type Result = Record<string, unknown> | unknown[] | null;
 
+// `unknown` because the live run only reads ids and counts from each result.
 function nodesOf(result: Result): Array<Record<string, unknown>> {
 	if (Array.isArray(result)) return result as Array<Record<string, unknown>>;
 	const nodes = result?.nodes;
+	// `unknown` because the live run only reads ids and counts from each result.
 	return Array.isArray(nodes) ? (nodes as Array<Record<string, unknown>>) : [];
 }
 
@@ -117,6 +119,7 @@ function save(name: string, outcomes: Outcome[]) {
 function argsFor(
 	id: string,
 	ids: Record<string, string>,
+	// `unknown` because each operation takes its own arguments.
 ): Record<string, unknown> | string {
 	switch (id) {
 		case 'attachments.listForUrl':
@@ -250,6 +253,7 @@ describe('Linear generated operations (live)', () => {
 				const required = op.input.required ?? [];
 				const isGet = needsDiscoveredId(id);
 				if ((!required.length && !isGet) || id === 'users.me') continue;
+				// `unknown` because each operation takes its own arguments.
 				let args: Record<string, unknown> | string;
 				if (isGet && required.every((name) => name === 'id')) {
 					const found = ids[id.split('.')[0]!];
@@ -282,10 +286,12 @@ describe('Linear generated operations (live)', () => {
 		async () => {
 			const outcomes: Outcome[] = [];
 			const stamp = `corsair-live-${Date.now()}`;
+			// `unknown` because each cleanup call takes its own arguments.
 			const cleanup: Array<[string, Record<string, unknown>]> = [];
 			const raw = async (
 				query: string,
 				field: string,
+				// `unknown` because each raw call has its own variables.
 				variables: Record<string, unknown>,
 			) => {
 				await pause();
@@ -510,9 +516,11 @@ describe('Linear generated operations (live)', () => {
 							'mutation ($id: String!) { issueDelete(id: $id, permanentlyDelete: true) { success } }',
 							'issueDelete',
 							input,
+							// `unknown` because a rejection can be any value.
 						).catch((error: unknown) => error);
 						const ok =
 							!(deleted instanceof Error) &&
+							// `unknown` because the raw answer is provider JSON.
 							(deleted as { issueDelete?: { success?: unknown } }).issueDelete
 								?.success === true;
 						outcomes.push(

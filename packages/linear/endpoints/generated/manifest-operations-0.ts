@@ -2289,7 +2289,6 @@ export const operationData0: Record<string, () => unknown> = {
 		field: 'documentContentHistory',
 		document:
 			'query DocumentsContentHistory($id: String!) { documentContentHistory(id: $id) { history { actorIds contentDataSnapshotAt createdAt documentContentId id } success } }',
-		payload: true,
 		input: {
 			type: 'object',
 			properties: {

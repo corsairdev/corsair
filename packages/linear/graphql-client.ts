@@ -46,6 +46,7 @@ export type LinearGraphQLCall = {
 };
 
 type GraphQLErrorEntry = {
+	// `unknown` because GraphQL error entries are provider JSON, narrowed field by field below.
 	message?: unknown;
 	path?: unknown;
 	extensions?: { code?: unknown; statusCode?: unknown };
@@ -103,6 +104,7 @@ export type SentString = { text: string; wholeWord: boolean };
  */
 // `unknown` because a variable is any JSON value.
 export function linearSentStrings(
+	// `unknown` because variables are any JSON value.
 	variables: unknown,
 	key: string,
 ): SentString[] {
@@ -163,6 +165,7 @@ function errorEntries(body: unknown): GraphQLErrorEntry[] {
 	if (typeof body !== 'object' || body === null || Array.isArray(body)) {
 		return [];
 	}
+	// `unknown` because the error body is provider JSON until checked here.
 	const errors = (body as { errors?: unknown }).errors;
 	return Array.isArray(errors) ? (errors as GraphQLErrorEntry[]) : [];
 }
@@ -265,6 +268,7 @@ export async function makeLinearGraphQLRequest(
 	// `unknown` because the body is untrusted JSON until checked below.
 	let body: unknown;
 	try {
+		// `unknown` because the body is provider JSON until checked below.
 		body = await request<unknown>(config, options, {
 			rateLimitConfig: LINEAR_RATE_LIMIT_CONFIG,
 		});
@@ -274,11 +278,13 @@ export async function makeLinearGraphQLRequest(
 	}
 	const record =
 		typeof body === 'object' && body !== null && !Array.isArray(body)
-			? (body as { data?: unknown })
+			? // `unknown` because the body is provider JSON until checked below.
+				(body as { data?: unknown })
 			: {};
 	const data =
 		typeof record.data === 'object' && record.data !== null
-			? (record.data as Record<string, unknown>)
+			? // `unknown` because each root field's data is parsed by its operation's output schema.
+				(record.data as Record<string, unknown>)
 			: undefined;
 	const entries = errorEntries(body);
 	const fieldFailed =
