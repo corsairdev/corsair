@@ -3,7 +3,7 @@ import { asRecord, logEventFromContext } from 'corsair/core';
 import type { FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { SentryApiRequest } from '../client';
-import { sendSentryApiRequest } from '../client';
+import { SentryAPIError, sendSentryApiRequest } from '../client';
 import type { SentryContext } from '../index';
 import type {
 	SentryOperationId,
@@ -81,11 +81,16 @@ async function buildRequest(
 			}
 		}
 	}
+	const download = query.download;
 	return {
 		method: operation.method,
 		path,
 		query,
 		auth: operation.auth !== 'none',
+		file:
+			operation.response === 'jsonOrFile' &&
+			download !== undefined &&
+			download !== false,
 		...(operation.request === 'json' ? { json: body } : {}),
 		...(operation.request === 'multipart'
 			? { form: form ?? new FormData() }
@@ -167,6 +172,32 @@ function shape(
 	return record ? { ...record, ...page } : data;
 }
 
+/** Path values that grant access themselves; kept out of event logs. */
+const ACCESS_PATH_FIELDS = new Set(['share_id']);
+
+/**
+ * Sends the call. When the connection drops before Sentry answers, a write
+ * that is not safe to repeat (a POST that creates something) may already have
+ * landed, so its error no longer reads as a network error: the plugin's
+ * NETWORK_ERROR handler would otherwise send it again.
+ */
+async function send(
+	key: string,
+	operation: SentryOperation,
+	request: SentryApiRequest,
+) {
+	try {
+		return await sendSentryApiRequest(key, request);
+	} catch (error) {
+		if (error instanceof SentryAPIError || operation.replayable) throw error;
+		const name = error instanceof Error ? error.name : 'error';
+		throw new SentryAPIError(
+			`Sentry gave no answer to ${operation.method} ${operation.id} (${name}); it may have been applied, so it was not sent again`,
+			'no_answer',
+		);
+	}
+}
+
 export function createSentryOperation<Id extends SentryOperationId>(
 	id: Id,
 ): SentryOperationEndpoint<Id> {
@@ -180,7 +211,7 @@ export function createSentryOperation<Id extends SentryOperationId>(
 		const fields = asRecord(validated.data) ?? {};
 		const operation = sentryOperation(id);
 		const request = await buildRequest(operation, fields);
-		const response = await sendSentryApiRequest(ctx.key, request);
+		const response = await send(ctx.key, operation, request);
 		const result = response.file
 			? toFileOutput(response.file.bytes, response.file.contentType, {
 					filename: response.file.filename,
@@ -197,7 +228,10 @@ export function createSentryOperation<Id extends SentryOperationId>(
 		// Bodies can hold tokens and file contents: log the route's ids only.
 		const ids = Object.fromEntries(
 			operation.fields
-				.filter(([, location]) => location === 'path')
+				.filter(
+					([field, location]) =>
+						location === 'path' && !ACCESS_PATH_FIELDS.has(field),
+				)
 				.map(([field]) => [field, fields[field]]),
 		);
 		await logEventFromContext(

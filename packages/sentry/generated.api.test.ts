@@ -5,7 +5,7 @@ import type { SentryContext } from './index';
 /**
  * Live calls of the generated operations against a Sentry organization.
  * Reads run with SENTRY_PERSONAL_TOKEN (and SENTRY_ORG, else the token's first
- * organization). The write flow also needs SENTRY_LIVE_WRITES=1: it creates a
+ * organization; SENTRY_PROJECT, else the first project of the token's teams). The write flow also needs SENTRY_LIVE_WRITES=1: it creates a
  * dashboard, renames it, reads it and deletes it again.
  */
 const token = process.env.SENTRY_PERSONAL_TOKEN;
@@ -38,13 +38,26 @@ live('Sentry generated operations (live)', () => {
 			organization_id_or_slug: org,
 		});
 		expect(Array.isArray(teams)).toBe(true);
-		const projects = await api.teams.listProjects(ctx, {
-			organization_id_or_slug: org,
-			team_id_or_slug: teams[0]?.slug ?? '',
-		});
-		project = projects.items[0]?.slug ?? '';
-		expect(project).not.toBe('');
+		project = process.env.SENTRY_PROJECT ?? '';
+		// The first of the token's teams that has a project.
+		for (const team of teams) {
+			if (project || !team?.slug) break;
+			const projects = await api.teams.listProjects(ctx, {
+				organization_id_or_slug: org,
+				team_id_or_slug: team.slug,
+			});
+			project = projects.items[0]?.slug ?? '';
+		}
 	});
+
+	const withProject = (name: string, test: () => Promise<void>) =>
+		it(name, async () => {
+			if (!project) {
+				console.warn(`Skipped "${name}": no project (set SENTRY_PROJECT).`);
+				return;
+			}
+			await test();
+		});
 
 	it('pages through members with the Link cursor', async () => {
 		const page = await api.members.list(ctx, { organization_id_or_slug: org });
@@ -53,7 +66,7 @@ live('Sentry generated operations (live)', () => {
 		expect(page.hasMore).toBe(page.nextCursor !== null);
 	});
 
-	it('reads project settings, keys and environments', async () => {
+	withProject('reads project settings, keys and environments', async () => {
 		const keys = await api.clientKeys.list(ctx, {
 			organization_id_or_slug: org,
 			project_id_or_slug: project,

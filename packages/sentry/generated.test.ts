@@ -1,10 +1,11 @@
+import { logEventFromContext } from 'corsair/core';
 import { SentryAPIError } from './client';
 import {
 	sentryGeneratedEndpointsNested as api,
 	sentryGeneratedEndpointMeta,
 	sentryGeneratedEndpointSchemas,
 } from './endpoints/generated/catalog';
-import type { SentryOperation } from './endpoints/manifest';
+import type { OpenApiSchema, SentryOperation } from './endpoints/manifest';
 import {
 	definition,
 	sentryOperation,
@@ -14,6 +15,12 @@ import { inputSchema, outputSchema } from './endpoints/openapi-schema';
 import { encodeSentryPathValue } from './endpoints/operations';
 import type { SentryContext } from './index';
 import { sentry } from './index';
+
+jest.mock('corsair/core', () => ({
+	...jest.requireActual('corsair/core'),
+	logEventFromContext: jest.fn(async () => undefined),
+}));
+const logged = jest.mocked(logEventFromContext);
 
 // A database-free context: the operations only use the key and the event logger.
 const ctx = {
@@ -338,6 +345,30 @@ describe('generated requests', () => {
 		});
 	});
 
+	it('returns a downloaded JSON attachment as a file, and metadata as JSON', async () => {
+		replies.push(
+			new Response('{"a":1}', {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
+		const input = {
+			organization_id_or_slug: 'acme',
+			project_id_or_slug: 'web',
+			event_id: '0123456789abcdef0123456789abcdef',
+			attachment_id: 'a1',
+		};
+		expect(
+			await api.events.getAttachment(ctx, { ...input, download: '1' }),
+		).toMatchObject({ contentType: 'application/json', byteLength: 7 });
+		reply(200, { id: 'a1', name: 'state.json', size: 7 });
+		expect(await api.events.getAttachment(ctx, input)).toEqual({
+			id: 'a1',
+			name: 'state.json',
+			size: 7,
+		});
+	});
+
 	it('calls a route Sentry serves without a token without one', async () => {
 		reply(200, { id: '9', title: 'TypeError' });
 		await api.issues.getShared(ctx, {
@@ -363,21 +394,59 @@ describe('generated errors', () => {
 		);
 	});
 
-	it('names the fields Sentry rejected, without echoing the token', async () => {
+	it('names the fields Sentry rejected, not the values it quotes', async () => {
 		reply(400, {
 			url: ['Enter a valid URL.'],
-			events: ['fixture-token is not a valid event'],
+			events: ['alice@example.com is not a valid event'],
 		});
-		await expect(
-			api.serviceHooks.create(ctx, {
+		const error = await api.serviceHooks
+			.create(ctx, {
 				organization_id_or_slug: 'acme',
 				project_id_or_slug: 'web',
 				url: 'nope',
-				events: ['x'],
-			}),
-		).rejects.toThrow(
-			'Sentry request failed (HTTP 400): url: Enter a valid URL.; events: [redacted] is not a valid event',
+				events: ['alice@example.com'],
+			})
+			.catch((e: unknown) => e);
+		expect((error as Error).message).toBe(
+			'Sentry request failed (HTTP 400): rejected url, events',
 		);
+	});
+
+	it('cuts emails and the key from Sentry’s detail', async () => {
+		reply(400, {
+			detail: 'alice@example.com cannot use fixture-token here',
+		});
+		await expect(
+			api.members.list(ctx, { organization_id_or_slug: 'acme' }),
+		).rejects.toThrow(
+			'Sentry request failed (HTTP 400): [redacted] cannot use [redacted] here',
+		);
+	});
+
+	it('does not repeat a create when the connection drops, but lets a read be retried', async () => {
+		jest
+			.mocked(global.fetch)
+			.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await api.serviceHooks
+			.create(ctx, {
+				organization_id_or_slug: 'acme',
+				project_id_or_slug: 'web',
+				url: 'https://example.com/hook',
+				events: ['event.alert'],
+			})
+			.catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(SentryAPIError);
+		expect((error as SentryAPIError).code).toBe('no_answer');
+		// The plugin's NETWORK_ERROR handler matches none of these words.
+		expect((error as Error).message).not.toMatch(
+			/network|connection|fetch failed|econn|etimedout|enotfound/i,
+		);
+		jest
+			.mocked(global.fetch)
+			.mockRejectedValueOnce(new TypeError('fetch failed'));
+		await expect(
+			api.members.list(ctx, { organization_id_or_slug: 'acme' }),
+		).rejects.toThrow('fetch failed');
 	});
 
 	it('waits out a 429 and retries', async () => {
@@ -414,10 +483,13 @@ describe('generated errors', () => {
 		expect(encodeSentryPathValue('version', '../x')).toBe('..%2Fx');
 	});
 
-	it('returns a response that drifted from the schema, with a warning', async () => {
+	it('returns a response that drifted from the schema as Sentry sent it, with a warning', async () => {
 		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 		reply(200, { id: 5 });
-		const result = await api.serviceHooks.get(ctx, {
+		// The declared types follow Sentry's schema. A response that doesn't
+		// match it (here a numeric id) comes back unchanged, and the warning
+		// names what differed.
+		const result: unknown = await api.serviceHooks.get(ctx, {
 			organization_id_or_slug: 'acme',
 			project_id_or_slug: 'web',
 			hook_id: 'h1',
@@ -425,8 +497,141 @@ describe('generated errors', () => {
 		expect(result).toEqual({ id: 5 });
 		expect(warn).toHaveBeenCalledWith(
 			expect.stringContaining(
-				'Unexpected Sentry response for serviceHooks.get',
+				'Unexpected Sentry response for serviceHooks.get: id: Invalid input',
 			),
+		);
+	});
+});
+
+/** A value that fits a schema, for calling every operation. */
+function sample(schema: OpenApiSchema, depth = 0): unknown {
+	if (schema.$ref) return sample(definition(schema.$ref), depth);
+	if (schema.enum) return schema.enum.find((value) => value !== null);
+	if (schema.const !== undefined) return schema.const;
+	const choice = schema.anyOf?.[0] ?? schema.oneOf?.[0];
+	if (choice) return sample(choice, depth);
+	if (schema.allOf)
+		return Object.assign(
+			{},
+			...schema.allOf.map((part) => sample(part, depth) as object),
+		);
+	if (schema.format === 'binary') return { base64: 'aGk=', filename: 'a.txt' };
+	if (schema.type === 'integer' || schema.type === 'number')
+		return schema.minimum ?? 1;
+	if (schema.type === 'boolean') return true;
+	if (schema.type === 'string') {
+		const length = Math.max(schema.minLength ?? 1, 1);
+		const candidates = [
+			'x'.repeat(length),
+			'7',
+			'a'.repeat(32),
+			'a'.repeat(40),
+			'/x',
+			'https://example.com/x',
+			'xyz',
+			'1d',
+		];
+		const pattern = schema.pattern ? new RegExp(schema.pattern) : undefined;
+		return (
+			candidates.find(
+				(value) => value.length >= length && (!pattern || pattern.test(value)),
+			) ?? candidates[0]
+		);
+	}
+	if (schema.type === 'array')
+		return Array.from({ length: Math.max(schema.minItems ?? 0, 1) }, () =>
+			sample(schema.items ?? {}, depth + 1),
+		);
+	if (schema.type === 'object' || schema.properties) {
+		const result: Record<string, unknown> = {};
+		for (const field of schema.required ?? [])
+			result[field] =
+				depth > 6 ? {} : sample(schema.properties?.[field] ?? {}, depth + 1);
+		return result;
+	}
+	return 'x';
+}
+
+describe('every generated operation', () => {
+	it.each([...sentryOperationIds].sort())(
+		'%s sends its method, path and required fields',
+		async (id) => {
+			const operation = sentryOperation(id);
+			const input = sample(operation.input) as Record<string, unknown>;
+			expect(inputSchema(id).safeParse(input).success).toBe(true);
+			reply(
+				operation.response === 'empty' ? 204 : 200,
+				operation.response === 'empty' ? undefined : {},
+			);
+			const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+			const [group, name] = id.split('.') as [string, string];
+			const endpoint = (
+				api as unknown as Record<
+					string,
+					Record<string, (c: SentryContext, i: unknown) => Promise<unknown>>
+				>
+			)[group]?.[name];
+			await endpoint?.(ctx, input);
+			warn.mockRestore();
+			const [call] = calls;
+			expect(call?.init.method).toBe(operation.method);
+			let path = operation.path;
+			for (const [field, location, wire] of operation.fields)
+				if (location === 'path')
+					path = path.replace(
+						`{${wire}}`,
+						encodeURIComponent(String(input[field])),
+					);
+			expect(new URL(call?.url ?? '').pathname).toBe(`/api/0${path}`);
+			const body = call?.init.body;
+			if (operation.request === 'json') {
+				const sent = JSON.parse(String(body)) as Record<string, unknown>;
+				for (const [field, location, wire] of operation.fields)
+					if (location === 'body' && input[field] !== undefined)
+						expect(sent[wire]).toEqual(input[field]);
+			} else if (operation.request === 'multipart') {
+				expect(body).toBeInstanceOf(FormData);
+			} else {
+				expect(body).toBeUndefined();
+			}
+			const query = new URL(call?.url ?? '').searchParams;
+			for (const [field, location, wire] of operation.fields)
+				if (location === 'query' && input[field] !== undefined)
+					expect(query.has(wire)).toBe(true);
+		},
+	);
+});
+
+describe('event log', () => {
+	it('logs the route ids, never a share id or a body', async () => {
+		logged.mockClear();
+		reply(201, { id: 'h1' });
+		await api.serviceHooks.create(ctx, {
+			organization_id_or_slug: 'acme',
+			project_id_or_slug: 'web',
+			url: 'https://example.com/secret-hook',
+			events: ['event.alert'],
+		});
+		expect(logged).toHaveBeenLastCalledWith(
+			ctx,
+			'sentry.serviceHooks.create',
+			{
+				operationId: 'serviceHooks.create',
+				organization_id_or_slug: 'acme',
+				project_id_or_slug: 'web',
+			},
+			'completed',
+		);
+		reply(200, { id: '9' });
+		await api.issues.getShared(ctx, {
+			organization_id_or_slug: 'acme',
+			share_id: 'grants-read-access',
+		});
+		expect(logged).toHaveBeenLastCalledWith(
+			ctx,
+			'sentry.issues.getShared',
+			{ operationId: 'issues.getShared', organization_id_or_slug: 'acme' },
+			'completed',
 		);
 	});
 });

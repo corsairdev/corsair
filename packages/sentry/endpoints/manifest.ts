@@ -46,6 +46,11 @@ export type SentryOperation = {
 	 * read from Sentry's Link header.
 	 */
 	paginated: boolean;
+	/**
+	 * Safe to send again when the connection drops before Sentry answers: GET,
+	 * PUT, DELETE and the POSTs Sentry marks idempotent.
+	 */
+	replayable: boolean;
 	fields: [input: string, location: FieldLocation, wire: string][];
 	input: OpenApiSchema;
 	output?: OpenApiSchema;

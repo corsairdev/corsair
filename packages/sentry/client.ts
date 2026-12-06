@@ -158,6 +158,8 @@ export type SentryApiRequest = {
 	form?: FormData;
 	/** Send the key. Off only for routes Sentry serves without one. */
 	auth?: boolean;
+	/** The caller asked for a download: any non-empty body is the file. */
+	file?: boolean;
 };
 
 export type SentryApiResponse = {
@@ -169,7 +171,7 @@ export type SentryApiResponse = {
 	nextCursor: string | null;
 };
 
-const ERROR_REASON_LIMIT = 300;
+const ERROR_REASON_LIMIT = 200;
 
 function queryValue(value: unknown): string {
 	return typeof value === 'object' && value !== null
@@ -177,10 +179,16 @@ function queryValue(value: unknown): string {
 		: String(value);
 }
 
+// Email addresses and long key-like values, which a provider message can quote.
+const EMAIL = /[^\s@"'<>]+@[^\s@"'<>]+\.[A-Za-z]{2,}/g;
+const KEY_LIKE = /[A-Za-z0-9_\-]{32,}/g;
+
 /**
  * Sentry answers errors as `{ detail }` (a string, or `{ message, code }`) or,
- * for a rejected body, as `{ field: [messages] }`. The reason goes into the
- * error message; the key is cut out if Sentry ever quotes it back.
+ * for a rejected body, as `{ field: [messages] }`. A field message can quote
+ * the value that was sent, so only the field names go into the error. The
+ * detail is Sentry's own sentence; emails, key-like values and the call's key
+ * are cut from it.
  */
 function errorReason(text: string, apiKey: string): string | undefined {
 	let reason: string | undefined;
@@ -195,22 +203,22 @@ function errorReason(text: string, apiKey: string): string | undefined {
 				if (typeof message === 'string') reason = message;
 			}
 			if (!reason) {
-				reason = Object.entries(record)
-					.slice(0, 3)
-					.map(([field, value]) => {
-						const first = Array.isArray(value) ? value[0] : value;
-						return `${field}: ${typeof first === 'string' ? first : JSON.stringify(first)}`;
-					})
-					.join('; ');
+				const fields = Object.keys(record)
+					.filter((field) => /^[A-Za-z_][A-Za-z0-9_.]{0,63}$/.test(field))
+					.slice(0, 5);
+				if (fields.length) reason = `rejected ${fields.join(', ')}`;
 			}
-		} else if (Array.isArray(body) && typeof body[0] === 'string') {
-			reason = body[0];
 		}
 	} catch {
 		// Not JSON: an HTML error page or plain text, which is not quoted.
 	}
 	if (!reason) return undefined;
 	if (apiKey) reason = reason.split(apiKey).join('[redacted]');
+	reason = reason
+		.replace(EMAIL, '[redacted]')
+		.replace(KEY_LIKE, '[redacted]')
+		.replace(/\s+/g, ' ')
+		.trim();
 	return reason.length > ERROR_REASON_LIMIT
 		? `${reason.slice(0, ERROR_REASON_LIMIT - 3)}...`
 		: reason;
@@ -286,6 +294,17 @@ export async function sendSentryApiRequest(
 		if (response.status === 204 || bytes.byteLength === 0)
 			return { status: response.status, data: undefined, nextCursor };
 		const type = contentType?.toLowerCase() ?? '';
+		const disposition = response.headers.get('content-disposition');
+		const filename = disposition?.match(/filename="?([^";]+)"?/i)?.[1];
+		// A download is the stored file whatever its type, a JSON or text
+		// attachment included.
+		if (call.file)
+			return {
+				status: response.status,
+				data: undefined,
+				file: { bytes, contentType, ...(filename ? { filename } : {}) },
+				nextCursor,
+			};
 		if (type.includes('json'))
 			return {
 				status: response.status,
@@ -298,8 +317,6 @@ export async function sendSentryApiRequest(
 				data: new TextDecoder().decode(bytes),
 				nextCursor,
 			};
-		const disposition = response.headers.get('content-disposition');
-		const filename = disposition?.match(/filename="?([^";]+)"?/i)?.[1];
 		return {
 			status: response.status,
 			data: undefined,

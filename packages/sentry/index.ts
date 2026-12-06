@@ -556,9 +556,10 @@ const SENTRY_OAUTH_TOKEN_URL = 'https://sentry.io/oauth/token/';
 // to the admin ones because a token only gets the scopes that the signed-in
 // user's role also has: a Member's role has project:read but not
 // project:admin. org:admin, member:* and alerts:* are not requested. Without
-// them a signed-in token gets a 403 from the generated members.*, scim.*,
-// issueViews.*, integrations.delete, codeMappings.delete and sentryApps.delete
-// calls; an auth token with those scopes can call them.
+// them a signed-in token gets a 403 from 21 generated calls (members.list,
+// get, add, update and delete, issueViews.*, explore.*, most of scim.*,
+// integrations.delete, codeMappings.delete and sentryApps.delete;
+// plugin-docs.yaml names them); an auth token with those scopes can call them.
 const SENTRY_OAUTH_SCOPES = [
 	'org:read',
 	'org:write',

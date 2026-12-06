@@ -9,6 +9,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['environment', 'query', 'environment'],
@@ -219,6 +220,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -414,6 +416,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -466,6 +469,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -500,6 +504,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -537,6 +542,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -630,6 +636,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -678,6 +685,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['share_id', 'path', 'share_id'],
@@ -708,6 +716,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['issue_id', 'path', 'issue_id'],
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
@@ -751,6 +760,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -810,6 +820,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -929,6 +940,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -983,6 +995,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['environment', 'query', 'environment'],
@@ -1152,6 +1165,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -1212,6 +1226,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -1275,6 +1290,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['issue_id', 'path', 'issue_id'],
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
@@ -1325,6 +1341,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -1373,6 +1390,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -1472,6 +1490,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['issue_id', 'path', 'issue_id'],
@@ -1520,6 +1539,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['email', 'body', 'email'],
@@ -1598,6 +1618,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['member_id', 'path', 'member_id'],
@@ -1633,6 +1654,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['member_id', 'path', 'member_id'],
@@ -1662,6 +1684,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['member_id', 'path', 'member_id'],
@@ -1692,6 +1715,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['query', 'query', 'query'],
@@ -1747,6 +1771,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['member_id', 'path', 'member_id'],
@@ -1783,6 +1808,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['member_id', 'path', 'member_id'],
@@ -1828,6 +1854,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['member_id', 'path', 'member_id'],
@@ -1870,6 +1897,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project', 'body', 'project'],
@@ -1939,6 +1967,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['monitor_id_or_slug', 'path', 'monitor_id_or_slug'],
@@ -1976,6 +2005,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -2023,6 +2053,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['monitor_id_or_slug', 'path', 'monitor_id_or_slug'],
@@ -2061,6 +2092,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -2101,6 +2133,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project', 'query', 'project'],
@@ -2166,6 +2199,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['monitor_id_or_slug', 'path', 'monitor_id_or_slug'],
@@ -2220,6 +2254,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -2260,6 +2295,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['monitor_id_or_slug', 'path', 'monitor_id_or_slug'],
@@ -2340,6 +2376,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -2427,6 +2464,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['title', 'body', 'title'],
@@ -2481,6 +2519,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['notebook_id', 'path', 'notebook_id'],
@@ -2579,6 +2618,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['notebook_id', 'path', 'notebook_id'],
@@ -2633,6 +2673,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['notebook_id', 'path', 'notebook_id'],
@@ -2663,6 +2704,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['notebook_id', 'path', 'notebook_id'],
@@ -2712,6 +2754,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['notebook_id', 'path', 'notebook_id'],
@@ -2797,6 +2840,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['trigger_type', 'body', 'trigger_type'],
@@ -2866,6 +2910,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['action_id', 'path', 'action_id'],
@@ -2895,6 +2940,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['action_id', 'path', 'action_id'],
@@ -2925,6 +2971,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project', 'query', 'project'],
@@ -2960,6 +3007,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['action_id', 'path', 'action_id'],
@@ -3039,6 +3087,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -3094,6 +3143,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -3219,6 +3269,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['snapshot_id', 'path', 'snapshot_id'],
@@ -3248,6 +3299,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['artifact_id', 'path', 'artifact_id'],
@@ -3278,6 +3330,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['app_id', 'query', 'app_id'],
@@ -3321,6 +3374,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -3412,6 +3466,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['artifact_id', 'path', 'artifact_id'],
@@ -3448,6 +3503,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -3479,6 +3535,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['snapshot_id', 'path', 'snapshot_id'],
@@ -3512,6 +3569,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['snapshot_id', 'path', 'snapshot_id'],
@@ -3539,6 +3597,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['snapshot_id', 'path', 'snapshot_id'],
@@ -3571,6 +3630,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -3602,6 +3662,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'empty',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -3658,6 +3719,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'empty',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -3714,6 +3776,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['snapshot_id', 'path', 'snapshot_id'],
@@ -3741,6 +3804,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -3930,6 +3994,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project', 'query', 'project'],
@@ -4023,6 +4088,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4060,6 +4126,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project', 'query', 'project'],
@@ -4114,6 +4181,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4154,6 +4222,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['name', 'body', 'name'],
@@ -4206,6 +4275,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4237,6 +4307,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4292,6 +4363,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4353,6 +4425,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4393,6 +4466,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['projects', 'body', 'projects'],
@@ -4450,6 +4524,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['version', 'path', 'version'],
@@ -4481,6 +4556,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4523,6 +4599,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'jsonOrFile',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['version', 'path', 'version'],
@@ -4561,6 +4638,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'jsonOrFile',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4610,6 +4688,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['version', 'path', 'version'],
@@ -4642,6 +4721,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4673,6 +4753,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['version', 'path', 'version'],
@@ -4706,6 +4787,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['version', 'path', 'version'],
@@ -4743,6 +4825,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4786,6 +4869,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['version', 'path', 'version'],
@@ -4841,6 +4925,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4902,6 +4987,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: true,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -4980,6 +5066,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['start', 'query', 'start'],
@@ -5053,6 +5140,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['version', 'path', 'version'],
@@ -5091,6 +5179,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -5141,6 +5230,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'multipart',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['version', 'path', 'version'],
@@ -5195,6 +5285,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'multipart',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -5260,6 +5351,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'json',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['query', 'query', 'query'],
@@ -5335,6 +5427,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'json',
 		response: 'json',
 		paginated: false,
+		replayable: false,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
@@ -5368,6 +5461,7 @@ export const operationData1: Record<string, () => unknown> = {
 		request: 'none',
 		response: 'empty',
 		paginated: false,
+		replayable: true,
 		fields: [
 			['organization_id_or_slug', 'path', 'organization_id_or_slug'],
 			['project_id_or_slug', 'path', 'project_id_or_slug'],
