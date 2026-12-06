@@ -15,6 +15,7 @@ import type {
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 import {
+	ConfluenceSiteLookupError,
 	normalizeConfluenceCloudUrl,
 	resolveConfluenceCloudResource,
 } from './client';
@@ -219,9 +220,10 @@ export function confluence<const T extends ConfluencePluginOptions>(
 								bodyFormat: 'json',
 							});
 
-				// Atlassian Cloud API calls are keyed by the site's cloud_id — resolve
-				// and persist it once, or when the configured site changes. Managed
-				// delivery does not populate these fields, so both flows resolve here.
+				// Atlassian Cloud API calls are keyed by the site's cloud_id: find it
+				// once and keep it with the account, or look again when the configured
+				// site changes. Managed delivery does not fill these fields, so both
+				// flows look here.
 				const [storedCloudId, storedCloudUrl] = await Promise.all([
 					ctx.keys.get_cloud_id(),
 					ctx.keys.get_cloud_url(),
@@ -230,26 +232,84 @@ export function confluence<const T extends ConfluencePluginOptions>(
 				const normalizedConfiguredUrl = configuredCloudUrl
 					? normalizeConfluenceCloudUrl(configuredCloudUrl)
 					: undefined;
-				const normalizedStoredUrl = storedCloudUrl
-					? normalizeConfluenceCloudUrl(storedCloudUrl)
-					: undefined;
-				if (
-					!storedCloudId ||
-					!storedCloudUrl ||
-					(normalizedConfiguredUrl &&
-						normalizedConfiguredUrl !== normalizedStoredUrl)
-				) {
-					const resource = await resolveConfluenceCloudResource(
-						accessToken,
-						configuredCloudUrl,
-					);
-					await Promise.all([
-						ctx.keys.set_cloud_id(resource.id),
-						ctx.keys.set_cloud_url(resource.url),
-					]);
+				// The stored site is current when both fields are set and match the
+				// configured site, if one is.
+				const isCurrent = (
+					cloudId: string | null | undefined,
+					cloudUrl: string | null | undefined,
+				) =>
+					Boolean(cloudId) &&
+					Boolean(cloudUrl) &&
+					(!normalizedConfiguredUrl ||
+						normalizedConfiguredUrl ===
+							normalizeConfluenceCloudUrl(cloudUrl ?? ''));
+				if (isCurrent(storedCloudId, storedCloudUrl)) {
+					return accessToken;
 				}
 
-				return accessToken;
+				// The refresh getOAuthAccessToken or resolveManagedAccessToken left on ctx.
+				const refresh = (ctx as { _refreshAuth?: () => Promise<string> })
+					._refreshAuth;
+				const isRefused = (error: unknown) =>
+					error instanceof ConfluenceSiteLookupError && error.status === 401;
+				const lookUpSite = async () => {
+					// Endpoints read the stored id on every call, so a lookup must never
+					// clear an id another call has just stored. Look at the stored site
+					// again inside the flight and stop if it is already current.
+					const [cloudIdNow, cloudUrlNow] = await Promise.all([
+						ctx.keys.get_cloud_id(),
+						ctx.keys.get_cloud_url(),
+					]);
+					if (isCurrent(cloudIdNow, cloudUrlNow)) return accessToken;
+					let token = accessToken;
+					let resource: Awaited<
+						ReturnType<typeof resolveConfluenceCloudResource>
+					>;
+					try {
+						resource = await resolveConfluenceCloudResource(
+							token,
+							configuredCloudUrl,
+						);
+					} catch (error) {
+						// Core's 401 retry only wraps the endpoint call, so a refused token
+						// here would be reused until it expires. Refresh once and look
+						// again; a second refusal means the sign-in is gone.
+						if (!isRefused(error) || typeof refresh !== 'function') throw error;
+						token = await refresh();
+						try {
+							resource = await resolveConfluenceCloudResource(
+								token,
+								configuredCloudUrl,
+							);
+						} catch (retryError) {
+							if (isRefused(retryError)) {
+								throw new AuthMissingError('confluence', ctx.authType);
+							}
+							throw retryError;
+						}
+					}
+					// The id and URL are two writes. Clear the id first: if a later write
+					// fails, the missing id makes the next call look again, and the URL
+					// still there keeps the site that was chosen.
+					await ctx.keys.set_cloud_id('');
+					await ctx.keys.set_cloud_url(resource.url);
+					await ctx.keys.set_cloud_id(resource.id);
+					return token;
+				};
+				// One lookup per account at a time, so concurrent calls can't
+				// interleave the writes. Core's key manager provides single_flight per
+				// account; keys built by hand run the lookup directly.
+				const flight = (
+					ctx.keys as {
+						single_flight?: <R>(
+							name: string,
+							run: () => Promise<R>,
+						) => Promise<R>;
+					}
+				).single_flight;
+				return typeof flight === 'function'
+					? await flight('confluence-site', lookUpSite)
+					: await lookUpSite();
 			}
 
 			throw new AuthMissingError('confluence', 'api_key');
