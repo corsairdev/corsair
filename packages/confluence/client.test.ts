@@ -110,7 +110,7 @@ describe('Confluence API client', () => {
 		});
 	});
 
-	it('requires an explicit site when OAuth grants access to multiple sites', async () => {
+	it('uses the first site Atlassian lists when none is configured', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 			new Response(
 				JSON.stringify([
@@ -132,9 +132,21 @@ describe('Confluence API client', () => {
 		);
 
 		await expect(
-			Promise.resolve().then(() =>
-				clientUnderTest.resolveConfluenceCloudResource('access-token'),
-			),
-		).rejects.toThrow('cloudUrl');
+			clientUnderTest.resolveConfluenceCloudResource('access-token'),
+		).resolves.toMatchObject({ id: 'site-a', url: 'https://a.atlassian.net' });
+	});
+
+	it('reports a refused lookup with its status', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(JSON.stringify({ message: 'Unauthorized' }), {
+				status: 401,
+			}),
+		);
+
+		const error = await clientUnderTest
+			.resolveConfluenceCloudResource('access-token')
+			.catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(client.ConfluenceSiteLookupError);
+		expect((error as client.ConfluenceSiteLookupError).status).toBe(401);
 	});
 });

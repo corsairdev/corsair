@@ -1,5 +1,8 @@
-import { getOAuthAccessToken } from 'corsair/core';
-import { resolveConfluenceCloudResource } from './client';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import {
+	ConfluenceSiteLookupError,
+	resolveConfluenceCloudResource,
+} from './client';
 import { confluence } from './index';
 
 jest.mock('corsair/core', () => ({
@@ -159,6 +162,137 @@ describe('Confluence authentication', () => {
 		expect(keys.set_cloud_url).toHaveBeenCalledWith(
 			'https://acme.atlassian.net',
 		);
+	});
+
+	describe('site lookup', () => {
+		const site = {
+			id: 'cloud-xyz',
+			url: 'https://acme.atlassian.net',
+			name: 'Acme',
+			scopes: [],
+		};
+		const refused = () =>
+			new ConfluenceSiteLookupError('Failed to find the site (401).', 401);
+
+		function newAccount() {
+			const stored: { cloudId: string | null; cloudUrl: string | null } = {
+				cloudId: null,
+				cloudUrl: null,
+			};
+			const keys = {
+				get_cloud_id: jest.fn(async () => stored.cloudId),
+				get_cloud_url: jest.fn(async () => stored.cloudUrl),
+				set_cloud_id: jest.fn(async (value: string) => {
+					stored.cloudId = value;
+				}),
+				set_cloud_url: jest.fn(async (value: string) => {
+					stored.cloudUrl = value;
+				}),
+			};
+			return { stored, keys };
+		}
+
+		function run(
+			keys: Record<string, unknown>,
+			refresh?: () => Promise<string>,
+		) {
+			const plugin = confluence({ authType: 'oauth_2' });
+			return endpointKeyBuilder(plugin)(
+				{
+					authType: 'oauth_2',
+					options: plugin.options,
+					keys,
+					hub: {},
+					tenantId: 't1',
+					...(refresh ? { _refreshAuth: refresh } : {}),
+				},
+				'endpoint',
+			);
+		}
+
+		beforeEach(() => {
+			mockGetOAuthAccessToken.mockResolvedValue('first-token');
+		});
+
+		it('refreshes once when Atlassian refuses the token, and returns the new one', async () => {
+			const { stored, keys } = newAccount();
+			mockResolveConfluenceCloudResource
+				.mockRejectedValueOnce(refused())
+				.mockResolvedValueOnce(site);
+			const refresh = jest.fn().mockResolvedValue('rotated-token');
+
+			await expect(run(keys, refresh)).resolves.toBe('rotated-token');
+			expect(refresh).toHaveBeenCalledTimes(1);
+			expect(
+				mockResolveConfluenceCloudResource.mock.calls.map((c) => c[0]),
+			).toEqual(['first-token', 'rotated-token']);
+			expect(stored).toEqual({
+				cloudId: 'cloud-xyz',
+				cloudUrl: 'https://acme.atlassian.net',
+			});
+		});
+
+		it('asks for a reconnect when the refreshed token is refused too', async () => {
+			const { keys } = newAccount();
+			mockResolveConfluenceCloudResource.mockRejectedValue(refused());
+
+			await expect(
+				run(keys, jest.fn().mockResolvedValue('rotated-token')),
+			).rejects.toBeInstanceOf(AuthMissingError);
+			expect(keys.set_cloud_id).not.toHaveBeenCalled();
+		});
+
+		it('clears the stored id before writing the new site, and writes the id last', async () => {
+			const { keys } = newAccount();
+			mockResolveConfluenceCloudResource.mockResolvedValue(site);
+
+			await run(keys);
+
+			const order = [
+				...keys.set_cloud_id.mock.calls.map((c, i) => ({
+					call: `id:${c[0]}`,
+					at: keys.set_cloud_id.mock.invocationCallOrder[i]!,
+				})),
+				...keys.set_cloud_url.mock.calls.map((c, i) => ({
+					call: `url:${c[0]}`,
+					at: keys.set_cloud_url.mock.invocationCallOrder[i]!,
+				})),
+			]
+				.sort((a, b) => a.at - b.at)
+				.map((w) => w.call);
+			expect(order).toEqual([
+				'id:',
+				'url:https://acme.atlassian.net',
+				'id:cloud-xyz',
+			]);
+		});
+
+		it('looks the site up once for concurrent calls on one account', async () => {
+			const { keys } = newAccount();
+			mockResolveConfluenceCloudResource.mockImplementation(async () => {
+				await new Promise((resolve) => setTimeout(resolve, 10));
+				return site;
+			});
+			const flights = new Map<string, Promise<unknown>>();
+			const single_flight = <R>(
+				name: string,
+				job: () => Promise<R>,
+			): Promise<R> => {
+				const existing = flights.get(name) as Promise<R> | undefined;
+				if (existing) return existing;
+				const pending = job().finally(() => flights.delete(name));
+				flights.set(name, pending);
+				return pending;
+			};
+
+			await expect(
+				Promise.all([
+					run({ ...keys, single_flight }),
+					run({ ...keys, single_flight }),
+				]),
+			).resolves.toEqual(['first-token', 'first-token']);
+			expect(mockResolveConfluenceCloudResource).toHaveBeenCalledTimes(1);
+		});
 	});
 
 	it('does not expose placeholder webhooks', () => {
