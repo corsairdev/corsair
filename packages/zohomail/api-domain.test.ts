@@ -13,7 +13,7 @@ const hub = {
 
 const inAnHour = () => String(Math.floor(Date.now() / 1000) + 3600);
 
-function jsonResponse(body: unknown) {
+function jsonResponse(body: object) {
 	return {
 		ok: true,
 		status: 200,
@@ -43,6 +43,8 @@ describe('zohomail managed sign-in', () => {
 				get_refresh_token: async () => 'managed-refresh',
 			},
 			hub,
+			// Safe: the managed branch reads only these fields; the real context
+			// type also needs oauth_2 key managers this case leaves out.
 		} as unknown as Ctx;
 
 		await expect(plugin.keyBuilder!(ctx, 'endpoint')).resolves.toBe(
@@ -176,5 +178,53 @@ describe('zohomail data center from the stored api_domain', () => {
 		expect(zohoOAuthTokenUrl(region)).toBe(
 			`https://accounts.zoho.${region}/oauth/v2/token`,
 		);
+	});
+
+	it('reads api.zoho.ca as Canada next to api.zohocloud.ca', () => {
+		expect(regionFromZohoApiDomain('https://api.zoho.ca')).toBe('ca');
+	});
+
+	it('keeps an explicit key on its region, ignoring the stored data center', async () => {
+		await expect(
+			listFoldersUrl(
+				{ key: 'static-token', region: 'eu' },
+				'https://www.zohoapis.in',
+			),
+		).resolves.toBe('https://mail.zoho.eu/api/accounts/42/folders');
+	});
+
+	it('reads the stored data center once for the account, folder and message requests', async () => {
+		globalThis.fetch = jest.fn().mockImplementation(async (url: string) => {
+			const path = new URL(String(url)).pathname;
+			if (path === '/api/accounts')
+				return jsonResponse({ data: [{ accountId: '42' }] });
+			if (path.endsWith('/folders'))
+				return jsonResponse({ data: [{ folderId: '7', folderType: 'Inbox' }] });
+			return jsonResponse({ data: [] });
+		}) as never;
+		// A second read would fail and fall back to US.
+		const getApiDomain = jest
+			.fn()
+			.mockResolvedValueOnce('https://www.zohoapis.in')
+			.mockRejectedValue(new Error('database unavailable'));
+		await zohomail().endpoints!.messages.list(
+			{
+				key: 'token',
+				options: { authType: 'oauth_2' },
+				keys: { get_api_domain: getApiDomain },
+				db: {},
+				$getAccountId: async () => 'acct',
+				database: { logEvent: jest.fn().mockResolvedValue({}) },
+			} as never,
+			{},
+		);
+		const urls = jest
+			.mocked(globalThis.fetch)
+			.mock.calls.map((call) => String(call[0]));
+		expect(urls).toHaveLength(3);
+		for (const url of urls) {
+			expect(url.startsWith('https://mail.zoho.in/api/')).toBe(true);
+		}
+		expect(getApiDomain).toHaveBeenCalledTimes(1);
 	});
 });

@@ -1,7 +1,12 @@
-import { resolveZohoDeskCallRegion } from './client';
+import { regionFromApiDomain, resolveZohoDeskCallRegion } from './client';
 import { Agents, Departments } from './endpoints';
 import { zohoDeskAuthConfig, zohodesk } from './index';
-import { DEPARTMENT_ID, errorBody, ORG_ID } from './test-fixtures';
+import {
+	DEPARTMENT_ID,
+	errorBody,
+	ORG_ID,
+	organization,
+} from './test-fixtures';
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
@@ -16,13 +21,24 @@ const hub = {
 
 const inAnHour = () => String(Math.floor(Date.now() / 1000) + 3600);
 
-// unknown: the key builder's real context type is wider than what these cases build.
+/** What a managed key builder reads, plus the refresh hook it adds. */
+type ManagedKeyContext = {
+	authType: 'managed';
+	options: object;
+	tenantId: string;
+	keys: object;
+	hub?: typeof hub;
+	_refreshAuth?: () => Promise<string>;
+};
+
 type KeyBuilder = (
-	ctx: unknown,
+	ctx: ManagedKeyContext,
 	source: 'endpoint' | 'webhook',
 ) => Promise<string>;
 
 function keyBuilderOf(plugin: ReturnType<typeof zohodesk>): KeyBuilder {
+	// Safe: the managed branch reads only ManagedKeyContext's fields; the real
+	// context type also needs oauth_2 key managers these cases leave out.
 	return plugin.keyBuilder as unknown as KeyBuilder;
 }
 
@@ -36,8 +52,7 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
-// unknown: response bodies are arbitrary JSON.
-function respond(body: unknown, status = 200) {
+function respond(body: object, status = 200) {
 	fetchMock.mockResolvedValueOnce(
 		new Response(JSON.stringify(body), {
 			status,
@@ -90,7 +105,7 @@ describe('zohodesk managed sign-in', () => {
 	});
 
 	it('returns the Hub-managed access token', async () => {
-		const context: Record<string, unknown> = {
+		const context: ManagedKeyContext = {
 			authType: 'managed',
 			options: {},
 			tenantId: 'tenant-1',
@@ -251,5 +266,43 @@ describe('zohodesk data center from the stored api_domain', () => {
 		expect(zohodesk({ region }).oauthConfig?.tokenUrl).toBe(
 			`https://accounts.zoho.${region}/oauth/v2/token`,
 		);
+	});
+
+	it('still accepts api.zoho.ca for Canada, as main did, next to api.zohocloud.ca', () => {
+		expect(regionFromApiDomain('https://api.zoho.ca')).toBe('ca');
+		expect(regionFromApiDomain('https://api.zohocloud.ca')).toBe('ca');
+		expect(zohodesk({ apiDomain: 'https://api.zoho.ca' }).options).toEqual(
+			expect.objectContaining({ region: 'ca' }),
+		);
+	});
+
+	it('keeps an explicit key on its region, ignoring the stored data center', async () => {
+		await expect(
+			agentCountUrl(
+				{ key: 'static-token', region: 'eu' },
+				'https://www.zohoapis.in',
+			),
+		).resolves.toBe('https://desk.zoho.eu/api/v1/agents/count');
+	});
+
+	it('reads the stored data center once for the org lookup and the call', async () => {
+		respond({ data: [organization] });
+		respond({ count: 3 });
+		// A second read would fail and fall back to the region option.
+		const getApiDomain = jest
+			.fn()
+			.mockResolvedValueOnce('https://www.zohoapis.in')
+			.mockRejectedValue(new Error('database unavailable'));
+		const ctx = fakeCtx({ region: 'us' }, null);
+		ctx.keys.get_tenant_external_id.mockResolvedValue(null);
+		await Agents.getCount(
+			{ ...ctx, keys: { ...ctx.keys, get_api_domain: getApiDomain } } as never,
+			{},
+		);
+		expect(sentUrls()).toEqual([
+			'https://desk.zoho.in/api/v1/organizations',
+			'https://desk.zoho.in/api/v1/agents/count',
+		]);
+		expect(getApiDomain).toHaveBeenCalledTimes(1);
 	});
 });

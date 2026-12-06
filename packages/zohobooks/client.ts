@@ -68,8 +68,8 @@ const RATE_LIMIT_CONFIG: RateLimitConfig = {
 
 /**
  * The data center named by an `api_domain` from a Zoho token response:
- * https://www.zohoapis.<tld> or https://api.zoho.<tld> (api.zohocloud.ca for
- * Canada). Only those https hosts of a known data center count; anything
+ * https://www.zohoapis.<tld> or https://api.zoho.<tld> (also api.zohocloud.ca
+ * for Canada). Only those https hosts of a known data center count; anything
  * else is undefined. The host itself is never called: calls go to that data
  * center's www.zohoapis.<tld>.
  */
@@ -90,11 +90,12 @@ export function zohoBooksRegionFromApiDomain(
 	const regions = Object.keys(REGION_DOMAIN) as ZohoBooksRegion[];
 	return regions.find((region) => {
 		const tld = REGION_DOMAIN[region];
-		const apiHost = region === 'ca' ? 'api.zohocloud.ca' : `api.zoho.${tld}`;
 		return (
 			host === `www.zohoapis.${tld}` ||
 			host === `zohoapis.${tld}` ||
-			host === apiHost
+			host === `api.zoho.${tld}` ||
+			// Canada's api host is on zohocloud.ca; api.zoho.ca stays accepted too.
+			(region === 'ca' && host === 'api.zohocloud.ca')
 		);
 	});
 }

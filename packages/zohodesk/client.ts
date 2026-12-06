@@ -59,7 +59,7 @@ function zohoHost(service: 'desk' | 'accounts', region: ZohoDeskRegion) {
 
 /**
  * Zoho's token responses name the API host differently per document:
- * `https://api.zoho.eu` (`api.zohocloud.ca` for Canada),
+ * `https://api.zoho.eu` (also `api.zohocloud.ca` for Canada),
  * `https://www.zohoapis.in`, and the Desk reference implies
  * `https://desk.zoho.eu`. Only the last serves `/api/v1`, so `api_domain`
  * identifies a data center and is never used as a URL itself.
@@ -70,7 +70,9 @@ function apiDomainHosts(region: ZohoDeskRegion): string[] {
 		zohoHost('desk', region),
 		`www.zohoapis.${tld}`,
 		`zohoapis.${tld}`,
-		region === 'ca' ? 'api.zohocloud.ca' : `api.zoho.${tld}`,
+		`api.zoho.${tld}`,
+		// Canada's api host is on zohocloud.ca; api.zoho.ca stays accepted too.
+		...(region === 'ca' ? ['api.zohocloud.ca'] : []),
 	];
 }
 
@@ -138,10 +140,13 @@ export function regionFromTokenData(
  * else US. A stored value that is unreadable or not a Zoho host is ignored.
  */
 export async function resolveZohoDeskCallRegion(ctx: {
-	options: { region?: ZohoDeskRegion; apiDomain?: string };
+	options: { region?: ZohoDeskRegion; apiDomain?: string; key?: string };
 	keys?: { get_api_domain?: () => Promise<string | null | undefined> };
 }): Promise<ZohoDeskRegion | undefined> {
 	if (ctx.options.apiDomain !== undefined) return ctx.options.region;
+	// A `key` option is not the account's token, so the data center stored
+	// with the account doesn't apply to it: `region` stays in charge.
+	if (ctx.options.key) return ctx.options.region;
 	let stored: string | null | undefined;
 	try {
 		stored = await ctx.keys?.get_api_domain?.();
@@ -457,9 +462,13 @@ export function soleOrganizationId(body: unknown): string | undefined {
 // 3 credits for a lookup on every call.
 const discoveredOrgs = new WeakMap<object, string | null>();
 
+/** A data center the operation already resolved, so its requests all go there. */
+export type ZohoDeskDataCenter = { region: ZohoDeskRegion | undefined };
+
 async function discoverOrgId(
 	ctx: ZohoDeskContext,
 	token: string,
+	dataCenter?: ZohoDeskDataCenter,
 ): Promise<string | undefined> {
 	const cacheKey = ctx.keys ?? ctx.options;
 	const cached = discoveredOrgs.get(cacheKey);
@@ -469,7 +478,7 @@ async function discoverOrgId(
 	try {
 		body = await makeZohoDeskRequest(
 			token,
-			await resolveZohoDeskCallRegion(ctx),
+			dataCenter ? dataCenter.region : await resolveZohoDeskCallRegion(ctx),
 			{ path: '/organizations' },
 		);
 	} catch (error) {
@@ -495,10 +504,11 @@ async function discoverOrgId(
 export async function resolveOrgId(
 	ctx: ZohoDeskContext,
 	token: string,
+	dataCenter?: ZohoDeskDataCenter,
 ): Promise<string | undefined> {
 	if (ctx.options.orgId) return ctx.options.orgId;
 	const stored = await ctx.keys?.get_tenant_external_id();
-	return stored || discoverOrgId(ctx, token);
+	return stored || discoverOrgId(ctx, token, dataCenter);
 }
 
 // unknown: whatever the request rejected with.
@@ -529,11 +539,12 @@ export async function withZohoDeskAuth<T>(
 	ctx: ZohoDeskContext,
 	req: ZohoDeskRequest,
 	send: (token: string, orgId: string | undefined) => Promise<T>,
+	dataCenter?: ZohoDeskDataCenter,
 ): Promise<T> {
 	const attempt = async (token: string) => {
 		if (req.withoutOrg) return send(token, undefined);
 
-		const orgId = await resolveOrgId(ctx, token);
+		const orgId = await resolveOrgId(ctx, token, dataCenter);
 		try {
 			return await send(token, orgId);
 		} catch (error) {

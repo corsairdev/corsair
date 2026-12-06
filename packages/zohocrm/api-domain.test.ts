@@ -11,13 +11,24 @@ const hub = {
 
 const inAnHour = () => String(Math.floor(Date.now() / 1000) + 3600);
 
-// `unknown` because the key builder's real context type is wider than what these cases build.
+/** What a managed key builder reads, plus the refresh hook it adds. */
+type ManagedKeyContext = {
+	authType: 'managed';
+	options: object;
+	tenantId: string;
+	keys: object;
+	hub?: typeof hub;
+	_refreshAuth?: () => Promise<string>;
+};
+
 type KeyBuilder = (
-	ctx: unknown,
+	ctx: ManagedKeyContext,
 	source: 'endpoint' | 'webhook',
 ) => Promise<string>;
 
 function keyBuilderOf(plugin: ReturnType<typeof zohocrm>): KeyBuilder {
+	// Safe: the managed branch reads only ManagedKeyContext's fields; the real
+	// context type also needs oauth_2 key managers these cases leave out.
 	return plugin.keyBuilder as unknown as KeyBuilder;
 }
 
@@ -74,7 +85,7 @@ describe('zohocrm managed sign-in', () => {
 	});
 
 	it('returns the Hub-managed access token', async () => {
-		const context: Record<string, unknown> = {
+		const context: ManagedKeyContext = {
 			authType: 'managed',
 			options: {},
 			tenantId: 'tenant-1',
@@ -214,5 +225,18 @@ describe('zohocrm data center from the stored api_domain', () => {
 		expect(zohocrm({ region }).oauthConfig?.tokenUrl).toBe(
 			`https://accounts.zoho.${region}/oauth/v2/token`,
 		);
+	});
+
+	it('reads api.zoho.ca as Canada next to api.zohocloud.ca', () => {
+		expect(zohocrmRegionFromApiDomain('https://api.zoho.ca')).toBe('ca');
+	});
+
+	it('keeps an explicit key on its region, ignoring the stored data center', async () => {
+		await expect(
+			listApisUrl(
+				{ key: 'static-token', region: 'eu' },
+				'https://www.zohoapis.in',
+			),
+		).resolves.toBe('https://www.zohoapis.eu/crm/v8/__apis');
 	});
 });

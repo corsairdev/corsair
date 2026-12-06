@@ -8,7 +8,7 @@ const hub = {
 
 const inAnHour = () => String(Math.floor(Date.now() / 1000) + 3600);
 
-function jsonResponse(body: unknown) {
+function jsonResponse(body: object) {
 	return {
 		ok: true,
 		status: 200,
@@ -62,14 +62,16 @@ describe('zohoinventory managed sign-in', () => {
 				get_refresh_token: async () => 'managed-refresh',
 			},
 			hub,
+			// Safe: the managed branch reads only these fields; the real context
+			// type also needs oauth_2 key managers this case leaves out.
 		} as unknown as Ctx;
 
 		await expect(plugin.keyBuilder!(ctx, 'endpoint')).resolves.toBe(
 			'managed-token',
 		);
-		expect(typeof (ctx as { _refreshAuth?: unknown })._refreshAuth).toBe(
-			'function',
-		);
+		expect(
+			typeof (ctx as { _refreshAuth?: () => Promise<string> })._refreshAuth,
+		).toBe('function');
 	});
 
 	it('names the missing Hub config', async () => {
@@ -80,6 +82,7 @@ describe('zohoinventory managed sign-in', () => {
 			options: plugin.options,
 			tenantId: 'tenant-1',
 			keys: {},
+			// Safe: see the case above; with no hub the branch stops before keys.
 		} as unknown as Ctx;
 
 		await expect(plugin.keyBuilder!(ctx, 'endpoint')).rejects.toThrow(
@@ -224,5 +227,52 @@ describe('zohoinventory data center from the stored api_domain', () => {
 		expect(zohoinventory({ region }).oauthConfig?.tokenUrl).toBe(
 			`https://accounts.zoho.${region}/oauth/v2/token`,
 		);
+	});
+
+	it('reads api.zoho.ca as Canada, as main did, next to api.zohocloud.ca', async () => {
+		await expect(listItemsUrl({}, 'https://api.zoho.ca')).resolves.toMatch(
+			/^https:\/\/www\.zohoapis\.ca\/inventory\/v1\/items\?/,
+		);
+	});
+
+	it('keeps an explicit key on its region, ignoring the stored data center', async () => {
+		await expect(
+			listItemsUrl(
+				{ key: 'static-token', region: 'eu' },
+				'https://www.zohoapis.in',
+			),
+		).resolves.toMatch(/^https:\/\/www\.zohoapis\.eu\/inventory\/v1\/items\?/);
+	});
+
+	it('reads the stored data center once for both bulk email requests', async () => {
+		globalThis.fetch = jest
+			.fn()
+			.mockImplementation(async (url: string) =>
+				String(url).includes('/invoices/inv-1')
+					? jsonResponse({ code: 0, invoice: { customer_id: 'cust-9' } })
+					: jsonResponse({ code: 0, message: 'success' }),
+			) as never;
+		// A second read would fail and fall back to US.
+		const getApiDomain = jest
+			.fn()
+			.mockResolvedValueOnce('https://www.zohoapis.in')
+			.mockRejectedValue(new Error('database unavailable'));
+		await zohoinventory().endpoints!.invoices.bulkEmail(
+			{
+				...endpointCtx({}, null),
+				keys: { get_api_domain: getApiDomain },
+			} as never,
+			{ organization_id: 'org-1', invoice_ids: ['inv-1'] },
+		);
+		const urls = jest
+			.mocked(globalThis.fetch)
+			.mock.calls.map((call) => String(call[0]));
+		expect(urls).toHaveLength(2);
+		for (const url of urls) {
+			expect(url.startsWith('https://www.zohoapis.in/inventory/v1/')).toBe(
+				true,
+			);
+		}
+		expect(getApiDomain).toHaveBeenCalledTimes(1);
 	});
 });

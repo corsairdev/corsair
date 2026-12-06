@@ -1,5 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import type { ZohoInvoiceEndpoints } from '..';
+import type { ZohoInvoiceRegion } from '../client';
 import { makeZohoInvoiceRequest, resolveZohoInvoiceRegion } from '../client';
 import type {
 	ZohoInvoiceEndpointInputs,
@@ -72,12 +73,14 @@ function pathId(value: unknown): string {
 /**
  * The organization to send: the input's, else the one saved when the account
  * connected, else the account's only organization (saved for next time).
- * Zoho Invoice needs one on every call except GET /organizations.
+ * Zoho Invoice needs one on every call except GET /organizations. The lookup
+ * goes to `region`, the data center the call itself goes to.
  */
 async function resolveOrganizationId(
 	ctx: RequestContext,
 	// The parsed input's organizationId: a string or undefined.
 	given: unknown,
+	region: ZohoInvoiceRegion | undefined,
 ): Promise<string> {
 	if (typeof given === 'string' && given) return given;
 	const keys = (
@@ -94,7 +97,7 @@ async function resolveOrganizationId(
 	// Parsed before anything is saved: a malformed id must not be stored.
 	const body = ZohoInvoiceEndpointOutputSchemas.organizationsList.parse(
 		await makeZohoInvoiceRequest<unknown>('/organizations', ctx.key, {
-			region: await resolveZohoInvoiceRegion(ctx),
+			region,
 		}),
 	);
 	const ids = body.organizations.map((org) => String(org.organization_id));
@@ -178,10 +181,13 @@ function endpoint<K extends EndpointKey>(
 			...(page !== undefined ? { page } : {}),
 			...(perPage !== undefined ? { per_page: perPage } : {}),
 		};
+		// One read for the organization lookup and the call, so they can't go
+		// to different data centers.
+		const region = await resolveZohoInvoiceRegion(ctx);
 		const organizationId =
 			definition.organization === false
 				? undefined
-				: await resolveOrganizationId(ctx, parsedInput.organizationId);
+				: await resolveOrganizationId(ctx, parsedInput.organizationId, region);
 		// unknown until the output schema parses it below.
 		const response = await makeZohoInvoiceRequest<unknown>(
 			definition.path(parsedInput),
@@ -191,7 +197,7 @@ function endpoint<K extends EndpointKey>(
 				body: definition.body?.(parsedInput),
 				query,
 				organizationId,
-				region: await resolveZohoInvoiceRegion(ctx),
+				region,
 			},
 		);
 		const parsedOutput = ZohoInvoiceEndpointOutputSchemas[name].parse(

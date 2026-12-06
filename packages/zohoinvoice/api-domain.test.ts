@@ -12,13 +12,24 @@ const hub = {
 
 const inAnHour = () => String(Math.floor(Date.now() / 1000) + 3600);
 
-// `unknown` because the key builder's real context type is wider than what these cases build.
+/** What a managed key builder reads, plus the refresh hook it adds. */
+type ManagedKeyContext = {
+	authType: 'managed';
+	options: object;
+	tenantId: string;
+	keys: object;
+	hub?: typeof hub;
+	_refreshAuth?: () => Promise<string>;
+};
+
 type KeyBuilder = (
-	ctx: unknown,
+	ctx: ManagedKeyContext,
 	source: 'endpoint' | 'webhook',
 ) => Promise<string>;
 
 function keyBuilderOf(plugin: ReturnType<typeof zohoinvoice>): KeyBuilder {
+	// Safe: the managed branch reads only ManagedKeyContext's fields; the real
+	// context type also needs oauth_2 key managers these cases leave out.
 	return plugin.keyBuilder as unknown as KeyBuilder;
 }
 
@@ -53,7 +64,7 @@ afterEach(() => {
  * the organization up first. Returns every URL called.
  */
 async function listCustomersUrls(
-	options: { region?: 'us' | 'eu' | 'in' | 'jp' },
+	options: { region?: 'us' | 'eu' | 'in' | 'jp'; key?: string },
 	apiDomain: string | null | Error,
 ): Promise<string[]> {
 	urls = [];
@@ -85,7 +96,7 @@ describe('zohoinvoice managed sign-in', () => {
 	});
 
 	it('returns the Hub-managed access token', async () => {
-		const context: Record<string, unknown> = {
+		const context: ManagedKeyContext = {
 			authType: 'managed',
 			options: {},
 			tenantId: 'tenant-1',
@@ -202,5 +213,47 @@ describe('zohoinvoice data center from the stored api_domain', () => {
 		expect(zohoinvoice({ region }).oauthConfig?.tokenUrl).toBe(
 			`https://accounts.zoho.${region}/oauth/v2/token`,
 		);
+	});
+
+	it('reads api.zoho.ca as Canada next to api.zohocloud.ca', () => {
+		expect(zohoInvoiceRegionFromApiDomain('https://api.zoho.ca')).toBe('ca');
+	});
+
+	it('keeps an explicit key on its region, ignoring the stored data center', async () => {
+		const sent = await listCustomersUrls(
+			{ key: 'static-token', region: 'eu' },
+			'https://www.zohoapis.in',
+		);
+		expect(sent).toEqual([
+			'https://www.zohoapis.eu/invoice/v3/organizations',
+			'https://www.zohoapis.eu/invoice/v3/contacts',
+		]);
+	});
+
+	it('reads the stored data center once for the organization lookup and the call', async () => {
+		// A second read would fail and fall back to US.
+		const getApiDomain = jest
+			.fn()
+			.mockResolvedValueOnce('https://www.zohoapis.in')
+			.mockRejectedValue(new Error('database unavailable'));
+		urls = [];
+		await zohoinvoice().endpoints!.customers.list(
+			{
+				key: 'test-token',
+				options: { authType: 'oauth_2' },
+				$getAccountId: async () => 'acct',
+				keys: {
+					get_organization_id: async () => null,
+					set_organization_id: async () => undefined,
+					get_api_domain: getApiDomain,
+				},
+			} as never,
+			{},
+		);
+		expect(urls).toEqual([
+			'https://www.zohoapis.in/invoice/v3/organizations',
+			'https://www.zohoapis.in/invoice/v3/contacts',
+		]);
+		expect(getApiDomain).toHaveBeenCalledTimes(1);
 	});
 });

@@ -179,6 +179,8 @@ async function bulkEmailInvoices(
 	ctx: ZohoInventoryContext,
 	input: ZohoInventoryEndpointInputs['invoicesBulkEmail'],
 ): Promise<Record<string, unknown>> {
+	// One read for both requests, so they can't go to different data centers.
+	const apiDomain = await resolveZohoInventoryApiDomain(ctx);
 	let contactId = input.contact_id;
 	if (!contactId) {
 		const first = await makeAuthenticatedZohoInventoryRequest<{
@@ -186,7 +188,7 @@ async function bulkEmailInvoices(
 		}>('/invoices/{invoice_id}', ctx, {
 			method: 'GET',
 			region: ctx.options.region,
-			apiDomain: await resolveZohoInventoryApiDomain(ctx),
+			apiDomain,
 			query: { organization_id: input.organization_id },
 			path: { invoice_id: String(input.invoice_ids[0] ?? '') },
 		});
@@ -204,6 +206,7 @@ async function bulkEmailInvoices(
 			path: '/invoices/email',
 			query: ['invoice_ids', 'contact_id'],
 		},
+		{ apiDomain },
 	);
 }
 

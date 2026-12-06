@@ -77,7 +77,7 @@ export function stripTrailingSlashes(str: string): string {
 /**
  * The data center an `api_domain` from a Zoho token response names. Zoho
  * sends it as https://www.zohoapis.<tld> or https://api.zoho.<tld>
- * (api.zohocloud.ca for Canada). Only those https hosts of a known data
+ * (also api.zohocloud.ca for Canada). Only those https hosts of a known data
  * center count; anything else is undefined. The host itself is never called:
  * calls go to that data center's www.zohoapis.<tld>.
  */
@@ -98,11 +98,12 @@ export function zohoInventoryRegionFromApiDomain(
 	const regions = Object.keys(REGION_TLD) as ZohoInventoryRegion[];
 	return regions.find((region) => {
 		const tld = REGION_TLD[region];
-		const apiHost = region === 'ca' ? 'api.zohocloud.ca' : `api.zoho.${tld}`;
 		return (
 			host === `www.zohoapis.${tld}` ||
 			host === `zohoapis.${tld}` ||
-			host === apiHost
+			host === `api.zoho.${tld}` ||
+			// Canada's api host is on zohocloud.ca; api.zoho.ca stays accepted too.
+			(region === 'ca' && host === 'api.zohocloud.ca')
 		);
 	});
 }
@@ -133,15 +134,19 @@ export async function storedZohoApiDomain(
 
 /**
  * The `api_domain` that picks the data center for a call: the `apiDomain`
- * option, else the account's stored `api_domain`, each only when it names a
- * known data center. Undefined means "use `region`" (US by default).
+ * option, else the account's stored `api_domain` (not with a `key` option),
+ * each only when it names a known data center. Undefined means "use
+ * `region`" (US by default).
  */
 export async function resolveZohoInventoryApiDomain(ctx: {
-	options: { apiDomain?: string };
+	options: { apiDomain?: string; key?: string };
 	keys?: ZohoApiDomainKeys;
 }): Promise<string | undefined> {
 	const configured = ctx.options.apiDomain?.trim();
 	if (configured && isAllowedZohoApiDomain(configured)) return configured;
+	// A `key` option is not the account's token, so the data center stored
+	// with the account doesn't apply to it: `region` stays in charge.
+	if (ctx.options.key) return undefined;
 	const stored = await storedZohoApiDomain(ctx.keys);
 	return stored && isAllowedZohoApiDomain(stored) ? stored : undefined;
 }
