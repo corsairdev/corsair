@@ -118,18 +118,16 @@ export type ZohoApiDomainKeys = {
 };
 
 /**
- * The `api_domain` stored with the account, or undefined. Never throws: a
- * missing or unreadable value falls back to the `region` option.
+ * The `api_domain` stored with the account, or undefined when there is none,
+ * so the `region` option applies. A read that fails throws.
  */
 export async function storedZohoApiDomain(
 	keys: ZohoApiDomainKeys | undefined,
 ): Promise<string | undefined> {
-	try {
-		const value = await keys?.get_api_domain?.();
-		return typeof value === 'string' && value.trim() ? value.trim() : undefined;
-	} catch {
-		return undefined;
-	}
+	// A read that fails throws: falling back would send this call to another
+	// data center than a read that worked elsewhere in the same operation.
+	const value = await keys?.get_api_domain?.();
+	return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
 
 /**

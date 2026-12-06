@@ -137,7 +137,8 @@ export function regionFromTokenData(
  * The data center for a call: the `apiDomain` option (already folded into
  * `region` by the factory), else the one named by the `api_domain` stored
  * with the account (the token's own data center), else the `region` option,
- * else US. A stored value that is unreadable or not a Zoho host is ignored.
+ * else US. A stored value that is blank or not a Zoho host is ignored; a
+ * read that fails throws.
  */
 export async function resolveZohoDeskCallRegion(ctx: {
 	options: { region?: ZohoDeskRegion; apiDomain?: string; key?: string };
@@ -147,12 +148,9 @@ export async function resolveZohoDeskCallRegion(ctx: {
 	// A `key` option is not the account's token, so the data center stored
 	// with the account doesn't apply to it: `region` stays in charge.
 	if (ctx.options.key) return ctx.options.region;
-	let stored: string | null | undefined;
-	try {
-		stored = await ctx.keys?.get_api_domain?.();
-	} catch {
-		stored = undefined;
-	}
+	// A read that fails throws: falling back would send this call to another
+	// data center than a read that worked elsewhere in the same operation.
+	const stored = await ctx.keys?.get_api_domain?.();
 	const fromStored =
 		typeof stored === 'string' ? regionFromApiDomain(stored) : undefined;
 	return fromStored ?? ctx.options.region;
@@ -409,6 +407,7 @@ type OAuthAccess = Parameters<typeof getOAuthAccessToken>[0];
  */
 async function forceTokenRefresh(
 	ctx: ZohoDeskContext,
+	dataCenter?: ZohoDeskDataCenter,
 ): Promise<string | undefined> {
 	if (ctx.options.key || !ctx.keys || !ctx.tenantId) return undefined;
 	if (ctx.options.authType === 'managed') {
@@ -435,8 +434,10 @@ async function forceTokenRefresh(
 	};
 	await getOAuthAccessToken(access, {
 		plugin: 'zohodesk',
-		// Refresh at the accounts host of the data center the calls go to.
-		tokenUrl: zohoDeskOAuthTokenUrl(await resolveZohoDeskCallRegion(ctx)),
+		// Refresh at the accounts host of the data center the request went to.
+		tokenUrl: zohoDeskOAuthTokenUrl(
+			dataCenter ? dataCenter.region : await resolveZohoDeskCallRegion(ctx),
+		),
 		tokenAuthMethod: 'body',
 	});
 	return access._refreshAuth?.();
@@ -560,7 +561,7 @@ export async function withZohoDeskAuth<T>(
 		return await attempt(ctx.key);
 	} catch (error) {
 		if (!isExpiredTokenError(error)) throw error;
-		const freshToken = await forceTokenRefresh(ctx);
+		const freshToken = await forceTokenRefresh(ctx, dataCenter);
 		if (!freshToken) throw error;
 		ctx.key = freshToken;
 		return await attempt(freshToken);

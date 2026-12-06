@@ -187,7 +187,7 @@ describe('zohobooks data center from the stored api_domain', () => {
 		).resolves.toBe('https://www.zohoapis.jp/books/v3/organizations');
 	});
 
-	it('falls back without failing when the stored value cannot be read', async () => {
+	it('fails the call, sending nothing, when the stored value cannot be read', async () => {
 		await expect(
 			resolveZohoBooksRegion({
 				options: {},
@@ -195,10 +195,17 @@ describe('zohobooks data center from the stored api_domain', () => {
 					get_api_domain: () => Promise.reject(new Error('database down')),
 				},
 			}),
-		).resolves.toBeUndefined();
+		).rejects.toThrow('database down');
 		await expect(
 			listOrganizationsUrl({}, new Error('database unavailable')),
-		).resolves.toBe('https://www.zohoapis.com/books/v3/organizations');
+		).rejects.toThrow('database unavailable');
+		expect(urls).toEqual([]);
+	});
+
+	it('falls back for a blank stored value', async () => {
+		await expect(listOrganizationsUrl({ region: 'jp' }, '   ')).resolves.toBe(
+			'https://www.zohoapis.jp/books/v3/organizations',
+		);
 	});
 
 	it('uses the region option for older connections with none stored', async () => {

@@ -101,7 +101,8 @@ export function zohocrmRegionFromApiDomain(
 /**
  * The data center for a call: the one named by the `api_domain` stored with
  * the account (the token's own data center), else the `region` option, else
- * US. A stored value that is unreadable or not a Zoho API host is ignored.
+ * US. A stored value that is blank or not a Zoho API host is ignored; a read
+ * that fails throws.
  * The `baseUrl` option still wins over both (see `baseUrlOf`).
  */
 export async function resolveZohoCrmRegion(ctx: {
@@ -111,12 +112,9 @@ export async function resolveZohoCrmRegion(ctx: {
 	// A `key` option is not the account's token, so the data center stored
 	// with the account doesn't apply to it: `region` stays in charge.
 	if (ctx.options.key) return ctx.options.region;
-	let stored: string | null | undefined;
-	try {
-		stored = await ctx.keys?.get_api_domain?.();
-	} catch {
-		stored = undefined;
-	}
+	// A read that fails throws: falling back would send this call to another
+	// data center than a read that worked elsewhere in the same operation.
+	const stored = await ctx.keys?.get_api_domain?.();
 	const fromStored =
 		typeof stored === 'string' ? zohocrmRegionFromApiDomain(stored) : undefined;
 	return fromStored ?? ctx.options.region;

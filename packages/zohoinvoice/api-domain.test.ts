@@ -210,7 +210,7 @@ describe('zohoinvoice data center from the stored api_domain', () => {
 		expect(toJapan[1]).toBe('https://www.zohoapis.jp/invoice/v3/contacts');
 	});
 
-	it('falls back without failing when the stored value cannot be read', async () => {
+	it('fails the call, sending nothing, when the stored value cannot be read', async () => {
 		await expect(
 			resolveZohoInvoiceRegion({
 				options: {},
@@ -218,9 +218,16 @@ describe('zohoinvoice data center from the stored api_domain', () => {
 					get_api_domain: () => Promise.reject(new Error('database down')),
 				},
 			}),
-		).resolves.toBeUndefined();
-		const sent = await listCustomersUrls({}, new Error('database unavailable'));
-		expect(sent[1]).toBe('https://www.zohoapis.com/invoice/v3/contacts');
+		).rejects.toThrow('database down');
+		await expect(
+			listCustomersUrls({}, new Error('database unavailable')),
+		).rejects.toThrow('database unavailable');
+		expect(urls).toEqual([]);
+	});
+
+	it('falls back for a blank stored value', async () => {
+		const sent = await listCustomersUrls({ region: 'jp' }, '   ');
+		expect(sent[1]).toBe('https://www.zohoapis.jp/invoice/v3/contacts');
 	});
 
 	it('uses the region option for older connections with none stored', async () => {
@@ -278,7 +285,7 @@ describe('zohoinvoice data center from the stored api_domain', () => {
 	});
 
 	it('reads the stored data center once for the organization lookup and the call', async () => {
-		// A second read would fail and fall back to US.
+		// A second read would fail the call.
 		const getApiDomain = jest
 			.fn()
 			.mockResolvedValueOnce('https://www.zohoapis.in')

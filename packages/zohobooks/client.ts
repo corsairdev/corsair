@@ -108,18 +108,16 @@ export type ZohoBooksApiDomainKeys = {
 /**
  * The data center for a call: the one named by the `api_domain` stored with
  * the account (the token's own data center), else the `region` option, else
- * US. A stored value that is unreadable or not a Zoho API host is ignored.
+ * US. A stored value that is blank or not a Zoho API host is ignored; a read
+ * that fails throws.
  */
 export async function resolveZohoBooksRegion(ctx: {
 	options: { region?: ZohoBooksRegion };
 	keys?: ZohoBooksApiDomainKeys;
 }): Promise<ZohoBooksRegion | undefined> {
-	let stored: string | null | undefined;
-	try {
-		stored = await ctx.keys?.get_api_domain?.();
-	} catch {
-		stored = undefined;
-	}
+	// A read that fails throws: falling back would send this call to another
+	// data center than a read that worked elsewhere in the same operation.
+	const stored = await ctx.keys?.get_api_domain?.();
 	const fromStored =
 		typeof stored === 'string'
 			? zohoBooksRegionFromApiDomain(stored)

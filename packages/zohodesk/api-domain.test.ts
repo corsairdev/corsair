@@ -208,6 +208,46 @@ describe('zohodesk managed sign-in', () => {
 			new Headers(fetchMock.mock.calls[2]?.[1]?.headers).get('Authorization'),
 		).toBe('Zoho-oauthtoken fresh-token');
 	});
+	it('refreshes after a 401 at the data center the request went to, reading it once', async () => {
+		respond(errorBody('INVALID_OAUTH'), 401);
+		respond({ access_token: 'fresh-token', expires_in: 3600 });
+		respond({ count: 3 });
+		// A second read would fail the call.
+		const getApiDomain = jest
+			.fn()
+			.mockResolvedValueOnce('https://www.zohoapis.eu')
+			.mockRejectedValue(new Error('database unavailable'));
+		const ctx = fakeCtx({ authType: 'oauth_2', region: 'us' }, null);
+		await expect(
+			Agents.getCount(
+				{
+					...ctx,
+					keys: {
+						...ctx.keys,
+						get_api_domain: getApiDomain,
+						get_integration_credentials: async () => ({
+							client_id: 'id',
+							client_secret: 'secret',
+						}),
+						get_access_token: async () => 'stale-token',
+						get_expires_at: async () => inAnHour(),
+						get_refresh_token: async () => 'refresh',
+						set_access_token: jest.fn().mockResolvedValue(undefined),
+						set_expires_at: jest.fn().mockResolvedValue(undefined),
+						set_refresh_token: jest.fn().mockResolvedValue(undefined),
+						set_scope: jest.fn().mockResolvedValue(undefined),
+					},
+				} as never,
+				{},
+			),
+		).resolves.toEqual({ count: 3 });
+		expect(sentUrls()).toEqual([
+			'https://desk.zoho.eu/api/v1/agents/count',
+			'https://accounts.zoho.eu/oauth/v2/token',
+			'https://desk.zoho.eu/api/v1/agents/count',
+		]);
+		expect(getApiDomain).toHaveBeenCalledTimes(1);
+	});
 });
 
 describe('zohodesk data center from the stored api_domain', () => {
@@ -250,7 +290,7 @@ describe('zohodesk data center from the stored api_domain', () => {
 		).resolves.toBe('https://desk.zoho.jp/api/v1/agents/count');
 	});
 
-	it('falls back without failing when the stored value cannot be read', async () => {
+	it('fails the call, sending nothing, when the stored value cannot be read', async () => {
 		await expect(
 			resolveZohoDeskCallRegion({
 				options: { region: 'au' },
@@ -258,10 +298,20 @@ describe('zohodesk data center from the stored api_domain', () => {
 					get_api_domain: () => Promise.reject(new Error('database down')),
 				},
 			}),
-		).resolves.toBe('au');
+		).rejects.toThrow('database down');
 		await expect(
-			agentCountUrl({}, new Error('database unavailable')),
-		).resolves.toBe('https://desk.zoho.com/api/v1/agents/count');
+			Agents.getCount(
+				fakeCtx({}, new Error('database unavailable')) as never,
+				{},
+			),
+		).rejects.toThrow('database unavailable');
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('falls back for a blank stored value', async () => {
+		await expect(agentCountUrl({ region: 'au' }, '   ')).resolves.toBe(
+			'https://desk.zoho.com.au/api/v1/agents/count',
+		);
 	});
 
 	it('uses the region option for older connections with none stored', async () => {
@@ -335,7 +385,7 @@ describe('zohodesk data center from the stored api_domain', () => {
 	it('reads the stored data center once for the org lookup and the call', async () => {
 		respond({ data: [organization] });
 		respond({ count: 3 });
-		// A second read would fail and fall back to the region option.
+		// A second read would fail the call.
 		const getApiDomain = jest
 			.fn()
 			.mockResolvedValueOnce('https://www.zohoapis.in')

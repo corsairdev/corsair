@@ -137,10 +137,17 @@ describe('zohoinventory data center from the stored api_domain', () => {
 		).resolves.toMatch(/^https:\/\/www\.zohoapis\.jp\/inventory\/v1\/items\?/);
 	});
 
-	it('falls back without failing when the stored value cannot be read', async () => {
+	it('fails the call, sending nothing, when the stored value cannot be read', async () => {
 		await expect(
 			listItemsUrl({}, new Error('database unavailable')),
-		).resolves.toMatch(/^https:\/\/www\.zohoapis\.com\/inventory\/v1\/items\?/);
+		).rejects.toThrow('database unavailable');
+		expect(globalThis.fetch).not.toHaveBeenCalled();
+	});
+
+	it('falls back for a blank stored value', async () => {
+		await expect(listItemsUrl({ region: 'jp' }, '   ')).resolves.toMatch(
+			/^https:\/\/www\.zohoapis\.jp\/inventory\/v1\/items\?/,
+		);
 	});
 
 	it('uses the region option for older connections with none stored', async () => {
@@ -252,7 +259,7 @@ describe('zohoinventory data center from the stored api_domain', () => {
 					? jsonResponse({ code: 0, invoice: { customer_id: 'cust-9' } })
 					: jsonResponse({ code: 0, message: 'success' }),
 			) as never;
-		// A second read would fail and fall back to US.
+		// A second read would fail the call.
 		const getApiDomain = jest
 			.fn()
 			.mockResolvedValueOnce('https://www.zohoapis.in')
