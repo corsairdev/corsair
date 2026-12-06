@@ -141,7 +141,7 @@ const saveChannels = async (
 export const list: SlackEndpoints['channelsList'] = async (ctx, input) => {
 	const result = await makeSlackRequest<SlackEndpointOutputs['channelsList']>(
 		'conversations.list',
-		ctx.key,
+		await userKey(ctx),
 		{
 			method: 'POST',
 			query: {

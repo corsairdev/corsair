@@ -1,6 +1,6 @@
 import { makeSlackRequest } from '../client';
 import type { SlackContext } from '../index';
-import { getHistory, getReplies, listMine } from './channels';
+import { getHistory, getReplies, list, listMine } from './channels';
 import { search } from './messages';
 
 jest.mock('../client', () => ({
@@ -39,9 +39,16 @@ describe('slack user token', () => {
 			() => getReplies(connected('xoxp-u'), { channel: 'D1', ts: '1' }),
 		],
 		['users.conversations', () => listMine(connected('xoxp-u'), {})],
+		// The same token as history, so a DM it lists is one history can read.
+		['conversations.list', () => list(connected('xoxp-u'), { types: 'im' })],
 	])('%s uses the user token when present', async (_n, run) => {
 		await run();
 		expect(tokenUsed()).toBe('xoxp-u');
+	});
+
+	it('conversations.list keeps the bot token when the connection has no user token', async () => {
+		await list(connected(null), { types: 'im' });
+		expect(tokenUsed()).toBe('xoxb-bot');
 	});
 
 	it('keeps the bot token when the connection has no user token', async () => {
