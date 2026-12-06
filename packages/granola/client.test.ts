@@ -10,6 +10,7 @@ const mockRequest = jest.mocked(request);
 
 function apiError(
 	status: number,
+	// `unknown`: tests pass well-formed and malformed error bodies alike.
 	body: unknown,
 	retryAfter?: number,
 ): ApiError {
@@ -78,7 +79,7 @@ describe('granola client', () => {
 			method: 'POST',
 			path: '/v1/notes/search',
 			body: { keywords: ['secret project'] },
-		}).catch((e: unknown) => e);
+		}).catch((e: unknown) => e); // a rejection can be anything
 		expect(error).toBeInstanceOf(ApiError);
 		const apiErr = error as ApiError;
 		expect(apiErr.status).toBe(400);

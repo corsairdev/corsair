@@ -248,8 +248,8 @@ export const granolaEndpointMeta = {
 	'legalHolds.get': read(
 		'Returns one legal hold. A released hold is still returned, carrying `released_at`.',
 	),
-	'legalHolds.update': write(
-		'Renames or re-describes a hold, or widens and narrows its workspace-wide coverage. Toggling coverage never touches the custodians the hold names. A released hold cannot be updated.',
+	'legalHolds.update': destructive(
+		"Rename or re-describe a hold, or widen or narrow its workspace-wide coverage. Narrowing ends this hold's preservation for members it covered only through that coverage, so it needs approval. The custodians the hold names are never touched. A released hold cannot be updated.",
 	),
 	'legalHolds.release': destructive(
 		"Release a legal hold, ending its preservation of the custodians' notes. Release is final: there is no un-release, and a reopened matter needs a new hold.",

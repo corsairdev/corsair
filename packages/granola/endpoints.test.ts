@@ -16,20 +16,28 @@ jest.mock('corsair/http', () => ({
 
 const mockRequest = jest.mocked(request);
 
-function context(): GranolaContext & {
-	db: Record<string, { upsertByEntityId: jest.Mock }>;
-} {
-	const db: Record<string, { upsertByEntityId: jest.Mock }> = {};
+type Store = {
+	findByEntityId: jest.Mock;
+	upsertByEntityId: jest.Mock;
+	deleteByEntityId: jest.Mock;
+};
+
+/**
+ * The operations read only `key`, `database` and `db` from their context,
+ * so a stub with those three stands in for the full plugin context; the
+ * one cast below is narrowed to that stub plus the context type.
+ */
+function context(): GranolaContext & { db: Record<string, Store> } {
+	const db: Record<string, Store> = {};
 	for (const table of ['folders', 'notes', 'spaces']) {
-		db[table] = { upsertByEntityId: jest.fn().mockResolvedValue(undefined) };
+		db[table] = {
+			findByEntityId: jest.fn().mockResolvedValue(null),
+			upsertByEntityId: jest.fn().mockResolvedValue(undefined),
+			deleteByEntityId: jest.fn().mockResolvedValue(true),
+		};
 	}
-	return {
-		key: 'test_key_123',
-		database: {},
-		db,
-	} as unknown as GranolaContext & {
-		db: Record<string, { upsertByEntityId: jest.Mock }>;
-	};
+	const stub = { key: 'test_key_123', database: {}, db };
+	return stub as unknown as GranolaContext & { db: Record<string, Store> };
 }
 
 type Case = {

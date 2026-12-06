@@ -30,6 +30,8 @@ type Route = {
 	params: Readonly<Record<string, Location>>;
 	/** Local table the returned records go to, if any. */
 	table?: GranolaTable;
+	/** Local row a successful delete removes: its table and the input naming its id. */
+	removes?: { table: GranolaTable; param: string };
 };
 
 /** Every Granola API route, from https://docs.granola.ai/api-reference/openapi.json (v1.8.0, fetched 12-06). Generated. */
@@ -68,6 +70,7 @@ export const GRANOLA_ROUTES = {
 		method: 'DELETE',
 		path: '/v1/notes/{note_id}',
 		params: { note_id: 'path', permanent: 'query' },
+		removes: { table: 'notes', param: 'note_id' },
 	},
 	'transcripts.get': {
 		method: 'GET',
@@ -171,6 +174,7 @@ export const GRANOLA_ROUTES = {
 	},
 } as const satisfies Record<GranolaOperationId, Route>;
 
+// `unknown`: a response body or one of its fields, checked here before use.
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return !!value && typeof value === 'object' && !Array.isArray(value);
 }
@@ -178,7 +182,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /** Keys a page or result keeps its records under; else the body is the record. */
 const RECORD_KEYS = ['notes', 'folders', 'spaces'];
 
-/** The records in a page, a wrapped result, a bare array or a bare record. */
+/**
+ * The records in a page, a wrapped result, a bare array or a bare record.
+ * `unknown` because it reads every operation's result, whatever its shape.
+ */
 export function recordsOf(body: unknown): Record<string, unknown>[] {
 	if (Array.isArray(body)) return body.filter(isRecord);
 	if (!isRecord(body)) return [];
@@ -190,9 +197,15 @@ export function recordsOf(body: unknown): Record<string, unknown>[] {
 	return [body];
 }
 
+/**
+ * Upserts the records of a result into a local table. A list returns fewer
+ * fields than a get, so a field the result leaves out keeps its stored value;
+ * a field it sends, null included, replaces it.
+ */
 async function saveRecords(
 	ctx: GranolaContext,
 	table: GranolaTable,
+	// `unknown`: the already validated result of any operation that saves.
 	body: unknown,
 ): Promise<void> {
 	if (!ctx.database) return;
@@ -208,11 +221,34 @@ async function saveRecords(
 		});
 		if (!parsed.success) continue;
 		try {
-			await store.upsertByEntityId(parsed.data.id, parsed.data);
+			const stored = await store.findByEntityId(parsed.data.id);
+			await store.upsertByEntityId(parsed.data.id, {
+				...stored?.data,
+				...parsed.data,
+			});
 		} catch {
 			// The API result is still returned; only the local copy is missed.
 			console.warn(`[granola] could not save a ${table} record`);
 		}
+	}
+}
+
+/** Drops the local copy of a record the provider just deleted. */
+async function removeRecord(
+	ctx: GranolaContext,
+	removes: { table: GranolaTable; param: string },
+	// `unknown` values: the operation's validated input, read by name.
+	fields: Record<string, unknown>,
+): Promise<void> {
+	const id = fields[removes.param];
+	if (!ctx.database || (typeof id !== 'string' && typeof id !== 'number')) {
+		return;
+	}
+	try {
+		await ctx.db[removes.table]?.deleteByEntityId(String(id));
+	} catch {
+		// The provider already deleted it; only the local copy is left behind.
+		console.warn(`[granola] could not remove a ${removes.table} record`);
 	}
 }
 
@@ -273,6 +309,7 @@ function granolaOperation<Id extends GranolaOperationId>(
 			raw,
 		) as GranolaEndpointOutputs[Id];
 		if (route.table) await saveRecords(ctx, route.table, result);
+		if (route.removes) await removeRecord(ctx, route.removes, fields);
 		await logEventFromContext(
 			ctx,
 			`granola.${id}`,

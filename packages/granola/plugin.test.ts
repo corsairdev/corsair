@@ -42,6 +42,7 @@ describe('granola plugin', () => {
 			'notes.delete',
 			'transcripts.delete',
 			'webhookEndpoints.delete',
+			'legalHolds.update',
 			'legalHolds.release',
 			'legalHolds.removeCustodian',
 		] as const) {

@@ -1,11 +1,5 @@
-import type { GranolaContext } from './context';
-import * as endpoints from './endpoints';
-
-// The bare context has no event log; only the API calls are under test.
-jest.mock('corsair/core', () => ({
-	...jest.requireActual('corsair/core'),
-	logEventFromContext: jest.fn().mockResolvedValue(undefined),
-}));
+import { createCorsair } from 'corsair/core';
+import { granola } from './index';
 
 /**
  * Live suite against the real Granola API. Needs GRANOLA_API_KEY (Granola
@@ -24,18 +18,19 @@ if (!key) {
 }
 const webhookIt = process.env.GRANOLA_LIVE_WEBHOOK === '1' ? it : it.skip;
 
-const ctx = { key } as unknown as GranolaContext;
+// Through createCorsair, as an app would use it (no database).
+const api = createCorsair({ plugins: [granola({ key })] }).granola.api;
 
 live('granola live', () => {
 	it('lists notes and reads the newest with its transcript', async () => {
-		const page = await endpoints.notesList(ctx, { page_size: 5 });
+		const page = await api.notes.list({ page_size: 5 });
 		expect(Array.isArray(page.notes)).toBe(true);
 		expect(typeof page.hasMore).toBe('boolean');
 		const first = page.notes?.[0];
 		if (!first?.id) return;
-		const note = await endpoints.notesGet(ctx, { note_id: first.id });
+		const note = await api.notes.get({ note_id: first.id });
 		expect(note.id).toBe(first.id);
-		const transcript = await endpoints.transcriptsGet(ctx, {
+		const transcript = await api.transcripts.get({
 			note_id: first.id,
 			page_size: 10,
 		});
@@ -43,23 +38,23 @@ live('granola live', () => {
 	});
 
 	it('searches notes and transcripts', async () => {
-		const notes = await endpoints.notesSearch(ctx, { keywords: ['meeting'] });
+		const notes = await api.notes.search({ keywords: ['meeting'] });
 		expect(Array.isArray(notes.notes)).toBe(true);
-		const said = await endpoints.transcriptsSearch(ctx, {
+		const said = await api.transcripts.search({
 			keywords: ['thanks'],
 		});
 		expect(Array.isArray(said.notes)).toBe(true);
 	});
 
 	it('lists folders and webhook endpoints', async () => {
-		const folders = await endpoints.foldersList(ctx, { page_size: 10 });
+		const folders = await api.folders.list({ page_size: 10 });
 		expect(Array.isArray(folders.folders)).toBe(true);
-		const hooks = await endpoints.webhookEndpointsList(ctx, {});
+		const hooks = await api.webhookEndpoints.list({});
 		expect(Array.isArray(hooks.webhook_endpoints)).toBe(true);
 	});
 
 	webhookIt('creates, updates and deletes a webhook endpoint', async () => {
-		const created = await endpoints.webhookEndpointsCreate(ctx, {
+		const created = await api.webhookEndpoints.create({
 			url: 'https://example.com/corsair-plugin-test',
 			scopes: ['personal'],
 			events: ['note.generated'],
@@ -67,13 +62,13 @@ live('granola live', () => {
 		const id = String(created.id);
 		try {
 			expect(created.signing_secret).toMatch(/^whsec_/);
-			const updated = await endpoints.webhookEndpointsUpdate(ctx, {
+			const updated = await api.webhookEndpoints.update({
 				webhook_endpoint_id: id,
 				enabled: false,
 			});
 			expect(updated.enabled).toBe(false);
 		} finally {
-			const deleted = await endpoints.webhookEndpointsDelete(ctx, {
+			const deleted = await api.webhookEndpoints.delete({
 				webhook_endpoint_id: id,
 			});
 			expect(deleted.deleted).toBe(true);

@@ -89,7 +89,8 @@ function bodyObject(body: unknown): Record<string, unknown> | undefined {
 		}
 	}
 	return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-		? (parsed as Record<string, unknown>)
+		? // Narrowed to a plain object just above; its fields are still unchecked.
+			(parsed as Record<string, unknown>)
 		: undefined;
 }
 
@@ -122,6 +123,7 @@ const TOLERANCE_MS = 5 * 60 * 1000;
  * A timestamp more than five minutes off is refused.
  */
 export function verifyGranolaSignature(
+	// `unknown` payload: only the headers and raw bytes are read, before any parse.
 	request: Pick<WebhookRequest<unknown>, 'headers' | 'rawBody'>,
 	secret: string,
 	now: number = Date.now(),

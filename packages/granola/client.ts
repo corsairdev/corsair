@@ -28,6 +28,8 @@ export function segment(value: string | number): string {
 export type GranolaRequest = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	path: string;
+	// `unknown` values: one shared transport for 23 operations whose query and
+	// body fields differ; each operation validates its own with zod first.
 	query?: Record<string, unknown>;
 	body?: Record<string, unknown>;
 	headers?: Record<string, string>;
@@ -40,6 +42,8 @@ export type GranolaRequest = {
 export async function granolaRequest(
 	apiKey: string | undefined,
 	call: GranolaRequest,
+	// `unknown`: the raw response; the calling operation parses it with its
+	// output schema before anything reads it.
 ): Promise<unknown> {
 	try {
 		return await request<unknown>(config(apiKey), {
@@ -65,6 +69,7 @@ export async function granolaRequest(
  * Status and rate-limit fields are kept.
  */
 export function withReason(error: ApiError): ApiError {
+	// `unknown`: an error body is whatever the server sent; narrowed below.
 	const body: unknown = error.body;
 	const fields =
 		body && typeof body === 'object' && !Array.isArray(body)
