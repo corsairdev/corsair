@@ -22,6 +22,7 @@ jest.mock('../webhooks/tenant-links', () => ({
 	setWebhookTenantLink: jest.fn().mockResolvedValue(undefined),
 }));
 
+import { isOptionalAuthField } from '../core/auth/plugin-auth-status';
 import {
 	processManagedOAuthDelivery,
 	storeProviderAccountFields,
@@ -185,5 +186,12 @@ describe('storeProviderAccountFields', () => {
 		await expect(
 			storeProviderAccountFields({}, ['api_domain'], undefined),
 		).resolves.toEqual([]);
+	});
+});
+
+describe('api_domain in auth status', () => {
+	it('is optional, so connections made before it was stored stay ready', () => {
+		expect(isOptionalAuthField('api_domain')).toBe(true);
+		expect(isOptionalAuthField('tenant_external_id')).toBe(false);
 	});
 });

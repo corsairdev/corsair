@@ -41,6 +41,9 @@ const OPTIONAL_AUTH_FIELDS = new Set([
 	'redirect_url',
 	// Optional — non-rotating providers never issue one; it's for renewal, not connectivity.
 	'refresh_token',
+	// A data center hint from the provider's token answer (Zoho). Connections
+	// made before it was stored have none and call the default data center.
+	'api_domain',
 ]);
 
 export function isOptionalAuthField(field: string): boolean {
