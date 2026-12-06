@@ -40,6 +40,7 @@ function context(): GranolaContext & { db: Record<string, Store> } {
 	return stub as unknown as GranolaContext & { db: Record<string, Store> };
 }
 
+/** One generated case. `unknown`: the fields and responses of 23 different operations. */
 type Case = {
 	id: GranolaOperationId;
 	fn: keyof typeof endpoints;
@@ -813,6 +814,7 @@ describe('granola operations', () => {
 	it.each(CASES.map((c) => [c.id, c] as const))('%s', async (_id, c) => {
 		mockRequest.mockResolvedValueOnce(c.response);
 		const ctx = context();
+		// Each case pairs an operation with its own input, so calling through this one signature is safe.
 		const run = endpoints[c.fn] as (
 			ctx: GranolaContext,
 			input: Record<string, unknown>,

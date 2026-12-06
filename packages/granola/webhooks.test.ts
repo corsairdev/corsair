@@ -58,6 +58,8 @@ function delivery(
 	};
 }
 
+// The handlers read only `key` from their context, so a stub with the
+// signing secret stands in for the full plugin context.
 const ctx = { key: SECRET } as unknown as GranolaContext;
 
 describe('granola webhook signatures', () => {

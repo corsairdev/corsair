@@ -14,7 +14,11 @@ jest.mock('corsair/http', () => ({
 const mockRequest = jest.mocked(request);
 const NOTE = 'not_1d3tmYTlCICgjy';
 
-/** An in-memory `notes` table with the three calls the operations make. */
+/**
+ * An in-memory `notes` table with the three calls the operations make.
+ * `unknown` row values: it stores whatever the operation hands it, as the
+ * real table does.
+ */
 function table() {
 	const rows = new Map<string, Record<string, unknown>>();
 	return {
@@ -111,5 +115,23 @@ describe('granola local notes table', () => {
 			notesDelete(context(notes), { note_id: NOTE, permanent: true }),
 		).rejects.toThrow('network down');
 		expect(notes.rows.has(NOTE)).toBe(true);
+	});
+});
+
+describe('granola local notes table, id spelling', () => {
+	beforeEach(() => mockRequest.mockReset());
+
+	it("removes the row under Granola's spelling of the id, not the caller's", async () => {
+		const notes = table();
+		notes.rows.set(NOTE, { id: NOTE, title: 'Quarterly review' });
+		mockRequest.mockResolvedValueOnce({
+			id: NOTE,
+			object: 'note',
+			deleted: true,
+			permanent: false,
+		});
+		await notesDelete(context(notes), { note_id: NOTE.toUpperCase() });
+		expect(notes.deleteByEntityId).toHaveBeenCalledWith(NOTE);
+		expect(notes.rows.has(NOTE)).toBe(false);
 	});
 });

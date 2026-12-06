@@ -73,7 +73,8 @@ export function withReason(error: ApiError): ApiError {
 	const body: unknown = error.body;
 	const fields =
 		body && typeof body === 'object' && !Array.isArray(body)
-			? (body as Record<string, unknown>)
+			? // Narrowed to a plain object just above; its fields are checked one by one.
+				(body as Record<string, unknown>)
 			: {};
 	let reason =
 		typeof fields.message === 'string' && fields.message
@@ -86,7 +87,8 @@ export function withReason(error: ApiError): ApiError {
 		const names = fields.details
 			.map((detail) =>
 				detail && typeof detail === 'object'
-					? (detail as Record<string, unknown>).field
+					? // An object, per the check above; only its `field` string is read.
+						(detail as Record<string, unknown>).field
 					: undefined,
 			)
 			.filter((name): name is string => typeof name === 'string' && !!name);

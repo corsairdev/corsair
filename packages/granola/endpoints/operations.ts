@@ -233,14 +233,22 @@ async function saveRecords(
 	}
 }
 
-/** Drops the local copy of a record the provider just deleted. */
+/**
+ * Drops the local copy of a record the provider just deleted. The id comes
+ * from the provider's answer when it has one: ids can be case-insensitive
+ * in the input, while stored rows use the provider's own spelling.
+ */
 async function removeRecord(
 	ctx: GranolaContext,
 	removes: { table: GranolaTable; param: string },
 	// `unknown` values: the operation's validated input, read by name.
 	fields: Record<string, unknown>,
+	// `unknown`: the delete's validated result, whatever its shape.
+	result: unknown,
 ): Promise<void> {
-	const id = fields[removes.param];
+	const answered = isRecord(result) ? result.id : undefined;
+	const id =
+		typeof answered === 'string' && answered ? answered : fields[removes.param];
 	if (!ctx.database || (typeof id !== 'string' && typeof id !== 'number')) {
 		return;
 	}
@@ -267,6 +275,7 @@ function granolaOperation<Id extends GranolaOperationId>(
 			unknown
 		>;
 		let path = route.path;
+		// `unknown` values: the validated fields, sorted into query and body as-is.
 		const query: Record<string, unknown> = {};
 		const body: Record<string, unknown> = {};
 		const headers: Record<string, string> = {};
@@ -309,7 +318,7 @@ function granolaOperation<Id extends GranolaOperationId>(
 			raw,
 		) as GranolaEndpointOutputs[Id];
 		if (route.table) await saveRecords(ctx, route.table, result);
-		if (route.removes) await removeRecord(ctx, route.removes, fields);
+		if (route.removes) await removeRecord(ctx, route.removes, fields, result);
 		await logEventFromContext(
 			ctx,
 			`granola.${id}`,
