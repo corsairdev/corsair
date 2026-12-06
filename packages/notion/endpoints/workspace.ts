@@ -159,6 +159,19 @@ export const dataSourcesCreatePage: NotionEndpoints['dataSourcesCreatePage'] =
 			body: { ...params, parent: { type: 'data_source_id', data_source_id } },
 		});
 		const output = workspaceOutputs.dataSourcesCreatePage.parse(result);
+		if (ctx.db.pages) {
+			try {
+				await ctx.db.pages.upsertByEntityId(output.id, {
+					...output,
+					parent_type: 'data_source_id',
+					parent_id: data_source_id,
+					properties_json: JSON.stringify(output.properties),
+				});
+			} catch {
+				console.warn('Failed to save the created Notion page locally.');
+			}
+		}
+
 		await logEventFromContext(
 			ctx,
 			'notion.dataSources.createPage',

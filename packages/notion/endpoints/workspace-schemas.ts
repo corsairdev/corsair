@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 const id = z.string().min(1);
+// Property names and payloads depend on the workspace schema and the Notion object variant.
 const fields = z.record(z.string(), z.unknown());
 const pagination = {
 	start_cursor: z.string().optional(),
@@ -66,7 +67,10 @@ const commentContent = {
 	rich_text: richText.optional(),
 	markdown: z.string().optional(),
 };
-function hasOneContent(input: { rich_text?: unknown[]; markdown?: string }) {
+function hasOneContent(input: {
+	rich_text?: z.infer<typeof richText>;
+	markdown?: string;
+}) {
 	return (input.rich_text !== undefined) !== (input.markdown !== undefined);
 }
 export const workspaceInputs = {

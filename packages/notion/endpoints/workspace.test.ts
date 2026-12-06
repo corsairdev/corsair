@@ -1,4 +1,6 @@
+import type { ApiRequestOptions } from 'corsair/http';
 import { request } from 'corsair/http';
+import type { NotionContext } from '../index';
 import { notion } from '../index';
 import { workspaceInputs, workspaceOutputs } from './workspace-schemas';
 
@@ -9,11 +11,43 @@ jest.mock('corsair/http', () => ({
 const transport = jest.mocked(request);
 const plugin = notion({ authType: 'api_key' });
 const endpoints = plugin.endpoints!;
-const ctx = { key: 'test', db: {}, $getAccountId: async () => null } as never;
+function entityStore() {
+	return {
+		findByEntityId: jest.fn(),
+		existsByEntityId: jest.fn(),
+		findIdByEntityId: jest.fn(),
+		findById: jest.fn(),
+		findManyByEntityIds: jest.fn(),
+		list: jest.fn(),
+		search: jest.fn(),
+		upsertByEntityId: jest.fn(),
+		deleteById: jest.fn(),
+		deleteByEntityId: jest.fn(),
+		count: jest.fn(),
+	};
+}
+const upsertPage = jest.fn();
+const db: NotionContext['db'] = {
+	pages: { ...entityStore(), upsertByEntityId: upsertPage },
+	blocks: entityStore(),
+	databases: entityStore(),
+	users: entityStore(),
+};
+// The handlers use the page writer and account lookup. The request mock replaces network access, and the event logger skips persistence without a database.
+const ctx = {
+	key: 'test',
+	endpoints: {},
+	options: {},
+	$getAccountId: async () => 'test-account',
+	db,
+} as NotionContext;
 const sourceId = { data_source_id: 'source' };
 const commentId = { comment_id: 'comment' };
 const parent = { database_id: 'db' };
-beforeEach(() => transport.mockReset());
+beforeEach(() => {
+	transport.mockReset();
+	upsertPage.mockReset();
+});
 const sourceResponse = { object: 'data_source', id: 'source' };
 const commentResponse = { object: 'comment', id: 'comment' };
 const emptyList = {
@@ -25,7 +59,7 @@ const emptyList = {
 function expectRequest(
 	method: string,
 	url: string,
-	options: Record<string, unknown> = {},
+	options: Partial<ApiRequestOptions> = {},
 	version = '2026-12-01',
 ) {
 	expect(transport).toHaveBeenCalledWith(
@@ -192,4 +226,31 @@ it('rejects ambiguous comment targets before sending and malformed replies after
 	expect(transport).not.toHaveBeenCalled();
 	transport.mockResolvedValueOnce({ object: 'page', id: 'p' });
 	await expect(endpoints.comments.get(ctx, commentId)).rejects.toThrow();
+});
+
+it('indexes the created row under its data source, and returns it if local storage fails', async () => {
+	const properties = { Status: { type: 'status', status: { name: 'Open' } } };
+	const page = { object: 'page', id: 'page', properties };
+	transport.mockResolvedValue(page);
+	expect(
+		await endpoints.dataSources.createPage(ctx, { ...sourceId, properties }),
+	).toEqual(page);
+	expect(upsertPage).toHaveBeenCalledWith(
+		'page',
+		expect.objectContaining({
+			parent_id: sourceId.data_source_id,
+			parent_type: 'data_source_id',
+			properties_json: JSON.stringify(properties),
+		}),
+	);
+	upsertPage.mockRejectedValueOnce(new Error('store unavailable'));
+	const warning = jest.spyOn(console, 'warn').mockImplementation(() => {});
+	try {
+		expect(
+			await endpoints.dataSources.createPage(ctx, { ...sourceId, properties }),
+		).toEqual(page);
+		expect(warning).toHaveBeenCalled();
+	} finally {
+		warning.mockRestore();
+	}
 });
