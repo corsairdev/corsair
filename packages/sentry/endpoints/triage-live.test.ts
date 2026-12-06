@@ -9,6 +9,10 @@ import { SentryEndpointOutputSchemas as outputs } from './types';
 
 const key = process.env.SENTRY_PERSONAL_TOKEN;
 const ctx = { key, $getAccountId: async () => null } as never;
+if (!key)
+	console.warn(
+		'Skipping Sentry live reads because SENTRY_PERSONAL_TOKEN is missing.',
+	);
 const liveTest = key ? it : it.skip;
 liveTest(
 	'validates triage reads against the connected organization',
@@ -36,11 +40,11 @@ liveTest(
 		const workflows = outputs.alertWorkflowsList.parse(
 			await alertWorkflowsList(ctx, { organizationSlug, perPage: 1 }),
 		);
-		if (workflows[0])
+		if (workflows.items[0])
 			outputs.alertWorkflowsGet.parse(
 				await alertWorkflowsGet(ctx, {
 					organizationSlug,
-					workflowId: workflows[0].id,
+					workflowId: workflows.items[0].id,
 				}),
 			);
 		const releases = await makeSentryRequest<Array<{ version: string }>>(

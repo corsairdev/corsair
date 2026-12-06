@@ -87,3 +87,57 @@ export async function makeSentryRequest<T>(
 		throw new SentryAPIError('Unknown error');
 	}
 }
+
+// corsair/http returns either a header or the body. For these two lists we need
+// both from the same response, because the cursor describes that exact page.
+export async function getSentryPage(
+	endpoint: string,
+	apiKey: string,
+	query: Record<string, string | number | Array<string | number> | undefined>,
+) {
+	const url = new URL(`${SENTRY_API_BASE}/${endpoint}`);
+	for (const [name, value] of Object.entries(query)) {
+		if (value === undefined) continue;
+		for (const item of Array.isArray(value) ? value : [value])
+			url.searchParams.append(name, String(item));
+	}
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(url, {
+			headers: { Authorization: `Bearer ${apiKey}` },
+			signal: AbortSignal.timeout(20000),
+		});
+		if (!response.ok) {
+			await response.body?.cancel();
+			const header = response.headers.get('retry-after');
+			const retryAfter =
+				header && /^\d+$/.test(header) ? Number(header) * 1000 : undefined;
+			if (
+				response.status === 429 &&
+				attempt < SENTRY_RATE_LIMIT_CONFIG.maxRetries
+			) {
+				const delay =
+					retryAfter ??
+					SENTRY_RATE_LIMIT_CONFIG.initialRetryDelay *
+						SENTRY_RATE_LIMIT_CONFIG.backoffMultiplier ** attempt;
+				await new Promise((resolve) => setTimeout(resolve, delay));
+				continue;
+			}
+			throw new SentryAPIError(
+				`Sentry request failed (HTTP ${response.status})`,
+				undefined,
+				response.status,
+				retryAfter,
+			);
+		}
+		const next = response.headers
+			.get('link')
+			?.split(/,\s*(?=<)/)
+			.find(
+				(link) =>
+					/;\s*rel="next"/i.test(link) && /;\s*results="true"/i.test(link),
+			);
+		const nextCursor = next?.match(/;\s*cursor="([^"]+)"/i)?.[1] ?? null;
+		const items: unknown = await response.json();
+		return { items, nextCursor, hasMore: nextCursor !== null };
+	}
+}

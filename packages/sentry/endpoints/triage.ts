@@ -1,18 +1,19 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeSentryRequest } from '../client';
+import { getSentryPage, makeSentryRequest } from '../client';
 import type { SentryEndpoints } from '../index';
 import type { SentryEndpointOutputs } from './types';
+import { SentryEndpointOutputSchemas } from './types';
 
 export const deploysList: SentryEndpoints['deploysList'] = async (
 	ctx,
 	input,
 ) => {
-	const response = await makeSentryRequest<
-		SentryEndpointOutputs['deploysList']
-	>(
-		`organizations/${encodeURIComponent(input.organizationSlug)}/releases/${encodeURIComponent(input.version)}/deploys/`,
-		ctx.key,
-		{ query: { cursor: input.cursor } },
+	const response = SentryEndpointOutputSchemas.deploysList.parse(
+		await getSentryPage(
+			`organizations/${encodeURIComponent(input.organizationSlug)}/releases/${encodeURIComponent(input.version)}/deploys/`,
+			ctx.key,
+			{ cursor: input.cursor },
+		),
 	);
 	await logEventFromContext(
 		ctx,
@@ -46,13 +47,11 @@ export const alertWorkflowsList: SentryEndpoints['alertWorkflowsList'] = async (
 	ctx,
 	input,
 ) => {
-	const response = await makeSentryRequest<
-		SentryEndpointOutputs['alertWorkflowsList']
-	>(
-		`organizations/${encodeURIComponent(input.organizationSlug)}/workflows/`,
-		ctx.key,
-		{
-			query: {
+	const response = SentryEndpointOutputSchemas.alertWorkflowsList.parse(
+		await getSentryPage(
+			`organizations/${encodeURIComponent(input.organizationSlug)}/workflows/`,
+			ctx.key,
+			{
 				cursor: input.cursor,
 				sortBy: input.sortBy,
 				query: input.query,
@@ -62,7 +61,7 @@ export const alertWorkflowsList: SentryEndpoints['alertWorkflowsList'] = async (
 				project: input.project,
 				per_page: input.perPage,
 			},
-		},
+		),
 	);
 	await logEventFromContext(
 		ctx,

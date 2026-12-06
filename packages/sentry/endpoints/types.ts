@@ -398,10 +398,17 @@ const AlertWorkflowSchema = z.object({
 	owner: z.string().nullable(),
 });
 
+function sentryPage<T extends z.ZodType>(item: T) {
+	return z.object({
+		items: z.array(item),
+		nextCursor: z.string().nullable(),
+		hasMore: z.boolean(),
+	});
+}
 export const SentryEndpointOutputSchemas = {
-	deploysList: z.array(DeploySchema),
+	deploysList: sentryPage(DeploySchema),
 	ownershipGet: OwnershipSchema,
-	alertWorkflowsList: z.array(AlertWorkflowSchema),
+	alertWorkflowsList: sentryPage(AlertWorkflowSchema),
 	alertWorkflowsGet: AlertWorkflowSchema,
 	eventsGet: SentryEventOutputSchema,
 	eventsList: z.array(SentryEventOutputSchema),
