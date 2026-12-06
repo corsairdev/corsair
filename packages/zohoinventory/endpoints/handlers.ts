@@ -1,4 +1,7 @@
-import { makeAuthenticatedZohoInventoryRequest } from '../client';
+import {
+	makeAuthenticatedZohoInventoryRequest,
+	resolveZohoInventoryApiDomain,
+} from '../client';
 import type { ZohoInventoryContext } from '../index';
 import type { RouteSpec } from './call';
 import { runZohoInventory } from './call';
@@ -183,7 +186,7 @@ async function bulkEmailInvoices(
 		}>('/invoices/{invoice_id}', ctx, {
 			method: 'GET',
 			region: ctx.options.region,
-			apiDomain: ctx.options.apiDomain,
+			apiDomain: await resolveZohoInventoryApiDomain(ctx),
 			query: { organization_id: input.organization_id },
 			path: { invoice_id: String(input.invoice_ids[0] ?? '') },
 		});

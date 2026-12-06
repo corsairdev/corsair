@@ -14,6 +14,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { getOAuthAccessToken } from 'corsair/core';
+import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import { zohoBooksOAuthAuthUrl, zohoBooksOAuthTokenUrl } from './client';
 import type { ZohoBooksEndpointKeyTree } from './endpoints/generated';
 import {
@@ -36,13 +37,25 @@ const zohoBooksEndpointMetaValidated =
 const zohoBooksEndpointSchemasValidated =
 	zohoBooksEndpointSchemas satisfies RequiredPluginEndpointSchemas<ZohoBooksEndpointKeyTree>;
 
+/**
+ * `api_domain` is the API host Zoho returns with the account's token (e.g.
+ * https://www.zohoapis.in): the account's data center.
+ */
 export const zohoBooksAuthConfig = {
-	oauth_2: {},
+	oauth_2: {
+		account: ['api_domain'] as const,
+	},
+	managed: {
+		account: ['api_domain'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type ZohoBooksPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
-	/** Zoho Books data center. Defaults to US. */
+	authType?: PickAuth<'oauth_2' | 'managed'>;
+	/**
+	 * Zoho Books data center. Defaults to US. API calls use the account's
+	 * stored `api_domain` first.
+	 */
 	region?: ZohoBooksRegion;
 	hooks?: InternalZohoBooksPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -124,6 +137,22 @@ export function zohobooks<const T extends ZohoBooksPluginOptions>(
 		},
 		keyBuilder: async (ctx: ZohoBooksKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed') {
+				if (!ctx.hub) {
+					throw new Error(
+						'[auth-missing:zohobooks:managed]: Hub config is required for managed auth. Pass hub: { ... } to createCorsair().',
+					);
+				}
+				const managedContext = {
+					keys: ctx.keys,
+					hub: ctx.hub,
+					plugin: 'zohobooks',
+					tenantId: ctx.tenantId,
+				};
+				const result = await getManagedAccessToken(managedContext);
+				await attachManagedRefreshAuth(ctx, managedContext);
+				return result.accessToken;
+			}
 			return getOAuthAccessToken(ctx, {
 				plugin: 'zohobooks',
 				tokenUrl: zohoBooksOAuthTokenUrl(ctx.options.region),

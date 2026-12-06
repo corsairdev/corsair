@@ -44,13 +44,17 @@ import {
 	ZohoMailWebhookEventSchema,
 } from './webhooks/types';
 
-/** Zoho Mail uses standard OAuth2; no plugin-specific integration fields. */
+/**
+ * Zoho Mail uses standard OAuth2; no plugin-specific integration fields.
+ * `api_domain` is the API host Zoho returns with the account's token (e.g.
+ * https://www.zohoapis.in); calls use its data center's mail.zoho.* host.
+ */
 export const zohoMailAuthConfig = {
 	oauth_2: {
-		account: ['zuid'] as const,
+		account: ['zuid', 'api_domain'] as const,
 	},
 	managed: {
-		account: ['zuid'] as const,
+		account: ['zuid', 'api_domain'] as const,
 	},
 } as const satisfies PluginAuthConfig;
 
@@ -193,7 +197,10 @@ const zohoMailWebhookSchemas = {
 
 export type ZohoMailPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
-	/** Zoho datacenter region. Selects the accounts.zoho.* and mail.zoho.* hosts. Default 'us'. */
+	/**
+	 * Zoho datacenter region. Selects the accounts.zoho.* and mail.zoho.* hosts.
+	 * Default 'us'. API calls use the account's stored `api_domain` first.
+	 */
 	region?: ZohoRegion;
 	key?: string;
 	credentials?: ZohoMailCredentials;

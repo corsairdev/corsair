@@ -56,6 +56,54 @@ function regionOf(region: string | undefined): ZohoCrmRegion {
 	);
 }
 
+/**
+ * The data center named by an `api_domain` from a Zoho token response
+ * (https://www.zohoapis.<tld>). Only https zohoapis hosts of a known data
+ * center count; anything else is undefined, so a stored value can never pick
+ * the host the token is sent to.
+ */
+export function zohocrmRegionFromApiDomain(
+	apiDomain: string,
+): ZohoCrmRegion | undefined {
+	let host: string;
+	try {
+		const trimmed = apiDomain.trim();
+		const url = new URL(
+			trimmed.includes('://') ? trimmed : `https://${trimmed}`,
+		);
+		if (url.protocol !== 'https:') return undefined;
+		host = url.hostname.toLowerCase();
+	} catch {
+		return undefined;
+	}
+	return ZOHOCRM_REGIONS.find(
+		(region) =>
+			host === `www.zohoapis.${REGION_TLD[region]}` ||
+			host === `zohoapis.${REGION_TLD[region]}`,
+	);
+}
+
+/**
+ * The data center for a call: the one named by the `api_domain` stored with
+ * the account (the token's own data center), else the `region` option, else
+ * US. A stored value that is unreadable or not a Zoho API host is ignored.
+ * The `baseUrl` option still wins over both (see `baseUrlOf`).
+ */
+export async function resolveZohoCrmRegion(ctx: {
+	options: { region?: string };
+	keys?: { get_api_domain?: () => Promise<string | null | undefined> };
+}): Promise<string | undefined> {
+	let stored: string | null | undefined;
+	try {
+		stored = await ctx.keys?.get_api_domain?.();
+	} catch {
+		stored = undefined;
+	}
+	const fromStored =
+		typeof stored === 'string' ? zohocrmRegionFromApiDomain(stored) : undefined;
+	return fromStored ?? ctx.options.region;
+}
+
 /** The API host for a data center, e.g. https://www.zohoapis.eu. */
 export function zohocrmApiBase(region?: string): string {
 	return `https://www.zohoapis.${REGION_TLD[regionOf(region)]}`;

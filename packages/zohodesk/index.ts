@@ -13,6 +13,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoDeskRegion } from './client';
 import {
 	resolveZohoDeskRegion,
@@ -40,20 +41,34 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { resolveZohoDeskOAuthTenantLink } from './oauth-tenant-link';
 import { ZohoDeskSchema } from './schema';
 
+/**
+ * `tenant_external_id` is the Zoho Desk org ID, sent as the `orgId` header.
+ * `api_domain` is the API host Zoho returns with the account's token (e.g.
+ * https://www.zohoapis.in): it names the data center whose desk.zoho.* host
+ * calls go to.
+ */
 export const zohoDeskAuthConfig = {
 	oauth_2: {
-		// The Zoho Desk org ID, sent as the `orgId` header.
-		account: ['tenant_external_id'] as const,
+		account: ['tenant_external_id', 'api_domain'] as const,
+	},
+	managed: {
+		account: ['tenant_external_id', 'api_domain'] as const,
 	},
 } as const satisfies PluginAuthConfig;
 
 export type ZohoDeskPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/** Static access token. It is never refreshed, so it stops working after an hour. */
 	key?: string;
-	/** Zoho data center. Default 'us'. Selects the accounts.zoho.* and desk.zoho.* hosts. */
+	/**
+	 * Zoho data center. Default 'us'. Selects the accounts.zoho.* and desk.zoho.*
+	 * hosts. API calls use the account's stored `api_domain` first.
+	 */
 	region?: ZohoDeskRegion;
-	/** The `api_domain` from a Zoho token response. Takes precedence over `region`. */
+	/**
+	 * The `api_domain` from a Zoho token response. Takes precedence over the
+	 * account's stored `api_domain` and over `region`.
+	 */
 	apiDomain?: string;
 	/** Zoho Desk org ID. Overrides the one stored after OAuth. */
 	orgId?: string;
@@ -302,6 +317,22 @@ export function zohodesk<const T extends ZohoDeskPluginOptions>(
 					tokenUrl: zohoDeskOAuthTokenUrl(region),
 					tokenAuthMethod: 'body',
 				});
+			}
+			if (ctx.authType === 'managed') {
+				if (!ctx.hub) {
+					throw new Error(
+						'[auth-missing:zohodesk:managed]: Hub config is required for managed auth. Pass hub: { ... } to createCorsair().',
+					);
+				}
+				const managedContext = {
+					keys: ctx.keys,
+					hub: ctx.hub,
+					plugin: 'zohodesk',
+					tenantId: ctx.tenantId,
+				};
+				const result = await getManagedAccessToken(managedContext);
+				await attachManagedRefreshAuth(ctx, managedContext);
+				return result.accessToken;
 			}
 			throw new AuthMissingError('zohodesk', defaultAuthType);
 		},

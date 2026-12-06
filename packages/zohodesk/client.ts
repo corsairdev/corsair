@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { getManagedAccessToken } from 'corsair/hub';
 import { z } from 'zod';
 import type { ZohoDeskContext } from './index';
 
@@ -123,6 +124,28 @@ export function regionFromTokenData(
 		if (region) return region;
 	}
 	return isZohoDeskRegion(data.location) ? data.location : undefined;
+}
+
+/**
+ * The data center for a call: the `apiDomain` option (already folded into
+ * `region` by the factory), else the one named by the `api_domain` stored
+ * with the account (the token's own data center), else the `region` option,
+ * else US. A stored value that is unreadable or not a Zoho host is ignored.
+ */
+export async function resolveZohoDeskCallRegion(ctx: {
+	options: { region?: ZohoDeskRegion; apiDomain?: string };
+	keys?: { get_api_domain?: () => Promise<string | null | undefined> };
+}): Promise<ZohoDeskRegion | undefined> {
+	if (ctx.options.apiDomain !== undefined) return ctx.options.region;
+	let stored: string | null | undefined;
+	try {
+		stored = await ctx.keys?.get_api_domain?.();
+	} catch {
+		stored = undefined;
+	}
+	const fromStored =
+		typeof stored === 'string' ? regionFromApiDomain(stored) : undefined;
+	return fromStored ?? ctx.options.region;
 }
 
 export function zohoDeskApiBase(region: ZohoDeskRegion = 'us'): string {
@@ -378,8 +401,25 @@ async function forceTokenRefresh(
 	ctx: ZohoDeskContext,
 ): Promise<string | undefined> {
 	if (ctx.options.key || !ctx.keys || !ctx.tenantId) return undefined;
+	if (ctx.options.authType === 'managed') {
+		// Corsair's Zoho app holds the client secret, so Hub mints the new token.
+		if (!ctx.hub) return undefined;
+		const result = await getManagedAccessToken(
+			{
+				keys: ctx.keys,
+				hub: ctx.hub,
+				plugin: 'zohodesk',
+				tenantId: ctx.tenantId,
+			},
+			{ forceRefresh: true },
+		);
+		return result.accessToken;
+	}
 	const access: OAuthAccess & { _refreshAuth?: () => Promise<string> } = {
-		keys: ctx.keys,
+		// Safe: managed accounts returned above, so these are an oauth_2 account's
+		// keys, which carry get_integration_credentials; the context type joins
+		// both auth types and so leaves it out.
+		keys: ctx.keys as OAuthAccess['keys'],
 		hub: ctx.hub,
 		tenantId: ctx.tenantId,
 	};
@@ -422,9 +462,11 @@ async function discoverOrgId(
 
 	let body: unknown;
 	try {
-		body = await makeZohoDeskRequest(token, ctx.options.region, {
-			path: '/organizations',
-		});
+		body = await makeZohoDeskRequest(
+			token,
+			await resolveZohoDeskCallRegion(ctx),
+			{ path: '/organizations' },
+		);
 	} catch (error) {
 		if (isExpiredTokenError(error)) throw error;
 		// An org-bound token works without the header, so a failed lookup should

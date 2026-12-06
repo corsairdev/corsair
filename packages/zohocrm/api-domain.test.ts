@@ -1,0 +1,182 @@
+import { resolveZohoCrmRegion, zohocrmRegionFromApiDomain } from './client';
+import { zohocrmEndpointsNested } from './endpoints/catalog';
+import type { ZohoCrmContext } from './index';
+import { zohocrm, zohocrmAuthConfig } from './index';
+
+const hub = {
+	apiUrl: 'https://hub.test',
+	projectApiKey: 'ck_prod_test',
+	signingSecret: 'sec',
+};
+
+const inAnHour = () => String(Math.floor(Date.now() / 1000) + 3600);
+
+// `unknown` because the key builder's real context type is wider than what these cases build.
+type KeyBuilder = (
+	ctx: unknown,
+	source: 'endpoint' | 'webhook',
+) => Promise<string>;
+
+function keyBuilderOf(plugin: ReturnType<typeof zohocrm>): KeyBuilder {
+	return plugin.keyBuilder as unknown as KeyBuilder;
+}
+
+let urls: string[] = [];
+
+beforeEach(() => {
+	urls = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		urls.push(String(input));
+		return new Response(JSON.stringify({}), {
+			status: 200,
+			headers: { 'content-type': 'application/json' },
+		});
+	});
+});
+
+afterEach(() => {
+	jest.restoreAllMocks();
+});
+
+/** A test context with the account's stored `api_domain`: a value, nothing, or a failing read. */
+function ctx(
+	options: Record<string, string>,
+	apiDomain: string | null | Error,
+): ZohoCrmContext {
+	return {
+		$getAccountId: () => Promise.resolve('test-account'),
+		key: '1000.test_access_token',
+		options,
+		keys: {
+			get_api_domain: async () => {
+				if (apiDomain instanceof Error) throw apiDomain;
+				return apiDomain;
+			},
+		},
+		db: {},
+		// `unknown` because a test context fills only the fields the endpoints read.
+	} as unknown as ZohoCrmContext;
+}
+
+async function listApisUrl(
+	options: Record<string, string>,
+	apiDomain: string | null | Error,
+): Promise<string | undefined> {
+	urls = [];
+	await zohocrmEndpointsNested.apis.list(ctx(options, apiDomain), {});
+	return urls[0];
+}
+
+describe('zohocrm managed sign-in', () => {
+	it('keeps the api_domain Zoho returns with both kinds of sign-in', () => {
+		expect(zohocrmAuthConfig.oauth_2.account).toEqual(['api_domain']);
+		expect(zohocrmAuthConfig.managed.account).toEqual(['api_domain']);
+	});
+
+	it('returns the Hub-managed access token', async () => {
+		const context: Record<string, unknown> = {
+			authType: 'managed',
+			options: {},
+			tenantId: 'tenant-1',
+			keys: {
+				get_access_token: async () => 'managed-token',
+				get_expires_at: async () => inAnHour(),
+				get_refresh_token: async () => 'managed-refresh',
+			},
+			hub,
+		};
+		await expect(
+			keyBuilderOf(zohocrm({ authType: 'managed' }))(context, 'endpoint'),
+		).resolves.toBe('managed-token');
+		expect(typeof context._refreshAuth).toBe('function');
+	});
+
+	it('names the missing Hub config', async () => {
+		await expect(
+			keyBuilderOf(zohocrm({ authType: 'managed' }))(
+				{ authType: 'managed', options: {}, tenantId: 't', keys: {} },
+				'endpoint',
+			),
+		).rejects.toThrow('[auth-missing:zohocrm:managed]');
+	});
+});
+
+describe('zohocrm data center from the stored api_domain', () => {
+	it('maps only https zohoapis hosts of a known data center', () => {
+		expect(zohocrmRegionFromApiDomain('https://www.zohoapis.in')).toBe('in');
+		expect(zohocrmRegionFromApiDomain('https://www.zohoapis.com.cn')).toBe(
+			'cn',
+		);
+		expect(zohocrmRegionFromApiDomain('https://evil.example')).toBeUndefined();
+		expect(
+			zohocrmRegionFromApiDomain('http://www.zohoapis.in'),
+		).toBeUndefined();
+		expect(
+			zohocrmRegionFromApiDomain('https://www.zohoapis.in.evil.example'),
+		).toBeUndefined();
+	});
+
+	it('calls the data center the account signed in to', async () => {
+		await expect(listApisUrl({}, 'https://www.zohoapis.in')).resolves.toBe(
+			'https://www.zohoapis.in/crm/v8/__apis',
+		);
+	});
+
+	it('wins over the region option', async () => {
+		await expect(
+			listApisUrl({ region: 'eu' }, 'https://www.zohoapis.in'),
+		).resolves.toBe('https://www.zohoapis.in/crm/v8/__apis');
+	});
+
+	it("sends uploads to the same data center's upload host", async () => {
+		await zohocrmEndpointsNested.bulkWrite.uploadFile(
+			ctx({}, 'https://www.zohoapis.ca'),
+			{
+				file: {
+					base64: 'SGVsbG8gZnJvbSBDb3JzYWly',
+					filename: 'notes.txt',
+					contentType: 'text/plain',
+				},
+			} as never,
+		);
+		expect(urls[0]).toBe('https://upload.zohocloud.ca/crm/v8/upload');
+	});
+
+	it('ignores a stored value that is not a Zoho API host', async () => {
+		await expect(listApisUrl({}, 'https://evil.example')).resolves.toBe(
+			'https://www.zohoapis.com/crm/v8/__apis',
+		);
+		await expect(
+			listApisUrl({ region: 'jp' }, 'https://evil.example'),
+		).resolves.toBe('https://www.zohoapis.jp/crm/v8/__apis');
+	});
+
+	it('falls back without failing when the stored value cannot be read', async () => {
+		await expect(
+			resolveZohoCrmRegion({
+				options: {},
+				keys: {
+					get_api_domain: () => Promise.reject(new Error('database down')),
+				},
+			}),
+		).resolves.toBeUndefined();
+		await expect(
+			listApisUrl({}, new Error('database unavailable')),
+		).resolves.toBe('https://www.zohoapis.com/crm/v8/__apis');
+	});
+
+	it('uses the region option for older connections with none stored', async () => {
+		await expect(listApisUrl({ region: 'au' }, null)).resolves.toBe(
+			'https://www.zohoapis.com.au/crm/v8/__apis',
+		);
+	});
+
+	it('lets the baseUrl option win over the stored value', async () => {
+		await expect(
+			listApisUrl(
+				{ baseUrl: 'https://proxy.example.com' },
+				'https://www.zohoapis.in',
+			),
+		).resolves.toBe('https://proxy.example.com/crm/v8/__apis');
+	});
+});

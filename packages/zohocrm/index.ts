@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { getOAuthAccessToken } from 'corsair/core';
+import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoCrmRegion } from './client';
 import { zohocrmOAuthAuthUrl, zohocrmOAuthTokenUrl } from './client';
 import {
@@ -26,10 +27,11 @@ import { errorHandlers } from './error-handlers';
 import { ZohoCrmSchema } from './schema';
 
 export type ZohoCrmPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/**
 	 * The Zoho data center the org lives in: `us` (default), `eu`, `in`, `au`,
 	 * `jp`, `ca`, `cn` or `sa`. API calls and sign-in use that data center's hosts.
+	 * API calls use the account's stored `api_domain` first.
 	 */
 	region?: ZohoCrmRegion;
 	/** A Zoho OAuth access token, for scripts and tests. Leave it out to use the connected account's token, which core refreshes. */
@@ -43,9 +45,19 @@ export type ZohoCrmPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof zohocrmEndpointsNested>;
 };
 
-/** A Zoho OAuth connection per account; the access token goes in `Authorization: Zoho-oauthtoken <token>`. */
+/**
+ * A Zoho OAuth connection per account (your own app, or Corsair's through
+ * `managed`); the access token goes in `Authorization: Zoho-oauthtoken <token>`.
+ * `api_domain` is the API host Zoho returns with the token (e.g.
+ * https://www.zohoapis.in): the account's data center.
+ */
 export const zohocrmAuthConfig = {
-	oauth_2: {},
+	oauth_2: {
+		account: ['api_domain'] as const,
+	},
+	managed: {
+		account: ['api_domain'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 /**
@@ -184,6 +196,22 @@ export function zohocrm<const T extends ZohoCrmPluginOptions>(
 		keyBuilder: async (ctx: ZohoCrmKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			if (options.key) return options.key;
+			if (ctx.authType === 'managed') {
+				if (!ctx.hub) {
+					throw new Error(
+						'[auth-missing:zohocrm:managed]: Hub config is required for managed auth. Pass hub: { ... } to createCorsair().',
+					);
+				}
+				const managedContext = {
+					keys: ctx.keys,
+					hub: ctx.hub,
+					plugin: 'zohocrm',
+					tenantId: ctx.tenantId,
+				};
+				const result = await getManagedAccessToken(managedContext);
+				await attachManagedRefreshAuth(ctx, managedContext);
+				return result.accessToken;
+			}
 			// The connected account's token, refreshed at the region's accounts host.
 			return getOAuthAccessToken(ctx, {
 				plugin: 'zohocrm',

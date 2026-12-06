@@ -80,6 +80,41 @@ export function isAllowedZohoApiDomain(apiDomain: string): boolean {
 	}
 }
 
+/** The account-key reader for the `api_domain` Zoho sent with the token. */
+export type ZohoApiDomainKeys = {
+	get_api_domain?: () => Promise<string | null | undefined>;
+};
+
+/**
+ * The `api_domain` stored with the account, or undefined. Never throws: a
+ * missing or unreadable value falls back to the `region` option.
+ */
+export async function storedZohoApiDomain(
+	keys: ZohoApiDomainKeys | undefined,
+): Promise<string | undefined> {
+	try {
+		const value = await keys?.get_api_domain?.();
+		return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * The API origin for a call: the `apiDomain` option, else the account's
+ * stored `api_domain`, each only when it passes the zohoapis allow-list.
+ * Undefined means "use `region`" (US by default).
+ */
+export async function resolveZohoInventoryApiDomain(ctx: {
+	options: { apiDomain?: string };
+	keys?: ZohoApiDomainKeys;
+}): Promise<string | undefined> {
+	const configured = ctx.options.apiDomain?.trim();
+	if (configured && isAllowedZohoApiDomain(configured)) return configured;
+	const stored = await storedZohoApiDomain(ctx.keys);
+	return stored && isAllowedZohoApiDomain(stored) ? stored : undefined;
+}
+
 export function zohoInventoryApiBase(
 	region?: ZohoInventoryRegion,
 	apiDomain?: string,

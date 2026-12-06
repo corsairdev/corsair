@@ -26,6 +26,56 @@ function regionTld(region: ZohoInvoiceRegion = 'us'): string {
 	return REGION_TLD[region];
 }
 
+/**
+ * The data center named by an `api_domain` from a Zoho token response
+ * (https://www.zohoapis.<tld>). Only https zohoapis hosts of a known data
+ * center count; anything else is undefined, so a stored value can never pick
+ * the host the token is sent to.
+ */
+export function zohoInvoiceRegionFromApiDomain(
+	apiDomain: string,
+): ZohoInvoiceRegion | undefined {
+	let host: string;
+	try {
+		const trimmed = apiDomain.trim();
+		const url = new URL(
+			trimmed.includes('://') ? trimmed : `https://${trimmed}`,
+		);
+		if (url.protocol !== 'https:') return undefined;
+		host = url.hostname.toLowerCase();
+	} catch {
+		return undefined;
+	}
+	const regions = Object.keys(REGION_TLD) as ZohoInvoiceRegion[];
+	return regions.find(
+		(region) =>
+			host === `www.zohoapis.${REGION_TLD[region]}` ||
+			host === `zohoapis.${REGION_TLD[region]}`,
+	);
+}
+
+/**
+ * The data center for a call: the one named by the `api_domain` stored with
+ * the account (the token's own data center), else the `region` option, else
+ * US. A stored value that is unreadable or not a Zoho API host is ignored.
+ */
+export async function resolveZohoInvoiceRegion(ctx: {
+	options: { region?: ZohoInvoiceRegion };
+	keys?: { get_api_domain?: () => Promise<string | null | undefined> };
+}): Promise<ZohoInvoiceRegion | undefined> {
+	let stored: string | null | undefined;
+	try {
+		stored = await ctx.keys?.get_api_domain?.();
+	} catch {
+		stored = undefined;
+	}
+	const fromStored =
+		typeof stored === 'string'
+			? zohoInvoiceRegionFromApiDomain(stored)
+			: undefined;
+	return fromStored ?? ctx.options.region;
+}
+
 export function zohoInvoiceApiBase(region?: ZohoInvoiceRegion): string {
 	return `https://www.zohoapis.${regionTld(region)}/invoice/v3`;
 }

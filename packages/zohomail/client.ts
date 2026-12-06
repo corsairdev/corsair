@@ -14,10 +14,20 @@ export class ZohoMailAPIError extends Error {
 
 /**
  * Zoho operates region-specific datacenters. The OAuth (accounts.zoho.*) and
- * Mail API (mail.zoho.*) hosts share the same top-level domain per region.
+ * Mail API (mail.zoho.*) hosts share the same top-level domain per region,
+ * except Canada, which uses zohocloud.ca for both.
  * @see https://www.zoho.com/mail/help/api/getting-started-with-api.html
  */
-export type ZohoRegion = 'us' | 'eu' | 'in' | 'au' | 'jp' | 'cn';
+export type ZohoRegion =
+	| 'us'
+	| 'eu'
+	| 'in'
+	| 'au'
+	| 'jp'
+	| 'cn'
+	| 'ca'
+	| 'ae'
+	| 'sa';
 
 const REGION_TLD: Record<ZohoRegion, string> = {
 	us: 'com',
@@ -26,22 +36,80 @@ const REGION_TLD: Record<ZohoRegion, string> = {
 	au: 'com.au',
 	jp: 'jp',
 	cn: 'com.cn',
+	ca: 'ca',
+	ae: 'ae',
+	sa: 'sa',
 };
 
-function regionTld(region?: ZohoRegion): string {
-	return REGION_TLD[region ?? 'us'] ?? REGION_TLD.us;
+function zohoHost(service: 'mail' | 'accounts', region?: ZohoRegion): string {
+	const resolved = region && Object.hasOwn(REGION_TLD, region) ? region : 'us';
+	return resolved === 'ca'
+		? `${service}.zohocloud.ca`
+		: `${service}.zoho.${REGION_TLD[resolved]}`;
 }
 
 export function zohoApiBase(region?: ZohoRegion): string {
-	return `https://mail.zoho.${regionTld(region)}/api`;
+	return `https://${zohoHost('mail', region)}/api`;
 }
 
 export function zohoOAuthAuthUrl(region?: ZohoRegion): string {
-	return `https://accounts.zoho.${regionTld(region)}/oauth/v2/auth`;
+	return `https://${zohoHost('accounts', region)}/oauth/v2/auth`;
 }
 
 export function zohoOAuthTokenUrl(region?: ZohoRegion): string {
-	return `https://accounts.zoho.${regionTld(region)}/oauth/v2/token`;
+	return `https://${zohoHost('accounts', region)}/oauth/v2/token`;
+}
+
+/**
+ * The data center named by an `api_domain` from a Zoho token response
+ * (https://www.zohoapis.<tld>). Only https zohoapis hosts of a known data
+ * center count; anything else is undefined, so it can never pick the host
+ * the token is sent to.
+ */
+export function regionFromZohoApiDomain(
+	apiDomain: string,
+): ZohoRegion | undefined {
+	let host: string;
+	try {
+		const trimmed = apiDomain.trim();
+		const url = new URL(
+			trimmed.includes('://') ? trimmed : `https://${trimmed}`,
+		);
+		if (url.protocol !== 'https:') return undefined;
+		host = url.hostname.toLowerCase();
+	} catch {
+		return undefined;
+	}
+	const regions = Object.keys(REGION_TLD) as ZohoRegion[];
+	return regions.find(
+		(region) =>
+			host === `www.zohoapis.${REGION_TLD[region]}` ||
+			host === `zohoapis.${REGION_TLD[region]}`,
+	);
+}
+
+type ZohoMailRegionContext = {
+	options: { region?: ZohoRegion };
+	keys?: { get_api_domain?: () => Promise<string | null | undefined> };
+};
+
+/**
+ * The data center for a call: the one named by the `api_domain` stored with
+ * the account (the token's own data center), else the `region` option, else
+ * US. A stored value that is unreadable or not a Zoho API host is ignored.
+ */
+export async function resolveZohoMailRegion(
+	ctx: ZohoMailRegionContext,
+): Promise<ZohoRegion | undefined> {
+	let stored: string | null | undefined;
+	try {
+		stored = await ctx.keys?.get_api_domain?.();
+	} catch {
+		stored = undefined;
+	}
+	const fromStored =
+		typeof stored === 'string' ? regionFromZohoApiDomain(stored) : undefined;
+	return fromStored ?? ctx.options.region;
 }
 
 export type ZohoRequestOptions = {

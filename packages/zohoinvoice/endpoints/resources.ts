@@ -1,7 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import type { ZohoInvoiceEndpoints } from '..';
-import type { ZohoInvoiceRegion } from '../client';
-import { makeZohoInvoiceRequest } from '../client';
+import { makeZohoInvoiceRequest, resolveZohoInvoiceRegion } from '../client';
 import type {
 	ZohoInvoiceEndpointInputs,
 	ZohoInvoiceEndpointOutputs,
@@ -95,7 +94,7 @@ async function resolveOrganizationId(
 	// Parsed before anything is saved: a malformed id must not be stored.
 	const body = ZohoInvoiceEndpointOutputSchemas.organizationsList.parse(
 		await makeZohoInvoiceRequest<unknown>('/organizations', ctx.key, {
-			region: ctx.options.region as ZohoInvoiceRegion | undefined,
+			region: await resolveZohoInvoiceRegion(ctx),
 		}),
 	);
 	const ids = body.organizations.map((org) => String(org.organization_id));
@@ -192,7 +191,7 @@ function endpoint<K extends EndpointKey>(
 				body: definition.body?.(parsedInput),
 				query,
 				organizationId,
-				region: ctx.options.region,
+				region: await resolveZohoInvoiceRegion(ctx),
 			},
 		);
 		const parsedOutput = ZohoInvoiceEndpointOutputSchemas[name].parse(

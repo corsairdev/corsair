@@ -1,5 +1,8 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedZohoInventoryRequest } from '../client';
+import {
+	makeAuthenticatedZohoInventoryRequest,
+	resolveZohoInventoryApiDomain,
+} from '../client';
 import type { ZohoInventoryContext } from '../index';
 
 export type RouteSpec = {
@@ -165,7 +168,7 @@ export async function runZohoInventory(
 	>(openApiPath(spec.path), ctx, {
 		method: spec.method,
 		region: ctx.options.region,
-		apiDomain: ctx.options.apiDomain,
+		apiDomain: await resolveZohoInventoryApiDomain(ctx),
 		query,
 		path: pathParams(input, spec.params),
 		body: jsonBody(input, spec),

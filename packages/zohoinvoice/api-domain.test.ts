@@ -1,0 +1,172 @@
+import {
+	resolveZohoInvoiceRegion,
+	zohoInvoiceRegionFromApiDomain,
+} from './client';
+import { zohoInvoiceAuthConfig, zohoinvoice } from './index';
+
+const hub = {
+	apiUrl: 'https://hub.test',
+	projectApiKey: 'ck_prod_test',
+	signingSecret: 'sec',
+};
+
+const inAnHour = () => String(Math.floor(Date.now() / 1000) + 3600);
+
+// `unknown` because the key builder's real context type is wider than what these cases build.
+type KeyBuilder = (
+	ctx: unknown,
+	source: 'endpoint' | 'webhook',
+) => Promise<string>;
+
+function keyBuilderOf(plugin: ReturnType<typeof zohoinvoice>): KeyBuilder {
+	return plugin.keyBuilder as unknown as KeyBuilder;
+}
+
+let urls: string[] = [];
+
+beforeEach(() => {
+	urls = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		const url = String(input);
+		urls.push(url);
+		const body = url.includes('/organizations')
+			? {
+					code: 0,
+					message: 'success',
+					organizations: [{ organization_id: '111', is_default_org: true }],
+				}
+			: { code: 0, message: 'success', contacts: [] };
+		return new Response(JSON.stringify(body), {
+			status: 200,
+			headers: { 'content-type': 'application/json' },
+		});
+	});
+});
+
+afterEach(() => {
+	jest.restoreAllMocks();
+});
+
+/**
+ * Lists customers for an account with no saved organization and the given
+ * stored `api_domain` (a value, nothing, or a failing read), so the call looks
+ * the organization up first. Returns every URL called.
+ */
+async function listCustomersUrls(
+	options: { region?: 'us' | 'eu' | 'in' | 'jp' },
+	apiDomain: string | null | Error,
+): Promise<string[]> {
+	urls = [];
+	const plugin = zohoinvoice(options);
+	await plugin.endpoints!.customers.list(
+		{
+			key: 'test-token',
+			options: { authType: 'oauth_2', ...options },
+			$getAccountId: async () => 'acct',
+			keys: {
+				get_organization_id: async () => null,
+				set_organization_id: async () => undefined,
+				get_api_domain: async () => {
+					if (apiDomain instanceof Error) throw apiDomain;
+					return apiDomain;
+				},
+			},
+		} as never,
+		{},
+	);
+	return urls;
+}
+
+describe('zohoinvoice managed sign-in', () => {
+	it('keeps the api_domain Zoho returns with both kinds of sign-in', () => {
+		expect(zohoInvoiceAuthConfig.oauth_2.account).toContain('api_domain');
+		expect(zohoInvoiceAuthConfig.managed.account).toContain('api_domain');
+		expect(zohoInvoiceAuthConfig.managed.account).toContain('organization_id');
+	});
+
+	it('returns the Hub-managed access token', async () => {
+		const context: Record<string, unknown> = {
+			authType: 'managed',
+			options: {},
+			tenantId: 'tenant-1',
+			keys: {
+				get_access_token: async () => 'managed-token',
+				get_expires_at: async () => inAnHour(),
+				get_refresh_token: async () => 'managed-refresh',
+			},
+			hub,
+		};
+		await expect(
+			keyBuilderOf(zohoinvoice({ authType: 'managed' }))(context, 'endpoint'),
+		).resolves.toBe('managed-token');
+		expect(typeof context._refreshAuth).toBe('function');
+	});
+
+	it('names the missing Hub config', async () => {
+		await expect(
+			keyBuilderOf(zohoinvoice({ authType: 'managed' }))(
+				{ authType: 'managed', options: {}, tenantId: 't', keys: {} },
+				'endpoint',
+			),
+		).rejects.toThrow('[auth-missing:zohoinvoice:managed]');
+	});
+});
+
+describe('zohoinvoice data center from the stored api_domain', () => {
+	it('maps only https zohoapis hosts of a known data center', () => {
+		expect(zohoInvoiceRegionFromApiDomain('https://www.zohoapis.in')).toBe(
+			'in',
+		);
+		expect(
+			zohoInvoiceRegionFromApiDomain('https://evil.example'),
+		).toBeUndefined();
+		expect(
+			zohoInvoiceRegionFromApiDomain('http://www.zohoapis.in'),
+		).toBeUndefined();
+	});
+
+	it('sends the organization lookup and the call to the account data center', async () => {
+		await expect(
+			listCustomersUrls({}, 'https://www.zohoapis.in'),
+		).resolves.toEqual([
+			'https://www.zohoapis.in/invoice/v3/organizations',
+			'https://www.zohoapis.in/invoice/v3/contacts',
+		]);
+	});
+
+	it('wins over the region option', async () => {
+		const sent = await listCustomersUrls(
+			{ region: 'eu' },
+			'https://www.zohoapis.in',
+		);
+		expect(sent[1]).toBe('https://www.zohoapis.in/invoice/v3/contacts');
+	});
+
+	it('ignores a stored value that is not a Zoho API host', async () => {
+		const toUs = await listCustomersUrls({}, 'https://evil.example');
+		expect(toUs[1]).toBe('https://www.zohoapis.com/invoice/v3/contacts');
+		const toJapan = await listCustomersUrls(
+			{ region: 'jp' },
+			'https://evil.example',
+		);
+		expect(toJapan[1]).toBe('https://www.zohoapis.jp/invoice/v3/contacts');
+	});
+
+	it('falls back without failing when the stored value cannot be read', async () => {
+		await expect(
+			resolveZohoInvoiceRegion({
+				options: {},
+				keys: {
+					get_api_domain: () => Promise.reject(new Error('database down')),
+				},
+			}),
+		).resolves.toBeUndefined();
+		const sent = await listCustomersUrls({}, new Error('database unavailable'));
+		expect(sent[1]).toBe('https://www.zohoapis.com/invoice/v3/contacts');
+	});
+
+	it('uses the region option for older connections with none stored', async () => {
+		const sent = await listCustomersUrls({ region: 'eu' }, null);
+		expect(sent[1]).toBe('https://www.zohoapis.eu/invoice/v3/contacts');
+	});
+});
