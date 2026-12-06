@@ -31,7 +31,9 @@ const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
  * route other than the one whose permission was checked. Notion returns some
  * ids already percent-encoded (property ids such as
  * `notion%3A%2F%2Ftasks%2Fstatus_property`) and wants them sent as they are:
- * a value is decoded first when it decodes cleanly, then encoded once. Dot
+ * a value is decoded first when it decodes cleanly, then encoded once. That
+ * makes a property name with a literal `%20` in it ambiguous; Notion asks for
+ * ids as returned, so the id wins and pages.getProperty says to use it. Dot
  * segments are refused in raw and encoded form.
  */
 export function encodeNotionPathValue(name: string, raw: unknown): string {

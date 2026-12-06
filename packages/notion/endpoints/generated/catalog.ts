@@ -254,7 +254,7 @@ export const notionGeneratedEndpointMeta = {
 	},
 	'pages.getProperty': {
 		description:
-			'One property value of a page. Paginated for title, rich_text, relation, people and rollup values over 25 items; pass next_cursor as start_cursor.',
+			'One property value of a page. property_id is the id exactly as Notion returned it (percent-encoded ids are sent unchanged) or the property name; a name that itself contains %XX is read as encoded, so use the id for those. Paginated for title, rich_text, relation, people and rollup values over 25 items; pass next_cursor as start_cursor.',
 		riskLevel: 'read',
 	},
 	'pages.move': {
