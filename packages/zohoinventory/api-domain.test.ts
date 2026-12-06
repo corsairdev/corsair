@@ -178,4 +178,37 @@ describe('zohoinventory data center from the stored api_domain', () => {
 			);
 		}
 	});
+
+	it('reads the api.zoho.<tld> shape as its data center, never calling that host', async () => {
+		await expect(listItemsUrl({}, 'https://api.zoho.eu')).resolves.toMatch(
+			/^https:\/\/www\.zohoapis\.eu\/inventory\/v1\/items\?/,
+		);
+		await expect(listItemsUrl({}, 'https://api.zohocloud.ca')).resolves.toMatch(
+			/^https:\/\/www\.zohoapis\.ca\/inventory\/v1\/items\?/,
+		);
+		await expect(
+			listItemsUrl({ apiDomain: 'https://api.zoho.eu' }, null),
+		).resolves.toMatch(/^https:\/\/www\.zohoapis\.eu\/inventory\/v1\/items\?/);
+	});
+
+	it('knows the UK data center', async () => {
+		await expect(listItemsUrl({}, 'https://www.zohoapis.uk')).resolves.toMatch(
+			/^https:\/\/www\.zohoapis\.uk\/inventory\/v1\/items\?/,
+		);
+		await expect(listItemsUrl({ region: 'uk' }, null)).resolves.toMatch(
+			/^https:\/\/www\.zohoapis\.uk\/inventory\/v1\/items\?/,
+		);
+		expect(zohoinventory({ region: 'uk' }).oauthConfig?.tokenUrl).toBe(
+			'https://accounts.zoho.uk/oauth/v2/token',
+		);
+	});
+
+	it('builds its own host from a stored value with a path or another subdomain', async () => {
+		await expect(
+			listItemsUrl({}, 'https://www.zohoapis.in/evil/path'),
+		).resolves.toMatch(/^https:\/\/www\.zohoapis\.in\/inventory\/v1\/items\?/);
+		await expect(listItemsUrl({}, 'https://evil.zohoapis.in')).resolves.toMatch(
+			/^https:\/\/www\.zohoapis\.com\/inventory\/v1\/items\?/,
+		);
+	});
 });

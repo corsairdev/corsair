@@ -169,4 +169,24 @@ describe('zohoinvoice data center from the stored api_domain', () => {
 		const sent = await listCustomersUrls({ region: 'eu' }, null);
 		expect(sent[1]).toBe('https://www.zohoapis.eu/invoice/v3/contacts');
 	});
+
+	it('reads the api.zoho.<tld> shape as its data center', async () => {
+		expect(zohoInvoiceRegionFromApiDomain('https://api.zoho.eu')).toBe('eu');
+		expect(zohoInvoiceRegionFromApiDomain('https://api.zohocloud.ca')).toBe(
+			'ca',
+		);
+		const sent = await listCustomersUrls({}, 'https://api.zoho.eu');
+		expect(sent[1]).toBe('https://www.zohoapis.eu/invoice/v3/contacts');
+	});
+
+	it('knows the UK data center', async () => {
+		expect(zohoInvoiceRegionFromApiDomain('https://www.zohoapis.uk')).toBe(
+			'uk',
+		);
+		const sent = await listCustomersUrls({}, 'https://www.zohoapis.uk');
+		expect(sent[1]).toBe('https://www.zohoapis.uk/invoice/v3/contacts');
+		expect(zohoinvoice({ region: 'uk' }).oauthConfig?.tokenUrl).toBe(
+			'https://accounts.zoho.uk/oauth/v2/token',
+		);
+	});
 });

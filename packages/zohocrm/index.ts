@@ -30,7 +30,7 @@ export type ZohoCrmPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/**
 	 * The Zoho data center the org lives in: `us` (default), `eu`, `in`, `au`,
-	 * `jp`, `ca`, `cn` or `sa`. API calls and sign-in use that data center's hosts.
+	 * `jp`, `ca`, `cn`, `sa` or `uk`. API calls and sign-in use that data center's hosts.
 	 * API calls use the account's stored `api_domain` first.
 	 */
 	region?: ZohoCrmRegion;

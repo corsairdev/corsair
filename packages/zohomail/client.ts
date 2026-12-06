@@ -61,10 +61,11 @@ export function zohoOAuthTokenUrl(region?: ZohoRegion): string {
 }
 
 /**
- * The data center named by an `api_domain` from a Zoho token response
- * (https://www.zohoapis.<tld>). Only https zohoapis hosts of a known data
- * center count; anything else is undefined, so it can never pick the host
- * the token is sent to.
+ * The data center named by an `api_domain` from a Zoho token response:
+ * https://www.zohoapis.<tld> or https://api.zoho.<tld> (api.zohocloud.ca for
+ * Canada). Only those https hosts of a known data center count; anything
+ * else is undefined. The host itself is never called: calls go to that data
+ * center's mail host.
  */
 export function regionFromZohoApiDomain(
 	apiDomain: string,
@@ -81,11 +82,15 @@ export function regionFromZohoApiDomain(
 		return undefined;
 	}
 	const regions = Object.keys(REGION_TLD) as ZohoRegion[];
-	return regions.find(
-		(region) =>
-			host === `www.zohoapis.${REGION_TLD[region]}` ||
-			host === `zohoapis.${REGION_TLD[region]}`,
-	);
+	return regions.find((region) => {
+		const tld = REGION_TLD[region];
+		const apiHost = region === 'ca' ? 'api.zohocloud.ca' : `api.zoho.${tld}`;
+		return (
+			host === `www.zohoapis.${tld}` ||
+			host === `zohoapis.${tld}` ||
+			host === apiHost
+		);
+	});
 }
 
 type ZohoMailRegionContext = {

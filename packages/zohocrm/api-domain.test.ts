@@ -179,4 +179,25 @@ describe('zohocrm data center from the stored api_domain', () => {
 			),
 		).resolves.toBe('https://proxy.example.com/crm/v8/__apis');
 	});
+
+	it('reads the api.zoho.<tld> shape as its data center', async () => {
+		expect(zohocrmRegionFromApiDomain('https://api.zoho.eu')).toBe('eu');
+		expect(zohocrmRegionFromApiDomain('https://api.zohocloud.ca')).toBe('ca');
+		await expect(listApisUrl({}, 'https://api.zoho.eu')).resolves.toBe(
+			'https://www.zohoapis.eu/crm/v8/__apis',
+		);
+	});
+
+	it('knows the UK data center', async () => {
+		expect(zohocrmRegionFromApiDomain('https://www.zohoapis.uk')).toBe('uk');
+		await expect(listApisUrl({}, 'https://www.zohoapis.uk')).resolves.toBe(
+			'https://www.zohoapis.uk/crm/v8/__apis',
+		);
+		await expect(listApisUrl({ region: 'uk' }, null)).resolves.toBe(
+			'https://www.zohoapis.uk/crm/v8/__apis',
+		);
+		expect(zohocrm({ region: 'uk' }).oauthConfig?.tokenUrl).toBe(
+			'https://accounts.zoho.uk/oauth/v2/token',
+		);
+	});
 });

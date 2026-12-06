@@ -6,7 +6,7 @@ Zoho Books API v3 integration for Corsair. The package implements 884 of the 885
 
 Install with pnpm add @corsair-dev/zohobooks. Zoho Books uses OAuth 2.0: your own Zoho app (`oauth_2`, the default) or Corsair's through Hub (`authType: 'managed'`). The plugin requests all 81 distinct OAuth scopes referenced by the included operation contracts, with offline consent so Corsair can refresh access tokens. This is a broad grant covering the catalog; Zoho administrators may constrain the granted scopes. API calls send Authorization: Zoho-oauthtoken <access_token>.
 
-Set region to the data center where the organization is hosted. Supported values are us (default), eu, in, au, jp, ca, sa, ae, and cn. API calls go to `www.zohoapis.<domain>/books/v3`; sign-in uses the matching accounts host (`accounts.zohocloud.ca` for Canada, `accounts.zoho.com.cn` for China, per the domain table in the Books OAuth guide). Each Corsair plugin instance uses one supported region; configure the Zoho OAuth client for that data center, or use shared client credentials if you enabled Zoho multi-DC support.
+Set region to the data center where the organization is hosted. Supported values are us (default), eu, in, au, jp, ca, sa, ae, cn, and uk. API calls go to `www.zohoapis.<domain>/books/v3`; sign-in uses the matching accounts host (`accounts.zohocloud.ca` for Canada, `accounts.zoho.com.cn` for China, per the domain table in the Books OAuth guide). Each Corsair plugin instance uses one supported region; configure the Zoho OAuth client for that data center, or use shared client credentials if you enabled Zoho multi-DC support.
 
 ## Request shape
 

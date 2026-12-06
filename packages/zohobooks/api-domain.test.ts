@@ -148,4 +148,22 @@ describe('zohobooks data center from the stored api_domain', () => {
 			'https://www.zohoapis.eu/books/v3/organizations',
 		);
 	});
+
+	it('reads the api.zoho.<tld> shape as its data center', async () => {
+		expect(zohoBooksRegionFromApiDomain('https://api.zoho.eu')).toBe('eu');
+		expect(zohoBooksRegionFromApiDomain('https://api.zohocloud.ca')).toBe('ca');
+		await expect(listOrganizationsUrl({}, 'https://api.zoho.eu')).resolves.toBe(
+			'https://www.zohoapis.eu/books/v3/organizations',
+		);
+	});
+
+	it('knows the UK data center', async () => {
+		expect(zohoBooksRegionFromApiDomain('https://www.zohoapis.uk')).toBe('uk');
+		await expect(
+			listOrganizationsUrl({}, 'https://www.zohoapis.uk'),
+		).resolves.toBe('https://www.zohoapis.uk/books/v3/organizations');
+		expect(zohobooks({ region: 'uk' }).oauthConfig?.tokenUrl).toBe(
+			'https://accounts.zoho.uk/oauth/v2/token',
+		);
+	});
 });

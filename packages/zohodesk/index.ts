@@ -62,7 +62,7 @@ export type ZohoDeskPluginOptions = {
 	key?: string;
 	/**
 	 * Zoho data center. Default 'us'. Selects the accounts.zoho.* and desk.zoho.*
-	 * hosts. API calls use the account's stored `api_domain` first.
+	 * hosts (zohocloud.ca for Canada). API calls use the account's stored `api_domain` first.
 	 */
 	region?: ZohoDeskRegion;
 	/**

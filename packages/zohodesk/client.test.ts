@@ -114,6 +114,7 @@ describe('Zoho Desk data centers', () => {
 		['https://www.zohoapis.ca', 'ca'],
 		['https://desk.zohocloud.ca', 'ca'],
 		['  https://www.zohoapis.sa  ', 'sa'],
+		['https://api.zohocloud.ca', 'ca'],
 	])('reads %s as the %s data center', (domain, region) => {
 		expect(regionFromApiDomain(domain)).toBe(region);
 	});
@@ -123,6 +124,7 @@ describe('Zoho Desk data centers', () => {
 		'https://desk.zoho.eu.attacker.example',
 		'https://attacker.example/desk.zoho.eu',
 		'https://desk.zoho.uk',
+		'https://www.zohoapis.uk',
 		'not a url',
 		'',
 	])('does not treat %s as a Zoho data center', (domain) => {

@@ -29,6 +29,7 @@ const REGION_DOMAIN: Record<ZohoBooksRegion, string> = {
 	sa: 'sa',
 	ae: 'ae',
 	cn: 'com.cn',
+	uk: 'uk',
 };
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoBooksRegion, string> = {
@@ -41,6 +42,7 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoBooksRegion, string> = {
 	sa: 'accounts.zoho.sa',
 	ae: 'accounts.zoho.ae',
 	cn: 'accounts.zoho.com.cn',
+	uk: 'accounts.zoho.uk',
 };
 
 export const MAX_BINARY_RESPONSE_BYTES = 10 * 1024 * 1024;
@@ -63,10 +65,11 @@ const RATE_LIMIT_CONFIG: RateLimitConfig = {
 };
 
 /**
- * The data center named by an `api_domain` from a Zoho token response
- * (https://www.zohoapis.<tld>). Only https zohoapis hosts of a known data
- * center count; anything else is undefined, so a stored value can never pick
- * the host the token is sent to.
+ * The data center named by an `api_domain` from a Zoho token response:
+ * https://www.zohoapis.<tld> or https://api.zoho.<tld> (api.zohocloud.ca for
+ * Canada). Only those https hosts of a known data center count; anything
+ * else is undefined. The host itself is never called: calls go to that data
+ * center's www.zohoapis.<tld>.
  */
 export function zohoBooksRegionFromApiDomain(
 	apiDomain: string,
@@ -83,11 +86,15 @@ export function zohoBooksRegionFromApiDomain(
 		return undefined;
 	}
 	const regions = Object.keys(REGION_DOMAIN) as ZohoBooksRegion[];
-	return regions.find(
-		(region) =>
-			host === `www.zohoapis.${REGION_DOMAIN[region]}` ||
-			host === `zohoapis.${REGION_DOMAIN[region]}`,
-	);
+	return regions.find((region) => {
+		const tld = REGION_DOMAIN[region];
+		const apiHost = region === 'ca' ? 'api.zohocloud.ca' : `api.zoho.${tld}`;
+		return (
+			host === `www.zohoapis.${tld}` ||
+			host === `zohoapis.${tld}` ||
+			host === apiHost
+		);
+	});
 }
 
 /** Reads the account's stored `api_domain`; optional so test contexts can leave it out. */

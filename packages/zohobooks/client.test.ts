@@ -25,6 +25,7 @@ const regions: ZohoBooksRegion[] = [
 	'sa',
 	'ae',
 	'cn',
+	'uk',
 ];
 const domains: Record<ZohoBooksRegion, string> = {
 	us: 'com',
@@ -36,6 +37,7 @@ const domains: Record<ZohoBooksRegion, string> = {
 	sa: 'sa',
 	ae: 'ae',
 	cn: 'com.cn',
+	uk: 'uk',
 };
 const accountsDomains: Record<ZohoBooksRegion, string> = {
 	us: 'accounts.zoho.com',
@@ -47,6 +49,7 @@ const accountsDomains: Record<ZohoBooksRegion, string> = {
 	sa: 'accounts.zoho.sa',
 	ae: 'accounts.zoho.ae',
 	cn: 'accounts.zoho.com.cn',
+	uk: 'accounts.zoho.uk',
 };
 
 type JsonObject = { readonly [key: string]: JsonValue };

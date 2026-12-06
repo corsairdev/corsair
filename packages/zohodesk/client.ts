@@ -55,9 +55,10 @@ function zohoHost(service: 'desk' | 'accounts', region: ZohoDeskRegion) {
 
 /**
  * Zoho's token responses name the API host differently per document:
- * `https://api.zoho.eu`, `https://www.zohoapis.in`, and the Desk reference
- * implies `https://desk.zoho.eu`. Only the last serves `/api/v1`, so
- * `api_domain` identifies a data center and is never used as a URL itself.
+ * `https://api.zoho.eu` (`api.zohocloud.ca` for Canada),
+ * `https://www.zohoapis.in`, and the Desk reference implies
+ * `https://desk.zoho.eu`. Only the last serves `/api/v1`, so `api_domain`
+ * identifies a data center and is never used as a URL itself.
  */
 function apiDomainHosts(region: ZohoDeskRegion): string[] {
 	const tld = REGION_TLD[region];
@@ -65,7 +66,7 @@ function apiDomainHosts(region: ZohoDeskRegion): string[] {
 		zohoHost('desk', region),
 		`www.zohoapis.${tld}`,
 		`zohoapis.${tld}`,
-		`api.zoho.${tld}`,
+		region === 'ca' ? 'api.zohocloud.ca' : `api.zoho.${tld}`,
 	];
 }
 

@@ -66,8 +66,10 @@ export type ZohoInventoryPluginOptions = {
 	/** Zoho datacenter. Default 'us'. Canada OAuth uses accounts.zohocloud.ca. */
 	region?: ZohoInventoryRegion;
 	/**
-	 * HTTPS zohoapis.* origin only, e.g. https://www.zohoapis.eu. Wins over the
-	 * account's stored `api_domain` and over `region`.
+	 * The `api_domain` from a Zoho token response, e.g. https://www.zohoapis.eu
+	 * or https://api.zoho.eu. Only its data center is read; calls go to that
+	 * data center's www.zohoapis.* host. Wins over the account's stored
+	 * `api_domain` and over `region`.
 	 */
 	apiDomain?: string;
 	key?: string;

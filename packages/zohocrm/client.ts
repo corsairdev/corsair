@@ -21,7 +21,8 @@ export type ZohoCrmRegion =
 	| 'jp'
 	| 'ca'
 	| 'cn'
-	| 'sa';
+	| 'sa'
+	| 'uk';
 
 export const ZOHOCRM_REGIONS: readonly ZohoCrmRegion[] = [
 	'us',
@@ -32,6 +33,7 @@ export const ZOHOCRM_REGIONS: readonly ZohoCrmRegion[] = [
 	'ca',
 	'cn',
 	'sa',
+	'uk',
 ];
 
 /** Each data center's top-level domain (Zoho's multi-DC table). */
@@ -44,6 +46,7 @@ const REGION_TLD: Record<ZohoCrmRegion, string> = {
 	ca: 'ca',
 	cn: 'com.cn',
 	sa: 'sa',
+	uk: 'uk',
 };
 
 function regionOf(region: string | undefined): ZohoCrmRegion {
@@ -57,10 +60,11 @@ function regionOf(region: string | undefined): ZohoCrmRegion {
 }
 
 /**
- * The data center named by an `api_domain` from a Zoho token response
- * (https://www.zohoapis.<tld>). Only https zohoapis hosts of a known data
- * center count; anything else is undefined, so a stored value can never pick
- * the host the token is sent to.
+ * The data center named by an `api_domain` from a Zoho token response:
+ * https://www.zohoapis.<tld> or https://api.zoho.<tld> (api.zohocloud.ca for
+ * Canada). Only those https hosts of a known data center count; anything
+ * else is undefined. The host itself is never called: calls go to that data
+ * center's www.zohoapis.<tld> (and upload host).
  */
 export function zohocrmRegionFromApiDomain(
 	apiDomain: string,
@@ -76,11 +80,15 @@ export function zohocrmRegionFromApiDomain(
 	} catch {
 		return undefined;
 	}
-	return ZOHOCRM_REGIONS.find(
-		(region) =>
-			host === `www.zohoapis.${REGION_TLD[region]}` ||
-			host === `zohoapis.${REGION_TLD[region]}`,
-	);
+	return ZOHOCRM_REGIONS.find((region) => {
+		const tld = REGION_TLD[region];
+		const apiHost = region === 'ca' ? 'api.zohocloud.ca' : `api.zoho.${tld}`;
+		return (
+			host === `www.zohoapis.${tld}` ||
+			host === `zohoapis.${tld}` ||
+			host === apiHost
+		);
+	});
 }
 
 /**
