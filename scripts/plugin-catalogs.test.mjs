@@ -275,6 +275,33 @@ test("each plugin's source reads its provider's catalog into entries with the ar
 	]);
 });
 
+test('fal identifies realtime session suffixes in the final path segment', async () => {
+	const session = [
+		'ws',
+		'realtime',
+		'Realtime-Voice',
+		'realtime_voice_v2',
+		'realtime-a_b-c',
+	];
+	const queued = [
+		'realtime-',
+		'realtime-a--b',
+		'realtime-voice.v2',
+		'realtime/queue',
+	];
+	const entries = await fal.read({
+		get: async () => ({
+			models: [...session, ...queued].map((id) => ({
+				endpoint_id: `vendor/${id}`,
+			})),
+		}),
+	});
+	assert.deepEqual(
+		entries.map((entry) => entry.args.endpointId),
+		queued.map((id) => `vendor/${id}`),
+	);
+});
+
 test('Replicate rejects off-origin and repeated page links before another authenticated request', async () => {
 	for (const next of [
 		'https://example.com/v1/collections?page=2',

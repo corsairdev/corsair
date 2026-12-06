@@ -19,8 +19,9 @@ export default {
 				if (!m.endpoint_id || (meta.status && meta.status !== 'active'))
 					continue;
 				// models.run submits a queue request. Session endpoints need a streaming client.
+				// After the first separator, underscores belong to the word and only hyphens separate groups.
 				if (
-					/\/(?:ws|realtime(?:[-_]\w+)*)$/i.test(m.endpoint_id) ||
+					/\/(?:ws|realtime(?:[-_]\w+(?:-\w+)*)?)$/i.test(m.endpoint_id) ||
 					[meta.kind, ...(meta.tags ?? [])].some((tag) =>
 						/^(?:websocket|webrtc)$/i.test(tag),
 					) ||
