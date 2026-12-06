@@ -31,7 +31,7 @@ pnpm add @corsair-dev/notion
 | `dataSources.createPage` | `notion.api.dataSources.createPage` | `write` | Create a row with properties matching the selected data source. |
 | `dataSources.get` | `notion.api.dataSources.get` | `read` | Retrieve a data source and its property schema. |
 | `dataSources.listTemplates` | `notion.api.dataSources.listTemplates` | `read` | List page templates for a data source. |
-| `dataSources.query` | `notion.api.dataSources.query` | `read` | Query rows with filters, sorting and pagination. Request extra page columns with filter_properties. |
+| `dataSources.query` | `notion.api.dataSources.query` | `read` | Query rows with filters, sorting and pagination. filter_properties limits which page properties are returned. Omitting it returns only the title on Notion API 2026-12-01. |
 | `dataSources.search` | `notion.api.dataSources.search` | `read` | Find accessible data sources by title, with cursor pagination. |
 | `dataSources.update` | `notion.api.dataSources.update` | `destructive` | Change a data source schema, move it, or send it to trash. Removing a property can discard stored values. |
 | `pages.archivePage` | `notion.api.pages.archivePage` | `destructive` | Archive (trash) a page |

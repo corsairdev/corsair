@@ -168,7 +168,7 @@ const notionEndpointMeta = {
 	'dataSources.query': {
 		riskLevel: 'read',
 		description:
-			'Query rows with filters, sorting and pagination. Request extra page columns with filter_properties.',
+			'Query rows with filters, sorting and pagination. filter_properties limits which page properties are returned. Omitting it returns only the title on Notion API 2026-12-01.',
 	},
 	'dataSources.create': {
 		riskLevel: 'write',

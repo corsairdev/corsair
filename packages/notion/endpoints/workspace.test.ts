@@ -14,6 +14,14 @@ const sourceId = { data_source_id: 'source' };
 const commentId = { comment_id: 'comment' };
 const parent = { database_id: 'db' };
 beforeEach(() => transport.mockReset());
+const sourceResponse = { object: 'data_source', id: 'source' };
+const commentResponse = { object: 'comment', id: 'comment' };
+const emptyList = {
+	object: 'list',
+	results: [],
+	has_more: false,
+	next_cursor: null,
+};
 function expectRequest(
 	method: string,
 	url: string,
@@ -44,8 +52,14 @@ it('retains the legacy database API and enumerates every source on the modern AP
 	expectRequest('GET', 'v1/databases/db');
 });
 it('retrieves a source and lists its templates with a cursor', async () => {
+	transport.mockResolvedValueOnce(sourceResponse);
 	await endpoints.dataSources.get(ctx, sourceId);
 	expectRequest('GET', 'v1/data_sources/source');
+	transport.mockResolvedValueOnce({
+		templates: [],
+		has_more: false,
+		next_cursor: null,
+	});
 	await endpoints.dataSources.listTemplates(ctx, {
 		...sourceId,
 		start_cursor: 'next',
@@ -55,6 +69,7 @@ it('retrieves a source and lists its templates with a cursor', async () => {
 	});
 });
 it('searches only data sources', async () => {
+	transport.mockResolvedValueOnce(emptyList);
 	await endpoints.dataSources.search(ctx, { query: 'Roadmap' });
 	expectRequest('POST', 'v1/search', {
 		body: {
@@ -69,6 +84,7 @@ it('sends projected properties in the query string and filters and pagination in
 		start_cursor: 'next',
 		filter: { property: 'Done', checkbox: { equals: true } },
 	};
+	transport.mockResolvedValueOnce(emptyList);
 	await endpoints.dataSources.query(ctx, {
 		...sourceId,
 		...body,
@@ -81,21 +97,26 @@ it('sends projected properties in the query string and filters and pagination in
 });
 it('creates and updates a source and creates a page beneath that source', async () => {
 	const properties = { Name: { type: 'title', title: {} } };
+	transport.mockResolvedValueOnce(sourceResponse);
 	await endpoints.dataSources.create(ctx, { parent, properties });
 	expectRequest('POST', 'v1/data_sources', { body: { parent, properties } });
+	transport.mockResolvedValueOnce(sourceResponse);
 	await endpoints.dataSources.update(ctx, { ...sourceId, properties });
 	expectRequest('PATCH', 'v1/data_sources/source', { body: { properties } });
 	expect(plugin.endpointMeta?.['dataSources.update']?.riskLevel).toBe(
 		'destructive',
 	);
+	transport.mockResolvedValueOnce({ object: 'page', id: 'page' });
 	await endpoints.dataSources.createPage(ctx, { ...sourceId, properties: {} });
 	expectRequest('POST', 'v1/pages', {
 		body: { parent: { type: 'data_source_id', ...sourceId }, properties: {} },
 	});
 });
 it('reads a comment and pages through a block discussion', async () => {
+	transport.mockResolvedValueOnce(commentResponse);
 	await endpoints.comments.get(ctx, commentId);
 	expectRequest('GET', 'v1/comments/comment');
+	transport.mockResolvedValueOnce(emptyList);
 	await endpoints.comments.list(ctx, {
 		block_id: 'block',
 		start_cursor: 'next',
@@ -106,12 +127,15 @@ it('reads a comment and pages through a block discussion', async () => {
 });
 it('creates, edits and deletes a discussion reply', async () => {
 	const reply = { discussion_id: 'thread', markdown: 'Done' };
+	transport.mockResolvedValueOnce(commentResponse);
 	await endpoints.comments.create(ctx, reply);
 	expectRequest('POST', 'v1/comments', { body: reply });
+	transport.mockResolvedValueOnce(commentResponse);
 	await endpoints.comments.update(ctx, { ...commentId, markdown: 'Updated' });
 	expectRequest('PATCH', 'v1/comments/comment', {
 		body: { markdown: 'Updated' },
 	});
+	transport.mockResolvedValueOnce(commentResponse);
 	await endpoints.comments.delete(ctx, commentId);
 	expectRequest('DELETE', 'v1/comments/comment', { body: undefined });
 	expect(plugin.endpointMeta?.['comments.delete']?.riskLevel).toBe(
@@ -155,4 +179,17 @@ it('accepts mixed wiki results and partial comments', () => {
 	expect(
 		workspaceOutputs.commentsDelete.parse({ object: 'comment', id: 'c' }).id,
 	).toBe('c');
+});
+
+it('rejects ambiguous comment targets before sending and malformed replies after transport', async () => {
+	await expect(
+		endpoints.comments.create(ctx, {
+			parent: { page_id: 'p' },
+			discussion_id: 'd',
+			markdown: 'Hi',
+		}),
+	).rejects.toThrow();
+	expect(transport).not.toHaveBeenCalled();
+	transport.mockResolvedValueOnce({ object: 'page', id: 'p' });
+	await expect(endpoints.comments.get(ctx, commentId)).rejects.toThrow();
 });
