@@ -1,0 +1,132 @@
+---
+title: "IPinfo plugin"
+sidebarTitle: "Overview"
+description: "Look up IPv4 and IPv6 geolocation, ASN details, batch IP enrichment, hosted domains, company CIDR ranges, residential proxy signals, and token quota through IPinfo."
+---
+
+Use **IPinfo** through Corsair: one client, typed API calls.
+
+Create an API token on the IPinfo dashboard at `https://ipinfo.io/dashboard/token`. The plugin sends your token as the `token` query parameter on every request.
+
+- **API tiers and hosts.** `ip.lookupLite` calls `api.ipinfo.io/lite` (free tier with unlimited requests). `ip.lookupCore` calls `api.ipinfo.io/lookup` (Core, Plus, and Max paid plans). `ip.lookup`, `ip.getResidentialProxy`, `asn.get`, `domains.listHosted`, `domains.getRanges`, and `account.getQuota` call `ipinfo.io`.
+- **Batch enrichment.** `ip.batch` accepts 1 to 1,000 IP addresses or IPinfo URL patterns. Set `tier: 'lite'` for free-tier tokens (`api.ipinfo.io/batch/lite`), `tier: 'lookup'` (default) for Core/Plus/Max (`api.ipinfo.io/batch`), or `tier: 'legacy'` for `ipinfo.io/batch`.
+- **Quotas and retries.** IPinfo returns HTTP 429 when monthly quota is exhausted. The plugin detects quota-exhaustion responses and fails immediately without retrying; transient 429s and read-only 5xx/network errors retry with exponential backoff.
+- **Token safety.** `account.getQuota` calls `/me` and strips the echoed `token` field before returning so credentials do not appear in tool output or logs.
+- **Live verification note.** `account.getQuota`, `ip.lookupLite`, `ip.lookup` (IPv4 and IPv6), and `ip.batch` (`lite` and `legacy` tiers) were verified against the live IPinfo API with a free-tier token, along with live error paths (bad token, malformed IP, and plan-restricted responses on paid routes). Paid-route success payloads (`ip.lookupCore`, `ip.getResidentialProxy`, `asn.get`, `domains.listHosted`, `domains.getRanges`) remain modeled from IPinfo's official OpenAPI specification (`https://ipinfo.io/developers/openapi.yaml`).
+
+**What you get:**
+
+- 9 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ipinfo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ipinfo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ipinfo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ipinfo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ipinfo } from '@corsair-dev/ipinfo';
+
+export const corsair = createCorsair({
+	plugins: [
+		ipinfo(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the IPinfo API key before the first call: `pnpm corsair setup --plugin=ipinfo --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+ipinfo()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ipinfo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up an IP address on IPinfo Lite**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ipinfo.api.ip.lookupLite({ ip: '8.8.8.8' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/ipinfo/api) reference._
+
+
+See the full list on the [API](/plugins/ipinfo/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ipinfo/api">
+    Every `ipinfo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
