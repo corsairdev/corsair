@@ -186,6 +186,13 @@ function argsFor(
 	}
 }
 
+/** A `get` that reads one record by id (`comments.get` takes `id` or `hash`, neither required). */
+function needsDiscoveredId(id: string): boolean {
+	return (
+		id.endsWith('.get') && 'id' in (linearOperation(id).input.properties ?? {})
+	);
+}
+
 // Lists the hand-written operations cover: read an id with a plain query.
 const RAW_LISTS: Record<string, string> = {
 	cycles: 'cycles',
@@ -223,7 +230,7 @@ describe('Linear generated operations (live)', () => {
 				const op = linearOperation(id);
 				return (
 					id !== 'users.me' &&
-					!id.endsWith('.get') &&
+					!needsDiscoveredId(id) &&
 					!(op.input.required ?? []).length
 				);
 			});
@@ -241,8 +248,7 @@ describe('Linear generated operations (live)', () => {
 			for (const id of queries) {
 				const op = linearOperation(id);
 				const required = op.input.required ?? [];
-				const isGet =
-					id.endsWith('.get') && 'id' in (op.input.properties ?? {});
+				const isGet = needsDiscoveredId(id);
 				if ((!required.length && !isGet) || id === 'users.me') continue;
 				let args: Record<string, unknown> | string;
 				if (isGet && required.every((name) => name === 'id')) {
@@ -305,6 +311,12 @@ describe('Linear generated operations (live)', () => {
 						id: labelId,
 						input: { description: 'Corsair live test' },
 					});
+					// null clears a value.
+					const cleared = (await call(outcomes, 'issueLabels.update', {
+						id: labelId,
+						input: { description: null },
+					})) as { issueLabel?: { description?: string | null } } | undefined;
+					expect(cleared?.issueLabel?.description ?? null).toBeNull();
 					await call(outcomes, 'issueLabels.get', { id: labelId });
 				}
 
@@ -481,7 +493,9 @@ describe('Linear generated operations (live)', () => {
 				});
 				expect(missing).toBeUndefined();
 				const last = outcomes.pop()!;
-				expect(last.detail).toMatch(/^Linear 40\d/);
+				expect(last.detail).toMatch(
+					/^Linear 404 INPUT_ERROR: Entity not found/,
+				);
 				outcomes.push({
 					...last,
 					id: 'issueLabels.update (missing id)',
@@ -490,11 +504,29 @@ describe('Linear generated operations (live)', () => {
 			} finally {
 				for (const [id, input] of cleanup.reverse()) {
 					if (id === 'raw:issueDelete') {
-						await raw(
+						// Permanent deletion needs an admin key (the test key is one). A
+						// failure is recorded, so the run fails rather than leave issues.
+						const deleted = await raw(
 							'mutation ($id: String!) { issueDelete(id: $id, permanentlyDelete: true) { success } }',
 							'issueDelete',
 							input,
-						).catch(() => undefined);
+						).catch((error: unknown) => error);
+						const ok =
+							!(deleted instanceof Error) &&
+							(deleted as { issueDelete?: { success?: unknown } }).issueDelete
+								?.success === true;
+						outcomes.push(
+							ok
+								? { id: 'cleanup: issueDelete (permanent)', status: 'passed' }
+								: {
+										id: 'cleanup: issueDelete (permanent)',
+										status: 'failed',
+										detail:
+											deleted instanceof Error
+												? deleted.message.slice(0, 300)
+												: 'issueDelete did not report success',
+									},
+						);
 						continue;
 					}
 					await call(outcomes, id, input);

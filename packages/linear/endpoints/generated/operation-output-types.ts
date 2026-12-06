@@ -4378,6 +4378,10 @@ export type LinearSemanticSearchResultSummary = {
 
 /** A custom domain that Linear can use to send Asks email on behalf of your workspace. Publish the returned dnsRecords in your domain’s DNS configuration, then wait for verification or request a refresh through the intake address. Domain ownership, DKIM, and MAIL FROM verification must all complete… */
 export type LinearSesDomainIdentitySummary = {
+	/** Whether domain ownership, DKIM, and MAIL FROM verification are complete and the domain can send email. */
+	canSendFromCustomDomain?: boolean | null;
+	/** The domain of the SES domain identity. */
+	domain?: string | null;
 	/** The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. */
 	id?: string | null;
 };

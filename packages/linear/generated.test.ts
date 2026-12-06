@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ApiError } from 'corsair/http';
-import { buildSchema, parse, validate } from 'graphql';
+import type { FieldNode, OperationDefinitionNode } from 'graphql';
+import { buildSchema, Kind, parse, validate } from 'graphql';
 import { z } from 'zod';
 import { linearGeneratedEndpointMeta } from './endpoints/generated/catalog';
 import { LINEAR_OPERATION_IDS } from './endpoints/generated/operation-types';
@@ -16,6 +17,7 @@ import {
 	linearOperationIds,
 } from './endpoints/manifest';
 import { createLinearOperation } from './endpoints/operations';
+import { errorHandlers } from './error-handlers';
 import { LinearGraphQLError } from './graphql-client';
 import type { LinearContext } from './index';
 import { linear, linearEndpointSchemas } from './index';
@@ -126,6 +128,40 @@ describe('generated manifest', () => {
 		expect(failures).toEqual([]);
 	});
 
+	it('selects the declared root field with every argument as its own variable', () => {
+		for (const id of linearOperationIds) {
+			const operation = linearOperation(id);
+			const document = parse(operation.document);
+			expect(document.definitions).toHaveLength(1);
+			const definition = document.definitions[0] as OperationDefinitionNode;
+			expect(definition.kind).toBe(Kind.OPERATION_DEFINITION);
+			expect(definition.operation).toBe(operation.kind);
+			const selections = definition.selectionSet.selections as FieldNode[];
+			expect(selections).toHaveLength(1);
+			const root = selections[0]!;
+			expect(root.kind).toBe(Kind.FIELD);
+			expect(root.name.value).toBe(operation.field);
+			expect(root.alias).toBeUndefined();
+			const declared = Object.keys(operation.input.properties ?? {}).sort();
+			expect(
+				(definition.variableDefinitions ?? [])
+					.map((variable) => variable.variable.name.value)
+					.sort(),
+			).toEqual(declared);
+			for (const arg of root.arguments ?? []) {
+				expect(arg.value).toEqual(
+					expect.objectContaining({
+						kind: Kind.VARIABLE,
+						name: expect.objectContaining({ value: arg.name.value }),
+					}),
+				);
+			}
+			expect(
+				(root.arguments ?? []).map((arg) => arg.name.value).sort(),
+			).toEqual(declared);
+		}
+	});
+
 	it('declares every argument and calls the right root field', () => {
 		const root = {
 			query: schema.getQueryType()!.getFields(),
@@ -204,6 +240,12 @@ describe('generated manifest', () => {
 			}).success,
 		).toBe(true);
 		expect(input.safeParse({ filter: {}, nope: 1 }).success).toBe(false);
+		// null clears a nullable field (GraphQL's null); a required one refuses it.
+		const update = getLinearInputSchema('issueLabels.update');
+		expect(
+			update.safeParse({ id: 'l1', input: { description: null } }).success,
+		).toBe(true);
+		expect(update.safeParse({ id: null, input: {} }).success).toBe(false);
 		expect(
 			getLinearInputSchema('issueLabels.create').safeParse({}).success,
 		).toBe(false);
@@ -350,6 +392,57 @@ describe('generated operation calls', () => {
 		).rejects.toThrow('Linear 409: issueLabelDelete reported success: false');
 	});
 
+	it('keeps the error text of an unsuccessful payload, without the values sent', async () => {
+		mockRequest.mockResolvedValue({
+			data: {
+				integrationGitlabTestConnection: {
+					success: false,
+					lastSyncId: 1,
+					error:
+						'Could not reach gitlab.private.example (token glpat-secret-1)',
+				},
+			},
+		});
+		await expect(
+			createLinearOperation('integrations.gitlabTestConnection')(ctx, {
+				integrationId: 'glpat-secret-1',
+			}),
+		).rejects.toThrow(
+			'Linear 409: integrationGitlabTestConnection reported success: false: Could not reach gitlab.private.example (token [REDACTED])',
+		);
+	});
+
+	it('does not report a write done when the payload has no success flag', async () => {
+		mockRequest.mockResolvedValue({
+			data: { issueLabelDelete: { lastSyncId: 1 } },
+		});
+		await expect(
+			createLinearOperation('issueLabels.delete')(ctx, { id: 'l1' }),
+		).rejects.toThrow(
+			'Linear 502: issueLabelDelete answered without success: true',
+		);
+	});
+
+	it('scrubs values sent at any depth from error messages', async () => {
+		let filter: Record<string, unknown> = {
+			user: { email: { eq: 'ada@example.com' } },
+		};
+		for (let depth = 0; depth < 12; depth++) filter = { and: [filter] };
+		mockRequest.mockResolvedValue({
+			data: null,
+			errors: [
+				{
+					message: 'Unknown user ada@example.com',
+					path: ['comments'],
+					extensions: { code: 'INPUT_ERROR' },
+				},
+			],
+		});
+		await expect(
+			createLinearOperation('comments.listAll')(ctx, { filter }),
+		).rejects.toThrow('Linear 400 INPUT_ERROR: Unknown user [REDACTED]');
+	});
+
 	it('returns a successful payload with its entity', async () => {
 		const payload = {
 			success: true,
@@ -409,5 +502,27 @@ describe('generated operation calls', () => {
 		await expect(
 			createLinearOperation('comments.listAll')(ctx, {}),
 		).rejects.toThrow(/response did not match its schema: nodes/);
+	});
+});
+
+describe('network retries', () => {
+	it.each([
+		['comments.listAll', 3],
+		['issues.list', 3],
+		['issues.batchCreate', 0],
+		['issues.create', 0],
+		['issueLabels.delete', 0],
+	])('%s retries a network failure %i times', async (operation, retries) => {
+		const error = new Error('fetch failed');
+		const context = {
+			pluginId: 'linear',
+			operation,
+			input: {},
+			originalError: error,
+		};
+		expect(errorHandlers.NETWORK_ERROR.match(error, context)).toBe(true);
+		await expect(
+			errorHandlers.NETWORK_ERROR.handler(error, context),
+		).resolves.toEqual({ maxRetries: retries });
 	});
 });

@@ -146,11 +146,12 @@ function fromJsonSchema(
 		const shape: Record<string, z.ZodType> = {};
 		for (const [name, property] of Object.entries(value.properties ?? {})) {
 			const inner = fromJsonSchema(property, mode, cache, depth + 1);
-			shape[name] = strict
-				? required.has(name)
-					? inner
-					: inner.optional()
-				: inner.nullish();
+			// Requests: an argument or input field that isn't required is nullable
+			// in Linear's schema (the only exception is an argument of a field the
+			// plugin leaves out), and null is how Linear clears a value
+			// (`issueLabels.update({ input: { description: null } })`). Linear
+			// itself refuses null where a field can't be cleared.
+			shape[name] = strict && required.has(name) ? inner : inner.nullish();
 		}
 		schema =
 			strict && value.additionalProperties === false

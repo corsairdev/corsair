@@ -1597,7 +1597,7 @@ export const linearGeneratedEndpointMeta = {
 	'emailIntakeAddresses.refreshSesDomainStatus': {
 		riskLevel: 'write',
 		description:
-			'Requests a check of the intake address’s custom sending domain after you update its DNS records. The check runs asynchronously: success means a check was requested, not that the domain passed verification. Query sesDomainIdentity.canSendFromCustomDomain and dnsRecords for the result.',
+			"Rechecks the DNS verification of the custom sending domain of an email intake address. The result is only success; emailIntakeAddresses.get then shows sesDomainIdentity.canSendFromCustomDomain. The plugin raises a `success: false` payload as a LinearGraphQLError (status 409) carrying Linear's `error` text.",
 	},
 	'emailIntakeAddresses.rotate': {
 		riskLevel: 'destructive',
@@ -1946,7 +1946,7 @@ export const linearGeneratedEndpointMeta = {
 	'integrations.connectGitlab': {
 		riskLevel: 'write',
 		description:
-			'Connects a GitLab instance after checking its access token. Configure the GitLab webhook with the returned webhookSecret after a successful response. Only one GitLab connection is allowed per workspace. Token or connectivity failures return success=false and diagnostic error fields instead of creating a connection.',
+			"Connects a GitLab instance after checking its access token. Configure the GitLab webhook with the returned webhookSecret after a successful response. Only one GitLab connection is allowed per workspace. Token or connectivity failures return success=false and diagnostic error fields instead of creating a connection. The plugin raises a `success: false` payload as a LinearGraphQLError (status 409) carrying Linear's `error` text.",
 	},
 	'integrations.connectJiraPersonal': {
 		riskLevel: 'write',
@@ -1993,7 +1993,7 @@ export const linearGeneratedEndpointMeta = {
 	'integrations.gitlabTestConnection': {
 		riskLevel: 'write',
 		description:
-			"Tests the stored access token against a self-hosted GitLab instance, using the validation project when one is configured. A successful check clears the connection's authentication and transient failure state. On failure, inspect success and the error fields for provider or proxy diagnostics.",
+			"Tests the stored access token against a self-hosted GitLab instance, using the validation project when one is configured. A successful check clears the connection's authentication and transient failure state. On failure, inspect success and the error fields for provider or proxy diagnostics. The plugin raises a `success: false` payload as a LinearGraphQLError (status 409) carrying Linear's `error` text.",
 	},
 	'integrations.gitlabUpdateRotationSettings': {
 		riskLevel: 'write',
@@ -2110,7 +2110,7 @@ export const linearGeneratedEndpointMeta = {
 	'issueImports.process': {
 		riskLevel: 'write',
 		description:
-			'Saves the supplied mappings and schedules creation of Linear records from the fetched source data. Fails without saving the mappings when an external-service import has not finished fetching its source data. The import must be inProgress; otherwise the mappings are saved but success is false.',
+			"Saves the supplied mappings and schedules creation of Linear records from the fetched source data. Fails without saving the mappings when an external-service import has not finished fetching its source data. The import must be inProgress; otherwise the mappings are saved but success is false. The plugin raises a `success: false` payload as a LinearGraphQLError (status 409) carrying Linear's `error` text.",
 	},
 	'issueImports.update': {
 		riskLevel: 'write',
@@ -3033,7 +3033,7 @@ export const linearGeneratedEndpointMeta = {
 	'userSettings.updateNotificationChannel': {
 		riskLevel: 'write',
 		description:
-			"Subscribes to or unsubscribes from a specific notification category for a given notification channel. For example, subscribe to 'issueAssignment' notifications via the 'email' channel.",
+			'Subscribes to or unsubscribes from one notification category on one channel, such as `assignments` by `email`.',
 	},
 	'users.changeRole': {
 		riskLevel: 'destructive',

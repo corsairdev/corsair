@@ -1,4 +1,4 @@
-import { makeLinearRequest } from '../client';
+import { makeLinearGraphQLRequest } from '../graphql-client';
 import type { LinearContext } from '../index';
 import {
 	cyclesList,
@@ -9,8 +9,8 @@ import {
 } from './planning';
 import { LinearEndpointInputSchemas } from './types';
 
-jest.mock('../client', () => ({ makeLinearRequest: jest.fn() }));
-const request = jest.mocked(makeLinearRequest);
+jest.mock('../graphql-client', () => ({ makeLinearGraphQLRequest: jest.fn() }));
+const request = jest.mocked(makeLinearGraphQLRequest);
 // These handlers only use the key and event logger. A database-free context skips event persistence.
 const ctx = {
 	key: 'test-key',
@@ -38,10 +38,11 @@ it.each([
 				includeArchived: true,
 			}),
 		).toEqual(page);
-		const [query, key, variables] = request.mock.calls[0]!;
+		const [key, { query, field, variables }] = request.mock.calls[0]!;
 		expect(query).toContain('result: ' + resource + '(');
 		expect(query).toContain('$filter: ' + filterType);
 		expect(key).toBe('test-key');
+		expect(field).toBe('result');
 		expect(variables).toEqual({
 			filter: { team: { id: { eq: 'team' } } },
 			first: 5,
@@ -58,8 +59,11 @@ it.each([
 	expect(
 		await issueRelationsList(ctx, { issueId: 'ENG-1', direction }),
 	).toEqual(page);
-	expect(request.mock.calls[0]![0]).toContain('links: ' + field + '(');
-	expect(request.mock.calls[0]![2]).toMatchObject({ id: 'ENG-1', first: 50 });
+	expect(request.mock.calls[0]![1].query).toContain('links: ' + field + '(');
+	expect(request.mock.calls[0]![1].variables).toMatchObject({
+		id: 'ENG-1',
+		first: 50,
+	});
 });
 it('preserves the direction of a blocking relation', async () => {
 	const input = {
@@ -78,11 +82,11 @@ it('preserves the direction of a blocking relation', async () => {
 	};
 	request.mockResolvedValue({ issueRelationCreate: payload });
 	expect(await issueRelationsCreate(ctx, input)).toEqual(payload);
-	expect(request).toHaveBeenCalledWith(
-		expect.stringContaining('IssueRelationCreateInput!'),
-		'test-key',
-		{ input },
-	);
+	expect(request).toHaveBeenCalledWith('test-key', {
+		query: expect.stringContaining('IssueRelationCreateInput!'),
+		field: 'issueRelationCreate',
+		variables: { input },
+	});
 });
 it('rejects invalid pagination and unsupported relation types', () => {
 	expect(

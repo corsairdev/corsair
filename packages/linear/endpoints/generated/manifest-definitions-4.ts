@@ -4399,6 +4399,15 @@ export const definitionData4: Record<string, () => unknown> = {
 	SesDomainIdentitySummary: () => ({
 		type: 'object',
 		properties: {
+			canSendFromCustomDomain: {
+				type: 'boolean',
+				description:
+					'Whether domain ownership, DKIM, and MAIL FROM verification are complete and the domain can send email.',
+			},
+			domain: {
+				type: 'string',
+				description: 'The domain of the SES domain identity.',
+			},
 			id: {
 				type: 'string',
 				description:

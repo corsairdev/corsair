@@ -825,19 +825,19 @@ export type LinearOperationInputs = {
 	};
 	'agentActivities.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned agent activities. */
-		filter?: LinearAgentActivityFilterInput;
+		filter?: LinearAgentActivityFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'agentSessions.createOnComment': {
 		/** The agent session object to create. */
@@ -853,17 +853,17 @@ export type LinearOperationInputs = {
 	};
 	'agentSessions.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'agentSessions.update': {
 		/** The identifier of the agent session to update. */
@@ -891,19 +891,19 @@ export type LinearOperationInputs = {
 	};
 	'agentSkills.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned skills. */
-		filter?: LinearAgentSkillFilterInput;
+		filter?: LinearAgentSkillFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'agentSkills.update': {
 		/** The identifier of the agent skill to update. */
@@ -931,17 +931,17 @@ export type LinearOperationInputs = {
 		/** The Discord channel ID for the message to link. */
 		channelId: string;
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue for which to link the Discord message. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** The Discord message ID for the message to link. */
 		messageId: string;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 		/** The Discord message URL for the message to link. */
 		url: string;
 	};
@@ -949,53 +949,53 @@ export type LinearOperationInputs = {
 		/** The Front conversation ID to link. */
 		conversationId: string;
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue for which to link the Front conversation. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 	};
 	'attachments.linkGitHubIssue': {
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The Linear issue for which to link the GitHub issue. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 		/** The URL of the GitHub issue to link. */
 		url: string;
 	};
 	'attachments.linkGitHubPr': {
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue for which to link the GitHub pull request. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** The kind of link between the issue and the pull request. */
-		linkKind?: LinearGitLinkKind;
+		linkKind?: LinearGitLinkKind | null;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 		/** The URL of the GitHub pull request to link. */
 		url: string;
 	};
 	'attachments.linkGitLabMr': {
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue for which to link the GitLab merge request. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** The GitLab merge request number to link. */
@@ -1003,7 +1003,7 @@ export type LinearOperationInputs = {
 		/** The path name to the project including any (sub)groups. E.g. linear/main/client. */
 		projectPathWithNamespace: string;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 		/** The URL of the GitLab merge request to link. */
 		url: string;
 	};
@@ -1011,129 +1011,129 @@ export type LinearOperationInputs = {
 		/** The Intercom conversation ID to link. */
 		conversationId: string;
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue for which to link the Intercom conversation. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** An optional Intercom conversation part ID to link to */
-		partId?: string;
+		partId?: string | null;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 	};
 	'attachments.linkJiraIssue': {
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue for which to link the Jira issue. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** The Jira issue key or ID to link. */
 		jiraIssueId: string;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 		/** URL used to select the connected Jira site and as a fallback if the Jira issue cannot be fetched. */
-		url?: string;
+		url?: string | null;
 	};
 	'attachments.linkSalesforce': {
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue for which to link the Salesforce case. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 		/** The URL of the Salesforce case to link. */
 		url: string;
 	};
 	'attachments.linkSlack': {
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue to which to link the Slack message. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** Sync the Slack thread with issue comments and import existing replies. Defaults to false; the thread cannot already be synced elsewhere. */
-		syncToCommentThread?: boolean;
+		syncToCommentThread?: boolean | null;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 		/** The Slack message URL for the message to link. */
 		url: string;
 	};
 	'attachments.linkUrl': {
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue for which to link the url. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 		/** The url to link. */
 		url: string;
 	};
 	'attachments.linkZendesk': {
 		/** Display name credited with creating the attachment. Available only to OAuth applications using actor=app. */
-		createAsUser?: string;
+		createAsUser?: string | null;
 		/** Avatar URL for createAsUser. Requires createAsUser and an OAuth application using actor=app. */
-		displayIconUrl?: string;
+		displayIconUrl?: string | null;
 		/** The identifier in UUID format. If none is provided, the backend will generate one. */
-		id?: string;
+		id?: string | null;
 		/** The issue for which to link the Zendesk ticket. Can be a UUID or issue identifier (e.g., 'LIN-123'). */
 		issueId: string;
 		/** The Zendesk ticket ID to link. */
 		ticketId: string;
 		/** The title to use for the attachment. */
-		title?: string;
+		title?: string | null;
 		/** The URL of the Zendesk ticket to link. */
-		url?: string;
+		url?: string | null;
 	};
 	'attachments.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned attachments. */
-		filter?: LinearAttachmentFilterInput;
+		filter?: LinearAttachmentFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'attachments.listForUrl': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** The attachment URL. */
 		url: string;
 	};
 	'attachments.sources': {
 		/** (optional) if provided will only return attachment sources for the given team. */
-		teamId?: string;
+		teamId?: string | null;
 	};
 	'attachments.syncToSlack': {
 		/** The ID of the Slack attachment to begin syncing. */
@@ -1147,48 +1147,48 @@ export type LinearOperationInputs = {
 	};
 	'auditEntries.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned audit entries. */
-		filter?: LinearAuditEntryFilterInput;
+		filter?: LinearAuditEntryFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'auditEntries.listTypes': Record<string, never>;
 	'comments.get': {
 		/** Comment hash from a Linear comment URL. Supply either hash or id. */
-		hash?: string;
+		hash?: string | null;
 		/** Comment UUID. Supply either id or hash. */
-		id?: string;
+		id?: string | null;
 	};
 	'comments.listAll': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned comments. */
-		filter?: LinearCommentFilterInput;
+		filter?: LinearCommentFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'comments.resolve': {
 		/** The identifier of the comment to resolve. */
 		id: string;
 		/** The identifier of the child comment that resolves the thread. If not provided, the thread is resolved without a specific resolving comment. */
-		resolvingCommentId?: string;
+		resolvingCommentId?: string | null;
 	};
 	'comments.unresolve': {
 		/** The identifier of the comment to unresolve. */
@@ -1216,21 +1216,21 @@ export type LinearOperationInputs = {
 	};
 	'customViews.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned custom views. */
-		filter?: LinearCustomViewFilterInput;
+		filter?: LinearCustomViewFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** Sort returned custom views. */
-		sort?: Array<LinearCustomViewSortInput>;
+		sort?: Array<LinearCustomViewSortInput> | null;
 	};
 	'customViews.update': {
 		/** The identifier of the custom view to update. */
@@ -1254,29 +1254,29 @@ export type LinearOperationInputs = {
 		/** The identifier of the customer need to delete. */
 		id: string;
 		/** Whether to keep the attachment associated with the customer need. */
-		keepAttachment?: boolean;
+		keepAttachment?: boolean | null;
 	};
 	'customerNeeds.get': {
 		/** The hash prefix of the customer need to retrieve (minimum 8 characters). Cannot be used together with id. */
-		hash?: string;
+		hash?: string | null;
 		/** The UUID of the customer need to retrieve. Cannot be used together with hash. */
-		id?: string;
+		id?: string | null;
 	};
 	'customerNeeds.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned customer needs. */
-		filter?: LinearCustomerNeedFilterInput;
+		filter?: LinearCustomerNeedFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'customerNeeds.unarchive': {
 		/** The identifier of the customer need to unarchive. */
@@ -1284,7 +1284,7 @@ export type LinearOperationInputs = {
 	};
 	'customerNeeds.update': {
 		/** Whether to remove the manually added source attachment. Sources managed by an integration cannot be removed this way. A different, nonempty attachmentUrl takes precedence. */
-		clearAttachment?: boolean;
+		clearAttachment?: boolean | null;
 		/** The identifier of the customer need to update. */
 		id: string;
 		/** The properties of the customer need to update. */
@@ -1304,17 +1304,17 @@ export type LinearOperationInputs = {
 	};
 	'customerStatuses.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'customerStatuses.update': {
 		/** The identifier of the customer status to update. */
@@ -1336,17 +1336,17 @@ export type LinearOperationInputs = {
 	};
 	'customerTiers.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'customerTiers.update': {
 		/** The identifier of the customer tier to update. */
@@ -1368,21 +1368,21 @@ export type LinearOperationInputs = {
 	};
 	'customers.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned customers. */
-		filter?: LinearCustomerFilterInput;
+		filter?: LinearCustomerFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** Sort criteria for the returned customers. Up to 3 sort fields can be specified. */
-		sorts?: Array<LinearCustomerSortInput>;
+		sorts?: Array<LinearCustomerSortInput> | null;
 	};
 	'customers.merge': {
 		/** The ID of the source customer to merge. All needs from this customer will be transferred to the target, and this customer will be archived. */
@@ -1442,7 +1442,7 @@ export type LinearOperationInputs = {
 		/** The identifier of the document to delete. */
 		id: string;
 		/** [Internal] Only trash the document if it is still a sub-document of this document. Otherwise the mutation fails and the document is left unchanged. */
-		ifParentDocumentId?: string;
+		ifParentDocumentId?: string | null;
 	};
 	'documents.get': {
 		/** The identifier or slug of the document to retrieve. */
@@ -1450,41 +1450,41 @@ export type LinearOperationInputs = {
 	};
 	'documents.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned documents. */
-		filter?: LinearDocumentFilterInput;
+		filter?: LinearDocumentFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** Sort returned documents. */
-		sort?: Array<LinearDocumentSortInput>;
+		sort?: Array<LinearDocumentSortInput> | null;
 	};
 	'documents.search': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned documents. */
-		filter?: LinearDocumentFilterInput;
+		filter?: LinearDocumentFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** Include comment text when searching issues. Defaults to false; ignored for project and document searches. */
-		includeComments?: boolean;
+		includeComments?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** UUID of a team to restrict results to. Omit or pass null to search all accessible teams. */
-		teamId?: string;
+		teamId?: string | null;
 		/** The text to search for, from 1 to 1024 characters. You can use keywords or a natural-language description; search combines text matching with relevance by meaning. */
 		term: string;
 	};
@@ -1492,7 +1492,7 @@ export type LinearOperationInputs = {
 		/** The identifier of the document to share. */
 		id: string;
 		/** The role to share the document at. Defaults to edit. */
-		role?: LinearDocumentShareRole;
+		role?: LinearDocumentShareRole | null;
 		/** The identifiers of the users to share the document with. */
 		userIds: Array<string>;
 	};
@@ -1514,23 +1514,23 @@ export type LinearOperationInputs = {
 	};
 	'documents.updateGeneralAccess': {
 		/** Whether to also change the sub-documents whose level equals the document's level before the change. Sub-documents with another level, without an owner who can access them, or that the user cannot loosen keep their level. */
-		applyToSubDocuments?: boolean;
+		applyToSubDocuments?: boolean | null;
 		/** The new general access level: edit, comment, or view. */
 		generalAccess: string;
 		/** The identifier of the document. */
 		id: string;
 		/** The general access level of this document when the change was confirmed. When given, the change fails if the document has another level now. */
-		previousGeneralAccess?: string;
+		previousGeneralAccess?: string | null;
 		/** The users whose roles to remove where this change makes the role give more access than the new level. It removes only those roles from this document and from each sub-document this change also changes. It leaves roles that were already above the document's previous level. Users who can't open… */
-		removeCollaboratorIds?: Array<string>;
+		removeCollaboratorIds?: Array<string> | null;
 	};
 	'documents.updateWorkspaceAccess': {
 		/** Whether to also change the sub-documents whose levels equal the document's levels before the change. Sub-documents with other levels, without an owner who can access them, or that the user cannot loosen keep their level. */
-		applyToSubDocuments?: boolean;
+		applyToSubDocuments?: boolean | null;
 		/** The identifier of the document. */
 		id: string;
 		/** The workspace access level of this document when the change was confirmed. When given, the change fails if the document has another level now. */
-		previousWorkspaceAccess?: string;
+		previousWorkspaceAccess?: string | null;
 		/** The new workspace access level: edit, comment, or view. */
 		workspaceAccess: string;
 	};
@@ -1548,17 +1548,17 @@ export type LinearOperationInputs = {
 	};
 	'emailIntakeAddresses.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'emailIntakeAddresses.refreshSesDomainStatus': {
 		/** The identifier of the email intake address to refresh the domain status for. */
@@ -1588,21 +1588,21 @@ export type LinearOperationInputs = {
 	};
 	'emojis.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned emojis. */
-		filter?: LinearEmojiFilterInput;
+		filter?: LinearEmojiFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** Sort returned emojis. */
-		sort?: Array<LinearEmojiSortInput>;
+		sort?: Array<LinearEmojiSortInput> | null;
 	};
 	'entityExternalLinks.create': {
 		/** The entity link object to create. */
@@ -1628,17 +1628,17 @@ export type LinearOperationInputs = {
 	};
 	'externalUsers.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'favorites.create': {
 		/** The favorite object to create. */
@@ -1654,17 +1654,17 @@ export type LinearOperationInputs = {
 	};
 	'favorites.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'favorites.update': {
 		/** The identifier of the favorite to update. */
@@ -1682,9 +1682,9 @@ export type LinearOperationInputs = {
 		/** Filename of the uploaded file. */
 		filename: string;
 		/** Whether anyone with the asset URL can view the uploaded image without authenticating. Omit or set false for a private upload. Only non-SVG images can be public; other file types are rejected when this is true. */
-		makePublic?: boolean;
+		makePublic?: boolean | null;
 		/** Optional metadata encoded as a JSON string, such as {"issueId":"..."} or {"commentId":"..."}. These references record upload context; they do not insert the file into that issue or comment. You still need to use assetUrl when creating or updating the content. */
-		metaData?: LinearJsonValue;
+		metaData?: LinearJsonValue | null;
 		/** Exact file size in bytes. The upload request must match this size. */
 		size: number;
 	};
@@ -1698,7 +1698,7 @@ export type LinearOperationInputs = {
 		/** Filename of the uploaded file. */
 		filename: string;
 		/** Optional metadata encoded as a JSON string, such as {"issueId":"..."} or {"commentId":"..."}. These references record upload context; they do not insert the file into that issue or comment. You still need to use assetUrl when creating or updating the content. */
-		metaData?: LinearJsonValue;
+		metaData?: LinearJsonValue | null;
 		/** Exact file size in bytes. The upload request must match this size. */
 		size: number;
 	};
@@ -1744,19 +1744,19 @@ export type LinearOperationInputs = {
 	};
 	'initiativeLabels.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned initiative labels. */
-		filter?: LinearInitiativeLabelFilterInput;
+		filter?: LinearInitiativeLabelFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'initiativeLabels.restore': {
 		/** The identifier of the label to restore. */
@@ -1786,17 +1786,17 @@ export type LinearOperationInputs = {
 	};
 	'initiativeRelations.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'initiativeRelations.update': {
 		/** The identifier of the initiative relation to update. */
@@ -1818,17 +1818,17 @@ export type LinearOperationInputs = {
 	};
 	'initiativeToProjects.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'initiativeToProjects.update': {
 		/** The identifier of the initiativeToProject to update. */
@@ -1850,19 +1850,19 @@ export type LinearOperationInputs = {
 	};
 	'initiativeUpdates.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned initiative updates. */
-		filter?: LinearInitiativeUpdateFilterInput;
+		filter?: LinearInitiativeUpdateFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'initiativeUpdates.unarchive': {
 		/** The identifier of the initiative update to unarchive. */
@@ -1892,7 +1892,7 @@ export type LinearOperationInputs = {
 		/** The identifier of the initiative to remind about. */
 		initiativeId: string;
 		/** The user identifier to whom the notification will be sent. By default, it is set to the initiative owner. */
-		userId?: string;
+		userId?: string | null;
 	};
 	'initiatives.delete': {
 		/** The identifier of the initiative to delete. */
@@ -1902,7 +1902,7 @@ export type LinearOperationInputs = {
 		/** The text prompt to generate a filter suggestion from. */
 		prompt: string;
 		/** [Internal] The ID of the team if filtering a team view. */
-		teamId?: string;
+		teamId?: string | null;
 	};
 	'initiatives.get': {
 		/** The initiative UUID, slug ID, or human-readable identifier. */
@@ -1910,21 +1910,21 @@ export type LinearOperationInputs = {
 	};
 	'initiatives.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned initiatives. */
-		filter?: LinearInitiativeFilterInput;
+		filter?: LinearInitiativeFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** Sort returned initiatives. */
-		sort?: Array<LinearInitiativeSortInput>;
+		sort?: Array<LinearInitiativeSortInput> | null;
 	};
 	'initiatives.removeLabel': {
 		/** The identifier of the initiative to remove the label from. */
@@ -1956,17 +1956,17 @@ export type LinearOperationInputs = {
 	};
 	'integrationTemplates.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'integrations.archive': {
 		/** The identifier of the integration to archive. */
@@ -1986,37 +1986,37 @@ export type LinearOperationInputs = {
 		/** GitLab access token for the instance being connected. Linear validates it before saving the connection and uses its reported scopes and expiry when available. */
 		accessToken: string;
 		/** ISO timestamp when the access token expires. Used as a fallback when `validationProjectPath` is set and `personal_access_tokens/self` is unreachable. */
-		expiresAt?: string;
+		expiresAt?: string | null;
 		/** Base URL of the GitLab instance, including its URL scheme. Linear uses this host for token validation and subsequent API requests. */
 		gitlabUrl: string;
 		/** Whether the access token is limited to a read-only scope. Used as a fallback when `validationProjectPath` is set and `personal_access_tokens/self` is unreachable. */
-		readonly?: boolean;
+		readonly?: boolean | null;
 		/** Optional path or numeric ID of a project to use for the setup health check. Set this when the GitLab tenant blocks non-project API endpoints. */
-		validationProjectPath?: string;
+		validationProjectPath?: string | null;
 	};
 	'integrations.connectJiraPersonal': {
 		/** The Jira personal access token, when connecting using a PAT. */
-		accessToken?: string;
+		accessToken?: string | null;
 		/** The Jira OAuth code, when connecting using OAuth. */
-		code?: string;
+		code?: string | null;
 		/** The workspace Jira integration to connect to. Required when the connection would otherwise be ambiguous. */
-		workspaceIntegrationId?: string;
+		workspaceIntegrationId?: string | null;
 	};
 	'integrations.connectZendesk': {
 		/** Bearer token that authenticates API requests instead of a Zendesk OAuth token. Requires `customApiUrl`; no OAuth exchange is performed. */
-		accessToken?: string;
+		accessToken?: string | null;
 		/** The Zendesk user ID to use as the author of internal notes instead of creating a bot user. Omit to keep the configured user on reconnect, or pass null to create a new bot user. */
-		botUserId?: string;
+		botUserId?: string | null;
 		/** Role for the Zendesk bot user Linear creates: end-user or agent. Omit to retain the role on reconnect; new connections default to end-user. Ignored when botUserId selects an existing user. */
-		botUserRole?: string;
+		botUserRole?: string | null;
 		/** The Zendesk OAuth authorization code. */
-		code?: string;
+		code?: string | null;
 		/** Custom base URL for Zendesk API requests, such as a proxy in front of Zendesk. OAuth requests always use the standard subdomain URL. */
-		customApiUrl?: string;
+		customApiUrl?: string | null;
 		/** The Zendesk OAuth redirect URI. Required when connecting with `code`. */
-		redirectUri?: string;
+		redirectUri?: string | null;
 		/** The Zendesk OAuth scopes. Required when connecting with `code`. */
-		scope?: string;
+		scope?: string | null;
 		/** Zendesk subdomain, such as acme for acme.zendesk.com. Use letters, numbers, and dashes without a scheme or domain suffix. */
 		subdomain: string;
 	};
@@ -2024,7 +2024,7 @@ export type LinearOperationInputs = {
 		/** The identifier of the integration to delete. */
 		id: string;
 		/** Whether to skip deleting the installation on the external service side. */
-		skipInstallationDeletion?: boolean;
+		skipInstallationDeletion?: boolean | null;
 	};
 	'integrations.get': {
 		/** The identifier of the integration to retrieve. */
@@ -2057,11 +2057,11 @@ export type LinearOperationInputs = {
 		/** Replacement GitLab access token. Validated before it replaces the current token. */
 		accessToken: string;
 		/** The time at which the replacement token expires. Used when GitLab cannot return its expiry. */
-		expiresAt?: string;
+		expiresAt?: string | null;
 		/** UUID of the GitLab integration. */
 		integrationId: string;
 		/** Whether the replacement token has read-only access. Required when GitLab cannot return its scopes. */
-		readonly?: boolean;
+		readonly?: boolean | null;
 	};
 	'integrations.hasScopes': {
 		/** The integration ID. */
@@ -2072,24 +2072,24 @@ export type LinearOperationInputs = {
 	'integrations.intercomDelete': Record<string, never>;
 	'integrations.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'integrations.listArchived': Record<string, never>;
 	'integrations.refreshGoogleSheetsData': {
 		/** The identifier of the Google Sheets integration to update. */
 		id: string;
 		/** Export type: issue, project, or initiative. Defaults to issue. */
-		type?: string;
+		type?: string | null;
 	};
 	'integrations.request': {
 		/** Integration request details. */
@@ -2141,21 +2141,21 @@ export type LinearOperationInputs = {
 	};
 	'issueImports.createAsana': {
 		/** Names of Asana projects in the team. When set, only tasks from these projects are imported. When empty, all projects are imported. */
-		asanaProjectNames?: Array<string>;
+		asanaProjectNames?: Array<string> | null;
 		/** Name of the source Asana team. */
 		asanaTeamName: string;
 		/** Asana token to fetch information from the Asana API. */
 		asanaToken: string;
 		/** ID of issue import. If not provided it will be generated. */
-		id?: string;
+		id?: string | null;
 		/** Include completed Asana tasks when fetching source data. */
-		includeClosedIssues?: boolean;
+		includeClosedIssues?: boolean | null;
 		/** Start creating Linear records after fetching source data, using default mappings. Defaults to false, allowing mappings to be reviewed first. */
-		instantProcess?: boolean;
+		instantProcess?: boolean | null;
 		/** UUID of an existing destination team. Provide either teamId or teamName. */
-		teamId?: string;
+		teamId?: string | null;
 		/** Name of a new destination team. Provide either teamId or teamName. */
-		teamName?: string;
+		teamName?: string | null;
 	};
 	'issueImports.createClubhouse': {
 		/** Name of the source Shortcut group. */
@@ -2163,51 +2163,51 @@ export type LinearOperationInputs = {
 		/** Shortcut (formerly Clubhouse) token to fetch information from the Clubhouse API. */
 		clubhouseToken: string;
 		/** ID of issue import. If not provided it will be generated. */
-		id?: string;
+		id?: string | null;
 		/** Include completed Shortcut stories when fetching source data. */
-		includeClosedIssues?: boolean;
+		includeClosedIssues?: boolean | null;
 		/** Start creating Linear records after fetching source data, using default mappings. Defaults to false, allowing mappings to be reviewed first. */
-		instantProcess?: boolean;
+		instantProcess?: boolean | null;
 		/** UUID of an existing destination team. Provide either teamId or teamName. */
-		teamId?: string;
+		teamId?: string | null;
 		/** Name of a new destination team. Provide either teamId or teamName. */
-		teamName?: string;
+		teamName?: string | null;
 	};
 	'issueImports.createCsvJira': {
 		/** Asset URL of a Jira CSV uploaded to this workspace’s import storage. */
 		csvUrl: string;
 		/** Jira user account email. */
-		jiraEmail?: string;
+		jiraEmail?: string | null;
 		/** Jira installation or cloud hostname. */
-		jiraHostname?: string;
+		jiraHostname?: string | null;
 		/** Jira personal access token to access Jira REST API. */
-		jiraToken?: string;
+		jiraToken?: string | null;
 		/** UUID of an existing destination team. To create a team, omit this and provide teamName. */
-		teamId?: string;
+		teamId?: string | null;
 		/** Name of a new destination team. Cannot be combined with teamId. */
-		teamName?: string;
+		teamName?: string | null;
 	};
 	'issueImports.createGithub': {
 		/** GitHub label names to use when filtering the imported issues. Omit or send an empty list to import without a label filter. */
-		githubLabels?: Array<string>;
+		githubLabels?: Array<string> | null;
 		/** Numeric GitHub repository IDs to import. The workspace must have import access to these repositories. */
-		githubRepoIds?: Array<number>;
+		githubRepoIds?: Array<number> | null;
 		/** Include closed GitHub issues when fetching source data. */
-		includeClosedIssues?: boolean;
+		includeClosedIssues?: boolean | null;
 		/** Start creating Linear records after fetching source data, using default mappings. Defaults to false, allowing mappings to be reviewed first. */
-		instantProcess?: boolean;
+		instantProcess?: boolean | null;
 		/** UUID of an existing destination team. Provide either teamId or teamName. */
-		teamId?: string;
+		teamId?: string | null;
 		/** Name of a new destination team. Provide either teamId or teamName. */
-		teamName?: string;
+		teamName?: string | null;
 	};
 	'issueImports.createJira': {
 		/** ID of issue import. If not provided it will be generated. */
-		id?: string;
+		id?: string | null;
 		/** Include closed Jira issues when fetching source data. */
-		includeClosedIssues?: boolean;
+		includeClosedIssues?: boolean | null;
 		/** Start creating Linear records after fetching source data, using default mappings. Defaults to false, allowing mappings to be reviewed first. */
-		instantProcess?: boolean;
+		instantProcess?: boolean | null;
 		/** Jira user account email. */
 		jiraEmail: string;
 		/** Jira installation or cloud hostname. */
@@ -2217,11 +2217,11 @@ export type LinearOperationInputs = {
 		/** Jira personal access token to access Jira REST API. */
 		jiraToken: string;
 		/** Additional JQL conditions within jiraProject. The project restriction is always applied. */
-		jql?: string;
+		jql?: string | null;
 		/** UUID of an existing destination team. Provide either teamId or teamName. */
-		teamId?: string;
+		teamId?: string | null;
 		/** Name of a new destination team. Provide either teamId or teamName. */
-		teamName?: string;
+		teamName?: string | null;
 	};
 	'issueImports.delete': {
 		/** ID of the issue import to delete. */
@@ -2248,7 +2248,7 @@ export type LinearOperationInputs = {
 		/** The issue label to create. */
 		input: LinearIssueLabelCreateInput;
 		/** Whether to replace all team-specific labels with the same name with this newly created workspace label (default: false). */
-		replaceTeamLabels?: boolean;
+		replaceTeamLabels?: boolean | null;
 	};
 	'issueLabels.delete': {
 		/** The identifier of the label to delete. */
@@ -2272,7 +2272,7 @@ export type LinearOperationInputs = {
 		/** A partial label object to update. */
 		input: LinearIssueLabelUpdateInput;
 		/** Whether to replace all team-specific labels with the same name with this updated workspace label (default: false). */
-		replaceTeamLabels?: boolean;
+		replaceTeamLabels?: boolean | null;
 	};
 	'issueRelations.delete': {
 		/** The identifier of the issue relation to delete. */
@@ -2284,17 +2284,17 @@ export type LinearOperationInputs = {
 	};
 	'issueRelations.listAll': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'issueRelations.update': {
 		/** The identifier of the issue relation to update. */
@@ -2322,17 +2322,17 @@ export type LinearOperationInputs = {
 	};
 	'issueToReleases.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'issues.addLabel': {
 		/** The identifier of the issue to add the label to. */
@@ -2344,7 +2344,7 @@ export type LinearOperationInputs = {
 		/** The identifier of the issue to archive. */
 		id: string;
 		/** Whether to trash the issue and its sub-issues. */
-		trash?: boolean;
+		trash?: boolean | null;
 	};
 	'issues.batchCreate': {
 		/** A list of issue objects to create. */
@@ -2358,9 +2358,9 @@ export type LinearOperationInputs = {
 	};
 	'issues.createCsvExport': {
 		/** UUIDs of private teams to include in the export. Omit or use an empty list to exclude private teams. Restricted teams are selected separately. */
-		includePrivateTeamIds?: Array<string>;
+		includePrivateTeamIds?: Array<string> | null;
 		/** UUIDs of restricted teams to include in the export. An empty list excludes restricted teams. Omission falls back to the deprecated includeProtectedTeamIds list, or excludes them if neither list is provided. */
-		includeRestrictedTeamIds?: Array<string>;
+		includeRestrictedTeamIds?: Array<string> | null;
 	};
 	'issues.externalSyncDisable': {
 		/** The ID of the sync attachment to disable. */
@@ -2368,11 +2368,11 @@ export type LinearOperationInputs = {
 	};
 	'issues.filterSuggestion': {
 		/** The ID of the project if filtering a project view. */
-		projectId?: string;
+		projectId?: string | null;
 		/** The text prompt to generate a filter suggestion from. */
 		prompt: string;
 		/** [Internal] The ID of the team if filtering a team view. */
-		teamId?: string;
+		teamId?: string | null;
 	};
 	'issues.findByBranchName': {
 		/** The VCS branch name to search for. */
@@ -2380,19 +2380,19 @@ export type LinearOperationInputs = {
 	};
 	'issues.listByFigmaFileKey': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The Figma file key. */
 		fileKey: string;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'issues.priorityValues': Record<string, never>;
 	'issues.removeLabel': {
@@ -2403,7 +2403,7 @@ export type LinearOperationInputs = {
 	};
 	'issues.repositorySuggestions': {
 		/** Optional AgentSession ID associated with the issue for which the suggestions are being generated. */
-		agentSessionId?: string;
+		agentSessionId?: string | null;
 		/** List of candidate repositories to restrict suggestions to. */
 		candidateRepositories: Array<LinearCandidateRepositoryInput>;
 		/** The ID of the issue to get repository suggestions for. */
@@ -2411,23 +2411,23 @@ export type LinearOperationInputs = {
 	};
 	'issues.search': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned issues. */
-		filter?: LinearIssueFilterInput;
+		filter?: LinearIssueFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** Include comment text when searching issues. Defaults to false; ignored for project and document searches. */
-		includeComments?: boolean;
+		includeComments?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** UUID of a team to restrict results to. Omit or pass null to search all accessible teams. */
-		teamId?: string;
+		teamId?: string | null;
 		/** The text to search for, from 1 to 1024 characters. You can use keywords or a natural-language description; search combines text matching with relevance by meaning. */
 		term: string;
 	};
@@ -2447,9 +2447,9 @@ export type LinearOperationInputs = {
 		/** The identifier of the issue to subscribe to. */
 		id: string;
 		/** Email of an active workspace user to subscribe. Cannot be combined with userId. */
-		userEmail?: string;
+		userEmail?: string | null;
 		/** UUID of the user to subscribe. Cannot be combined with userEmail. */
-		userId?: string;
+		userId?: string | null;
 	};
 	'issues.titleSuggestionFromCustomerRequest': {
 		/** The customer request message to generate an issue title from. */
@@ -2469,9 +2469,9 @@ export type LinearOperationInputs = {
 		/** The identifier of the issue to unsubscribe from. */
 		id: string;
 		/** Email of an active workspace user to unsubscribe. Cannot be combined with userId. */
-		userEmail?: string;
+		userEmail?: string | null;
 		/** UUID of the user to unsubscribe. Cannot be combined with userEmail. */
-		userId?: string;
+		userId?: string | null;
 	};
 	'jiraProjects.batchMigrate': {
 		/** The Jira projects to migrate. */
@@ -2483,19 +2483,19 @@ export type LinearOperationInputs = {
 	};
 	'jiraProjects.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned Jira projects. */
-		filter?: LinearJiraProjectFilterInput;
+		filter?: LinearJiraProjectFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'notificationSubscriptions.create': {
 		/** The subscription object to create. */
@@ -2507,17 +2507,17 @@ export type LinearOperationInputs = {
 	};
 	'notificationSubscriptions.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'notificationSubscriptions.update': {
 		/** The identifier of the notification subscription to update. */
@@ -2539,27 +2539,27 @@ export type LinearOperationInputs = {
 	};
 	'notifications.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filters returned notifications. */
-		filter?: LinearNotificationFilterInput;
+		filter?: LinearNotificationFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'notifications.listInbox': {
 		/** The cursor after which to return inbox notification stacks. */
-		after?: string;
+		after?: string | null;
 		/** The maximum number of inbox notification stacks to return. Defaults to 50. */
-		first?: number;
+		first?: number | null;
 		/** Whether to return only unread inbox notification stacks. */
-		unreadOnly?: boolean;
+		unreadOnly?: boolean | null;
 	};
 	'notifications.markReadAll': {
 		/** The entity or notification group whose notifications to change. Supply exactly one identifier. */
@@ -2649,17 +2649,17 @@ export type LinearOperationInputs = {
 	};
 	'organizationInvites.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'organizationInvites.resend': {
 		/** The identifier of the organization invite to re-send. */
@@ -2682,15 +2682,15 @@ export type LinearOperationInputs = {
 	'organizations.get': Record<string, never>;
 	'organizations.quotas': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Limits the returned quotas by key or scope. */
-		filter?: LinearOrganizationQuotaFilterInput;
+		filter?: LinearOrganizationQuotaFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 	};
 	'organizations.startTrialForPlan': {
 		/** Plan details for trial */
@@ -2704,7 +2704,7 @@ export type LinearOperationInputs = {
 		/** The project label to create. */
 		input: LinearProjectLabelCreateInput;
 		/** Whether to replace all team-specific labels with the same name with this newly created workspace label (default: false). */
-		replaceTeamLabels?: boolean;
+		replaceTeamLabels?: boolean | null;
 	};
 	'projectLabels.delete': {
 		/** The identifier of the label to delete. */
@@ -2716,19 +2716,19 @@ export type LinearOperationInputs = {
 	};
 	'projectLabels.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned project labels. */
-		filter?: LinearProjectLabelFilterInput;
+		filter?: LinearProjectLabelFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'projectLabels.restore': {
 		/** The identifier of the label to restore. */
@@ -2744,7 +2744,7 @@ export type LinearOperationInputs = {
 		/** A partial label object to update. */
 		input: LinearProjectLabelUpdateInput;
 		/** Whether to replace all team-specific labels with the same name with this updated workspace label (default: false). */
-		replaceTeamLabels?: boolean;
+		replaceTeamLabels?: boolean | null;
 	};
 	'projectMilestones.create': {
 		/** The project milestone to create. */
@@ -2760,19 +2760,19 @@ export type LinearOperationInputs = {
 	};
 	'projectMilestones.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned project milestones. */
-		filter?: LinearProjectMilestoneFilterInput;
+		filter?: LinearProjectMilestoneFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'projectMilestones.move': {
 		/** The identifier of the project milestone to move. */
@@ -2800,17 +2800,17 @@ export type LinearOperationInputs = {
 	};
 	'projectRelations.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'projectRelations.update': {
 		/** The identifier of the project relation to update. */
@@ -2832,17 +2832,17 @@ export type LinearOperationInputs = {
 	};
 	'projectStatuses.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'projectStatuses.unarchive': {
 		/** The identifier of the project status to unarchive. */
@@ -2866,23 +2866,23 @@ export type LinearOperationInputs = {
 		/** The identifier of the project update to retrieve. */
 		id: string;
 		/** The id or URL slug of the project containing the update. When provided, the update is resolved by id or URL slug within that project. */
-		projectId?: string;
+		projectId?: string | null;
 	};
 	'projectUpdates.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned project updates. */
-		filter?: LinearProjectUpdateFilterInput;
+		filter?: LinearProjectUpdateFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'projectUpdates.unarchive': {
 		/** The identifier of the project update to unarchive. */
@@ -2904,7 +2904,7 @@ export type LinearOperationInputs = {
 		/** The identifier of the project to remind about. */
 		projectId: string;
 		/** The user identifier to whom the notification will be sent. By default, it is set to the project lead. */
-		userId?: string;
+		userId?: string | null;
 	};
 	'projects.externalSyncDisable': {
 		/** The ID of the project to disable external sync for. */
@@ -2916,7 +2916,7 @@ export type LinearOperationInputs = {
 		/** Text describing the projects to match. */
 		prompt: string;
 		/** [Internal] The ID of the team if filtering a team view. */
-		teamId?: string;
+		teamId?: string | null;
 	};
 	'projects.removeLabel': {
 		/** The identifier of the project to remove the label from. */
@@ -2926,21 +2926,21 @@ export type LinearOperationInputs = {
 	};
 	'projects.search': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** Include comment text when searching issues. Defaults to false; ignored for project and document searches. */
-		includeComments?: boolean;
+		includeComments?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** UUID of a team to restrict results to. Omit or pass null to search all accessible teams. */
-		teamId?: string;
+		teamId?: string | null;
 		/** The text to search for, from 1 to 1024 characters. You can use keywords or a natural-language description; search combines text matching with relevance by meaning. */
 		term: string;
 	};
@@ -2971,19 +2971,19 @@ export type LinearOperationInputs = {
 	};
 	'releaseNotes.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned release notes. */
-		filter?: LinearReleaseNoteFilterInput;
+		filter?: LinearReleaseNoteFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'releaseNotes.update': {
 		/** The identifier of the release note to update. */
@@ -3009,21 +3009,21 @@ export type LinearOperationInputs = {
 	};
 	'releasePipelines.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned release pipelines. */
-		filter?: LinearReleasePipelineFilterInput;
+		filter?: LinearReleasePipelineFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** Sort returned release pipelines. */
-		sort?: Array<LinearReleasePipelineSortInput>;
+		sort?: Array<LinearReleasePipelineSortInput> | null;
 	};
 	'releasePipelines.unarchive': {
 		/** The identifier of the release pipeline to unarchive. */
@@ -3049,19 +3049,19 @@ export type LinearOperationInputs = {
 	};
 	'releaseStages.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned release stages. */
-		filter?: LinearReleaseStageFilterInput;
+		filter?: LinearReleaseStageFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'releaseStages.unarchive': {
 		/** The identifier of the release stage to unarchive. */
@@ -3095,29 +3095,29 @@ export type LinearOperationInputs = {
 	};
 	'releases.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned releases. */
-		filter?: LinearReleaseFilterInput;
+		filter?: LinearReleaseFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 		/** Sort returned releases. */
-		sort?: Array<LinearReleaseSortInput>;
+		sort?: Array<LinearReleaseSortInput> | null;
 	};
 	'releases.search': {
 		/** Filter to apply to the release results. */
-		filter?: LinearReleaseFilterInput;
+		filter?: LinearReleaseFilterInput | null;
 		/** Maximum results. Capped at 50. */
-		first?: number;
+		first?: number | null;
 		/** Search term to match against release name, version, and pipeline name. When omitted, returns releases ordered by stage priority. */
-		term?: string;
+		term?: string | null;
 	};
 	'releases.sync': {
 		/** The release data to sync. */
@@ -3139,15 +3139,15 @@ export type LinearOperationInputs = {
 	};
 	'search.semantic': {
 		/** Filters to apply to the semantic search results of each type. */
-		filters?: LinearSemanticSearchFiltersInput;
+		filters?: LinearSemanticSearchFiltersInput | null;
 		/** Whether to include archived results in the search (default: false). */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The requested number of ranked search results, from 1 to 50; defaults to 50. Exact matches and original issues for matching duplicates can add results beyond this number. */
-		maxResults?: number;
+		maxResults?: number | null;
 		/** A search phrase or natural-language description of what you are looking for, from 1 to 1024 characters. Results combine text matching with relevance by meaning. */
 		query: string;
 		/** The types of results to return (default: all). */
-		types?: Array<LinearSemanticSearchResultType>;
+		types?: Array<LinearSemanticSearchResultType> | null;
 	};
 	'teamKeys.delete': {
 		/** The identifier of the team key to delete. */
@@ -3159,7 +3159,7 @@ export type LinearOperationInputs = {
 	};
 	'teamMemberships.delete': {
 		/** Whether to leave the parent teams. */
-		alsoLeaveParentTeams?: boolean;
+		alsoLeaveParentTeams?: boolean | null;
 		/** The identifier of the team membership to delete. */
 		id: string;
 	};
@@ -3169,17 +3169,17 @@ export type LinearOperationInputs = {
 	};
 	'teamMemberships.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'teamMemberships.update': {
 		/** The identifier of the team membership to update. */
@@ -3189,7 +3189,7 @@ export type LinearOperationInputs = {
 	};
 	'teams.create': {
 		/** The team id to copy settings from, if any. */
-		copySettingsFromTeamId?: string;
+		copySettingsFromTeamId?: string | null;
 		/** The team object to create. */
 		input: LinearTeamCreateInput;
 	};
@@ -3203,19 +3203,19 @@ export type LinearOperationInputs = {
 	};
 	'teams.listAdministrable': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned teams. */
-		filter?: LinearTeamFilterInput;
+		filter?: LinearTeamFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'teams.slaConfigurations': {
 		/** The identifier or key of the team to evaluate SLA rules against. */
@@ -3231,7 +3231,7 @@ export type LinearOperationInputs = {
 		/** A partial team object to update the team with. */
 		input: LinearTeamUpdateInput;
 		/** [INTERNAL] Mapping of existing team entities to those inherited from the parent team */
-		mapping?: LinearInheritanceEntityMappingInput;
+		mapping?: LinearInheritanceEntityMappingInput | null;
 	};
 	'templates.create': {
 		/** The template object to create. */
@@ -3252,11 +3252,11 @@ export type LinearOperationInputs = {
 	};
 	'templates.search': {
 		/** Filter to apply to the template results. */
-		filter?: LinearTemplateFilterInput;
+		filter?: LinearTemplateFilterInput | null;
 		/** Maximum results. Capped at 250. */
-		first?: number;
+		first?: number | null;
 		/** Should archived resources be included (default: false). */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 	};
 	'templates.update': {
 		/** The identifier of the template. */
@@ -3278,17 +3278,17 @@ export type LinearOperationInputs = {
 	};
 	'timeSchedules.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'timeSchedules.refreshIntegrationSchedule': {
 		/** The identifier of the time schedule to refresh. */
@@ -3320,17 +3320,17 @@ export type LinearOperationInputs = {
 	};
 	'triageResponsibilities.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'triageResponsibilities.update': {
 		/** The identifier of the triage responsibility to update. */
@@ -3344,24 +3344,24 @@ export type LinearOperationInputs = {
 	};
 	'usageAlerts.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** Filter returned usage alerts. */
-		filter?: LinearUsageAlertFilterInput;
+		filter?: LinearUsageAlertFilterInput | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'userSettings.get': Record<string, never>;
 	'userSettings.resetFlags': {
 		/** The flags to reset. If not provided all flags will be reset. */
-		flags?: Array<LinearUserFlagType>;
+		flags?: Array<LinearUserFlagType> | null;
 	};
 	'userSettings.update': {
 		/** The identifier of the userSettings to update. */
@@ -3393,7 +3393,7 @@ export type LinearOperationInputs = {
 		/** The external service to disconnect. */
 		service: string;
 		/** The workspace Jira integration whose account mapping to remove. If omitted, removes all Jira mappings without a personal connection. */
-		workspaceIntegrationId?: string;
+		workspaceIntegrationId?: string | null;
 	};
 	'users.listMySessions': Record<string, never>;
 	'users.listSessions': {
@@ -3413,7 +3413,7 @@ export type LinearOperationInputs = {
 	};
 	'users.suspend': {
 		/** [INTERNAL] Whether to bypass SCIM restrictions when suspending. Use with caution — this overrides identity provider management. */
-		forceBypassScimRestrictions?: boolean;
+		forceBypassScimRestrictions?: boolean | null;
 		/** The identifier of the user to suspend. */
 		id: string;
 	};
@@ -3423,7 +3423,7 @@ export type LinearOperationInputs = {
 	};
 	'users.unsuspend': {
 		/** [INTERNAL] Whether to bypass SCIM restrictions when unsuspending. Use with caution — this overrides identity provider management. */
-		forceBypassScimRestrictions?: boolean;
+		forceBypassScimRestrictions?: boolean | null;
 		/** The identifier of the user to unsuspend. */
 		id: string;
 	};
@@ -3465,17 +3465,17 @@ export type LinearOperationInputs = {
 	};
 	'webhooks.list': {
 		/** Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. */
-		after?: string;
+		after?: string | null;
 		/** Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. */
-		before?: string;
+		before?: string | null;
 		/** The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. */
-		first?: number;
+		first?: number | null;
 		/** Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. */
-		includeArchived?: boolean;
+		includeArchived?: boolean | null;
 		/** The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. */
-		last?: number;
+		last?: number | null;
 		/** Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. */
-		orderBy?: LinearPaginationOrderBy;
+		orderBy?: LinearPaginationOrderBy | null;
 	};
 	'webhooks.rotateSecret': {
 		/** The identifier of the Webhook to rotate the secret for. */

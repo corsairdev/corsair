@@ -1,7 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeLinearRequest } from '../client';
+import { makeLinearGraphQLRequest } from '../graphql-client';
 import type { LinearContext, LinearEndpoints } from '../index';
-import type { LinearEndpointInputs, LinearEndpointOutputs } from './types';
+import type { LinearEndpointInputs } from './types';
 
 import {
 	LinearEndpointInputSchemas as inputs,
@@ -42,14 +42,17 @@ async function listPlanningResource<T>(
    nodes { ${fields} } ${pageInfo}
   }
  }`;
-	const { result } = await makeLinearRequest<{
-		// A generic request type cannot validate the remote payload.
-		result: unknown;
-	}>(query, ctx.key, {
-		first: input.first ?? 50,
-		after: input.after,
-		includeArchived: input.includeArchived,
-		filter: input.teamId ? { team: { id: { eq: input.teamId } } } : undefined,
+	// HTTP errors stay core's ApiError (status and Retry-After intact, request
+	// data stripped); GraphQL errors become LinearGraphQLError with a status.
+	const { result } = await makeLinearGraphQLRequest(ctx.key, {
+		query,
+		field: 'result',
+		variables: {
+			first: input.first ?? 50,
+			after: input.after,
+			includeArchived: input.includeArchived,
+			filter: input.teamId ? { team: { id: { eq: input.teamId } } } : undefined,
+		},
 	});
 	const output = outputSchema.parse(result);
 	await logEventFromContext(
@@ -90,15 +93,19 @@ export const issueRelationsList: LinearEndpoints['issueRelationsList'] = async (
    nodes { ${relation} } ${pageInfo}
   } }
  }`;
-	const data = await makeLinearRequest<{
-		issue: { links: LinearEndpointOutputs['issueRelationsList'] };
-	}>(query, ctx.key, {
-		id: input.issueId,
-		first: input.first ?? 50,
-		after: input.after,
-		includeArchived: input.includeArchived,
+	const data = await makeLinearGraphQLRequest(ctx.key, {
+		query,
+		field: 'issue',
+		variables: {
+			id: input.issueId,
+			first: input.first ?? 50,
+			after: input.after,
+			includeArchived: input.includeArchived,
+		},
 	});
-	const output = outputs.issueRelationsList.parse(data.issue.links);
+	// The schema parse below checks the shape; `links` is the aliased connection.
+	const issue = data.issue as { links?: unknown } | null | undefined;
+	const output = outputs.issueRelationsList.parse(issue?.links);
 	await logEventFromContext(
 		ctx,
 		'linear.issueRelations.list',
@@ -114,9 +121,11 @@ export const issueRelationsCreate: LinearEndpoints['issueRelationsCreate'] =
 		const query = `mutation CreateRelation($input: IssueRelationCreateInput!) {
   issueRelationCreate(input: $input) { success issueRelation { ${relation} } }
  }`;
-		const data = await makeLinearRequest<{
-			issueRelationCreate: LinearEndpointOutputs['issueRelationsCreate'];
-		}>(query, ctx.key, { input });
+		const data = await makeLinearGraphQLRequest(ctx.key, {
+			query,
+			field: 'issueRelationCreate',
+			variables: { input },
+		});
 		const output = outputs.issueRelationsCreate.parse(data.issueRelationCreate);
 		await logEventFromContext(
 			ctx,

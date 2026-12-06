@@ -2,7 +2,9 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import {
 	LinearGraphQLError,
+	linearSentStrings,
 	makeLinearGraphQLRequest,
+	scrubLinearMessage,
 } from '../graphql-client';
 import type { LinearContext } from '../index';
 import type {
@@ -59,6 +61,44 @@ export function describeIssues(
 }
 
 /**
+ * A mutation payload that didn't report `success: true`. Linear reports most
+ * failures as GraphQL errors; a payload that comes back unsuccessful (or
+ * without `success`) didn't do the change either, and a write is never
+ * reported done without Linear saying so. Some payloads explain why in
+ * `error` (a GitLab connection test): that text is kept, scrubbed of every
+ * value sent.
+ */
+function payloadFailure(
+	field: string,
+	// `unknown` because the payload is unparsed provider JSON.
+	result: unknown,
+	// `unknown` because the variables differ per operation.
+	variables: Record<string, unknown>,
+	key: string,
+): LinearGraphQLError {
+	const record =
+		typeof result === 'object' && result !== null
+			? (result as { success?: unknown; error?: unknown })
+			: {};
+	if (record.success !== false) {
+		return new LinearGraphQLError(
+			502,
+			[`${field} answered without success: true`],
+			[],
+		);
+	}
+	const reason =
+		typeof record.error === 'string' && record.error.length > 0
+			? `: ${scrubLinearMessage(record.error, linearSentStrings(variables, key)).slice(0, 300)}`
+			: '';
+	return new LinearGraphQLError(
+		409,
+		[`${field} reported success: false${reason}`],
+		[],
+	);
+}
+
+/**
  * One endpoint per generated operation. The validated input is the GraphQL
  * variables; the document is fixed per operation, so a caller can't add
  * fields or other operations to it.
@@ -85,19 +125,14 @@ export function createLinearOperation<Id extends LinearOperationId>(
 			variables,
 		});
 		const result = data[operation.field];
-		if (
-			operation.payload &&
-			typeof result === 'object' &&
-			result !== null &&
-			(result as { success?: unknown }).success === false
-		) {
-			// Linear reports most failures as GraphQL errors; a payload that comes
-			// back unsuccessful didn't do the change either.
-			throw new LinearGraphQLError(
-				409,
-				[`${operation.field} reported success: false`],
-				[],
-			);
+		if (operation.payload) {
+			const success =
+				typeof result === 'object' && result !== null
+					? (result as { success?: unknown }).success
+					: undefined;
+			if (success !== true) {
+				throw payloadFailure(operation.field, result, variables, ctx.key);
+			}
 		}
 		// The output schema is built from the selected fields; a body that
 		// doesn't match it is an error, never replaced with a default.

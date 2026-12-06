@@ -94,33 +94,36 @@ const REDACTED = '[REDACTED]';
 /** Sent strings shorter than this are matched as whole words only. */
 const WHOLE_WORD_BELOW = 6;
 
-type SentString = { text: string; wholeWord: boolean };
+export type SentString = { text: string; wholeWord: boolean };
 
-/** Every string in the variables (titles, emails, ids), longest first. */
+/**
+ * Every string in the variables (titles, emails, ids) at any depth, plus the
+ * key, longest first. The variables passed the operation's input schema, so
+ * they are plain JSON without cycles.
+ */
 // `unknown` because a variable is any JSON value.
-function sentStrings(variables: unknown, key: string): SentString[] {
+export function linearSentStrings(
+	variables: unknown,
+	key: string,
+): SentString[] {
 	const found = new Map<string, boolean>();
 	if (key) found.set(key, false);
 	const bare = key.replace(/^Bearer\s+/i, '');
 	if (bare) found.set(bare, false);
 	// `unknown` because a variable is any JSON value.
-	const visit = (value: unknown, depth: number) => {
-		if (depth > 8 || value === null || value === undefined) return;
+	const stack: unknown[] = [variables];
+	while (stack.length > 0) {
+		const value = stack.pop();
 		if (typeof value === 'string') {
 			if (value.length >= 2 && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
-			return;
+		} else if (Array.isArray(value)) {
+			stack.push(...value);
+		} else if (typeof value === 'object' && value !== null) {
+			stack.push(...Object.values(value));
 		}
-		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1);
-			return;
-		}
-		if (typeof value === 'object') {
-			for (const inner of Object.values(value)) visit(inner, depth + 1);
-		}
-	};
-	visit(variables, 0);
+	}
 	for (const [text, wholeWord] of [...found]) {
 		// A value with quotes or newlines comes back JSON-escaped in a message.
 		const escaped = JSON.stringify(text).slice(1, -1);
@@ -197,7 +200,7 @@ export function withoutLinearRequestData(
 	const text =
 		messages.join('; ') ||
 		(typeof error.body === 'string' && !error.body.trim().startsWith('<')
-			? scrubLinearMessage(error.body.trim().slice(0, 300), sent)
+			? scrubLinearMessage(error.body.trim(), sent).slice(0, 300)
 			: '') ||
 		error.statusText ||
 		'request failed';
@@ -258,7 +261,7 @@ export async function makeLinearGraphQLRequest(
 		body: { query: call.query, variables: call.variables },
 		mediaType: 'application/json',
 	};
-	const sent = sentStrings(call.variables, key);
+	const sent = linearSentStrings(call.variables, key);
 	// `unknown` because the body is untrusted JSON until checked below.
 	let body: unknown;
 	try {
