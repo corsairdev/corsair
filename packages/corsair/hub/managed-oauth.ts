@@ -79,8 +79,13 @@ const PROVIDER_FIELD_MAX = 2048;
  * string under the same name, so the plugin reads it like any other key.
  */
 export async function storeProviderAccountFields(
+	// unknown: the key manager's setters are generated per declared field
+	// (set_<field>), so its static type can't name them; each one is looked up
+	// and checked at run time with getCallableProperty.
 	accountKm: unknown,
 	fields: readonly string[],
+	// unknown: a provider's token answer is untyped JSON; a value is used only
+	// after it is checked to be a string.
 	providerData: Record<string, unknown> | undefined,
 ): Promise<string[]> {
 	if (!providerData) return [];

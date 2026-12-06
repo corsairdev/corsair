@@ -30,7 +30,8 @@ import {
 
 const KEK = 'test-kek-provider-fields';
 
-// Stand-ins with only what delivery reads.
+// Stand-ins with only what delivery reads. unknown: a full CorsairPlugin needs
+// endpoints and schemas these tests never touch, so the casts go through unknown.
 const zohoLike = {
 	id: 'zoholike',
 	options: { authType: 'managed' as const },
@@ -52,11 +53,15 @@ function setup() {
 		plugins: [zohoLike, salesforceLike],
 		database: env.db,
 		kek: KEK,
+		// any: the stand-in plugins aren't full CorsairPlugins, so the options
+		// can't satisfy createCorsair's generic plugin types.
 	} as any);
 	return { env, corsair };
 }
 
 function keys(
+	// unknown: the instance's type depends on the stand-in plugins' generics;
+	// getCorsairInternal reads it the same way at run time.
 	corsair: unknown,
 	plugin: string,
 	authType: 'managed' | 'oauth_2',
