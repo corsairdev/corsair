@@ -369,6 +369,7 @@ export const BaseProviders = [
 	'gorgias',
 	'gosquared',
 	'grafana',
+	'granola',
 	'griptape',
 	'grist',
 	'groqcloud',
@@ -1238,6 +1239,7 @@ export const ProviderDisplayNames = {
 	gorgias: 'Gorgias',
 	gosquared: 'GoSquared',
 	grafana: 'Grafana',
+	granola: 'Granola',
 	griptape: 'Griptape',
 	grist: 'Grist',
 	groqcloud: 'GroqCloud',
@@ -2114,6 +2116,7 @@ export type AllProviders =
 	| 'gorgias'
 	| 'gosquared'
 	| 'grafana'
+	| 'granola'
 	| 'griptape'
 	| 'grist'
 	| 'groqcloud'
