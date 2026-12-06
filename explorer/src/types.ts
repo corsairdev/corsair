@@ -116,6 +116,27 @@ export type PluginEntry = PluginSummary & {
 	api: DocsApiEndpoint[];
 	webhooks: DocsWebhook[];
 	db: DocsDbEntity[];
+	/** What the plugin runs through one generic action (anyapi's SKUs, fal's models), when it keeps a catalog. */
+	catalog?: PluginOwnCatalog;
+};
+
+/**
+ * A plugin's own catalog: the things one of its actions runs by id. Copied
+ * from `packages/<id>/catalog.json` (scripts/plugin-catalogs.mjs).
+ */
+export type PluginOwnCatalog = {
+	/** The action that runs an entry, e.g. `apis.run`; an entry may name another. */
+	via: string;
+	/** How an agent calls one, in a sentence. */
+	hint: string;
+	/** When the entries were last listed from the provider. */
+	refreshedAt?: string;
+	entries: {
+		/** The arguments that pick the entry, e.g. `{ sku: 'instagram.reel_transcript' }`. */
+		args: Record<string, string>;
+		description: string;
+		via?: string;
+	}[];
 };
 
 /** Lightweight row used by {@link PluginCatalogIndex.search}. */
