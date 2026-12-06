@@ -1,0 +1,104 @@
+---
+title: "Cohere API reference"
+sidebarTitle: "API"
+description: "API reference for the Cohere plugin in Corsair: every `cohere.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Embed
+
+### create
+
+`embed.create`
+
+Embed texts and return float vectors
+
+**Risk:** `read`
+
+```ts
+await corsair.cohere.api.embed.create({
+	model: 'embed-v4.0',
+	input_type: 'search_query',
+	texts: ['hello'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Embedding model id |
+| `input_type` | `search_document \| search_query \| classification \| clustering \| image` | Yes | How the text will be used |
+| `texts` | `string[]` | Yes | Texts to embed |
+| `output_dimension` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `tokens` | `number` | No | Input tokens Cohere billed |
+| `embeddings` | `number[][]` | Yes | — |
+
+
+
+---
+
+## Rerank
+
+### create
+
+`rerank.create`
+
+Score documents against a query and return the order
+
+**Risk:** `read`
+
+```ts
+await corsair.cohere.api.rerank.create({
+	model: 'rerank-v3.5',
+	query: 'capital of france',
+	documents: ['Paris is the capital of France.', 'Lyon is a city in France.'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Rerank model id |
+| `query` | `string` | Yes | — |
+| `documents` | `string[]` | Yes | — |
+| `top_n` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `tokens` | `number` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  index: number,
+  score: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
