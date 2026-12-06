@@ -152,6 +152,21 @@ export async function resolveZohoInventoryApiDomain(ctx: {
 }
 
 /**
+ * The data center calls go to: the one `resolveZohoInventoryApiDomain` names,
+ * else `region`, else US (undefined). Token refreshes use it too.
+ */
+export async function resolveZohoInventoryRegion(ctx: {
+	options: { apiDomain?: string; key?: string; region?: ZohoInventoryRegion };
+	keys?: ZohoApiDomainKeys;
+}): Promise<ZohoInventoryRegion | undefined> {
+	const apiDomain = await resolveZohoInventoryApiDomain(ctx);
+	const fromDomain = apiDomain
+		? zohoInventoryRegionFromApiDomain(apiDomain)
+		: undefined;
+	return fromDomain ?? ctx.options.region;
+}
+
+/**
  * The API base: the data center `apiDomain` names when it names one, else
  * `region`, else US. Always www.zohoapis.<tld>, whatever host `apiDomain` has.
  */

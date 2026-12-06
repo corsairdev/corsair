@@ -13,7 +13,11 @@ import type {
 import { getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoCrmRegion } from './client';
-import { zohocrmOAuthAuthUrl, zohocrmOAuthTokenUrl } from './client';
+import {
+	resolveZohoCrmRegion,
+	zohocrmOAuthAuthUrl,
+	zohocrmOAuthTokenUrl,
+} from './client';
 import {
 	zohocrmEndpointMeta as generatedEndpointMeta,
 	zohocrmEndpointSchemas,
@@ -215,7 +219,8 @@ export function zohocrm<const T extends ZohoCrmPluginOptions>(
 			// The connected account's token, refreshed at the region's accounts host.
 			return getOAuthAccessToken(ctx, {
 				plugin: 'zohocrm',
-				tokenUrl: zohocrmOAuthTokenUrl(ctx.options.region),
+				// Refresh at the accounts host of the data center the calls go to.
+				tokenUrl: zohocrmOAuthTokenUrl(await resolveZohoCrmRegion(ctx)),
 				tokenAuthMethod: 'body',
 			});
 		},

@@ -17,7 +17,11 @@ import type {
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoInvoiceRegion } from './client';
-import { zohoInvoiceOAuthAuthUrl, zohoInvoiceOAuthTokenUrl } from './client';
+import {
+	resolveZohoInvoiceRegion,
+	zohoInvoiceOAuthAuthUrl,
+	zohoInvoiceOAuthTokenUrl,
+} from './client';
 import {
 	Customers,
 	Estimates,
@@ -564,7 +568,10 @@ export function zohoinvoice<const T extends ZohoInvoicePluginOptions>(
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'zohoinvoice',
-					tokenUrl: zohoInvoiceOAuthTokenUrl(ctx.options.region),
+					// Refresh at the accounts host of the data center the calls go to.
+					tokenUrl: zohoInvoiceOAuthTokenUrl(
+						await resolveZohoInvoiceRegion(ctx),
+					),
 					tokenAuthMethod: 'body',
 				});
 			}

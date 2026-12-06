@@ -16,6 +16,7 @@ import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoDeskRegion } from './client';
 import {
+	resolveZohoDeskCallRegion,
 	resolveZohoDeskRegion,
 	zohoDeskOAuthAuthUrl,
 	zohoDeskOAuthTokenUrl,
@@ -314,7 +315,8 @@ export function zohodesk<const T extends ZohoDeskPluginOptions>(
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'zohodesk',
-					tokenUrl: zohoDeskOAuthTokenUrl(region),
+					// Refresh at the accounts host of the data center the calls go to.
+					tokenUrl: zohoDeskOAuthTokenUrl(await resolveZohoDeskCallRegion(ctx)),
 					tokenAuthMethod: 'body',
 				});
 			}

@@ -228,3 +228,52 @@ describe('zohomail data center from the stored api_domain', () => {
 		expect(getApiDomain).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe('zohomail oauth_2 refresh with the client secret held locally', () => {
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
+
+	it.each([
+		['https://www.zohoapis.eu', 'https://accounts.zoho.eu/oauth/v2/token'],
+		['https://api.zoho.eu', 'https://accounts.zoho.eu/oauth/v2/token'],
+		['https://www.zohoapis.ca', 'https://accounts.zohocloud.ca/oauth/v2/token'],
+		[null, 'https://accounts.zoho.com/oauth/v2/token'],
+	])('refreshes a token stored with %s at %s', async (apiDomain, tokenUrl) => {
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(
+				new Response(
+					JSON.stringify({ access_token: 'fresh-token', expires_in: 3600 }),
+					{ status: 200, headers: { 'content-type': 'application/json' } },
+				),
+			);
+		const plugin = zohomail();
+		type Ctx = Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
+		const ctx = {
+			authType: 'oauth_2',
+			options: {},
+			tenantId: 'tenant-1',
+			keys: {
+				get_integration_credentials: async () => ({
+					client_id: 'id',
+					client_secret: 'secret',
+				}),
+				get_access_token: async () => 'old-token',
+				get_expires_at: async () => '1',
+				get_refresh_token: async () => 'refresh',
+				get_api_domain: async () => apiDomain,
+				set_access_token: async () => undefined,
+				set_expires_at: async () => undefined,
+				set_refresh_token: async () => undefined,
+				set_scope: async () => undefined,
+			},
+			// Safe: the oauth_2 branch reads only these fields; the real context
+			// type also carries key managers this case leaves out.
+		} as unknown as Ctx;
+		await expect(plugin.keyBuilder!(ctx, 'endpoint')).resolves.toBe(
+			'fresh-token',
+		);
+		expect(String(fetchMock.mock.calls[0]?.[0])).toBe(tokenUrl);
+	});
+});

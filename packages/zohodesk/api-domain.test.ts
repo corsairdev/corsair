@@ -31,14 +31,61 @@ type ManagedKeyContext = {
 	_refreshAuth?: () => Promise<string>;
 };
 
+/** What the oauth_2 key builder reads to refresh an expired token locally. */
+type OAuthKeyContext = {
+	authType: 'oauth_2';
+	options: object;
+	tenantId: string;
+	keys: {
+		get_integration_credentials: () => Promise<{
+			client_id: string;
+			client_secret: string;
+		}>;
+		get_access_token: () => Promise<string>;
+		get_expires_at: () => Promise<string>;
+		get_refresh_token: () => Promise<string>;
+		get_api_domain: () => Promise<string | null>;
+		set_access_token: (value: string) => Promise<void>;
+		set_expires_at: (value: string) => Promise<void>;
+		set_refresh_token: (value: string) => Promise<void>;
+		set_scope: (value: string) => Promise<void>;
+	};
+};
+
+/** An oauth_2 account with the client secret held locally and an expired token. */
+function expiredOAuthContext(
+	apiDomain: string | null,
+	options: object = {},
+): OAuthKeyContext {
+	return {
+		authType: 'oauth_2',
+		options,
+		tenantId: 'tenant-1',
+		keys: {
+			get_integration_credentials: async () => ({
+				client_id: 'id',
+				client_secret: 'secret',
+			}),
+			get_access_token: async () => 'old-token',
+			get_expires_at: async () => '1',
+			get_refresh_token: async () => 'refresh',
+			get_api_domain: async () => apiDomain,
+			set_access_token: async () => undefined,
+			set_expires_at: async () => undefined,
+			set_refresh_token: async () => undefined,
+			set_scope: async () => undefined,
+		},
+	};
+}
+
 type KeyBuilder = (
-	ctx: ManagedKeyContext,
+	ctx: ManagedKeyContext | OAuthKeyContext,
 	source: 'endpoint' | 'webhook',
 ) => Promise<string>;
 
 function keyBuilderOf(plugin: ReturnType<typeof zohodesk>): KeyBuilder {
-	// Safe: the managed branch reads only ManagedKeyContext's fields; the real
-	// context type also needs oauth_2 key managers these cases leave out.
+	// Safe: each branch reads only the fields its test context type lists; the
+	// real context type also carries key managers these cases leave out.
 	return plugin.keyBuilder as unknown as KeyBuilder;
 }
 
@@ -304,5 +351,27 @@ describe('zohodesk data center from the stored api_domain', () => {
 			'https://desk.zoho.in/api/v1/agents/count',
 		]);
 		expect(getApiDomain).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('zohodesk oauth_2 refresh with the client secret held locally', () => {
+	it.each([
+		['https://www.zohoapis.eu', 'https://accounts.zoho.eu/oauth/v2/token'],
+		['https://api.zoho.eu', 'https://accounts.zoho.eu/oauth/v2/token'],
+		['https://www.zohoapis.ca', 'https://accounts.zohocloud.ca/oauth/v2/token'],
+		[null, 'https://accounts.zoho.com/oauth/v2/token'],
+	])('refreshes a token stored with %s at %s', async (apiDomain, tokenUrl) => {
+		const fetchMock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(
+				new Response(
+					JSON.stringify({ access_token: 'fresh-token', expires_in: 3600 }),
+					{ status: 200, headers: { 'content-type': 'application/json' } },
+				),
+			);
+		await expect(
+			keyBuilderOf(zohodesk())(expiredOAuthContext(apiDomain), 'endpoint'),
+		).resolves.toBe('fresh-token');
+		expect(String(fetchMock.mock.calls[0]?.[0])).toBe(tokenUrl);
 	});
 });

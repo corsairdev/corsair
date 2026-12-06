@@ -15,6 +15,7 @@ import { getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoInventoryRegion } from './client';
 import {
+	resolveZohoInventoryRegion,
 	zohoInventoryOAuthAuthUrl,
 	zohoInventoryOAuthTokenUrl,
 } from './client';
@@ -393,7 +394,10 @@ export function zohoinventory<const T extends ZohoInventoryPluginOptions>(
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'zohoinventory',
-					tokenUrl: zohoInventoryOAuthTokenUrl(ctx.options.region),
+					// Refresh at the accounts host of the data center the calls go to.
+					tokenUrl: zohoInventoryOAuthTokenUrl(
+						await resolveZohoInventoryRegion(ctx),
+					),
 					tokenAuthMethod: 'body',
 				});
 			}

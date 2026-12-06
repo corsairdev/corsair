@@ -435,7 +435,8 @@ async function forceTokenRefresh(
 	};
 	await getOAuthAccessToken(access, {
 		plugin: 'zohodesk',
-		tokenUrl: zohoDeskOAuthTokenUrl(ctx.options.region),
+		// Refresh at the accounts host of the data center the calls go to.
+		tokenUrl: zohoDeskOAuthTokenUrl(await resolveZohoDeskCallRegion(ctx)),
 		tokenAuthMethod: 'body',
 	});
 	return access._refreshAuth?.();

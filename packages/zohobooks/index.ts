@@ -15,7 +15,11 @@ import type {
 } from 'corsair/core';
 import { getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
-import { zohoBooksOAuthAuthUrl, zohoBooksOAuthTokenUrl } from './client';
+import {
+	resolveZohoBooksRegion,
+	zohoBooksOAuthAuthUrl,
+	zohoBooksOAuthTokenUrl,
+} from './client';
 import type { ZohoBooksEndpointKeyTree } from './endpoints/generated';
 import {
 	zohoBooksEndpointMeta,
@@ -155,7 +159,8 @@ export function zohobooks<const T extends ZohoBooksPluginOptions>(
 			}
 			return getOAuthAccessToken(ctx, {
 				plugin: 'zohobooks',
-				tokenUrl: zohoBooksOAuthTokenUrl(ctx.options.region),
+				// Refresh at the accounts host of the data center the calls go to.
+				tokenUrl: zohoBooksOAuthTokenUrl(await resolveZohoBooksRegion(ctx)),
 				tokenAuthMethod: 'body',
 			});
 		},
