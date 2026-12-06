@@ -6,9 +6,15 @@ description: "Application monitoring for error tracking, performance tracing, an
 
 Use **Sentry** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
+The plugin covers Sentry's public API: 295 operations. The first 29 (organizations, projects, teams, issues, events, releases, deploys, ownership, alert workflows) take and return camelCase fields, and most keep their results in the plugin's tables. The other 266 are generated from [Sentry's OpenAPI schema](https://github.com/getsentry/sentry-api-schema) and take Sentry's own field names, as in Sentry's docs: `issues.listEvents({ organization_id_or_slug, issue_id, full: true })`. They cover members, dashboards, monitors, alert workflows and detectors, replays, traces, stats, client keys, integrations, SCIM and the rest.
+
+A generated call that takes a `cursor` returns a list as `{ items, nextCursor, hasMore }`, read from Sentry's Link header; pass `nextCursor` back as `cursor` for the next page. A list field in the query (`environment`, `project`, `field`) takes one value or several. With `download` set, release files and event attachments come back as files. Errors carry Sentry's reason and HTTP status: `Sentry request failed (HTTP 403): You do not have permission to perform this action.`
+
+Each operation's description lists the token scopes that can call it. The OAuth sign-in asks only for the scopes the first 29 operations use, so the generated members, SCIM, issue view, integration delete and Sentry app delete calls need an auth token with `member:*` or `org:admin`. SCIM needs a Business plan with SCIM turned on.
+
 **What you get:**
 
-- 29 typed API operations
+- 295 typed API operations
 - 7 synced entities (`comments`, `events`, `issues`, `organizations`, `projects`, `releases`, and 1 more) for fast `.search()` / `.list()`
 - 9 incoming webhook event types
 
@@ -77,6 +83,36 @@ sentry()
 More: [API Key](/concepts/api-key)
 
 </Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Sentry** — your tenants connect through Hub when they sign in.
+
+Provider walkthrough: [Get Credentials](/plugins/sentry/get-credentials).
+
+```ts
+sentry({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Sentry OAuth app.
+
+Provider walkthrough: [Get Credentials](/plugins/sentry/get-credentials).
+
+```ts
+sentry({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
 </Tabs>
 
 </Step>
@@ -98,19 +134,19 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`events.get`**
+**List an issue's events**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sentry.api.events.get({});
+await tenant.sentry.api.issues.listEvents({ organization_id_or_slug: 'my-org', issue_id: '1234567890', full: true });
 ```
 
 
-**`issues.delete`**
+**Record a deploy for a release**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sentry.api.issues.delete({});
+await tenant.sentry.api.deploys.create({ organization_id_or_slug: 'my-org', version: 'web@1.4.0', environment: 'production' });
 ```
 
 

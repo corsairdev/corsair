@@ -11,6 +11,7 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
@@ -23,6 +24,11 @@ import {
 	Releases,
 	Teams,
 } from './endpoints';
+import {
+	sentryGeneratedEndpointMeta,
+	sentryGeneratedEndpointSchemas,
+	sentryGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import * as Triage from './endpoints/triage';
 import {
 	SentryEndpointInputSchemas,
@@ -142,7 +148,7 @@ export type SentryWebhooks = {
 
 export type SentryBoundWebhooks = BindWebhooks<SentryWebhooks>;
 
-const sentryEndpointsNested = {
+const sentryLegacyEndpointsNested = {
 	deploys: { list: Triage.deploysList },
 	ownership: { get: Triage.ownershipGet },
 	alertWorkflows: {
@@ -188,6 +194,24 @@ const sentryEndpointsNested = {
 	},
 } as const;
 
+// Every other route of Sentry's public API, generated from its OpenAPI schema
+// (endpoints/generated). These take and return Sentry's own field names. A
+// route the hand-written operations cover is not generated again.
+const generated = sentryGeneratedEndpointsNested;
+const legacy = sentryLegacyEndpointsNested;
+const sentryEndpointsNested = {
+	...generated,
+	...legacy,
+	alertWorkflows: { ...generated.alertWorkflows, ...legacy.alertWorkflows },
+	deploys: { ...generated.deploys, ...legacy.deploys },
+	events: { ...generated.events, ...legacy.events },
+	issues: { ...generated.issues, ...legacy.issues },
+	ownership: { ...generated.ownership, ...legacy.ownership },
+	projects: { ...generated.projects, ...legacy.projects },
+	releases: { ...generated.releases, ...legacy.releases },
+	teams: { ...generated.teams, ...legacy.teams },
+} as const;
+
 const sentryWebhooksNested = {
 	issues: {
 		created: IssueWebhooks.created,
@@ -208,7 +232,7 @@ const sentryWebhooksNested = {
 	},
 } as const;
 
-export const sentryEndpointSchemas = {
+const sentryLegacyEndpointSchemas = {
 	'deploys.list': {
 		input: SentryEndpointInputSchemas.deploysList,
 		output: SentryEndpointOutputSchemas.deploysList,
@@ -327,6 +351,11 @@ export const sentryEndpointSchemas = {
 	},
 } as const;
 
+export const sentryEndpointSchemas = {
+	...sentryGeneratedEndpointSchemas,
+	...sentryLegacyEndpointSchemas,
+} satisfies RequiredPluginEndpointSchemas<typeof sentryEndpointsNested>;
+
 const sentryWebhookSchemas = {
 	'issues.created': {
 		description: 'A new issue was created in Sentry',
@@ -377,7 +406,7 @@ const sentryWebhookSchemas = {
 
 const defaultAuthType = 'api_key' as const;
 
-const sentryEndpointMeta = {
+const sentryLegacyEndpointMeta = {
 	'deploys.list': {
 		riskLevel: 'read',
 		description:
@@ -499,6 +528,11 @@ const sentryEndpointMeta = {
 		irreversible: true,
 		description: 'Delete a team',
 	},
+} satisfies RequiredPluginEndpointMeta<typeof sentryLegacyEndpointsNested>;
+
+const sentryEndpointMeta = {
+	...sentryGeneratedEndpointMeta,
+	...sentryLegacyEndpointMeta,
 } satisfies RequiredPluginEndpointMeta<typeof sentryEndpointsNested>;
 
 export const sentryAuthConfig = {
@@ -515,13 +549,16 @@ export const sentryAuthConfig = {
 
 const SENTRY_OAUTH_TOKEN_URL = 'https://sentry.io/oauth/token/';
 
-// Each operation's scope, read from the scope maps in Sentry's API: org:write
-// (organizations.create/update), project:admin (projects.delete),
-// project:releases (releases.*), team:admin (teams.delete) and event:admin
-// (issues.delete). The read and write scopes stay listed next to the admin
-// ones because a token only gets the scopes that the signed-in user's role
-// also has: a Member's role has project:read but not project:admin.
-// org:admin, member:* and alerts:* are not requested: no operation uses them.
+// Each hand-written operation's scope, read from the scope maps in Sentry's
+// API: org:write (organizations.create/update), project:admin
+// (projects.delete), project:releases (releases.*), team:admin (teams.delete)
+// and event:admin (issues.delete). The read and write scopes stay listed next
+// to the admin ones because a token only gets the scopes that the signed-in
+// user's role also has: a Member's role has project:read but not
+// project:admin. org:admin, member:* and alerts:* are not requested. Without
+// them a signed-in token gets a 403 from the generated members.*, scim.*,
+// issueViews.*, integrations.delete, codeMappings.delete and sentryApps.delete
+// calls; an auth token with those scopes can call them.
 const SENTRY_OAUTH_SCOPES = [
 	'org:read',
 	'org:write',
@@ -674,6 +711,11 @@ export type {
 // Endpoint Type Exports
 // ─────────────────────────────────────────────────────────────────────────────
 
+export type {
+	SentryOperationId,
+	SentryOperationInputs,
+	SentryOperationOutputs,
+} from './endpoints/generated/operation-types';
 export type {
 	SentryEndpointInputs,
 	SentryEndpointOutputs,

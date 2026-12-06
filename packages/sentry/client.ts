@@ -88,6 +88,17 @@ export async function makeSentryRequest<T>(
 	}
 }
 
+/** The cursor of the next page in Sentry's Link header, or null on the last page. */
+export function nextCursorFrom(link: string | null): string | null {
+	const next = link
+		?.split(/,\s*(?=<)/)
+		.find(
+			(part) =>
+				/;\s*rel="next"/i.test(part) && /;\s*results="true"/i.test(part),
+		);
+	return next?.match(/;\s*cursor="([^"]+)"/i)?.[1] ?? null;
+}
+
 // corsair/http returns either a header or the body. For these two lists we need
 // both from the same response, because the cursor describes that exact page.
 export async function getSentryPage(
@@ -129,16 +140,171 @@ export async function getSentryPage(
 				retryAfter,
 			);
 		}
-		const next = response.headers
-			.get('link')
-			?.split(/,\s*(?=<)/)
-			.find(
-				(link) =>
-					/;\s*rel="next"/i.test(link) && /;\s*results="true"/i.test(link),
-			);
-		const nextCursor = next?.match(/;\s*cursor="([^"]+)"/i)?.[1] ?? null;
+		const nextCursor = nextCursorFrom(response.headers.get('link'));
 		// Deploys and workflows have different wire shapes. Their endpoint schemas validate this JSON.
 		const items: unknown = await response.json();
 		return { items, nextCursor, hasMore: nextCursor !== null };
+	}
+}
+
+export type SentryApiRequest = {
+	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+	/** The route with its path values filled in and encoded, starting with `/`. */
+	path: string;
+	query?: Record<string, unknown>;
+	/** A JSON body. */
+	json?: unknown;
+	/** A multipart body. */
+	form?: FormData;
+	/** Send the key. Off only for routes Sentry serves without one. */
+	auth?: boolean;
+};
+
+export type SentryApiResponse = {
+	status: number;
+	/** The parsed JSON, the text of a text body, or undefined for no body. */
+	data: unknown;
+	/** A body that is neither JSON nor text: a downloaded file. */
+	file?: { bytes: Uint8Array; contentType: string | null; filename?: string };
+	nextCursor: string | null;
+};
+
+const ERROR_REASON_LIMIT = 300;
+
+function queryValue(value: unknown): string {
+	return typeof value === 'object' && value !== null
+		? JSON.stringify(value)
+		: String(value);
+}
+
+/**
+ * Sentry answers errors as `{ detail }` (a string, or `{ message, code }`) or,
+ * for a rejected body, as `{ field: [messages] }`. The reason goes into the
+ * error message; the key is cut out if Sentry ever quotes it back.
+ */
+function errorReason(text: string, apiKey: string): string | undefined {
+	let reason: string | undefined;
+	try {
+		const body: unknown = JSON.parse(text);
+		if (body && typeof body === 'object' && !Array.isArray(body)) {
+			const record = body as Record<string, unknown>;
+			const detail = record.detail;
+			if (typeof detail === 'string') reason = detail;
+			else if (detail && typeof detail === 'object') {
+				const message = (detail as Record<string, unknown>).message;
+				if (typeof message === 'string') reason = message;
+			}
+			if (!reason) {
+				reason = Object.entries(record)
+					.slice(0, 3)
+					.map(([field, value]) => {
+						const first = Array.isArray(value) ? value[0] : value;
+						return `${field}: ${typeof first === 'string' ? first : JSON.stringify(first)}`;
+					})
+					.join('; ');
+			}
+		} else if (Array.isArray(body) && typeof body[0] === 'string') {
+			reason = body[0];
+		}
+	} catch {
+		// Not JSON: an HTML error page or plain text, which is not quoted.
+	}
+	if (!reason) return undefined;
+	if (apiKey) reason = reason.split(apiKey).join('[redacted]');
+	return reason.length > ERROR_REASON_LIMIT
+		? `${reason.slice(0, ERROR_REASON_LIMIT - 3)}...`
+		: reason;
+}
+
+function errorCode(text: string): string | undefined {
+	try {
+		const body = JSON.parse(text) as { detail?: { code?: unknown } };
+		const code = body?.detail?.code;
+		return typeof code === 'string' ? code : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * One call to Sentry's REST API for the generated operations. Unlike
+ * makeSentryRequest it keeps the Link header with the body (for the next
+ * cursor) and returns a downloaded file as bytes.
+ */
+export async function sendSentryApiRequest(
+	apiKey: string,
+	call: SentryApiRequest,
+): Promise<SentryApiResponse> {
+	const url = new URL(`${SENTRY_API_BASE}${call.path}`);
+	for (const [name, value] of Object.entries(call.query ?? {})) {
+		if (value === undefined || value === null) continue;
+		for (const item of Array.isArray(value) ? value : [value])
+			url.searchParams.append(name, queryValue(item));
+	}
+	const headers: Record<string, string> = {};
+	if (call.auth !== false) headers.Authorization = `Bearer ${apiKey}`;
+	let body: string | FormData | undefined;
+	if (call.form) body = call.form;
+	else if (call.json !== undefined) {
+		headers['Content-Type'] = 'application/json';
+		body = JSON.stringify(call.json);
+	}
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(url, {
+			method: call.method,
+			headers,
+			body,
+			signal: AbortSignal.timeout(30000),
+		});
+		if (!response.ok) {
+			const text = await response.text().catch(() => '');
+			const header = response.headers.get('retry-after');
+			const retryAfter =
+				header && /^\d+$/.test(header) ? Number(header) * 1000 : undefined;
+			if (
+				response.status === 429 &&
+				attempt < SENTRY_RATE_LIMIT_CONFIG.maxRetries
+			) {
+				const delay =
+					retryAfter ??
+					SENTRY_RATE_LIMIT_CONFIG.initialRetryDelay *
+						SENTRY_RATE_LIMIT_CONFIG.backoffMultiplier ** attempt;
+				await new Promise((resolve) => setTimeout(resolve, delay));
+				continue;
+			}
+			const reason = errorReason(text, apiKey);
+			throw new SentryAPIError(
+				`Sentry request failed (HTTP ${response.status})${reason ? `: ${reason}` : ''}`,
+				errorCode(text),
+				response.status,
+				retryAfter,
+			);
+		}
+		const nextCursor = nextCursorFrom(response.headers.get('link'));
+		const contentType = response.headers.get('content-type');
+		const bytes = new Uint8Array(await response.arrayBuffer());
+		if (response.status === 204 || bytes.byteLength === 0)
+			return { status: response.status, data: undefined, nextCursor };
+		const type = contentType?.toLowerCase() ?? '';
+		if (type.includes('json'))
+			return {
+				status: response.status,
+				data: JSON.parse(new TextDecoder().decode(bytes)),
+				nextCursor,
+			};
+		if (type.startsWith('text/plain') || type.startsWith('text/html'))
+			return {
+				status: response.status,
+				data: new TextDecoder().decode(bytes),
+				nextCursor,
+			};
+		const disposition = response.headers.get('content-disposition');
+		const filename = disposition?.match(/filename="?([^";]+)"?/i)?.[1];
+		return {
+			status: response.status,
+			data: undefined,
+			file: { bytes, contentType, ...(filename ? { filename } : {}) },
+			nextCursor,
+		};
 	}
 }
