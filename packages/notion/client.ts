@@ -65,3 +65,25 @@ export async function makeNotionRequest<T>(
 		throw new NotionAPIError('Unknown error');
 	}
 }
+
+/**
+ * One call for the generated operations (endpoints/operations.ts). A failed
+ * call throws core's ApiError as it is: its status, retry-after and Notion's
+ * `{ code, message }` body reach the error handlers, and its message already
+ * carries Notion's reason.
+ */
+export async function sendNotionRequest<T>(
+	apiKey: string,
+	options: ApiRequestOptions,
+	version: string,
+): Promise<T> {
+	const config: OpenAPIConfig = {
+		BASE: NOTION_API_BASE,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TOKEN: apiKey,
+		HEADERS: { 'Notion-Version': version },
+	};
+	return request<T>(config, options);
+}

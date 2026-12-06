@@ -16,6 +16,11 @@ import type {
 import { AuthMissingError } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import { Blocks, DatabasePages, Databases, Pages, Users } from './endpoints';
+import {
+	notionGeneratedEndpointMeta,
+	notionGeneratedEndpointSchemas,
+	notionGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import type {
 	NotionEndpointInputs,
 	NotionEndpointOutputs,
@@ -95,7 +100,7 @@ export type NotionWebhooks = {
 
 export type NotionBoundWebhooks = BindWebhooks<NotionWebhooks>;
 
-const notionEndpointsNested = {
+const handWrittenEndpointsNested = {
 	dataSources: {
 		search: Workspace.dataSourcesSearch,
 		get: Workspace.dataSourcesGet,
@@ -139,6 +144,21 @@ const notionEndpointsNested = {
 	},
 } as const;
 
+// The rest of Notion's public API, generated from its OpenAPI description
+// (endpoints/generated) and sent with Notion-Version 2026-12-01. These take
+// and return Notion's own field names. A route a hand-written operation above
+// already calls with the same version is not generated again.
+const generated = notionGeneratedEndpointsNested;
+const legacy = handWrittenEndpointsNested;
+const notionEndpointsNested = {
+	...generated,
+	...legacy,
+	blocks: { ...generated.blocks, ...legacy.blocks },
+	databases: { ...generated.databases, ...legacy.databases },
+	pages: { ...generated.pages, ...legacy.pages },
+	users: { ...generated.users, ...legacy.users },
+} as const;
+
 const notionWebhooksNested = {
 	databasePages: {
 		pageCreated: NotionWebhooks.pageCreated,
@@ -152,6 +172,7 @@ const notionWebhooksNested = {
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
 const notionEndpointMeta = {
+	...notionGeneratedEndpointMeta,
 	'databases.listDataSources': {
 		riskLevel: 'read',
 		description: 'List data source IDs and names in one database.',
@@ -273,6 +294,7 @@ const notionEndpointMeta = {
 } satisfies RequiredPluginEndpointMeta<typeof notionEndpointsNested>;
 
 const notionEndpointSchemas = {
+	...notionGeneratedEndpointSchemas,
 	'databases.listDataSources': {
 		input: NotionEndpointInputSchemas.databasesListDataSources,
 		output: NotionEndpointOutputSchemas.databasesListDataSources,
