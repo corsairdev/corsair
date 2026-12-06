@@ -3,8 +3,9 @@
 
 /** @type {import('../scripts/plugin-catalogs.mjs').CatalogSource} */
 export default {
-	via: 'acts.runActorSyncGetDatasetItems',
-	hint: "An Apify Actor runs as corsair.apify.api.acts.runActorSyncGetDatasetItems({ actorId, ... }) with the Actor's own input; its README on apify.com/<actorId> lists that input.",
+	// The POST variant sends the Actor's input as its request body.
+	via: 'acts.runActorSyncGetDatasetItemsItems',
+	hint: 'An Apify Actor runs as corsair.apify.api.acts.runActorSyncGetDatasetItemsItems({ actorId, body: actorInput }); the README at apify.com/<username>/<name> lists its input fields.',
 	// Public. The store holds 130k Actors, most barely used: the 1,000 most
 	// popular cover what people run, and keep the catalog small.
 	read: async ({ get }) =>

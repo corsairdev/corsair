@@ -92,9 +92,12 @@ test('writes each snapshot, and a source that fails or lacks its key keeps the l
 });
 
 test('an unchanged listing leaves the file as it was, refreshedAt included', async () => {
-	const entries = [{ args: { id: '1' }, description: 'one' }];
+	const entries = [
+		{ args: { id: '1' }, description: 'one' },
+		{ args: { id: '2' }, description: 'two' },
+	];
 	const { root, load } = tree(
-		{ a: source(entries) },
+		{ a: source(entries.toReversed()) },
 		{ a: { via: 'run', hint: 'Run one.', entries, refreshedAt: 'before' } },
 	);
 	const path = join(root, 'plugin-catalogs', 'a.json');
@@ -115,6 +118,16 @@ test('--only limits the run to the plugins named', async () => {
 		await refreshCatalogs({ root, load, only: ['a'], log: quiet }),
 		{ a: 'written' },
 	);
+});
+
+test('invalid --only selections fail before contacting any provider', async () => {
+	const { root, load } = tree({ a: source([]) });
+	for (const only of [[], [''], ['a', 'unknown']]) {
+		await assert.rejects(
+			refreshCatalogs({ root, load, only, log: quiet }),
+			/--only expects/,
+		);
+	}
 });
 
 test('entries keep args, a cut description and their own action, once each', () => {
@@ -175,12 +188,29 @@ test("each plugin's source reads its provider's catalog into entries with the ar
 						status: 'active',
 					},
 				},
+				{ endpoint_id: 'vendor/tts/ws' },
+				{ endpoint_id: 'vendor/stt/realtime_voice' },
+				{ endpoint_id: 'vendor/live', metadata: { tags: ['websocket'] } },
+				{
+					endpoint_id: 'vendor/voice',
+					metadata: { description: 'Live over WebRTC' },
+				},
 				{ endpoint_id: 'fal-ai/old', metadata: { status: 'deprecated' } },
 			],
 			has_more: false,
 		},
 		'https://api.replicate.com/v1/collections': {
+			results: [{ slug: 'audio', name: 'Audio' }],
+			next: 'https://api.replicate.com/v1/collections?cursor=2',
+		},
+		'https://api.replicate.com/v1/collections/audio': {
+			models: [
+				{ owner: 'm1guelpf', name: 'whisper-subtitles', is_official: false },
+			],
+		},
+		'https://api.replicate.com/v1/collections?cursor=2': {
 			results: [{ slug: 'speech-to-text', name: 'Speech to text' }],
+			next: null,
 		},
 		'https://api.replicate.com/v1/collections/speech-to-text': {
 			models: [
@@ -203,7 +233,7 @@ test("each plugin's source reads its provider's catalog into entries with the ar
 	};
 	const tools = {
 		get: async (url, headers) => {
-			if (url.startsWith('https://api.replicate.com'))
+			if (new URL(url).origin === 'https://api.replicate.com')
 				assert.equal(headers?.Authorization, 'Bearer t');
 			return pages[url] ?? assert.fail(`unexpected ${url}`);
 		},
@@ -216,12 +246,15 @@ test("each plugin's source reads its provider's catalog into entries with the ar
 			description: 'Instagram Reel Transcript: Speech',
 		},
 	]);
+	assert.equal(apify.via, 'acts.runActorSyncGetDatasetItemsItems');
+	assert.match(apify.hint, /body: actorInput/);
 	assert.deepEqual(await apify.read(tools), [
 		{
 			args: { actorId: 'clockworks~tiktok-scraper' },
 			description: 'TikTok Scraper: Scrape TikTok',
 		},
 	]);
+	assert.match(fal.hint, /endpointIds: \[endpointId\]/);
 	assert.deepEqual(await fal.read(tools), [
 		{
 			args: { endpointId: 'fal-ai/veo3' },
@@ -242,7 +275,26 @@ test("each plugin's source reads its provider's catalog into entries with the ar
 	]);
 });
 
-test('every committed snapshot names its own via and has entries with args', () => {
+test('Replicate rejects off-origin and repeated page links before another authenticated request', async () => {
+	for (const next of [
+		'https://example.com/v1/collections?page=2',
+		'https://api.replicate.com/v1/collections',
+	]) {
+		let calls = 0;
+		await assert.rejects(
+			replicate.read({
+				env: { REPLICATE_API_TOKEN: 'fixture' },
+				get: async () => {
+					assert.equal(++calls, 1);
+					return { results: [], next };
+				},
+			}),
+			/Invalid Replicate collections page/,
+		);
+	}
+});
+
+test('every committed snapshot names its own via and has entries with args', async () => {
 	const root = join(import.meta.dirname, '..');
 	for (const id of catalogPlugins(root)) {
 		const snap = readSnapshot(root, id);
@@ -250,7 +302,11 @@ test('every committed snapshot names its own via and has entries with args', () 
 			snap,
 			`plugin-catalogs/${id}.mjs has no ${id}.json: run pnpm refresh:plugin-catalogs`,
 		);
-		assert.ok(snap.via && snap.hint && snap.entries.length > 0, id);
+		assert.ok(snap.entries.length > 0, id);
+		const { default: reader } = await import(`../plugin-catalogs/${id}.mjs`);
+		assert.equal(snap.via, reader.via, id);
+		assert.equal(snap.hint, reader.hint, id);
+		assert.deepEqual(snap.entries, cleanEntries(snap.entries), id);
 		assert.ok(
 			snap.entries.every((e) => e.args && typeof e.description === 'string'),
 			id,

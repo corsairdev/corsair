@@ -5,7 +5,7 @@
 /** @type {import('../scripts/plugin-catalogs.mjs').CatalogSource} */
 export default {
 	via: 'models.run',
-	hint: 'A fal model runs as corsair.fal.api.models.run({ endpointId, input }); corsair.fal.api.models.search({ endpointId, includeOpenApi: true }) gives the input it takes.',
+	hint: 'A fal model runs as corsair.fal.api.models.run({ endpointId, input }); corsair.fal.api.models.search({ endpointIds: [endpointId], includeOpenApi: true }) gives the input it takes.',
 	// Public, in pages of 1,000 (two pages on 2026-12-06).
 	read: async ({ get, sleep }) => {
 		const out = [];
@@ -17,6 +17,15 @@ export default {
 			for (const m of body.models ?? []) {
 				const meta = m.metadata ?? {};
 				if (!m.endpoint_id || (meta.status && meta.status !== 'active'))
+					continue;
+				// models.run submits a queue request. Session endpoints need a streaming client.
+				if (
+					/\/(?:ws|realtime(?:[-_]\w+)*)$/i.test(m.endpoint_id) ||
+					[meta.kind, ...(meta.tags ?? [])].some((tag) =>
+						/^(?:websocket|webrtc)$/i.test(tag),
+					) ||
+					/\b(?:websocket|webrtc)\b/i.test(meta.description ?? '')
+				)
 					continue;
 				out.push({
 					args: { endpointId: m.endpoint_id },

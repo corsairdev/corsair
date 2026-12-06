@@ -39,7 +39,8 @@ const DOMAIN_RE = /^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i;
 const MAX_LISTED = 60;
 // The catalog fields every build or release moves. Anchored so that a plugin
 // field called generatedAt (`"key": "generatedAt"`) still counts as a change.
-const VOLATILE_LINES = '-I^[[:space:]]*"(generatedAt|corsairVersion)": "';
+const VOLATILE_LINES =
+	'-I^[[:space:]]*"(generatedAt|corsairVersion|refreshedAt)": "';
 
 function git(cwd, args, options = {}) {
 	return execFileSync('git', args, {

@@ -571,6 +571,29 @@ if (args[0] === 'pr' && args[1] === 'list') {
 			assert.ok(ghCalls().includes('pr edit 7'));
 		});
 
+		it('ignores a new refresh timestamp in both the snapshot and explorer copy', () => {
+			const refresh = (when, id) => {
+				const snapshot = { entries: [{ args: { id } }], refreshedAt: when };
+				write('plugin-catalogs/fal.json', JSON.stringify(snapshot, null, 2));
+				write(
+					'explorer/data/plugins/fal.json',
+					JSON.stringify({ catalog: snapshot }, null, 2),
+				);
+			};
+			refresh('2026-12-01', 'first');
+			run(added);
+			const pushed = remoteHead();
+			fetchBranch();
+			resetToMain();
+			setPrs([{ number: 7 }]);
+			refresh('2026-12-02', 'first');
+			assert.equal(run(added), 'unchanged');
+			assert.equal(remoteHead(), pushed);
+			resetToMain();
+			refresh('2026-12-02', 'second');
+			assert.equal(run(added), 'updated');
+		});
+
 		it('leaves an open PR alone when a release moved corsairVersion', () => {
 			writeCatalog([plugin('a'), plugin('b')]);
 			run(added);

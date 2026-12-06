@@ -15,7 +15,15 @@
 // A source that needs a key it doesn't have, or fails, keeps its last
 // snapshot. Make, n8n and the like are not sources: they run each person's
 // own workflows, which no listing made here can see.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import {
+	existsSync,
+	readdirSync,
+	readFileSync,
+	renameSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -74,20 +82,27 @@ export function readSnapshot(root, id) {
 
 /** Entries as the snapshot keeps them: each with args and a description, cut, in a stable order. */
 export function cleanEntries(entries) {
-	const seen = new Set();
-	const out = [];
+	const byKey = new Map();
 	for (const e of entries) {
 		if (!e?.args || typeof e.args !== 'object') continue;
-		const key = JSON.stringify([e.via ?? null, e.args]);
-		if (seen.has(key)) continue;
-		seen.add(key);
-		out.push({
-			...(e.via ? { via: e.via } : {}),
-			args: e.args,
-			description: String(e.description ?? '').slice(0, DESCRIPTION_CHARS),
-		});
+		const args = Object.fromEntries(
+			Object.keys(e.args)
+				.sort()
+				.map((k) => [k, e.args[k]]),
+		);
+		const key = JSON.stringify([e.via ?? '', args]);
+		const description = String(e.description ?? '').slice(0, DESCRIPTION_CHARS);
+		const previous = byKey.get(key);
+		if (
+			previous &&
+			(previous.description.length > description.length ||
+				(previous.description.length === description.length &&
+					previous.description <= description))
+		)
+			continue;
+		byKey.set(key, { ...(e.via ? { via: e.via } : {}), args, description });
 	}
-	return out;
+	return [...byKey.keys()].sort().map((key) => byKey.get(key));
 }
 
 /**
@@ -105,9 +120,11 @@ export async function refreshCatalogs({
 	load = async (path) => (await import(pathToFileURL(path).href)).default,
 }) {
 	const results = {};
-	const ids = catalogPlugins(root).filter(
-		(id) => !only?.length || only.includes(id),
-	);
+	const available = catalogPlugins(root);
+	if (only && (!only.length || only.some((id) => !available.includes(id)))) {
+		throw new Error(`--only expects one or more of: ${available.join(', ')}`);
+	}
+	const ids = only ? [...new Set(only)] : available;
 	await Promise.all(
 		ids.map(async (id) => {
 			const dir = join(root, CATALOGS_DIR);
@@ -131,10 +148,17 @@ export async function refreshCatalogs({
 					results[id] = 'unchanged';
 					return;
 				}
-				writeFileSync(
-					join(dir, `${id}.json`),
-					`${JSON.stringify({ ...snapshot, refreshedAt: now() }, null, 2)}\n`,
-				);
+				const dest = join(dir, `${id}.json`);
+				const tmp = `${dest}.${randomUUID()}.tmp`;
+				try {
+					writeFileSync(
+						tmp,
+						`${JSON.stringify({ ...snapshot, refreshedAt: now() }, null, 2)}\n`,
+					);
+					renameSync(tmp, dest);
+				} finally {
+					rmSync(tmp, { force: true });
+				}
 				log.log(`${id}: wrote ${entries.length} entries.`);
 				results[id] = 'written';
 			} catch (err) {
