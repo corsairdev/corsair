@@ -17,9 +17,10 @@ export async function makeNotionRequest<T>(
 	endpoint: string,
 	apiKey: string,
 	options: {
+		version?: '2022-06-28' | '2026-12-01';
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
+		query?: Record<string, string | number | boolean | string[] | undefined>;
 	} = {},
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
@@ -33,7 +34,7 @@ export async function makeNotionRequest<T>(
 		HEADERS: {
 			'Content-Type': 'application/json',
 			Authorization: `Bearer ${apiKey}`,
-			'Notion-Version': '2022-06-28',
+			'Notion-Version': options.version ?? '2022-06-28',
 		},
 	};
 
@@ -45,7 +46,7 @@ export async function makeNotionRequest<T>(
 				? body
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
+		query,
 	};
 
 	try {

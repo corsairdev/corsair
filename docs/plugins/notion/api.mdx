@@ -199,6 +199,338 @@ await corsair.notion.api.blocks.getManyChildBlocks({});
 
 ---
 
+## Comments
+
+### create
+
+`comments.create`
+
+Start a page or block discussion, or reply using discussion_id. Supply rich_text or markdown.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.comments.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `object` | No | — |
+| `discussion_id` | `string` | No | — |
+| `rich_text` | `object[]` | No | — |
+| `markdown` | `string` | No | — |
+| `display_name` | `object` | No | — |
+| `attachments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```ts
+{
+  page_id: string
+} | {
+  block_id: string
+}
+```
+</Accordion>
+
+<Accordion title="rich_text full type">
+
+```ts
+(
+  {
+    type?: text,
+    text: {
+      content: string,
+      link?: {
+        url: string
+      } | null
+    }
+  } | {
+    type?: mention,
+    mention: Record<string, any>
+  } | {
+    type?: equation,
+    equation: {
+      expression: string
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="display_name full type">
+
+```ts
+{
+  type: integration
+} | {
+  type: user
+} | {
+  type: custom,
+  custom: {
+    name: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```ts
+{
+  file_upload_id: string,
+  type?: file_upload
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `comment` | Yes | — |
+| `id` | `string` | Yes | — |
+| `discussion_id` | `string` | No | — |
+| `rich_text` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="rich_text full type">
+
+```ts
+{
+  type: string,
+  plain_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`comments.delete`
+
+Delete a comment created by the connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.notion.api.comments.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `comment` | Yes | — |
+| `id` | `string` | Yes | — |
+| `discussion_id` | `string` | No | — |
+| `rich_text` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="rich_text full type">
+
+```ts
+{
+  type: string,
+  plain_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`comments.get`
+
+Retrieve one comment by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.comments.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `comment` | Yes | — |
+| `id` | `string` | Yes | — |
+| `discussion_id` | `string` | No | — |
+| `rich_text` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="rich_text full type">
+
+```ts
+{
+  type: string,
+  plain_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`comments.list`
+
+List unresolved comments on a page or block.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.comments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | — |
+| `start_cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `results` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  object: comment,
+  id: string,
+  discussion_id?: string,
+  rich_text?: {
+    type: string,
+    plain_text?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`comments.update`
+
+Edit the content of a comment created by the connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.comments.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | — |
+| `rich_text` | `object[]` | No | — |
+| `markdown` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="rich_text full type">
+
+```ts
+(
+  {
+    type?: text,
+    text: {
+      content: string,
+      link?: {
+        url: string
+      } | null
+    }
+  } | {
+    type?: mention,
+    mention: Record<string, any>
+  } | {
+    type?: equation,
+    equation: {
+      expression: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `comment` | Yes | — |
+| `id` | `string` | Yes | — |
+| `discussion_id` | `string` | No | — |
+| `rich_text` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="rich_text full type">
+
+```ts
+{
+  type: string,
+  plain_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Database Pages
 
 ### createDatabasePage
@@ -933,6 +1265,43 @@ await corsair.notion.api.databases.getManyDatabases({});
 
 ---
 
+### listDataSources
+
+`databases.listDataSources`
+
+List data source IDs and names in one database.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.databases.listDataSources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### searchDatabase
 
 `databases.searchDatabase`
@@ -1056,6 +1425,452 @@ await corsair.notion.api.databases.searchDatabase({});
   public_url?: string | null,
   archived: boolean,
   in_trash?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Data Sources
+
+### create
+
+`dataSources.create`
+
+Create a data source in an existing database.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.dataSources.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `object` | Yes | — |
+| `properties` | `Record<string, any>` | Yes | — |
+| `title` | `object[]` | No | — |
+| `icon` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```ts
+{
+  database_id: string,
+  type?: database_id
+}
+```
+</Accordion>
+
+<Accordion title="title full type">
+
+```ts
+(
+  {
+    type?: text,
+    text: {
+      content: string,
+      link?: {
+        url: string
+      } | null
+    }
+  } | {
+    type?: mention,
+    mention: Record<string, any>
+  } | {
+    type?: equation,
+    equation: {
+      expression: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `data_source` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | No | — |
+| `title` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```ts
+{
+  type: string,
+  plain_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createPage
+
+`dataSources.createPage`
+
+Create a row with properties matching the selected data source.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.dataSources.createPage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | Yes | — |
+| `children` | `Record<string, any>[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `page` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | No | — |
+
+
+
+---
+
+### get
+
+`dataSources.get`
+
+Retrieve a data source and its property schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.dataSources.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `data_source` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | No | — |
+| `title` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```ts
+{
+  type: string,
+  plain_text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTemplates
+
+`dataSources.listTemplates`
+
+List page templates for a data source.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.dataSources.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+| `start_cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  is_default: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`dataSources.query`
+
+Query rows with filters, sorting and pagination. Request extra page columns with filter_properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.dataSources.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+| `start_cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `filter` | `Record<string, any>` | No | — |
+| `sorts` | `object[]` | No | — |
+| `filter_properties` | `string[]` | No | — |
+| `result_type` | `page \| data_source` | No | — |
+| `archive_status` | `active \| archived \| all` | No | — |
+
+<AccordionGroup>
+<Accordion title="sorts full type">
+
+```ts
+(
+  {
+    timestamp: created_time | last_edited_time,
+    direction: ascending | descending
+  } | {
+    property: string,
+    direction: ascending | descending
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `results` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+(
+  {
+    object: page,
+    id: string,
+    properties?: Record<string, any>
+  } | {
+    object: data_source,
+    id: string,
+    properties?: Record<string, any>,
+    title?: {
+      type: string,
+      plain_text?: string
+    }[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`dataSources.search`
+
+Find accessible data sources by title, with cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.dataSources.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `query` | `string` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```ts
+{
+  timestamp: last_edited_time,
+  direction: ascending | descending
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `results` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  object: data_source,
+  id: string,
+  properties?: Record<string, any>,
+  title?: {
+    type: string,
+    plain_text?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`dataSources.update`
+
+Change a data source schema, move it, or send it to trash. Removing a property can discard stored values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.notion.api.dataSources.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+| `title` | `object[]` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `icon` | `Record<string, any> \| null` | No | — |
+| `in_trash` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```ts
+(
+  {
+    type?: text,
+    text: {
+      content: string,
+      link?: {
+        url: string
+      } | null
+    }
+  } | {
+    type?: mention,
+    mention: Record<string, any>
+  } | {
+    type?: equation,
+    equation: {
+      expression: string
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```ts
+{
+  database_id: string,
+  type?: database_id
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `data_source` | Yes | — |
+| `id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | No | — |
+| `title` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```ts
+{
+  type: string,
+  plain_text?: string
 }[]
 ```
 </Accordion>

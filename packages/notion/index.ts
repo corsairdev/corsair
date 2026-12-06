@@ -24,6 +24,7 @@ import {
 	NotionEndpointInputSchemas,
 	NotionEndpointOutputSchemas,
 } from './endpoints/types';
+import * as Workspace from './endpoints/workspace';
 import { errorHandlers } from './error-handlers';
 import { NotionSchema } from './schema';
 import { NotionWebhooks } from './webhooks';
@@ -78,20 +79,7 @@ type NotionEndpoint<K extends keyof NotionEndpointOutputs> = CorsairEndpoint<
 >;
 
 export type NotionEndpoints = {
-	blocksAppendBlock: NotionEndpoint<'blocksAppendBlock'>;
-	blocksGetManyChildBlocks: NotionEndpoint<'blocksGetManyChildBlocks'>;
-	databasesGetDatabase: NotionEndpoint<'databasesGetDatabase'>;
-	databasesGetManyDatabases: NotionEndpoint<'databasesGetManyDatabases'>;
-	databasesSearchDatabase: NotionEndpoint<'databasesSearchDatabase'>;
-	databasePagesCreateDatabasePage: NotionEndpoint<'databasePagesCreateDatabasePage'>;
-	databasePagesGetDatabasePage: NotionEndpoint<'databasePagesGetDatabasePage'>;
-	databasePagesGetManyDatabasePages: NotionEndpoint<'databasePagesGetManyDatabasePages'>;
-	databasePagesUpdateDatabasePage: NotionEndpoint<'databasePagesUpdateDatabasePage'>;
-	pagesArchivePage: NotionEndpoint<'pagesArchivePage'>;
-	pagesCreatePage: NotionEndpoint<'pagesCreatePage'>;
-	pagesSearchPage: NotionEndpoint<'pagesSearchPage'>;
-	usersGetUser: NotionEndpoint<'usersGetUser'>;
-	usersGetManyUsers: NotionEndpoint<'usersGetManyUsers'>;
+	[K in keyof NotionEndpointOutputs]: NotionEndpoint<K>;
 };
 
 type NotionWebhook<
@@ -108,12 +96,29 @@ export type NotionWebhooks = {
 export type NotionBoundWebhooks = BindWebhooks<NotionWebhooks>;
 
 const notionEndpointsNested = {
+	dataSources: {
+		search: Workspace.dataSourcesSearch,
+		get: Workspace.dataSourcesGet,
+		query: Workspace.dataSourcesQuery,
+		create: Workspace.dataSourcesCreate,
+		update: Workspace.dataSourcesUpdate,
+		listTemplates: Workspace.dataSourcesListTemplates,
+		createPage: Workspace.dataSourcesCreatePage,
+	},
+	comments: {
+		get: Workspace.commentsGet,
+		list: Workspace.commentsList,
+		create: Workspace.commentsCreate,
+		update: Workspace.commentsUpdate,
+		delete: Workspace.commentsDelete,
+	},
 	blocks: {
 		appendBlock: Blocks.appendBlock,
 		getManyChildBlocks: Blocks.getManyChildBlocks,
 	},
 	databases: {
 		getDatabase: Databases.getDatabase,
+		listDataSources: Workspace.databasesListDataSources,
 		getManyDatabases: Databases.getManyDatabases,
 		searchDatabase: Databases.searchDatabase,
 	},
@@ -147,6 +152,63 @@ const notionWebhooksNested = {
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
 const notionEndpointMeta = {
+	'databases.listDataSources': {
+		riskLevel: 'read',
+		description: 'List data source IDs and names in one database.',
+	},
+	'dataSources.search': {
+		riskLevel: 'read',
+		description:
+			'Find accessible data sources by title, with cursor pagination.',
+	},
+	'dataSources.get': {
+		riskLevel: 'read',
+		description: 'Retrieve a data source and its property schema.',
+	},
+	'dataSources.query': {
+		riskLevel: 'read',
+		description:
+			'Query rows with filters, sorting and pagination. Request extra page columns with filter_properties.',
+	},
+	'dataSources.create': {
+		riskLevel: 'write',
+		description: 'Create a data source in an existing database.',
+	},
+	'dataSources.update': {
+		riskLevel: 'destructive',
+		description:
+			'Change a data source schema, move it, or send it to trash. Removing a property can discard stored values.',
+	},
+	'dataSources.listTemplates': {
+		riskLevel: 'read',
+		description: 'List page templates for a data source.',
+	},
+	'dataSources.createPage': {
+		riskLevel: 'write',
+		description:
+			'Create a row with properties matching the selected data source.',
+	},
+	'comments.get': {
+		riskLevel: 'read',
+		description: 'Retrieve one comment by ID.',
+	},
+	'comments.list': {
+		riskLevel: 'read',
+		description: 'List unresolved comments on a page or block.',
+	},
+	'comments.create': {
+		riskLevel: 'write',
+		description:
+			'Start a page or block discussion, or reply using discussion_id. Supply rich_text or markdown.',
+	},
+	'comments.update': {
+		riskLevel: 'write',
+		description: 'Edit the content of a comment created by the connection.',
+	},
+	'comments.delete': {
+		riskLevel: 'destructive',
+		description: 'Delete a comment created by the connection.',
+	},
 	'blocks.appendBlock': {
 		riskLevel: 'write',
 		description: 'Append new blocks to a block or page',
@@ -211,6 +273,58 @@ const notionEndpointMeta = {
 } satisfies RequiredPluginEndpointMeta<typeof notionEndpointsNested>;
 
 const notionEndpointSchemas = {
+	'databases.listDataSources': {
+		input: NotionEndpointInputSchemas.databasesListDataSources,
+		output: NotionEndpointOutputSchemas.databasesListDataSources,
+	},
+	'dataSources.search': {
+		input: NotionEndpointInputSchemas.dataSourcesSearch,
+		output: NotionEndpointOutputSchemas.dataSourcesSearch,
+	},
+	'dataSources.get': {
+		input: NotionEndpointInputSchemas.dataSourcesGet,
+		output: NotionEndpointOutputSchemas.dataSourcesGet,
+	},
+	'dataSources.query': {
+		input: NotionEndpointInputSchemas.dataSourcesQuery,
+		output: NotionEndpointOutputSchemas.dataSourcesQuery,
+	},
+	'dataSources.create': {
+		input: NotionEndpointInputSchemas.dataSourcesCreate,
+		output: NotionEndpointOutputSchemas.dataSourcesCreate,
+	},
+	'dataSources.update': {
+		input: NotionEndpointInputSchemas.dataSourcesUpdate,
+		output: NotionEndpointOutputSchemas.dataSourcesUpdate,
+	},
+	'dataSources.listTemplates': {
+		input: NotionEndpointInputSchemas.dataSourcesListTemplates,
+		output: NotionEndpointOutputSchemas.dataSourcesListTemplates,
+	},
+	'dataSources.createPage': {
+		input: NotionEndpointInputSchemas.dataSourcesCreatePage,
+		output: NotionEndpointOutputSchemas.dataSourcesCreatePage,
+	},
+	'comments.get': {
+		input: NotionEndpointInputSchemas.commentsGet,
+		output: NotionEndpointOutputSchemas.commentsGet,
+	},
+	'comments.list': {
+		input: NotionEndpointInputSchemas.commentsList,
+		output: NotionEndpointOutputSchemas.commentsList,
+	},
+	'comments.create': {
+		input: NotionEndpointInputSchemas.commentsCreate,
+		output: NotionEndpointOutputSchemas.commentsCreate,
+	},
+	'comments.update': {
+		input: NotionEndpointInputSchemas.commentsUpdate,
+		output: NotionEndpointOutputSchemas.commentsUpdate,
+	},
+	'comments.delete': {
+		input: NotionEndpointInputSchemas.commentsDelete,
+		output: NotionEndpointOutputSchemas.commentsDelete,
+	},
 	'blocks.appendBlock': {
 		input: NotionEndpointInputSchemas.blocksAppendBlock,
 		output: NotionEndpointOutputSchemas.blocksAppendBlock,
