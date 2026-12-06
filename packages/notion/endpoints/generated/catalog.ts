@@ -167,7 +167,7 @@ export const notionGeneratedEndpointMeta = {
 	},
 	'asyncTasks.get': {
 		description:
-			'Status and result of an async task (from pages.updateMarkdown with allow_async, or agents.batch). Poll again after poll_after_seconds while status is pending or in_progress.',
+			'Status and result of an async task (from pages.updateMarkdown with allow_async, or agents.batch). While status is queued, running or retrying, poll again after poll_after_seconds; succeeded and failed are final.',
 		riskLevel: 'read',
 	},
 	'blocks.delete': {
@@ -268,7 +268,7 @@ export const notionGeneratedEndpointMeta = {
 	},
 	'pages.updateMarkdown': {
 		description:
-			"Edit a page's content with Markdown: type insert_content, update_content (search and replace), replace_content_range or replace_content (replaces the whole body). allow_async returns a task for asyncTasks.get.",
+			"Edit a page's content with Markdown: type insert_content, update_content (search and replace), replace_content_range or replace_content (replaces the whole body). With allow_async, Notion may answer with an async_task instead of the page: poll asyncTasks.get only when the returned object is async_task.",
 		riskLevel: 'destructive',
 	},
 	'sessions.cancel': {

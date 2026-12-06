@@ -1678,7 +1678,7 @@ await corsair.notion.api.agents.updateCreditLimit({});
 
 `asyncTasks.get`
 
-Status and result of an async task (from pages.updateMarkdown with allow_async, or agents.batch). Poll again after poll_after_seconds while status is pending or in_progress.
+Status and result of an async task (from pages.updateMarkdown with allow_async, or agents.batch). While status is queued, running or retrying, poll again after poll_after_seconds; succeeded and failed are final.
 
 **Risk:** `read`
 
@@ -6327,7 +6327,7 @@ await corsair.notion.api.blocks.update({});
 
 `comments.create`
 
-Start a page or block discussion, or reply using discussion_id. Supply rich_text or markdown.
+Start a discussion on a page or block with parent, or reply to one with discussion_id (one of the two, not both). Give exactly one of markdown or rich_text.
 
 **Risk:** `destructive`
 
@@ -6583,7 +6583,7 @@ await corsair.notion.api.comments.list({});
 
 `comments.update`
 
-Edit the content of a comment created by the connection.
+Edit the content of a comment created by the connection. Give exactly one of markdown or rich_text.
 
 **Risk:** `write`
 
@@ -11613,7 +11613,7 @@ await corsair.notion.api.pages.update({});
 
 `pages.updateMarkdown`
 
-Edit a page's content with Markdown: type insert_content, update_content (search and replace), replace_content_range or replace_content (replaces the whole body). allow_async returns a task for asyncTasks.get.
+Edit a page's content with Markdown: type insert_content, update_content (search and replace), replace_content_range or replace_content (replaces the whole body). With allow_async, Notion may answer with an async_task instead of the page: poll asyncTasks.get only when the returned object is async_task.
 
 **Risk:** `destructive`
 

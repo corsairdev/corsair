@@ -27,15 +27,25 @@ export type NotionOperationEndpoint<Id extends NotionOperationId> =
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 /**
- * Each path value is encoded whole, so `../users` can't reach a route other
- * than the one whose permission was checked.
+ * Each path value fills exactly one path segment, so `../users` can't reach a
+ * route other than the one whose permission was checked. Notion returns some
+ * ids already percent-encoded (property ids such as
+ * `notion%3A%2F%2Ftasks%2Fstatus_property`) and wants them sent as they are:
+ * a value is decoded first when it decodes cleanly, then encoded once. Dot
+ * segments are refused in raw and encoded form.
  */
 export function encodeNotionPathValue(name: string, raw: unknown): string {
 	const value = String(raw);
-	if (value === '' || value === '.' || value === '..') {
+	let decoded = value;
+	try {
+		decoded = decodeURIComponent(value);
+	} catch {
+		// Not percent-encoded (a property name such as `50% off`): encode as is.
+	}
+	if (decoded === '' || decoded === '.' || decoded === '..') {
 		throw new Error(`Invalid Notion path value: ${name}`);
 	}
-	return encodeURIComponent(value);
+	return encodeURIComponent(decoded);
 }
 
 async function requestOptions(
@@ -206,11 +216,15 @@ function objectsOf(response: unknown): Record<string, unknown>[] {
 async function persist(
 	ctx: NotionContext,
 	operation: NotionOperation,
+	input: Record<string, unknown>,
 	response: unknown,
 ) {
 	const entity = operation.persist;
 	const table = entity && ctx.db?.[entity];
 	if (!entity || !table) return;
+	// A page read with filter_properties holds some properties only; saving it
+	// would drop the others from the stored copy.
+	if (input.filter_properties !== undefined) return;
 	// One row that fails to save doesn't stop the rest.
 	for (const record of objectsOf(response)) {
 		// A partial object (`{ object, id }`) has nothing worth keeping.
@@ -219,7 +233,11 @@ async function persist(
 		try {
 			await table.upsertByEntityId(record.id, toRow(entity, record) as never);
 		} catch (error) {
-			console.warn(`Failed to save a result of notion.${operation.id}:`, error);
+			// The error can quote the rejected value (page content): name it only.
+			const reason = error instanceof Error ? error.name : 'unknown error';
+			console.warn(
+				`Failed to save a result of notion.${operation.id}: ${reason}`,
+			);
 		}
 	}
 }
@@ -251,11 +269,14 @@ export function createNotionOperation<Id extends NotionOperationId>(
 			);
 		}
 		const response = parsed.success ? parsed.data : result;
-		await persist(ctx, operation, response);
+		await persist(ctx, operation, fields, response);
 		// Bodies can hold page content and files: log the route's ids only.
+		// property_id can be a property's name, which is the caller's own text.
 		const ids = Object.fromEntries(
 			operation.fields
-				.filter(([, location]) => location === 'path')
+				.filter(
+					([field, location]) => location === 'path' && field !== 'property_id',
+				)
 				.map(([field]) => [field, fields[field]]),
 		);
 		await logEventFromContext(ctx, `notion.${id}`, ids, 'completed');

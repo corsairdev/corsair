@@ -220,11 +220,12 @@ const notionEndpointMeta = {
 	'comments.create': {
 		riskLevel: 'destructive',
 		description:
-			'Start a page or block discussion, or reply using discussion_id. Supply rich_text or markdown.',
+			'Start a discussion on a page or block with parent, or reply to one with discussion_id (one of the two, not both). Give exactly one of markdown or rich_text.',
 	},
 	'comments.update': {
 		riskLevel: 'write',
-		description: 'Edit the content of a comment created by the connection.',
+		description:
+			'Edit the content of a comment created by the connection. Give exactly one of markdown or rich_text.',
 	},
 	'comments.delete': {
 		riskLevel: 'destructive',

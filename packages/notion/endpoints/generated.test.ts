@@ -544,6 +544,20 @@ describe('generated requests', () => {
 		expect(() => encodeNotionPathValue('page_id', '..')).toThrow();
 		expect(() => encodeNotionPathValue('page_id', '')).toThrow();
 	});
+	it('sends property ids Notion returned percent-encoded as they are', async () => {
+		await call('pages.getProperty', {
+			page_id: 'p1',
+			property_id: 'notion%3A%2F%2Ftasks%2Fstatus_property',
+		});
+		expect(lastRequest().options.url).toBe(
+			'/v1/pages/p1/properties/notion%3A%2F%2Ftasks%2Fstatus_property',
+		);
+		await call('pages.getProperty', { page_id: 'p1', property_id: '50% off' });
+		expect(lastRequest().options.url).toBe(
+			'/v1/pages/p1/properties/50%25%20off',
+		);
+		expect(() => encodeNotionPathValue('page_id', '%2E%2E')).toThrow();
+	});
 });
 
 describe('generated validation and errors', () => {
@@ -678,10 +692,26 @@ describe('generated results saved locally', () => {
 		);
 	});
 
-	it('still answers when the local save fails', async () => {
+	it('does not save a page read with filter_properties over the full copy', async () => {
+		transport.mockResolvedValueOnce({
+			...page,
+			created_time: '2026-12-06T00:00:00.000Z',
+			properties: { Name: { id: 'title', type: 'title', title: [] } },
+		});
+		await call('pages.get', {
+			page_id: 'page-1',
+			filter_properties: ['title'],
+		});
+		expect(db.pages.upsertByEntityId).not.toHaveBeenCalled();
+	});
+
+	it('still answers when the local save fails, without logging the value', async () => {
 		db.blocks.upsertByEntityId.mockRejectedValueOnce(new Error('db down'));
 		const block = { object: 'block', id: 'b1', type: 'paragraph' };
 		transport.mockResolvedValueOnce(block);
 		expect(await call('blocks.get', { block_id: 'b1' })).toMatchObject(block);
+		expect(warn).toHaveBeenCalledWith(
+			'Failed to save a result of notion.blocks.get: Error',
+		);
 	});
 });

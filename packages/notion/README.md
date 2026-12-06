@@ -19,17 +19,17 @@ pnpm add @corsair-dev/notion
 | `agents.query` | `notion.api.agents.query` | `read` | Find the Custom Agents shared with this connection (and, with a personal access token, its user's agents plus the personal agent notion_ai). Needs a Business plan or above. |
 | `agents.update` | `notion.api.agents.update` | `write` | Change a Custom Agent's name, description, model or status (active or disabled). A connection needs the Edit selected agents capability. Needs a Business plan or above. |
 | `agents.updateCreditLimit` | `notion.api.agents.updateCreditLimit` | `write` | Set or clear (null) a Custom Agent's credit limit. Needs a personal access token; a connection (integration) token gets 403 restricted_resource. Needs a Business plan or above. |
-| `asyncTasks.get` | `notion.api.asyncTasks.get` | `read` | Status and result of an async task (from pages.updateMarkdown with allow_async, or agents.batch). Poll again after poll_after_seconds while status is pending or in_progress. |
+| `asyncTasks.get` | `notion.api.asyncTasks.get` | `read` | Status and result of an async task (from pages.updateMarkdown with allow_async, or agents.batch). While status is queued, running or retrying, poll again after poll_after_seconds; succeeded and failed are final. |
 | `blocks.appendBlock` | `notion.api.blocks.appendBlock` | `write` | Append new blocks to a block or page |
 | `blocks.delete` | `notion.api.blocks.delete` | `destructive` | Send a block, or a page by its id, to trash. |
 | `blocks.get` | `notion.api.blocks.get` | `read` | One block by id. A page id returns the page as a child_page block. |
 | `blocks.getManyChildBlocks` | `notion.api.blocks.getManyChildBlocks` | `read` | Page body as blocks, one level only. Call again with the id of any block that has has_children true. Pass the page id as block_id for top-level content. Up to 100 blocks per call; while has_more is true, pass next_cursor as start_cursor |
 | `blocks.update` | `notion.api.blocks.update` | `destructive` | Change a block's content (send the object under its type, e.g. paragraph: {rich_text}) or send it to trash with in_trash. |
-| `comments.create` | `notion.api.comments.create` | `destructive` | Start a page or block discussion, or reply using discussion_id. Supply rich_text or markdown. |
+| `comments.create` | `notion.api.comments.create` | `destructive` | Start a discussion on a page or block with parent, or reply to one with discussion_id (one of the two, not both). Give exactly one of markdown or rich_text. |
 | `comments.delete` | `notion.api.comments.delete` | `destructive` | Delete a comment created by the connection. |
 | `comments.get` | `notion.api.comments.get` | `read` | Retrieve one comment by ID. |
 | `comments.list` | `notion.api.comments.list` | `read` | List unresolved comments on a page or block. |
-| `comments.update` | `notion.api.comments.update` | `write` | Edit the content of a comment created by the connection. |
+| `comments.update` | `notion.api.comments.update` | `write` | Edit the content of a comment created by the connection. Give exactly one of markdown or rich_text. |
 | `customEmojis.list` | `notion.api.customEmojis.list` | `read` | Custom emojis in the workspace; name finds one by its exact name. Use its id as a custom_emoji icon. |
 | `databasePages.createDatabasePage` | `notion.api.databasePages.createDatabasePage` | `write` | Create a new page in a database |
 | `databasePages.getDatabasePage` | `notion.api.databasePages.getDatabasePage` | `read` | Properties of any page by id, not its body; read the body with blocks.getManyChildBlocks using the page id |
@@ -65,7 +65,7 @@ pnpm add @corsair-dev/notion
 | `pages.move` | `notion.api.pages.move` | `write` | Move a page under another page or into a data source. |
 | `pages.searchPage` | `notion.api.pages.searchPage` | `read` | Matches titles only, not page text, and only items shared with the integration, so a miss does not mean the page is absent. Pass filter {"property":"object","value":"page"} for pages only |
 | `pages.update` | `notion.api.pages.update` | `destructive` | Change a page's properties, icon, cover or lock; apply a template; erase_content clears the body and in_trash sends the page to trash. |
-| `pages.updateMarkdown` | `notion.api.pages.updateMarkdown` | `destructive` | Edit a page's content with Markdown: type insert_content, update_content (search and replace), replace_content_range or replace_content (replaces the whole body). allow_async returns a task for asyncTasks.get. |
+| `pages.updateMarkdown` | `notion.api.pages.updateMarkdown` | `destructive` | Edit a page's content with Markdown: type insert_content, update_content (search and replace), replace_content_range or replace_content (replaces the whole body). With allow_async, Notion may answer with an async_task instead of the page: poll asyncTasks.get only when the returned object is async_task. |
 | `sessions.cancel` | `notion.api.sessions.cancel` | `write` | Cancel a session that is queued, running or waiting for an action. Needs a Business plan or above. |
 | `sessions.get` | `notion.api.sessions.get` | `read` | A session's status, title and required actions. Needs a Business plan or above. |
 | `sessions.query` | `notion.api.sessions.query` | `read` | Find agent sessions this connection can read, with filters and sorts. Needs a Business plan or above. |
