@@ -96,7 +96,7 @@ describe('sentry oauthConfig', () => {
 		});
 	});
 
-	it('asks for the scope of every operation and no org or member admin', () => {
+	it('asks for the scope of every operation', () => {
 		const scopes = oauthConfig?.scopes ?? [];
 		for (const scope of [
 			'org:read',
@@ -111,11 +111,15 @@ describe('sentry oauthConfig', () => {
 			'event:read',
 			'event:write',
 			'event:admin',
+			'member:read',
+			'member:write',
+			'member:admin',
+			'org:integrations',
+			'org:admin',
 		]) {
 			expect(scopes).toContain(scope);
 		}
-		expect(scopes).not.toContain('org:admin');
-		expect(scopes.some((s) => s.startsWith('member:'))).toBe(false);
+		expect(scopes.some((s) => s.startsWith('alerts:'))).toBe(false);
 	});
 
 	it('keeps api_key as the default and accepts oauth_2 and managed', () => {

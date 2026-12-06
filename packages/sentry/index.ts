@@ -549,17 +549,16 @@ export const sentryAuthConfig = {
 
 const SENTRY_OAUTH_TOKEN_URL = 'https://sentry.io/oauth/token/';
 
-// Each hand-written operation's scope, read from the scope maps in Sentry's
-// API: org:write (organizations.create/update), project:admin
-// (projects.delete), project:releases (releases.*), team:admin (teams.delete)
-// and event:admin (issues.delete). The read and write scopes stay listed next
-// to the admin ones because a token only gets the scopes that the signed-in
-// user's role also has: a Member's role has project:read but not
-// project:admin. org:admin, member:* and alerts:* are not requested. Without
-// them a signed-in token gets a 403 from 21 generated calls (members.list,
-// get, add, update and delete, issueViews.*, explore.*, most of scim.*,
-// integrations.delete, codeMappings.delete and sentryApps.delete;
-// plugin-docs.yaml names them); an auth token with those scopes can call them.
+// The scopes every operation needs, read from the security block of each
+// route in Sentry's OpenAPI schema. The first 29 operations need org, project,
+// team and event scopes. The generated ones add member:read and member:write
+// (members, issueViews, explore), member:admin (members.delete and scim.*),
+// org:integrations (integrations.delete, codeMappings.delete) and org:admin
+// (sentryApps.delete). The read and write scopes stay listed next to the admin
+// ones because Sentry grants a token only the scopes the signed-in user's role
+// also has: a Member's token gets member:read but not member:admin, and calls
+// beyond that role still answer 403. alerts:* is not requested because every
+// alert route also accepts an org or project scope.
 const SENTRY_OAUTH_SCOPES = [
 	'org:read',
 	'org:write',
@@ -573,6 +572,11 @@ const SENTRY_OAUTH_SCOPES = [
 	'event:read',
 	'event:write',
 	'event:admin',
+	'member:read',
+	'member:write',
+	'member:admin',
+	'org:integrations',
+	'org:admin',
 ];
 
 export type BaseSentryPlugin<T extends SentryPluginOptions> = CorsairPlugin<
