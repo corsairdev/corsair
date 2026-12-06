@@ -9,7 +9,10 @@ import {
 } from './planning';
 import { LinearEndpointInputSchemas } from './types';
 
-jest.mock('../graphql-client', () => ({ makeLinearGraphQLRequest: jest.fn() }));
+jest.mock('../graphql-client', () => ({
+	...jest.requireActual('../graphql-client'),
+	makeLinearGraphQLRequest: jest.fn(),
+}));
 const request = jest.mocked(makeLinearGraphQLRequest);
 // These handlers only use the key and event logger. A database-free context skips event persistence.
 const ctx = {
@@ -88,6 +91,24 @@ it('preserves the direction of a blocking relation', async () => {
 		variables: { input },
 	});
 });
+it('raises a relation payload that did not succeed', async () => {
+	const input = {
+		issueId: 'ENG-1',
+		relatedIssueId: 'ENG-2',
+		type: 'related',
+	} as const;
+	request.mockResolvedValue({
+		issueRelationCreate: { success: false, issueRelation: null },
+	});
+	await expect(issueRelationsCreate(ctx, input)).rejects.toThrow(
+		'Linear 409: issueRelationCreate reported success: false',
+	);
+	request.mockResolvedValue({ issueRelationCreate: { issueRelation: null } });
+	await expect(issueRelationsCreate(ctx, input)).rejects.toThrow(
+		'Linear 502: issueRelationCreate answered without success: true',
+	);
+});
+
 it('rejects invalid pagination and unsupported relation types', () => {
 	expect(
 		LinearEndpointInputSchemas.cyclesList.safeParse({ first: 251 }).success,

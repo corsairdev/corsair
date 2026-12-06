@@ -4386,6 +4386,18 @@ export type LinearSemanticSearchResult = {
 	type?: string | null;
 };
 
+/** A DNS record required to verify a custom email sending domain. */
+export type LinearSesDomainIdentityDnsRecordSummary = {
+	/** The content of the DNS record. */
+	content?: string | null;
+	/** Whether the latest DNS check confirmed this record. False also covers failed or timed-out lookups. */
+	isVerified?: boolean | null;
+	/** The name of the DNS record. */
+	name?: string | null;
+	/** The type of the DNS record. */
+	type?: string | null;
+};
+
 /** A custom domain that Linear can use to send Asks email on behalf of your workspace. Publish the returned dnsRecords in your domain’s DNS configuration, then wait for verification or request a refresh through the intake address. Domain ownership, DKIM, and MAIL FROM verification must all complete… */
 export type LinearSesDomainIdentitySummary = {
 	/** Whether domain ownership, DKIM, and MAIL FROM verification are complete and the domain can send email. */
@@ -4394,6 +4406,8 @@ export type LinearSesDomainIdentitySummary = {
 	domain?: string | null;
 	/** The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. */
 	id?: string | null;
+	/** The DNS records your domain needs for ownership verification, email signing, and delivery. Each record gives its type, name, and expected content. isVerified reports whether the latest DNS lookup confirmed that record; publishing records does not make verification immediate because DNS changes… */
+	dnsRecords?: Array<LinearSesDomainIdentityDnsRecordSummary> | null;
 };
 
 /** An enabled SLA workflow that may apply to issues in the requested team. The rule either sets an SLA or removes one. Team and status conditions have been checked for the team, but other conditions still need to match an individual issue; this is configuration, not an issue's resolved deadline. */

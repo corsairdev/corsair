@@ -1,6 +1,51 @@
 // Generated from linear/linear@63a5eabc37c5 (packages/sdk/src/schema.graphql, 2026-12-02). Run the Linear generator to update.
 // Entries are LinearJsonSchema values; manifest.ts reads them (generated.test.ts checks every one).
 export const definitionData5: Record<string, () => unknown> = {
+	SlaConfiguration: () => ({
+		type: 'object',
+		properties: {
+			conditions: {
+				description:
+					'The workflow conditions that determine when this SLA rule applies.',
+			},
+			id: { type: 'string', description: 'The identifier of the SLA rule.' },
+			name: { type: 'string', description: 'The name of the SLA rule.' },
+			removesSla: {
+				type: 'boolean',
+				description: 'Whether the rule removes an SLA instead of setting one.',
+			},
+			sla: {
+				type: 'number',
+				description:
+					'SLA duration: milliseconds for calendar days, or a count of business days. Null when the rule removes the SLA.',
+			},
+			slaType: {
+				$ref: 'SLADayCountType',
+				description:
+					'How the SLA duration is counted. Null when the rule removes the SLA.',
+			},
+			startMode: {
+				$ref: 'SLAStartMode',
+				description:
+					'When SLA timing begins. Defaults to ruleMatch when a stored rule does not specify a start mode. Null when the rule removes an SLA.',
+			},
+		},
+		description:
+			"An enabled SLA workflow that may apply to issues in the requested team. The rule either sets an SLA or removes one. Team and status conditions have been checked for the team, but other conditions still need to match an individual issue; this is configuration, not an issue's resolved deadline.",
+	}),
+	SlaStatus: () => ({
+		type: 'string',
+		enum: [
+			'Breached',
+			'Completed',
+			'Failed',
+			'HighRisk',
+			'LowRisk',
+			'MediumRisk',
+		],
+		description:
+			"An issue's SLA risk or outcome. Canceled issues and issues without an SLA have no status.",
+	}),
 	SlaStatusComparator: () => ({
 		type: 'object',
 		properties: {
@@ -4469,97 +4514,5 @@ export const definitionData5: Record<string, () => unknown> = {
 			'workspaceMembers',
 		],
 		description: 'The client view this custom view is targeting.',
-	}),
-	Webhook: () => ({
-		type: 'object',
-		properties: {
-			allPublicTeams: {
-				type: 'boolean',
-				description:
-					'Whether to receive events from all public teams in the workspace, including public teams created later.',
-			},
-			archivedAt: {
-				type: 'string',
-				description:
-					'When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true.',
-			},
-			createdAt: {
-				type: 'string',
-				description:
-					'The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time.',
-			},
-			creator: {
-				$ref: 'UserSummary',
-				description:
-					'The user who created the webhook. Null if the creator is unavailable or it was created for an OAuth application.',
-			},
-			enabled: {
-				type: 'boolean',
-				description:
-					'Whether the webhook is enabled. When disabled, no payloads will be delivered even if matching events occur.',
-			},
-			failures: {
-				type: 'array',
-				items: { $ref: 'WebhookFailureEventSummary' },
-				description:
-					'Up to 50 recorded delivery failures for this webhook in the current workspace, newest first.',
-			},
-			id: {
-				type: 'string',
-				description:
-					"The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations.",
-			},
-			label: {
-				type: 'string',
-				description:
-					'A human-readable label for the webhook, used for identification in the UI. Null if no label has been set.',
-			},
-			resourceTypes: {
-				type: 'array',
-				items: { type: 'string' },
-				description:
-					"The resource types this webhook is subscribed to (e.g., 'Issue', 'Comment', 'Project', 'Cycle'). The webhook will only receive payloads for events affecting these resource types.",
-			},
-			secret: {
-				type: 'string',
-				description:
-					'The secret used to sign webhook payloads with HMAC-SHA256. Your receiver uses it to verify that a request came from Linear and that the body has not changed. Keep it private and update your receiver when rotating it. Null means the secret is unavailable on this record, as with an OAuth webhook whose signing configuration belongs to the application.',
-			},
-			team: {
-				$ref: 'TeamSummary',
-				description:
-					'The team whose events this webhook receives. Null when the subscription is not limited to one team.',
-			},
-			updatedAt: {
-				type: 'string',
-				description:
-					'When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp.',
-			},
-			url: {
-				type: 'string',
-				description:
-					'The destination URL where webhook payloads will be sent via HTTP POST. Null for OAuth application webhooks, which use the webhook URL configured on the OAuth client instead.',
-			},
-		},
-		description:
-			'A subscription that delivers Linear events to your HTTPS endpoint as signed HTTP POST requests. resourceTypes selects the event streams, while the team settings limit which team events are included. Manually created webhooks have their own URL and signing secret; OAuth application webhooks use the application’s configuration. Verify payload signatures before processing events, and use enabled to pause delivery without deleting the subscription.',
-	}),
-	WebhookConnection: () => ({
-		type: 'object',
-		properties: {
-			nodes: {
-				type: 'array',
-				items: { $ref: 'Webhook' },
-				description:
-					'The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction.',
-			},
-			pageInfo: {
-				$ref: 'PageInfo',
-				description:
-					'Cursors and availability of pages before and after this one.',
-			},
-		},
-		description:
-			'A page of results. Read `nodes` for the resources, or `edges` if you also need a cursor for each result. Use `pageInfo` to fetch further pages; a connection may contain fewer results than the requested page size.',
 	}),
 };

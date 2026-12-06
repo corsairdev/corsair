@@ -448,6 +448,23 @@ describe('generated operation calls', () => {
 		).rejects.toThrow('Linear 400 INPUT_ERROR: Unknown user [REDACTED]');
 	});
 
+	it('scrubs a filter that contains itself without looping', async () => {
+		// `unknown` because the filter is test data built to contain itself.
+		const filter: Record<string, unknown> = {
+			body: { contains: 'private-cyclic-text' },
+		};
+		filter.and = [filter];
+		mockRequest.mockResolvedValue({
+			data: null,
+			errors: [
+				{ message: 'Bad filter private-cyclic-text', path: ['comments'] },
+			],
+		});
+		await expect(
+			createLinearOperation('comments.listAll')(ctx, { filter }),
+		).rejects.toThrow('Linear 400: Bad filter [REDACTED]');
+	});
+
 	it('returns a successful payload with its entity', async () => {
 		const payload = {
 			success: true,

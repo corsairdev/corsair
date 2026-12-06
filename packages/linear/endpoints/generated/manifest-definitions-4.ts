@@ -4420,6 +4420,24 @@ export const definitionData4: Record<string, () => unknown> = {
 		enum: ['document', 'initiative', 'issue', 'project'],
 		description: 'The type of the semantic search result.',
 	}),
+	SesDomainIdentityDnsRecordSummary: () => ({
+		type: 'object',
+		properties: {
+			content: {
+				type: 'string',
+				description: 'The content of the DNS record.',
+			},
+			isVerified: {
+				type: 'boolean',
+				description:
+					'Whether the latest DNS check confirmed this record. False also covers failed or timed-out lookups.',
+			},
+			name: { type: 'string', description: 'The name of the DNS record.' },
+			type: { type: 'string', description: 'The type of the DNS record.' },
+		},
+		description:
+			'A DNS record required to verify a custom email sending domain.',
+	}),
 	SesDomainIdentitySummary: () => ({
 		type: 'object',
 		properties: {
@@ -4436,6 +4454,12 @@ export const definitionData4: Record<string, () => unknown> = {
 				type: 'string',
 				description:
 					"The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations.",
+			},
+			dnsRecords: {
+				type: 'array',
+				items: { $ref: 'SesDomainIdentityDnsRecordSummary' },
+				description:
+					'The DNS records your domain needs for ownership verification, email signing, and delivery. Each record gives its type, name, and expected content. isVerified reports whether the latest DNS lookup confirmed that record; publishing records does not make verification immediate because DNS changes need time to become visible.',
 			},
 		},
 		description:
@@ -4455,50 +4479,5 @@ export const definitionData4: Record<string, () => unknown> = {
 		},
 		additionalProperties: false,
 		description: 'Customer size sorting options.',
-	}),
-	SlaConfiguration: () => ({
-		type: 'object',
-		properties: {
-			conditions: {
-				description:
-					'The workflow conditions that determine when this SLA rule applies.',
-			},
-			id: { type: 'string', description: 'The identifier of the SLA rule.' },
-			name: { type: 'string', description: 'The name of the SLA rule.' },
-			removesSla: {
-				type: 'boolean',
-				description: 'Whether the rule removes an SLA instead of setting one.',
-			},
-			sla: {
-				type: 'number',
-				description:
-					'SLA duration: milliseconds for calendar days, or a count of business days. Null when the rule removes the SLA.',
-			},
-			slaType: {
-				$ref: 'SLADayCountType',
-				description:
-					'How the SLA duration is counted. Null when the rule removes the SLA.',
-			},
-			startMode: {
-				$ref: 'SLAStartMode',
-				description:
-					'When SLA timing begins. Defaults to ruleMatch when a stored rule does not specify a start mode. Null when the rule removes an SLA.',
-			},
-		},
-		description:
-			"An enabled SLA workflow that may apply to issues in the requested team. The rule either sets an SLA or removes one. Team and status conditions have been checked for the team, but other conditions still need to match an individual issue; this is configuration, not an issue's resolved deadline.",
-	}),
-	SlaStatus: () => ({
-		type: 'string',
-		enum: [
-			'Breached',
-			'Completed',
-			'Failed',
-			'HighRisk',
-			'LowRisk',
-			'MediumRisk',
-		],
-		description:
-			"An issue's SLA risk or outcome. Canceled issues and issues without an SLA have no status.",
 	}),
 };

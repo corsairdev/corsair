@@ -2661,7 +2661,7 @@ export const operationData0: Record<string, () => unknown> = {
 		kind: 'mutation',
 		field: 'emailIntakeAddressCreate',
 		document:
-			'mutation EmailIntakeAddressesCreate($input: EmailIntakeAddressCreateInput!) { emailIntakeAddressCreate(input: $input) { emailIntakeAddress { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id } team { id key name } template { id name } type updatedAt useUserNamesInReplies } lastSyncId success } }',
+			'mutation EmailIntakeAddressesCreate($input: EmailIntakeAddressCreateInput!) { emailIntakeAddressCreate(input: $input) { emailIntakeAddress { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id dnsRecords { content isVerified name type } } team { id key name } template { id name } type updatedAt useUserNamesInReplies } lastSyncId success } }',
 		payload: true,
 		input: {
 			type: 'object',
@@ -2701,7 +2701,7 @@ export const operationData0: Record<string, () => unknown> = {
 		kind: 'query',
 		field: 'emailIntakeAddress',
 		document:
-			'query EmailIntakeAddressesGet($id: String!) { emailIntakeAddress(id: $id) { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id } team { id key name } template { id name } type updatedAt useUserNamesInReplies } }',
+			'query EmailIntakeAddressesGet($id: String!) { emailIntakeAddress(id: $id) { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id dnsRecords { content isVerified name type } } team { id key name } template { id name } type updatedAt useUserNamesInReplies } }',
 		input: {
 			type: 'object',
 			properties: {
@@ -2717,7 +2717,7 @@ export const operationData0: Record<string, () => unknown> = {
 		kind: 'query',
 		field: 'emailIntakeAddresses',
 		document:
-			'query EmailIntakeAddressesList($after: String, $before: String, $first: Int, $includeArchived: Boolean, $last: Int, $orderBy: PaginationOrderBy) { emailIntakeAddresses(after: $after, before: $before, first: $first, includeArchived: $includeArchived, last: $last, orderBy: $orderBy) { nodes { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id } team { id key name } template { id name } type updatedAt useUserNamesInReplies } pageInfo { endCursor hasNextPage hasPreviousPage startCursor } } }',
+			'query EmailIntakeAddressesList($after: String, $before: String, $first: Int, $includeArchived: Boolean, $last: Int, $orderBy: PaginationOrderBy) { emailIntakeAddresses(after: $after, before: $before, first: $first, includeArchived: $includeArchived, last: $last, orderBy: $orderBy) { nodes { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id dnsRecords { content isVerified name type } } team { id key name } template { id name } type updatedAt useUserNamesInReplies } pageInfo { endCursor hasNextPage hasPreviousPage startCursor } } }',
 		connection: true,
 		input: {
 			type: 'object',
@@ -2783,7 +2783,7 @@ export const operationData0: Record<string, () => unknown> = {
 		kind: 'mutation',
 		field: 'emailIntakeAddressRotate',
 		document:
-			'mutation EmailIntakeAddressesRotate($id: String!) { emailIntakeAddressRotate(id: $id) { emailIntakeAddress { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id } team { id key name } template { id name } type updatedAt useUserNamesInReplies } lastSyncId success } }',
+			'mutation EmailIntakeAddressesRotate($id: String!) { emailIntakeAddressRotate(id: $id) { emailIntakeAddress { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id dnsRecords { content isVerified name type } } team { id key name } template { id name } type updatedAt useUserNamesInReplies } lastSyncId success } }',
 		payload: true,
 		input: {
 			type: 'object',
@@ -2803,7 +2803,7 @@ export const operationData0: Record<string, () => unknown> = {
 		kind: 'mutation',
 		field: 'emailIntakeAddressUpdate',
 		document:
-			'mutation EmailIntakeAddressesUpdate($id: String!, $input: EmailIntakeAddressUpdateInput!) { emailIntakeAddressUpdate(id: $id, input: $input) { emailIntakeAddress { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id } team { id key name } template { id name } type updatedAt useUserNamesInReplies } lastSyncId success } }',
+			'mutation EmailIntakeAddressesUpdate($id: String!, $input: EmailIntakeAddressUpdateInput!) { emailIntakeAddressUpdate(id: $id, input: $input) { emailIntakeAddress { address archivedAt createdAt creator { id name title } customerRequestsEnabled emailAddress enabled forwardingEmailAddress id issueCanceledAutoReply issueCanceledAutoReplyEnabled issueCompletedAutoReply issueCompletedAutoReplyEnabled issueCreatedAutoReply issueCreatedAutoReplyEnabled lastUsedAt organization { id name } reopenOnReply repliesEnabled senderName sesDomainIdentity { canSendFromCustomDomain domain id dnsRecords { content isVerified name type } } team { id key name } template { id name } type updatedAt useUserNamesInReplies } lastSyncId success } }',
 		payload: true,
 		input: {
 			type: 'object',

@@ -1597,7 +1597,7 @@ export const linearGeneratedEndpointMeta = {
 	'emailIntakeAddresses.refreshSesDomainStatus': {
 		riskLevel: 'write',
 		description:
-			"Rechecks the DNS verification of the custom sending domain of an email intake address. The result is only success; emailIntakeAddresses.get then shows sesDomainIdentity.canSendFromCustomDomain. The plugin raises a `success: false` payload as a LinearGraphQLError (status 409) carrying Linear's `error` text.",
+			'Rechecks the DNS verification of the custom sending domain of an email intake address. The result is only success; emailIntakeAddresses.get then shows sesDomainIdentity.canSendFromCustomDomain.',
 	},
 	'emailIntakeAddresses.rotate': {
 		riskLevel: 'destructive',
@@ -1946,7 +1946,7 @@ export const linearGeneratedEndpointMeta = {
 	'integrations.connectGitlab': {
 		riskLevel: 'write',
 		description:
-			"Connects a GitLab instance after checking its access token. Configure the GitLab webhook with the returned webhookSecret after a successful response. Only one GitLab connection is allowed per workspace. Token or connectivity failures return success=false and diagnostic error fields instead of creating a connection. The plugin raises a `success: false` payload as a LinearGraphQLError (status 409) carrying Linear's `error` text.",
+			"Connects a self-hosted or GitLab.com instance after checking its access token, and returns the webhookSecret to configure on the GitLab webhook. Only one GitLab connection is allowed per workspace. A token or connectivity failure creates no connection and raises a LinearGraphQLError (status 409) carrying Linear's `error` text.",
 	},
 	'integrations.connectJiraPersonal': {
 		riskLevel: 'write',
@@ -1993,7 +1993,7 @@ export const linearGeneratedEndpointMeta = {
 	'integrations.gitlabTestConnection': {
 		riskLevel: 'write',
 		description:
-			"Tests the stored access token against a self-hosted GitLab instance, using the validation project when one is configured. A successful check clears the connection's authentication and transient failure state. On failure, inspect success and the error fields for provider or proxy diagnostics. The plugin raises a `success: false` payload as a LinearGraphQLError (status 409) carrying Linear's `error` text.",
+			"Tests the stored access token against a self-hosted GitLab instance, using the validation project when one is configured. A successful check clears the connection's authentication and transient failure state. A failed check raises a LinearGraphQLError (status 409) carrying Linear's `error` text. Not for the GitLab.com OAuth connection.",
 	},
 	'integrations.gitlabUpdateRotationSettings': {
 		riskLevel: 'write',

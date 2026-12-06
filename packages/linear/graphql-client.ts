@@ -99,8 +99,7 @@ export type SentString = { text: string; wholeWord: boolean };
 
 /**
  * Every string in the variables (titles, emails, ids) at any depth, plus the
- * key, longest first. The variables passed the operation's input schema, so
- * they are plain JSON without cycles.
+ * key, longest first.
  */
 // `unknown` because a variable is any JSON value.
 export function linearSentStrings(
@@ -114,16 +113,18 @@ export function linearSentStrings(
 	if (bare) found.set(bare, false);
 	// `unknown` because a variable is any JSON value.
 	const stack: unknown[] = [variables];
+	// Each object is scanned once, so a filter that contains itself can't loop.
+	const visited = new Set<object>();
 	while (stack.length > 0) {
 		const value = stack.pop();
 		if (typeof value === 'string') {
 			if (value.length >= 2 && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
-		} else if (Array.isArray(value)) {
-			stack.push(...value);
 		} else if (typeof value === 'object' && value !== null) {
-			stack.push(...Object.values(value));
+			if (visited.has(value)) continue;
+			visited.add(value);
+			stack.push(...(Array.isArray(value) ? value : Object.values(value)));
 		}
 	}
 	for (const [text, wholeWord] of [...found]) {

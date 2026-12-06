@@ -1,5 +1,8 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeLinearGraphQLRequest } from '../graphql-client';
+import {
+	LinearGraphQLError,
+	makeLinearGraphQLRequest,
+} from '../graphql-client';
 import type { LinearContext, LinearEndpoints } from '../index';
 import type { LinearEndpointInputs } from './types';
 
@@ -126,6 +129,20 @@ export const issueRelationsCreate: LinearEndpoints['issueRelationsCreate'] =
 			field: 'issueRelationCreate',
 			variables: { input },
 		});
+		// Like the generated mutations: the link exists only if Linear says so.
+		const success = (data.issueRelationCreate as { success?: unknown } | null)
+			?.success;
+		if (success !== true) {
+			throw new LinearGraphQLError(
+				success === false ? 409 : 502,
+				[
+					success === false
+						? 'issueRelationCreate reported success: false'
+						: 'issueRelationCreate answered without success: true',
+				],
+				[],
+			);
+		}
 		const output = outputs.issueRelationsCreate.parse(data.issueRelationCreate);
 		await logEventFromContext(
 			ctx,
