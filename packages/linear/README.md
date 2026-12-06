@@ -13,9 +13,13 @@ pnpm add @corsair-dev/linear
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `comments.create` | `linear.api.comments.create` | `write` | Post a comment on an issue |
-| `comments.delete` | `linear.api.comments.delete` | `destructive` | Delete a comment [DESTRUCTIVE] |
+| `comments.delete` | `linear.api.comments.delete` | `destructive` | Delete a comment |
 | `comments.list` | `linear.api.comments.list` | `read` | Comments on one issue; issueId is the UUID or an identifier such as "ENG-123". |
 | `comments.update` | `linear.api.comments.update` | `write` | Update a comment |
+| `cycles.list` | `linear.api.cycles.list` | `read` | List cycles, optionally by team, with their dates and IDs for issue assignment. |
+| `issueLabels.list` | `linear.api.issueLabels.list` | `read` | List issue labels across the workspace or for a single team. |
+| `issueRelations.create` | `linear.api.issueRelations.create` | `write` | Link two issues. For blocks, issueId blocks relatedIssueId. For duplicate, issueId is the duplicate. |
+| `issueRelations.list` | `linear.api.issueRelations.list` | `read` | List outgoing or incoming relations for one issue. For blocks, the source blocks the target. |
 | `issues.create` | `linear.api.issues.create` | `write` | Create a new issue |
 | `issues.delete` | `linear.api.issues.delete` | `destructive` | Permanently delete an issue [DESTRUCTIVE · IRREVERSIBLE] |
 | `issues.get` | `linear.api.issues.get` | `read` | Reads one issue; id is the UUID or an identifier such as "ENG-123". |
@@ -30,6 +34,7 @@ pnpm add @corsair-dev/linear
 | `teams.list` | `linear.api.teams.list` | `read` | List teams in the workspace |
 | `users.get` | `linear.api.users.get` | `read` | Get a specific user |
 | `users.list` | `linear.api.users.list` | `read` | List users in the workspace |
+| `workflowStates.list` | `linear.api.workflowStates.list` | `read` | List workflow states, optionally by team, with IDs usable in issues.update. |
 
 ## Auth
 
