@@ -61,6 +61,44 @@ export type ProcessManagedOAuthDeliveryResult = {
 	tenantId: string;
 };
 
+// Fields delivery fills itself, or that hold secrets, never come from provider data.
+const PROVIDER_FIELD_SKIP = new Set([
+	'user_token',
+	'access_token',
+	'refresh_token',
+	'expires_at',
+	'scope',
+	'webhook_signature',
+]);
+const PROVIDER_FIELD_MAX = 2048;
+
+/**
+ * The token answer can carry settings every later call needs: Zoho's api_domain
+ * (the data center's API host), Salesforce's instance_url. Each account field
+ * the plugin declares for this auth type is stored when the provider data has a
+ * string under the same name, so the plugin reads it like any other key.
+ */
+export async function storeProviderAccountFields(
+	accountKm: unknown,
+	fields: readonly string[],
+	providerData: Record<string, unknown> | undefined,
+): Promise<string[]> {
+	if (!providerData) return [];
+	const stored: string[] = [];
+	for (const field of fields) {
+		if (PROVIDER_FIELD_SKIP.has(field)) continue;
+		const value = providerData[field];
+		if (typeof value !== 'string') continue;
+		const trimmed = value.trim();
+		if (!trimmed || trimmed.length > PROVIDER_FIELD_MAX) continue;
+		const set = getCallableProperty(accountKm, `set_${field}`);
+		if (!set) continue;
+		await set(trimmed);
+		stored.push(field);
+	}
+	return stored;
+}
+
 // Stores managed OAuth tokens delivered from the hub after a successful connect.
 export async function processManagedOAuthDelivery(
 	corsair: unknown,
@@ -192,6 +230,7 @@ export async function processManagedOAuthDelivery(
 	if (userAccessToken && extraAccountFields.includes('user_token')) {
 		await getCallableProperty(accountKm, 'set_user_token')?.(userAccessToken);
 	}
+	await storeProviderAccountFields(accountKm, extraAccountFields, providerData);
 
 	// Ack the stored token to Hub so the grid and list_connections flip to
 	// connected. The webhook-link block below only adds inbound routing —
