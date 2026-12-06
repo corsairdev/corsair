@@ -153,11 +153,13 @@ describe('zohomail data center from the stored api_domain', () => {
 		);
 	});
 
-	// Zoho Mail's API docs list no UK host, so a UK account falls back.
-	it('leaves the UK data center out until Zoho Mail documents it', async () => {
-		expect(regionFromZohoApiDomain('https://www.zohoapis.uk')).toBeUndefined();
+	it('knows the UK data center', async () => {
+		expect(regionFromZohoApiDomain('https://www.zohoapis.uk')).toBe('uk');
 		await expect(listFoldersUrl({}, 'https://www.zohoapis.uk')).resolves.toBe(
-			'https://mail.zoho.com/api/accounts/42/folders',
+			'https://mail.zoho.uk/api/accounts/42/folders',
+		);
+		expect(zohoOAuthTokenUrl('uk')).toBe(
+			'https://accounts.zoho.uk/oauth/v2/token',
 		);
 	});
 });

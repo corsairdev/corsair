@@ -230,10 +230,12 @@ describe('zohodesk data center from the stored api_domain', () => {
 		);
 	});
 
-	// The Zoho Desk API reference lists no UK host, so a UK account falls back.
-	it('leaves the UK data center out until Zoho Desk documents it', async () => {
-		await expect(
-			agentCountUrl({ region: 'eu' }, 'https://www.zohoapis.uk'),
-		).resolves.toBe('https://desk.zoho.eu/api/v1/agents/count');
+	it('knows the UK data center', async () => {
+		await expect(agentCountUrl({}, 'https://www.zohoapis.uk')).resolves.toBe(
+			'https://desk.zoho.uk/api/v1/agents/count',
+		);
+		expect(zohodesk({ region: 'uk' }).oauthConfig?.tokenUrl).toBe(
+			'https://accounts.zoho.uk/oauth/v2/token',
+		);
 	});
 });

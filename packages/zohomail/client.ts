@@ -27,7 +27,8 @@ export type ZohoRegion =
 	| 'cn'
 	| 'ca'
 	| 'ae'
-	| 'sa';
+	| 'sa'
+	| 'uk';
 
 const REGION_TLD: Record<ZohoRegion, string> = {
 	us: 'com',
@@ -39,6 +40,9 @@ const REGION_TLD: Record<ZohoRegion, string> = {
 	ca: 'ca',
 	ae: 'ae',
 	sa: 'sa',
+	// UK: Zoho Mail's API docs don't list it yet; mail.zoho.uk and
+	// accounts.zoho.uk were checked by their API responses on 2026-12-06.
+	uk: 'uk',
 };
 
 function zohoHost(service: 'mail' | 'accounts', region?: ZohoRegion): string {

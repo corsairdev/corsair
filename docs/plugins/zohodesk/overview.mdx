@@ -6,13 +6,13 @@ description: "Read tickets, threads, contacts, agents, departments and roles in 
 
 Use **Zoho Desk** through Corsair: one client, typed API calls, local DB sync.
 
-**Data center.** Zoho keeps each account in one data center, and both sign-in and API calls have to go there. Pass `region` to the plugin factory: `us` (default), `eu`, `in`, `au`, `jp`, `cn`, `ca`, `sa`, `sg` or `ae`. To tell which one you are on, check the address you use for Zoho Desk (`desk.zoho.eu` is `eu`). You can pass the `api_domain` from a Zoho token response as `apiDomain` instead; it is only read to pick the data center, and a value that names no Zoho data center throws when the plugin is created.
+**Data center.** Zoho keeps each account in one data center, and both sign-in and API calls have to go there. Pass `region` to the plugin factory: `us` (default), `eu`, `in`, `au`, `jp`, `cn`, `ca`, `sa`, `sg`, `ae` or `uk`. To tell which one you are on, check the address you use for Zoho Desk (`desk.zoho.eu` is `eu`). You can pass the `api_domain` from a Zoho token response as `apiDomain` instead; it is only read to pick the data center, and a value that names no Zoho data center throws when the plugin is created.
 
 ```ts
 zohodesk({ region: 'eu' })
 ```
 
-One plugin instance serves one data center, because the OAuth token URL is fixed when the plugin is created. Zoho's UK data center is not supported yet: the Zoho Desk API reference lists no host for it.
+One plugin instance serves one data center, because the OAuth token URL is fixed when the plugin is created.
 
 **Organization.** Zoho Desk calls carry an `orgId` header. You rarely need to set it. After OAuth the plugin stores the ID of your organization, and if that step did not run it looks the ID up on the first call and keeps it. If your Zoho user belongs to several organizations it cannot tell which one you picked on the consent screen, so it sends no header and Zoho uses the one the token was issued for. To name one yourself with a single tenant, pass `orgId` to the factory or call `corsair.zohodesk.keys.set_tenant_external_id(orgId)`. With `multiTenancy: true`, set it per tenant with `corsair.withTenant(id).zohodesk.keys.set_tenant_external_id(orgId)`: the factory `orgId` applies to every tenant and wins over the stored ID, so tenants in other organizations would fail with `OAUTH_ORG_MISMATCH`. List them with `organizations.list`. A mismatch fails with `OAUTH_ORG_MISMATCH`.
 

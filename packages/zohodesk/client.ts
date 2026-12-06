@@ -23,7 +23,8 @@ export type ZohoDeskRegion =
 	| 'ca'
 	| 'sa'
 	| 'sg'
-	| 'ae';
+	| 'ae'
+	| 'uk';
 
 const REGION_TLD: Record<ZohoDeskRegion, string> = {
 	us: 'com',
@@ -36,6 +37,9 @@ const REGION_TLD: Record<ZohoDeskRegion, string> = {
 	sa: 'sa',
 	sg: 'sg',
 	ae: 'ae',
+	// UK: Zoho Desk's API docs don't list it yet; desk.zoho.uk and
+	// accounts.zoho.uk were checked by their API responses on 2026-12-06.
+	uk: 'uk',
 };
 
 const REGIONS = Object.keys(REGION_TLD).filter(isZohoDeskRegion);
