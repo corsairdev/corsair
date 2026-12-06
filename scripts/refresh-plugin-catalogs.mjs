@@ -1,10 +1,8 @@
 // Rewrites plugin-catalogs/<id>.json for every plugin-catalogs/<id>.mjs
-// (scripts/plugin-catalogs.mjs says why). Run with the keys a source needs in
-// the environment, then the explorer build to carry the entries into
-// explorer/data:
+// (scripts/plugin-catalogs.mjs says why), then run the explorer build to carry
+// the entries into explorer/data. Every source is public: no key needed.
 //
-//   node scripts/refresh-plugin-catalogs.mjs [--only anyapi,fal]
-//   opa run --env-file <(echo REPLICATE_API_TOKEN=op://Corsair-Agents/REPLICATE/REPLICATE_API_TOKEN) -- node scripts/refresh-plugin-catalogs.mjs
+//   pnpm refresh:plugin-catalogs [--only anyapi,fal]
 //   pnpm build:explorer-catalog
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
