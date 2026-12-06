@@ -267,6 +267,20 @@ describe('Confluence authentication', () => {
 			]);
 		});
 
+		it("doesn't look again when another call stored the site after this one read it", async () => {
+			const { stored, keys } = newAccount();
+			// This call read an empty site; by the time its lookup starts, another call has stored one.
+			keys.get_cloud_id.mockImplementationOnce(async () => null);
+			keys.get_cloud_url.mockImplementationOnce(async () => null);
+			stored.cloudId = 'cloud-xyz';
+			stored.cloudUrl = 'https://acme.atlassian.net';
+
+			await expect(run(keys)).resolves.toBe('first-token');
+			expect(mockResolveConfluenceCloudResource).not.toHaveBeenCalled();
+			expect(keys.set_cloud_id).not.toHaveBeenCalled();
+			expect(keys.set_cloud_url).not.toHaveBeenCalled();
+		});
+
 		it('looks the site up once for concurrent calls on one account', async () => {
 			const { keys } = newAccount();
 			mockResolveConfluenceCloudResource.mockImplementation(async () => {

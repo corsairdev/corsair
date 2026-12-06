@@ -232,15 +232,18 @@ export function confluence<const T extends ConfluencePluginOptions>(
 				const normalizedConfiguredUrl = configuredCloudUrl
 					? normalizeConfluenceCloudUrl(configuredCloudUrl)
 					: undefined;
-				const normalizedStoredUrl = storedCloudUrl
-					? normalizeConfluenceCloudUrl(storedCloudUrl)
-					: undefined;
-				if (
-					storedCloudId &&
-					storedCloudUrl &&
+				// The stored site is current when both fields are set and match the
+				// configured site, if one is.
+				const isCurrent = (
+					cloudId: string | null | undefined,
+					cloudUrl: string | null | undefined,
+				) =>
+					Boolean(cloudId) &&
+					Boolean(cloudUrl) &&
 					(!normalizedConfiguredUrl ||
-						normalizedConfiguredUrl === normalizedStoredUrl)
-				) {
+						normalizedConfiguredUrl ===
+							normalizeConfluenceCloudUrl(cloudUrl ?? ''));
+				if (isCurrent(storedCloudId, storedCloudUrl)) {
 					return accessToken;
 				}
 
@@ -250,6 +253,14 @@ export function confluence<const T extends ConfluencePluginOptions>(
 				const isRefused = (error: unknown) =>
 					error instanceof ConfluenceSiteLookupError && error.status === 401;
 				const lookUpSite = async () => {
+					// Endpoints read the stored id on every call, so a lookup must never
+					// clear an id another call has just stored. Look at the stored site
+					// again inside the flight and stop if it is already current.
+					const [cloudIdNow, cloudUrlNow] = await Promise.all([
+						ctx.keys.get_cloud_id(),
+						ctx.keys.get_cloud_url(),
+					]);
+					if (isCurrent(cloudIdNow, cloudUrlNow)) return accessToken;
 					let token = accessToken;
 					let resource: Awaited<
 						ReturnType<typeof resolveConfluenceCloudResource>
