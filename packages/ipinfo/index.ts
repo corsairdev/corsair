@@ -184,6 +184,8 @@ export type ExternalIpinfoPlugin<T extends IpinfoPluginOptions> =
 	BaseIpinfoPlugin<T>;
 
 export function ipinfo<const T extends IpinfoPluginOptions>(
+	// `{}` satisfies every option, all optional; the cast only adds the caller's
+	// literal type T, which TypeScript can't infer for a default value.
 	incomingOptions: IpinfoPluginOptions & T = {} as IpinfoPluginOptions & T,
 ): ExternalIpinfoPlugin<T> {
 	const options = {
