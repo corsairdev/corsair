@@ -393,6 +393,7 @@ export const BaseProviders = [
 	'heyy',
 	'higgsfield',
 	'honeybadger',
+	'honeycomb',
 	'honeyhive',
 	'hookdeck',
 	'hotspotsystem',
@@ -1273,6 +1274,7 @@ export const ProviderDisplayNames = {
 	heyy: 'Heyy',
 	higgsfield: 'Higgsfield',
 	honeybadger: 'Honeybadger',
+	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
 	hookdeck: 'Hookdeck',
 	hotspotsystem: 'HotspotSystem',
@@ -2160,6 +2162,7 @@ export type AllProviders =
 	| 'heyy'
 	| 'higgsfield'
 	| 'honeybadger'
+	| 'honeycomb'
 	| 'honeyhive'
 	| 'hookdeck'
 	| 'hotspotsystem'
