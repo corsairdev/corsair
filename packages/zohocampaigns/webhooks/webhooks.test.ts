@@ -58,3 +58,21 @@ it('retains repeated configured webhook fields in a form delivery', async () => 
 		data: { contactId: '374001000000004001', listKey: ['list-1', 'list-2'] },
 	});
 });
+
+it('accepts a Hub-verified form payload passed through the dispatcher', async () => {
+	const headers = {
+		'x-corsair-campaigns-webhook-id': 'workflow-a',
+		'x-corsair-campaigns-event': 'subscribed',
+		'content-type': 'Application/X-WWW-Form-Urlencoded',
+	};
+	const payload = {
+		contactId: '374001000000004001',
+		listKey: ['list-1', 'list-2'],
+	};
+	await expect(
+		zohocampaignsWebhooks.contacts.subscribed.handler(
+			{} as ZohoCampaignsContext,
+			{ headers, rawBody: JSON.stringify(payload), payload, hubVerified: true },
+		),
+	).resolves.toEqual({ success: true, data: payload });
+});

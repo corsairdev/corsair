@@ -416,6 +416,18 @@ export function createZohoCampaignsOperation<
 					'A scheduled send needs scheduledate, schedulehour, scheduleminute, and am_pm.',
 				);
 			}
+			if (hasScheduledFields) query.isschedule = 'true';
+		}
+		if (id === 'campaigns.create') {
+			const lists = valid.list_details;
+			if (
+				(!lists ||
+					typeof lists !== 'object' ||
+					Object.keys(lists).length === 0) &&
+				(!Array.isArray(valid.segments) || valid.segments.length === 0)
+			) {
+				throw new Error('A campaign needs at least one list or segment.');
+			}
 		}
 
 		// Slash-keeping values are encoded here, segment by segment, and sent
@@ -444,6 +456,7 @@ export function createZohoCampaignsOperation<
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitiveInput: parsedInput.data,
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -536,6 +549,8 @@ export function createZohoCampaignsOperation<
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			if (result === undefined)
+				throw new Error(`${id} returned no JSON response`);
 			response = result === EMPTY ? { success: true } : result;
 		}
 

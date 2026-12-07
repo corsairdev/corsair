@@ -214,3 +214,64 @@ it('refreshes in the account data center and sends the Zoho-oauthtoken header', 
 	).toBe('Zoho-oauthtoken mock-new-token');
 	expect(keys.set_access_token).toHaveBeenCalledWith('mock-new-token');
 });
+
+it('passes isschedule only for a scheduled send', async () => {
+	const payload = {
+		message: 'Success',
+		campaign_status: 'ScheduledAfterReviewed',
+		code: '200',
+		uri: '/api/v1.1/sendcampaign',
+		version: '1.1',
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(payload));
+	await expect(
+		endpoints.campaigns.send(ctx, {
+			campaignkey: 'mock-campaign',
+			scheduledate: '01/19/2027',
+			schedulehour: 12,
+			scheduleminute: 15,
+			am_pm: 'pm',
+		}),
+	).resolves.toEqual(payload);
+	const [url, request] = fetch.mock.calls[0] ?? [];
+	expect(url).toBe(
+		'https://campaigns.zoho.com/api/v1.1/sendcampaign?isschedule=true',
+	);
+	expect(request?.method).toBe('POST');
+	expect(
+		Object.fromEntries(new URLSearchParams(String(request?.body))),
+	).toEqual({
+		campaignkey: 'mock-campaign',
+		scheduledate: '01/19/2027',
+		schedulehour: '12',
+		scheduleminute: '15',
+		am_pm: 'pm',
+		resfmt: 'JSON',
+	});
+});
+
+it('creates a campaign for a segment without requiring an account-wide topic ID', async () => {
+	const payload = {
+		message: 'Campaign created successfully',
+		campaignKey: '10234695',
+		code: '200',
+		uri: '/api/v1.1/createCampaign',
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(payload));
+	await expect(
+		endpoints.campaigns.create(ctx, {
+			campaignname: 'Newsletter',
+			from_email: 'sender@example.test',
+			subject: 'Festive offer',
+			segments: ['4000000023018'],
+		}),
+	).resolves.toEqual(payload);
+	const body = new URLSearchParams(String(fetch.mock.calls[0]?.[1]?.body));
+	expect(body.get('segments')).toBe('["4000000023018"]');
+	expect(body.has('list_details')).toBe(false);
+	expect(body.has('topicId')).toBe(false);
+});

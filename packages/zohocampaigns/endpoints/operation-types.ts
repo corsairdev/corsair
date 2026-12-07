@@ -64,8 +64,8 @@ export type ZohoCampaignsOperationInputs = {
 		from_name?: string;
 		subject: string;
 		content_url?: string;
-		topicId: string;
-		list_details: Record<string, Array<string | number>>;
+		topicId?: string;
+		list_details?: Record<string, Array<string | number>>;
 		segments?: Array<string | number>;
 	};
 	'campaigns.delete': {
@@ -113,6 +113,7 @@ export type ZohoCampaignsOperationInputs = {
 		listkey: string;
 		contactinfo: {
 			'Contact Email': string;
+			[key: string]: string;
 		};
 		source?: string;
 		topic_id?: string;
@@ -121,6 +122,7 @@ export type ZohoCampaignsOperationInputs = {
 		listkey: string;
 		contactinfo: {
 			'Contact Email': string;
+			[key: string]: string;
 		};
 		topic_id?: string;
 	};
@@ -355,6 +357,11 @@ export type ZohoCampaignsOperationOutputs = {
 			message?: string | null;
 			campaign_status?: string | null;
 		} | null;
+		message?: string | null;
+		campaign_status?: string | null;
+		code?: string | null;
+		uri?: string | null;
+		version?: string | null;
 	};
 	'contacts.markDoNotMail': {
 		code?: string | null;

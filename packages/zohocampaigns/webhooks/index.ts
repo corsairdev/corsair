@@ -41,17 +41,19 @@ export function matchZohoCampaignsWebhook(request: RawWebhookRequest): boolean {
 }
 
 function verifySecret(
-	configured: string,
+	configured: string | undefined,
 	incoming: string | undefined,
 ): boolean {
-	if (!incoming || !configured.trim()) return false;
+	if (!incoming || !configured?.trim()) return false;
 	const digest = (value: string) => createHash('sha256').update(value).digest();
 	return timingSafeEqual(digest(configured), digest(incoming));
 }
 
 function parsePayload(raw: unknown, contentType: string | undefined): unknown {
 	if (typeof raw !== 'string') return raw;
-	if (contentType?.startsWith('application/x-www-form-urlencoded')) {
+	if (
+		contentType?.toLowerCase().startsWith('application/x-www-form-urlencoded')
+	) {
 		const form = new URLSearchParams(raw);
 		return Object.fromEntries(
 			Array.from(new Set(form.keys()), (key) => {
@@ -73,7 +75,10 @@ function event(kind: Kind): CorsairWebhook<ZohoCampaignsContext, Event, Event> {
 			matchZohoCampaignsWebhook(request) &&
 			getHeader(request.headers, eventHeader) === kind,
 		handler: async (ctx, request) => {
-			if (!verifySecret(ctx.key, getHeader(request.headers, secretHeader))) {
+			if (
+				!request.hubVerified &&
+				!verifySecret(ctx.key, getHeader(request.headers, secretHeader))
+			) {
 				return {
 					success: false,
 					statusCode: 401,
@@ -87,12 +92,17 @@ function event(kind: Kind): CorsairWebhook<ZohoCampaignsContext, Event, Event> {
 					error: 'Invalid Zoho Campaigns webhook event',
 				};
 			}
-			const body = schema.safeParse(
-				parsePayload(
-					request.rawBody ?? request.payload,
-					getHeader(request.headers, 'content-type'),
-				),
-			);
+			const contentType = getHeader(request.headers, 'content-type');
+			const raw =
+				contentType
+					?.toLowerCase()
+					.startsWith('application/x-www-form-urlencoded') &&
+				typeof request.payload === 'object' &&
+				request.payload !== null &&
+				Object.keys(request.payload).length > 0
+					? request.payload
+					: (request.rawBody ?? request.payload);
+			const body = schema.safeParse(parsePayload(raw, contentType));
 			return body.success
 				? { success: true, data: body.data }
 				: {

@@ -398,7 +398,13 @@ function schemaFromOpenApi(
 			let objectSchema =
 				strict && value.additionalProperties === false
 					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+					: strict && isRecord(value.additionalProperties)
+						? z
+								.object(shape)
+								.catchall(
+									schemaFromOpenApi(value.additionalProperties, mode, cache),
+								)
+						: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
