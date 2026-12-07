@@ -1,0 +1,1816 @@
+---
+title: "Google AdSense API reference"
+sidebarTitle: "API"
+description: "API reference for Google AdSense: every `googleadsense.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### get
+
+`accounts.get`
+
+Gets information about the selected AdSense account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.accounts.get({ name: 'accounts/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pendingTasks` | `(string \| null)[] \| null` | No | — |
+| `timeZone` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `premium` | `boolean \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeZone full type">
+
+```ts
+{
+  id?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAdBlockingRecoveryTag
+
+`accounts.getAdBlockingRecoveryTag`
+
+Gets the ad blocking recovery tag of an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.accounts.getAdBlockingRecoveryTag({ name: 'accounts/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string \| null` | No | — |
+| `errorProtectionCode` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`accounts.list`
+
+Lists all accounts available to this user.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.accounts.list({ pageSize: 10, pageToken: 'next-page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```ts
+(
+  {
+    pendingTasks?: (string | null)[] | null,
+    timeZone?: {
+      id?: string | null,
+      version?: string | null
+    } | null,
+    name?: string | null,
+    state?: string | null,
+    premium?: boolean | null,
+    displayName?: string | null,
+    createTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listChildAccounts
+
+`accounts.listChildAccounts`
+
+Lists all accounts directly managed by the given AdSense account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.accounts.listChildAccounts({ pageSize: 1, pageToken: 'pageToken', parent: 'accounts/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `parent` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```ts
+(
+  {
+    pendingTasks?: (string | null)[] | null,
+    timeZone?: {
+      id?: string | null,
+      version?: string | null
+    } | null,
+    name?: string | null,
+    state?: string | null,
+    premium?: boolean | null,
+    displayName?: string | null,
+    createTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Ad Clients
+
+### get
+
+`adClients.get`
+
+Gets the ad client from the given resource name.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.adClients.get({ name: 'accounts/demo/adclients/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `productCode` | `string \| null` | No | — |
+| `reportingDimensionId` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+
+
+---
+
+### getAdCode
+
+`adClients.getAdCode`
+
+Gets the AdSense code for a given ad client. This returns what was previously known as the 'auto ad code'. This is only supported for ad clients with a product_code of AFC. For more information, see [About the AdSense code](https://support.google.com/adsense/answer/9274634).
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.adClients.getAdCode({ name: 'accounts/demo/adclients/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adCode` | `string \| null` | No | — |
+| `ampHead` | `string \| null` | No | — |
+| `ampBody` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`adClients.list`
+
+Lists all the ad clients available in an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.adClients.list({ pageSize: 1, parent: 'accounts/demo', pageToken: 'pageToken' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `parent` | `string` | Yes | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `adClients` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="adClients full type">
+
+```ts
+(
+  {
+    name?: string | null,
+    productCode?: string | null,
+    reportingDimensionId?: string | null,
+    state?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Ad Units
+
+### create
+
+`adUnits.create`
+
+Creates an ad unit. This method can be called only by a restricted set of projects, which are usually owned by [AdSense for Platforms](https://developers.google.com/adsense/platforms/) publishers. Contact your account manager if you need to use this method. Note that ad units can only be created for ad clients with an "AFC" product code. For more info see the [AdClient resource](/adsense/management/reference/rest/v2/accounts.adclients). For now, this method can only be used to create `DISPLAY` ad units. See: https://support.google.com/adsense/answer/9183566
+
+**Risk:** `write`
+
+```ts
+await corsair.googleadsense.api.adUnits.create({
+	parent: 'accounts/demo/adclients/demo',
+	body: {
+		displayName: 'Article sidebar',
+		contentAdsSettings: { type: 'DISPLAY', size: '728x90' },
+		state: 'ACTIVE',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  state: STATE_UNSPECIFIED | ACTIVE | ARCHIVED,
+  contentAdsSettings: {
+    size: string,
+    type: TYPE_UNSPECIFIED | DISPLAY | FEED | ARTICLE | MATCHED_CONTENT | LINK
+  },
+  displayName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `contentAdsSettings` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reportingDimensionId` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentAdsSettings full type">
+
+```ts
+{
+  size?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`adUnits.get`
+
+Gets an ad unit from a specified account and ad client.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.adUnits.get({ name: 'accounts/demo/adclients/demo/adunits/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `contentAdsSettings` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reportingDimensionId` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentAdsSettings full type">
+
+```ts
+{
+  size?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAdCode
+
+`adUnits.getAdCode`
+
+Gets the ad unit code for a given ad unit. For more information, see [About the AdSense code](https://support.google.com/adsense/answer/9274634) and [Where to place the ad code in your HTML](https://support.google.com/adsense/answer/9190028).
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.adUnits.getAdCode({ name: 'accounts/demo/adclients/demo/adunits/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adCode` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`adUnits.list`
+
+Lists all ad units under a specified account and ad client.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.adUnits.list({ pageSize: 1, pageToken: 'pageToken', parent: 'accounts/demo/adclients/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `parent` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adUnits` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="adUnits full type">
+
+```ts
+(
+  {
+    state?: string | null,
+    contentAdsSettings?: {
+      size?: string | null,
+      type?: string | null
+    } | null,
+    name?: string | null,
+    reportingDimensionId?: string | null,
+    displayName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listLinkedCustomChannels
+
+`adUnits.listLinkedCustomChannels`
+
+Lists all the custom channels available for an ad unit.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.adUnits.listLinkedCustomChannels({ pageToken: 'pageToken', pageSize: 1, parent: 'accounts/demo/adclients/demo/adunits/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `parent` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `customChannels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customChannels full type">
+
+```ts
+(
+  {
+    displayName?: string | null,
+    name?: string | null,
+    reportingDimensionId?: string | null,
+    active?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### patch
+
+`adUnits.patch`
+
+Updates an ad unit. This method can be called only by a restricted set of projects, which are usually owned by [AdSense for Platforms](https://developers.google.com/adsense/platforms/) publishers. Contact your account manager if you need to use this method. For now, this method can only be used to update `DISPLAY` ad units. See: https://support.google.com/adsense/answer/9183566
+
+**Risk:** `write`
+
+```ts
+await corsair.googleadsense.api.adUnits.patch({
+	updateMask: 'updateMask',
+	name: 'accounts/demo/adclients/demo/adunits/demo',
+	body: {
+		state: 'ACTIVE',
+		contentAdsSettings: { size: 'size', type: 'DISPLAY' },
+		displayName: 'displayName',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  state: STATE_UNSPECIFIED | ACTIVE | ARCHIVED,
+  contentAdsSettings: {
+    size: string,
+    type: TYPE_UNSPECIFIED | DISPLAY | FEED | ARTICLE | MATCHED_CONTENT | LINK
+  },
+  displayName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `contentAdsSettings` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reportingDimensionId` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentAdsSettings full type">
+
+```ts
+{
+  size?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Alerts
+
+### list
+
+`alerts.list`
+
+Lists all the alerts available in an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.alerts.list({ languageCode: 'languageCode', parent: 'accounts/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageCode` | `string` | No | — |
+| `parent` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```ts
+(
+  {
+    type?: string | null,
+    severity?: string | null,
+    name?: string | null,
+    message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Custom Channels
+
+### create
+
+`customChannels.create`
+
+Creates a custom channel. This method can be called only by a restricted set of projects, which are usually owned by [AdSense for Platforms](https://developers.google.com/adsense/platforms/) publishers. Contact your account manager if you need to use this method.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleadsense.api.customChannels.create({
+	parent: 'accounts/demo/adclients/demo',
+	body: { displayName: 'Article placements' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  displayName: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reportingDimensionId` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`customChannels.delete`
+
+Deletes a custom channel. This method can be called only by a restricted set of projects, which are usually owned by [AdSense for Platforms](https://developers.google.com/adsense/platforms/) publishers. Contact your account manager if you need to use this method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleadsense.api.customChannels.delete({ name: 'accounts/demo/adclients/demo/customchannels/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`customChannels.get`
+
+Gets information about the selected custom channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.customChannels.get({ name: 'accounts/demo/adclients/demo/customchannels/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reportingDimensionId` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`customChannels.list`
+
+Lists all the custom channels available in an ad client.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.customChannels.list({ pageSize: 1, pageToken: 'pageToken', parent: 'accounts/demo/adclients/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `parent` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customChannels` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customChannels full type">
+
+```ts
+(
+  {
+    displayName?: string | null,
+    name?: string | null,
+    reportingDimensionId?: string | null,
+    active?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listLinkedAdUnits
+
+`customChannels.listLinkedAdUnits`
+
+Lists all the ad units available for a custom channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.customChannels.listLinkedAdUnits({ parent: 'accounts/demo/adclients/demo/customchannels/demo', pageToken: 'pageToken', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `adUnits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="adUnits full type">
+
+```ts
+(
+  {
+    state?: string | null,
+    contentAdsSettings?: {
+      size?: string | null,
+      type?: string | null
+    } | null,
+    name?: string | null,
+    reportingDimensionId?: string | null,
+    displayName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### patch
+
+`customChannels.patch`
+
+Updates a custom channel. This method can be called only by a restricted set of projects, which are usually owned by [AdSense for Platforms](https://developers.google.com/adsense/platforms/) publishers. Contact your account manager if you need to use this method.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleadsense.api.customChannels.patch({
+	updateMask: 'updateMask',
+	name: 'accounts/demo/adclients/demo/customchannels/demo',
+	body: { displayName: 'displayName' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```ts
+{
+  displayName: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `reportingDimensionId` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Payments
+
+### list
+
+`payments.list`
+
+Lists all the payments available for an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.payments.list({ parent: 'accounts/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```ts
+(
+  {
+    name?: string | null,
+    date?: {
+      day?: number | null,
+      month?: number | null,
+      year?: number | null
+    } | null,
+    amount?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Policy Issues
+
+### get
+
+`policyIssues.get`
+
+Gets information about the selected policy issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.policyIssues.get({ name: 'accounts/demo/policyIssues/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adRequestCount` | `string \| null` | No | — |
+| `lastDetectedDate` | `object \| null` | No | — |
+| `firstDetectedDate` | `object \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `policyTopics` | `object[] \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `warningEscalationDate` | `object \| null` | No | — |
+| `siteSection` | `string \| null` | No | — |
+| `site` | `string \| null` | No | — |
+| `adClients` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lastDetectedDate full type">
+
+```ts
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firstDetectedDate full type">
+
+```ts
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policyTopics full type">
+
+```ts
+(
+  {
+    topic?: string | null,
+    type?: string | null,
+    mustFix?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="warningEscalationDate full type">
+
+```ts
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`policyIssues.list`
+
+Lists all the policy issues where the specified account is involved, both directly and through any AFP child accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.policyIssues.list({ parent: 'accounts/demo', pageSize: 1, pageToken: 'pageToken' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyIssues` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policyIssues full type">
+
+```ts
+(
+  {
+    adRequestCount?: string | null,
+    lastDetectedDate?: {
+      day?: number | null,
+      month?: number | null,
+      year?: number | null
+    } | null,
+    firstDetectedDate?: {
+      day?: number | null,
+      month?: number | null,
+      year?: number | null
+    } | null,
+    action?: string | null,
+    entityType?: string | null,
+    policyTopics?: (
+      {
+        topic?: string | null,
+        type?: string | null,
+        mustFix?: boolean | null
+      } | null
+    )[] | null,
+    uri?: string | null,
+    name?: string | null,
+    warningEscalationDate?: {
+      day?: number | null,
+      month?: number | null,
+      year?: number | null
+    } | null,
+    siteSection?: string | null,
+    site?: string | null,
+    adClients?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reports
+
+### generate
+
+`reports.generate`
+
+Generates an ad hoc report.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.reports.generate({
+	metrics: ['PAGE_VIEWS'],
+	'startDate.day': 1,
+	dimensions: ['DATE'],
+	currencyCode: 'currencyCode',
+	'endDate.month': 1,
+	orderBy: ['orderBy'],
+	'startDate.month': 1,
+	account: 'accounts/demo',
+	filters: ['filters'],
+	limit: 1,
+	dateRange: 'CUSTOM',
+	languageCode: 'languageCode',
+	'endDate.year': 1,
+	'startDate.year': 1,
+	'endDate.day': 1,
+	reportingTimeZone: 'ACCOUNT_TIME_ZONE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `(METRIC_UNSPECIFIED \| PAGE_VIEWS \| AD_REQUESTS \| MATCHED_AD_REQUESTS \| TOTAL_IMPRESSIONS \| IMPRESSIONS \| INDIVIDUAL_AD_IMPRESSIONS \| CLICKS \| PAGE_VIEWS_SPAM_RATIO \| AD_REQUESTS_SPAM_RATIO \| MATCHED_AD_REQUESTS_SPAM_RATIO \| IMPRESSIONS_SPAM_RATIO \| INDIVIDUAL_AD_IMPRESSIONS_SPAM_RATIO \| CLICKS_SPAM_RATIO \| AD_REQUESTS_COVERAGE \| PAGE_VIEWS_CTR \| AD_REQUESTS_CTR \| MATCHED_AD_REQUESTS_CTR \| IMPRESSIONS_CTR \| INDIVIDUAL_AD_IMPRESSIONS_CTR \| ACTIVE_VIEW_MEASURABILITY \| ACTIVE_VIEW_VIEWABILITY \| ACTIVE_VIEW_TIME \| ESTIMATED_EARNINGS \| PAGE_VIEWS_RPM \| AD_REQUESTS_RPM \| MATCHED_AD_REQUESTS_RPM \| IMPRESSIONS_RPM \| INDIVIDUAL_AD_IMPRESSIONS_RPM \| COST_PER_CLICK \| ADS_PER_IMPRESSION \| TOTAL_EARNINGS \| WEBSEARCH_RESULT_PAGES \| FUNNEL_REQUESTS \| FUNNEL_IMPRESSIONS \| FUNNEL_CLICKS \| FUNNEL_RPM)[]` | Yes | — |
+| `startDate.day` | `number` | No | — |
+| `dimensions` | `(DIMENSION_UNSPECIFIED \| DATE \| WEEK \| MONTH \| ACCOUNT_NAME \| AD_CLIENT_ID \| HOSTED_AD_CLIENT_ID \| PRODUCT_NAME \| PRODUCT_CODE \| AD_UNIT_NAME \| AD_UNIT_ID \| AD_UNIT_SIZE_NAME \| AD_UNIT_SIZE_CODE \| CUSTOM_CHANNEL_NAME \| CUSTOM_CHANNEL_ID \| HOSTED_CUSTOM_CHANNEL_ID \| OWNED_SITE_DOMAIN_NAME \| OWNED_SITE_ID \| PAGE_URL \| URL_CHANNEL_NAME \| URL_CHANNEL_ID \| BUYER_NETWORK_NAME \| BUYER_NETWORK_ID \| BID_TYPE_NAME \| BID_TYPE_CODE \| CREATIVE_SIZE_NAME \| CREATIVE_SIZE_CODE \| DOMAIN_NAME \| DOMAIN_CODE \| COUNTRY_NAME \| COUNTRY_CODE \| PLATFORM_TYPE_NAME \| PLATFORM_TYPE_CODE \| TARGETING_TYPE_NAME \| TARGETING_TYPE_CODE \| TRAFFIC_SOURCE_NAME \| TRAFFIC_SOURCE_CODE \| CONTENT_PLATFORM_NAME \| CONTENT_PLATFORM_CODE \| AD_PLACEMENT_NAME \| AD_PLACEMENT_CODE \| REQUESTED_AD_TYPE_NAME \| REQUESTED_AD_TYPE_CODE \| SERVED_AD_TYPE_NAME \| SERVED_AD_TYPE_CODE \| AD_FORMAT_NAME \| AD_FORMAT_CODE \| CUSTOM_SEARCH_STYLE_NAME \| CUSTOM_SEARCH_STYLE_ID \| DOMAIN_REGISTRANT \| WEBSEARCH_QUERY_STRING \| OS_TYPE_NAME \| OS_TYPE_CODE \| BROWSER_TYPE_NAME \| BROWSER_TYPE_CODE \| WEBVIEW_TYPE_NAME \| WEBVIEW_TYPE_CODE)[]` | No | — |
+| `currencyCode` | `string` | No | — |
+| `endDate.month` | `number` | No | — |
+| `orderBy` | `string[]` | No | — |
+| `startDate.month` | `number` | No | — |
+| `account` | `string` | Yes | — |
+| `filters` | `string[]` | No | — |
+| `limit` | `number` | No | — |
+| `dateRange` | `REPORTING_DATE_RANGE_UNSPECIFIED \| CUSTOM \| TODAY \| YESTERDAY \| MONTH_TO_DATE \| YEAR_TO_DATE \| LAST_7_DAYS \| LAST_30_DAYS` | No | — |
+| `languageCode` | `string` | No | — |
+| `endDate.year` | `number` | No | — |
+| `startDate.year` | `number` | No | — |
+| `endDate.day` | `number` | No | — |
+| `reportingTimeZone` | `REPORTING_TIME_ZONE_UNSPECIFIED \| ACCOUNT_TIME_ZONE \| GOOGLE_TIME_ZONE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `totalMatchedRows` | `string \| null` | No | — |
+| `warnings` | `(string \| null)[] \| null` | No | — |
+| `averages` | `object \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `endDate` | `object \| null` | No | — |
+| `startDate` | `object \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```ts
+{
+  cells?: (
+    {
+      value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="averages full type">
+
+```ts
+{
+  cells?: (
+    {
+      value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```ts
+(
+  {
+    type?: string | null,
+    currencyCode?: string | null,
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="endDate full type">
+
+```ts
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startDate full type">
+
+```ts
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```ts
+(
+  {
+    cells?: (
+      {
+        value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### generateCsv
+
+`reports.generateCsv`
+
+Generates a csv formatted ad hoc report.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.reports.generateCsv({
+	account: 'accounts/demo',
+	'endDate.day': 1,
+	orderBy: ['orderBy'],
+	'endDate.month': 1,
+	'endDate.year': 1,
+	languageCode: 'languageCode',
+	'startDate.day': 1,
+	dateRange: 'CUSTOM',
+	metrics: ['PAGE_VIEWS'],
+	'startDate.month': 1,
+	reportingTimeZone: 'ACCOUNT_TIME_ZONE',
+	dimensions: ['DATE'],
+	currencyCode: 'currencyCode',
+	'startDate.year': 1,
+	filters: ['filters'],
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | — |
+| `endDate.day` | `number` | No | — |
+| `orderBy` | `string[]` | No | — |
+| `endDate.month` | `number` | No | — |
+| `endDate.year` | `number` | No | — |
+| `languageCode` | `string` | No | — |
+| `startDate.day` | `number` | No | — |
+| `dateRange` | `REPORTING_DATE_RANGE_UNSPECIFIED \| CUSTOM \| TODAY \| YESTERDAY \| MONTH_TO_DATE \| YEAR_TO_DATE \| LAST_7_DAYS \| LAST_30_DAYS` | No | — |
+| `metrics` | `(METRIC_UNSPECIFIED \| PAGE_VIEWS \| AD_REQUESTS \| MATCHED_AD_REQUESTS \| TOTAL_IMPRESSIONS \| IMPRESSIONS \| INDIVIDUAL_AD_IMPRESSIONS \| CLICKS \| PAGE_VIEWS_SPAM_RATIO \| AD_REQUESTS_SPAM_RATIO \| MATCHED_AD_REQUESTS_SPAM_RATIO \| IMPRESSIONS_SPAM_RATIO \| INDIVIDUAL_AD_IMPRESSIONS_SPAM_RATIO \| CLICKS_SPAM_RATIO \| AD_REQUESTS_COVERAGE \| PAGE_VIEWS_CTR \| AD_REQUESTS_CTR \| MATCHED_AD_REQUESTS_CTR \| IMPRESSIONS_CTR \| INDIVIDUAL_AD_IMPRESSIONS_CTR \| ACTIVE_VIEW_MEASURABILITY \| ACTIVE_VIEW_VIEWABILITY \| ACTIVE_VIEW_TIME \| ESTIMATED_EARNINGS \| PAGE_VIEWS_RPM \| AD_REQUESTS_RPM \| MATCHED_AD_REQUESTS_RPM \| IMPRESSIONS_RPM \| INDIVIDUAL_AD_IMPRESSIONS_RPM \| COST_PER_CLICK \| ADS_PER_IMPRESSION \| TOTAL_EARNINGS \| WEBSEARCH_RESULT_PAGES \| FUNNEL_REQUESTS \| FUNNEL_IMPRESSIONS \| FUNNEL_CLICKS \| FUNNEL_RPM)[]` | Yes | — |
+| `startDate.month` | `number` | No | — |
+| `reportingTimeZone` | `REPORTING_TIME_ZONE_UNSPECIFIED \| ACCOUNT_TIME_ZONE \| GOOGLE_TIME_ZONE` | No | — |
+| `dimensions` | `(DIMENSION_UNSPECIFIED \| DATE \| WEEK \| MONTH \| ACCOUNT_NAME \| AD_CLIENT_ID \| HOSTED_AD_CLIENT_ID \| PRODUCT_NAME \| PRODUCT_CODE \| AD_UNIT_NAME \| AD_UNIT_ID \| AD_UNIT_SIZE_NAME \| AD_UNIT_SIZE_CODE \| CUSTOM_CHANNEL_NAME \| CUSTOM_CHANNEL_ID \| HOSTED_CUSTOM_CHANNEL_ID \| OWNED_SITE_DOMAIN_NAME \| OWNED_SITE_ID \| PAGE_URL \| URL_CHANNEL_NAME \| URL_CHANNEL_ID \| BUYER_NETWORK_NAME \| BUYER_NETWORK_ID \| BID_TYPE_NAME \| BID_TYPE_CODE \| CREATIVE_SIZE_NAME \| CREATIVE_SIZE_CODE \| DOMAIN_NAME \| DOMAIN_CODE \| COUNTRY_NAME \| COUNTRY_CODE \| PLATFORM_TYPE_NAME \| PLATFORM_TYPE_CODE \| TARGETING_TYPE_NAME \| TARGETING_TYPE_CODE \| TRAFFIC_SOURCE_NAME \| TRAFFIC_SOURCE_CODE \| CONTENT_PLATFORM_NAME \| CONTENT_PLATFORM_CODE \| AD_PLACEMENT_NAME \| AD_PLACEMENT_CODE \| REQUESTED_AD_TYPE_NAME \| REQUESTED_AD_TYPE_CODE \| SERVED_AD_TYPE_NAME \| SERVED_AD_TYPE_CODE \| AD_FORMAT_NAME \| AD_FORMAT_CODE \| CUSTOM_SEARCH_STYLE_NAME \| CUSTOM_SEARCH_STYLE_ID \| DOMAIN_REGISTRANT \| WEBSEARCH_QUERY_STRING \| OS_TYPE_NAME \| OS_TYPE_CODE \| BROWSER_TYPE_NAME \| BROWSER_TYPE_CODE \| WEBVIEW_TYPE_NAME \| WEBVIEW_TYPE_CODE)[]` | No | — |
+| `currencyCode` | `string` | No | — |
+| `startDate.year` | `number` | No | — |
+| `filters` | `string[]` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base64` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+
+
+
+---
+
+### getSaved
+
+`reports.getSaved`
+
+Gets the saved report from the given resource name.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.reports.getSaved({ name: 'accounts/demo/reports/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## Saved Reports
+
+### generate
+
+`savedReports.generate`
+
+Generates a saved report.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.savedReports.generate({
+	'endDate.month': 1,
+	languageCode: 'languageCode',
+	currencyCode: 'currencyCode',
+	dateRange: 'CUSTOM',
+	reportingTimeZone: 'ACCOUNT_TIME_ZONE',
+	'endDate.year': 1,
+	'startDate.month': 1,
+	'startDate.year': 1,
+	name: 'accounts/demo/reports/demo',
+	'endDate.day': 1,
+	'startDate.day': 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endDate.month` | `number` | No | — |
+| `languageCode` | `string` | No | — |
+| `currencyCode` | `string` | No | — |
+| `dateRange` | `REPORTING_DATE_RANGE_UNSPECIFIED \| CUSTOM \| TODAY \| YESTERDAY \| MONTH_TO_DATE \| YEAR_TO_DATE \| LAST_7_DAYS \| LAST_30_DAYS` | No | — |
+| `reportingTimeZone` | `REPORTING_TIME_ZONE_UNSPECIFIED \| ACCOUNT_TIME_ZONE \| GOOGLE_TIME_ZONE` | No | — |
+| `endDate.year` | `number` | No | — |
+| `startDate.month` | `number` | No | — |
+| `startDate.year` | `number` | No | — |
+| `name` | `string` | Yes | — |
+| `endDate.day` | `number` | No | — |
+| `startDate.day` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `totalMatchedRows` | `string \| null` | No | — |
+| `warnings` | `(string \| null)[] \| null` | No | — |
+| `averages` | `object \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+| `endDate` | `object \| null` | No | — |
+| `startDate` | `object \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```ts
+{
+  cells?: (
+    {
+      value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="averages full type">
+
+```ts
+{
+  cells?: (
+    {
+      value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```ts
+(
+  {
+    type?: string | null,
+    currencyCode?: string | null,
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="endDate full type">
+
+```ts
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startDate full type">
+
+```ts
+{
+  day?: number | null,
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```ts
+(
+  {
+    cells?: (
+      {
+        value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### generateCsv
+
+`savedReports.generateCsv`
+
+Generates a csv formatted saved report.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.savedReports.generateCsv({
+	'startDate.day': 1,
+	name: 'accounts/demo/reports/demo',
+	'startDate.year': 1,
+	'endDate.day': 1,
+	'endDate.year': 1,
+	'startDate.month': 1,
+	languageCode: 'languageCode',
+	currencyCode: 'currencyCode',
+	reportingTimeZone: 'ACCOUNT_TIME_ZONE',
+	dateRange: 'CUSTOM',
+	'endDate.month': 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate.day` | `number` | No | — |
+| `name` | `string` | Yes | — |
+| `startDate.year` | `number` | No | — |
+| `endDate.day` | `number` | No | — |
+| `endDate.year` | `number` | No | — |
+| `startDate.month` | `number` | No | — |
+| `languageCode` | `string` | No | — |
+| `currencyCode` | `string` | No | — |
+| `reportingTimeZone` | `REPORTING_TIME_ZONE_UNSPECIFIED \| ACCOUNT_TIME_ZONE \| GOOGLE_TIME_ZONE` | No | — |
+| `dateRange` | `REPORTING_DATE_RANGE_UNSPECIFIED \| CUSTOM \| TODAY \| YESTERDAY \| MONTH_TO_DATE \| YEAR_TO_DATE \| LAST_7_DAYS \| LAST_30_DAYS` | No | — |
+| `endDate.month` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base64` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`savedReports.list`
+
+Lists saved reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.savedReports.list({ pageToken: 'pageToken', pageSize: 1, parent: 'accounts/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `parent` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `savedReports` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="savedReports full type">
+
+```ts
+(
+  {
+    name?: string | null,
+    title?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sites
+
+### get
+
+`sites.get`
+
+Gets information about the selected site.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.sites.get({ name: 'accounts/demo/sites/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `autoAdsEnabled` | `boolean \| null` | No | — |
+| `reportingDimensionId` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`sites.list`
+
+Lists all the sites available in an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.sites.list({ parent: 'accounts/demo', pageSize: 1, pageToken: 'pageToken' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `sites` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sites full type">
+
+```ts
+(
+  {
+    name?: string | null,
+    domain?: string | null,
+    autoAdsEnabled?: boolean | null,
+    reportingDimensionId?: string | null,
+    state?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Url Channels
+
+### get
+
+`urlChannels.get`
+
+Gets information about the selected url channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.urlChannels.get({ name: 'accounts/demo/adclients/demo/urlchannels/demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `reportingDimensionId` | `string \| null` | No | — |
+| `uriPattern` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`urlChannels.list`
+
+Lists active url channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadsense.api.urlChannels.list({ pageSize: 1, parent: 'accounts/demo/adclients/demo', pageToken: 'pageToken' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `parent` | `string` | Yes | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urlChannels` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="urlChannels full type">
+
+```ts
+(
+  {
+    name?: string | null,
+    reportingDimensionId?: string | null,
+    uriPattern?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
