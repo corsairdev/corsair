@@ -619,10 +619,12 @@ describe('Bookings appointment writes', () => {
 		const start = {
 			dateTime: '2018-05-01T12:00:00.0000000+00:00',
 			timeZone: 'UTC',
+			'@odata.type': '#microsoft.graph.dateTimeTimeZone',
 		};
 		const end = {
 			dateTime: '2018-05-01T13:00:00.0000000+00:00',
 			timeZone: 'UTC',
+			'@odata.type': '#microsoft.graph.dateTimeTimeZone',
 		};
 		const output = {
 			id: 'AAMkADKpAAA=',
@@ -634,6 +636,7 @@ describe('Bookings appointment writes', () => {
 		await expect(
 			endpointFor('appointments.create')(ctx(), {
 				bookingBusinessId: 'Contosolunchdelivery@contoso.com',
+				'@odata.type': '#microsoft.graph.bookingAppointment',
 				serviceId: '57da6774-a087-4d69-b0e6-6fb82c339976',
 				serviceName: 'Catered bento',
 				start,
@@ -645,6 +648,7 @@ describe('Bookings appointment writes', () => {
 			url: 'https://graph.microsoft.com/v1.0/solutions/bookingBusinesses/Contosolunchdelivery%40contoso.com/appointments',
 		});
 		expect(JSON.parse(String(calls[0]?.body))).toEqual({
+			'@odata.type': '#microsoft.graph.bookingAppointment',
 			serviceId: '57da6774-a087-4d69-b0e6-6fb82c339976',
 			serviceName: 'Catered bento',
 			start,
@@ -666,5 +670,29 @@ describe('Bookings appointment writes', () => {
 			url: 'https://graph.microsoft.com/v1.0/solutions/bookingBusinesses/Contosolunchdelivery%40contoso.com/appointments/AAMkADKpAAA%3D',
 			body: '{"serviceNotes":"Use the side entrance."}',
 		});
+	});
+});
+
+it('keeps a Graph error reason and redacts raw and decoded continuation values and email', async () => {
+	reply(400, {
+		error: {
+			code: 'BadRequest',
+			message:
+				'Invalid cursor AbC+q?tail (AbC%2Bq?tail), then custom+token and Existing@Example.test',
+		},
+	});
+	const nextLink =
+		'https://graph.microsoft.com/v1.0/solutions/bookingBusinesses?token=AbC%2Bq?tail&$skiptoken=custom%2Btoken';
+	await expect(
+		endpointFor('bookingBusinesses.list')(ctx(), { nextLink }),
+	).rejects.toMatchObject({
+		status: 400,
+		body: {
+			error: {
+				code: 'BadRequest',
+				message:
+					'Invalid cursor [REDACTED] ([REDACTED]), then [REDACTED] and [REDACTED]',
+			},
+		},
 	});
 });

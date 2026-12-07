@@ -216,7 +216,7 @@ export async function makeMicrosoftBookingsRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(error, ctx.key, base, options.sensitive, next);
 		}
 		throw error;
 	}
@@ -288,13 +288,14 @@ export function withoutRequestData(
 	key?: string,
 	base: string = MICROSOFTBOOKINGS_API_BASE,
 	sensitive: readonly string[] = [],
+	continuation?: string,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(error.request, continuation),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const route = error.request.url.split('?')[0] ?? '';
@@ -408,7 +409,10 @@ type SentString = { text: string; wholeWord: boolean };
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
-function sentStrings(request: ApiError['request']): SentString[] {
+function sentStrings(
+	request: ApiError['request'],
+	continuation?: string,
+): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
 	const visit = (value: unknown, depth: number, secret: boolean) => {
@@ -450,9 +454,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	visit(request.headers, 0, true);
-	const continuationQuery = request.url.split('?', 2)[1];
+	const queryStart = request.url.indexOf('?');
+	const continuationQuery =
+		continuation ??
+		(queryStart === -1 ? undefined : request.url.slice(queryStart));
 	if (continuationQuery) {
-		for (const part of continuationQuery.split('&')) {
+		for (const part of continuationQuery.slice(1).split('&')) {
 			const equals = part.indexOf('=');
 			if (equals !== -1) visit(part.slice(equals + 1), 0, true);
 		}
@@ -471,7 +478,6 @@ function escapeRegExp(text: string): string {
 /** Replaces every sent string inside an error body with [REDACTED]. */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
@@ -480,13 +486,13 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				? text.replace(
 						new RegExp(
 							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
+							'gi',
 						),
 						REDACTED,
 					)
 				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
-		return text;
+		return text.replace(/[\w.+%-]+@[\w.-]+\.[a-z]{2,}/gi, REDACTED);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));

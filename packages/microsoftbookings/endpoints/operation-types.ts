@@ -372,6 +372,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingAppointment =
 		/** The length of the appointment, denoted in ISO8601 format. */
 		duration?: string | null;
 		endDateTime?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
+		end?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
 		/** The current number of customers in the appointment. */
 		filledAttendeesCount?: number | null;
 		/** Indicates that the customer can manage bookings created by the staff. The default value is false. */
@@ -412,6 +413,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingAppointment =
 		/** The ID of each bookingStaffMember who is scheduled in this appointment. */
 		staffMemberIds?: Array<string | null> | null;
 		startDateTime?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
+		start?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
 		'@odata.type'?: string | null;
 		start?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
 		end?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
@@ -829,6 +831,7 @@ export type MicrosoftBookingsOperationInputs = {
 		cancellationMessage?: string | null;
 	};
 	'appointments.create': {
+		'@odata.type'?: '#microsoft.graph.bookingAppointment';
 		/** The unique identifier of bookingBusiness */
 		bookingBusinessId: string;
 		/** Additional information that is sent to the customer when an appointment is confirmed. */
@@ -899,10 +902,12 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The ID of each bookingStaffMember who is scheduled in this appointment. */
 		staffMemberIds?: Array<string | null>;
 		start: {
+			'@odata.type'?: '#microsoft.graph.dateTimeTimeZone';
 			dateTime: string;
 			timeZone: string;
 		};
 		end: {
+			'@odata.type'?: '#microsoft.graph.dateTimeTimeZone';
 			dateTime: string;
 			timeZone: string;
 		};
@@ -946,6 +951,7 @@ export type MicrosoftBookingsOperationInputs = {
 		nextLink?: string;
 	};
 	'appointments.update': {
+		'@odata.type'?: '#microsoft.graph.bookingAppointment';
 		/** The unique identifier of bookingBusiness */
 		bookingBusinessId: string;
 		/** The unique identifier of bookingAppointment */
@@ -1018,10 +1024,12 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The ID of each bookingStaffMember who is scheduled in this appointment. */
 		staffMemberIds?: Array<string | null>;
 		start?: {
+			'@odata.type'?: '#microsoft.graph.dateTimeTimeZone';
 			dateTime: string;
 			timeZone: string;
 		};
 		end?: {
+			'@odata.type'?: '#microsoft.graph.dateTimeTimeZone';
 			dateTime: string;
 			timeZone: string;
 		};
