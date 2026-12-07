@@ -1,14 +1,4 @@
 // Generated from Google Discovery documents.
-export type In_adsense_ContentAdsSettings = {
-	size: string;
-	type:
-		| 'TYPE_UNSPECIFIED'
-		| 'DISPLAY'
-		| 'FEED'
-		| 'ARTICLE'
-		| 'MATCHED_CONTENT'
-		| 'LINK';
-};
 
 export type GoogleAdSenseEndpointInputs = {
 	'accounts.get': { name: string };
@@ -22,14 +12,6 @@ export type GoogleAdSenseEndpointInputs = {
 	'adClients.get': { name: string };
 	'adClients.getAdCode': { name: string };
 	'adClients.list': { pageSize?: number; parent: string; pageToken?: string };
-	'adUnits.create': {
-		parent: string;
-		body: {
-			state: 'STATE_UNSPECIFIED' | 'ACTIVE' | 'ARCHIVED';
-			contentAdsSettings: In_adsense_ContentAdsSettings;
-			displayName: string;
-		};
-	};
 	'adUnits.get': { name: string };
 	'adUnits.getAdCode': { name: string };
 	'adUnits.list': { pageSize?: number; pageToken?: string; parent: string };
@@ -38,21 +20,7 @@ export type GoogleAdSenseEndpointInputs = {
 		pageSize?: number;
 		parent: string;
 	};
-	'adUnits.patch': {
-		updateMask?: string;
-		name: string;
-		body: {
-			state: 'STATE_UNSPECIFIED' | 'ACTIVE' | 'ARCHIVED';
-			contentAdsSettings: In_adsense_ContentAdsSettings;
-			displayName: string;
-		};
-	};
 	'alerts.list': { languageCode?: string; parent: string };
-	'customChannels.create': {
-		parent: string;
-		body: { displayName: string; active?: boolean };
-	};
-	'customChannels.delete': { name: string };
 	'customChannels.get': { name: string };
 	'customChannels.list': {
 		pageSize?: number;
@@ -63,11 +31,6 @@ export type GoogleAdSenseEndpointInputs = {
 		parent: string;
 		pageToken?: string;
 		pageSize?: number;
-	};
-	'customChannels.patch': {
-		updateMask?: string;
-		name: string;
-		body: { displayName: string; active?: boolean };
 	};
 	'payments.list': { parent: string };
 	'policyIssues.get': { name: string };
@@ -455,7 +418,6 @@ export type Out_adsense_Date = {
 	year?: number | null;
 	[key: string]: unknown;
 };
-export type Out_adsense_Empty = { [key: string]: unknown };
 export type Out_adsense_Header = {
 	type?: string | null;
 	currencyCode?: string | null;
@@ -600,19 +562,14 @@ export type GoogleAdSenseEndpointOutputs = {
 	'adClients.get': Out_adsense_AdClient | null;
 	'adClients.getAdCode': Out_adsense_AdClientAdCode | null;
 	'adClients.list': Out_adsense_ListAdClientsResponse | null;
-	'adUnits.create': Out_adsense_AdUnit | null;
 	'adUnits.get': Out_adsense_AdUnit | null;
 	'adUnits.getAdCode': Out_adsense_AdUnitAdCode | null;
 	'adUnits.list': Out_adsense_ListAdUnitsResponse | null;
 	'adUnits.listLinkedCustomChannels': Out_adsense_ListLinkedCustomChannelsResponse | null;
-	'adUnits.patch': Out_adsense_AdUnit | null;
 	'alerts.list': Out_adsense_ListAlertsResponse | null;
-	'customChannels.create': Out_adsense_CustomChannel | null;
-	'customChannels.delete': Out_adsense_Empty;
 	'customChannels.get': Out_adsense_CustomChannel | null;
 	'customChannels.list': Out_adsense_ListCustomChannelsResponse | null;
 	'customChannels.listLinkedAdUnits': Out_adsense_ListLinkedAdUnitsResponse | null;
-	'customChannels.patch': Out_adsense_CustomChannel | null;
 	'payments.list': Out_adsense_ListPaymentsResponse | null;
 	'policyIssues.get': Out_adsense_PolicyIssue | null;
 	'policyIssues.list': Out_adsense_ListPolicyIssuesResponse | null;

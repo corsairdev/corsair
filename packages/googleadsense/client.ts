@@ -2,6 +2,14 @@ import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
+const rateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 0,
+	backoffMultiplier: 1,
+	headerNames: { retryAfter: 'retry-after' },
+} as const;
+
 export type RequestContext = {
 	key?: string;
 	_refreshAuth?: () => Promise<string>;
@@ -17,11 +25,36 @@ function send(base: string, key: string, options: ApiRequestOptions) {
 			HEADERS: { Authorization: `Bearer ${key}` },
 		},
 		options,
+		{ rateLimitConfig },
 	);
+}
+
+function record(value: unknown): Record<string, unknown> {
+	return typeof value === 'object' && value !== null
+		? (value as Record<string, unknown>)
+		: {};
+}
+
+function reasonCode(value: unknown): string | undefined {
+	// Google's status and ErrorInfo reason are symbolic codes. Free-form messages and metadata can echo request data.
+	return typeof value === 'string' && /^[A-Za-z][A-Za-z0-9_]{1,79}$/.test(value)
+		? value
+		: undefined;
+}
+
+export function googleErrorReason(value: unknown): string | undefined {
+	const error = record(value);
+	const reasons = [reasonCode(error.status)];
+	for (const entries of [error.errors, error.details]) {
+		if (!Array.isArray(entries)) continue;
+		for (const entry of entries) reasons.push(reasonCode(record(entry).reason));
+	}
+	return [...new Set(reasons.filter(Boolean))].join(': ') || undefined;
 }
 
 function sanitize(error: unknown) {
 	if (!(error instanceof ApiError)) return error;
+	const reason = googleErrorReason(record(error.body).error);
 	const requestInfo = { method: error.request.method, url: '/' };
 	return new ApiError(
 		requestInfo,
@@ -32,7 +65,7 @@ function sanitize(error: unknown) {
 			statusText: '',
 			body: undefined,
 		},
-		`Google API request failed with HTTP ${error.status}`,
+		`Google API request failed with HTTP ${error.status}${reason ? `: ${reason}` : ''}`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,

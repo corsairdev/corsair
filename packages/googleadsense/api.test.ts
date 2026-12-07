@@ -6,8 +6,8 @@ const token = process.env.GOOGLEADSENSE_ACCESS_TOKEN;
 const variables = {};
 const enabled = Boolean(token && Object.values(variables).every(Boolean));
 if (!enabled)
-	console.warn(
-		'Set GOOGLEADSENSE_ACCESS_TOKEN to run the live Google AdSense smoke test.',
+	process.stderr.write(
+		'Skipping the live Google AdSense smoke test. Set GOOGLEADSENSE_ACCESS_TOKEN.\n',
 	);
 const liveTest = enabled ? it : it.skip;
 

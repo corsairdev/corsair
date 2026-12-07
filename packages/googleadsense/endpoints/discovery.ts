@@ -34,6 +34,8 @@ export type Operation = {
 	download?: boolean;
 	downloadAlt?: boolean;
 	accept?: string;
+	errorField?: string;
+	exclusiveInput?: string[][];
 	empty?: boolean;
 };
 
