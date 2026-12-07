@@ -4,8 +4,8 @@ import type { OktaContext } from './index';
 const { OKTA_ORG_URL, OKTA_API_TOKEN } = process.env;
 const enabled = Boolean(OKTA_ORG_URL && OKTA_API_TOKEN);
 if (!enabled)
-	console.warn(
-		'Skipping Okta live suite. Set OKTA_ORG_URL and OKTA_API_TOKEN.',
+	process.stderr.write(
+		'Skipping Okta live suite. Set OKTA_ORG_URL and OKTA_API_TOKEN.\n',
 	);
 const live = enabled ? describe : describe.skip;
 live('Okta Management API', () => {
