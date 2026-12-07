@@ -20,11 +20,13 @@ export type ApplyEventsResult = {
 	written: number;
 	deleted: number;
 	skipped: number;
+	/** Corsair entity ids of the rows written, in change order. */
+	ids: string[];
 };
 
 type EntityStore = {
 	findByEntityId(id: string): Promise<{ data: unknown } | null>;
-	upsertByEntityId(id: string, data: unknown): Promise<unknown>;
+	upsertByEntityId(id: string, data: unknown): Promise<{ id: string }>;
 	deleteByEntityId(id: string): Promise<boolean>;
 };
 
@@ -70,7 +72,12 @@ export async function applyEvents(
 	ctx: { db: Record<string, EntityStore> },
 	events: CorsairEvent[],
 ): Promise<ApplyEventsResult> {
-	const result: ApplyEventsResult = { written: 0, deleted: 0, skipped: 0 };
+	const result: ApplyEventsResult = {
+		written: 0,
+		deleted: 0,
+		skipped: 0,
+		ids: [],
+	};
 	const failed: ApplyEventsError['failed'] = [];
 
 	for (const change of events.flatMap((e) => e.changes)) {
@@ -99,7 +106,8 @@ export async function applyEvents(
 					continue;
 				}
 			}
-			await store.upsertByEntityId(change.id, change.data);
+			const row = await store.upsertByEntityId(change.id, change.data);
+			result.ids.push(row.id);
 			result.written++;
 		} catch (err) {
 			failed.push({

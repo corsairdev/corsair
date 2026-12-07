@@ -22,6 +22,7 @@ function fakeStore(initial: Record<string, Row> = {}) {
 			rows.has(id) ? { data: rows.get(id) } : null,
 		upsertByEntityId: async (id: string, data: unknown) => {
 			rows.set(id, data as Row);
+			return { id: `row-${id}` };
 		},
 		deleteByEntityId: async (id: string) => rows.delete(id),
 	};
@@ -66,7 +67,12 @@ describe('applyEvents', () => {
 			event({ type: 'messages', id: 'm1', data: { text: 'hi' } }),
 		]);
 		expect(messages.rows.get('m1')).toEqual({ text: 'hi' });
-		expect(res).toEqual({ written: 1, deleted: 0, skipped: 0 });
+		expect(res).toEqual({
+			written: 1,
+			deleted: 0,
+			skipped: 0,
+			ids: ['row-m1'],
+		});
 	});
 
 	it('replaces the stored row wholesale', async () => {
@@ -83,14 +89,14 @@ describe('applyEvents', () => {
 			event({ type: 'messages', id: 'm1', deleted: true }),
 		]);
 		expect(messages.rows.has('m1')).toBe(false);
-		expect(res).toEqual({ written: 0, deleted: 1, skipped: 0 });
+		expect(res).toEqual({ written: 0, deleted: 1, skipped: 0, ids: [] });
 	});
 
 	it('deleting a missing row is not an error and counts as skipped', async () => {
 		const res = await applyEvents({ db: { messages: fakeStore() } }, [
 			event({ type: 'messages', id: 'gone', deleted: true }),
 		]);
-		expect(res).toEqual({ written: 0, deleted: 0, skipped: 1 });
+		expect(res).toEqual({ written: 0, deleted: 0, skipped: 1, ids: [] });
 	});
 
 	describe('newerBy', () => {
@@ -105,7 +111,7 @@ describe('applyEvents', () => {
 		it('skips when the stored copy is newer', async () => {
 			const { res, row } = await run({ ts: '10' }, { ts: '9' });
 			expect(row).toEqual({ ts: '10' });
-			expect(res).toEqual({ written: 0, deleted: 0, skipped: 1 });
+			expect(res).toEqual({ written: 0, deleted: 0, skipped: 1, ids: [] });
 		});
 
 		it('writes when the stored copy is older or equal', async () => {
@@ -125,6 +131,19 @@ describe('applyEvents', () => {
 			expect((await run({ ts: '10' }, { other: 1 })).res.written).toBe(1);
 			expect((await run({ ts: 'garbage' }, { ts: '9' })).res.written).toBe(1);
 		});
+	});
+
+	it('returns ids only for written changes, in change order', async () => {
+		const messages = fakeStore({ old: { ts: '10' } });
+		const res = await applyEvents({ db: { messages } }, [
+			event(
+				{ type: 'messages', id: 'a', data: { ts: '1' } },
+				{ type: 'messages', id: 'old', data: { ts: '9' }, newerBy: 'ts' },
+				{ type: 'messages', id: 'gone', deleted: true },
+				{ type: 'messages', id: 'b', data: { ts: '2' } },
+			),
+		]);
+		expect(res.ids).toEqual(['row-a', 'row-b']);
 	});
 
 	it('applies changes in order across events', async () => {
@@ -232,7 +251,7 @@ describe('applyEvents on sealed rows (sqlite)', () => {
 		expect(String(row!.data)).not.toContain('first');
 
 		const skipped = await applyEvents(ctx, [put('1796660000.000100', 'stale')]);
-		expect(skipped).toEqual({ written: 0, deleted: 0, skipped: 1 });
+		expect(skipped).toEqual({ written: 0, deleted: 0, skipped: 1, ids: [] });
 		expect(await stored()).toEqual({
 			text: 'first',
 			ts: '1796660000.000200',
@@ -240,12 +259,15 @@ describe('applyEvents on sealed rows (sqlite)', () => {
 
 		const newer = await applyEvents(ctx, [put('1796660000.000300', 'second')]);
 		expect(newer.written).toBe(1);
+		expect(newer.ids).toEqual([
+			(await corsair.slack.db.messages.findByEntityId('m1'))?.id,
+		]);
 		expect((await stored())?.text).toBe('second');
 
 		const deleted = await applyEvents(ctx, [
 			event({ type: 'messages', id: 'm1', deleted: true }),
 		]);
-		expect(deleted).toEqual({ written: 0, deleted: 1, skipped: 0 });
+		expect(deleted).toEqual({ written: 0, deleted: 1, skipped: 0, ids: [] });
 		expect(await raw()).toHaveLength(0);
 	});
 });
