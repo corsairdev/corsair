@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 import { greenhouseEndpointMeta } from './endpoints/catalog';
 import { greenhouseOperations } from './endpoints/manifest';
 
-// Greenhouse returns HTTP error status codes. Error bodies are discarded because they can contain hiring data.
+// Greenhouse error bodies can contain hiring data. Errors expose the documented reason for the status.
 // The status is the signal; the message text is a fallback for an error that
 // lost it.
 function text(error: Error): string {

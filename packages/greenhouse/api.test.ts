@@ -10,11 +10,11 @@ const hasHarvest = Boolean(clientId && clientSecret);
 
 if (!hasHarvest)
 	console.warn(
-		'Skipping Harvest integration test. Set GREENHOUSE_CLIENT_ID and GREENHOUSE_CLIENT_SECRET.',
+		'Skipping live Harvest integration test. Set GREENHOUSE_CLIENT_ID and GREENHOUSE_CLIENT_SECRET.',
 	);
 if (!boardToken)
 	console.warn(
-		'Skipping Job Board integration test. Set GREENHOUSE_BOARD_TOKEN.',
+		'Skipping live Job Board integration test. Set GREENHOUSE_BOARD_TOKEN.',
 	);
 
 function context(key: string): GreenhouseContext {

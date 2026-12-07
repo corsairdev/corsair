@@ -54,12 +54,12 @@ export const greenhouseEndpointsNested = {
 	},
 	blockedSpamSources: {
 		create: op('blockedSpamSources.create'),
-		createBulk: op('blockedSpamSources.createBulk'),
+		createMany: op('blockedSpamSources.createMany'),
 		delete: op('blockedSpamSources.delete'),
-		deleteBulk: op('blockedSpamSources.deleteBulk'),
+		deleteMany: op('blockedSpamSources.deleteMany'),
 		list: op('blockedSpamSources.list'),
 		update: op('blockedSpamSources.update'),
-		updateBulk: op('blockedSpamSources.updateBulk'),
+		updateMany: op('blockedSpamSources.updateMany'),
 	},
 	boardApplications: {
 		submit: op('boardApplications.submit'),
@@ -117,7 +117,7 @@ export const greenhouseEndpointsNested = {
 	candidates: {
 		anonymize: op('candidates.anonymize'),
 		create: op('candidates.create'),
-		createBulk: op('candidates.createBulk'),
+		createMany: op('candidates.createMany'),
 		delete: op('candidates.delete'),
 		list: op('candidates.list'),
 		merge: op('candidates.merge'),
@@ -142,12 +142,12 @@ export const greenhouseEndpointsNested = {
 	},
 	customFieldOptions: {
 		create: op('customFieldOptions.create'),
-		createBulk: op('customFieldOptions.createBulk'),
+		createMany: op('customFieldOptions.createMany'),
 		delete: op('customFieldOptions.delete'),
-		deleteBulk: op('customFieldOptions.deleteBulk'),
+		deleteMany: op('customFieldOptions.deleteMany'),
 		list: op('customFieldOptions.list'),
 		update: op('customFieldOptions.update'),
-		updateBulk: op('customFieldOptions.updateBulk'),
+		updateMany: op('customFieldOptions.updateMany'),
 	},
 	customFields: {
 		create: op('customFields.create'),
@@ -173,10 +173,10 @@ export const greenhouseEndpointsNested = {
 	departments: {
 		create: op('departments.create'),
 		delete: op('departments.delete'),
-		deleteBulk: op('departments.deleteBulk'),
+		deleteMany: op('departments.deleteMany'),
 		list: op('departments.list'),
 		update: op('departments.update'),
-		updateBulk: op('departments.updateBulk'),
+		updateMany: op('departments.updateMany'),
 	},
 	eeoc: {
 		list: op('eeoc.list'),
@@ -257,7 +257,7 @@ export const greenhouseEndpointsNested = {
 	},
 	jobs: {
 		create: op('jobs.create'),
-		createBulk: op('jobs.createBulk'),
+		createMany: op('jobs.createMany'),
 		list: op('jobs.list'),
 		search: op('jobs.search'),
 		update: op('jobs.update'),
@@ -267,7 +267,7 @@ export const greenhouseEndpointsNested = {
 		delete: op('notes.delete'),
 		list: op('notes.list'),
 		update: op('notes.update'),
-		updateBulk: op('notes.updateBulk'),
+		updateMany: op('notes.updateMany'),
 	},
 	offers: {
 		create: op('offers.create'),
@@ -278,16 +278,16 @@ export const greenhouseEndpointsNested = {
 		create: op('offices.create'),
 		list: op('offices.list'),
 		update: op('offices.update'),
-		updateBulk: op('offices.updateBulk'),
+		updateMany: op('offices.updateMany'),
 	},
 	openings: {
 		create: op('openings.create'),
-		createBulk: op('openings.createBulk'),
+		createMany: op('openings.createMany'),
 		delete: op('openings.delete'),
-		deleteBulk: op('openings.deleteBulk'),
+		deleteMany: op('openings.deleteMany'),
 		list: op('openings.list'),
 		update: op('openings.update'),
-		updateBulk: op('openings.updateBulk'),
+		updateMany: op('openings.updateMany'),
 	},
 	payInputRanges: {
 		list: op('payInputRanges.list'),
@@ -357,7 +357,7 @@ export const greenhouseEndpointsNested = {
 	},
 	userJobPermissions: {
 		create: op('userJobPermissions.create'),
-		createBulk: op('userJobPermissions.createBulk'),
+		createMany: op('userJobPermissions.createMany'),
 		delete: op('userJobPermissions.delete'),
 		list: op('userJobPermissions.list'),
 	},
@@ -368,14 +368,14 @@ export const greenhouseEndpointsNested = {
 		activate: op('users.activate'),
 		activateBulk: op('users.activateBulk'),
 		create: op('users.create'),
-		createBulk: op('users.createBulk'),
+		createMany: op('users.createMany'),
 		deactivate: op('users.deactivate'),
 		deactivateBulk: op('users.deactivateBulk'),
 		list: op('users.list'),
 		revokePermissions: op('users.revokePermissions'),
 		revokePermissionsBulk: op('users.revokePermissionsBulk'),
 		update: op('users.update'),
-		updateBulk: op('users.updateBulk'),
+		updateMany: op('users.updateMany'),
 	},
 } as const;
 
@@ -424,21 +424,21 @@ export const greenhouseEndpointSchemas = {
 	'blockedSpamSources.create': greenhouseSchemaEntry(
 		'blockedSpamSources.create',
 	),
-	'blockedSpamSources.createBulk': greenhouseSchemaEntry(
-		'blockedSpamSources.createBulk',
+	'blockedSpamSources.createMany': greenhouseSchemaEntry(
+		'blockedSpamSources.createMany',
 	),
 	'blockedSpamSources.delete': greenhouseSchemaEntry(
 		'blockedSpamSources.delete',
 	),
-	'blockedSpamSources.deleteBulk': greenhouseSchemaEntry(
-		'blockedSpamSources.deleteBulk',
+	'blockedSpamSources.deleteMany': greenhouseSchemaEntry(
+		'blockedSpamSources.deleteMany',
 	),
 	'blockedSpamSources.list': greenhouseSchemaEntry('blockedSpamSources.list'),
 	'blockedSpamSources.update': greenhouseSchemaEntry(
 		'blockedSpamSources.update',
 	),
-	'blockedSpamSources.updateBulk': greenhouseSchemaEntry(
-		'blockedSpamSources.updateBulk',
+	'blockedSpamSources.updateMany': greenhouseSchemaEntry(
+		'blockedSpamSources.updateMany',
 	),
 	'boardApplications.submit': greenhouseSchemaEntry('boardApplications.submit'),
 	'boardDegrees.list': greenhouseSchemaEntry('boardDegrees.list'),
@@ -479,7 +479,7 @@ export const greenhouseEndpointSchemas = {
 	'candidateTags.list': greenhouseSchemaEntry('candidateTags.list'),
 	'candidates.anonymize': greenhouseSchemaEntry('candidates.anonymize'),
 	'candidates.create': greenhouseSchemaEntry('candidates.create'),
-	'candidates.createBulk': greenhouseSchemaEntry('candidates.createBulk'),
+	'candidates.createMany': greenhouseSchemaEntry('candidates.createMany'),
 	'candidates.delete': greenhouseSchemaEntry('candidates.delete'),
 	'candidates.list': greenhouseSchemaEntry('candidates.list'),
 	'candidates.merge': greenhouseSchemaEntry('candidates.merge'),
@@ -508,21 +508,21 @@ export const greenhouseEndpointSchemas = {
 	'customFieldOptions.create': greenhouseSchemaEntry(
 		'customFieldOptions.create',
 	),
-	'customFieldOptions.createBulk': greenhouseSchemaEntry(
-		'customFieldOptions.createBulk',
+	'customFieldOptions.createMany': greenhouseSchemaEntry(
+		'customFieldOptions.createMany',
 	),
 	'customFieldOptions.delete': greenhouseSchemaEntry(
 		'customFieldOptions.delete',
 	),
-	'customFieldOptions.deleteBulk': greenhouseSchemaEntry(
-		'customFieldOptions.deleteBulk',
+	'customFieldOptions.deleteMany': greenhouseSchemaEntry(
+		'customFieldOptions.deleteMany',
 	),
 	'customFieldOptions.list': greenhouseSchemaEntry('customFieldOptions.list'),
 	'customFieldOptions.update': greenhouseSchemaEntry(
 		'customFieldOptions.update',
 	),
-	'customFieldOptions.updateBulk': greenhouseSchemaEntry(
-		'customFieldOptions.updateBulk',
+	'customFieldOptions.updateMany': greenhouseSchemaEntry(
+		'customFieldOptions.updateMany',
 	),
 	'customFields.create': greenhouseSchemaEntry('customFields.create'),
 	'customFields.delete': greenhouseSchemaEntry('customFields.delete'),
@@ -541,10 +541,10 @@ export const greenhouseEndpointSchemas = {
 	),
 	'departments.create': greenhouseSchemaEntry('departments.create'),
 	'departments.delete': greenhouseSchemaEntry('departments.delete'),
-	'departments.deleteBulk': greenhouseSchemaEntry('departments.deleteBulk'),
+	'departments.deleteMany': greenhouseSchemaEntry('departments.deleteMany'),
 	'departments.list': greenhouseSchemaEntry('departments.list'),
 	'departments.update': greenhouseSchemaEntry('departments.update'),
-	'departments.updateBulk': greenhouseSchemaEntry('departments.updateBulk'),
+	'departments.updateMany': greenhouseSchemaEntry('departments.updateMany'),
 	'eeoc.list': greenhouseSchemaEntry('eeoc.list'),
 	'emailTemplates.list': greenhouseSchemaEntry('emailTemplates.list'),
 	'focusCandidateAttributes.list': greenhouseSchemaEntry(
@@ -597,7 +597,7 @@ export const greenhouseEndpointSchemas = {
 	'jobPosts.list': greenhouseSchemaEntry('jobPosts.list'),
 	'jobPosts.update': greenhouseSchemaEntry('jobPosts.update'),
 	'jobs.create': greenhouseSchemaEntry('jobs.create'),
-	'jobs.createBulk': greenhouseSchemaEntry('jobs.createBulk'),
+	'jobs.createMany': greenhouseSchemaEntry('jobs.createMany'),
 	'jobs.list': greenhouseSchemaEntry('jobs.list'),
 	'jobs.search': greenhouseSchemaEntry('jobs.search'),
 	'jobs.update': greenhouseSchemaEntry('jobs.update'),
@@ -605,21 +605,21 @@ export const greenhouseEndpointSchemas = {
 	'notes.delete': greenhouseSchemaEntry('notes.delete'),
 	'notes.list': greenhouseSchemaEntry('notes.list'),
 	'notes.update': greenhouseSchemaEntry('notes.update'),
-	'notes.updateBulk': greenhouseSchemaEntry('notes.updateBulk'),
+	'notes.updateMany': greenhouseSchemaEntry('notes.updateMany'),
 	'offers.create': greenhouseSchemaEntry('offers.create'),
 	'offers.list': greenhouseSchemaEntry('offers.list'),
 	'offers.update': greenhouseSchemaEntry('offers.update'),
 	'offices.create': greenhouseSchemaEntry('offices.create'),
 	'offices.list': greenhouseSchemaEntry('offices.list'),
 	'offices.update': greenhouseSchemaEntry('offices.update'),
-	'offices.updateBulk': greenhouseSchemaEntry('offices.updateBulk'),
+	'offices.updateMany': greenhouseSchemaEntry('offices.updateMany'),
 	'openings.create': greenhouseSchemaEntry('openings.create'),
-	'openings.createBulk': greenhouseSchemaEntry('openings.createBulk'),
+	'openings.createMany': greenhouseSchemaEntry('openings.createMany'),
 	'openings.delete': greenhouseSchemaEntry('openings.delete'),
-	'openings.deleteBulk': greenhouseSchemaEntry('openings.deleteBulk'),
+	'openings.deleteMany': greenhouseSchemaEntry('openings.deleteMany'),
 	'openings.list': greenhouseSchemaEntry('openings.list'),
 	'openings.update': greenhouseSchemaEntry('openings.update'),
-	'openings.updateBulk': greenhouseSchemaEntry('openings.updateBulk'),
+	'openings.updateMany': greenhouseSchemaEntry('openings.updateMany'),
 	'payInputRanges.list': greenhouseSchemaEntry('payInputRanges.list'),
 	'payInputs.list': greenhouseSchemaEntry('payInputs.list'),
 	'prospectDetails.list': greenhouseSchemaEntry('prospectDetails.list'),
@@ -675,8 +675,8 @@ export const greenhouseEndpointSchemas = {
 	'userJobPermissions.create': greenhouseSchemaEntry(
 		'userJobPermissions.create',
 	),
-	'userJobPermissions.createBulk': greenhouseSchemaEntry(
-		'userJobPermissions.createBulk',
+	'userJobPermissions.createMany': greenhouseSchemaEntry(
+		'userJobPermissions.createMany',
 	),
 	'userJobPermissions.delete': greenhouseSchemaEntry(
 		'userJobPermissions.delete',
@@ -686,7 +686,7 @@ export const greenhouseEndpointSchemas = {
 	'users.activate': greenhouseSchemaEntry('users.activate'),
 	'users.activateBulk': greenhouseSchemaEntry('users.activateBulk'),
 	'users.create': greenhouseSchemaEntry('users.create'),
-	'users.createBulk': greenhouseSchemaEntry('users.createBulk'),
+	'users.createMany': greenhouseSchemaEntry('users.createMany'),
 	'users.deactivate': greenhouseSchemaEntry('users.deactivate'),
 	'users.deactivateBulk': greenhouseSchemaEntry('users.deactivateBulk'),
 	'users.list': greenhouseSchemaEntry('users.list'),
@@ -695,7 +695,7 @@ export const greenhouseEndpointSchemas = {
 		'users.revokePermissionsBulk',
 	),
 	'users.update': greenhouseSchemaEntry('users.update'),
-	'users.updateBulk': greenhouseSchemaEntry('users.updateBulk'),
+	'users.updateMany': greenhouseSchemaEntry('users.updateMany'),
 } satisfies RequiredPluginEndpointSchemas<typeof greenhouseEndpointsNested>;
 
 export const greenhouseEndpointMeta = {
@@ -844,7 +844,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Adds a blocklist entry that rejects job board applications from an IP address, CIDR range, email address or email domain. Applications already received from the source are not rejected. The user must be a Site Admin, and the organization must have Real Talent's Block spam sources feature. Requires harvest:blocked_spam_sources:create.",
 	},
-	'blockedSpamSources.createBulk': {
+	'blockedSpamSources.createMany': {
 		riskLevel: 'write',
 		description:
 			"Queues one blocked spam source per row of `data` and returns a `bulk_action_uuid` before any is created. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. The user must be a Site Admin, and the organization must have Real Talent's Block spam sources feature. Requires harvest:blocked_spam_sources:create.",
@@ -855,7 +855,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Deletes a blocked spam source, so job board applications from it stop being rejected. Applications that the source already rejected stay rejected. To restore one, use `POST /v3/applications/{id}/unreject`. It cannot be undone. The user must be a Site Admin, and the organization must have Real Talent's Block spam sources feature. Requires harvest:blocked_spam_sources:destroy.",
 	},
-	'blockedSpamSources.deleteBulk': {
+	'blockedSpamSources.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -871,7 +871,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Updates the `note` on a blocked spam source. The user must be a Site Admin, and the organization must have Real Talent's Block spam sources feature. Requires harvest:blocked_spam_sources:update.",
 	},
-	'blockedSpamSources.updateBulk': {
+	'blockedSpamSources.updateMany': {
 		riskLevel: 'write',
 		description:
 			"Queues one `note` update per row of `data` and returns a `bulk_action_uuid` before any update runs. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. The user must be a Site Admin, and the organization must have Real Talent's Block spam sources feature. Requires harvest:blocked_spam_sources:update.",
@@ -1002,7 +1002,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Creates a candidate with one application and returns both. If you leave out `application`, the candidate becomes a prospect with no job. The prospect goes into the organization's default prospect pool, if one is set. To add an application to an existing candidate, use `POST /v3/applications`. Requires harvest:candidates:create.",
 	},
-	'candidates.createBulk': {
+	'candidates.createMany': {
 		riskLevel: 'write',
 		description:
 			'Queues one candidate creation per row of `data` and returns a `bulk_action_uuid` before any candidate is created. Each row works like `POST /v3/candidates` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:candidates:create.',
@@ -1081,7 +1081,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Creates an option on a `single_select` or `multi_select` custom field and returns it. Sending an archived option's `name` restores that option under its original `id`. Requires harvest:custom_field_options:create.",
 	},
-	'customFieldOptions.createBulk': {
+	'customFieldOptions.createMany': {
 		riskLevel: 'write',
 		description:
 			'Queues the creation of many options and returns a `bulk_action_uuid` before any option is created. Each row works like `POST /v3/custom_field_options` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:custom_field_options:create.',
@@ -1092,7 +1092,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			'Archives an option so it cannot be selected. Records that already have the option selected keep it. Archiving also clears the option as a default value and removes its dependency mappings. To restore it, use `POST /v3/custom_field_options` with the same `name`. Deleting an already archived option succeeds and changes nothing, so retries are safe. Archived options still appear in `GET /v3/custom_field_options` unless you pass `active=true`. Requires harvest:custom_field_options:destroy.',
 	},
-	'customFieldOptions.deleteBulk': {
+	'customFieldOptions.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -1108,7 +1108,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Updates an option's `name`, `sort_order` or `external_id` and returns it. A request for an archived option returns a not-found error. To restore one, use `POST /v3/custom_field_options` with its `name`. Requires harvest:custom_field_options:update.",
 	},
-	'customFieldOptions.updateBulk': {
+	'customFieldOptions.updateMany': {
 		riskLevel: 'write',
 		description:
 			'Queues updates to many options and returns a `bulk_action_uuid` before any update runs. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:custom_field_options:update.',
@@ -1170,7 +1170,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Delete a department. Child departments move up to the deleted department's parent. Pass `replacement_department_id` or `external_replacement_department_id` to move the department's jobs and users onto another department, as the Greenhouse UI does; without one, they are left without this department. The replacement can be any other department in the organization, including a child of the deleted one. Deleting sends the `Department deleted` webhook and is recorded in the change log. When the department or its replacement has more than 1,000 jobs, the deletion is queued and the endpoint returns 202. The requesting user must be a Site Admin. Requires harvest:departments:destroy.",
 	},
-	'departments.deleteBulk': {
+	'departments.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -1186,7 +1186,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			'Updates a department and returns it. Changing the parent queues a sync of users and jobs for permission rules that filter by office or department. Requires harvest:departments:update.',
 	},
-	'departments.updateBulk': {
+	'departments.updateMany': {
 		riskLevel: 'write',
 		description:
 			'Queues updates to many departments and returns a `bulk_action_uuid` before any update runs. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:departments:update.',
@@ -1378,7 +1378,7 @@ export const greenhouseEndpointMeta = {
 			'Lists job posts, the candidate-facing listings of jobs, each published to one job board. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_posts:list.',
 	},
 	'jobPosts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Updates a job post's title or content. Use `job_application_status` to publish the post or return it to draft. Requires harvest:job_posts:update.",
 	},
@@ -1387,7 +1387,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Creates a job as a copy of an existing job, usually a template, with `number_of_openings` new openings. The copy takes the template's hiring team, interview plan and job posts. When approvals are enabled, a non-confidential job uses the default approval flow for its department and offices, not the template's. The job stays `draft` if that flow includes an `open_job` approval, and opens at once otherwise. The job's approvals are not requested yet, so request them with `POST /v3/approval_flows/{id}/request_approvals`. Requires harvest:jobs:create.",
 	},
-	'jobs.createBulk': {
+	'jobs.createMany': {
 		riskLevel: 'write',
 		description:
 			'Queues one job creation per row of `data` and returns a `bulk_action_uuid` before any job is created. Each row works like `POST /v3/jobs` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:jobs:create.',
@@ -1428,7 +1428,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Updates the `body` or `visibility` of a candidate note. Only `NOTE`, `TOUCHPOINT` and `FEEDBACK` notes can be edited, and other types return `422`. Greenhouse internal integrations can edit any note type. Omitted fields stay unchanged. The user must be a Site Admin or the note's author. Requires harvest:notes:update.",
 	},
-	'notes.updateBulk': {
+	'notes.updateMany': {
 		riskLevel: 'write',
 		description:
 			"Queues one note update per row of `data` and returns a `bulk_action_uuid` before any update runs. Each row works like `PATCH /v3/notes/{id}` with the note's `id` added, and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:notes:update.",
@@ -1463,7 +1463,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			'Updates an office and returns it. Changing the parent queues a sync of users and jobs for permission rules that filter by office or department. Requires harvest:offices:update.',
 	},
-	'offices.updateBulk': {
+	'offices.updateMany': {
 		riskLevel: 'write',
 		description:
 			'Queues updates to many offices and returns a `bulk_action_uuid` before any update runs. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:offices:update.',
@@ -1473,7 +1473,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			'Adds one open opening to a job and returns it. The call reopens a closed job, which becomes `draft` when its `open_job` approval must be redone. For a `draft` job, the call restarts an already requested `open_job` approval. For any other job, it restarts an already requested `offer_job` approval. A restarted `offer_job` approval blocks new offers until approved again. Approvals reset by reopening the job stay unstarted, so start them with `POST /v3/approval_flows/{id}/request_approvals`. Requires harvest:openings:create.',
 	},
-	'openings.createBulk': {
+	'openings.createMany': {
 		riskLevel: 'write',
 		description:
 			'Queues one opening creation per row of `data` and returns a `bulk_action_uuid` before any opening is created. Each row works like `POST /v3/openings` but does not restart job approvals. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:openings:create.',
@@ -1484,7 +1484,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			'Deletes a closed opening that has no offer and is not filled. It cannot be undone. To close an opening and keep it, use `PATCH /v3/openings/{id}`. Requires harvest:openings:destroy.',
 	},
-	'openings.deleteBulk': {
+	'openings.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -1500,7 +1500,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Updates an opening's details, or opens or closes it with `status`, and returns the opening. Closing a job's last open opening also closes the job. Reopening an opening on a closed job reopens the job, which becomes `draft` when its `open_job` approval must be redone. Reopening, changing `opening_id` or sending an approval custom field restarts a requested job approval, as `POST /v3/openings` does. Approvals reset by reopening the job stay unstarted, so start them with `POST /v3/approval_flows/{id}/request_approvals`. Requires harvest:openings:update.",
 	},
-	'openings.updateBulk': {
+	'openings.updateMany': {
 		riskLevel: 'write',
 		description:
 			"Queues one opening update per row of `data` and returns a `bulk_action_uuid` before any update runs. Each row works like `PATCH /v3/openings/{id}` with the opening's `id` added, but does not restart job approvals. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:openings:update.",
@@ -1646,7 +1646,7 @@ export const greenhouseEndpointMeta = {
 			'Lists tracking links, each with its `token` and the source, referrer, job, job board and job post it ties to. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:tracking_links:list.',
 	},
 	'userEmails.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Adds an email address to a user and returns it. If the user already has the address unverified, setting `send_verification` to `true` returns only a message. That call may also resend the verification email. A user who is not a Site Admin can add addresses only to their own account. To make it the primary address once verified, use `PATCH /v3/users/{id}` with `primary_email`. Requires harvest:user_emails:create.',
 	},
@@ -1660,7 +1660,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			'Grants a user a role on one job and returns the user job permission. A user holds one role per job, so this replaces any role they already have on that job. For a Site Admin it creates nothing and returns no body. To grant a role on jobs created later, use `POST /v3/future_job_permissions`. Requires harvest:user_job_permissions:create.',
 	},
-	'userJobPermissions.createBulk': {
+	'userJobPermissions.createMany': {
 		riskLevel: 'write',
 		description:
 			'Queues many user job permission grants and returns a `bulk_action_uuid` before any grant runs. Each row works like `POST /v3/user_job_permissions` and succeeds or fails on its own. A row for a Site Admin succeeds without creating a permission. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:user_job_permissions:create.',
@@ -1696,7 +1696,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Creates a user at the Basic permission level and returns the user. To grant job access, use `POST /v3/user_job_permissions` or `POST /v3/future_job_permissions`. The organization's permission rules may grant job access after the response, based on the user's offices, departments and custom fields. Requires harvest:users:create.",
 	},
-	'users.createBulk': {
+	'users.createMany': {
 		riskLevel: 'destructive',
 		description:
 			'Queues the creation of many users and returns a `bulk_action_uuid` before any user is created. Each row works like `POST /v3/users` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:users:create.',
@@ -1731,7 +1731,7 @@ export const greenhouseEndpointMeta = {
 		description:
 			"Updates a user's profile, offices, departments, interviewer tags and custom fields, and returns the user. Changing offices, departments or custom fields can change the job access that permission rules grant. That change happens after the response. To change activation or permissions, use `POST /v3/users/{id}/deactivate`, `POST /v3/users/{id}/activate`, `POST /v3/users/{id}/revoke_permissions` or `POST /v3/user_job_permissions`. Requires harvest:users:update.",
 	},
-	'users.updateBulk': {
+	'users.updateMany': {
 		riskLevel: 'write',
 		description:
 			'Queues updates to many users and returns a `bulk_action_uuid` before any update runs. Each row works like `PATCH /v3/users/{id}` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:users:update.',

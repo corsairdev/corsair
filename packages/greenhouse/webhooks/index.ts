@@ -42,7 +42,10 @@ export const greenhouseActions = {
 
 type Actions = typeof greenhouseActions;
 type Action = Actions[keyof Actions];
-type Event<T extends Action> = { action: T; deliveryId: string };
+type Event<T extends Action> = {
+	action: T;
+	payload?: Record<string, unknown> | null;
+} & Record<string, unknown>;
 
 function header(headers: RawWebhookRequest['headers'], name: string) {
 	const field = Object.keys(headers).find((key) => key.toLowerCase() === name);
@@ -60,19 +63,20 @@ function body(value: unknown): unknown {
 }
 
 const actionSchema = z.object({ action: z.string() });
-const payloadSchema = z.object({
-	action: z.string(),
-	payload: z.record(z.string(), z.unknown()),
-});
+function eventSchema<T extends Action>(action: T) {
+	return z.looseObject({
+		action: z.literal(action),
+		payload: z.record(z.string(), z.unknown()).nullish(),
+	});
+}
 
-function matches(request: RawWebhookRequest, action?: Action) {
-	if (
-		!header(request.headers, 'signature') ||
-		!header(request.headers, 'greenhouse-event-id')
-	)
-		return false;
+function matches(request: RawWebhookRequest, action?: Action | 'ping') {
+	if (!header(request.headers, 'signature')) return false;
 	const parsed = actionSchema.safeParse(body(request.body));
 	if (!parsed.success) return false;
+	if (parsed.data.action === 'ping')
+		return action === undefined || action === 'ping';
+	if (!header(request.headers, 'greenhouse-event-id')) return false;
 	return action
 		? parsed.data.action === action
 		: Object.values(greenhouseActions).some(
@@ -100,6 +104,7 @@ export function verifyGreenhouseSignature(
 function webhookFor<T extends Action>(
 	action: T,
 ): CorsairWebhook<GreenhouseContext, unknown, Event<T>> {
+	let schema: ReturnType<typeof eventSchema<T>> | undefined;
 	return {
 		match: (request) => matches(request, action),
 		handler: async (ctx, request) => {
@@ -115,19 +120,46 @@ function webhookFor<T extends Action>(
 			}
 			const raw =
 				request.rawBody === undefined ? request.payload : body(request.rawBody);
-			const result = payloadSchema.safeParse(raw);
+			const result = (schema ??= eventSchema(action)).safeParse(raw);
 			const deliveryId = header(request.headers, 'greenhouse-event-id');
-			if (!result.success || result.data.action !== action || !deliveryId) {
+			if (!result.success || !deliveryId) {
 				return {
 					success: false,
 					statusCode: 400,
 					error: 'Invalid Greenhouse webhook',
 				};
 			}
-			return { success: true, data: { action, deliveryId } };
+			return { success: true, data: result.data };
 		},
 	};
 }
+
+const ping: CorsairWebhook<GreenhouseContext, unknown, undefined> = {
+	match: (request) => matches(request, 'ping'),
+	handler: async (ctx, request) => {
+		if (
+			request.hubVerified !== true &&
+			!verifyGreenhouseSignature(request, ctx.key)
+		) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Invalid Greenhouse signature',
+			};
+		}
+		const raw =
+			request.rawBody === undefined ? request.payload : body(request.rawBody);
+		const parsed = actionSchema.safeParse(raw);
+		if (!parsed.success || parsed.data.action !== 'ping') {
+			return {
+				success: false,
+				statusCode: 400,
+				error: 'Invalid Greenhouse registration ping',
+			};
+		}
+		return { success: true, statusCode: 200 };
+	},
+};
 
 export const greenhouseWebhooksNested = {
 	recruiting: Object.fromEntries(
@@ -142,14 +174,17 @@ export const greenhouseWebhooksNested = {
 			Event<Actions[K]>
 		>;
 	},
+	registration: { ping },
 };
 
-export const greenhouseWebhookSchemas = Object.fromEntries(
+const recruitingSchemas = Object.fromEntries(
 	Object.entries(greenhouseActions).map(([name, action]) => [
 		`recruiting.${name}`,
 		{
 			description: `Greenhouse Recruiting event ${action}.`,
-			payload: z.object({ action: z.literal(action), deliveryId: z.string() }),
+			get payload() {
+				return eventSchema(action);
+			},
 		},
 	]),
 ) as unknown as {
@@ -157,4 +192,15 @@ export const greenhouseWebhookSchemas = Object.fromEntries(
 		description: string;
 		payload: z.ZodType<Event<Actions[K]>>;
 	};
+};
+
+export const greenhouseWebhookSchemas = {
+	...recruitingSchemas,
+	'registration.ping': {
+		description:
+			'Acknowledge the signed ping Greenhouse sends when a webhook is saved.',
+		get payload() {
+			return z.undefined();
+		},
+	},
 };

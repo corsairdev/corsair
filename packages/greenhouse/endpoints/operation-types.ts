@@ -41,12 +41,12 @@ export const GREENHOUSE_OPERATION_IDS = [
 	'attachments.delete',
 	'attachments.list',
 	'blockedSpamSources.create',
-	'blockedSpamSources.createBulk',
+	'blockedSpamSources.createMany',
 	'blockedSpamSources.delete',
-	'blockedSpamSources.deleteBulk',
+	'blockedSpamSources.deleteMany',
 	'blockedSpamSources.list',
 	'blockedSpamSources.update',
-	'blockedSpamSources.updateBulk',
+	'blockedSpamSources.updateMany',
 	'boardApplications.submit',
 	'boardDegrees.list',
 	'boardDepartments.get',
@@ -74,7 +74,7 @@ export const GREENHOUSE_OPERATION_IDS = [
 	'candidateTags.list',
 	'candidates.anonymize',
 	'candidates.create',
-	'candidates.createBulk',
+	'candidates.createMany',
 	'candidates.delete',
 	'candidates.list',
 	'candidates.merge',
@@ -89,12 +89,12 @@ export const GREENHOUSE_OPERATION_IDS = [
 	'customFieldOffices.delete',
 	'customFieldOffices.list',
 	'customFieldOptions.create',
-	'customFieldOptions.createBulk',
+	'customFieldOptions.createMany',
 	'customFieldOptions.delete',
-	'customFieldOptions.deleteBulk',
+	'customFieldOptions.deleteMany',
 	'customFieldOptions.list',
 	'customFieldOptions.update',
-	'customFieldOptions.updateBulk',
+	'customFieldOptions.updateMany',
 	'customFields.create',
 	'customFields.delete',
 	'customFields.list',
@@ -106,10 +106,10 @@ export const GREENHOUSE_OPERATION_IDS = [
 	'demographicQuestions.list',
 	'departments.create',
 	'departments.delete',
-	'departments.deleteBulk',
+	'departments.deleteMany',
 	'departments.list',
 	'departments.update',
-	'departments.updateBulk',
+	'departments.updateMany',
 	'eeoc.list',
 	'emailTemplates.list',
 	'focusCandidateAttributes.list',
@@ -148,7 +148,7 @@ export const GREENHOUSE_OPERATION_IDS = [
 	'jobPosts.list',
 	'jobPosts.update',
 	'jobs.create',
-	'jobs.createBulk',
+	'jobs.createMany',
 	'jobs.list',
 	'jobs.search',
 	'jobs.update',
@@ -156,21 +156,21 @@ export const GREENHOUSE_OPERATION_IDS = [
 	'notes.delete',
 	'notes.list',
 	'notes.update',
-	'notes.updateBulk',
+	'notes.updateMany',
 	'offers.create',
 	'offers.list',
 	'offers.update',
 	'offices.create',
 	'offices.list',
 	'offices.update',
-	'offices.updateBulk',
+	'offices.updateMany',
 	'openings.create',
-	'openings.createBulk',
+	'openings.createMany',
 	'openings.delete',
-	'openings.deleteBulk',
+	'openings.deleteMany',
 	'openings.list',
 	'openings.update',
-	'openings.updateBulk',
+	'openings.updateMany',
 	'payInputRanges.list',
 	'payInputs.list',
 	'prospectDetails.list',
@@ -202,21 +202,21 @@ export const GREENHOUSE_OPERATION_IDS = [
 	'userEmails.create',
 	'userEmails.list',
 	'userJobPermissions.create',
-	'userJobPermissions.createBulk',
+	'userJobPermissions.createMany',
 	'userJobPermissions.delete',
 	'userJobPermissions.list',
 	'userRoles.list',
 	'users.activate',
 	'users.activateBulk',
 	'users.create',
-	'users.createBulk',
+	'users.createMany',
 	'users.deactivate',
 	'users.deactivateBulk',
 	'users.list',
 	'users.revokePermissions',
 	'users.revokePermissionsBulk',
 	'users.update',
-	'users.updateBulk',
+	'users.updateMany',
 ] as const;
 
 export type GreenhouseOperationId = (typeof GREENHOUSE_OPERATION_IDS)[number];
@@ -925,7 +925,7 @@ export type GreenhouseOperationInputs = {
 		/** Optional free-text annotation, typically used to record why the source was added (e.g. ticket id, internal incident reference). Limited to 255 characters. */
 		note?: string;
 	};
-	'blockedSpamSources.createBulk': {
+	'blockedSpamSources.createMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. */
@@ -945,7 +945,7 @@ export type GreenhouseOperationInputs = {
 	'blockedSpamSources.delete': {
 		id: string;
 	};
-	'blockedSpamSources.deleteBulk': {
+	'blockedSpamSources.deleteMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of integer ids identifying the records to delete. Each id is dispatched to the matching non-bulk DELETE endpoint in its own Sidekiq job. */
@@ -988,7 +988,7 @@ export type GreenhouseOperationInputs = {
 		/** Replacement annotation for the blocked spam source, typically used to record why the source was added or last touched (e.g. ticket id, internal incident reference). Limited to 255 characters. `source_type` and `value` are immutable — to change either, delete the entry and create a new one. */
 		note?: string;
 	};
-	'blockedSpamSources.updateBulk': {
+	'blockedSpamSources.updateMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. */
@@ -1715,7 +1715,7 @@ export type GreenhouseOperationInputs = {
 					prospective_office_id?: number;
 			  };
 	};
-	'candidates.createBulk': {
+	'candidates.createMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. */
@@ -2522,7 +2522,7 @@ export type GreenhouseOperationInputs = {
 		/** Optional caller-supplied identifier from the partner's source system (e.g. an HRIS row id). Stored verbatim and returned on subsequent reads as `external_id`. */
 		external_id?: string;
 	};
-	'customFieldOptions.createBulk': {
+	'customFieldOptions.createMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. */
@@ -2540,7 +2540,7 @@ export type GreenhouseOperationInputs = {
 	'customFieldOptions.delete': {
 		id: string;
 	};
-	'customFieldOptions.deleteBulk': {
+	'customFieldOptions.deleteMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of integer ids identifying the records to delete. Each id is dispatched to the matching non-bulk DELETE endpoint in its own Sidekiq job. */
@@ -2592,7 +2592,7 @@ export type GreenhouseOperationInputs = {
 		/** New caller-supplied identifier from the partner's source system. Send an empty string to clear a previously stored value. */
 		external_id?: string;
 	};
-	'customFieldOptions.updateBulk': {
+	'customFieldOptions.updateMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. */
@@ -2893,7 +2893,7 @@ export type GreenhouseOperationInputs = {
 		/** `external_id` of the department to move this department's jobs and users onto. Use instead of `replacement_department_id`; sending both returns 422. */
 		external_replacement_department_id?: string;
 	};
-	'departments.deleteBulk': {
+	'departments.deleteMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of integer ids identifying the records to delete. Each id is dispatched to the matching non-bulk DELETE endpoint in its own Sidekiq job. */
@@ -2944,7 +2944,7 @@ export type GreenhouseOperationInputs = {
 		/** `external_id` of an existing department to set as the new parent. Send `null` to remove the parent. Send either this or `parent_id`, not both. */
 		external_parent_id?: string | null;
 	};
-	'departments.updateBulk': {
+	'departments.updateMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. */
@@ -4019,7 +4019,7 @@ export type GreenhouseOperationInputs = {
 		/** If `true`, skips the check that a user set as a job or offer approver via `custom_fields` has permission to view/edit this job. Lets an integration assign an approver without first broadening that user's Greenhouse permissions. Restricted to integration service-account credentials; other callers… */
 		ignore_approver_permission_check?: boolean;
 	};
-	'jobs.createBulk': {
+	'jobs.createMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. */
@@ -4363,7 +4363,7 @@ export type GreenhouseOperationInputs = {
 		/** `Cc` addresses of the logged email. Only allowed on an `EMAIL` note, and only for Greenhouse internal integrations. */
 		email_cc?: Array<string>;
 	};
-	'notes.updateBulk': {
+	'notes.updateMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. */
@@ -4604,7 +4604,7 @@ export type GreenhouseOperationInputs = {
 		/** `external_id` of the office to set as the new parent, for partners that key the hierarchy by external id rather than Greenhouse id. Set to `null` to remove the parent. Mutually exclusive with `parent_id`. */
 		external_parent_id?: string | null;
 	};
-	'offices.updateBulk': {
+	'offices.updateMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. */
@@ -4659,7 +4659,7 @@ export type GreenhouseOperationInputs = {
 				| null;
 		}>;
 	};
-	'openings.createBulk': {
+	'openings.createMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. */
@@ -4702,7 +4702,7 @@ export type GreenhouseOperationInputs = {
 	'openings.delete': {
 		id: string;
 	};
-	'openings.deleteBulk': {
+	'openings.deleteMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of integer ids identifying the records to delete. Each id is dispatched to the matching non-bulk DELETE endpoint in its own Sidekiq job. */
@@ -4812,7 +4812,7 @@ export type GreenhouseOperationInputs = {
 				| null;
 		}>;
 	};
-	'openings.updateBulk': {
+	'openings.updateMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. */
@@ -5731,7 +5731,7 @@ export type GreenhouseOperationInputs = {
 		/** Id of the `job_admin` role to grant on this job, from `GET /v3/user_roles`. The API refuses `site_admin` roles. */
 		role_id: number;
 	};
-	'userJobPermissions.createBulk': {
+	'userJobPermissions.createMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. */
@@ -5845,7 +5845,7 @@ export type GreenhouseOperationInputs = {
 				| null;
 		}>;
 	};
-	'users.createBulk': {
+	'users.createMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. */
@@ -5996,7 +5996,7 @@ export type GreenhouseOperationInputs = {
 				| null;
 		}>;
 	};
-	'users.updateBulk': {
+	'users.updateMany': {
 		/** Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. */
 		callback_url?: string;
 		/** Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. */
@@ -6740,7 +6740,7 @@ export type GreenhouseOperationOutputs = {
 		/** Free-text annotation set by the user who added or last updated the entry, typically used to record why the source was blocked. Limited to 255 characters; `null` when no note was provided. */
 		note?: string | null;
 	};
-	'blockedSpamSources.createBulk': {
+	'blockedSpamSources.createMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -6754,7 +6754,7 @@ export type GreenhouseOperationOutputs = {
 		updated_at?: string | null;
 		message?: string | null;
 	};
-	'blockedSpamSources.deleteBulk': {
+	'blockedSpamSources.deleteMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -6789,7 +6789,7 @@ export type GreenhouseOperationOutputs = {
 		/** Free-text annotation set by the user who added or last updated the entry, typically used to record why the source was blocked. Limited to 255 characters; `null` when no note was provided. */
 		note?: string | null;
 	};
-	'blockedSpamSources.updateBulk': {
+	'blockedSpamSources.updateMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -7393,7 +7393,7 @@ export type GreenhouseOperationOutputs = {
 		candidate?: GreenhouseJsonValue | null;
 		application?: GreenhouseJsonValue | null;
 	};
-	'candidates.createBulk': {
+	'candidates.createMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -7807,7 +7807,7 @@ export type GreenhouseOperationOutputs = {
 		/** `true` while the option is selectable. Set to `false` after deletion — historical selections on candidates, jobs, and offers are preserved so the value still resolves on existing records. */
 		active?: boolean | null;
 	};
-	'customFieldOptions.createBulk': {
+	'customFieldOptions.createMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -7821,7 +7821,7 @@ export type GreenhouseOperationOutputs = {
 		updated_at?: string | null;
 		message?: string | null;
 	};
-	'customFieldOptions.deleteBulk': {
+	'customFieldOptions.deleteMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -7864,7 +7864,7 @@ export type GreenhouseOperationOutputs = {
 		/** `true` while the option is selectable. Set to `false` after deletion — historical selections on candidates, jobs, and offers are preserved so the value still resolves on existing records. */
 		active?: boolean | null;
 	};
-	'customFieldOptions.updateBulk': {
+	'customFieldOptions.updateMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -8137,7 +8137,7 @@ export type GreenhouseOperationOutputs = {
 		updated_at?: string | null;
 		message?: string | null;
 	};
-	'departments.deleteBulk': {
+	'departments.deleteMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -8176,7 +8176,7 @@ export type GreenhouseOperationOutputs = {
 		/** `external_id` of the parent department, for partners that key the department hierarchy by external id rather than Greenhouse id. Mirrors the `external_parent_id` accepted on create and update. `null` for top-level departments and when the parent has no external id set. */
 		external_parent_id?: string | null;
 	};
-	'departments.updateBulk': {
+	'departments.updateMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -9042,7 +9042,7 @@ export type GreenhouseOperationOutputs = {
 			}
 		> | null;
 	};
-	'jobs.createBulk': {
+	'jobs.createMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -9323,7 +9323,7 @@ export type GreenhouseOperationOutputs = {
 		/** File names of attachments on the logged email, one entry per attachment, when the source captured them. Only populated when `type` is `EMAIL`. */
 		email_attachment_file_names?: Array<string> | null;
 	};
-	'notes.updateBulk': {
+	'notes.updateMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -9524,7 +9524,7 @@ export type GreenhouseOperationOutputs = {
 		/** Id of the Greenhouse user designated as the office's primary internal contact, typically the local recruiting lead. References a `/v3/users` row. `null` when no contact has been assigned. */
 		primary_in_house_contact_user_id?: number | null;
 	};
-	'offices.updateBulk': {
+	'offices.updateMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -9576,7 +9576,7 @@ export type GreenhouseOperationOutputs = {
 			}
 		> | null;
 	};
-	'openings.createBulk': {
+	'openings.createMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -9590,7 +9590,7 @@ export type GreenhouseOperationOutputs = {
 		updated_at?: string | null;
 		message?: string | null;
 	};
-	'openings.deleteBulk': {
+	'openings.deleteMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -9691,7 +9691,7 @@ export type GreenhouseOperationOutputs = {
 			}
 		> | null;
 	};
-	'openings.updateBulk': {
+	'openings.updateMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -10321,7 +10321,7 @@ export type GreenhouseOperationOutputs = {
 		| {
 				/** Greenhouse accepted the call; it answered with no body. */ success: true;
 		  };
-	'userJobPermissions.createBulk': {
+	'userJobPermissions.createMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -10438,7 +10438,7 @@ export type GreenhouseOperationOutputs = {
 			}
 		> | null;
 	};
-	'users.createBulk': {
+	'users.createMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */
@@ -10593,7 +10593,7 @@ export type GreenhouseOperationOutputs = {
 			}
 		> | null;
 	};
-	'users.updateBulk': {
+	'users.updateMany': {
 		/** UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. */
 		bulk_action_uuid?: string | null;
 		/** Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. */

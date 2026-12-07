@@ -6,10 +6,7 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-/**
- * Greenhouse's HTTP API (https://harvestdocs.greenhouse.io/). Every route takes the account's API key in
- * the `Authorization` headerHarvest v3 uses OAuth client credentials and a Bearer access token..
- */
+/** The Greenhouse Harvest v3 origin. */
 export const GREENHOUSE_API_BASE = 'https://harvest.greenhouse.io';
 
 export const GREENHOUSE_DEFAULT_TIMEOUT_MS = 60_000;
@@ -94,7 +91,7 @@ export type GreenhouseRequest = {
 	sensitive?: string[];
 };
 
-/** The API base: the plugin's `baseUrl` option (a self-hosted server or a proxy), else Greenhouse's own. */
+/** The separate Job Board API origin. */
 export const GREENHOUSE_BOARD_BASE = 'https://boards-api.greenhouse.io';
 
 function target(options: GreenhouseRequest, key: string) {
@@ -205,7 +202,40 @@ export async function makeGreenhouseRequest(
 	}
 }
 
-/** Greenhouse errors can include candidate details unrelated to the input. */
+const documentedErrorReasons: Readonly<Record<number, string>> = {
+	400: 'Invalid request',
+	401: 'Invalid or missing credentials',
+	403: 'Insufficient permissions',
+	404: 'Resource not found',
+	409: 'Conflict',
+	422: 'Unprocessable request',
+	429: 'Rate limit exceeded',
+	500: 'Internal server error',
+	503: 'Service unavailable',
+};
+
+const safeProviderReasons = new Set<string>([
+	'Interview Kit not found',
+	'role_id must be a Job Admin role',
+]);
+
+function errorReason(error: ApiError): string {
+	const body: unknown = error.body;
+	if (body && typeof body === 'object') {
+		const detail = 'errors' in body ? body.errors : undefined;
+		const message = 'message' in body ? body.message : undefined;
+		for (const reason of [
+			...(Array.isArray(detail) ? detail : [detail]),
+			message,
+		]) {
+			if (typeof reason === 'string' && safeProviderReasons.has(reason))
+				return reason;
+		}
+	}
+	return documentedErrorReasons[error.status] ?? 'Request failed';
+}
+
+/** Free-form provider errors can contain confidential customer data. */
 export function withoutRequestData(
 	error: ApiError,
 	base = GREENHOUSE_API_BASE,
@@ -219,7 +249,7 @@ export function withoutRequestData(
 			statusText: '',
 			body: {},
 		},
-		`Greenhouse request failed with HTTP ${error.status}`,
+		`${errorReason(error)} (Greenhouse HTTP ${error.status})`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitLimit: error.rateLimitLimit,
@@ -275,6 +305,12 @@ export function greenhouseRequestUrl(
 		add(key, value);
 	}
 	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
+}
+
+function numberHeader(headers: Headers, name: string): number | undefined {
+	const value = headers.get(name);
+	if (value === null || !/^\d+$/.test(value)) return undefined;
+	return Number(value);
 }
 
 function retryAfterMs(value: string | null): number | undefined {
@@ -360,7 +396,15 @@ export async function makeGreenhouseHeaderPagedRequest(
 						body: errorBody,
 					},
 					response.statusText || `HTTP ${response.status}`,
-					retryAfter === undefined ? undefined : { retryAfter },
+					{
+						retryAfter,
+						rateLimitLimit: numberHeader(response.headers, 'x-ratelimit-limit'),
+						rateLimitRemaining: numberHeader(
+							response.headers,
+							'x-ratelimit-remaining',
+						),
+						rateLimitReset: numberHeader(response.headers, 'x-ratelimit-reset'),
+					},
 				),
 				base,
 			);
