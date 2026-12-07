@@ -38,9 +38,13 @@ const responsesPush = payloadSchema('RESPONSES');
 
 const push = z.union([schemaPush, responsesPush]);
 
-function createWebhook<T extends typeof schemaPush | typeof responsesPush>(
-	schema: T,
-): CorsairWebhook<GoogleFormsContext, z.infer<T>, z.infer<T>> {
+function createWebhook<Type extends 'SCHEMA' | 'RESPONSES'>(
+	schema: ReturnType<typeof payloadSchema<Type>>,
+): CorsairWebhook<
+	GoogleFormsContext,
+	z.infer<typeof schema>,
+	z.infer<typeof schema>
+> {
 	return {
 		match: (request) => schema.safeParse(readPayload(request)).success,
 		handler: async (ctx, request) => {

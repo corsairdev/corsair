@@ -13,7 +13,11 @@ export function expectRequest(
 	token = 'fixture-access-token',
 ) {
 	const [actualUrl, init] = fetchMock.mock.calls[index] ?? [];
-	expect(String(actualUrl)).toBe(url);
+	const actual = new URL(String(actualUrl));
+	const expected = new URL(url);
+	actual.searchParams.sort();
+	expected.searchParams.sort();
+	expect(actual.href).toBe(expected.href);
 	expect(init?.method).toBe(method);
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		`Bearer ${token}`,
@@ -28,7 +32,7 @@ export function googleFailure(
 	status: number,
 	canonicalStatus: string,
 	reason: string,
-) {
+): Response {
 	return Response.json(
 		{
 			error: {
