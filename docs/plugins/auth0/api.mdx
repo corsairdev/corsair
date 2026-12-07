@@ -20,7 +20,7 @@ Create an action (POST /actions/actions).
 
 ```ts
 await corsair.auth0.api.actions.create({
-	name: 'test-role',
+	name: 'customer-support',
 	supported_triggers: [{ id: 'post-login' }],
 });
 ```
@@ -977,6 +977,67 @@ await corsair.auth0.api.actions.list({});
 
 ---
 
+### moduleActions.list
+
+`actions.moduleActions.list`
+
+List all actions using an Actions Module. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.moduleActions.list({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the module. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[] \| null` | No | A list of action references. |
+| `total` | `number \| null` | No | The total number of actions using this module. |
+| `page` | `number \| null` | No | The page index of the returned results. |
+| `per_page` | `number \| null` | No | The number of results requested per page. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```ts
+{
+  action_id?: string | null,
+  action_name?: string | null,
+  module_version_id?: string | null,
+  module_version_number?: number | null,
+  supported_triggers?: {
+    id?: string | null,
+    version?: string | null,
+    status?: string | null,
+    runtimes?: string[] | null,
+    default_runtime?: string | null,
+    compatible_triggers?: {
+      id?: string | null,
+      version?: string | null
+    }[] | null,
+    binding_policy?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### modules.create
 
 `actions.modules.create`
@@ -986,7 +1047,7 @@ Create a new Actions Module. Early access. Requires the feature to be enabled on
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.actions.modules.create({ name: 'test-role', code: 'example' });
+await corsair.auth0.api.actions.modules.create({ name: 'customer-support', code: 'exports.onExecutePostLogin = async (event, api) => { api.idToken.setCustomClaim("https://support.example.com/workspace", event.tenant.id); };' });
 ```
 
 **Input**
@@ -1198,77 +1259,16 @@ await corsair.auth0.api.actions.modules.get({ id: 'fixtureid' });
 
 ---
 
-### modules.getActionModuleActions
+### modules.list
 
-`actions.modules.getActionModuleActions`
-
-List all actions using an Actions Module. Early access. Requires the feature to be enabled on the tenant.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.actions.modules.getActionModuleActions({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The unique ID of the module. |
-| `page` | `number` | No | Page index of the results to return. First page is 0. |
-| `per_page` | `number` | No | Number of results per page. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `actions` | `object[] \| null` | No | A list of action references. |
-| `total` | `number \| null` | No | The total number of actions using this module. |
-| `page` | `number \| null` | No | The page index of the returned results. |
-| `per_page` | `number \| null` | No | The number of results requested per page. |
-
-<AccordionGroup>
-<Accordion title="actions full type">
-
-```ts
-{
-  action_id?: string | null,
-  action_name?: string | null,
-  module_version_id?: string | null,
-  module_version_number?: number | null,
-  supported_triggers?: {
-    id?: string | null,
-    version?: string | null,
-    status?: string | null,
-    runtimes?: string[] | null,
-    default_runtime?: string | null,
-    compatible_triggers?: {
-      id?: string | null,
-      version?: string | null
-    }[] | null,
-    binding_policy?: string | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### modules.getActionModules
-
-`actions.modules.getActionModules`
+`actions.modules.list`
 
 List Actions Modules. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.actions.modules.getActionModules({});
+await corsair.auth0.api.actions.modules.list({});
 ```
 
 **Input**
@@ -1509,16 +1509,16 @@ await corsair.auth0.api.actions.modules.update({ id: 'fixtureid' });
 
 ---
 
-### modules.versions.create
+### modulesVersions.create
 
-`actions.modules.versions.create`
+`actions.modulesVersions.create`
 
 Create a new version of an Actions Module. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.actions.modules.versions.create({ id: 'fixtureid' });
+await corsair.auth0.api.actions.modulesVersions.create({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -1567,16 +1567,16 @@ await corsair.auth0.api.actions.modules.versions.create({ id: 'fixtureid' });
 
 ---
 
-### modules.versions.get
+### modulesVersions.get
 
-`actions.modules.versions.get`
+`actions.modulesVersions.get`
 
 Get a specific version of an Actions Module. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.actions.modules.versions.get({ id: 'fixtureid', versionId: 'example' });
+await corsair.auth0.api.actions.modulesVersions.get({ id: 'fixtureid', versionId: 'example' });
 ```
 
 **Input**
@@ -1626,16 +1626,16 @@ await corsair.auth0.api.actions.modules.versions.get({ id: 'fixtureid', versionI
 
 ---
 
-### modules.versions.list
+### modulesVersions.list
 
-`actions.modules.versions.list`
+`actions.modulesVersions.list`
 
 List all versions of an Actions Module. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.actions.modules.versions.list({ id: 'fixtureid' });
+await corsair.auth0.api.actions.modulesVersions.list({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -1738,16 +1738,61 @@ await corsair.auth0.api.actions.test({
 
 ---
 
-### triggers.bindings.list
+### triggers.get
 
-`actions.triggers.bindings.list`
+`actions.triggers.get`
+
+Get triggers (GET /actions/triggers).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.actions.triggers.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```ts
+{
+  id?: string | null,
+  version?: string | null,
+  status?: string | null,
+  runtimes?: string[] | null,
+  default_runtime?: string | null,
+  compatible_triggers?: {
+    id?: string | null,
+    version?: string | null
+  }[] | null,
+  binding_policy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### triggersBindings.list
+
+`actions.triggersBindings.list`
 
 Get trigger bindings.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.actions.triggers.bindings.list({ triggerId: 'post-login' });
+await corsair.auth0.api.actions.triggersBindings.list({ triggerId: 'post-login' });
 ```
 
 **Input**
@@ -1954,16 +1999,16 @@ await corsair.auth0.api.actions.triggers.bindings.list({ triggerId: 'post-login'
 
 ---
 
-### triggers.bindings.update
+### triggersBindings.update
 
-`actions.triggers.bindings.update`
+`actions.triggersBindings.update`
 
 Update trigger bindings.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.actions.triggers.bindings.update({ triggerId: 'post-login' });
+await corsair.auth0.api.actions.triggersBindings.update({ triggerId: 'post-login' });
 ```
 
 **Input**
@@ -2176,51 +2221,6 @@ await corsair.auth0.api.actions.triggers.bindings.update({ triggerId: 'post-logi
   } | null,
   created_at?: string | null,
   updated_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### triggers.get
-
-`actions.triggers.get`
-
-Get triggers (GET /actions/triggers).
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.actions.triggers.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `triggers` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="triggers full type">
-
-```ts
-{
-  id?: string | null,
-  version?: string | null,
-  status?: string | null,
-  runtimes?: string[] | null,
-  default_runtime?: string | null,
-  compatible_triggers?: {
-    id?: string | null,
-    version?: string | null
-  }[] | null,
-  binding_policy?: string | null
 }[] | null
 ```
 </Accordion>
@@ -2915,7 +2915,7 @@ Create an agent (POST /agents). Early access. Requires the feature to be enabled
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.agents.create({ name: 'test-role' });
+await corsair.auth0.api.agents.create({ name: 'customer-support' });
 ```
 
 **Input**
@@ -3147,16 +3147,16 @@ await corsair.auth0.api.agents.update({ id: 'fixtureid' });
 
 ## Anomaly
 
-### blocks.ips.delete
+### blocksIps.delete
 
-`anomaly.blocks.ips.delete`
+`anomaly.blocksIps.delete`
 
 Remove the blocked IP address.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.anomaly.blocks.ips.delete({ id: 'fixtureid' });
+await corsair.auth0.api.anomaly.blocksIps.delete({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -3177,16 +3177,16 @@ await corsair.auth0.api.anomaly.blocks.ips.delete({ id: 'fixtureid' });
 
 ---
 
-### blocks.ips.get
+### blocksIps.get
 
-`anomaly.blocks.ips.get`
+`anomaly.blocksIps.get`
 
 Check if an IP address is blocked.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.anomaly.blocks.ips.get({ id: 'fixtureid' });
+await corsair.auth0.api.anomaly.blocksIps.get({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -3986,16 +3986,16 @@ await corsair.auth0.api.branding.list({});
 
 ---
 
-### phone.providers.create
+### phoneProviders.create
 
-`branding.phone.providers.create`
+`branding.phoneProviders.create`
 
 Configure the phone provider.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.branding.phone.providers.create({
+await corsair.auth0.api.branding.phoneProviders.create({
 	name: 'twilio',
 	credentials: { auth_token: 'example' },
 });
@@ -4071,16 +4071,16 @@ await corsair.auth0.api.branding.phone.providers.create({
 
 ---
 
-### phone.providers.delete
+### phoneProviders.delete
 
-`branding.phone.providers.delete`
+`branding.phoneProviders.delete`
 
 Deletes a Phone Provider.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.branding.phone.providers.delete({ id: 'fixtureid' });
+await corsair.auth0.api.branding.phoneProviders.delete({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -4101,16 +4101,69 @@ await corsair.auth0.api.branding.phone.providers.delete({ id: 'fixtureid' });
 
 ---
 
-### phone.providers.getBrandingPhoneProviders
+### phoneProviders.get
 
-`branding.phone.providers.getBrandingPhoneProviders`
+`branding.phoneProviders.get`
+
+Get a phone provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.branding.phoneProviders.get({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `tenant` | `string \| null` | No | The name of the tenant |
+| `name` | `string \| null` | No | Name of the phone notification provider |
+| `channel` | `string \| null` | No | This depicts the type of notifications this provider can receive. |
+| `disabled` | `boolean \| null` | No | Whether the provider is enabled (false) or disabled (true). |
+| `configuration` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | The provider's creation date and time in ISO 8601 format |
+| `updated_at` | `string \| null` | No | The date and time of the last update to the provider in ISO 8601 format |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```ts
+{
+  default_from?: string | null,
+  mssid?: string | null,
+  sid?: string | null,
+  delivery_methods?: string[] | null
+} | {
+  delivery_methods?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### phoneProviders.list
+
+`branding.phoneProviders.list`
 
 Get a list of phone providers.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.branding.phone.providers.getBrandingPhoneProviders({});
+await corsair.auth0.api.branding.phoneProviders.list({});
 ```
 
 **Input**
@@ -4156,69 +4209,16 @@ await corsair.auth0.api.branding.phone.providers.getBrandingPhoneProviders({});
 
 ---
 
-### phone.providers.getPhoneProvider
+### phoneProviders.try
 
-`branding.phone.providers.getPhoneProvider`
-
-Get a phone provider.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.branding.phone.providers.getPhoneProvider({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `tenant` | `string \| null` | No | The name of the tenant |
-| `name` | `string \| null` | No | Name of the phone notification provider |
-| `channel` | `string \| null` | No | This depicts the type of notifications this provider can receive. |
-| `disabled` | `boolean \| null` | No | Whether the provider is enabled (false) or disabled (true). |
-| `configuration` | `object \| null` | No | — |
-| `created_at` | `string \| null` | No | The provider's creation date and time in ISO 8601 format |
-| `updated_at` | `string \| null` | No | The date and time of the last update to the provider in ISO 8601 format |
-
-<AccordionGroup>
-<Accordion title="configuration full type">
-
-```ts
-{
-  default_from?: string | null,
-  mssid?: string | null,
-  sid?: string | null,
-  delivery_methods?: string[] | null
-} | {
-  delivery_methods?: string[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### phone.providers.try
-
-`branding.phone.providers.try`
+`branding.phoneProviders.try`
 
 Send a test phone notification for the configured provider.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.auth0.api.branding.phone.providers.try({ id: 'fixtureid', to: 'example' });
+await corsair.auth0.api.branding.phoneProviders.try({ id: 'fixtureid', to: 'example' });
 ```
 
 **Input**
@@ -4242,16 +4242,16 @@ await corsair.auth0.api.branding.phone.providers.try({ id: 'fixtureid', to: 'exa
 
 ---
 
-### phone.providers.update
+### phoneProviders.update
 
-`branding.phone.providers.update`
+`branding.phoneProviders.update`
 
 Update the phone provider.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.branding.phone.providers.update({ id: 'fixtureid' });
+await corsair.auth0.api.branding.phoneProviders.update({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -4325,16 +4325,16 @@ await corsair.auth0.api.branding.phone.providers.update({ id: 'fixtureid' });
 
 ---
 
-### phone.templates.create
+### phoneTemplates.create
 
-`branding.phone.templates.create`
+`branding.phoneTemplates.create`
 
 Create a phone notification template.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.branding.phone.templates.create({});
+await corsair.auth0.api.branding.phoneTemplates.create({});
 ```
 
 **Input**
@@ -4397,16 +4397,16 @@ await corsair.auth0.api.branding.phone.templates.create({});
 
 ---
 
-### phone.templates.delete
+### phoneTemplates.delete
 
-`branding.phone.templates.delete`
+`branding.phoneTemplates.delete`
 
 Delete a phone notification template.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.branding.phone.templates.delete({ id: 'fixtureid' });
+await corsair.auth0.api.branding.phoneTemplates.delete({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -4427,16 +4427,16 @@ await corsair.auth0.api.branding.phone.templates.delete({ id: 'fixtureid' });
 
 ---
 
-### phone.templates.getPhoneTemplate
+### phoneTemplates.get
 
-`branding.phone.templates.getPhoneTemplate`
+`branding.phoneTemplates.get`
 
 Get a phone notification template.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.branding.phone.templates.getPhoneTemplate({ id: 'fixtureid' });
+await corsair.auth0.api.branding.phoneTemplates.get({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -4481,16 +4481,16 @@ await corsair.auth0.api.branding.phone.templates.getPhoneTemplate({ id: 'fixture
 
 ---
 
-### phone.templates.getPhoneTemplates
+### phoneTemplates.list
 
-`branding.phone.templates.getPhoneTemplates`
+`branding.phoneTemplates.list`
 
 Get a list of phone notification templates.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.branding.phone.templates.getPhoneTemplates({});
+await corsair.auth0.api.branding.phoneTemplates.list({});
 ```
 
 **Input**
@@ -4537,16 +4537,16 @@ await corsair.auth0.api.branding.phone.templates.getPhoneTemplates({});
 
 ---
 
-### phone.templates.reset.update
+### phoneTemplates.reset
 
-`branding.phone.templates.reset.update`
+`branding.phoneTemplates.reset`
 
 Resets a phone notification template values.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.auth0.api.branding.phone.templates.reset.update({ id: 'fixtureid' });
+await corsair.auth0.api.branding.phoneTemplates.reset({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -4591,16 +4591,16 @@ await corsair.auth0.api.branding.phone.templates.reset.update({ id: 'fixtureid' 
 
 ---
 
-### phone.templates.try
+### phoneTemplates.try
 
-`branding.phone.templates.try`
+`branding.phoneTemplates.try`
 
 Send a test phone notification for the configured template.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.auth0.api.branding.phone.templates.try({ id: 'fixtureid', to: 'example' });
+await corsair.auth0.api.branding.phoneTemplates.try({ id: 'fixtureid', to: 'example' });
 ```
 
 **Input**
@@ -4624,16 +4624,16 @@ await corsair.auth0.api.branding.phone.templates.try({ id: 'fixtureid', to: 'exa
 
 ---
 
-### phone.templates.update
+### phoneTemplates.update
 
-`branding.phone.templates.update`
+`branding.phoneTemplates.update`
 
 Update a phone notification template.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.branding.phone.templates.update({ id: 'fixtureid' });
+await corsair.auth0.api.branding.phoneTemplates.update({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -4695,16 +4695,16 @@ await corsair.auth0.api.branding.phone.templates.update({ id: 'fixtureid' });
 
 ---
 
-### templates.universalLogin.delete
+### templatesUniversalLogin.delete
 
-`branding.templates.universalLogin.delete`
+`branding.templatesUniversalLogin.delete`
 
 Delete template for New Universal Login Experience.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.branding.templates.universalLogin.delete({});
+await corsair.auth0.api.branding.templatesUniversalLogin.delete({});
 ```
 
 **Input:** _empty object_
@@ -4720,16 +4720,16 @@ await corsair.auth0.api.branding.templates.universalLogin.delete({});
 
 ---
 
-### templates.universalLogin.get
+### templatesUniversalLogin.get
 
-`branding.templates.universalLogin.get`
+`branding.templatesUniversalLogin.get`
 
 Get template for New Universal Login Experience.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.branding.templates.universalLogin.get({});
+await corsair.auth0.api.branding.templatesUniversalLogin.get({});
 ```
 
 **Input:** _empty object_
@@ -4751,16 +4751,16 @@ await corsair.auth0.api.branding.templates.universalLogin.get({});
 
 ---
 
-### templates.universalLogin.replace
+### templatesUniversalLogin.replace
 
-`branding.templates.universalLogin.replace`
+`branding.templatesUniversalLogin.replace`
 
 Set template for New Universal Login Experience.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.branding.templates.universalLogin.replace({
+await corsair.auth0.api.branding.templatesUniversalLogin.replace({
 	body: { template: '<!DOCTYPE html><html><head>{%- auth0:head -%}</head><body>{%- auth0:widget -%}</body></html>' },
 });
 ```
@@ -4987,158 +4987,6 @@ await corsair.auth0.api.branding.themes.create({
 </Accordion>
 </AccordionGroup>
 
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `borders` | `object \| null` | No | — |
-| `colors` | `object \| null` | No | — |
-| `displayName` | `string \| null` | No | Display Name |
-| `fonts` | `object \| null` | No | — |
-| `identifiers` | `object \| null` | No | — |
-| `page_background` | `object \| null` | No | — |
-| `themeId` | `string \| null` | No | Theme Id |
-| `widget` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="borders full type">
-
-```ts
-{
-  button_border_radius?: number | null,
-  button_border_weight?: number | null,
-  buttons_style?: string | null,
-  input_border_radius?: number | null,
-  input_border_weight?: number | null,
-  inputs_style?: string | null,
-  show_widget_shadow?: boolean | null,
-  widget_border_weight?: number | null,
-  widget_corner_radius?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="colors full type">
-
-```ts
-{
-  base_focus_color?: string | null,
-  base_hover_color?: string | null,
-  body_text?: string | null,
-  captcha_widget_theme?: string | null,
-  error?: string | null,
-  header?: string | null,
-  icons?: string | null,
-  input_background?: string | null,
-  input_border?: string | null,
-  input_filled_text?: string | null,
-  input_labels_placeholders?: string | null,
-  links_focused_components?: string | null,
-  primary_button?: string | null,
-  primary_button_label?: string | null,
-  read_only_background?: string | null,
-  secondary_button_border?: string | null,
-  secondary_button_label?: string | null,
-  success?: string | null,
-  widget_background?: string | null,
-  widget_border?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="fonts full type">
-
-```ts
-{
-  body_text?: {
-    bold?: boolean | null,
-    size?: number | null
-  } | null,
-  buttons_text?: {
-    bold?: boolean | null,
-    size?: number | null
-  } | null,
-  font_url?: string | null,
-  input_labels?: {
-    bold?: boolean | null,
-    size?: number | null
-  } | null,
-  links?: {
-    bold?: boolean | null,
-    size?: number | null
-  } | null,
-  links_style?: string | null,
-  reference_text_size?: number | null,
-  subtitle?: {
-    bold?: boolean | null,
-    size?: number | null
-  } | null,
-  title?: {
-    bold?: boolean | null,
-    size?: number | null
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="identifiers full type">
-
-```ts
-{
-  login_display?: string | null,
-  otp_autocomplete?: boolean | null,
-  phone_display?: {
-    formatting?: string | null,
-    masking?: string | null
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="page_background full type">
-
-```ts
-{
-  background_color?: string | null,
-  background_image_url?: string | null,
-  page_layout?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="widget full type">
-
-```ts
-{
-  header_text_alignment?: string | null,
-  logo_height?: number | null,
-  logo_position?: string | null,
-  logo_url?: string | null,
-  social_buttons_layout?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### themes.default.get
-
-`branding.themes.default.get`
-
-Get default branding theme.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.branding.themes.default.get({});
-```
-
-**Input:** _empty object_
 
 
 **Output**
@@ -5799,6 +5647,158 @@ await corsair.auth0.api.branding.themes.update({
 
 ---
 
+### themesDefault.get
+
+`branding.themesDefault.get`
+
+Get default branding theme.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.branding.themesDefault.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `borders` | `object \| null` | No | — |
+| `colors` | `object \| null` | No | — |
+| `displayName` | `string \| null` | No | Display Name |
+| `fonts` | `object \| null` | No | — |
+| `identifiers` | `object \| null` | No | — |
+| `page_background` | `object \| null` | No | — |
+| `themeId` | `string \| null` | No | Theme Id |
+| `widget` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="borders full type">
+
+```ts
+{
+  button_border_radius?: number | null,
+  button_border_weight?: number | null,
+  buttons_style?: string | null,
+  input_border_radius?: number | null,
+  input_border_weight?: number | null,
+  inputs_style?: string | null,
+  show_widget_shadow?: boolean | null,
+  widget_border_weight?: number | null,
+  widget_corner_radius?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="colors full type">
+
+```ts
+{
+  base_focus_color?: string | null,
+  base_hover_color?: string | null,
+  body_text?: string | null,
+  captcha_widget_theme?: string | null,
+  error?: string | null,
+  header?: string | null,
+  icons?: string | null,
+  input_background?: string | null,
+  input_border?: string | null,
+  input_filled_text?: string | null,
+  input_labels_placeholders?: string | null,
+  links_focused_components?: string | null,
+  primary_button?: string | null,
+  primary_button_label?: string | null,
+  read_only_background?: string | null,
+  secondary_button_border?: string | null,
+  secondary_button_label?: string | null,
+  success?: string | null,
+  widget_background?: string | null,
+  widget_border?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fonts full type">
+
+```ts
+{
+  body_text?: {
+    bold?: boolean | null,
+    size?: number | null
+  } | null,
+  buttons_text?: {
+    bold?: boolean | null,
+    size?: number | null
+  } | null,
+  font_url?: string | null,
+  input_labels?: {
+    bold?: boolean | null,
+    size?: number | null
+  } | null,
+  links?: {
+    bold?: boolean | null,
+    size?: number | null
+  } | null,
+  links_style?: string | null,
+  reference_text_size?: number | null,
+  subtitle?: {
+    bold?: boolean | null,
+    size?: number | null
+  } | null,
+  title?: {
+    bold?: boolean | null,
+    size?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```ts
+{
+  login_display?: string | null,
+  otp_autocomplete?: boolean | null,
+  phone_display?: {
+    formatting?: string | null,
+    masking?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page_background full type">
+
+```ts
+{
+  background_color?: string | null,
+  background_image_url?: string | null,
+  page_layout?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="widget full type">
+
+```ts
+{
+  header_text_alignment?: string | null,
+  logo_height?: number | null,
+  logo_position?: string | null,
+  logo_url?: string | null,
+  social_buttons_layout?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### update
 
 `branding.update`
@@ -6320,7 +6320,7 @@ Create a client profile. Early access. Requires the feature to be enabled on the
 
 ```ts
 await corsair.auth0.api.clientProfiles.create({
-	name: 'test-role',
+	name: 'customer-support',
 	client_configuration: {},
 	apply_policy: { external_metadata_type: 'cimd', external_metadata_created_by: 'client' },
 });
@@ -6794,16 +6794,16 @@ await corsair.auth0.api.clientProfiles.update({ id: 'fixtureid' });
 
 ## Clients
 
-### cimd.preview.create
+### cimd.preview
 
-`clients.cimd.preview.create`
+`clients.cimd.preview`
 
 Preview and validate Client ID Metadata Document.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
-await corsair.auth0.api.clients.cimd.preview.create({ external_client_id: 'example' });
+await corsair.auth0.api.clients.cimd.preview({ external_client_id: 'example' });
 ```
 
 **Input**
@@ -6867,16 +6867,16 @@ await corsair.auth0.api.clients.cimd.preview.create({ external_client_id: 'examp
 
 ---
 
-### cimd.register.create
+### cimdRegister.create
 
-`clients.cimd.register.create`
+`clients.cimdRegister.create`
 
 Register or update a CIMD client via metadata URI.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.clients.cimd.register.create({ external_client_id: 'example' });
+await corsair.auth0.api.clients.cimdRegister.create({ external_client_id: 'example' });
 ```
 
 **Input**
@@ -7017,7 +7017,7 @@ Create a client (POST /clients).
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.clients.create({ name: 'test-role' });
+await corsair.auth0.api.clients.create({ name: 'Customer Support Portal', app_type: 'regular_web' });
 ```
 
 **Input**
@@ -8215,16 +8215,56 @@ await corsair.auth0.api.clients.credentials.delete({ client_id: 'example', crede
 
 ---
 
-### credentials.getCredentials
+### credentials.get
 
-`clients.credentials.getCredentials`
+`clients.credentials.get`
+
+Get client credential details.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.clients.credentials.get({ client_id: 'example', credential_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string` | Yes | ID of the client. |
+| `credential_id` | `string` | Yes | ID of the credential. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the credential. Generated on creation. |
+| `name` | `string \| null` | No | The name given to the credential by the user. |
+| `kid` | `string \| null` | No | The key identifier of the credential, generated on creation. |
+| `alg` | `string \| null` | No | Algorithm which will be used with the credential. Supported algorithms: RS256,RS384,PS256 |
+| `credential_type` | `string \| null` | No | The type of credential. |
+| `subject_dn` | `string \| null` | No | The X509 certificate's Subject Distinguished Name |
+| `thumbprint_sha256` | `string \| null` | No | The X509 certificate's SHA256 thumbprint |
+| `created_at` | `string \| null` | No | The ISO 8601 formatted date the credential was created. |
+| `updated_at` | `string \| null` | No | The ISO 8601 formatted date the credential was updated. |
+| `expires_at` | `string \| null` | No | The ISO 8601 formatted date representing the expiration of the credential. |
+
+
+
+---
+
+### credentials.list
+
+`clients.credentials.list`
 
 Get client credentials.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.clients.credentials.getCredentials({ client_id: 'example' });
+await corsair.auth0.api.clients.credentials.list({ client_id: 'example' });
 ```
 
 **Input**
@@ -8256,46 +8296,6 @@ await corsair.auth0.api.clients.credentials.getCredentials({ client_id: 'example
 ```
 </Accordion>
 </AccordionGroup>
-
-
----
-
-### credentials.getCredentialsByCredentialId
-
-`clients.credentials.getCredentialsByCredentialId`
-
-Get client credential details.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.clients.credentials.getCredentialsByCredentialId({ client_id: 'example', credential_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `client_id` | `string` | Yes | ID of the client. |
-| `credential_id` | `string` | Yes | ID of the credential. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | ID of the credential. Generated on creation. |
-| `name` | `string \| null` | No | The name given to the credential by the user. |
-| `kid` | `string \| null` | No | The key identifier of the credential, generated on creation. |
-| `alg` | `string \| null` | No | Algorithm which will be used with the credential. Supported algorithms: RS256,RS384,PS256 |
-| `credential_type` | `string \| null` | No | The type of credential. |
-| `subject_dn` | `string \| null` | No | The X509 certificate's Subject Distinguished Name |
-| `thumbprint_sha256` | `string \| null` | No | The X509 certificate's SHA256 thumbprint |
-| `created_at` | `string \| null` | No | The ISO 8601 formatted date the credential was created. |
-| `updated_at` | `string \| null` | No | The ISO 8601 formatted date the credential was updated. |
-| `expires_at` | `string \| null` | No | The ISO 8601 formatted date representing the expiration of the credential. |
-
 
 
 ---
@@ -12072,7 +12072,7 @@ Create a connection profile.
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.connectionProfiles.create({ name: 'test-role' });
+await corsair.auth0.api.connectionProfiles.create({ name: 'customer-support' });
 ```
 
 **Input**
@@ -12966,16 +12966,16 @@ await corsair.auth0.api.connectionProfiles.list({});
 
 ---
 
-### templates.getConnectionProfileTemplate
+### templates.get
 
-`connectionProfiles.templates.getConnectionProfileTemplate`
+`connectionProfiles.templates.get`
 
 Get Connection Profile Template.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.connectionProfiles.templates.getConnectionProfileTemplate({ id: 'fixtureid' });
+await corsair.auth0.api.connectionProfiles.templates.get({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -13167,16 +13167,16 @@ await corsair.auth0.api.connectionProfiles.templates.getConnectionProfileTemplat
 
 ---
 
-### templates.getConnectionProfileTemplates
+### templates.list
 
-`connectionProfiles.templates.getConnectionProfileTemplates`
+`connectionProfiles.templates.list`
 
 Get Connection Profile Templates.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.connectionProfiles.templates.getConnectionProfileTemplates({});
+await corsair.auth0.api.connectionProfiles.templates.list({});
 ```
 
 **Input:** _empty object_
@@ -13897,10 +13897,10 @@ await corsair.auth0.api.connections.clients.update({
 
 Create a connection (POST /connections).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.auth0.api.connections.create({ name: 'test-role', strategy: 'ad' });
+await corsair.auth0.api.connections.create({ name: 'customer-support', strategy: 'ad' });
 ```
 
 **Input**
@@ -14364,48 +14364,6 @@ await corsair.auth0.api.connections.directoryProvisioning.create({ id: 'fixturei
 
 ---
 
-### directoryProvisioning.defaultMapping.get
-
-`connections.directoryProvisioning.defaultMapping.get`
-
-Get a connection's default directory provisioning attribute mapping.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.connections.directoryProvisioning.defaultMapping.get({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of the connection to retrieve its directory provisioning configuration |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `mapping` | `object[] \| null` | No | The mapping between Auth0 and IDP user attributes |
-
-<AccordionGroup>
-<Accordion title="mapping full type">
-
-```ts
-{
-  auth0?: string | null,
-  idp?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### directoryProvisioning.delete
 
 `connections.directoryProvisioning.delete`
@@ -14488,227 +14446,6 @@ await corsair.auth0.api.connections.directoryProvisioning.get({ id: 'fixtureid' 
 
 ---
 
-### directoryProvisioning.synchronizations.create
-
-`connections.directoryProvisioning.synchronizations.create`
-
-Request an on-demand synchronization of the directory.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.connections.directoryProvisioning.synchronizations.create({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of the connection to trigger synchronization for |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connection_id` | `string \| null` | No | The connection's identifier |
-| `synchronization_id` | `string \| null` | No | The synchronization's identifier |
-| `status` | `string \| null` | No | The synchronization status |
-
-
-
----
-
-### directoryProvisioning.synchronizedGroups.create
-
-`connections.directoryProvisioning.synchronizedGroups.create`
-
-Add synchronized group selections to a directory provisioning configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.connections.directoryProvisioning.synchronizedGroups.create({
-	id: 'fixtureid',
-	groups: [{ id: 'fixtureid' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of the connection to add synchronized groups to |
-| `groups` | `object[]` | Yes | Array of Google Workspace Directory group objects to synchronize. |
-
-<AccordionGroup>
-<Accordion title="groups full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  email?: string,
-  direct_members_count?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
-
-
-
----
-
-### directoryProvisioning.synchronizedGroups.delete
-
-`connections.directoryProvisioning.synchronizedGroups.delete`
-
-Delete synchronized group selections for a directory provisioning configuration.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.auth0.api.connections.directoryProvisioning.synchronizedGroups.delete({
-	id: 'fixtureid',
-	groups: [{ id: 'fixtureid' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of the connection to delete synchronized group selections for |
-| `groups` | `object[]` | Yes | Array of groups to remove from the selection set. |
-
-<AccordionGroup>
-<Accordion title="groups full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
-
-
-
----
-
-### directoryProvisioning.synchronizedGroups.list
-
-`connections.directoryProvisioning.synchronizedGroups.list`
-
-Get synchronized groups for a directory provisioning configuration.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.connections.directoryProvisioning.synchronizedGroups.list({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of the connection to list synchronized groups for. |
-| `from` | `string` | No | Optional Id from which to start selection. |
-| `take` | `number` | No | Number of results per page. Defaults to 50. |
-| `q` | `string` | No | Query in &lt;a target='_new' href ='https://lucene.apache.org/core/2_9_4/queryparsersyntax.html'&gt;Lucene query string syntax&lt;/a&gt;. Only prefix search on "name" or "email" fields are allowed, with a single wildcard suffix. Operators, modifiers, and groupings are not allowed. Terms are treated as case-insensitive. Example query: "name:engineering*". |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groups` | `object[] \| null` | No | Array of Google Workspace group ids configured for synchronization. |
-| `next` | `string \| null` | No | The cursor to be used as the "from" query parameter for the next page of results. |
-
-<AccordionGroup>
-<Accordion title="groups full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  email?: string | null,
-  direct_members_count?: number | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### directoryProvisioning.synchronizedGroups.replace
-
-`connections.directoryProvisioning.synchronizedGroups.replace`
-
-Create or replace synchronized group selections for a directory provisioning configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.connections.directoryProvisioning.synchronizedGroups.replace({
-	id: 'fixtureid',
-	groups: [{ id: 'fixtureid' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of the connection to create or replace synchronized groups for |
-| `groups` | `object[]` | Yes | Array of Google Workspace Directory group objects to synchronize. |
-
-<AccordionGroup>
-<Accordion title="groups full type">
-
-```ts
-{
-  id: string,
-  name?: string,
-  email?: string,
-  direct_members_count?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
-
-
-
----
-
 ### directoryProvisioning.update
 
 `connections.directoryProvisioning.update`
@@ -14771,6 +14508,269 @@ await corsair.auth0.api.connections.directoryProvisioning.update({ id: 'fixturei
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### directoryProvisioningDefaultMapping.get
+
+`connections.directoryProvisioningDefaultMapping.get`
+
+Get a connection's default directory provisioning attribute mapping.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningDefaultMapping.get({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to retrieve its directory provisioning configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping` | `object[] \| null` | No | The mapping between Auth0 and IDP user attributes |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```ts
+{
+  auth0?: string | null,
+  idp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### directoryProvisioningSynchronizations.create
+
+`connections.directoryProvisioningSynchronizations.create`
+
+Request an on-demand synchronization of the directory.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizations.create({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to trigger synchronization for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | The connection's identifier |
+| `synchronization_id` | `string \| null` | No | The synchronization's identifier |
+| `status` | `string \| null` | No | The synchronization status |
+
+
+
+---
+
+### directoryProvisioningSynchronizedGroups.create
+
+`connections.directoryProvisioningSynchronizedGroups.create`
+
+Add synchronized group selections to a directory provisioning configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizedGroups.create({
+	id: 'fixtureid',
+	groups: [{ id: 'fixtureid' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to add synchronized groups to |
+| `groups` | `object[]` | Yes | Array of Google Workspace Directory group objects to synchronize. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  email?: string,
+  direct_members_count?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+### directoryProvisioningSynchronizedGroups.deleteMany
+
+`connections.directoryProvisioningSynchronizedGroups.deleteMany`
+
+Delete synchronized group selections for a directory provisioning configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizedGroups.deleteMany({
+	id: 'fixtureid',
+	groups: [{ id: 'fixtureid' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to delete synchronized group selections for |
+| `groups` | `object[]` | Yes | Array of groups to remove from the selection set. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```ts
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+### directoryProvisioningSynchronizedGroups.list
+
+`connections.directoryProvisioningSynchronizedGroups.list`
+
+Get synchronized groups for a directory provisioning configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizedGroups.list({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to list synchronized groups for. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `q` | `string` | No | Query in &lt;a target='_new' href ='https://lucene.apache.org/core/2_9_4/queryparsersyntax.html'&gt;Lucene query string syntax&lt;/a&gt;. Only prefix search on "name" or "email" fields are allowed, with a single wildcard suffix. Operators, modifiers, and groupings are not allowed. Terms are treated as case-insensitive. Example query: "name:engineering*". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | Array of Google Workspace group ids configured for synchronization. |
+| `next` | `string \| null` | No | The cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  direct_members_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### directoryProvisioningSynchronizedGroups.replace
+
+`connections.directoryProvisioningSynchronizedGroups.replace`
+
+Create or replace synchronized group selections for a directory provisioning configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.directoryProvisioningSynchronizedGroups.replace({
+	id: 'fixtureid',
+	groups: [{ id: 'fixtureid' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to create or replace synchronized groups for |
+| `groups` | `object[]` | Yes | Array of Google Workspace Directory group objects to synchronize. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  email?: string,
+  direct_members_count?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
 
 
 
@@ -15224,48 +15224,6 @@ await corsair.auth0.api.connections.scimConfiguration.create({ id: 'fixtureid' }
 
 ---
 
-### scimConfiguration.defaultMapping.get
-
-`connections.scimConfiguration.defaultMapping.get`
-
-Get a connection's default SCIM mapping.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.connections.scimConfiguration.defaultMapping.get({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of the connection to retrieve its default SCIM mapping |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `mapping` | `object[] \| null` | No | The mapping between auth0 and SCIM |
-
-<AccordionGroup>
-<Accordion title="mapping full type">
-
-```ts
-{
-  auth0?: string | null,
-  scim?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### scimConfiguration.delete
 
 `connections.scimConfiguration.delete`
@@ -15345,113 +15303,6 @@ await corsair.auth0.api.connections.scimConfiguration.get({ id: 'fixtureid' });
 
 ---
 
-### scimConfiguration.tokens.create
-
-`connections.scimConfiguration.tokens.create`
-
-Create a SCIM Token (POST /connections/&#123;id&#125;/scim-configuration/tokens).
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.connections.scimConfiguration.tokens.create({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of the connection to create its SCIM token |
-| `scopes` | `string[]` | No | The scopes of the scim token |
-| `token_lifetime` | `number \| null` | No | Lifetime of the token in seconds. Must be greater than 900 |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `token_id` | `string \| null` | No | The token's identifier |
-| `token` | `string \| null` | No | The scim client's token |
-| `scopes` | `string[] \| null` | No | The scopes of the scim token |
-| `created_at` | `string \| null` | No | The token's created at timestamp |
-| `valid_until` | `string \| null` | No | The token's valid until at timestamp |
-
-
-
----
-
-### scimConfiguration.tokens.delete
-
-`connections.scimConfiguration.tokens.delete`
-
-Delete a connection's SCIM token.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.auth0.api.connections.scimConfiguration.tokens.delete({ id: 'fixtureid', tokenId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The connection id that owns the SCIM token to delete |
-| `tokenId` | `string` | Yes | The id of the scim token to delete |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
-
-
-
----
-
-### scimConfiguration.tokens.get
-
-`connections.scimConfiguration.tokens.get`
-
-Get a connection's SCIM tokens.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.connections.scimConfiguration.tokens.get({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | The id of the connection to retrieve its SCIM configuration |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  token_id?: string | null,
-  scopes?: string[] | null,
-  created_at?: string | null,
-  valid_until?: string | null,
-  last_used_at?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
 ### scimConfiguration.update
 
 `connections.scimConfiguration.update`
@@ -15519,13 +15370,162 @@ await corsair.auth0.api.connections.scimConfiguration.update({
 
 ---
 
+### scimConfigurationDefaultMapping.get
+
+`connections.scimConfigurationDefaultMapping.get`
+
+Get a connection's default SCIM mapping.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.scimConfigurationDefaultMapping.get({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to retrieve its default SCIM mapping |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping` | `object[] \| null` | No | The mapping between auth0 and SCIM |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```ts
+{
+  auth0?: string | null,
+  scim?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### scimConfigurationTokens.create
+
+`connections.scimConfigurationTokens.create`
+
+Create a SCIM Token (POST /connections/&#123;id&#125;/scim-configuration/tokens).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.connections.scimConfigurationTokens.create({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to create its SCIM token |
+| `scopes` | `string[]` | No | The scopes of the scim token |
+| `token_lifetime` | `number \| null` | No | Lifetime of the token in seconds. Must be greater than 900 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `string \| null` | No | The token's identifier |
+| `token` | `string \| null` | No | The scim client's token |
+| `scopes` | `string[] \| null` | No | The scopes of the scim token |
+| `created_at` | `string \| null` | No | The token's created at timestamp |
+| `valid_until` | `string \| null` | No | The token's valid until at timestamp |
+
+
+
+---
+
+### scimConfigurationTokens.delete
+
+`connections.scimConfigurationTokens.delete`
+
+Delete a connection's SCIM token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.connections.scimConfigurationTokens.delete({ id: 'fixtureid', tokenId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The connection id that owns the SCIM token to delete |
+| `tokenId` | `string` | Yes | The id of the scim token to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+### scimConfigurationTokens.get
+
+`connections.scimConfigurationTokens.get`
+
+Get a connection's SCIM tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.connections.scimConfigurationTokens.get({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the connection to retrieve its SCIM configuration |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  token_id?: string | null,
+  scopes?: string[] | null,
+  created_at?: string | null,
+  valid_until?: string | null,
+  last_used_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### update
 
 `connections.update`
 
 Update a connection (PATCH /connections/&#123;id&#125;).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.connections.update({ id: 'fixtureid' });
@@ -17047,7 +17047,7 @@ await corsair.auth0.api.emails.provider.update({});
 
 Create an email template.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.emailTemplates.create({
@@ -17138,7 +17138,7 @@ await corsair.auth0.api.emailTemplates.get({ templateName: 'verify_email' });
 
 Update an email template.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.emailTemplates.replace({
@@ -17193,7 +17193,7 @@ await corsair.auth0.api.emailTemplates.replace({
 
 Patch an email template.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.emailTemplates.update({ templateName: 'verify_email' });
@@ -17731,16 +17731,47 @@ await corsair.auth0.api.eventStreams.list({});
 
 ---
 
-### postRedeliver
+### redeliver
 
-`eventStreams.postRedeliver`
+`eventStreams.redeliver`
+
+Redeliver a single failed event by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.eventStreams.redeliver({ id: 'fixtureidxxxxxxxxxxxxxxxxx', event_id: 'examplexxxxxxxxxxxxxxxxxxx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the event stream. |
+| `event_id` | `string` | Yes | Unique identifier for the event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+### redeliverFailed
+
+`eventStreams.redeliverFailed`
 
 Redeliver failed events.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.auth0.api.eventStreams.postRedeliver({ id: 'fixtureidxxxxxxxxxxxxxxxxx' });
+await corsair.auth0.api.eventStreams.redeliverFailed({ id: 'fixtureidxxxxxxxxxxxxxxxxx' });
 ```
 
 **Input**
@@ -17763,37 +17794,6 @@ await corsair.auth0.api.eventStreams.postRedeliver({ id: 'fixtureidxxxxxxxxxxxxx
 | `date_to` | `string \| null` | No | An RFC-3339 date-time for redelivery end, exclusive. Does not allow sub-second precision. |
 | `statuses` | `string[] \| null` | No | Filter by status |
 | `event_types` | `string[] \| null` | No | Filter by event type |
-
-
-
----
-
-### postRedeliverByEventId
-
-`eventStreams.postRedeliverByEventId`
-
-Redeliver a single failed event by ID.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.auth0.api.eventStreams.postRedeliverByEventId({ id: 'fixtureidxxxxxxxxxxxxxxxxx', event_id: 'examplexxxxxxxxxxxxxxxxxxx' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Unique identifier for the event stream. |
-| `event_id` | `string` | Yes | Unique identifier for the event |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
 
 
 
@@ -18052,7 +18052,7 @@ Create an experiment for the Experiment Center. Early access. Requires the featu
 
 ```ts
 await corsair.auth0.api.experimentation.experiments.create({
-	name: 'test-role',
+	name: 'customer-support',
 	feature_flag_id: 'flg_example',
 	authentication_flow: 'authentication',
 	allocation_strategy: 'percentage',
@@ -18488,7 +18488,7 @@ Create a feature flag for the Experiment Center. Early access. Requires the feat
 
 ```ts
 await corsair.auth0.api.experimentation.featureFlags.create({
-	name: 'test-role',
+	name: 'customer-support',
 	parameters: {},
 });
 ```
@@ -18749,18 +18749,18 @@ Record<string, {
 
 ---
 
-### featureFlags.variations.create
+### featureFlagsVariations.create
 
-`experimentation.featureFlags.variations.create`
+`experimentation.featureFlagsVariations.create`
 
 Create a variation for a feature flag. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.experimentation.featureFlags.variations.create({
+await corsair.auth0.api.experimentation.featureFlagsVariations.create({
 	id: 'fixtureid',
-	name: 'test-role',
+	name: 'customer-support',
 	overrides: {},
 });
 ```
@@ -18792,16 +18792,16 @@ await corsair.auth0.api.experimentation.featureFlags.variations.create({
 
 ---
 
-### featureFlags.variations.delete
+### featureFlagsVariations.delete
 
-`experimentation.featureFlags.variations.delete`
+`experimentation.featureFlagsVariations.delete`
 
 Delete a variation (DELETE /experimentation/feature-flags/&#123;id&#125;/variations/&#123;vid&#125;). Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.experimentation.featureFlags.variations.delete({ id: 'fixtureid', vid: 'example' });
+await corsair.auth0.api.experimentation.featureFlagsVariations.delete({ id: 'fixtureid', vid: 'example' });
 ```
 
 **Input**
@@ -18823,16 +18823,16 @@ await corsair.auth0.api.experimentation.featureFlags.variations.delete({ id: 'fi
 
 ---
 
-### featureFlags.variations.get
+### featureFlagsVariations.get
 
-`experimentation.featureFlags.variations.get`
+`experimentation.featureFlagsVariations.get`
 
 Get a variation by ID. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.experimentation.featureFlags.variations.get({ id: 'fixtureid', vid: 'example' });
+await corsair.auth0.api.experimentation.featureFlagsVariations.get({ id: 'fixtureid', vid: 'example' });
 ```
 
 **Input**
@@ -18860,16 +18860,16 @@ await corsair.auth0.api.experimentation.featureFlags.variations.get({ id: 'fixtu
 
 ---
 
-### featureFlags.variations.list
+### featureFlagsVariations.list
 
-`experimentation.featureFlags.variations.list`
+`experimentation.featureFlagsVariations.list`
 
 List all variations for a feature flag. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.experimentation.featureFlags.variations.list({ id: 'fixtureid' });
+await corsair.auth0.api.experimentation.featureFlagsVariations.list({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -18907,16 +18907,16 @@ await corsair.auth0.api.experimentation.featureFlags.variations.list({ id: 'fixt
 
 ---
 
-### featureFlags.variations.update
+### featureFlagsVariations.update
 
-`experimentation.featureFlags.variations.update`
+`experimentation.featureFlagsVariations.update`
 
 Update a variation (PATCH /experimentation/feature-flags/&#123;id&#125;/variations/&#123;vid&#125;). Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.experimentation.featureFlags.variations.update({ id: 'fixtureid', vid: 'example' });
+await corsair.auth0.api.experimentation.featureFlagsVariations.update({ id: 'fixtureid', vid: 'example' });
 ```
 
 **Input**
@@ -18957,7 +18957,7 @@ Create a segment for the Experiment Center. Early access. Requires the feature t
 
 ```ts
 await corsair.auth0.api.experimentation.segments.create({
-	name: 'test-role',
+	name: 'customer-support',
 	rules: [{}],
 });
 ```
@@ -20420,10 +20420,10 @@ await corsair.auth0.api.experimentation.segments.update({ id: 'fixtureid' });
 
 Create a flow (POST /flows).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.auth0.api.flows.create({ name: 'test-role' });
+await corsair.auth0.api.flows.create({ name: 'customer-support' });
 ```
 
 **Input**
@@ -33299,7 +33299,7 @@ await corsair.auth0.api.flows.list({});
 
 Update a flow (PATCH /flows/&#123;id&#125;).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.flows.update({ id: 'fixtureid' });
@@ -41708,16 +41708,16 @@ await corsair.auth0.api.flows.update({ id: 'fixtureid' });
 
 ---
 
-### vault.connections.create
+### vaultConnections.create
 
-`flows.vault.connections.create`
+`flows.vaultConnections.create`
 
 Create a Flows Vault connection.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.flows.vault.connections.create({ name: 'test-role', app_id: 'ACTIVECAMPAIGN' });
+await corsair.auth0.api.flows.vaultConnections.create({ name: 'customer-support', app_id: 'ACTIVECAMPAIGN' });
 ```
 
 **Input**
@@ -41850,16 +41850,16 @@ await corsair.auth0.api.flows.vault.connections.create({ name: 'test-role', app_
 
 ---
 
-### vault.connections.delete
+### vaultConnections.delete
 
-`flows.vault.connections.delete`
+`flows.vaultConnections.delete`
 
 Delete a Flows Vault connection.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.flows.vault.connections.delete({ id: 'fixtureid' });
+await corsair.auth0.api.flows.vaultConnections.delete({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -41880,16 +41880,16 @@ await corsair.auth0.api.flows.vault.connections.delete({ id: 'fixtureid' });
 
 ---
 
-### vault.connections.get
+### vaultConnections.get
 
-`flows.vault.connections.get`
+`flows.vaultConnections.get`
 
 Get a Flows Vault connection.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.flows.vault.connections.get({ id: 'fixtureid' });
+await corsair.auth0.api.flows.vaultConnections.get({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -41919,16 +41919,16 @@ await corsair.auth0.api.flows.vault.connections.get({ id: 'fixtureid' });
 
 ---
 
-### vault.connections.list
+### vaultConnections.list
 
-`flows.vault.connections.list`
+`flows.vaultConnections.list`
 
 Get Flows Vault connection list.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.flows.vault.connections.list({});
+await corsair.auth0.api.flows.vaultConnections.list({});
 ```
 
 **Input**
@@ -41980,16 +41980,16 @@ await corsair.auth0.api.flows.vault.connections.list({});
 
 ---
 
-### vault.connections.update
+### vaultConnections.update
 
-`flows.vault.connections.update`
+`flows.vaultConnections.update`
 
 Update a Flows Vault connection.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.flows.vault.connections.update({ id: 'fixtureid' });
+await corsair.auth0.api.flows.vaultConnections.update({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -42109,7 +42109,7 @@ Create a form (POST /forms).
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.forms.create({ name: 'test-role' });
+await corsair.auth0.api.forms.create({ name: 'customer-support' });
 ```
 
 **Input**
@@ -44850,16 +44850,16 @@ Record<string, {
 
 ## Grants
 
-### deleteGrantsById
+### delete
 
-`grants.deleteGrantsById`
+`grants.delete`
 
 Delete a grant by id.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.grants.deleteGrantsById({ id: 'fixtureid' });
+await corsair.auth0.api.grants.delete({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -44880,16 +44880,16 @@ await corsair.auth0.api.grants.deleteGrantsById({ id: 'fixtureid' });
 
 ---
 
-### deleteGrantsByUserId
+### deleteByUser
 
-`grants.deleteGrantsByUserId`
+`grants.deleteByUser`
 
 Delete a grant by user_id.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.grants.deleteGrantsByUserId({ user_id: 'example' });
+await corsair.auth0.api.grants.deleteByUser({ user_id: 'example' });
 ```
 
 **Input**
@@ -45186,16 +45186,16 @@ await corsair.auth0.api.groups.roles.create({
 
 ---
 
-### roles.delete
+### roles.deleteMany
 
-`groups.roles.delete`
+`groups.roles.deleteMany`
 
 Remove roles from a group.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.groups.roles.delete({
+await corsair.auth0.api.groups.roles.deleteMany({
 	id: 'fixtureidxxxxxxxxx',
 	roles: ['example'],
 });
@@ -45270,6 +45270,43 @@ await corsair.auth0.api.groups.roles.list({ id: 'fixtureidxxxxxxxxx' });
 
 ## Guardian
 
+### enrollments.createTicket
+
+`guardian.enrollments.createTicket`
+
+Create a multi-factor authentication enrollment ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.guardian.enrollments.createTicket({ user_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customDomain` | `string` | No | Custom domain to be used for this request |
+| `user_id` | `string` | Yes | user_id for the enrollment ticket |
+| `email` | `string` | No | alternate email to which the enrollment email will be sent. Optional - by default, the email will be sent to the user's default address |
+| `send_mail` | `boolean` | No | Send an email to the user to start the enrollment |
+| `email_locale` | `string` | No | Optional. Specify the locale of the enrollment email. Used with send_email. |
+| `factor` | `push-notification \| phone \| email \| otp \| webauthn-roaming \| webauthn-platform` | No | Optional. Specifies which factor the user must enroll with.&lt;br /&gt;Note: Parameter can only be used with Universal Login; it cannot be used with Classic Login or custom MFA pages. |
+| `allow_multiple_enrollments` | `boolean` | No | Optional. Allows a user who has previously enrolled in MFA to enroll with additional factors.&lt;br /&gt;Note: Parameter can only be used with Universal Login; it cannot be used with Classic Login or custom MFA pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `string \| null` | No | The ticket_id used to identify the enrollment |
+| `ticket_url` | `string \| null` | No | The url you can use to start enrollment |
+
+
+
+---
+
 ### enrollments.delete
 
 `guardian.enrollments.delete`
@@ -45336,196 +45373,6 @@ await corsair.auth0.api.guardian.enrollments.get({ id: 'fixtureid' });
 
 ---
 
-### enrollments.ticket.create
-
-`guardian.enrollments.ticket.create`
-
-Create a multi-factor authentication enrollment ticket.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.enrollments.ticket.create({ user_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customDomain` | `string` | No | Custom domain to be used for this request |
-| `user_id` | `string` | Yes | user_id for the enrollment ticket |
-| `email` | `string` | No | alternate email to which the enrollment email will be sent. Optional - by default, the email will be sent to the user's default address |
-| `send_mail` | `boolean` | No | Send an email to the user to start the enrollment |
-| `email_locale` | `string` | No | Optional. Specify the locale of the enrollment email. Used with send_email. |
-| `factor` | `push-notification \| phone \| email \| otp \| webauthn-roaming \| webauthn-platform` | No | Optional. Specifies which factor the user must enroll with.&lt;br /&gt;Note: Parameter can only be used with Universal Login; it cannot be used with Classic Login or custom MFA pages. |
-| `allow_multiple_enrollments` | `boolean` | No | Optional. Allows a user who has previously enrolled in MFA to enroll with additional factors.&lt;br /&gt;Note: Parameter can only be used with Universal Login; it cannot be used with Classic Login or custom MFA pages. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ticket_id` | `string \| null` | No | The ticket_id used to identify the enrollment |
-| `ticket_url` | `string \| null` | No | The url you can use to start enrollment |
-
-
-
----
-
-### factors.duo.settings.get
-
-`guardian.factors.duo.settings.get`
-
-Get DUO Configuration.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.duo.settings.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ikey` | `string \| null` | No | — |
-| `skey` | `string \| null` | No | — |
-| `host` | `string \| null` | No | — |
-
-
-
----
-
-### factors.duo.settings.replace
-
-`guardian.factors.duo.settings.replace`
-
-Set the DUO Configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.duo.settings.replace({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ikey` | `string` | No | — |
-| `skey` | `string` | No | — |
-| `host` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ikey` | `string \| null` | No | — |
-| `skey` | `string \| null` | No | — |
-| `host` | `string \| null` | No | — |
-
-
-
----
-
-### factors.duo.settings.update
-
-`guardian.factors.duo.settings.update`
-
-Update the DUO Configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.duo.settings.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ikey` | `string` | No | — |
-| `skey` | `string` | No | — |
-| `host` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ikey` | `string \| null` | No | — |
-| `skey` | `string \| null` | No | — |
-| `host` | `string \| null` | No | — |
-
-
-
----
-
-### factors.email.settings.get
-
-`guardian.factors.email.settings.get`
-
-Get Email Factor Settings.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.email.settings.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `otp_length` | `number \| null` | No | The length of the OTP code. |
-| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
-
-
-
----
-
-### factors.email.settings.replace
-
-`guardian.factors.email.settings.replace`
-
-Set the Email Factor Settings.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.email.settings.replace({ otp_length: 4, otp_expiration_time: 30 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `otp_length` | `number` | Yes | The length of the OTP code. |
-| `otp_expiration_time` | `number` | Yes | The OTP expiration time in seconds. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `otp_length` | `number \| null` | No | The length of the OTP code. |
-| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
-
-
-
----
-
 ### factors.get
 
 `guardian.factors.get`
@@ -45563,651 +45410,6 @@ await corsair.auth0.api.guardian.factors.get({});
 
 ---
 
-### factors.phone.messageTypes.get
-
-`guardian.factors.phone.messageTypes.get`
-
-Get Enabled Phone Factors.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.messageTypes.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message_types` | `string[] \| null` | No | The list of phone factors to enable on the tenant. Can include `sms` and `voice`. |
-
-
-
----
-
-### factors.phone.messageTypes.replace
-
-`guardian.factors.phone.messageTypes.replace`
-
-Update the Enabled Phone Factors.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.messageTypes.replace({
-	message_types: ['sms'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message_types` | `(sms \| voice)[]` | Yes | The list of phone factors to enable on the tenant. Can include `sms` and `voice`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message_types` | `string[] \| null` | No | The list of phone factors to enable on the tenant. Can include `sms` and `voice`. |
-
-
-
----
-
-### factors.phone.providers.twilio.get
-
-`guardian.factors.phone.providers.twilio.get`
-
-Get Twilio configuration.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.providers.twilio.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `from` | `string \| null \| null` | No | From number |
-| `messaging_service_sid` | `string \| null \| null` | No | Copilot SID |
-| `auth_token` | `string \| null \| null` | No | Twilio Authentication token |
-| `sid` | `string \| null \| null` | No | Twilio SID |
-
-
-
----
-
-### factors.phone.providers.twilio.replace
-
-`guardian.factors.phone.providers.twilio.replace`
-
-Update Twilio configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.providers.twilio.replace({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `from` | `string \| null` | No | From number |
-| `messaging_service_sid` | `string \| null` | No | Copilot SID |
-| `auth_token` | `string \| null` | No | Twilio Authentication token |
-| `sid` | `string \| null` | No | Twilio SID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `from` | `string \| null \| null` | No | From number |
-| `messaging_service_sid` | `string \| null \| null` | No | Copilot SID |
-| `auth_token` | `string \| null \| null` | No | Twilio Authentication token |
-| `sid` | `string \| null \| null` | No | Twilio SID |
-
-
-
----
-
-### factors.phone.selectedProvider.get
-
-`guardian.factors.phone.selectedProvider.get`
-
-Get phone provider configuration.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.selectedProvider.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `provider` | `string \| null` | No | — |
-
-
-
----
-
-### factors.phone.selectedProvider.replace
-
-`guardian.factors.phone.selectedProvider.replace`
-
-Update phone provider configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.selectedProvider.replace({ provider: 'auth0' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `provider` | `auth0 \| twilio \| phone-message-hook` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `provider` | `string \| null` | No | — |
-
-
-
----
-
-### factors.phone.settings.get
-
-`guardian.factors.phone.settings.get`
-
-Get Phone Factor Settings.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.settings.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `otp_length` | `number \| null` | No | The length of the OTP code. |
-| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
-
-
-
----
-
-### factors.phone.settings.replace
-
-`guardian.factors.phone.settings.replace`
-
-Set the Phone Factor Settings.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.settings.replace({ otp_length: 4, otp_expiration_time: 30 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `otp_length` | `number` | Yes | The length of the OTP code. |
-| `otp_expiration_time` | `number` | Yes | The OTP expiration time in seconds. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `otp_length` | `number \| null` | No | The length of the OTP code. |
-| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
-
-
-
----
-
-### factors.phone.templates.get
-
-`guardian.factors.phone.templates.get`
-
-Get Enrollment and Verification Phone Templates.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.templates.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `enrollment_message` | `string \| null` | No | Message sent to the user when they are invited to enroll with a phone number. |
-| `verification_message` | `string \| null` | No | Message sent to the user when they are prompted to verify their account. |
-
-
-
----
-
-### factors.phone.templates.replace
-
-`guardian.factors.phone.templates.replace`
-
-Update Enrollment and Verification Phone Templates.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.phone.templates.replace({ enrollment_message: 'example', verification_message: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `enrollment_message` | `string` | Yes | Message sent to the user when they are invited to enroll with a phone number. |
-| `verification_message` | `string` | Yes | Message sent to the user when they are prompted to verify their account. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `enrollment_message` | `string \| null` | No | Message sent to the user when they are invited to enroll with a phone number. |
-| `verification_message` | `string \| null` | No | Message sent to the user when they are prompted to verify their account. |
-
-
-
----
-
-### factors.pushNotification.providers.apns.get
-
-`guardian.factors.pushNotification.providers.apns.get`
-
-Get APNS push notification configuration.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.apns.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `bundle_id` | `string \| null \| null` | No | — |
-| `sandbox` | `boolean \| null` | No | — |
-| `enabled` | `boolean \| null` | No | — |
-
-
-
----
-
-### factors.pushNotification.providers.apns.replace
-
-`guardian.factors.pushNotification.providers.apns.replace`
-
-Update APNS configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.apns.replace({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sandbox` | `boolean` | No | — |
-| `bundle_id` | `string \| null` | No | — |
-| `p12` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sandbox` | `boolean \| null` | No | — |
-| `bundle_id` | `string \| null \| null` | No | — |
-
-
-
----
-
-### factors.pushNotification.providers.apns.update
-
-`guardian.factors.pushNotification.providers.apns.update`
-
-Update APNs provider configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.apns.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sandbox` | `boolean` | No | — |
-| `bundle_id` | `string \| null` | No | — |
-| `p12` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sandbox` | `boolean \| null` | No | — |
-| `bundle_id` | `string \| null \| null` | No | — |
-
-
-
----
-
-### factors.pushNotification.providers.fcm.replace
-
-`guardian.factors.pushNotification.providers.fcm.replace`
-
-Overwrite FCM configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.fcm.replace({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `server_key` | `string \| null` | No | — |
-
-
-
-**Output:** _empty object_
-
-
----
-
-### factors.pushNotification.providers.fcm.update
-
-`guardian.factors.pushNotification.providers.fcm.update`
-
-Updates FCM configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.fcm.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `server_key` | `string \| null` | No | — |
-
-
-
-**Output:** _empty object_
-
-
----
-
-### factors.pushNotification.providers.fcmv1.replace
-
-`guardian.factors.pushNotification.providers.fcmv1.replace`
-
-Overwrite FCMV1 configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.fcmv1.replace({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `server_credentials` | `string \| null` | No | — |
-
-
-
-**Output:** _empty object_
-
-
----
-
-### factors.pushNotification.providers.fcmv1.update
-
-`guardian.factors.pushNotification.providers.fcmv1.update`
-
-Updates FCMV1 configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.fcmv1.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `server_credentials` | `string \| null` | No | — |
-
-
-
-**Output:** _empty object_
-
-
----
-
-### factors.pushNotification.providers.sns.get
-
-`guardian.factors.pushNotification.providers.sns.get`
-
-Get AWS SNS configuration.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.sns.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `aws_access_key_id` | `string \| null \| null` | No | — |
-| `aws_secret_access_key` | `string \| null \| null` | No | — |
-| `aws_region` | `string \| null \| null` | No | — |
-| `sns_apns_platform_application_arn` | `string \| null \| null` | No | — |
-| `sns_gcm_platform_application_arn` | `string \| null \| null` | No | — |
-
-
-
----
-
-### factors.pushNotification.providers.sns.replace
-
-`guardian.factors.pushNotification.providers.sns.replace`
-
-Configure AWS SNS configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.sns.replace({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `aws_access_key_id` | `string \| null` | No | — |
-| `aws_secret_access_key` | `string \| null` | No | — |
-| `aws_region` | `string \| null` | No | — |
-| `sns_apns_platform_application_arn` | `string \| null` | No | — |
-| `sns_gcm_platform_application_arn` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `aws_access_key_id` | `string \| null \| null` | No | — |
-| `aws_secret_access_key` | `string \| null \| null` | No | — |
-| `aws_region` | `string \| null \| null` | No | — |
-| `sns_apns_platform_application_arn` | `string \| null \| null` | No | — |
-| `sns_gcm_platform_application_arn` | `string \| null \| null` | No | — |
-
-
-
----
-
-### factors.pushNotification.providers.sns.update
-
-`guardian.factors.pushNotification.providers.sns.update`
-
-Update AWS SNS configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.providers.sns.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `aws_access_key_id` | `string \| null` | No | — |
-| `aws_secret_access_key` | `string \| null` | No | — |
-| `aws_region` | `string \| null` | No | — |
-| `sns_apns_platform_application_arn` | `string \| null` | No | — |
-| `sns_gcm_platform_application_arn` | `string \| null` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `aws_access_key_id` | `string \| null \| null` | No | — |
-| `aws_secret_access_key` | `string \| null \| null` | No | — |
-| `aws_region` | `string \| null \| null` | No | — |
-| `sns_apns_platform_application_arn` | `string \| null \| null` | No | — |
-| `sns_gcm_platform_application_arn` | `string \| null \| null` | No | — |
-
-
-
----
-
-### factors.pushNotification.selectedProvider.get
-
-`guardian.factors.pushNotification.selectedProvider.get`
-
-Get push notification provider.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.selectedProvider.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `provider` | `string \| null` | No | — |
-
-
-
----
-
-### factors.pushNotification.selectedProvider.replace
-
-`guardian.factors.pushNotification.selectedProvider.replace`
-
-Update Push Notification configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.guardian.factors.pushNotification.selectedProvider.replace({ provider: 'guardian' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `provider` | `guardian \| sns \| direct` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `provider` | `string \| null` | No | — |
-
-
-
----
-
 ### factors.replace
 
 `guardian.factors.replace`
@@ -46239,16 +45441,226 @@ await corsair.auth0.api.guardian.factors.replace({ name: 'push-notification', en
 
 ---
 
-### factors.sms.providers.twilio.get
+### factorsDuoSettings.get
 
-`guardian.factors.sms.providers.twilio.get`
+`guardian.factorsDuoSettings.get`
 
-Get Twilio SMS configuration.
+Get DUO Configuration.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.guardian.factors.sms.providers.twilio.get({});
+await corsair.auth0.api.guardian.factorsDuoSettings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string \| null` | No | — |
+| `skey` | `string \| null` | No | — |
+| `host` | `string \| null` | No | — |
+
+
+
+---
+
+### factorsDuoSettings.replace
+
+`guardian.factorsDuoSettings.replace`
+
+Set the DUO Configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsDuoSettings.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string` | No | — |
+| `skey` | `string` | No | — |
+| `host` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string \| null` | No | — |
+| `skey` | `string \| null` | No | — |
+| `host` | `string \| null` | No | — |
+
+
+
+---
+
+### factorsDuoSettings.update
+
+`guardian.factorsDuoSettings.update`
+
+Update the DUO Configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsDuoSettings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string` | No | — |
+| `skey` | `string` | No | — |
+| `host` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ikey` | `string \| null` | No | — |
+| `skey` | `string \| null` | No | — |
+| `host` | `string \| null` | No | — |
+
+
+
+---
+
+### factorsEmailSettings.get
+
+`guardian.factorsEmailSettings.get`
+
+Get Email Factor Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsEmailSettings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number \| null` | No | The length of the OTP code. |
+| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
+
+
+
+---
+
+### factorsEmailSettings.replace
+
+`guardian.factorsEmailSettings.replace`
+
+Set the Email Factor Settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.guardian.factorsEmailSettings.replace({ otp_length: 4, otp_expiration_time: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number` | Yes | The length of the OTP code. |
+| `otp_expiration_time` | `number` | Yes | The OTP expiration time in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number \| null` | No | The length of the OTP code. |
+| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
+
+
+
+---
+
+### factorsPhoneMessageTypes.get
+
+`guardian.factorsPhoneMessageTypes.get`
+
+Get Enabled Phone Factors.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneMessageTypes.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_types` | `string[] \| null` | No | The list of phone factors to enable on the tenant. Can include `sms` and `voice`. |
+
+
+
+---
+
+### factorsPhoneMessageTypes.replace
+
+`guardian.factorsPhoneMessageTypes.replace`
+
+Update the Enabled Phone Factors.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneMessageTypes.replace({
+	message_types: ['sms'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_types` | `(sms \| voice)[]` | Yes | The list of phone factors to enable on the tenant. Can include `sms` and `voice`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_types` | `string[] \| null` | No | The list of phone factors to enable on the tenant. Can include `sms` and `voice`. |
+
+
+
+---
+
+### factorsPhoneProvidersTwilio.get
+
+`guardian.factorsPhoneProvidersTwilio.get`
+
+Get Twilio configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneProvidersTwilio.get({});
 ```
 
 **Input:** _empty object_
@@ -46267,16 +45679,16 @@ await corsair.auth0.api.guardian.factors.sms.providers.twilio.get({});
 
 ---
 
-### factors.sms.providers.twilio.replace
+### factorsPhoneProvidersTwilio.replace
 
-`guardian.factors.sms.providers.twilio.replace`
+`guardian.factorsPhoneProvidersTwilio.replace`
 
-Update Twilio SMS configuration.
+Update Twilio configuration.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.guardian.factors.sms.providers.twilio.replace({});
+await corsair.auth0.api.guardian.factorsPhoneProvidersTwilio.replace({});
 ```
 
 **Input**
@@ -46303,16 +45715,16 @@ await corsair.auth0.api.guardian.factors.sms.providers.twilio.replace({});
 
 ---
 
-### factors.sms.selectedProvider.get
+### factorsPhoneSelectedProvider.get
 
-`guardian.factors.sms.selectedProvider.get`
+`guardian.factorsPhoneSelectedProvider.get`
 
-Get SMS configuration.
+Get phone provider configuration.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.guardian.factors.sms.selectedProvider.get({});
+await corsair.auth0.api.guardian.factorsPhoneSelectedProvider.get({});
 ```
 
 **Input:** _empty object_
@@ -46328,16 +45740,16 @@ await corsair.auth0.api.guardian.factors.sms.selectedProvider.get({});
 
 ---
 
-### factors.sms.selectedProvider.replace
+### factorsPhoneSelectedProvider.replace
 
-`guardian.factors.sms.selectedProvider.replace`
+`guardian.factorsPhoneSelectedProvider.replace`
 
-Update SMS configuration.
+Update phone provider configuration.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.guardian.factors.sms.selectedProvider.replace({ provider: 'auth0' });
+await corsair.auth0.api.guardian.factorsPhoneSelectedProvider.replace({ provider: 'auth0' });
 ```
 
 **Input**
@@ -46358,16 +45770,604 @@ await corsair.auth0.api.guardian.factors.sms.selectedProvider.replace({ provider
 
 ---
 
-### factors.sms.templates.get
+### factorsPhoneSettings.get
 
-`guardian.factors.sms.templates.get`
+`guardian.factorsPhoneSettings.get`
+
+Get Phone Factor Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneSettings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number \| null` | No | The length of the OTP code. |
+| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
+
+
+
+---
+
+### factorsPhoneSettings.replace
+
+`guardian.factorsPhoneSettings.replace`
+
+Set the Phone Factor Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneSettings.replace({ otp_length: 4, otp_expiration_time: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number` | Yes | The length of the OTP code. |
+| `otp_expiration_time` | `number` | Yes | The OTP expiration time in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `otp_length` | `number \| null` | No | The length of the OTP code. |
+| `otp_expiration_time` | `number \| null` | No | The OTP expiration time in seconds. |
+
+
+
+---
+
+### factorsPhoneTemplates.get
+
+`guardian.factorsPhoneTemplates.get`
+
+Get Enrollment and Verification Phone Templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneTemplates.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_message` | `string \| null` | No | Message sent to the user when they are invited to enroll with a phone number. |
+| `verification_message` | `string \| null` | No | Message sent to the user when they are prompted to verify their account. |
+
+
+
+---
+
+### factorsPhoneTemplates.replace
+
+`guardian.factorsPhoneTemplates.replace`
+
+Update Enrollment and Verification Phone Templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPhoneTemplates.replace({ enrollment_message: 'example', verification_message: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_message` | `string` | Yes | Message sent to the user when they are invited to enroll with a phone number. |
+| `verification_message` | `string` | Yes | Message sent to the user when they are prompted to verify their account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollment_message` | `string \| null` | No | Message sent to the user when they are invited to enroll with a phone number. |
+| `verification_message` | `string \| null` | No | Message sent to the user when they are prompted to verify their account. |
+
+
+
+---
+
+### factorsPushNotificationProvidersApns.get
+
+`guardian.factorsPushNotificationProvidersApns.get`
+
+Get APNS push notification configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersApns.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundle_id` | `string \| null \| null` | No | — |
+| `sandbox` | `boolean \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+### factorsPushNotificationProvidersApns.replace
+
+`guardian.factorsPushNotificationProvidersApns.replace`
+
+Update APNS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersApns.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox` | `boolean` | No | — |
+| `bundle_id` | `string \| null` | No | — |
+| `p12` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox` | `boolean \| null` | No | — |
+| `bundle_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### factorsPushNotificationProvidersApns.update
+
+`guardian.factorsPushNotificationProvidersApns.update`
+
+Update APNs provider configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersApns.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox` | `boolean` | No | — |
+| `bundle_id` | `string \| null` | No | — |
+| `p12` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox` | `boolean \| null` | No | — |
+| `bundle_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### factorsPushNotificationProvidersFcm.replace
+
+`guardian.factorsPushNotificationProvidersFcm.replace`
+
+Overwrite FCM configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersFcm.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_key` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### factorsPushNotificationProvidersFcm.update
+
+`guardian.factorsPushNotificationProvidersFcm.update`
+
+Updates FCM configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersFcm.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_key` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### factorsPushNotificationProvidersFcmv1.replace
+
+`guardian.factorsPushNotificationProvidersFcmv1.replace`
+
+Overwrite FCMV1 configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersFcmv1.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_credentials` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### factorsPushNotificationProvidersFcmv1.update
+
+`guardian.factorsPushNotificationProvidersFcmv1.update`
+
+Updates FCMV1 configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersFcmv1.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_credentials` | `string \| null` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### factorsPushNotificationProvidersSns.get
+
+`guardian.factorsPushNotificationProvidersSns.get`
+
+Get AWS SNS configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersSns.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null \| null` | No | — |
+| `aws_secret_access_key` | `string \| null \| null` | No | — |
+| `aws_region` | `string \| null \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### factorsPushNotificationProvidersSns.replace
+
+`guardian.factorsPushNotificationProvidersSns.replace`
+
+Configure AWS SNS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersSns.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null` | No | — |
+| `aws_secret_access_key` | `string \| null` | No | — |
+| `aws_region` | `string \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null \| null` | No | — |
+| `aws_secret_access_key` | `string \| null \| null` | No | — |
+| `aws_region` | `string \| null \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### factorsPushNotificationProvidersSns.update
+
+`guardian.factorsPushNotificationProvidersSns.update`
+
+Update AWS SNS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationProvidersSns.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null` | No | — |
+| `aws_secret_access_key` | `string \| null` | No | — |
+| `aws_region` | `string \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws_access_key_id` | `string \| null \| null` | No | — |
+| `aws_secret_access_key` | `string \| null \| null` | No | — |
+| `aws_region` | `string \| null \| null` | No | — |
+| `sns_apns_platform_application_arn` | `string \| null \| null` | No | — |
+| `sns_gcm_platform_application_arn` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### factorsPushNotificationSelectedProvider.get
+
+`guardian.factorsPushNotificationSelectedProvider.get`
+
+Get push notification provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationSelectedProvider.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+### factorsPushNotificationSelectedProvider.replace
+
+`guardian.factorsPushNotificationSelectedProvider.replace`
+
+Update Push Notification configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsPushNotificationSelectedProvider.replace({ provider: 'guardian' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `guardian \| sns \| direct` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+### factorsSmsProvidersTwilio.get
+
+`guardian.factorsSmsProvidersTwilio.get`
+
+Get Twilio SMS configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsProvidersTwilio.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null \| null` | No | From number |
+| `messaging_service_sid` | `string \| null \| null` | No | Copilot SID |
+| `auth_token` | `string \| null \| null` | No | Twilio Authentication token |
+| `sid` | `string \| null \| null` | No | Twilio SID |
+
+
+
+---
+
+### factorsSmsProvidersTwilio.replace
+
+`guardian.factorsSmsProvidersTwilio.replace`
+
+Update Twilio SMS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsProvidersTwilio.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | From number |
+| `messaging_service_sid` | `string \| null` | No | Copilot SID |
+| `auth_token` | `string \| null` | No | Twilio Authentication token |
+| `sid` | `string \| null` | No | Twilio SID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null \| null` | No | From number |
+| `messaging_service_sid` | `string \| null \| null` | No | Copilot SID |
+| `auth_token` | `string \| null \| null` | No | Twilio Authentication token |
+| `sid` | `string \| null \| null` | No | Twilio SID |
+
+
+
+---
+
+### factorsSmsSelectedProvider.get
+
+`guardian.factorsSmsSelectedProvider.get`
+
+Get SMS configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsSelectedProvider.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+### factorsSmsSelectedProvider.replace
+
+`guardian.factorsSmsSelectedProvider.replace`
+
+Update SMS configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.guardian.factorsSmsSelectedProvider.replace({ provider: 'auth0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `auth0 \| twilio \| phone-message-hook` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+
+
+
+---
+
+### factorsSmsTemplates.get
+
+`guardian.factorsSmsTemplates.get`
 
 Get SMS enrollment and verification templates.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.guardian.factors.sms.templates.get({});
+await corsair.auth0.api.guardian.factorsSmsTemplates.get({});
 ```
 
 **Input:** _empty object_
@@ -46392,16 +46392,16 @@ await corsair.auth0.api.guardian.factors.sms.templates.get({});
 
 ---
 
-### factors.sms.templates.replace
+### factorsSmsTemplates.replace
 
-`guardian.factors.sms.templates.replace`
+`guardian.factorsSmsTemplates.replace`
 
 Update SMS enrollment and verification templates.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.guardian.factors.sms.templates.replace({ enrollment_message: 'example', verification_message: 'example' });
+await corsair.auth0.api.guardian.factorsSmsTemplates.replace({ enrollment_message: 'example', verification_message: 'example' });
 ```
 
 **Input**
@@ -46976,6 +46976,73 @@ await corsair.auth0.api.keys.customSigning.replace({
 
 ---
 
+### encryption.create
+
+`keys.encryption.create`
+
+Create the new encryption key.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.keys.encryption.create({ type: 'customer-provided-root-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `customer-provided-root-key \| tenant-encryption-key` | Yes | Type of the encryption key to be created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string \| null` | No | Key ID |
+| `type` | `string \| null` | No | Key type |
+| `state` | `string \| null` | No | Key state |
+| `created_at` | `string \| null` | No | Key creation timestamp |
+| `updated_at` | `string \| null` | No | Key update timestamp |
+| `parent_kid` | `string \| null \| null` | No | ID of parent wrapping key |
+| `public_key` | `string \| null \| null` | No | Public key in PEM format |
+
+
+
+---
+
+### encryption.createWrappingKey
+
+`keys.encryption.createWrappingKey`
+
+Create the public wrapping key.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.keys.encryption.createWrappingKey({ kid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Encryption key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_key` | `string \| null` | No | Public wrapping key in PEM format |
+| `algorithm` | `string \| null` | No | Encryption algorithm that shall be used to wrap your key material |
+
+
+
+---
+
 ### encryption.delete
 
 `keys.encryption.delete`
@@ -47023,6 +47090,43 @@ await corsair.auth0.api.keys.encryption.get({ kid: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `kid` | `string` | Yes | Encryption key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string \| null` | No | Key ID |
+| `type` | `string \| null` | No | Key type |
+| `state` | `string \| null` | No | Key state |
+| `created_at` | `string \| null` | No | Key creation timestamp |
+| `updated_at` | `string \| null` | No | Key update timestamp |
+| `parent_kid` | `string \| null \| null` | No | ID of parent wrapping key |
+| `public_key` | `string \| null \| null` | No | Public key in PEM format |
+
+
+
+---
+
+### encryption.import
+
+`keys.encryption.import`
+
+Import the encryption key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.keys.encryption.import({ kid: 'example', wrapped_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Encryption key ID |
+| `wrapped_key` | `string` | Yes | Base64 encoded ciphertext of key material wrapped by public wrapping key. |
 
 
 
@@ -47099,89 +47203,16 @@ await corsair.auth0.api.keys.encryption.list({});
 
 ---
 
-### encryption.postEncryption
+### encryption.rekey
 
-`keys.encryption.postEncryption`
+`keys.encryption.rekey`
 
-Create the new encryption key.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.keys.encryption.postEncryption({ type: 'customer-provided-root-key' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `type` | `customer-provided-root-key \| tenant-encryption-key` | Yes | Type of the encryption key to be created. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `kid` | `string \| null` | No | Key ID |
-| `type` | `string \| null` | No | Key type |
-| `state` | `string \| null` | No | Key state |
-| `created_at` | `string \| null` | No | Key creation timestamp |
-| `updated_at` | `string \| null` | No | Key update timestamp |
-| `parent_kid` | `string \| null \| null` | No | ID of parent wrapping key |
-| `public_key` | `string \| null \| null` | No | Public key in PEM format |
-
-
-
----
-
-### encryption.postEncryptionKey
-
-`keys.encryption.postEncryptionKey`
-
-Import the encryption key.
+Rekey the key hierarchy.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.auth0.api.keys.encryption.postEncryptionKey({ kid: 'example', wrapped_key: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `kid` | `string` | Yes | Encryption key ID |
-| `wrapped_key` | `string` | Yes | Base64 encoded ciphertext of key material wrapped by public wrapping key. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `kid` | `string \| null` | No | Key ID |
-| `type` | `string \| null` | No | Key type |
-| `state` | `string \| null` | No | Key state |
-| `created_at` | `string \| null` | No | Key creation timestamp |
-| `updated_at` | `string \| null` | No | Key update timestamp |
-| `parent_kid` | `string \| null \| null` | No | ID of parent wrapping key |
-| `public_key` | `string \| null \| null` | No | Public key in PEM format |
-
-
-
----
-
-### encryption.rekey.create
-
-`keys.encryption.rekey.create`
-
-Rekey the key hierarchy.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.keys.encryption.rekey.create({});
+await corsair.auth0.api.keys.encryption.rekey({});
 ```
 
 **Input:** _empty object_
@@ -47197,37 +47228,6 @@ await corsair.auth0.api.keys.encryption.rekey.create({});
 
 ---
 
-### encryption.wrappingKey.create
-
-`keys.encryption.wrappingKey.create`
-
-Create the public wrapping key.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.keys.encryption.wrappingKey.create({ kid: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `kid` | `string` | Yes | Encryption key ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `public_key` | `string \| null` | No | Public wrapping key in PEM format |
-| `algorithm` | `string \| null` | No | Encryption algorithm that shall be used to wrap your key material |
-
-
-
----
-
 ### networkAcls.create
 
 `keys.networkAcls.create`
@@ -47237,7 +47237,7 @@ Create a Network ACL key. Early access. Requires the feature to be enabled on th
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.keys.networkAcls.create({ name: 'test-role', alg: 'hmac-sha256', value: 'example' });
+await corsair.auth0.api.keys.networkAcls.create({ name: 'customer-support', alg: 'hmac-sha256', value: 'example' });
 ```
 
 **Input**
@@ -47295,16 +47295,51 @@ await corsair.auth0.api.keys.networkAcls.delete({ id: 'fixtureid' });
 
 ---
 
-### networkAcls.getAllKeysNetworkAcls
+### networkAcls.get
 
-`keys.networkAcls.getAllKeysNetworkAcls`
+`keys.networkAcls.get`
+
+Get a Network ACL Key. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.keys.networkAcls.get({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Network ACL Key to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Generated identifier for the key. Used to reference the key from a Network ACL and to identify it in Tenant Logs. |
+| `name` | `string \| null` | No | User supplied label for the key. |
+| `alg` | `string \| null` | No | Signing algorithm used to verify the signature. Currently only HMAC-SHA256 is supported. |
+| `fingerprint` | `string \| null` | No | Fingerprint of the key material, determined by the algorithm specified. Currently only HMAC-SHA256 is supported. |
+| `created_at` | `string \| null` | No | Time when the key was created. |
+| `updated_at` | `string \| null` | No | Time when the key was last updated. |
+
+
+
+---
+
+### networkAcls.list
+
+`keys.networkAcls.list`
 
 Get all Network ACL keys. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.keys.networkAcls.getAllKeysNetworkAcls({});
+await corsair.auth0.api.keys.networkAcls.list({});
 ```
 
 **Input:** _empty object_
@@ -47336,51 +47371,16 @@ await corsair.auth0.api.keys.networkAcls.getAllKeysNetworkAcls({});
 
 ---
 
-### networkAcls.getKeysNetworkAcls
+### signing.get
 
-`keys.networkAcls.getKeysNetworkAcls`
-
-Get a Network ACL Key. Early access. Requires the feature to be enabled on the tenant.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.keys.networkAcls.getKeysNetworkAcls({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the Network ACL Key to retrieve. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Generated identifier for the key. Used to reference the key from a Network ACL and to identify it in Tenant Logs. |
-| `name` | `string \| null` | No | User supplied label for the key. |
-| `alg` | `string \| null` | No | Signing algorithm used to verify the signature. Currently only HMAC-SHA256 is supported. |
-| `fingerprint` | `string \| null` | No | Fingerprint of the key material, determined by the algorithm specified. Currently only HMAC-SHA256 is supported. |
-| `created_at` | `string \| null` | No | Time when the key was created. |
-| `updated_at` | `string \| null` | No | Time when the key was last updated. |
-
-
-
----
-
-### signing.getSigningKey
-
-`keys.signing.getSigningKey`
+`keys.signing.get`
 
 Get an Application Signing Key by its key id.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.keys.signing.getSigningKey({ kid: 'example' });
+await corsair.auth0.api.keys.signing.get({ kid: 'example' });
 ```
 
 **Input**
@@ -47438,16 +47438,16 @@ string | {
 
 ---
 
-### signing.getSigningKeys
+### signing.list
 
-`keys.signing.getSigningKeys`
+`keys.signing.list`
 
 Get all Application Signing Keys.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.keys.signing.getSigningKeys({});
+await corsair.auth0.api.keys.signing.list({});
 ```
 
 **Input:** _empty object_
@@ -47483,16 +47483,16 @@ await corsair.auth0.api.keys.signing.getSigningKeys({});
 
 ---
 
-### signing.revoke.replace
+### signing.revoke
 
-`keys.signing.revoke.replace`
+`keys.signing.revoke`
 
 Revoke an Application Signing Key by its key id.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.auth0.api.keys.signing.revoke.replace({ kid: 'example' });
+await corsair.auth0.api.keys.signing.revoke({ kid: 'example' });
 ```
 
 **Input**
@@ -48721,7 +48721,7 @@ Create Access Control List.
 
 ```ts
 await corsair.auth0.api.networkAcls.create({
-	description: 'example',
+	description: 'Support portal access for workspace administrators.',
 	active: true,
 	rule: {
 		action: {},
@@ -49095,7 +49095,7 @@ Update Access Control List.
 ```ts
 await corsair.auth0.api.networkAcls.replace({
 	id: 'fixtureid',
-	description: 'example',
+	description: 'Support portal access for workspace administrators.',
 	active: true,
 	rule: {
 		action: {},
@@ -49593,16 +49593,16 @@ await corsair.auth0.api.organizations.clients.create({
 
 ---
 
-### clients.delete
+### clients.deleteMany
 
-`organizations.clients.delete`
+`organizations.clients.deleteMany`
 
 Remove client associations from an organization. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.organizations.clients.delete({
+await corsair.auth0.api.organizations.clients.deleteMany({
 	id: 'fixtureid',
 	clients: ['example'],
 });
@@ -50055,7 +50055,7 @@ Create an Organization.
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.organizations.create({ name: 'test-role' });
+await corsair.auth0.api.organizations.create({ name: 'customer-support' });
 ```
 
 **Input**
@@ -50369,42 +50369,6 @@ await corsair.auth0.api.organizations.discoveryDomains.list({ id: 'fixtureid' })
 
 ---
 
-### discoveryDomains.name.get
-
-`organizations.discoveryDomains.name.get`
-
-Retrieve an organization discovery domain by domain name.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.organizations.discoveryDomains.name.get({ id: 'fixtureid', discovery_domain: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the organization. |
-| `discovery_domain` | `string` | Yes | Domain name of the discovery domain. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Organization discovery domain identifier. |
-| `domain` | `string \| null` | No | The domain name to associate with the organization e.g. acme.com. |
-| `status` | `string \| null` | No | The verification status of the discovery domain. |
-| `use_for_organization_discovery` | `boolean \| null` | No | Indicates whether this domain should be used for organization discovery. |
-| `verification_txt` | `string \| null` | No | A unique token generated for the discovery domain. This must be placed in a DNS TXT record at the location specified by the verification_host field to prove domain ownership. |
-| `verification_host` | `string \| null` | No | The full domain where the TXT record should be added. |
-
-
-
----
-
 ### discoveryDomains.update
 
 `organizations.discoveryDomains.update`
@@ -50425,6 +50389,42 @@ await corsair.auth0.api.organizations.discoveryDomains.update({ id: 'fixtureid',
 | `discovery_domain_id` | `string` | Yes | ID of the discovery domain to update. |
 | `status` | `pending \| verified` | No | The verification status of the discovery domain. |
 | `use_for_organization_discovery` | `boolean` | No | Indicates whether this domain should be used for organization discovery. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Organization discovery domain identifier. |
+| `domain` | `string \| null` | No | The domain name to associate with the organization e.g. acme.com. |
+| `status` | `string \| null` | No | The verification status of the discovery domain. |
+| `use_for_organization_discovery` | `boolean \| null` | No | Indicates whether this domain should be used for organization discovery. |
+| `verification_txt` | `string \| null` | No | A unique token generated for the discovery domain. This must be placed in a DNS TXT record at the location specified by the verification_host field to prove domain ownership. |
+| `verification_host` | `string \| null` | No | The full domain where the TXT record should be added. |
+
+
+
+---
+
+### discoveryDomainsName.get
+
+`organizations.discoveryDomainsName.get`
+
+Retrieve an organization discovery domain by domain name.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.discoveryDomainsName.get({ id: 'fixtureid', discovery_domain: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `discovery_domain` | `string` | Yes | Domain name of the discovery domain. |
 
 
 
@@ -50806,16 +50806,16 @@ await corsair.auth0.api.organizations.groups.list({ organization_id: 'example' }
 
 ---
 
-### groups.roles.create
+### groupsRoles.create
 
-`organizations.groups.roles.create`
+`organizations.groupsRoles.create`
 
 Assign roles to a group in an organization context.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.organizations.groups.roles.create({
+await corsair.auth0.api.organizations.groupsRoles.create({
 	organization_id: 'example',
 	group_id: 'example',
 	roles: ['example'],
@@ -50842,16 +50842,16 @@ await corsair.auth0.api.organizations.groups.roles.create({
 
 ---
 
-### groups.roles.delete
+### groupsRoles.deleteMany
 
-`organizations.groups.roles.delete`
+`organizations.groupsRoles.deleteMany`
 
 Remove roles assigned to a group in an organization context.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.organizations.groups.roles.delete({
+await corsair.auth0.api.organizations.groupsRoles.deleteMany({
 	organization_id: 'example',
 	group_id: 'example',
 	roles: ['example'],
@@ -50878,16 +50878,16 @@ await corsair.auth0.api.organizations.groups.roles.delete({
 
 ---
 
-### groups.roles.list
+### groupsRoles.list
 
-`organizations.groups.roles.list`
+`organizations.groupsRoles.list`
 
 List the roles assigned to a group in the context of an organization.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.organizations.groups.roles.list({ organization_id: 'example', group_id: 'example' });
+await corsair.auth0.api.organizations.groupsRoles.list({ organization_id: 'example', group_id: 'example' });
 ```
 
 **Input**
@@ -50933,12 +50933,12 @@ await corsair.auth0.api.organizations.groups.roles.list({ organization_id: 'exam
 
 Create invitations to an organization.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.organizations.invitations.create({
 	id: 'fixtureid',
-	inviter: { name: 'test-role' },
+	inviter: { name: 'customer-support' },
 	invitee: { email: 'ada@example.com' },
 	client_id: 'example',
 });
@@ -51406,16 +51406,16 @@ await corsair.auth0.api.organizations.members.create({
 
 ---
 
-### members.delete
+### members.deleteMany
 
-`organizations.members.delete`
+`organizations.members.deleteMany`
 
 Delete members from an organization.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.organizations.members.delete({
+await corsair.auth0.api.organizations.members.deleteMany({
 	id: 'fixtureid',
 	members: ['example'],
 });
@@ -51435,106 +51435,6 @@ await corsair.auth0.api.organizations.members.delete({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
-
-
-
----
-
-### members.effectiveRoles.list
-
-`organizations.members.effectiveRoles.list`
-
-List organization member effective roles.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.organizations.members.effectiveRoles.list({ id: 'fixtureid', user_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Organization identifier. |
-| `user_id` | `string` | Yes | ID of the user to list effective roles for. |
-| `from` | `string` | No | Optional Id from which to start selection. |
-| `take` | `number` | No | Number of results per page. Defaults to 50. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `roles` | `object[] \| null` | No | — |
-| `next` | `string \| null` | No | Cursor for the next page of results |
-
-<AccordionGroup>
-<Accordion title="roles full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  description?: string | null,
-  sources?: string[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### members.effectiveRoles.sources.groups.list
-
-`organizations.members.effectiveRoles.sources.groups.list`
-
-List organization member role group sources.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.organizations.members.effectiveRoles.sources.groups.list({ id: 'fixtureid', user_id: 'example', role_id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | Organization identifier. |
-| `user_id` | `string` | Yes | ID of the user to list role source groups for. |
-| `from` | `string` | No | Optional Id from which to start selection. |
-| `take` | `number` | No | Number of results per page. Defaults to 50. |
-| `role_id` | `string` | Yes | The role ID to get group sources for. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groups` | `object[] \| null` | No | — |
-| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
-
-<AccordionGroup>
-<Accordion title="groups full type">
-
-```ts
-{
-  id?: string | null,
-  name?: string | null,
-  external_id?: string | null,
-  connection_id?: string | null,
-  tenant_name?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -51616,16 +51516,116 @@ await corsair.auth0.api.organizations.members.list({ id: 'fixtureid' });
 
 ---
 
-### members.roles.create
+### membersEffectiveRoles.list
 
-`organizations.members.roles.create`
+`organizations.membersEffectiveRoles.list`
+
+List organization member effective roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.membersEffectiveRoles.list({ id: 'fixtureid', user_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `user_id` | `string` | Yes | ID of the user to list effective roles for. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | Cursor for the next page of results |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sources?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### membersEffectiveRolesSourcesGroups.list
+
+`organizations.membersEffectiveRolesSourcesGroups.list`
+
+List organization member role group sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.membersEffectiveRolesSourcesGroups.list({ id: 'fixtureid', user_id: 'example', role_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `user_id` | `string` | Yes | ID of the user to list role source groups for. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `role_id` | `string` | Yes | The role ID to get group sources for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  external_id?: string | null,
+  connection_id?: string | null,
+  tenant_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### membersRoles.create
+
+`organizations.membersRoles.create`
 
 Assign user roles to an Organization member.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.organizations.members.roles.create({
+await corsair.auth0.api.organizations.membersRoles.create({
 	id: 'fixtureid',
 	user_id: 'example',
 	roles: ['example'],
@@ -51652,16 +51652,16 @@ await corsair.auth0.api.organizations.members.roles.create({
 
 ---
 
-### members.roles.delete
+### membersRoles.deleteMany
 
-`organizations.members.roles.delete`
+`organizations.membersRoles.deleteMany`
 
 Delete user roles from an Organization member.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.organizations.members.roles.delete({
+await corsair.auth0.api.organizations.membersRoles.deleteMany({
 	id: 'fixtureid',
 	user_id: 'example',
 	roles: ['example'],
@@ -51688,16 +51688,16 @@ await corsair.auth0.api.organizations.members.roles.delete({
 
 ---
 
-### members.roles.list
+### membersRoles.list
 
-`organizations.members.roles.list`
+`organizations.membersRoles.list`
 
 Get user roles assigned to an Organization member.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.organizations.members.roles.list({ id: 'fixtureid', user_id: 'example' });
+await corsair.auth0.api.organizations.membersRoles.list({ id: 'fixtureid', user_id: 'example' });
 ```
 
 **Input**
@@ -51752,7 +51752,7 @@ Get organization by name.
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.organizations.name.get({ name: 'test-role' });
+await corsair.auth0.api.organizations.name.get({ name: 'customer-support' });
 ```
 
 **Input**
@@ -51818,16 +51818,16 @@ await corsair.auth0.api.organizations.name.get({ name: 'test-role' });
 
 ---
 
-### roles.groups.list
+### rolesGroups.list
 
-`organizations.roles.groups.list`
+`organizations.rolesGroups.list`
 
 List the groups assigned to a role in the context of an organization. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.organizations.roles.groups.list({ organization_id: 'example', role_id: 'example' });
+await corsair.auth0.api.organizations.rolesGroups.list({ organization_id: 'example', role_id: 'example' });
 ```
 
 **Input**
@@ -51871,16 +51871,16 @@ await corsair.auth0.api.organizations.roles.groups.list({ organization_id: 'exam
 
 ---
 
-### roles.members.list
+### rolesMembers.list
 
-`organizations.roles.members.list`
+`organizations.rolesMembers.list`
 
 List the members assigned to a role in the context of an organization. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.organizations.roles.members.list({ id: 'fixtureid', role_id: 'example' });
+await corsair.auth0.api.organizations.rolesMembers.list({ id: 'fixtureid', role_id: 'example' });
 ```
 
 **Input**
@@ -52108,7 +52108,7 @@ Create a portal (POST /portals). Early access. Requires the feature to be enable
 ```ts
 await corsair.auth0.api.portals.create({
 	slug: 'example',
-	name: 'test-role',
+	name: 'customer-support',
 	client: { token_endpoint_auth_method: 'client_secret_post', client_id: 'example', client_secret: 'example' },
 });
 ```
@@ -53677,16 +53677,16 @@ await corsair.auth0.api.prompts.rendering.update({
 
 ---
 
-### screen.rendering.get
+### screenRendering.get
 
-`prompts.screen.rendering.get`
+`prompts.screenRendering.get`
 
 Get render settings for a screen.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.prompts.screen.rendering.get({ prompt: 'login', screen: 'login' });
+await corsair.auth0.api.prompts.screenRendering.get({ prompt: 'login', screen: 'login' });
 ```
 
 **Input**
@@ -53763,16 +53763,16 @@ await corsair.auth0.api.prompts.screen.rendering.get({ prompt: 'login', screen: 
 
 ---
 
-### screen.rendering.update
+### screenRendering.update
 
-`prompts.screen.rendering.update`
+`prompts.screenRendering.update`
 
 Update render settings for a screen.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.prompts.screen.rendering.update({ prompt: 'login', screen: 'login' });
+await corsair.auth0.api.prompts.screenRendering.update({ prompt: 'login', screen: 'login' });
 ```
 
 **Input**
@@ -55543,61 +55543,6 @@ await corsair.auth0.api.riskAssessments.settings.get({});
 
 ---
 
-### settings.newDevice.get
-
-`riskAssessments.settings.newDevice.get`
-
-Get new device assessor.
-
-**Risk:** `read`
-
-```ts
-await corsair.auth0.api.riskAssessments.settings.newDevice.get({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `remember_for` | `number \| null` | No | Length of time to remember devices for, in days. |
-
-
-
----
-
-### settings.newDevice.update
-
-`riskAssessments.settings.newDevice.update`
-
-Update new device assessor.
-
-**Risk:** `write`
-
-```ts
-await corsair.auth0.api.riskAssessments.settings.newDevice.update({ remember_for: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `remember_for` | `number` | Yes | Length of time to remember devices for, in days. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `remember_for` | `number \| null` | No | Length of time to remember devices for, in days. |
-
-
-
----
-
 ### settings.update
 
 `riskAssessments.settings.update`
@@ -55628,6 +55573,61 @@ await corsair.auth0.api.riskAssessments.settings.update({ enabled: true });
 
 ---
 
+### settingsNewDevice.get
+
+`riskAssessments.settingsNewDevice.get`
+
+Get new device assessor.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.riskAssessments.settingsNewDevice.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remember_for` | `number \| null` | No | Length of time to remember devices for, in days. |
+
+
+
+---
+
+### settingsNewDevice.update
+
+`riskAssessments.settingsNewDevice.update`
+
+Update new device assessor.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.riskAssessments.settingsNewDevice.update({ remember_for: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remember_for` | `number` | Yes | Length of time to remember devices for, in days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remember_for` | `number \| null` | No | Length of time to remember devices for, in days. |
+
+
+
+---
+
 ## Roles
 
 ### create
@@ -55639,7 +55639,7 @@ Create a role (POST /roles).
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.roles.create({ name: 'test-role' });
+await corsair.auth0.api.roles.create({ name: 'Support Agent', description: 'Read customer accounts and respond to support requests.' });
 ```
 
 **Input**
@@ -55765,16 +55765,16 @@ await corsair.auth0.api.roles.groups.create({
 
 ---
 
-### groups.delete
+### groups.deleteMany
 
-`roles.groups.delete`
+`roles.groups.deleteMany`
 
 Remove groups from a role.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.roles.groups.delete({
+await corsair.auth0.api.roles.groups.deleteMany({
 	id: 'fixtureid',
 	groups: ['grp_123456789ABCDE'],
 });
@@ -55962,16 +55962,16 @@ await corsair.auth0.api.roles.permissions.create({
 
 ---
 
-### permissions.delete
+### permissions.deleteMany
 
-`roles.permissions.delete`
+`roles.permissions.deleteMany`
 
 Remove permissions from a role.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.roles.permissions.delete({
+await corsair.auth0.api.roles.permissions.deleteMany({
 	id: 'fixtureid',
 	permissions: [{ resource_server_identifier: 'example', permission_name: 'example' }],
 });
@@ -56203,7 +56203,7 @@ Create a self-service profile.
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.selfServiceProfiles.create({ name: 'test-role' });
+await corsair.auth0.api.selfServiceProfiles.create({ name: 'customer-support' });
 ```
 
 **Input**
@@ -57176,16 +57176,16 @@ await corsair.auth0.api.stats.activeUsers.get({});
 
 ---
 
-### daily.get
+### daily.list
 
-`stats.daily.get`
+`stats.daily.list`
 
 Get daily stats (GET /stats/daily).
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.stats.daily.get({});
+await corsair.auth0.api.stats.daily.list({});
 ```
 
 **Input**
@@ -58081,7 +58081,7 @@ await corsair.auth0.api.tenants.updateSettings({});
 
 Create an email verification ticket.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.tickets.emailVerification.create({ user_id: 'example' });
@@ -58190,7 +58190,7 @@ Create a token exchange profile.
 
 ```ts
 await corsair.auth0.api.tokenExchangeProfiles.create({
-	name: 'test-role',
+	name: 'customer-support',
 	subject_token_type: 'examplex',
 	action_id: 'example',
 	type: 'custom_authentication',
@@ -58383,7 +58383,7 @@ Post User Attribute Profile. Early access. Requires the feature to be enabled on
 
 ```ts
 await corsair.auth0.api.userAttributeProfiles.create({
-	name: 'test-role',
+	name: 'customer-support',
 	user_attributes: {},
 });
 ```
@@ -59060,16 +59060,16 @@ await corsair.auth0.api.userAttributeProfiles.list({});
 
 ---
 
-### templates.getUserAttributeProfileTemplate
+### templates.get
 
-`userAttributeProfiles.templates.getUserAttributeProfileTemplate`
+`userAttributeProfiles.templates.get`
 
 Get User Attribute Profile Template. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.userAttributeProfiles.templates.getUserAttributeProfileTemplate({ id: 'fixtureid' });
+await corsair.auth0.api.userAttributeProfiles.templates.get({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -59228,16 +59228,16 @@ await corsair.auth0.api.userAttributeProfiles.templates.getUserAttributeProfileT
 
 ---
 
-### templates.getUserAttributeProfileTemplates
+### templates.list
 
-`userAttributeProfiles.templates.getUserAttributeProfileTemplates`
+`userAttributeProfiles.templates.list`
 
 Get User Attribute Profile Templates. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.userAttributeProfiles.templates.getUserAttributeProfileTemplates({});
+await corsair.auth0.api.userAttributeProfiles.templates.list({});
 ```
 
 **Input:** _empty object_
@@ -59709,23 +59709,23 @@ Record<string, {
 
 ## User Blocks
 
-### deleteUserBlocks
+### delete
 
-`userBlocks.deleteUserBlocks`
+`userBlocks.delete`
 
-Unblock by identifier.
+Unblock a user (DELETE /user-blocks/&#123;id&#125;).
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.userBlocks.deleteUserBlocks({ identifier: 'example' });
+await corsair.auth0.api.userBlocks.delete({ id: 'fixtureid' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `identifier` | `string` | Yes | Should be any of a username, phone number, or email. |
+| `id` | `string` | Yes | The user_id of the user to update. |
 
 
 
@@ -59739,23 +59739,23 @@ await corsair.auth0.api.userBlocks.deleteUserBlocks({ identifier: 'example' });
 
 ---
 
-### deleteUserBlocksById
+### deleteByIdentifier
 
-`userBlocks.deleteUserBlocksById`
+`userBlocks.deleteByIdentifier`
 
-Unblock a user (DELETE /user-blocks/&#123;id&#125;).
+Unblock by identifier.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.userBlocks.deleteUserBlocksById({ id: 'fixtureid' });
+await corsair.auth0.api.userBlocks.deleteByIdentifier({ identifier: 'example' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The user_id of the user to update. |
+| `identifier` | `string` | Yes | Should be any of a username, phone number, or email. |
 
 
 
@@ -59935,16 +59935,16 @@ await corsair.auth0.api.users.authenticationMethods.create({ id: 'fixtureid', ty
 
 ---
 
-### authenticationMethods.deleteAuthenticationMethods
+### authenticationMethods.delete
 
-`users.authenticationMethods.deleteAuthenticationMethods`
+`users.authenticationMethods.delete`
 
-Delete all authentication methods for the given user.
+Delete an authentication method by ID.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.users.authenticationMethods.deleteAuthenticationMethods({ id: 'fixtureid' });
+await corsair.auth0.api.users.authenticationMethods.delete({ id: 'fixtureid', authentication_method_id: 'example' });
 ```
 
 **Input**
@@ -59952,6 +59952,7 @@ await corsair.auth0.api.users.authenticationMethods.deleteAuthenticationMethods(
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The ID of the user in question. |
+| `authentication_method_id` | `string` | Yes | The ID of the authentication method to delete. |
 
 
 
@@ -59965,16 +59966,16 @@ await corsair.auth0.api.users.authenticationMethods.deleteAuthenticationMethods(
 
 ---
 
-### authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId
+### authenticationMethods.deleteAll
 
-`users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId`
+`users.authenticationMethods.deleteAll`
 
-Delete an authentication method by ID.
+Delete all authentication methods for the given user.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId({ id: 'fixtureid', authentication_method_id: 'example' });
+await corsair.auth0.api.users.authenticationMethods.deleteAll({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -59982,7 +59983,6 @@ await corsair.auth0.api.users.authenticationMethods.deleteAuthenticationMethodsB
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | The ID of the user in question. |
-| `authentication_method_id` | `string` | Yes | The ID of the authentication method to delete. |
 
 
 
@@ -60283,16 +60283,16 @@ await corsair.auth0.api.users.authenticationMethods.update({ id: 'fixtureid', au
 
 ---
 
-### authenticators.delete
+### authenticators.deleteAll
 
-`users.authenticators.delete`
+`users.authenticators.deleteAll`
 
 Delete All Authenticators.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.users.authenticators.delete({ id: 'fixtureid' });
+await corsair.auth0.api.users.authenticators.deleteAll({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -60396,16 +60396,16 @@ await corsair.auth0.api.users.consentSigningKeys.delete({ id: 'fixtureid', kid: 
 
 ---
 
-### consentSigningKeys.getUserConsentSigningKeyByKid
+### consentSigningKeys.get
 
-`users.consentSigningKeys.getUserConsentSigningKeyByKid`
+`users.consentSigningKeys.get`
 
 Get a consent signing key by key ID. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.users.consentSigningKeys.getUserConsentSigningKeyByKid({ id: 'fixtureid', kid: 'example' });
+await corsair.auth0.api.users.consentSigningKeys.get({ id: 'fixtureid', kid: 'example' });
 ```
 
 **Input**
@@ -60430,16 +60430,16 @@ await corsair.auth0.api.users.consentSigningKeys.getUserConsentSigningKeyByKid({
 
 ---
 
-### consentSigningKeys.getUserConsentSigningKeys
+### consentSigningKeys.list
 
-`users.consentSigningKeys.getUserConsentSigningKeys`
+`users.consentSigningKeys.list`
 
 Get consent signing keys for a user. Early access. Requires the feature to be enabled on the tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.users.consentSigningKeys.getUserConsentSigningKeys({ id: 'fixtureid' });
+await corsair.auth0.api.users.consentSigningKeys.list({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -60480,7 +60480,7 @@ await corsair.auth0.api.users.consentSigningKeys.getUserConsentSigningKeys({ id:
 
 Create a User (POST /users).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.users.create({ connection: 'example' });
@@ -60683,16 +60683,16 @@ await corsair.auth0.api.users.effectivePermissions.list({ id: 'fixtureid', resou
 
 ---
 
-### effectivePermissions.sources.effectiveRoles.list
+### effectivePermissionsSourcesEffectiveRoles.list
 
-`users.effectivePermissions.sources.effectiveRoles.list`
+`users.effectivePermissionsSourcesEffectiveRoles.list`
 
 List the roles which grant the user a given permission (whether directly or through groups).
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.users.effectivePermissions.sources.effectiveRoles.list({ id: 'fixtureid', resource_server_identifier: 'example', permission_name: 'example' });
+await corsair.auth0.api.users.effectivePermissionsSourcesEffectiveRoles.list({ id: 'fixtureid', resource_server_identifier: 'example', permission_name: 'example' });
 ```
 
 **Input**
@@ -60781,16 +60781,16 @@ await corsair.auth0.api.users.effectiveRoles.list({ id: 'fixtureid' });
 
 ---
 
-### effectiveRoles.sources.groups.list
+### effectiveRolesSourcesGroups.list
 
-`users.effectiveRoles.sources.groups.list`
+`users.effectiveRolesSourcesGroups.list`
 
 Get a user's role source groups.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.users.effectiveRoles.sources.groups.list({ id: 'fixtureid', role_id: 'example' });
+await corsair.auth0.api.users.effectiveRolesSourcesGroups.list({ id: 'fixtureid', role_id: 'example' });
 ```
 
 **Input**
@@ -61482,36 +61482,6 @@ await corsair.auth0.api.users.logs.list({ id: 'fixtureid' });
 
 ---
 
-### multifactor.actions.invalidateRememberBrowser
-
-`users.multifactor.actions.invalidateRememberBrowser`
-
-Invalidate All Remembered Browsers for Multi-factor Authentication (MFA).
-
-**Risk:** `destructive`
-
-```ts
-await corsair.auth0.api.users.multifactor.actions.invalidateRememberBrowser({ id: 'fixtureid' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | ID of the user to invalidate all remembered browsers and authentication factors for. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
-
-
-
----
-
 ### multifactor.delete
 
 `users.multifactor.delete`
@@ -61530,6 +61500,36 @@ await corsair.auth0.api.users.multifactor.delete({ id: 'fixtureid', provider: 'd
 |------|------|----------|-------------|
 | `id` | `string` | Yes | ID of the user to remove a multifactor configuration from. |
 | `provider` | `duo \| google-authenticator` | Yes | The multi-factor provider. Supported values 'duo' or 'google-authenticator' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+### multifactorActions.invalidateRememberBrowser
+
+`users.multifactorActions.invalidateRememberBrowser`
+
+Invalidate All Remembered Browsers for Multi-factor Authentication (MFA).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.users.multifactorActions.invalidateRememberBrowser({ id: 'fixtureid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the user to invalidate all remembered browsers and authentication factors for. |
 
 
 
@@ -61708,16 +61708,16 @@ await corsair.auth0.api.users.permissions.create({
 
 ---
 
-### permissions.delete
+### permissions.deleteMany
 
-`users.permissions.delete`
+`users.permissions.deleteMany`
 
 Remove Permissions from a User.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.users.permissions.delete({
+await corsair.auth0.api.users.permissions.deleteMany({
 	id: 'fixtureid',
 	permissions: [{ resource_server_identifier: 'example', permission_name: 'example' }],
 });
@@ -61977,7 +61977,7 @@ await corsair.auth0.api.users.revokeAccess({ id: 'fixtureid' });
 
 Clear risk assessment assessors for a specific user.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.users.riskAssessments.clear({
@@ -62041,16 +62041,16 @@ await corsair.auth0.api.users.roles.create({
 
 ---
 
-### roles.delete
+### roles.deleteMany
 
-`users.roles.delete`
+`users.roles.deleteMany`
 
 Remove roles from a user.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.users.roles.delete({
+await corsair.auth0.api.users.roles.deleteMany({
 	id: 'fixtureid',
 	roles: ['example'],
 });
@@ -62250,7 +62250,7 @@ await corsair.auth0.api.users.sessions.list({ user_id: 'example' });
 
 Update a User (PATCH /users/&#123;id&#125;).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.auth0.api.users.update({ id: 'fixtureid' });
@@ -62378,17 +62378,17 @@ await corsair.auth0.api.users.update({ id: 'fixtureid' });
 
 ## Verifiable Credentials
 
-### verification.templates.create
+### verificationTemplates.create
 
-`verifiableCredentials.verification.templates.create`
+`verifiableCredentials.verificationTemplates.create`
 
 Create a verifiable credential template.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.verifiableCredentials.verification.templates.create({
-	name: 'test-role',
+await corsair.auth0.api.verifiableCredentials.verificationTemplates.create({
+	name: 'customer-support',
 	type: 'example',
 	dialect: 'simplified/1.0',
 	presentation: {
@@ -62501,16 +62501,16 @@ await corsair.auth0.api.verifiableCredentials.verification.templates.create({
 
 ---
 
-### verification.templates.delete
+### verificationTemplates.delete
 
-`verifiableCredentials.verification.templates.delete`
+`verifiableCredentials.verificationTemplates.delete`
 
 Delete a verifiable credential template by ID.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.auth0.api.verifiableCredentials.verification.templates.delete({ id: 'fixtureid' });
+await corsair.auth0.api.verifiableCredentials.verificationTemplates.delete({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -62531,16 +62531,16 @@ await corsair.auth0.api.verifiableCredentials.verification.templates.delete({ id
 
 ---
 
-### verification.templates.get
+### verificationTemplates.get
 
-`verifiableCredentials.verification.templates.get`
+`verifiableCredentials.verificationTemplates.get`
 
 Get a verifiable credential template by ID.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.verifiableCredentials.verification.templates.get({ id: 'fixtureid' });
+await corsair.auth0.api.verifiableCredentials.verificationTemplates.get({ id: 'fixtureid' });
 ```
 
 **Input**
@@ -62604,16 +62604,16 @@ await corsair.auth0.api.verifiableCredentials.verification.templates.get({ id: '
 
 ---
 
-### verification.templates.list
+### verificationTemplates.list
 
-`verifiableCredentials.verification.templates.list`
+`verifiableCredentials.verificationTemplates.list`
 
 List verifiable credential templates for a tenant.
 
 **Risk:** `read`
 
 ```ts
-await corsair.auth0.api.verifiableCredentials.verification.templates.list({});
+await corsair.auth0.api.verifiableCredentials.verificationTemplates.list({});
 ```
 
 **Input**
@@ -62681,16 +62681,16 @@ await corsair.auth0.api.verifiableCredentials.verification.templates.list({});
 
 ---
 
-### verification.templates.update
+### verificationTemplates.update
 
-`verifiableCredentials.verification.templates.update`
+`verifiableCredentials.verificationTemplates.update`
 
 Update a verifiable credential template by ID.
 
 **Risk:** `write`
 
 ```ts
-await corsair.auth0.api.verifiableCredentials.verification.templates.update({ id: 'fixtureid' });
+await corsair.auth0.api.verifiableCredentials.verificationTemplates.update({ id: 'fixtureid' });
 ```
 
 **Input**

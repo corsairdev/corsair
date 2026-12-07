@@ -18,27 +18,29 @@ export const auth0EndpointsNested = {
 		},
 		get: op('actions.get'),
 		list: op('actions.list'),
+		moduleActions: {
+			list: op('actions.moduleActions.list'),
+		},
 		modules: {
 			create: op('actions.modules.create'),
 			delete: op('actions.modules.delete'),
 			get: op('actions.modules.get'),
-			getActionModuleActions: op('actions.modules.getActionModuleActions'),
-			getActionModules: op('actions.modules.getActionModules'),
+			list: op('actions.modules.list'),
 			rollback: op('actions.modules.rollback'),
 			update: op('actions.modules.update'),
-			versions: {
-				create: op('actions.modules.versions.create'),
-				get: op('actions.modules.versions.get'),
-				list: op('actions.modules.versions.list'),
-			},
+		},
+		modulesVersions: {
+			create: op('actions.modulesVersions.create'),
+			get: op('actions.modulesVersions.get'),
+			list: op('actions.modulesVersions.list'),
 		},
 		test: op('actions.test'),
 		triggers: {
-			bindings: {
-				list: op('actions.triggers.bindings.list'),
-				update: op('actions.triggers.bindings.update'),
-			},
 			get: op('actions.triggers.get'),
+		},
+		triggersBindings: {
+			list: op('actions.triggersBindings.list'),
+			update: op('actions.triggersBindings.update'),
 		},
 		update: op('actions.update'),
 		versions: {
@@ -55,11 +57,9 @@ export const auth0EndpointsNested = {
 		update: op('agents.update'),
 	},
 	anomaly: {
-		blocks: {
-			ips: {
-				delete: op('anomaly.blocks.ips.delete'),
-				get: op('anomaly.blocks.ips.get'),
-			},
+		blocksIps: {
+			delete: op('anomaly.blocksIps.delete'),
+			get: op('anomaly.blocksIps.get'),
 		},
 	},
 	attackProtection: {
@@ -90,44 +90,36 @@ export const auth0EndpointsNested = {
 	},
 	branding: {
 		list: op('branding.list'),
-		phone: {
-			providers: {
-				create: op('branding.phone.providers.create'),
-				delete: op('branding.phone.providers.delete'),
-				getBrandingPhoneProviders: op(
-					'branding.phone.providers.getBrandingPhoneProviders',
-				),
-				getPhoneProvider: op('branding.phone.providers.getPhoneProvider'),
-				try: op('branding.phone.providers.try'),
-				update: op('branding.phone.providers.update'),
-			},
-			templates: {
-				create: op('branding.phone.templates.create'),
-				delete: op('branding.phone.templates.delete'),
-				getPhoneTemplate: op('branding.phone.templates.getPhoneTemplate'),
-				getPhoneTemplates: op('branding.phone.templates.getPhoneTemplates'),
-				reset: {
-					update: op('branding.phone.templates.reset.update'),
-				},
-				try: op('branding.phone.templates.try'),
-				update: op('branding.phone.templates.update'),
-			},
+		phoneProviders: {
+			create: op('branding.phoneProviders.create'),
+			delete: op('branding.phoneProviders.delete'),
+			get: op('branding.phoneProviders.get'),
+			list: op('branding.phoneProviders.list'),
+			try: op('branding.phoneProviders.try'),
+			update: op('branding.phoneProviders.update'),
 		},
-		templates: {
-			universalLogin: {
-				delete: op('branding.templates.universalLogin.delete'),
-				get: op('branding.templates.universalLogin.get'),
-				replace: op('branding.templates.universalLogin.replace'),
-			},
+		phoneTemplates: {
+			create: op('branding.phoneTemplates.create'),
+			delete: op('branding.phoneTemplates.delete'),
+			get: op('branding.phoneTemplates.get'),
+			list: op('branding.phoneTemplates.list'),
+			reset: op('branding.phoneTemplates.reset'),
+			try: op('branding.phoneTemplates.try'),
+			update: op('branding.phoneTemplates.update'),
+		},
+		templatesUniversalLogin: {
+			delete: op('branding.templatesUniversalLogin.delete'),
+			get: op('branding.templatesUniversalLogin.get'),
+			replace: op('branding.templatesUniversalLogin.replace'),
 		},
 		themes: {
 			create: op('branding.themes.create'),
-			default: {
-				get: op('branding.themes.default.get'),
-			},
 			delete: op('branding.themes.delete'),
 			get: op('branding.themes.get'),
 			update: op('branding.themes.update'),
+		},
+		themesDefault: {
+			get: op('branding.themesDefault.get'),
 		},
 		update: op('branding.update'),
 	},
@@ -151,12 +143,10 @@ export const auth0EndpointsNested = {
 	},
 	clients: {
 		cimd: {
-			preview: {
-				create: op('clients.cimd.preview.create'),
-			},
-			register: {
-				create: op('clients.cimd.register.create'),
-			},
+			preview: op('clients.cimd.preview'),
+		},
+		cimdRegister: {
+			create: op('clients.cimdRegister.create'),
 		},
 		connections: {
 			list: op('clients.connections.list'),
@@ -165,10 +155,8 @@ export const auth0EndpointsNested = {
 		credentials: {
 			create: op('clients.credentials.create'),
 			delete: op('clients.credentials.delete'),
-			getCredentials: op('clients.credentials.getCredentials'),
-			getCredentialsByCredentialId: op(
-				'clients.credentials.getCredentialsByCredentialId',
-			),
+			get: op('clients.credentials.get'),
+			list: op('clients.credentials.list'),
 			update: op('clients.credentials.update'),
 		},
 		delete: op('clients.delete'),
@@ -184,12 +172,8 @@ export const auth0EndpointsNested = {
 		get: op('connectionProfiles.get'),
 		list: op('connectionProfiles.list'),
 		templates: {
-			getConnectionProfileTemplate: op(
-				'connectionProfiles.templates.getConnectionProfileTemplate',
-			),
-			getConnectionProfileTemplates: op(
-				'connectionProfiles.templates.getConnectionProfileTemplates',
-			),
+			get: op('connectionProfiles.templates.get'),
+			list: op('connectionProfiles.templates.list'),
 		},
 		update: op('connectionProfiles.update'),
 	},
@@ -202,27 +186,25 @@ export const auth0EndpointsNested = {
 		delete: op('connections.delete'),
 		directoryProvisioning: {
 			create: op('connections.directoryProvisioning.create'),
-			defaultMapping: {
-				get: op('connections.directoryProvisioning.defaultMapping.get'),
-			},
 			delete: op('connections.directoryProvisioning.delete'),
 			get: op('connections.directoryProvisioning.get'),
-			synchronizations: {
-				create: op('connections.directoryProvisioning.synchronizations.create'),
-			},
-			synchronizedGroups: {
-				create: op(
-					'connections.directoryProvisioning.synchronizedGroups.create',
-				),
-				delete: op(
-					'connections.directoryProvisioning.synchronizedGroups.delete',
-				),
-				list: op('connections.directoryProvisioning.synchronizedGroups.list'),
-				replace: op(
-					'connections.directoryProvisioning.synchronizedGroups.replace',
-				),
-			},
 			update: op('connections.directoryProvisioning.update'),
+		},
+		directoryProvisioningDefaultMapping: {
+			get: op('connections.directoryProvisioningDefaultMapping.get'),
+		},
+		directoryProvisioningSynchronizations: {
+			create: op('connections.directoryProvisioningSynchronizations.create'),
+		},
+		directoryProvisioningSynchronizedGroups: {
+			create: op('connections.directoryProvisioningSynchronizedGroups.create'),
+			deleteMany: op(
+				'connections.directoryProvisioningSynchronizedGroups.deleteMany',
+			),
+			list: op('connections.directoryProvisioningSynchronizedGroups.list'),
+			replace: op(
+				'connections.directoryProvisioningSynchronizedGroups.replace',
+			),
 		},
 		get: op('connections.get'),
 		getStatus: op('connections.getStatus'),
@@ -234,17 +216,17 @@ export const auth0EndpointsNested = {
 		list: op('connections.list'),
 		scimConfiguration: {
 			create: op('connections.scimConfiguration.create'),
-			defaultMapping: {
-				get: op('connections.scimConfiguration.defaultMapping.get'),
-			},
 			delete: op('connections.scimConfiguration.delete'),
 			get: op('connections.scimConfiguration.get'),
-			tokens: {
-				create: op('connections.scimConfiguration.tokens.create'),
-				delete: op('connections.scimConfiguration.tokens.delete'),
-				get: op('connections.scimConfiguration.tokens.get'),
-			},
 			update: op('connections.scimConfiguration.update'),
+		},
+		scimConfigurationDefaultMapping: {
+			get: op('connections.scimConfigurationDefaultMapping.get'),
+		},
+		scimConfigurationTokens: {
+			create: op('connections.scimConfigurationTokens.create'),
+			delete: op('connections.scimConfigurationTokens.delete'),
+			get: op('connections.scimConfigurationTokens.get'),
 		},
 		update: op('connections.update'),
 		users: {
@@ -298,8 +280,8 @@ export const auth0EndpointsNested = {
 		},
 		get: op('eventStreams.get'),
 		list: op('eventStreams.list'),
-		postRedeliver: op('eventStreams.postRedeliver'),
-		postRedeliverByEventId: op('eventStreams.postRedeliverByEventId'),
+		redeliver: op('eventStreams.redeliver'),
+		redeliverFailed: op('eventStreams.redeliverFailed'),
 		test: op('eventStreams.test'),
 		update: op('eventStreams.update'),
 	},
@@ -319,13 +301,13 @@ export const auth0EndpointsNested = {
 			get: op('experimentation.featureFlags.get'),
 			list: op('experimentation.featureFlags.list'),
 			update: op('experimentation.featureFlags.update'),
-			variations: {
-				create: op('experimentation.featureFlags.variations.create'),
-				delete: op('experimentation.featureFlags.variations.delete'),
-				get: op('experimentation.featureFlags.variations.get'),
-				list: op('experimentation.featureFlags.variations.list'),
-				update: op('experimentation.featureFlags.variations.update'),
-			},
+		},
+		featureFlagsVariations: {
+			create: op('experimentation.featureFlagsVariations.create'),
+			delete: op('experimentation.featureFlagsVariations.delete'),
+			get: op('experimentation.featureFlagsVariations.get'),
+			list: op('experimentation.featureFlagsVariations.list'),
+			update: op('experimentation.featureFlagsVariations.update'),
 		},
 		segments: {
 			create: op('experimentation.segments.create'),
@@ -346,14 +328,12 @@ export const auth0EndpointsNested = {
 		get: op('flows.get'),
 		list: op('flows.list'),
 		update: op('flows.update'),
-		vault: {
-			connections: {
-				create: op('flows.vault.connections.create'),
-				delete: op('flows.vault.connections.delete'),
-				get: op('flows.vault.connections.get'),
-				list: op('flows.vault.connections.list'),
-				update: op('flows.vault.connections.update'),
-			},
+		vaultConnections: {
+			create: op('flows.vaultConnections.create'),
+			delete: op('flows.vaultConnections.delete'),
+			get: op('flows.vaultConnections.get'),
+			list: op('flows.vaultConnections.list'),
+			update: op('flows.vaultConnections.update'),
 		},
 	},
 	forms: {
@@ -364,8 +344,8 @@ export const auth0EndpointsNested = {
 		update: op('forms.update'),
 	},
 	grants: {
-		deleteGrantsById: op('grants.deleteGrantsById'),
-		deleteGrantsByUserId: op('grants.deleteGrantsByUserId'),
+		delete: op('grants.delete'),
+		deleteByUser: op('grants.deleteByUser'),
 		list: op('grants.list'),
 	},
 	groups: {
@@ -377,118 +357,82 @@ export const auth0EndpointsNested = {
 		},
 		roles: {
 			create: op('groups.roles.create'),
-			delete: op('groups.roles.delete'),
+			deleteMany: op('groups.roles.deleteMany'),
 			list: op('groups.roles.list'),
 		},
 	},
 	guardian: {
 		enrollments: {
+			createTicket: op('guardian.enrollments.createTicket'),
 			delete: op('guardian.enrollments.delete'),
 			get: op('guardian.enrollments.get'),
-			ticket: {
-				create: op('guardian.enrollments.ticket.create'),
-			},
 		},
 		factors: {
-			duo: {
-				settings: {
-					get: op('guardian.factors.duo.settings.get'),
-					replace: op('guardian.factors.duo.settings.replace'),
-					update: op('guardian.factors.duo.settings.update'),
-				},
-			},
-			email: {
-				settings: {
-					get: op('guardian.factors.email.settings.get'),
-					replace: op('guardian.factors.email.settings.replace'),
-				},
-			},
 			get: op('guardian.factors.get'),
-			phone: {
-				messageTypes: {
-					get: op('guardian.factors.phone.messageTypes.get'),
-					replace: op('guardian.factors.phone.messageTypes.replace'),
-				},
-				providers: {
-					twilio: {
-						get: op('guardian.factors.phone.providers.twilio.get'),
-						replace: op('guardian.factors.phone.providers.twilio.replace'),
-					},
-				},
-				selectedProvider: {
-					get: op('guardian.factors.phone.selectedProvider.get'),
-					replace: op('guardian.factors.phone.selectedProvider.replace'),
-				},
-				settings: {
-					get: op('guardian.factors.phone.settings.get'),
-					replace: op('guardian.factors.phone.settings.replace'),
-				},
-				templates: {
-					get: op('guardian.factors.phone.templates.get'),
-					replace: op('guardian.factors.phone.templates.replace'),
-				},
-			},
-			pushNotification: {
-				providers: {
-					apns: {
-						get: op('guardian.factors.pushNotification.providers.apns.get'),
-						replace: op(
-							'guardian.factors.pushNotification.providers.apns.replace',
-						),
-						update: op(
-							'guardian.factors.pushNotification.providers.apns.update',
-						),
-					},
-					fcm: {
-						replace: op(
-							'guardian.factors.pushNotification.providers.fcm.replace',
-						),
-						update: op(
-							'guardian.factors.pushNotification.providers.fcm.update',
-						),
-					},
-					fcmv1: {
-						replace: op(
-							'guardian.factors.pushNotification.providers.fcmv1.replace',
-						),
-						update: op(
-							'guardian.factors.pushNotification.providers.fcmv1.update',
-						),
-					},
-					sns: {
-						get: op('guardian.factors.pushNotification.providers.sns.get'),
-						replace: op(
-							'guardian.factors.pushNotification.providers.sns.replace',
-						),
-						update: op(
-							'guardian.factors.pushNotification.providers.sns.update',
-						),
-					},
-				},
-				selectedProvider: {
-					get: op('guardian.factors.pushNotification.selectedProvider.get'),
-					replace: op(
-						'guardian.factors.pushNotification.selectedProvider.replace',
-					),
-				},
-			},
 			replace: op('guardian.factors.replace'),
-			sms: {
-				providers: {
-					twilio: {
-						get: op('guardian.factors.sms.providers.twilio.get'),
-						replace: op('guardian.factors.sms.providers.twilio.replace'),
-					},
-				},
-				selectedProvider: {
-					get: op('guardian.factors.sms.selectedProvider.get'),
-					replace: op('guardian.factors.sms.selectedProvider.replace'),
-				},
-				templates: {
-					get: op('guardian.factors.sms.templates.get'),
-					replace: op('guardian.factors.sms.templates.replace'),
-				},
-			},
+		},
+		factorsDuoSettings: {
+			get: op('guardian.factorsDuoSettings.get'),
+			replace: op('guardian.factorsDuoSettings.replace'),
+			update: op('guardian.factorsDuoSettings.update'),
+		},
+		factorsEmailSettings: {
+			get: op('guardian.factorsEmailSettings.get'),
+			replace: op('guardian.factorsEmailSettings.replace'),
+		},
+		factorsPhoneMessageTypes: {
+			get: op('guardian.factorsPhoneMessageTypes.get'),
+			replace: op('guardian.factorsPhoneMessageTypes.replace'),
+		},
+		factorsPhoneProvidersTwilio: {
+			get: op('guardian.factorsPhoneProvidersTwilio.get'),
+			replace: op('guardian.factorsPhoneProvidersTwilio.replace'),
+		},
+		factorsPhoneSelectedProvider: {
+			get: op('guardian.factorsPhoneSelectedProvider.get'),
+			replace: op('guardian.factorsPhoneSelectedProvider.replace'),
+		},
+		factorsPhoneSettings: {
+			get: op('guardian.factorsPhoneSettings.get'),
+			replace: op('guardian.factorsPhoneSettings.replace'),
+		},
+		factorsPhoneTemplates: {
+			get: op('guardian.factorsPhoneTemplates.get'),
+			replace: op('guardian.factorsPhoneTemplates.replace'),
+		},
+		factorsPushNotificationProvidersApns: {
+			get: op('guardian.factorsPushNotificationProvidersApns.get'),
+			replace: op('guardian.factorsPushNotificationProvidersApns.replace'),
+			update: op('guardian.factorsPushNotificationProvidersApns.update'),
+		},
+		factorsPushNotificationProvidersFcm: {
+			replace: op('guardian.factorsPushNotificationProvidersFcm.replace'),
+			update: op('guardian.factorsPushNotificationProvidersFcm.update'),
+		},
+		factorsPushNotificationProvidersFcmv1: {
+			replace: op('guardian.factorsPushNotificationProvidersFcmv1.replace'),
+			update: op('guardian.factorsPushNotificationProvidersFcmv1.update'),
+		},
+		factorsPushNotificationProvidersSns: {
+			get: op('guardian.factorsPushNotificationProvidersSns.get'),
+			replace: op('guardian.factorsPushNotificationProvidersSns.replace'),
+			update: op('guardian.factorsPushNotificationProvidersSns.update'),
+		},
+		factorsPushNotificationSelectedProvider: {
+			get: op('guardian.factorsPushNotificationSelectedProvider.get'),
+			replace: op('guardian.factorsPushNotificationSelectedProvider.replace'),
+		},
+		factorsSmsProvidersTwilio: {
+			get: op('guardian.factorsSmsProvidersTwilio.get'),
+			replace: op('guardian.factorsSmsProvidersTwilio.replace'),
+		},
+		factorsSmsSelectedProvider: {
+			get: op('guardian.factorsSmsSelectedProvider.get'),
+			replace: op('guardian.factorsSmsSelectedProvider.replace'),
+		},
+		factorsSmsTemplates: {
+			get: op('guardian.factorsSmsTemplates.get'),
+			replace: op('guardian.factorsSmsTemplates.replace'),
 		},
 		policies: {
 			get: op('guardian.policies.get'),
@@ -521,30 +465,24 @@ export const auth0EndpointsNested = {
 			replace: op('keys.customSigning.replace'),
 		},
 		encryption: {
+			create: op('keys.encryption.create'),
+			createWrappingKey: op('keys.encryption.createWrappingKey'),
 			delete: op('keys.encryption.delete'),
 			get: op('keys.encryption.get'),
+			import: op('keys.encryption.import'),
 			list: op('keys.encryption.list'),
-			postEncryption: op('keys.encryption.postEncryption'),
-			postEncryptionKey: op('keys.encryption.postEncryptionKey'),
-			rekey: {
-				create: op('keys.encryption.rekey.create'),
-			},
-			wrappingKey: {
-				create: op('keys.encryption.wrappingKey.create'),
-			},
+			rekey: op('keys.encryption.rekey'),
 		},
 		networkAcls: {
 			create: op('keys.networkAcls.create'),
 			delete: op('keys.networkAcls.delete'),
-			getAllKeysNetworkAcls: op('keys.networkAcls.getAllKeysNetworkAcls'),
-			getKeysNetworkAcls: op('keys.networkAcls.getKeysNetworkAcls'),
+			get: op('keys.networkAcls.get'),
+			list: op('keys.networkAcls.list'),
 		},
 		signing: {
-			getSigningKey: op('keys.signing.getSigningKey'),
-			getSigningKeys: op('keys.signing.getSigningKeys'),
-			revoke: {
-				replace: op('keys.signing.revoke.replace'),
-			},
+			get: op('keys.signing.get'),
+			list: op('keys.signing.list'),
+			revoke: op('keys.signing.revoke'),
 			rotate: op('keys.signing.rotate'),
 		},
 	},
@@ -575,7 +513,7 @@ export const auth0EndpointsNested = {
 		},
 		clients: {
 			create: op('organizations.clients.create'),
-			delete: op('organizations.clients.delete'),
+			deleteMany: op('organizations.clients.deleteMany'),
 			get: op('organizations.clients.get'),
 			list: op('organizations.clients.list'),
 			update: op('organizations.clients.update'),
@@ -594,10 +532,10 @@ export const auth0EndpointsNested = {
 			delete: op('organizations.discoveryDomains.delete'),
 			get: op('organizations.discoveryDomains.get'),
 			list: op('organizations.discoveryDomains.list'),
-			name: {
-				get: op('organizations.discoveryDomains.name.get'),
-			},
 			update: op('organizations.discoveryDomains.update'),
+		},
+		discoveryDomainsName: {
+			get: op('organizations.discoveryDomainsName.get'),
 		},
 		enabledConnections: {
 			create: op('organizations.enabledConnections.create'),
@@ -609,11 +547,11 @@ export const auth0EndpointsNested = {
 		get: op('organizations.get'),
 		groups: {
 			list: op('organizations.groups.list'),
-			roles: {
-				create: op('organizations.groups.roles.create'),
-				delete: op('organizations.groups.roles.delete'),
-				list: op('organizations.groups.roles.list'),
-			},
+		},
+		groupsRoles: {
+			create: op('organizations.groupsRoles.create'),
+			deleteMany: op('organizations.groupsRoles.deleteMany'),
+			list: op('organizations.groupsRoles.list'),
 		},
 		invitations: {
 			create: op('organizations.invitations.create'),
@@ -624,34 +562,28 @@ export const auth0EndpointsNested = {
 		list: op('organizations.list'),
 		members: {
 			create: op('organizations.members.create'),
-			delete: op('organizations.members.delete'),
-			effectiveRoles: {
-				list: op('organizations.members.effectiveRoles.list'),
-				sources: {
-					groups: {
-						list: op(
-							'organizations.members.effectiveRoles.sources.groups.list',
-						),
-					},
-				},
-			},
+			deleteMany: op('organizations.members.deleteMany'),
 			list: op('organizations.members.list'),
-			roles: {
-				create: op('organizations.members.roles.create'),
-				delete: op('organizations.members.roles.delete'),
-				list: op('organizations.members.roles.list'),
-			},
+		},
+		membersEffectiveRoles: {
+			list: op('organizations.membersEffectiveRoles.list'),
+		},
+		membersEffectiveRolesSourcesGroups: {
+			list: op('organizations.membersEffectiveRolesSourcesGroups.list'),
+		},
+		membersRoles: {
+			create: op('organizations.membersRoles.create'),
+			deleteMany: op('organizations.membersRoles.deleteMany'),
+			list: op('organizations.membersRoles.list'),
 		},
 		name: {
 			get: op('organizations.name.get'),
 		},
-		roles: {
-			groups: {
-				list: op('organizations.roles.groups.list'),
-			},
-			members: {
-				list: op('organizations.roles.members.list'),
-			},
+		rolesGroups: {
+			list: op('organizations.rolesGroups.list'),
+		},
+		rolesMembers: {
+			list: op('organizations.rolesMembers.list'),
 		},
 		search: op('organizations.search'),
 		update: op('organizations.update'),
@@ -677,11 +609,9 @@ export const auth0EndpointsNested = {
 			list: op('prompts.rendering.list'),
 			update: op('prompts.rendering.update'),
 		},
-		screen: {
-			rendering: {
-				get: op('prompts.screen.rendering.get'),
-				update: op('prompts.screen.rendering.update'),
-			},
+		screenRendering: {
+			get: op('prompts.screenRendering.get'),
+			update: op('prompts.screenRendering.update'),
 		},
 		update: op('prompts.update'),
 	},
@@ -710,11 +640,11 @@ export const auth0EndpointsNested = {
 	riskAssessments: {
 		settings: {
 			get: op('riskAssessments.settings.get'),
-			newDevice: {
-				get: op('riskAssessments.settings.newDevice.get'),
-				update: op('riskAssessments.settings.newDevice.update'),
-			},
 			update: op('riskAssessments.settings.update'),
+		},
+		settingsNewDevice: {
+			get: op('riskAssessments.settingsNewDevice.get'),
+			update: op('riskAssessments.settingsNewDevice.update'),
 		},
 	},
 	roles: {
@@ -723,13 +653,13 @@ export const auth0EndpointsNested = {
 		get: op('roles.get'),
 		groups: {
 			create: op('roles.groups.create'),
-			delete: op('roles.groups.delete'),
+			deleteMany: op('roles.groups.deleteMany'),
 			list: op('roles.groups.list'),
 		},
 		list: op('roles.list'),
 		permissions: {
 			create: op('roles.permissions.create'),
-			delete: op('roles.permissions.delete'),
+			deleteMany: op('roles.permissions.deleteMany'),
 			list: op('roles.permissions.list'),
 		},
 		update: op('roles.update'),
@@ -764,7 +694,7 @@ export const auth0EndpointsNested = {
 			get: op('stats.activeUsers.get'),
 		},
 		daily: {
-			get: op('stats.daily.get'),
+			list: op('stats.daily.list'),
 		},
 	},
 	supplementalSignals: {
@@ -796,67 +726,51 @@ export const auth0EndpointsNested = {
 		get: op('userAttributeProfiles.get'),
 		list: op('userAttributeProfiles.list'),
 		templates: {
-			getUserAttributeProfileTemplate: op(
-				'userAttributeProfiles.templates.getUserAttributeProfileTemplate',
-			),
-			getUserAttributeProfileTemplates: op(
-				'userAttributeProfiles.templates.getUserAttributeProfileTemplates',
-			),
+			get: op('userAttributeProfiles.templates.get'),
+			list: op('userAttributeProfiles.templates.list'),
 		},
 		update: op('userAttributeProfiles.update'),
 	},
 	userBlocks: {
-		deleteUserBlocks: op('userBlocks.deleteUserBlocks'),
-		deleteUserBlocksById: op('userBlocks.deleteUserBlocksById'),
+		delete: op('userBlocks.delete'),
+		deleteByIdentifier: op('userBlocks.deleteByIdentifier'),
 		get: op('userBlocks.get'),
 		list: op('userBlocks.list'),
 	},
 	users: {
 		authenticationMethods: {
 			create: op('users.authenticationMethods.create'),
-			deleteAuthenticationMethods: op(
-				'users.authenticationMethods.deleteAuthenticationMethods',
-			),
-			deleteAuthenticationMethodsByAuthenticationMethodId: op(
-				'users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId',
-			),
+			delete: op('users.authenticationMethods.delete'),
+			deleteAll: op('users.authenticationMethods.deleteAll'),
 			get: op('users.authenticationMethods.get'),
 			list: op('users.authenticationMethods.list'),
 			replace: op('users.authenticationMethods.replace'),
 			update: op('users.authenticationMethods.update'),
 		},
 		authenticators: {
-			delete: op('users.authenticators.delete'),
+			deleteAll: op('users.authenticators.deleteAll'),
 		},
 		connectedAccounts: {
 			list: op('users.connectedAccounts.list'),
 		},
 		consentSigningKeys: {
 			delete: op('users.consentSigningKeys.delete'),
-			getUserConsentSigningKeyByKid: op(
-				'users.consentSigningKeys.getUserConsentSigningKeyByKid',
-			),
-			getUserConsentSigningKeys: op(
-				'users.consentSigningKeys.getUserConsentSigningKeys',
-			),
+			get: op('users.consentSigningKeys.get'),
+			list: op('users.consentSigningKeys.list'),
 		},
 		create: op('users.create'),
 		delete: op('users.delete'),
 		effectivePermissions: {
 			list: op('users.effectivePermissions.list'),
-			sources: {
-				effectiveRoles: {
-					list: op('users.effectivePermissions.sources.effectiveRoles.list'),
-				},
-			},
+		},
+		effectivePermissionsSourcesEffectiveRoles: {
+			list: op('users.effectivePermissionsSourcesEffectiveRoles.list'),
 		},
 		effectiveRoles: {
 			list: op('users.effectiveRoles.list'),
-			sources: {
-				groups: {
-					list: op('users.effectiveRoles.sources.groups.list'),
-				},
-			},
+		},
+		effectiveRolesSourcesGroups: {
+			list: op('users.effectiveRolesSourcesGroups.list'),
 		},
 		enrollments: {
 			get: op('users.enrollments.get'),
@@ -875,19 +789,19 @@ export const auth0EndpointsNested = {
 			list: op('users.logs.list'),
 		},
 		multifactor: {
-			actions: {
-				invalidateRememberBrowser: op(
-					'users.multifactor.actions.invalidateRememberBrowser',
-				),
-			},
 			delete: op('users.multifactor.delete'),
+		},
+		multifactorActions: {
+			invalidateRememberBrowser: op(
+				'users.multifactorActions.invalidateRememberBrowser',
+			),
 		},
 		organizations: {
 			list: op('users.organizations.list'),
 		},
 		permissions: {
 			create: op('users.permissions.create'),
-			delete: op('users.permissions.delete'),
+			deleteMany: op('users.permissions.deleteMany'),
 			list: op('users.permissions.list'),
 		},
 		recoveryCodeRegeneration: {
@@ -903,7 +817,7 @@ export const auth0EndpointsNested = {
 		},
 		roles: {
 			create: op('users.roles.create'),
-			delete: op('users.roles.delete'),
+			deleteMany: op('users.roles.deleteMany'),
 			list: op('users.roles.list'),
 		},
 		sessions: {
@@ -913,14 +827,12 @@ export const auth0EndpointsNested = {
 		update: op('users.update'),
 	},
 	verifiableCredentials: {
-		verification: {
-			templates: {
-				create: op('verifiableCredentials.verification.templates.create'),
-				delete: op('verifiableCredentials.verification.templates.delete'),
-				get: op('verifiableCredentials.verification.templates.get'),
-				list: op('verifiableCredentials.verification.templates.list'),
-				update: op('verifiableCredentials.verification.templates.update'),
-			},
+		verificationTemplates: {
+			create: op('verifiableCredentials.verificationTemplates.create'),
+			delete: op('verifiableCredentials.verificationTemplates.delete'),
+			get: op('verifiableCredentials.verificationTemplates.get'),
+			list: op('verifiableCredentials.verificationTemplates.list'),
+			update: op('verifiableCredentials.verificationTemplates.update'),
 		},
 	},
 	workloadIdentityIssuers: {
@@ -939,34 +851,30 @@ export const auth0EndpointSchemas = {
 	'actions.executions.get': auth0SchemaEntry('actions.executions.get'),
 	'actions.get': auth0SchemaEntry('actions.get'),
 	'actions.list': auth0SchemaEntry('actions.list'),
+	'actions.moduleActions.list': auth0SchemaEntry('actions.moduleActions.list'),
 	'actions.modules.create': auth0SchemaEntry('actions.modules.create'),
 	'actions.modules.delete': auth0SchemaEntry('actions.modules.delete'),
 	'actions.modules.get': auth0SchemaEntry('actions.modules.get'),
-	'actions.modules.getActionModuleActions': auth0SchemaEntry(
-		'actions.modules.getActionModuleActions',
-	),
-	'actions.modules.getActionModules': auth0SchemaEntry(
-		'actions.modules.getActionModules',
-	),
+	'actions.modules.list': auth0SchemaEntry('actions.modules.list'),
 	'actions.modules.rollback': auth0SchemaEntry('actions.modules.rollback'),
 	'actions.modules.update': auth0SchemaEntry('actions.modules.update'),
-	'actions.modules.versions.create': auth0SchemaEntry(
-		'actions.modules.versions.create',
+	'actions.modulesVersions.create': auth0SchemaEntry(
+		'actions.modulesVersions.create',
 	),
-	'actions.modules.versions.get': auth0SchemaEntry(
-		'actions.modules.versions.get',
+	'actions.modulesVersions.get': auth0SchemaEntry(
+		'actions.modulesVersions.get',
 	),
-	'actions.modules.versions.list': auth0SchemaEntry(
-		'actions.modules.versions.list',
+	'actions.modulesVersions.list': auth0SchemaEntry(
+		'actions.modulesVersions.list',
 	),
 	'actions.test': auth0SchemaEntry('actions.test'),
-	'actions.triggers.bindings.list': auth0SchemaEntry(
-		'actions.triggers.bindings.list',
-	),
-	'actions.triggers.bindings.update': auth0SchemaEntry(
-		'actions.triggers.bindings.update',
-	),
 	'actions.triggers.get': auth0SchemaEntry('actions.triggers.get'),
+	'actions.triggersBindings.list': auth0SchemaEntry(
+		'actions.triggersBindings.list',
+	),
+	'actions.triggersBindings.update': auth0SchemaEntry(
+		'actions.triggersBindings.update',
+	),
 	'actions.update': auth0SchemaEntry('actions.update'),
 	'actions.versions.deploy': auth0SchemaEntry('actions.versions.deploy'),
 	'actions.versions.get': auth0SchemaEntry('actions.versions.get'),
@@ -976,8 +884,8 @@ export const auth0EndpointSchemas = {
 	'agents.get': auth0SchemaEntry('agents.get'),
 	'agents.list': auth0SchemaEntry('agents.list'),
 	'agents.update': auth0SchemaEntry('agents.update'),
-	'anomaly.blocks.ips.delete': auth0SchemaEntry('anomaly.blocks.ips.delete'),
-	'anomaly.blocks.ips.get': auth0SchemaEntry('anomaly.blocks.ips.get'),
+	'anomaly.blocksIps.delete': auth0SchemaEntry('anomaly.blocksIps.delete'),
+	'anomaly.blocksIps.get': auth0SchemaEntry('anomaly.blocksIps.get'),
 	'attackProtection.botDetection.get': auth0SchemaEntry(
 		'attackProtection.botDetection.get',
 	),
@@ -1015,61 +923,59 @@ export const auth0EndpointSchemas = {
 		'attackProtection.suspiciousIpThrottling.update',
 	),
 	'branding.list': auth0SchemaEntry('branding.list'),
-	'branding.phone.providers.create': auth0SchemaEntry(
-		'branding.phone.providers.create',
+	'branding.phoneProviders.create': auth0SchemaEntry(
+		'branding.phoneProviders.create',
 	),
-	'branding.phone.providers.delete': auth0SchemaEntry(
-		'branding.phone.providers.delete',
+	'branding.phoneProviders.delete': auth0SchemaEntry(
+		'branding.phoneProviders.delete',
 	),
-	'branding.phone.providers.getBrandingPhoneProviders': auth0SchemaEntry(
-		'branding.phone.providers.getBrandingPhoneProviders',
+	'branding.phoneProviders.get': auth0SchemaEntry(
+		'branding.phoneProviders.get',
 	),
-	'branding.phone.providers.getPhoneProvider': auth0SchemaEntry(
-		'branding.phone.providers.getPhoneProvider',
+	'branding.phoneProviders.list': auth0SchemaEntry(
+		'branding.phoneProviders.list',
 	),
-	'branding.phone.providers.try': auth0SchemaEntry(
-		'branding.phone.providers.try',
+	'branding.phoneProviders.try': auth0SchemaEntry(
+		'branding.phoneProviders.try',
 	),
-	'branding.phone.providers.update': auth0SchemaEntry(
-		'branding.phone.providers.update',
+	'branding.phoneProviders.update': auth0SchemaEntry(
+		'branding.phoneProviders.update',
 	),
-	'branding.phone.templates.create': auth0SchemaEntry(
-		'branding.phone.templates.create',
+	'branding.phoneTemplates.create': auth0SchemaEntry(
+		'branding.phoneTemplates.create',
 	),
-	'branding.phone.templates.delete': auth0SchemaEntry(
-		'branding.phone.templates.delete',
+	'branding.phoneTemplates.delete': auth0SchemaEntry(
+		'branding.phoneTemplates.delete',
 	),
-	'branding.phone.templates.getPhoneTemplate': auth0SchemaEntry(
-		'branding.phone.templates.getPhoneTemplate',
+	'branding.phoneTemplates.get': auth0SchemaEntry(
+		'branding.phoneTemplates.get',
 	),
-	'branding.phone.templates.getPhoneTemplates': auth0SchemaEntry(
-		'branding.phone.templates.getPhoneTemplates',
+	'branding.phoneTemplates.list': auth0SchemaEntry(
+		'branding.phoneTemplates.list',
 	),
-	'branding.phone.templates.reset.update': auth0SchemaEntry(
-		'branding.phone.templates.reset.update',
+	'branding.phoneTemplates.reset': auth0SchemaEntry(
+		'branding.phoneTemplates.reset',
 	),
-	'branding.phone.templates.try': auth0SchemaEntry(
-		'branding.phone.templates.try',
+	'branding.phoneTemplates.try': auth0SchemaEntry(
+		'branding.phoneTemplates.try',
 	),
-	'branding.phone.templates.update': auth0SchemaEntry(
-		'branding.phone.templates.update',
+	'branding.phoneTemplates.update': auth0SchemaEntry(
+		'branding.phoneTemplates.update',
 	),
-	'branding.templates.universalLogin.delete': auth0SchemaEntry(
-		'branding.templates.universalLogin.delete',
+	'branding.templatesUniversalLogin.delete': auth0SchemaEntry(
+		'branding.templatesUniversalLogin.delete',
 	),
-	'branding.templates.universalLogin.get': auth0SchemaEntry(
-		'branding.templates.universalLogin.get',
+	'branding.templatesUniversalLogin.get': auth0SchemaEntry(
+		'branding.templatesUniversalLogin.get',
 	),
-	'branding.templates.universalLogin.replace': auth0SchemaEntry(
-		'branding.templates.universalLogin.replace',
+	'branding.templatesUniversalLogin.replace': auth0SchemaEntry(
+		'branding.templatesUniversalLogin.replace',
 	),
 	'branding.themes.create': auth0SchemaEntry('branding.themes.create'),
-	'branding.themes.default.get': auth0SchemaEntry(
-		'branding.themes.default.get',
-	),
 	'branding.themes.delete': auth0SchemaEntry('branding.themes.delete'),
 	'branding.themes.get': auth0SchemaEntry('branding.themes.get'),
 	'branding.themes.update': auth0SchemaEntry('branding.themes.update'),
+	'branding.themesDefault.get': auth0SchemaEntry('branding.themesDefault.get'),
 	'branding.update': auth0SchemaEntry('branding.update'),
 	'clientGrants.create': auth0SchemaEntry('clientGrants.create'),
 	'clientGrants.delete': auth0SchemaEntry('clientGrants.delete'),
@@ -1085,22 +991,16 @@ export const auth0EndpointSchemas = {
 	'clientProfiles.get': auth0SchemaEntry('clientProfiles.get'),
 	'clientProfiles.list': auth0SchemaEntry('clientProfiles.list'),
 	'clientProfiles.update': auth0SchemaEntry('clientProfiles.update'),
-	'clients.cimd.preview.create': auth0SchemaEntry(
-		'clients.cimd.preview.create',
-	),
-	'clients.cimd.register.create': auth0SchemaEntry(
-		'clients.cimd.register.create',
+	'clients.cimd.preview': auth0SchemaEntry('clients.cimd.preview'),
+	'clients.cimdRegister.create': auth0SchemaEntry(
+		'clients.cimdRegister.create',
 	),
 	'clients.connections.list': auth0SchemaEntry('clients.connections.list'),
 	'clients.create': auth0SchemaEntry('clients.create'),
 	'clients.credentials.create': auth0SchemaEntry('clients.credentials.create'),
 	'clients.credentials.delete': auth0SchemaEntry('clients.credentials.delete'),
-	'clients.credentials.getCredentials': auth0SchemaEntry(
-		'clients.credentials.getCredentials',
-	),
-	'clients.credentials.getCredentialsByCredentialId': auth0SchemaEntry(
-		'clients.credentials.getCredentialsByCredentialId',
-	),
+	'clients.credentials.get': auth0SchemaEntry('clients.credentials.get'),
+	'clients.credentials.list': auth0SchemaEntry('clients.credentials.list'),
 	'clients.credentials.update': auth0SchemaEntry('clients.credentials.update'),
 	'clients.delete': auth0SchemaEntry('clients.delete'),
 	'clients.get': auth0SchemaEntry('clients.get'),
@@ -1112,13 +1012,12 @@ export const auth0EndpointSchemas = {
 	'connectionProfiles.delete': auth0SchemaEntry('connectionProfiles.delete'),
 	'connectionProfiles.get': auth0SchemaEntry('connectionProfiles.get'),
 	'connectionProfiles.list': auth0SchemaEntry('connectionProfiles.list'),
-	'connectionProfiles.templates.getConnectionProfileTemplate': auth0SchemaEntry(
-		'connectionProfiles.templates.getConnectionProfileTemplate',
+	'connectionProfiles.templates.get': auth0SchemaEntry(
+		'connectionProfiles.templates.get',
 	),
-	'connectionProfiles.templates.getConnectionProfileTemplates':
-		auth0SchemaEntry(
-			'connectionProfiles.templates.getConnectionProfileTemplates',
-		),
+	'connectionProfiles.templates.list': auth0SchemaEntry(
+		'connectionProfiles.templates.list',
+	),
 	'connectionProfiles.update': auth0SchemaEntry('connectionProfiles.update'),
 	'connections.clients.list': auth0SchemaEntry('connections.clients.list'),
 	'connections.clients.update': auth0SchemaEntry('connections.clients.update'),
@@ -1127,36 +1026,36 @@ export const auth0EndpointSchemas = {
 	'connections.directoryProvisioning.create': auth0SchemaEntry(
 		'connections.directoryProvisioning.create',
 	),
-	'connections.directoryProvisioning.defaultMapping.get': auth0SchemaEntry(
-		'connections.directoryProvisioning.defaultMapping.get',
-	),
 	'connections.directoryProvisioning.delete': auth0SchemaEntry(
 		'connections.directoryProvisioning.delete',
 	),
 	'connections.directoryProvisioning.get': auth0SchemaEntry(
 		'connections.directoryProvisioning.get',
 	),
-	'connections.directoryProvisioning.synchronizations.create': auth0SchemaEntry(
-		'connections.directoryProvisioning.synchronizations.create',
-	),
-	'connections.directoryProvisioning.synchronizedGroups.create':
-		auth0SchemaEntry(
-			'connections.directoryProvisioning.synchronizedGroups.create',
-		),
-	'connections.directoryProvisioning.synchronizedGroups.delete':
-		auth0SchemaEntry(
-			'connections.directoryProvisioning.synchronizedGroups.delete',
-		),
-	'connections.directoryProvisioning.synchronizedGroups.list': auth0SchemaEntry(
-		'connections.directoryProvisioning.synchronizedGroups.list',
-	),
-	'connections.directoryProvisioning.synchronizedGroups.replace':
-		auth0SchemaEntry(
-			'connections.directoryProvisioning.synchronizedGroups.replace',
-		),
 	'connections.directoryProvisioning.update': auth0SchemaEntry(
 		'connections.directoryProvisioning.update',
 	),
+	'connections.directoryProvisioningDefaultMapping.get': auth0SchemaEntry(
+		'connections.directoryProvisioningDefaultMapping.get',
+	),
+	'connections.directoryProvisioningSynchronizations.create': auth0SchemaEntry(
+		'connections.directoryProvisioningSynchronizations.create',
+	),
+	'connections.directoryProvisioningSynchronizedGroups.create':
+		auth0SchemaEntry(
+			'connections.directoryProvisioningSynchronizedGroups.create',
+		),
+	'connections.directoryProvisioningSynchronizedGroups.deleteMany':
+		auth0SchemaEntry(
+			'connections.directoryProvisioningSynchronizedGroups.deleteMany',
+		),
+	'connections.directoryProvisioningSynchronizedGroups.list': auth0SchemaEntry(
+		'connections.directoryProvisioningSynchronizedGroups.list',
+	),
+	'connections.directoryProvisioningSynchronizedGroups.replace':
+		auth0SchemaEntry(
+			'connections.directoryProvisioningSynchronizedGroups.replace',
+		),
 	'connections.get': auth0SchemaEntry('connections.get'),
 	'connections.getStatus': auth0SchemaEntry('connections.getStatus'),
 	'connections.keys.create': auth0SchemaEntry('connections.keys.create'),
@@ -1166,26 +1065,26 @@ export const auth0EndpointSchemas = {
 	'connections.scimConfiguration.create': auth0SchemaEntry(
 		'connections.scimConfiguration.create',
 	),
-	'connections.scimConfiguration.defaultMapping.get': auth0SchemaEntry(
-		'connections.scimConfiguration.defaultMapping.get',
-	),
 	'connections.scimConfiguration.delete': auth0SchemaEntry(
 		'connections.scimConfiguration.delete',
 	),
 	'connections.scimConfiguration.get': auth0SchemaEntry(
 		'connections.scimConfiguration.get',
 	),
-	'connections.scimConfiguration.tokens.create': auth0SchemaEntry(
-		'connections.scimConfiguration.tokens.create',
-	),
-	'connections.scimConfiguration.tokens.delete': auth0SchemaEntry(
-		'connections.scimConfiguration.tokens.delete',
-	),
-	'connections.scimConfiguration.tokens.get': auth0SchemaEntry(
-		'connections.scimConfiguration.tokens.get',
-	),
 	'connections.scimConfiguration.update': auth0SchemaEntry(
 		'connections.scimConfiguration.update',
+	),
+	'connections.scimConfigurationDefaultMapping.get': auth0SchemaEntry(
+		'connections.scimConfigurationDefaultMapping.get',
+	),
+	'connections.scimConfigurationTokens.create': auth0SchemaEntry(
+		'connections.scimConfigurationTokens.create',
+	),
+	'connections.scimConfigurationTokens.delete': auth0SchemaEntry(
+		'connections.scimConfigurationTokens.delete',
+	),
+	'connections.scimConfigurationTokens.get': auth0SchemaEntry(
+		'connections.scimConfigurationTokens.get',
 	),
 	'connections.update': auth0SchemaEntry('connections.update'),
 	'connections.users.delete': auth0SchemaEntry('connections.users.delete'),
@@ -1227,9 +1126,9 @@ export const auth0EndpointSchemas = {
 	),
 	'eventStreams.get': auth0SchemaEntry('eventStreams.get'),
 	'eventStreams.list': auth0SchemaEntry('eventStreams.list'),
-	'eventStreams.postRedeliver': auth0SchemaEntry('eventStreams.postRedeliver'),
-	'eventStreams.postRedeliverByEventId': auth0SchemaEntry(
-		'eventStreams.postRedeliverByEventId',
+	'eventStreams.redeliver': auth0SchemaEntry('eventStreams.redeliver'),
+	'eventStreams.redeliverFailed': auth0SchemaEntry(
+		'eventStreams.redeliverFailed',
 	),
 	'eventStreams.test': auth0SchemaEntry('eventStreams.test'),
 	'eventStreams.update': auth0SchemaEntry('eventStreams.update'),
@@ -1269,20 +1168,20 @@ export const auth0EndpointSchemas = {
 	'experimentation.featureFlags.update': auth0SchemaEntry(
 		'experimentation.featureFlags.update',
 	),
-	'experimentation.featureFlags.variations.create': auth0SchemaEntry(
-		'experimentation.featureFlags.variations.create',
+	'experimentation.featureFlagsVariations.create': auth0SchemaEntry(
+		'experimentation.featureFlagsVariations.create',
 	),
-	'experimentation.featureFlags.variations.delete': auth0SchemaEntry(
-		'experimentation.featureFlags.variations.delete',
+	'experimentation.featureFlagsVariations.delete': auth0SchemaEntry(
+		'experimentation.featureFlagsVariations.delete',
 	),
-	'experimentation.featureFlags.variations.get': auth0SchemaEntry(
-		'experimentation.featureFlags.variations.get',
+	'experimentation.featureFlagsVariations.get': auth0SchemaEntry(
+		'experimentation.featureFlagsVariations.get',
 	),
-	'experimentation.featureFlags.variations.list': auth0SchemaEntry(
-		'experimentation.featureFlags.variations.list',
+	'experimentation.featureFlagsVariations.list': auth0SchemaEntry(
+		'experimentation.featureFlagsVariations.list',
 	),
-	'experimentation.featureFlags.variations.update': auth0SchemaEntry(
-		'experimentation.featureFlags.variations.update',
+	'experimentation.featureFlagsVariations.update': auth0SchemaEntry(
+		'experimentation.featureFlagsVariations.update',
 	),
 	'experimentation.segments.create': auth0SchemaEntry(
 		'experimentation.segments.create',
@@ -1307,146 +1206,141 @@ export const auth0EndpointSchemas = {
 	'flows.get': auth0SchemaEntry('flows.get'),
 	'flows.list': auth0SchemaEntry('flows.list'),
 	'flows.update': auth0SchemaEntry('flows.update'),
-	'flows.vault.connections.create': auth0SchemaEntry(
-		'flows.vault.connections.create',
+	'flows.vaultConnections.create': auth0SchemaEntry(
+		'flows.vaultConnections.create',
 	),
-	'flows.vault.connections.delete': auth0SchemaEntry(
-		'flows.vault.connections.delete',
+	'flows.vaultConnections.delete': auth0SchemaEntry(
+		'flows.vaultConnections.delete',
 	),
-	'flows.vault.connections.get': auth0SchemaEntry(
-		'flows.vault.connections.get',
+	'flows.vaultConnections.get': auth0SchemaEntry('flows.vaultConnections.get'),
+	'flows.vaultConnections.list': auth0SchemaEntry(
+		'flows.vaultConnections.list',
 	),
-	'flows.vault.connections.list': auth0SchemaEntry(
-		'flows.vault.connections.list',
-	),
-	'flows.vault.connections.update': auth0SchemaEntry(
-		'flows.vault.connections.update',
+	'flows.vaultConnections.update': auth0SchemaEntry(
+		'flows.vaultConnections.update',
 	),
 	'forms.create': auth0SchemaEntry('forms.create'),
 	'forms.delete': auth0SchemaEntry('forms.delete'),
 	'forms.get': auth0SchemaEntry('forms.get'),
 	'forms.list': auth0SchemaEntry('forms.list'),
 	'forms.update': auth0SchemaEntry('forms.update'),
-	'grants.deleteGrantsById': auth0SchemaEntry('grants.deleteGrantsById'),
-	'grants.deleteGrantsByUserId': auth0SchemaEntry(
-		'grants.deleteGrantsByUserId',
-	),
+	'grants.delete': auth0SchemaEntry('grants.delete'),
+	'grants.deleteByUser': auth0SchemaEntry('grants.deleteByUser'),
 	'grants.list': auth0SchemaEntry('grants.list'),
 	'groups.delete': auth0SchemaEntry('groups.delete'),
 	'groups.get': auth0SchemaEntry('groups.get'),
 	'groups.list': auth0SchemaEntry('groups.list'),
 	'groups.members.list': auth0SchemaEntry('groups.members.list'),
 	'groups.roles.create': auth0SchemaEntry('groups.roles.create'),
-	'groups.roles.delete': auth0SchemaEntry('groups.roles.delete'),
+	'groups.roles.deleteMany': auth0SchemaEntry('groups.roles.deleteMany'),
 	'groups.roles.list': auth0SchemaEntry('groups.roles.list'),
+	'guardian.enrollments.createTicket': auth0SchemaEntry(
+		'guardian.enrollments.createTicket',
+	),
 	'guardian.enrollments.delete': auth0SchemaEntry(
 		'guardian.enrollments.delete',
 	),
 	'guardian.enrollments.get': auth0SchemaEntry('guardian.enrollments.get'),
-	'guardian.enrollments.ticket.create': auth0SchemaEntry(
-		'guardian.enrollments.ticket.create',
-	),
-	'guardian.factors.duo.settings.get': auth0SchemaEntry(
-		'guardian.factors.duo.settings.get',
-	),
-	'guardian.factors.duo.settings.replace': auth0SchemaEntry(
-		'guardian.factors.duo.settings.replace',
-	),
-	'guardian.factors.duo.settings.update': auth0SchemaEntry(
-		'guardian.factors.duo.settings.update',
-	),
-	'guardian.factors.email.settings.get': auth0SchemaEntry(
-		'guardian.factors.email.settings.get',
-	),
-	'guardian.factors.email.settings.replace': auth0SchemaEntry(
-		'guardian.factors.email.settings.replace',
-	),
 	'guardian.factors.get': auth0SchemaEntry('guardian.factors.get'),
-	'guardian.factors.phone.messageTypes.get': auth0SchemaEntry(
-		'guardian.factors.phone.messageTypes.get',
-	),
-	'guardian.factors.phone.messageTypes.replace': auth0SchemaEntry(
-		'guardian.factors.phone.messageTypes.replace',
-	),
-	'guardian.factors.phone.providers.twilio.get': auth0SchemaEntry(
-		'guardian.factors.phone.providers.twilio.get',
-	),
-	'guardian.factors.phone.providers.twilio.replace': auth0SchemaEntry(
-		'guardian.factors.phone.providers.twilio.replace',
-	),
-	'guardian.factors.phone.selectedProvider.get': auth0SchemaEntry(
-		'guardian.factors.phone.selectedProvider.get',
-	),
-	'guardian.factors.phone.selectedProvider.replace': auth0SchemaEntry(
-		'guardian.factors.phone.selectedProvider.replace',
-	),
-	'guardian.factors.phone.settings.get': auth0SchemaEntry(
-		'guardian.factors.phone.settings.get',
-	),
-	'guardian.factors.phone.settings.replace': auth0SchemaEntry(
-		'guardian.factors.phone.settings.replace',
-	),
-	'guardian.factors.phone.templates.get': auth0SchemaEntry(
-		'guardian.factors.phone.templates.get',
-	),
-	'guardian.factors.phone.templates.replace': auth0SchemaEntry(
-		'guardian.factors.phone.templates.replace',
-	),
-	'guardian.factors.pushNotification.providers.apns.get': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.apns.get',
-	),
-	'guardian.factors.pushNotification.providers.apns.replace': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.apns.replace',
-	),
-	'guardian.factors.pushNotification.providers.apns.update': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.apns.update',
-	),
-	'guardian.factors.pushNotification.providers.fcm.replace': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.fcm.replace',
-	),
-	'guardian.factors.pushNotification.providers.fcm.update': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.fcm.update',
-	),
-	'guardian.factors.pushNotification.providers.fcmv1.replace': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.fcmv1.replace',
-	),
-	'guardian.factors.pushNotification.providers.fcmv1.update': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.fcmv1.update',
-	),
-	'guardian.factors.pushNotification.providers.sns.get': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.sns.get',
-	),
-	'guardian.factors.pushNotification.providers.sns.replace': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.sns.replace',
-	),
-	'guardian.factors.pushNotification.providers.sns.update': auth0SchemaEntry(
-		'guardian.factors.pushNotification.providers.sns.update',
-	),
-	'guardian.factors.pushNotification.selectedProvider.get': auth0SchemaEntry(
-		'guardian.factors.pushNotification.selectedProvider.get',
-	),
-	'guardian.factors.pushNotification.selectedProvider.replace':
-		auth0SchemaEntry(
-			'guardian.factors.pushNotification.selectedProvider.replace',
-		),
 	'guardian.factors.replace': auth0SchemaEntry('guardian.factors.replace'),
-	'guardian.factors.sms.providers.twilio.get': auth0SchemaEntry(
-		'guardian.factors.sms.providers.twilio.get',
+	'guardian.factorsDuoSettings.get': auth0SchemaEntry(
+		'guardian.factorsDuoSettings.get',
 	),
-	'guardian.factors.sms.providers.twilio.replace': auth0SchemaEntry(
-		'guardian.factors.sms.providers.twilio.replace',
+	'guardian.factorsDuoSettings.replace': auth0SchemaEntry(
+		'guardian.factorsDuoSettings.replace',
 	),
-	'guardian.factors.sms.selectedProvider.get': auth0SchemaEntry(
-		'guardian.factors.sms.selectedProvider.get',
+	'guardian.factorsDuoSettings.update': auth0SchemaEntry(
+		'guardian.factorsDuoSettings.update',
 	),
-	'guardian.factors.sms.selectedProvider.replace': auth0SchemaEntry(
-		'guardian.factors.sms.selectedProvider.replace',
+	'guardian.factorsEmailSettings.get': auth0SchemaEntry(
+		'guardian.factorsEmailSettings.get',
 	),
-	'guardian.factors.sms.templates.get': auth0SchemaEntry(
-		'guardian.factors.sms.templates.get',
+	'guardian.factorsEmailSettings.replace': auth0SchemaEntry(
+		'guardian.factorsEmailSettings.replace',
 	),
-	'guardian.factors.sms.templates.replace': auth0SchemaEntry(
-		'guardian.factors.sms.templates.replace',
+	'guardian.factorsPhoneMessageTypes.get': auth0SchemaEntry(
+		'guardian.factorsPhoneMessageTypes.get',
+	),
+	'guardian.factorsPhoneMessageTypes.replace': auth0SchemaEntry(
+		'guardian.factorsPhoneMessageTypes.replace',
+	),
+	'guardian.factorsPhoneProvidersTwilio.get': auth0SchemaEntry(
+		'guardian.factorsPhoneProvidersTwilio.get',
+	),
+	'guardian.factorsPhoneProvidersTwilio.replace': auth0SchemaEntry(
+		'guardian.factorsPhoneProvidersTwilio.replace',
+	),
+	'guardian.factorsPhoneSelectedProvider.get': auth0SchemaEntry(
+		'guardian.factorsPhoneSelectedProvider.get',
+	),
+	'guardian.factorsPhoneSelectedProvider.replace': auth0SchemaEntry(
+		'guardian.factorsPhoneSelectedProvider.replace',
+	),
+	'guardian.factorsPhoneSettings.get': auth0SchemaEntry(
+		'guardian.factorsPhoneSettings.get',
+	),
+	'guardian.factorsPhoneSettings.replace': auth0SchemaEntry(
+		'guardian.factorsPhoneSettings.replace',
+	),
+	'guardian.factorsPhoneTemplates.get': auth0SchemaEntry(
+		'guardian.factorsPhoneTemplates.get',
+	),
+	'guardian.factorsPhoneTemplates.replace': auth0SchemaEntry(
+		'guardian.factorsPhoneTemplates.replace',
+	),
+	'guardian.factorsPushNotificationProvidersApns.get': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersApns.get',
+	),
+	'guardian.factorsPushNotificationProvidersApns.replace': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersApns.replace',
+	),
+	'guardian.factorsPushNotificationProvidersApns.update': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersApns.update',
+	),
+	'guardian.factorsPushNotificationProvidersFcm.replace': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersFcm.replace',
+	),
+	'guardian.factorsPushNotificationProvidersFcm.update': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersFcm.update',
+	),
+	'guardian.factorsPushNotificationProvidersFcmv1.replace': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersFcmv1.replace',
+	),
+	'guardian.factorsPushNotificationProvidersFcmv1.update': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersFcmv1.update',
+	),
+	'guardian.factorsPushNotificationProvidersSns.get': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersSns.get',
+	),
+	'guardian.factorsPushNotificationProvidersSns.replace': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersSns.replace',
+	),
+	'guardian.factorsPushNotificationProvidersSns.update': auth0SchemaEntry(
+		'guardian.factorsPushNotificationProvidersSns.update',
+	),
+	'guardian.factorsPushNotificationSelectedProvider.get': auth0SchemaEntry(
+		'guardian.factorsPushNotificationSelectedProvider.get',
+	),
+	'guardian.factorsPushNotificationSelectedProvider.replace': auth0SchemaEntry(
+		'guardian.factorsPushNotificationSelectedProvider.replace',
+	),
+	'guardian.factorsSmsProvidersTwilio.get': auth0SchemaEntry(
+		'guardian.factorsSmsProvidersTwilio.get',
+	),
+	'guardian.factorsSmsProvidersTwilio.replace': auth0SchemaEntry(
+		'guardian.factorsSmsProvidersTwilio.replace',
+	),
+	'guardian.factorsSmsSelectedProvider.get': auth0SchemaEntry(
+		'guardian.factorsSmsSelectedProvider.get',
+	),
+	'guardian.factorsSmsSelectedProvider.replace': auth0SchemaEntry(
+		'guardian.factorsSmsSelectedProvider.replace',
+	),
+	'guardian.factorsSmsTemplates.get': auth0SchemaEntry(
+		'guardian.factorsSmsTemplates.get',
+	),
+	'guardian.factorsSmsTemplates.replace': auth0SchemaEntry(
+		'guardian.factorsSmsTemplates.replace',
 	),
 	'guardian.policies.get': auth0SchemaEntry('guardian.policies.get'),
 	'guardian.policies.replace': auth0SchemaEntry('guardian.policies.replace'),
@@ -1462,36 +1356,22 @@ export const auth0EndpointSchemas = {
 	'keys.customSigning.delete': auth0SchemaEntry('keys.customSigning.delete'),
 	'keys.customSigning.get': auth0SchemaEntry('keys.customSigning.get'),
 	'keys.customSigning.replace': auth0SchemaEntry('keys.customSigning.replace'),
+	'keys.encryption.create': auth0SchemaEntry('keys.encryption.create'),
+	'keys.encryption.createWrappingKey': auth0SchemaEntry(
+		'keys.encryption.createWrappingKey',
+	),
 	'keys.encryption.delete': auth0SchemaEntry('keys.encryption.delete'),
 	'keys.encryption.get': auth0SchemaEntry('keys.encryption.get'),
+	'keys.encryption.import': auth0SchemaEntry('keys.encryption.import'),
 	'keys.encryption.list': auth0SchemaEntry('keys.encryption.list'),
-	'keys.encryption.postEncryption': auth0SchemaEntry(
-		'keys.encryption.postEncryption',
-	),
-	'keys.encryption.postEncryptionKey': auth0SchemaEntry(
-		'keys.encryption.postEncryptionKey',
-	),
-	'keys.encryption.rekey.create': auth0SchemaEntry(
-		'keys.encryption.rekey.create',
-	),
-	'keys.encryption.wrappingKey.create': auth0SchemaEntry(
-		'keys.encryption.wrappingKey.create',
-	),
+	'keys.encryption.rekey': auth0SchemaEntry('keys.encryption.rekey'),
 	'keys.networkAcls.create': auth0SchemaEntry('keys.networkAcls.create'),
 	'keys.networkAcls.delete': auth0SchemaEntry('keys.networkAcls.delete'),
-	'keys.networkAcls.getAllKeysNetworkAcls': auth0SchemaEntry(
-		'keys.networkAcls.getAllKeysNetworkAcls',
-	),
-	'keys.networkAcls.getKeysNetworkAcls': auth0SchemaEntry(
-		'keys.networkAcls.getKeysNetworkAcls',
-	),
-	'keys.signing.getSigningKey': auth0SchemaEntry('keys.signing.getSigningKey'),
-	'keys.signing.getSigningKeys': auth0SchemaEntry(
-		'keys.signing.getSigningKeys',
-	),
-	'keys.signing.revoke.replace': auth0SchemaEntry(
-		'keys.signing.revoke.replace',
-	),
+	'keys.networkAcls.get': auth0SchemaEntry('keys.networkAcls.get'),
+	'keys.networkAcls.list': auth0SchemaEntry('keys.networkAcls.list'),
+	'keys.signing.get': auth0SchemaEntry('keys.signing.get'),
+	'keys.signing.list': auth0SchemaEntry('keys.signing.list'),
+	'keys.signing.revoke': auth0SchemaEntry('keys.signing.revoke'),
 	'keys.signing.rotate': auth0SchemaEntry('keys.signing.rotate'),
 	'logStreams.create': auth0SchemaEntry('logStreams.create'),
 	'logStreams.delete': auth0SchemaEntry('logStreams.delete'),
@@ -1518,8 +1398,8 @@ export const auth0EndpointSchemas = {
 	'organizations.clients.create': auth0SchemaEntry(
 		'organizations.clients.create',
 	),
-	'organizations.clients.delete': auth0SchemaEntry(
-		'organizations.clients.delete',
+	'organizations.clients.deleteMany': auth0SchemaEntry(
+		'organizations.clients.deleteMany',
 	),
 	'organizations.clients.get': auth0SchemaEntry('organizations.clients.get'),
 	'organizations.clients.list': auth0SchemaEntry('organizations.clients.list'),
@@ -1555,11 +1435,11 @@ export const auth0EndpointSchemas = {
 	'organizations.discoveryDomains.list': auth0SchemaEntry(
 		'organizations.discoveryDomains.list',
 	),
-	'organizations.discoveryDomains.name.get': auth0SchemaEntry(
-		'organizations.discoveryDomains.name.get',
-	),
 	'organizations.discoveryDomains.update': auth0SchemaEntry(
 		'organizations.discoveryDomains.update',
+	),
+	'organizations.discoveryDomainsName.get': auth0SchemaEntry(
+		'organizations.discoveryDomainsName.get',
 	),
 	'organizations.enabledConnections.create': auth0SchemaEntry(
 		'organizations.enabledConnections.create',
@@ -1578,14 +1458,14 @@ export const auth0EndpointSchemas = {
 	),
 	'organizations.get': auth0SchemaEntry('organizations.get'),
 	'organizations.groups.list': auth0SchemaEntry('organizations.groups.list'),
-	'organizations.groups.roles.create': auth0SchemaEntry(
-		'organizations.groups.roles.create',
+	'organizations.groupsRoles.create': auth0SchemaEntry(
+		'organizations.groupsRoles.create',
 	),
-	'organizations.groups.roles.delete': auth0SchemaEntry(
-		'organizations.groups.roles.delete',
+	'organizations.groupsRoles.deleteMany': auth0SchemaEntry(
+		'organizations.groupsRoles.deleteMany',
 	),
-	'organizations.groups.roles.list': auth0SchemaEntry(
-		'organizations.groups.roles.list',
+	'organizations.groupsRoles.list': auth0SchemaEntry(
+		'organizations.groupsRoles.list',
 	),
 	'organizations.invitations.create': auth0SchemaEntry(
 		'organizations.invitations.create',
@@ -1603,31 +1483,31 @@ export const auth0EndpointSchemas = {
 	'organizations.members.create': auth0SchemaEntry(
 		'organizations.members.create',
 	),
-	'organizations.members.delete': auth0SchemaEntry(
-		'organizations.members.delete',
-	),
-	'organizations.members.effectiveRoles.list': auth0SchemaEntry(
-		'organizations.members.effectiveRoles.list',
-	),
-	'organizations.members.effectiveRoles.sources.groups.list': auth0SchemaEntry(
-		'organizations.members.effectiveRoles.sources.groups.list',
+	'organizations.members.deleteMany': auth0SchemaEntry(
+		'organizations.members.deleteMany',
 	),
 	'organizations.members.list': auth0SchemaEntry('organizations.members.list'),
-	'organizations.members.roles.create': auth0SchemaEntry(
-		'organizations.members.roles.create',
+	'organizations.membersEffectiveRoles.list': auth0SchemaEntry(
+		'organizations.membersEffectiveRoles.list',
 	),
-	'organizations.members.roles.delete': auth0SchemaEntry(
-		'organizations.members.roles.delete',
+	'organizations.membersEffectiveRolesSourcesGroups.list': auth0SchemaEntry(
+		'organizations.membersEffectiveRolesSourcesGroups.list',
 	),
-	'organizations.members.roles.list': auth0SchemaEntry(
-		'organizations.members.roles.list',
+	'organizations.membersRoles.create': auth0SchemaEntry(
+		'organizations.membersRoles.create',
+	),
+	'organizations.membersRoles.deleteMany': auth0SchemaEntry(
+		'organizations.membersRoles.deleteMany',
+	),
+	'organizations.membersRoles.list': auth0SchemaEntry(
+		'organizations.membersRoles.list',
 	),
 	'organizations.name.get': auth0SchemaEntry('organizations.name.get'),
-	'organizations.roles.groups.list': auth0SchemaEntry(
-		'organizations.roles.groups.list',
+	'organizations.rolesGroups.list': auth0SchemaEntry(
+		'organizations.rolesGroups.list',
 	),
-	'organizations.roles.members.list': auth0SchemaEntry(
-		'organizations.roles.members.list',
+	'organizations.rolesMembers.list': auth0SchemaEntry(
+		'organizations.rolesMembers.list',
 	),
 	'organizations.search': auth0SchemaEntry('organizations.search'),
 	'organizations.update': auth0SchemaEntry('organizations.update'),
@@ -1643,11 +1523,11 @@ export const auth0EndpointSchemas = {
 	'prompts.partials.replace': auth0SchemaEntry('prompts.partials.replace'),
 	'prompts.rendering.list': auth0SchemaEntry('prompts.rendering.list'),
 	'prompts.rendering.update': auth0SchemaEntry('prompts.rendering.update'),
-	'prompts.screen.rendering.get': auth0SchemaEntry(
-		'prompts.screen.rendering.get',
+	'prompts.screenRendering.get': auth0SchemaEntry(
+		'prompts.screenRendering.get',
 	),
-	'prompts.screen.rendering.update': auth0SchemaEntry(
-		'prompts.screen.rendering.update',
+	'prompts.screenRendering.update': auth0SchemaEntry(
+		'prompts.screenRendering.update',
 	),
 	'prompts.update': auth0SchemaEntry('prompts.update'),
 	'rateLimitPolicies.create': auth0SchemaEntry('rateLimitPolicies.create'),
@@ -1669,24 +1549,26 @@ export const auth0EndpointSchemas = {
 	'riskAssessments.settings.get': auth0SchemaEntry(
 		'riskAssessments.settings.get',
 	),
-	'riskAssessments.settings.newDevice.get': auth0SchemaEntry(
-		'riskAssessments.settings.newDevice.get',
-	),
-	'riskAssessments.settings.newDevice.update': auth0SchemaEntry(
-		'riskAssessments.settings.newDevice.update',
-	),
 	'riskAssessments.settings.update': auth0SchemaEntry(
 		'riskAssessments.settings.update',
+	),
+	'riskAssessments.settingsNewDevice.get': auth0SchemaEntry(
+		'riskAssessments.settingsNewDevice.get',
+	),
+	'riskAssessments.settingsNewDevice.update': auth0SchemaEntry(
+		'riskAssessments.settingsNewDevice.update',
 	),
 	'roles.create': auth0SchemaEntry('roles.create'),
 	'roles.delete': auth0SchemaEntry('roles.delete'),
 	'roles.get': auth0SchemaEntry('roles.get'),
 	'roles.groups.create': auth0SchemaEntry('roles.groups.create'),
-	'roles.groups.delete': auth0SchemaEntry('roles.groups.delete'),
+	'roles.groups.deleteMany': auth0SchemaEntry('roles.groups.deleteMany'),
 	'roles.groups.list': auth0SchemaEntry('roles.groups.list'),
 	'roles.list': auth0SchemaEntry('roles.list'),
 	'roles.permissions.create': auth0SchemaEntry('roles.permissions.create'),
-	'roles.permissions.delete': auth0SchemaEntry('roles.permissions.delete'),
+	'roles.permissions.deleteMany': auth0SchemaEntry(
+		'roles.permissions.deleteMany',
+	),
 	'roles.permissions.list': auth0SchemaEntry('roles.permissions.list'),
 	'roles.update': auth0SchemaEntry('roles.update'),
 	'roles.users.create': auth0SchemaEntry('roles.users.create'),
@@ -1713,7 +1595,7 @@ export const auth0EndpointSchemas = {
 	'sessions.revoke': auth0SchemaEntry('sessions.revoke'),
 	'sessions.update': auth0SchemaEntry('sessions.update'),
 	'stats.activeUsers.get': auth0SchemaEntry('stats.activeUsers.get'),
-	'stats.daily.get': auth0SchemaEntry('stats.daily.get'),
+	'stats.daily.list': auth0SchemaEntry('stats.daily.list'),
 	'supplementalSignals.list': auth0SchemaEntry('supplementalSignals.list'),
 	'supplementalSignals.update': auth0SchemaEntry('supplementalSignals.update'),
 	'tenants.getSettings': auth0SchemaEntry('tenants.getSettings'),
@@ -1743,35 +1625,30 @@ export const auth0EndpointSchemas = {
 	),
 	'userAttributeProfiles.get': auth0SchemaEntry('userAttributeProfiles.get'),
 	'userAttributeProfiles.list': auth0SchemaEntry('userAttributeProfiles.list'),
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplate':
-		auth0SchemaEntry(
-			'userAttributeProfiles.templates.getUserAttributeProfileTemplate',
-		),
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplates':
-		auth0SchemaEntry(
-			'userAttributeProfiles.templates.getUserAttributeProfileTemplates',
-		),
+	'userAttributeProfiles.templates.get': auth0SchemaEntry(
+		'userAttributeProfiles.templates.get',
+	),
+	'userAttributeProfiles.templates.list': auth0SchemaEntry(
+		'userAttributeProfiles.templates.list',
+	),
 	'userAttributeProfiles.update': auth0SchemaEntry(
 		'userAttributeProfiles.update',
 	),
-	'userBlocks.deleteUserBlocks': auth0SchemaEntry(
-		'userBlocks.deleteUserBlocks',
-	),
-	'userBlocks.deleteUserBlocksById': auth0SchemaEntry(
-		'userBlocks.deleteUserBlocksById',
+	'userBlocks.delete': auth0SchemaEntry('userBlocks.delete'),
+	'userBlocks.deleteByIdentifier': auth0SchemaEntry(
+		'userBlocks.deleteByIdentifier',
 	),
 	'userBlocks.get': auth0SchemaEntry('userBlocks.get'),
 	'userBlocks.list': auth0SchemaEntry('userBlocks.list'),
 	'users.authenticationMethods.create': auth0SchemaEntry(
 		'users.authenticationMethods.create',
 	),
-	'users.authenticationMethods.deleteAuthenticationMethods': auth0SchemaEntry(
-		'users.authenticationMethods.deleteAuthenticationMethods',
+	'users.authenticationMethods.delete': auth0SchemaEntry(
+		'users.authenticationMethods.delete',
 	),
-	'users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId':
-		auth0SchemaEntry(
-			'users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId',
-		),
+	'users.authenticationMethods.deleteAll': auth0SchemaEntry(
+		'users.authenticationMethods.deleteAll',
+	),
 	'users.authenticationMethods.get': auth0SchemaEntry(
 		'users.authenticationMethods.get',
 	),
@@ -1784,8 +1661,8 @@ export const auth0EndpointSchemas = {
 	'users.authenticationMethods.update': auth0SchemaEntry(
 		'users.authenticationMethods.update',
 	),
-	'users.authenticators.delete': auth0SchemaEntry(
-		'users.authenticators.delete',
+	'users.authenticators.deleteAll': auth0SchemaEntry(
+		'users.authenticators.deleteAll',
 	),
 	'users.connectedAccounts.list': auth0SchemaEntry(
 		'users.connectedAccounts.list',
@@ -1793,23 +1670,23 @@ export const auth0EndpointSchemas = {
 	'users.consentSigningKeys.delete': auth0SchemaEntry(
 		'users.consentSigningKeys.delete',
 	),
-	'users.consentSigningKeys.getUserConsentSigningKeyByKid': auth0SchemaEntry(
-		'users.consentSigningKeys.getUserConsentSigningKeyByKid',
+	'users.consentSigningKeys.get': auth0SchemaEntry(
+		'users.consentSigningKeys.get',
 	),
-	'users.consentSigningKeys.getUserConsentSigningKeys': auth0SchemaEntry(
-		'users.consentSigningKeys.getUserConsentSigningKeys',
+	'users.consentSigningKeys.list': auth0SchemaEntry(
+		'users.consentSigningKeys.list',
 	),
 	'users.create': auth0SchemaEntry('users.create'),
 	'users.delete': auth0SchemaEntry('users.delete'),
 	'users.effectivePermissions.list': auth0SchemaEntry(
 		'users.effectivePermissions.list',
 	),
-	'users.effectivePermissions.sources.effectiveRoles.list': auth0SchemaEntry(
-		'users.effectivePermissions.sources.effectiveRoles.list',
+	'users.effectivePermissionsSourcesEffectiveRoles.list': auth0SchemaEntry(
+		'users.effectivePermissionsSourcesEffectiveRoles.list',
 	),
 	'users.effectiveRoles.list': auth0SchemaEntry('users.effectiveRoles.list'),
-	'users.effectiveRoles.sources.groups.list': auth0SchemaEntry(
-		'users.effectiveRoles.sources.groups.list',
+	'users.effectiveRolesSourcesGroups.list': auth0SchemaEntry(
+		'users.effectiveRolesSourcesGroups.list',
 	),
 	'users.enrollments.get': auth0SchemaEntry('users.enrollments.get'),
 	'users.findByEmail': auth0SchemaEntry('users.findByEmail'),
@@ -1819,13 +1696,15 @@ export const auth0EndpointSchemas = {
 	'users.identities.delete': auth0SchemaEntry('users.identities.delete'),
 	'users.list': auth0SchemaEntry('users.list'),
 	'users.logs.list': auth0SchemaEntry('users.logs.list'),
-	'users.multifactor.actions.invalidateRememberBrowser': auth0SchemaEntry(
-		'users.multifactor.actions.invalidateRememberBrowser',
-	),
 	'users.multifactor.delete': auth0SchemaEntry('users.multifactor.delete'),
+	'users.multifactorActions.invalidateRememberBrowser': auth0SchemaEntry(
+		'users.multifactorActions.invalidateRememberBrowser',
+	),
 	'users.organizations.list': auth0SchemaEntry('users.organizations.list'),
 	'users.permissions.create': auth0SchemaEntry('users.permissions.create'),
-	'users.permissions.delete': auth0SchemaEntry('users.permissions.delete'),
+	'users.permissions.deleteMany': auth0SchemaEntry(
+		'users.permissions.deleteMany',
+	),
 	'users.permissions.list': auth0SchemaEntry('users.permissions.list'),
 	'users.recoveryCodeRegeneration.create': auth0SchemaEntry(
 		'users.recoveryCodeRegeneration.create',
@@ -1837,25 +1716,25 @@ export const auth0EndpointSchemas = {
 		'users.riskAssessments.clear',
 	),
 	'users.roles.create': auth0SchemaEntry('users.roles.create'),
-	'users.roles.delete': auth0SchemaEntry('users.roles.delete'),
+	'users.roles.deleteMany': auth0SchemaEntry('users.roles.deleteMany'),
 	'users.roles.list': auth0SchemaEntry('users.roles.list'),
 	'users.sessions.delete': auth0SchemaEntry('users.sessions.delete'),
 	'users.sessions.list': auth0SchemaEntry('users.sessions.list'),
 	'users.update': auth0SchemaEntry('users.update'),
-	'verifiableCredentials.verification.templates.create': auth0SchemaEntry(
-		'verifiableCredentials.verification.templates.create',
+	'verifiableCredentials.verificationTemplates.create': auth0SchemaEntry(
+		'verifiableCredentials.verificationTemplates.create',
 	),
-	'verifiableCredentials.verification.templates.delete': auth0SchemaEntry(
-		'verifiableCredentials.verification.templates.delete',
+	'verifiableCredentials.verificationTemplates.delete': auth0SchemaEntry(
+		'verifiableCredentials.verificationTemplates.delete',
 	),
-	'verifiableCredentials.verification.templates.get': auth0SchemaEntry(
-		'verifiableCredentials.verification.templates.get',
+	'verifiableCredentials.verificationTemplates.get': auth0SchemaEntry(
+		'verifiableCredentials.verificationTemplates.get',
 	),
-	'verifiableCredentials.verification.templates.list': auth0SchemaEntry(
-		'verifiableCredentials.verification.templates.list',
+	'verifiableCredentials.verificationTemplates.list': auth0SchemaEntry(
+		'verifiableCredentials.verificationTemplates.list',
 	),
-	'verifiableCredentials.verification.templates.update': auth0SchemaEntry(
-		'verifiableCredentials.verification.templates.update',
+	'verifiableCredentials.verificationTemplates.update': auth0SchemaEntry(
+		'verifiableCredentials.verificationTemplates.update',
 	),
 	'workloadIdentityIssuers.create': auth0SchemaEntry(
 		'workloadIdentityIssuers.create',
@@ -1900,6 +1779,11 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get actions (GET /actions/actions).',
 	},
+	'actions.moduleActions.list': {
+		riskLevel: 'read',
+		description:
+			'List all actions using an Actions Module. Early access. Requires the feature to be enabled on the tenant.',
+	},
 	'actions.modules.create': {
 		riskLevel: 'write',
 		description:
@@ -1916,12 +1800,7 @@ export const auth0EndpointMeta = {
 		description:
 			'Get a specific Actions Module by ID. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'actions.modules.getActionModuleActions': {
-		riskLevel: 'read',
-		description:
-			'List all actions using an Actions Module. Early access. Requires the feature to be enabled on the tenant.',
-	},
-	'actions.modules.getActionModules': {
+	'actions.modules.list': {
 		riskLevel: 'read',
 		description:
 			'List Actions Modules. Early access. Requires the feature to be enabled on the tenant.',
@@ -1936,17 +1815,17 @@ export const auth0EndpointMeta = {
 		description:
 			'Update a specific Actions Module. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'actions.modules.versions.create': {
+	'actions.modulesVersions.create': {
 		riskLevel: 'write',
 		description:
 			'Create a new version of an Actions Module. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'actions.modules.versions.get': {
+	'actions.modulesVersions.get': {
 		riskLevel: 'read',
 		description:
 			'Get a specific version of an Actions Module. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'actions.modules.versions.list': {
+	'actions.modulesVersions.list': {
 		riskLevel: 'read',
 		description:
 			'List all versions of an Actions Module. Early access. Requires the feature to be enabled on the tenant.',
@@ -1955,17 +1834,17 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Test an Action (POST /actions/actions/{id}/test).',
 	},
-	'actions.triggers.bindings.list': {
-		riskLevel: 'read',
-		description: 'Get trigger bindings.',
-	},
-	'actions.triggers.bindings.update': {
-		riskLevel: 'write',
-		description: 'Update trigger bindings.',
-	},
 	'actions.triggers.get': {
 		riskLevel: 'read',
 		description: 'Get triggers (GET /actions/triggers).',
+	},
+	'actions.triggersBindings.list': {
+		riskLevel: 'read',
+		description: 'Get trigger bindings.',
+	},
+	'actions.triggersBindings.update': {
+		riskLevel: 'write',
+		description: 'Update trigger bindings.',
 	},
 	'actions.update': {
 		riskLevel: 'write',
@@ -2009,12 +1888,12 @@ export const auth0EndpointMeta = {
 		description:
 			'Update an agent (PATCH /agents/{id}). Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'anomaly.blocks.ips.delete': {
+	'anomaly.blocksIps.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove the blocked IP address.',
 	},
-	'anomaly.blocks.ips.get': {
+	'anomaly.blocksIps.get': {
 		riskLevel: 'read',
 		description: 'Check if an IP address is blocked.',
 	},
@@ -2070,80 +1949,76 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get branding settings.',
 	},
-	'branding.phone.providers.create': {
+	'branding.phoneProviders.create': {
 		riskLevel: 'write',
 		description: 'Configure the phone provider.',
 	},
-	'branding.phone.providers.delete': {
+	'branding.phoneProviders.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Deletes a Phone Provider.',
 	},
-	'branding.phone.providers.getBrandingPhoneProviders': {
-		riskLevel: 'read',
-		description: 'Get a list of phone providers.',
-	},
-	'branding.phone.providers.getPhoneProvider': {
+	'branding.phoneProviders.get': {
 		riskLevel: 'read',
 		description: 'Get a phone provider.',
 	},
-	'branding.phone.providers.try': {
-		riskLevel: 'destructive',
+	'branding.phoneProviders.list': {
+		riskLevel: 'read',
+		description: 'Get a list of phone providers.',
+	},
+	'branding.phoneProviders.try': {
+		riskLevel: 'write',
 		description: 'Send a test phone notification for the configured provider.',
 	},
-	'branding.phone.providers.update': {
+	'branding.phoneProviders.update': {
 		riskLevel: 'write',
 		description: 'Update the phone provider.',
 	},
-	'branding.phone.templates.create': {
+	'branding.phoneTemplates.create': {
 		riskLevel: 'write',
 		description: 'Create a phone notification template.',
 	},
-	'branding.phone.templates.delete': {
+	'branding.phoneTemplates.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a phone notification template.',
 	},
-	'branding.phone.templates.getPhoneTemplate': {
+	'branding.phoneTemplates.get': {
 		riskLevel: 'read',
 		description: 'Get a phone notification template.',
 	},
-	'branding.phone.templates.getPhoneTemplates': {
+	'branding.phoneTemplates.list': {
 		riskLevel: 'read',
 		description: 'Get a list of phone notification templates.',
 	},
-	'branding.phone.templates.reset.update': {
+	'branding.phoneTemplates.reset': {
 		riskLevel: 'destructive',
 		description: 'Resets a phone notification template values.',
 	},
-	'branding.phone.templates.try': {
-		riskLevel: 'destructive',
+	'branding.phoneTemplates.try': {
+		riskLevel: 'write',
 		description: 'Send a test phone notification for the configured template.',
 	},
-	'branding.phone.templates.update': {
+	'branding.phoneTemplates.update': {
 		riskLevel: 'write',
 		description: 'Update a phone notification template.',
 	},
-	'branding.templates.universalLogin.delete': {
+	'branding.templatesUniversalLogin.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete template for New Universal Login Experience.',
 	},
-	'branding.templates.universalLogin.get': {
+	'branding.templatesUniversalLogin.get': {
 		riskLevel: 'read',
 		description: 'Get template for New Universal Login Experience.',
 	},
-	'branding.templates.universalLogin.replace': {
+	'branding.templatesUniversalLogin.replace': {
 		riskLevel: 'write',
 		description: 'Set template for New Universal Login Experience.',
 	},
 	'branding.themes.create': {
 		riskLevel: 'write',
 		description: 'Create branding theme.',
-	},
-	'branding.themes.default.get': {
-		riskLevel: 'read',
-		description: 'Get default branding theme.',
 	},
 	'branding.themes.delete': {
 		riskLevel: 'destructive',
@@ -2157,6 +2032,10 @@ export const auth0EndpointMeta = {
 	'branding.themes.update': {
 		riskLevel: 'write',
 		description: 'Update branding theme.',
+	},
+	'branding.themesDefault.get': {
+		riskLevel: 'read',
+		description: 'Get default branding theme.',
 	},
 	'branding.update': {
 		riskLevel: 'write',
@@ -2218,11 +2097,11 @@ export const auth0EndpointMeta = {
 		description:
 			'Update a client profile. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'clients.cimd.preview.create': {
-		riskLevel: 'write',
+	'clients.cimd.preview': {
+		riskLevel: 'read',
 		description: 'Preview and validate Client ID Metadata Document.',
 	},
-	'clients.cimd.register.create': {
+	'clients.cimdRegister.create': {
 		riskLevel: 'write',
 		description: 'Register or update a CIMD client via metadata URI.',
 	},
@@ -2243,13 +2122,13 @@ export const auth0EndpointMeta = {
 		irreversible: true,
 		description: 'Delete a client credential.',
 	},
-	'clients.credentials.getCredentials': {
-		riskLevel: 'read',
-		description: 'Get client credentials.',
-	},
-	'clients.credentials.getCredentialsByCredentialId': {
+	'clients.credentials.get': {
 		riskLevel: 'read',
 		description: 'Get client credential details.',
+	},
+	'clients.credentials.list': {
+		riskLevel: 'read',
+		description: 'Get client credentials.',
 	},
 	'clients.credentials.update': {
 		riskLevel: 'write',
@@ -2298,11 +2177,11 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Connection Profiles.',
 	},
-	'connectionProfiles.templates.getConnectionProfileTemplate': {
+	'connectionProfiles.templates.get': {
 		riskLevel: 'read',
 		description: 'Get Connection Profile Template.',
 	},
-	'connectionProfiles.templates.getConnectionProfileTemplates': {
+	'connectionProfiles.templates.list': {
 		riskLevel: 'read',
 		description: 'Get Connection Profile Templates.',
 	},
@@ -2319,7 +2198,7 @@ export const auth0EndpointMeta = {
 		description: 'Update enabled clients for a connection.',
 	},
 	'connections.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a connection (POST /connections).',
 	},
 	'connections.delete': {
@@ -2331,11 +2210,6 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create a directory provisioning configuration.',
 	},
-	'connections.directoryProvisioning.defaultMapping.get': {
-		riskLevel: 'read',
-		description:
-			"Get a connection's default directory provisioning attribute mapping.",
-	},
 	'connections.directoryProvisioning.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -2345,34 +2219,39 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get a directory provisioning configuration.',
 	},
-	'connections.directoryProvisioning.synchronizations.create': {
+	'connections.directoryProvisioning.update': {
+		riskLevel: 'write',
+		description: 'Patch a directory provisioning configuration.',
+	},
+	'connections.directoryProvisioningDefaultMapping.get': {
+		riskLevel: 'read',
+		description:
+			"Get a connection's default directory provisioning attribute mapping.",
+	},
+	'connections.directoryProvisioningSynchronizations.create': {
 		riskLevel: 'write',
 		description: 'Request an on-demand synchronization of the directory.',
 	},
-	'connections.directoryProvisioning.synchronizedGroups.create': {
+	'connections.directoryProvisioningSynchronizedGroups.create': {
 		riskLevel: 'write',
 		description:
 			'Add synchronized group selections to a directory provisioning configuration.',
 	},
-	'connections.directoryProvisioning.synchronizedGroups.delete': {
+	'connections.directoryProvisioningSynchronizedGroups.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete synchronized group selections for a directory provisioning configuration.',
 	},
-	'connections.directoryProvisioning.synchronizedGroups.list': {
+	'connections.directoryProvisioningSynchronizedGroups.list': {
 		riskLevel: 'read',
 		description:
 			'Get synchronized groups for a directory provisioning configuration.',
 	},
-	'connections.directoryProvisioning.synchronizedGroups.replace': {
+	'connections.directoryProvisioningSynchronizedGroups.replace': {
 		riskLevel: 'write',
 		description:
 			'Create or replace synchronized group selections for a directory provisioning configuration.',
-	},
-	'connections.directoryProvisioning.update': {
-		riskLevel: 'write',
-		description: 'Patch a directory provisioning configuration.',
 	},
 	'connections.get': {
 		riskLevel: 'read',
@@ -2402,10 +2281,6 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create a SCIM configuration.',
 	},
-	'connections.scimConfiguration.defaultMapping.get': {
-		riskLevel: 'read',
-		description: "Get a connection's default SCIM mapping.",
-	},
 	'connections.scimConfiguration.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -2415,26 +2290,30 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: "Get a connection's SCIM configuration.",
 	},
-	'connections.scimConfiguration.tokens.create': {
-		riskLevel: 'write',
-		description:
-			'Create a SCIM Token (POST /connections/{id}/scim-configuration/tokens).',
-	},
-	'connections.scimConfiguration.tokens.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: "Delete a connection's SCIM token.",
-	},
-	'connections.scimConfiguration.tokens.get': {
-		riskLevel: 'read',
-		description: "Get a connection's SCIM tokens.",
-	},
 	'connections.scimConfiguration.update': {
 		riskLevel: 'write',
 		description: "Patch a connection's SCIM configuration.",
 	},
-	'connections.update': {
+	'connections.scimConfigurationDefaultMapping.get': {
+		riskLevel: 'read',
+		description: "Get a connection's default SCIM mapping.",
+	},
+	'connections.scimConfigurationTokens.create': {
 		riskLevel: 'write',
+		description:
+			'Create a SCIM Token (POST /connections/{id}/scim-configuration/tokens).',
+	},
+	'connections.scimConfigurationTokens.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: "Delete a connection's SCIM token.",
+	},
+	'connections.scimConfigurationTokens.get': {
+		riskLevel: 'read',
+		description: "Get a connection's SCIM tokens.",
+	},
+	'connections.update': {
+		riskLevel: 'destructive',
 		description: 'Update a connection (PATCH /connections/{id}).',
 	},
 	'connections.users.delete': {
@@ -2501,7 +2380,7 @@ export const auth0EndpointMeta = {
 		description: 'Retrieve device credentials.',
 	},
 	'emailTemplates.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create an email template.',
 	},
 	'emailTemplates.get': {
@@ -2509,11 +2388,11 @@ export const auth0EndpointMeta = {
 		description: 'Get an email template.',
 	},
 	'emailTemplates.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update an email template.',
 	},
 	'emailTemplates.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Patch an email template.',
 	},
 	'emails.provider.create': {
@@ -2558,13 +2437,13 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get event streams (GET /event-streams).',
 	},
-	'eventStreams.postRedeliver': {
-		riskLevel: 'destructive',
-		description: 'Redeliver failed events.',
-	},
-	'eventStreams.postRedeliverByEventId': {
+	'eventStreams.redeliver': {
 		riskLevel: 'destructive',
 		description: 'Redeliver a single failed event by ID.',
+	},
+	'eventStreams.redeliverFailed': {
+		riskLevel: 'destructive',
+		description: 'Redeliver failed events.',
 	},
 	'eventStreams.test': {
 		riskLevel: 'destructive',
@@ -2636,28 +2515,28 @@ export const auth0EndpointMeta = {
 		description:
 			'Update a feature flag. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'experimentation.featureFlags.variations.create': {
+	'experimentation.featureFlagsVariations.create': {
 		riskLevel: 'write',
 		description:
 			'Create a variation for a feature flag. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'experimentation.featureFlags.variations.delete': {
+	'experimentation.featureFlagsVariations.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete a variation (DELETE /experimentation/feature-flags/{id}/variations/{vid}). Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'experimentation.featureFlags.variations.get': {
+	'experimentation.featureFlagsVariations.get': {
 		riskLevel: 'read',
 		description:
 			'Get a variation by ID. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'experimentation.featureFlags.variations.list': {
+	'experimentation.featureFlagsVariations.list': {
 		riskLevel: 'read',
 		description:
 			'List all variations for a feature flag. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'experimentation.featureFlags.variations.update': {
+	'experimentation.featureFlagsVariations.update': {
 		riskLevel: 'write',
 		description:
 			'Update a variation (PATCH /experimentation/feature-flags/{id}/variations/{vid}). Early access. Requires the feature to be enabled on the tenant.',
@@ -2689,7 +2568,7 @@ export const auth0EndpointMeta = {
 			'Update a segment (PATCH /experimentation/segments/{id}). Early access. Requires the feature to be enabled on the tenant.',
 	},
 	'flows.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a flow (POST /flows).',
 	},
 	'flows.delete': {
@@ -2719,27 +2598,27 @@ export const auth0EndpointMeta = {
 		description: 'Get flows (GET /flows).',
 	},
 	'flows.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a flow (PATCH /flows/{id}).',
 	},
-	'flows.vault.connections.create': {
+	'flows.vaultConnections.create': {
 		riskLevel: 'write',
 		description: 'Create a Flows Vault connection.',
 	},
-	'flows.vault.connections.delete': {
+	'flows.vaultConnections.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a Flows Vault connection.',
 	},
-	'flows.vault.connections.get': {
+	'flows.vaultConnections.get': {
 		riskLevel: 'read',
 		description: 'Get a Flows Vault connection.',
 	},
-	'flows.vault.connections.list': {
+	'flows.vaultConnections.list': {
 		riskLevel: 'read',
 		description: 'Get Flows Vault connection list.',
 	},
-	'flows.vault.connections.update': {
+	'flows.vaultConnections.update': {
 		riskLevel: 'write',
 		description: 'Update a Flows Vault connection.',
 	},
@@ -2764,12 +2643,12 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update a form (PATCH /forms/{id}).',
 	},
-	'grants.deleteGrantsById': {
+	'grants.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a grant by id.',
 	},
-	'grants.deleteGrantsByUserId': {
+	'grants.deleteByUser': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a grant by user_id.',
@@ -2799,7 +2678,7 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Assign roles to a group.',
 	},
-	'groups.roles.delete': {
+	'groups.roles.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove roles from a group.',
@@ -2807,6 +2686,10 @@ export const auth0EndpointMeta = {
 	'groups.roles.list': {
 		riskLevel: 'read',
 		description: "Get a group's roles (GET /groups/{id}/roles).",
+	},
+	'guardian.enrollments.createTicket': {
+		riskLevel: 'destructive',
+		description: 'Create a multi-factor authentication enrollment ticket.',
 	},
 	'guardian.enrollments.delete': {
 		riskLevel: 'destructive',
@@ -2817,147 +2700,143 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get a multi-factor authentication enrollment.',
 	},
-	'guardian.enrollments.ticket.create': {
-		riskLevel: 'write',
-		description: 'Create a multi-factor authentication enrollment ticket.',
-	},
-	'guardian.factors.duo.settings.get': {
-		riskLevel: 'read',
-		description: 'Get DUO Configuration.',
-	},
-	'guardian.factors.duo.settings.replace': {
-		riskLevel: 'write',
-		description: 'Set the DUO Configuration.',
-	},
-	'guardian.factors.duo.settings.update': {
-		riskLevel: 'write',
-		description: 'Update the DUO Configuration.',
-	},
-	'guardian.factors.email.settings.get': {
-		riskLevel: 'read',
-		description: 'Get Email Factor Settings.',
-	},
-	'guardian.factors.email.settings.replace': {
-		riskLevel: 'write',
-		description: 'Set the Email Factor Settings.',
-	},
 	'guardian.factors.get': {
 		riskLevel: 'read',
 		description: 'Get Factors and multi-factor authentication details.',
-	},
-	'guardian.factors.phone.messageTypes.get': {
-		riskLevel: 'read',
-		description: 'Get Enabled Phone Factors.',
-	},
-	'guardian.factors.phone.messageTypes.replace': {
-		riskLevel: 'write',
-		description: 'Update the Enabled Phone Factors.',
-	},
-	'guardian.factors.phone.providers.twilio.get': {
-		riskLevel: 'read',
-		description: 'Get Twilio configuration.',
-	},
-	'guardian.factors.phone.providers.twilio.replace': {
-		riskLevel: 'write',
-		description: 'Update Twilio configuration.',
-	},
-	'guardian.factors.phone.selectedProvider.get': {
-		riskLevel: 'read',
-		description: 'Get phone provider configuration.',
-	},
-	'guardian.factors.phone.selectedProvider.replace': {
-		riskLevel: 'write',
-		description: 'Update phone provider configuration.',
-	},
-	'guardian.factors.phone.settings.get': {
-		riskLevel: 'read',
-		description: 'Get Phone Factor Settings.',
-	},
-	'guardian.factors.phone.settings.replace': {
-		riskLevel: 'write',
-		description: 'Set the Phone Factor Settings.',
-	},
-	'guardian.factors.phone.templates.get': {
-		riskLevel: 'read',
-		description: 'Get Enrollment and Verification Phone Templates.',
-	},
-	'guardian.factors.phone.templates.replace': {
-		riskLevel: 'write',
-		description: 'Update Enrollment and Verification Phone Templates.',
-	},
-	'guardian.factors.pushNotification.providers.apns.get': {
-		riskLevel: 'read',
-		description: 'Get APNS push notification configuration.',
-	},
-	'guardian.factors.pushNotification.providers.apns.replace': {
-		riskLevel: 'write',
-		description: 'Update APNS configuration.',
-	},
-	'guardian.factors.pushNotification.providers.apns.update': {
-		riskLevel: 'write',
-		description: 'Update APNs provider configuration.',
-	},
-	'guardian.factors.pushNotification.providers.fcm.replace': {
-		riskLevel: 'write',
-		description: 'Overwrite FCM configuration.',
-	},
-	'guardian.factors.pushNotification.providers.fcm.update': {
-		riskLevel: 'write',
-		description: 'Updates FCM configuration.',
-	},
-	'guardian.factors.pushNotification.providers.fcmv1.replace': {
-		riskLevel: 'write',
-		description: 'Overwrite FCMV1 configuration.',
-	},
-	'guardian.factors.pushNotification.providers.fcmv1.update': {
-		riskLevel: 'write',
-		description: 'Updates FCMV1 configuration.',
-	},
-	'guardian.factors.pushNotification.providers.sns.get': {
-		riskLevel: 'read',
-		description: 'Get AWS SNS configuration.',
-	},
-	'guardian.factors.pushNotification.providers.sns.replace': {
-		riskLevel: 'write',
-		description: 'Configure AWS SNS configuration.',
-	},
-	'guardian.factors.pushNotification.providers.sns.update': {
-		riskLevel: 'write',
-		description: 'Update AWS SNS configuration.',
-	},
-	'guardian.factors.pushNotification.selectedProvider.get': {
-		riskLevel: 'read',
-		description: 'Get push notification provider.',
-	},
-	'guardian.factors.pushNotification.selectedProvider.replace': {
-		riskLevel: 'write',
-		description: 'Update Push Notification configuration.',
 	},
 	'guardian.factors.replace': {
 		riskLevel: 'write',
 		description: 'Update multi-factor authentication type.',
 	},
-	'guardian.factors.sms.providers.twilio.get': {
+	'guardian.factorsDuoSettings.get': {
+		riskLevel: 'read',
+		description: 'Get DUO Configuration.',
+	},
+	'guardian.factorsDuoSettings.replace': {
+		riskLevel: 'write',
+		description: 'Set the DUO Configuration.',
+	},
+	'guardian.factorsDuoSettings.update': {
+		riskLevel: 'write',
+		description: 'Update the DUO Configuration.',
+	},
+	'guardian.factorsEmailSettings.get': {
+		riskLevel: 'read',
+		description: 'Get Email Factor Settings.',
+	},
+	'guardian.factorsEmailSettings.replace': {
+		riskLevel: 'destructive',
+		description: 'Set the Email Factor Settings.',
+	},
+	'guardian.factorsPhoneMessageTypes.get': {
+		riskLevel: 'read',
+		description: 'Get Enabled Phone Factors.',
+	},
+	'guardian.factorsPhoneMessageTypes.replace': {
+		riskLevel: 'write',
+		description: 'Update the Enabled Phone Factors.',
+	},
+	'guardian.factorsPhoneProvidersTwilio.get': {
+		riskLevel: 'read',
+		description: 'Get Twilio configuration.',
+	},
+	'guardian.factorsPhoneProvidersTwilio.replace': {
+		riskLevel: 'write',
+		description: 'Update Twilio configuration.',
+	},
+	'guardian.factorsPhoneSelectedProvider.get': {
+		riskLevel: 'read',
+		description: 'Get phone provider configuration.',
+	},
+	'guardian.factorsPhoneSelectedProvider.replace': {
+		riskLevel: 'write',
+		description: 'Update phone provider configuration.',
+	},
+	'guardian.factorsPhoneSettings.get': {
+		riskLevel: 'read',
+		description: 'Get Phone Factor Settings.',
+	},
+	'guardian.factorsPhoneSettings.replace': {
+		riskLevel: 'write',
+		description: 'Set the Phone Factor Settings.',
+	},
+	'guardian.factorsPhoneTemplates.get': {
+		riskLevel: 'read',
+		description: 'Get Enrollment and Verification Phone Templates.',
+	},
+	'guardian.factorsPhoneTemplates.replace': {
+		riskLevel: 'write',
+		description: 'Update Enrollment and Verification Phone Templates.',
+	},
+	'guardian.factorsPushNotificationProvidersApns.get': {
+		riskLevel: 'read',
+		description: 'Get APNS push notification configuration.',
+	},
+	'guardian.factorsPushNotificationProvidersApns.replace': {
+		riskLevel: 'write',
+		description: 'Update APNS configuration.',
+	},
+	'guardian.factorsPushNotificationProvidersApns.update': {
+		riskLevel: 'write',
+		description: 'Update APNs provider configuration.',
+	},
+	'guardian.factorsPushNotificationProvidersFcm.replace': {
+		riskLevel: 'write',
+		description: 'Overwrite FCM configuration.',
+	},
+	'guardian.factorsPushNotificationProvidersFcm.update': {
+		riskLevel: 'write',
+		description: 'Updates FCM configuration.',
+	},
+	'guardian.factorsPushNotificationProvidersFcmv1.replace': {
+		riskLevel: 'write',
+		description: 'Overwrite FCMV1 configuration.',
+	},
+	'guardian.factorsPushNotificationProvidersFcmv1.update': {
+		riskLevel: 'write',
+		description: 'Updates FCMV1 configuration.',
+	},
+	'guardian.factorsPushNotificationProvidersSns.get': {
+		riskLevel: 'read',
+		description: 'Get AWS SNS configuration.',
+	},
+	'guardian.factorsPushNotificationProvidersSns.replace': {
+		riskLevel: 'write',
+		description: 'Configure AWS SNS configuration.',
+	},
+	'guardian.factorsPushNotificationProvidersSns.update': {
+		riskLevel: 'write',
+		description: 'Update AWS SNS configuration.',
+	},
+	'guardian.factorsPushNotificationSelectedProvider.get': {
+		riskLevel: 'read',
+		description: 'Get push notification provider.',
+	},
+	'guardian.factorsPushNotificationSelectedProvider.replace': {
+		riskLevel: 'write',
+		description: 'Update Push Notification configuration.',
+	},
+	'guardian.factorsSmsProvidersTwilio.get': {
 		riskLevel: 'read',
 		description: 'Get Twilio SMS configuration.',
 	},
-	'guardian.factors.sms.providers.twilio.replace': {
+	'guardian.factorsSmsProvidersTwilio.replace': {
 		riskLevel: 'write',
 		description: 'Update Twilio SMS configuration.',
 	},
-	'guardian.factors.sms.selectedProvider.get': {
+	'guardian.factorsSmsSelectedProvider.get': {
 		riskLevel: 'read',
 		description: 'Get SMS configuration.',
 	},
-	'guardian.factors.sms.selectedProvider.replace': {
+	'guardian.factorsSmsSelectedProvider.replace': {
 		riskLevel: 'write',
 		description: 'Update SMS configuration.',
 	},
-	'guardian.factors.sms.templates.get': {
+	'guardian.factorsSmsTemplates.get': {
 		riskLevel: 'read',
 		description: 'Get SMS enrollment and verification templates.',
 	},
-	'guardian.factors.sms.templates.replace': {
+	'guardian.factorsSmsTemplates.replace': {
 		riskLevel: 'write',
 		description: 'Update SMS enrollment and verification templates.',
 	},
@@ -3010,6 +2889,14 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create or replace custom signing keys.',
 	},
+	'keys.encryption.create': {
+		riskLevel: 'write',
+		description: 'Create the new encryption key.',
+	},
+	'keys.encryption.createWrappingKey': {
+		riskLevel: 'write',
+		description: 'Create the public wrapping key.',
+	},
 	'keys.encryption.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -3019,25 +2906,17 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get the encryption key by its key id.',
 	},
+	'keys.encryption.import': {
+		riskLevel: 'destructive',
+		description: 'Import the encryption key.',
+	},
 	'keys.encryption.list': {
 		riskLevel: 'read',
 		description: 'Get all encryption keys.',
 	},
-	'keys.encryption.postEncryption': {
-		riskLevel: 'write',
-		description: 'Create the new encryption key.',
-	},
-	'keys.encryption.postEncryptionKey': {
+	'keys.encryption.rekey': {
 		riskLevel: 'destructive',
-		description: 'Import the encryption key.',
-	},
-	'keys.encryption.rekey.create': {
-		riskLevel: 'write',
 		description: 'Rekey the key hierarchy.',
-	},
-	'keys.encryption.wrappingKey.create': {
-		riskLevel: 'write',
-		description: 'Create the public wrapping key.',
 	},
 	'keys.networkAcls.create': {
 		riskLevel: 'write',
@@ -3050,25 +2929,25 @@ export const auth0EndpointMeta = {
 		description:
 			'Delete a Network ACL key. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'keys.networkAcls.getAllKeysNetworkAcls': {
-		riskLevel: 'read',
-		description:
-			'Get all Network ACL keys. Early access. Requires the feature to be enabled on the tenant.',
-	},
-	'keys.networkAcls.getKeysNetworkAcls': {
+	'keys.networkAcls.get': {
 		riskLevel: 'read',
 		description:
 			'Get a Network ACL Key. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'keys.signing.getSigningKey': {
+	'keys.networkAcls.list': {
+		riskLevel: 'read',
+		description:
+			'Get all Network ACL keys. Early access. Requires the feature to be enabled on the tenant.',
+	},
+	'keys.signing.get': {
 		riskLevel: 'read',
 		description: 'Get an Application Signing Key by its key id.',
 	},
-	'keys.signing.getSigningKeys': {
+	'keys.signing.list': {
 		riskLevel: 'read',
 		description: 'Get all Application Signing Keys.',
 	},
-	'keys.signing.revoke.replace': {
+	'keys.signing.revoke': {
 		riskLevel: 'destructive',
 		description: 'Revoke an Application Signing Key by its key id.',
 	},
@@ -3148,7 +3027,7 @@ export const auth0EndpointMeta = {
 		description:
 			'Associate clients with an organization. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'organizations.clients.delete': {
+	'organizations.clients.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -3221,13 +3100,13 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve all organization discovery domains.',
 	},
-	'organizations.discoveryDomains.name.get': {
-		riskLevel: 'read',
-		description: 'Retrieve an organization discovery domain by domain name.',
-	},
 	'organizations.discoveryDomains.update': {
 		riskLevel: 'write',
 		description: 'Update an organization discovery domain.',
+	},
+	'organizations.discoveryDomainsName.get': {
+		riskLevel: 'read',
+		description: 'Retrieve an organization discovery domain by domain name.',
 	},
 	'organizations.enabledConnections.create': {
 		riskLevel: 'write',
@@ -3258,22 +3137,22 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'List the groups that are assigned to the organization.',
 	},
-	'organizations.groups.roles.create': {
+	'organizations.groupsRoles.create': {
 		riskLevel: 'write',
 		description: 'Assign roles to a group in an organization context.',
 	},
-	'organizations.groups.roles.delete': {
+	'organizations.groupsRoles.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove roles assigned to a group in an organization context.',
 	},
-	'organizations.groups.roles.list': {
+	'organizations.groupsRoles.list': {
 		riskLevel: 'read',
 		description:
 			'List the roles assigned to a group in the context of an organization.',
 	},
 	'organizations.invitations.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create invitations to an organization.',
 	},
 	'organizations.invitations.delete': {
@@ -3297,33 +3176,33 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Add members to an organization.',
 	},
-	'organizations.members.delete': {
+	'organizations.members.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete members from an organization.',
-	},
-	'organizations.members.effectiveRoles.list': {
-		riskLevel: 'read',
-		description: 'List organization member effective roles.',
-	},
-	'organizations.members.effectiveRoles.sources.groups.list': {
-		riskLevel: 'read',
-		description: 'List organization member role group sources.',
 	},
 	'organizations.members.list': {
 		riskLevel: 'read',
 		description: 'Get members who belong to an organization.',
 	},
-	'organizations.members.roles.create': {
+	'organizations.membersEffectiveRoles.list': {
+		riskLevel: 'read',
+		description: 'List organization member effective roles.',
+	},
+	'organizations.membersEffectiveRolesSourcesGroups.list': {
+		riskLevel: 'read',
+		description: 'List organization member role group sources.',
+	},
+	'organizations.membersRoles.create': {
 		riskLevel: 'write',
 		description: 'Assign user roles to an Organization member.',
 	},
-	'organizations.members.roles.delete': {
+	'organizations.membersRoles.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete user roles from an Organization member.',
 	},
-	'organizations.members.roles.list': {
+	'organizations.membersRoles.list': {
 		riskLevel: 'read',
 		description: 'Get user roles assigned to an Organization member.',
 	},
@@ -3331,12 +3210,12 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get organization by name.',
 	},
-	'organizations.roles.groups.list': {
+	'organizations.rolesGroups.list': {
 		riskLevel: 'read',
 		description:
 			'List the groups assigned to a role in the context of an organization. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'organizations.roles.members.list': {
+	'organizations.rolesMembers.list': {
 		riskLevel: 'read',
 		description:
 			'List the members assigned to a role in the context of an organization. Early access. Requires the feature to be enabled on the tenant.',
@@ -3404,11 +3283,11 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update render settings for multiple screens.',
 	},
-	'prompts.screen.rendering.get': {
+	'prompts.screenRendering.get': {
 		riskLevel: 'read',
 		description: 'Get render settings for a screen.',
 	},
-	'prompts.screen.rendering.update': {
+	'prompts.screenRendering.update': {
 		riskLevel: 'write',
 		description: 'Update render settings for a screen.',
 	},
@@ -3495,17 +3374,17 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get risk assessment settings.',
 	},
-	'riskAssessments.settings.newDevice.get': {
-		riskLevel: 'read',
-		description: 'Get new device assessor.',
-	},
-	'riskAssessments.settings.newDevice.update': {
-		riskLevel: 'write',
-		description: 'Update new device assessor.',
-	},
 	'riskAssessments.settings.update': {
 		riskLevel: 'write',
 		description: 'Update risk assessment settings.',
+	},
+	'riskAssessments.settingsNewDevice.get': {
+		riskLevel: 'read',
+		description: 'Get new device assessor.',
+	},
+	'riskAssessments.settingsNewDevice.update': {
+		riskLevel: 'write',
+		description: 'Update new device assessor.',
 	},
 	'roles.create': {
 		riskLevel: 'write',
@@ -3524,7 +3403,7 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Assign groups to a role.',
 	},
-	'roles.groups.delete': {
+	'roles.groups.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove groups from a role.',
@@ -3541,7 +3420,7 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Associate permissions with a role.',
 	},
-	'roles.permissions.delete': {
+	'roles.permissions.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove permissions from a role.',
@@ -3622,7 +3501,7 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get active users count.',
 	},
-	'stats.daily.get': {
+	'stats.daily.list': {
 		riskLevel: 'read',
 		description: 'Get daily stats (GET /stats/daily).',
 	},
@@ -3645,7 +3524,7 @@ export const auth0EndpointMeta = {
 		description: 'Update tenant settings.',
 	},
 	'tickets.emailVerification.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create an email verification ticket.',
 	},
 	'tickets.passwordChange.create': {
@@ -3694,12 +3573,12 @@ export const auth0EndpointMeta = {
 		description:
 			'Get User Attribute Profiles. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplate': {
+	'userAttributeProfiles.templates.get': {
 		riskLevel: 'read',
 		description:
 			'Get User Attribute Profile Template. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplates': {
+	'userAttributeProfiles.templates.list': {
 		riskLevel: 'read',
 		description:
 			'Get User Attribute Profile Templates. Early access. Requires the feature to be enabled on the tenant.',
@@ -3709,15 +3588,15 @@ export const auth0EndpointMeta = {
 		description:
 			'Modify a user attribute profile. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'userBlocks.deleteUserBlocks': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Unblock by identifier.',
-	},
-	'userBlocks.deleteUserBlocksById': {
+	'userBlocks.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Unblock a user (DELETE /user-blocks/{id}).',
+	},
+	'userBlocks.deleteByIdentifier': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Unblock by identifier.',
 	},
 	'userBlocks.get': {
 		riskLevel: 'read',
@@ -3731,17 +3610,16 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Creates an authentication method for a given user.',
 	},
-	'users.authenticationMethods.deleteAuthenticationMethods': {
+	'users.authenticationMethods.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an authentication method by ID.',
+	},
+	'users.authenticationMethods.deleteAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete all authentication methods for the given user.',
 	},
-	'users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId':
-		{
-			riskLevel: 'destructive',
-			irreversible: true,
-			description: 'Delete an authentication method by ID.',
-		},
 	'users.authenticationMethods.get': {
 		riskLevel: 'read',
 		description: 'Get an authentication method by ID.',
@@ -3759,7 +3637,7 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update an authentication method.',
 	},
-	'users.authenticators.delete': {
+	'users.authenticators.deleteAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete All Authenticators.',
@@ -3774,18 +3652,18 @@ export const auth0EndpointMeta = {
 		description:
 			'Delete a consent signing key by key ID. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'users.consentSigningKeys.getUserConsentSigningKeyByKid': {
+	'users.consentSigningKeys.get': {
 		riskLevel: 'read',
 		description:
 			'Get a consent signing key by key ID. Early access. Requires the feature to be enabled on the tenant.',
 	},
-	'users.consentSigningKeys.getUserConsentSigningKeys': {
+	'users.consentSigningKeys.list': {
 		riskLevel: 'read',
 		description:
 			'Get consent signing keys for a user. Early access. Requires the feature to be enabled on the tenant.',
 	},
 	'users.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a User (POST /users).',
 	},
 	'users.delete': {
@@ -3798,7 +3676,7 @@ export const auth0EndpointMeta = {
 		description:
 			'List the permissions assigned to a user directly or through roles or groups.',
 	},
-	'users.effectivePermissions.sources.effectiveRoles.list': {
+	'users.effectivePermissionsSourcesEffectiveRoles.list': {
 		riskLevel: 'read',
 		description:
 			'List the roles which grant the user a given permission (whether directly or through groups).',
@@ -3808,7 +3686,7 @@ export const auth0EndpointMeta = {
 		description:
 			'List the roles for a user with sources: directly assigned or through group membership.',
 	},
-	'users.effectiveRoles.sources.groups.list': {
+	'users.effectiveRolesSourcesGroups.list': {
 		riskLevel: 'read',
 		description: "Get a user's role source groups.",
 	},
@@ -3846,15 +3724,15 @@ export const auth0EndpointMeta = {
 		riskLevel: 'read',
 		description: "Get user's log events.",
 	},
-	'users.multifactor.actions.invalidateRememberBrowser': {
-		riskLevel: 'destructive',
-		description:
-			'Invalidate All Remembered Browsers for Multi-factor Authentication (MFA).',
-	},
 	'users.multifactor.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: "Delete a User's Multi-factor Provider.",
+	},
+	'users.multifactorActions.invalidateRememberBrowser': {
+		riskLevel: 'destructive',
+		description:
+			'Invalidate All Remembered Browsers for Multi-factor Authentication (MFA).',
 	},
 	'users.organizations.list': {
 		riskLevel: 'read',
@@ -3864,7 +3742,7 @@ export const auth0EndpointMeta = {
 		riskLevel: 'write',
 		description: 'Assign Permissions to a User.',
 	},
-	'users.permissions.delete': {
+	'users.permissions.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove Permissions from a User.',
@@ -3892,14 +3770,14 @@ export const auth0EndpointMeta = {
 		description: 'Revokes selected resources from a user.',
 	},
 	'users.riskAssessments.clear': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Clear risk assessment assessors for a specific user.',
 	},
 	'users.roles.create': {
 		riskLevel: 'write',
 		description: 'Assign roles to a user.',
 	},
-	'users.roles.delete': {
+	'users.roles.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove roles from a user.',
@@ -3918,27 +3796,27 @@ export const auth0EndpointMeta = {
 		description: 'Get sessions for user.',
 	},
 	'users.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a User (PATCH /users/{id}).',
 	},
-	'verifiableCredentials.verification.templates.create': {
+	'verifiableCredentials.verificationTemplates.create': {
 		riskLevel: 'write',
 		description: 'Create a verifiable credential template.',
 	},
-	'verifiableCredentials.verification.templates.delete': {
+	'verifiableCredentials.verificationTemplates.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a verifiable credential template by ID.',
 	},
-	'verifiableCredentials.verification.templates.get': {
+	'verifiableCredentials.verificationTemplates.get': {
 		riskLevel: 'read',
 		description: 'Get a verifiable credential template by ID.',
 	},
-	'verifiableCredentials.verification.templates.list': {
+	'verifiableCredentials.verificationTemplates.list': {
 		riskLevel: 'read',
 		description: 'List verifiable credential templates for a tenant.',
 	},
-	'verifiableCredentials.verification.templates.update': {
+	'verifiableCredentials.verificationTemplates.update': {
 		riskLevel: 'write',
 		description: 'Update a verifiable credential template by ID.',
 	},

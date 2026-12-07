@@ -2,6 +2,7 @@ import type { Auth0Context } from './index';
 import {
 	auth0WebhookSchemas,
 	auth0Webhooks,
+	matchAuth0TenantWebhook,
 	matchAuth0Webhook,
 } from './webhooks';
 
@@ -57,6 +58,22 @@ it.each(eventFixtures)(
 );
 
 const log = { log_id: 'example-log', date: '2026-01-01T00:00:00Z', type: 's' };
+it('uses the CloudEvents stream ID for routing and leaves log routing to the delivery URL', () => {
+	expect(
+		matchAuth0TenantWebhook({
+			headers,
+			body: {
+				...cloudEvent,
+				type: 'group.created',
+				a0stream: 'est_0000000000000000000000',
+			},
+		}),
+	).toEqual({
+		linkType: 'event_stream_id',
+		externalId: 'est_0000000000000000000000',
+	});
+	expect(matchAuth0TenantWebhook({ headers, body: [log] })).toBeNull();
+});
 it.each([
 	log,
 	[log],

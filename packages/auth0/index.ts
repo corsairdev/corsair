@@ -12,11 +12,7 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { Auth0AuthOptions } from './auth';
-import {
-	auth0AccountFields,
-	checkAuth0StoredPairing,
-	resolveAuth0Target,
-} from './auth';
+import { auth0AccountFields, createAuth0TokenResolver } from './auth';
 import { tryGetStoredKey } from './client';
 import {
 	auth0EndpointSchemas,
@@ -32,12 +28,13 @@ import { Auth0Schema } from './schema';
 import {
 	auth0WebhookSchemas,
 	auth0Webhooks,
+	matchAuth0TenantWebhook,
 	matchAuth0Webhook,
 } from './webhooks';
 
 export type Auth0PluginOptions = Auth0AuthOptions & {
 	authType?: PickAuth<'api_key'>;
-	/** Management API access token issued for this tenant. */
+	/** Existing Management API token. Set clientId and clientSecret to exchange machine-to-machine credentials automatically. */
 	key?: string;
 	/**
 	 * The signing secret of the webhook endpoint. Left out, the plugin reads
@@ -115,6 +112,7 @@ export function auth0<const T extends Auth0PluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	const resolveToken = createAuth0TokenResolver();
 	return {
 		id: 'auth0',
 		schema: Auth0Schema,
@@ -128,6 +126,7 @@ export function auth0<const T extends Auth0PluginOptions>(
 		endpointMeta: auth0EndpointMeta,
 		endpointSchemas: auth0EndpointSchemas,
 		pluginWebhookMatcher: matchAuth0Webhook,
+		pluginTenantWebhookMatcher: matchAuth0TenantWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -152,20 +151,7 @@ export function auth0<const T extends Auth0PluginOptions>(
 				}
 				return secret;
 			}
-			if (options.key) {
-				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
-				await resolveAuth0Target({ key: options.key, options, keys: ctx.keys });
-				return options.key;
-			}
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('auth0', 'api_key');
-			// A stored key belongs to the stored site: a site option pointing
-			// elsewhere would hand it to another host, so that needs its own key.
-			await checkAuth0StoredPairing(options, ctx.keys);
-			await resolveAuth0Target({ key: storedKey, options, keys: ctx.keys });
-			return storedKey;
+			return resolveToken(ctx.tenantId, options, ctx.keys);
 		},
 	} satisfies InternalAuth0Plugin;
 }

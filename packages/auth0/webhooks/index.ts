@@ -364,3 +364,19 @@ export function matchAuth0Webhook(request: RawWebhookRequest): boolean {
 			webhookHandlers.some((hook) => hook.match(request)),
 	);
 }
+
+export function matchAuth0TenantWebhook(request: RawWebhookRequest) {
+	const body = decode(request.body);
+	if (
+		typeof body !== 'object' ||
+		body === null ||
+		!('source' in body) ||
+		typeof body.source !== 'string' ||
+		!body.source.startsWith('urn:auth0:') ||
+		!('a0stream' in body) ||
+		typeof body.a0stream !== 'string' ||
+		!body.a0stream
+	)
+		return null;
+	return { linkType: 'event_stream_id', externalId: body.a0stream };
+}

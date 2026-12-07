@@ -9,7 +9,7 @@ import type { Auth0AuthOptions, Auth0StoredKeys } from './auth';
 import { resolveAuth0Target } from './auth';
 
 /**
- * Auth0's HTTP API (https://auth0.com/docs/oas/management/v2/management-api-oas.json). Every management request sends an Auth0 Management API access token using Bearer authentication. The API base and the
+ * Auth0's HTTP API (https://auth0.com/docs/oas/management/v2/management-api-oas.json). Auth0 authenticates requests with a Bearer token scoped to its Management API. The API base and the
  * credential headers come from `resolveAuth0Target` (auth.ts).
  */
 
@@ -309,6 +309,8 @@ export function auth0ErrorMessage(
 			: {};
 	let reason =
 		textOf(fields.message) ??
+		textOf(fields.error_description) ??
+		textOf(fields.title) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??

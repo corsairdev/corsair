@@ -6,7 +6,7 @@ description: "Manage Auth0 users, applications, organizations, connections, role
 
 Use **Auth0** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Use a Management API access token issued for the tenant and configure its HTTPS origin as instanceUrl. Issue a token with the scopes required for the routes you call. Early access routes require the matching feature on the tenant. List endpoints expose the vendor's pagination parameters and return its original pagination fields. The SSE subscription route is excluded because Corsair endpoints return a single response. Rules and Hooks reached end of life in November 2026 and are excluded. To receive Event Stream webhooks, configure Bearer Token authorization in Auth0 and save the same token as webhookSecret or as the account webhook signature. For custom log streams, set the Authorization Token to Bearer followed by the same token. The logs.received webhook accepts a single record, a JSON array or JSON Lines.
+Configure the HTTPS origin of your Auth0 tenant and a machine-to-machine application's client ID and secret. Authorize the application for the Management API with the scopes each operation requires, such as read:users for users.list. Corsair caches each access token by tenant and renews it before its configured expiry. Auth0's default token lifetime is 24 hours. A scoped Management API token also works. Early access routes require the matching feature on the tenant. List endpoints expose the vendor's pagination parameters and return its original pagination fields. The SSE subscription route is excluded because Corsair endpoints return a single response. Rules and Hooks reached end of life in November 2026 and are excluded. To receive Event Stream webhooks, configure Bearer Token authorization in Auth0 and save the same token as webhookSecret or as the account webhook signature. For custom log streams, set the Authorization Token to Bearer followed by the same token. The logs.received webhook accepts a single record, a JSON array or JSON Lines. On a shared Corsair endpoint, associate the Event Stream ID with the account as event_stream_id. Give each custom log stream a tenant-specific delivery URL.
 
 **What you get:**
 
@@ -109,7 +109,7 @@ await tenant.auth0.api.users.list({ page: 0, per_page: 10 });
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.auth0.api.roles.create({ name: 'test-role' });
+await tenant.auth0.api.roles.create({ name: 'Support Agent', description: 'Read customer accounts and respond to support requests.' });
 ```
 
 

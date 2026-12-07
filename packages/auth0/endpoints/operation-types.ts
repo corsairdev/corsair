@@ -21,20 +21,20 @@ export const AUTH0_OPERATION_IDS = [
 	'actions.executions.get',
 	'actions.get',
 	'actions.list',
+	'actions.moduleActions.list',
 	'actions.modules.create',
 	'actions.modules.delete',
 	'actions.modules.get',
-	'actions.modules.getActionModuleActions',
-	'actions.modules.getActionModules',
+	'actions.modules.list',
 	'actions.modules.rollback',
 	'actions.modules.update',
-	'actions.modules.versions.create',
-	'actions.modules.versions.get',
-	'actions.modules.versions.list',
+	'actions.modulesVersions.create',
+	'actions.modulesVersions.get',
+	'actions.modulesVersions.list',
 	'actions.test',
-	'actions.triggers.bindings.list',
-	'actions.triggers.bindings.update',
 	'actions.triggers.get',
+	'actions.triggersBindings.list',
+	'actions.triggersBindings.update',
 	'actions.update',
 	'actions.versions.deploy',
 	'actions.versions.get',
@@ -44,8 +44,8 @@ export const AUTH0_OPERATION_IDS = [
 	'agents.get',
 	'agents.list',
 	'agents.update',
-	'anomaly.blocks.ips.delete',
-	'anomaly.blocks.ips.get',
+	'anomaly.blocksIps.delete',
+	'anomaly.blocksIps.get',
 	'attackProtection.botDetection.get',
 	'attackProtection.botDetection.update',
 	'attackProtection.breachedPasswordDetection.get',
@@ -59,27 +59,27 @@ export const AUTH0_OPERATION_IDS = [
 	'attackProtection.suspiciousIpThrottling.get',
 	'attackProtection.suspiciousIpThrottling.update',
 	'branding.list',
-	'branding.phone.providers.create',
-	'branding.phone.providers.delete',
-	'branding.phone.providers.getBrandingPhoneProviders',
-	'branding.phone.providers.getPhoneProvider',
-	'branding.phone.providers.try',
-	'branding.phone.providers.update',
-	'branding.phone.templates.create',
-	'branding.phone.templates.delete',
-	'branding.phone.templates.getPhoneTemplate',
-	'branding.phone.templates.getPhoneTemplates',
-	'branding.phone.templates.reset.update',
-	'branding.phone.templates.try',
-	'branding.phone.templates.update',
-	'branding.templates.universalLogin.delete',
-	'branding.templates.universalLogin.get',
-	'branding.templates.universalLogin.replace',
+	'branding.phoneProviders.create',
+	'branding.phoneProviders.delete',
+	'branding.phoneProviders.get',
+	'branding.phoneProviders.list',
+	'branding.phoneProviders.try',
+	'branding.phoneProviders.update',
+	'branding.phoneTemplates.create',
+	'branding.phoneTemplates.delete',
+	'branding.phoneTemplates.get',
+	'branding.phoneTemplates.list',
+	'branding.phoneTemplates.reset',
+	'branding.phoneTemplates.try',
+	'branding.phoneTemplates.update',
+	'branding.templatesUniversalLogin.delete',
+	'branding.templatesUniversalLogin.get',
+	'branding.templatesUniversalLogin.replace',
 	'branding.themes.create',
-	'branding.themes.default.get',
 	'branding.themes.delete',
 	'branding.themes.get',
 	'branding.themes.update',
+	'branding.themesDefault.get',
 	'branding.update',
 	'clientGrants.create',
 	'clientGrants.delete',
@@ -93,14 +93,14 @@ export const AUTH0_OPERATION_IDS = [
 	'clientProfiles.get',
 	'clientProfiles.list',
 	'clientProfiles.update',
-	'clients.cimd.preview.create',
-	'clients.cimd.register.create',
+	'clients.cimd.preview',
+	'clients.cimdRegister.create',
 	'clients.connections.list',
 	'clients.create',
 	'clients.credentials.create',
 	'clients.credentials.delete',
-	'clients.credentials.getCredentials',
-	'clients.credentials.getCredentialsByCredentialId',
+	'clients.credentials.get',
+	'clients.credentials.list',
 	'clients.credentials.update',
 	'clients.delete',
 	'clients.get',
@@ -112,23 +112,23 @@ export const AUTH0_OPERATION_IDS = [
 	'connectionProfiles.delete',
 	'connectionProfiles.get',
 	'connectionProfiles.list',
-	'connectionProfiles.templates.getConnectionProfileTemplate',
-	'connectionProfiles.templates.getConnectionProfileTemplates',
+	'connectionProfiles.templates.get',
+	'connectionProfiles.templates.list',
 	'connectionProfiles.update',
 	'connections.clients.list',
 	'connections.clients.update',
 	'connections.create',
 	'connections.delete',
 	'connections.directoryProvisioning.create',
-	'connections.directoryProvisioning.defaultMapping.get',
 	'connections.directoryProvisioning.delete',
 	'connections.directoryProvisioning.get',
-	'connections.directoryProvisioning.synchronizations.create',
-	'connections.directoryProvisioning.synchronizedGroups.create',
-	'connections.directoryProvisioning.synchronizedGroups.delete',
-	'connections.directoryProvisioning.synchronizedGroups.list',
-	'connections.directoryProvisioning.synchronizedGroups.replace',
 	'connections.directoryProvisioning.update',
+	'connections.directoryProvisioningDefaultMapping.get',
+	'connections.directoryProvisioningSynchronizations.create',
+	'connections.directoryProvisioningSynchronizedGroups.create',
+	'connections.directoryProvisioningSynchronizedGroups.deleteMany',
+	'connections.directoryProvisioningSynchronizedGroups.list',
+	'connections.directoryProvisioningSynchronizedGroups.replace',
 	'connections.get',
 	'connections.getStatus',
 	'connections.keys.create',
@@ -136,13 +136,13 @@ export const AUTH0_OPERATION_IDS = [
 	'connections.keys.rotate',
 	'connections.list',
 	'connections.scimConfiguration.create',
-	'connections.scimConfiguration.defaultMapping.get',
 	'connections.scimConfiguration.delete',
 	'connections.scimConfiguration.get',
-	'connections.scimConfiguration.tokens.create',
-	'connections.scimConfiguration.tokens.delete',
-	'connections.scimConfiguration.tokens.get',
 	'connections.scimConfiguration.update',
+	'connections.scimConfigurationDefaultMapping.get',
+	'connections.scimConfigurationTokens.create',
+	'connections.scimConfigurationTokens.delete',
+	'connections.scimConfigurationTokens.get',
 	'connections.update',
 	'connections.users.delete',
 	'connectionsDirectoryProvisionings.list',
@@ -173,8 +173,8 @@ export const AUTH0_OPERATION_IDS = [
 	'eventStreams.deliveries.list',
 	'eventStreams.get',
 	'eventStreams.list',
-	'eventStreams.postRedeliver',
-	'eventStreams.postRedeliverByEventId',
+	'eventStreams.redeliver',
+	'eventStreams.redeliverFailed',
 	'eventStreams.test',
 	'eventStreams.update',
 	'experimentation.experiments.advanceRamp',
@@ -189,11 +189,11 @@ export const AUTH0_OPERATION_IDS = [
 	'experimentation.featureFlags.get',
 	'experimentation.featureFlags.list',
 	'experimentation.featureFlags.update',
-	'experimentation.featureFlags.variations.create',
-	'experimentation.featureFlags.variations.delete',
-	'experimentation.featureFlags.variations.get',
-	'experimentation.featureFlags.variations.list',
-	'experimentation.featureFlags.variations.update',
+	'experimentation.featureFlagsVariations.create',
+	'experimentation.featureFlagsVariations.delete',
+	'experimentation.featureFlagsVariations.get',
+	'experimentation.featureFlagsVariations.list',
+	'experimentation.featureFlagsVariations.update',
 	'experimentation.segments.create',
 	'experimentation.segments.delete',
 	'experimentation.segments.get',
@@ -207,64 +207,64 @@ export const AUTH0_OPERATION_IDS = [
 	'flows.get',
 	'flows.list',
 	'flows.update',
-	'flows.vault.connections.create',
-	'flows.vault.connections.delete',
-	'flows.vault.connections.get',
-	'flows.vault.connections.list',
-	'flows.vault.connections.update',
+	'flows.vaultConnections.create',
+	'flows.vaultConnections.delete',
+	'flows.vaultConnections.get',
+	'flows.vaultConnections.list',
+	'flows.vaultConnections.update',
 	'forms.create',
 	'forms.delete',
 	'forms.get',
 	'forms.list',
 	'forms.update',
-	'grants.deleteGrantsById',
-	'grants.deleteGrantsByUserId',
+	'grants.delete',
+	'grants.deleteByUser',
 	'grants.list',
 	'groups.delete',
 	'groups.get',
 	'groups.list',
 	'groups.members.list',
 	'groups.roles.create',
-	'groups.roles.delete',
+	'groups.roles.deleteMany',
 	'groups.roles.list',
+	'guardian.enrollments.createTicket',
 	'guardian.enrollments.delete',
 	'guardian.enrollments.get',
-	'guardian.enrollments.ticket.create',
-	'guardian.factors.duo.settings.get',
-	'guardian.factors.duo.settings.replace',
-	'guardian.factors.duo.settings.update',
-	'guardian.factors.email.settings.get',
-	'guardian.factors.email.settings.replace',
 	'guardian.factors.get',
-	'guardian.factors.phone.messageTypes.get',
-	'guardian.factors.phone.messageTypes.replace',
-	'guardian.factors.phone.providers.twilio.get',
-	'guardian.factors.phone.providers.twilio.replace',
-	'guardian.factors.phone.selectedProvider.get',
-	'guardian.factors.phone.selectedProvider.replace',
-	'guardian.factors.phone.settings.get',
-	'guardian.factors.phone.settings.replace',
-	'guardian.factors.phone.templates.get',
-	'guardian.factors.phone.templates.replace',
-	'guardian.factors.pushNotification.providers.apns.get',
-	'guardian.factors.pushNotification.providers.apns.replace',
-	'guardian.factors.pushNotification.providers.apns.update',
-	'guardian.factors.pushNotification.providers.fcm.replace',
-	'guardian.factors.pushNotification.providers.fcm.update',
-	'guardian.factors.pushNotification.providers.fcmv1.replace',
-	'guardian.factors.pushNotification.providers.fcmv1.update',
-	'guardian.factors.pushNotification.providers.sns.get',
-	'guardian.factors.pushNotification.providers.sns.replace',
-	'guardian.factors.pushNotification.providers.sns.update',
-	'guardian.factors.pushNotification.selectedProvider.get',
-	'guardian.factors.pushNotification.selectedProvider.replace',
 	'guardian.factors.replace',
-	'guardian.factors.sms.providers.twilio.get',
-	'guardian.factors.sms.providers.twilio.replace',
-	'guardian.factors.sms.selectedProvider.get',
-	'guardian.factors.sms.selectedProvider.replace',
-	'guardian.factors.sms.templates.get',
-	'guardian.factors.sms.templates.replace',
+	'guardian.factorsDuoSettings.get',
+	'guardian.factorsDuoSettings.replace',
+	'guardian.factorsDuoSettings.update',
+	'guardian.factorsEmailSettings.get',
+	'guardian.factorsEmailSettings.replace',
+	'guardian.factorsPhoneMessageTypes.get',
+	'guardian.factorsPhoneMessageTypes.replace',
+	'guardian.factorsPhoneProvidersTwilio.get',
+	'guardian.factorsPhoneProvidersTwilio.replace',
+	'guardian.factorsPhoneSelectedProvider.get',
+	'guardian.factorsPhoneSelectedProvider.replace',
+	'guardian.factorsPhoneSettings.get',
+	'guardian.factorsPhoneSettings.replace',
+	'guardian.factorsPhoneTemplates.get',
+	'guardian.factorsPhoneTemplates.replace',
+	'guardian.factorsPushNotificationProvidersApns.get',
+	'guardian.factorsPushNotificationProvidersApns.replace',
+	'guardian.factorsPushNotificationProvidersApns.update',
+	'guardian.factorsPushNotificationProvidersFcm.replace',
+	'guardian.factorsPushNotificationProvidersFcm.update',
+	'guardian.factorsPushNotificationProvidersFcmv1.replace',
+	'guardian.factorsPushNotificationProvidersFcmv1.update',
+	'guardian.factorsPushNotificationProvidersSns.get',
+	'guardian.factorsPushNotificationProvidersSns.replace',
+	'guardian.factorsPushNotificationProvidersSns.update',
+	'guardian.factorsPushNotificationSelectedProvider.get',
+	'guardian.factorsPushNotificationSelectedProvider.replace',
+	'guardian.factorsSmsProvidersTwilio.get',
+	'guardian.factorsSmsProvidersTwilio.replace',
+	'guardian.factorsSmsSelectedProvider.get',
+	'guardian.factorsSmsSelectedProvider.replace',
+	'guardian.factorsSmsTemplates.get',
+	'guardian.factorsSmsTemplates.replace',
 	'guardian.policies.get',
 	'guardian.policies.replace',
 	'guardian.settings.get',
@@ -277,20 +277,20 @@ export const AUTH0_OPERATION_IDS = [
 	'keys.customSigning.delete',
 	'keys.customSigning.get',
 	'keys.customSigning.replace',
+	'keys.encryption.create',
+	'keys.encryption.createWrappingKey',
 	'keys.encryption.delete',
 	'keys.encryption.get',
+	'keys.encryption.import',
 	'keys.encryption.list',
-	'keys.encryption.postEncryption',
-	'keys.encryption.postEncryptionKey',
-	'keys.encryption.rekey.create',
-	'keys.encryption.wrappingKey.create',
+	'keys.encryption.rekey',
 	'keys.networkAcls.create',
 	'keys.networkAcls.delete',
-	'keys.networkAcls.getAllKeysNetworkAcls',
-	'keys.networkAcls.getKeysNetworkAcls',
-	'keys.signing.getSigningKey',
-	'keys.signing.getSigningKeys',
-	'keys.signing.revoke.replace',
+	'keys.networkAcls.get',
+	'keys.networkAcls.list',
+	'keys.signing.get',
+	'keys.signing.list',
+	'keys.signing.revoke',
 	'keys.signing.rotate',
 	'logStreams.create',
 	'logStreams.delete',
@@ -309,7 +309,7 @@ export const AUTH0_OPERATION_IDS = [
 	'organizations.clientGrants.delete',
 	'organizations.clientGrants.list',
 	'organizations.clients.create',
-	'organizations.clients.delete',
+	'organizations.clients.deleteMany',
 	'organizations.clients.get',
 	'organizations.clients.list',
 	'organizations.clients.update',
@@ -324,8 +324,8 @@ export const AUTH0_OPERATION_IDS = [
 	'organizations.discoveryDomains.delete',
 	'organizations.discoveryDomains.get',
 	'organizations.discoveryDomains.list',
-	'organizations.discoveryDomains.name.get',
 	'organizations.discoveryDomains.update',
+	'organizations.discoveryDomainsName.get',
 	'organizations.enabledConnections.create',
 	'organizations.enabledConnections.delete',
 	'organizations.enabledConnections.get',
@@ -333,25 +333,25 @@ export const AUTH0_OPERATION_IDS = [
 	'organizations.enabledConnections.update',
 	'organizations.get',
 	'organizations.groups.list',
-	'organizations.groups.roles.create',
-	'organizations.groups.roles.delete',
-	'organizations.groups.roles.list',
+	'organizations.groupsRoles.create',
+	'organizations.groupsRoles.deleteMany',
+	'organizations.groupsRoles.list',
 	'organizations.invitations.create',
 	'organizations.invitations.delete',
 	'organizations.invitations.get',
 	'organizations.invitations.list',
 	'organizations.list',
 	'organizations.members.create',
-	'organizations.members.delete',
-	'organizations.members.effectiveRoles.list',
-	'organizations.members.effectiveRoles.sources.groups.list',
+	'organizations.members.deleteMany',
 	'organizations.members.list',
-	'organizations.members.roles.create',
-	'organizations.members.roles.delete',
-	'organizations.members.roles.list',
+	'organizations.membersEffectiveRoles.list',
+	'organizations.membersEffectiveRolesSourcesGroups.list',
+	'organizations.membersRoles.create',
+	'organizations.membersRoles.deleteMany',
+	'organizations.membersRoles.list',
 	'organizations.name.get',
-	'organizations.roles.groups.list',
-	'organizations.roles.members.list',
+	'organizations.rolesGroups.list',
+	'organizations.rolesMembers.list',
 	'organizations.search',
 	'organizations.update',
 	'portals.create',
@@ -366,8 +366,8 @@ export const AUTH0_OPERATION_IDS = [
 	'prompts.partials.replace',
 	'prompts.rendering.list',
 	'prompts.rendering.update',
-	'prompts.screen.rendering.get',
-	'prompts.screen.rendering.update',
+	'prompts.screenRendering.get',
+	'prompts.screenRendering.update',
 	'prompts.update',
 	'rateLimitPolicies.create',
 	'rateLimitPolicies.delete',
@@ -386,18 +386,18 @@ export const AUTH0_OPERATION_IDS = [
 	'resourceServers.search',
 	'resourceServers.update',
 	'riskAssessments.settings.get',
-	'riskAssessments.settings.newDevice.get',
-	'riskAssessments.settings.newDevice.update',
 	'riskAssessments.settings.update',
+	'riskAssessments.settingsNewDevice.get',
+	'riskAssessments.settingsNewDevice.update',
 	'roles.create',
 	'roles.delete',
 	'roles.get',
 	'roles.groups.create',
-	'roles.groups.delete',
+	'roles.groups.deleteMany',
 	'roles.groups.list',
 	'roles.list',
 	'roles.permissions.create',
-	'roles.permissions.delete',
+	'roles.permissions.deleteMany',
 	'roles.permissions.list',
 	'roles.update',
 	'roles.users.create',
@@ -416,7 +416,7 @@ export const AUTH0_OPERATION_IDS = [
 	'sessions.revoke',
 	'sessions.update',
 	'stats.activeUsers.get',
-	'stats.daily.get',
+	'stats.daily.list',
 	'supplementalSignals.list',
 	'supplementalSignals.update',
 	'tenants.getSettings',
@@ -432,31 +432,31 @@ export const AUTH0_OPERATION_IDS = [
 	'userAttributeProfiles.delete',
 	'userAttributeProfiles.get',
 	'userAttributeProfiles.list',
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplate',
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplates',
+	'userAttributeProfiles.templates.get',
+	'userAttributeProfiles.templates.list',
 	'userAttributeProfiles.update',
-	'userBlocks.deleteUserBlocks',
-	'userBlocks.deleteUserBlocksById',
+	'userBlocks.delete',
+	'userBlocks.deleteByIdentifier',
 	'userBlocks.get',
 	'userBlocks.list',
 	'users.authenticationMethods.create',
-	'users.authenticationMethods.deleteAuthenticationMethods',
-	'users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId',
+	'users.authenticationMethods.delete',
+	'users.authenticationMethods.deleteAll',
 	'users.authenticationMethods.get',
 	'users.authenticationMethods.list',
 	'users.authenticationMethods.replace',
 	'users.authenticationMethods.update',
-	'users.authenticators.delete',
+	'users.authenticators.deleteAll',
 	'users.connectedAccounts.list',
 	'users.consentSigningKeys.delete',
-	'users.consentSigningKeys.getUserConsentSigningKeyByKid',
-	'users.consentSigningKeys.getUserConsentSigningKeys',
+	'users.consentSigningKeys.get',
+	'users.consentSigningKeys.list',
 	'users.create',
 	'users.delete',
 	'users.effectivePermissions.list',
-	'users.effectivePermissions.sources.effectiveRoles.list',
+	'users.effectivePermissionsSourcesEffectiveRoles.list',
 	'users.effectiveRoles.list',
-	'users.effectiveRoles.sources.groups.list',
+	'users.effectiveRolesSourcesGroups.list',
 	'users.enrollments.get',
 	'users.findByEmail',
 	'users.get',
@@ -465,11 +465,11 @@ export const AUTH0_OPERATION_IDS = [
 	'users.identities.delete',
 	'users.list',
 	'users.logs.list',
-	'users.multifactor.actions.invalidateRememberBrowser',
 	'users.multifactor.delete',
+	'users.multifactorActions.invalidateRememberBrowser',
 	'users.organizations.list',
 	'users.permissions.create',
-	'users.permissions.delete',
+	'users.permissions.deleteMany',
 	'users.permissions.list',
 	'users.recoveryCodeRegeneration.create',
 	'users.refreshTokens.delete',
@@ -477,16 +477,16 @@ export const AUTH0_OPERATION_IDS = [
 	'users.revokeAccess',
 	'users.riskAssessments.clear',
 	'users.roles.create',
-	'users.roles.delete',
+	'users.roles.deleteMany',
 	'users.roles.list',
 	'users.sessions.delete',
 	'users.sessions.list',
 	'users.update',
-	'verifiableCredentials.verification.templates.create',
-	'verifiableCredentials.verification.templates.delete',
-	'verifiableCredentials.verification.templates.get',
-	'verifiableCredentials.verification.templates.list',
-	'verifiableCredentials.verification.templates.update',
+	'verifiableCredentials.verificationTemplates.create',
+	'verifiableCredentials.verificationTemplates.delete',
+	'verifiableCredentials.verificationTemplates.get',
+	'verifiableCredentials.verificationTemplates.list',
+	'verifiableCredentials.verificationTemplates.update',
 	'workloadIdentityIssuers.create',
 	'workloadIdentityIssuers.delete',
 	'workloadIdentityIssuers.get',
@@ -21469,6 +21469,14 @@ export type Auth0OperationInputs = {
 		/** Optional. When true, return only installed actions. When false, return only custom actions. Returns all actions by default. */
 		installed?: boolean;
 	};
+	'actions.moduleActions.list': {
+		/** The unique ID of the module. */
+		id: string;
+		/** Page index of the results to return. First page is 0. */
+		page?: number;
+		/** Number of results per page. */
+		per_page?: number;
+	};
 	'actions.modules.create': {
 		/** The name of the action module. */
 		name: string;
@@ -21491,15 +21499,7 @@ export type Auth0OperationInputs = {
 		/** The ID of the action module to retrieve. */
 		id: string;
 	};
-	'actions.modules.getActionModuleActions': {
-		/** The unique ID of the module. */
-		id: string;
-		/** Page index of the results to return. First page is 0. */
-		page?: number;
-		/** Number of results per page. */
-		per_page?: number;
-	};
-	'actions.modules.getActionModules': {
+	'actions.modules.list': {
 		/** Page index of the results to return. First page is 0. */
 		page?: number;
 		/** Number of results per page. Paging is disabled if parameter not sent. */
@@ -21521,17 +21521,17 @@ export type Auth0OperationInputs = {
 		/** The npm dependencies of the action module. */
 		dependencies?: Array<Auth0ActionModuleDependencyRequestInput>;
 	};
-	'actions.modules.versions.create': {
+	'actions.modulesVersions.create': {
 		/** The ID of the action module to create a version for. */
 		id: string;
 	};
-	'actions.modules.versions.get': {
+	'actions.modulesVersions.get': {
 		/** The unique ID of the module. */
 		id: string;
 		/** The unique ID of the module version to retrieve. */
 		versionId: string;
 	};
-	'actions.modules.versions.list': {
+	'actions.modulesVersions.list': {
 		/** The unique ID of the module. */
 		id: string;
 		/** Use this field to request a specific page of the list results. */
@@ -21544,7 +21544,8 @@ export type Auth0OperationInputs = {
 		id: string;
 		payload: Auth0TestActionPayloadInput;
 	};
-	'actions.triggers.bindings.list': {
+	'actions.triggers.get': Record<string, never>;
+	'actions.triggersBindings.list': {
 		/** An actions extensibility point. */
 		triggerId: Auth0ActionTriggerTypeEnumInput;
 		/** Use this field to request a specific page of the list results. */
@@ -21552,13 +21553,12 @@ export type Auth0OperationInputs = {
 		/** The maximum number of results to be returned in a single request. 20 by default */
 		per_page?: number;
 	};
-	'actions.triggers.bindings.update': {
+	'actions.triggersBindings.update': {
 		/** An actions extensibility point. */
 		triggerId: Auth0ActionTriggerTypeEnumInput;
 		/** The actions that will be bound to this trigger. The order in which they are included will be the order in which they are executed. */
 		bindings?: Array<Auth0UpdateActionBindingItemInput>;
 	};
-	'actions.triggers.get': Record<string, never>;
 	'actions.update': {
 		/** The id of the action to update. */
 		id: string;
@@ -21630,11 +21630,11 @@ export type Auth0OperationInputs = {
 		/** Arbitrary key-value metadata for the agent. Pass null to clear all metadata. */
 		metadata?: Record<string, Auth0JsonValue> | null;
 	};
-	'anomaly.blocks.ips.delete': {
+	'anomaly.blocksIps.delete': {
 		/** IP address to unblock. */
 		id: Auth0AnomalyIPFormatInput;
 	};
-	'anomaly.blocks.ips.get': {
+	'anomaly.blocksIps.get': {
 		/** IP address to check. */
 		id: Auth0AnomalyIPFormatInput;
 	};
@@ -21696,30 +21696,30 @@ export type Auth0OperationInputs = {
 		stage?: Auth0SuspiciousIPThrottlingStageInput;
 	};
 	'branding.list': Record<string, never>;
-	'branding.phone.providers.create': {
+	'branding.phoneProviders.create': {
 		name: Auth0PhoneProviderNameEnumInput;
 		/** Whether the provider is enabled (false) or disabled (true). */
 		disabled?: boolean;
 		configuration?: Auth0PhoneProviderConfigurationInput;
 		credentials: Auth0PhoneProviderCredentialsInput;
 	};
-	'branding.phone.providers.delete': {
+	'branding.phoneProviders.delete': {
 		id: string;
 	};
-	'branding.phone.providers.getBrandingPhoneProviders': {
+	'branding.phoneProviders.get': {
+		id: string;
+	};
+	'branding.phoneProviders.list': {
 		/** Whether the provider is enabled (false) or disabled (true). */
 		disabled?: boolean;
 	};
-	'branding.phone.providers.getPhoneProvider': {
-		id: string;
-	};
-	'branding.phone.providers.try': {
+	'branding.phoneProviders.try': {
 		id: string;
 		/** The recipient phone number to receive a given notification. */
 		to: string;
 		delivery_method?: Auth0PhoneProviderDeliveryMethodEnumInput;
 	};
-	'branding.phone.providers.update': {
+	'branding.phoneProviders.update': {
 		id: string;
 		name?: Auth0PhoneProviderNameEnumInput;
 		/** Whether the provider is enabled (false) or disabled (true). */
@@ -21727,26 +21727,26 @@ export type Auth0OperationInputs = {
 		credentials?: Auth0PhoneProviderCredentialsInput;
 		configuration?: Auth0PhoneProviderConfigurationInput;
 	};
-	'branding.phone.templates.create': {
+	'branding.phoneTemplates.create': {
 		type?: Auth0PhoneTemplateNotificationTypeEnumInput;
 		/** Whether the template is enabled (false) or disabled (true). */
 		disabled?: boolean;
 		content?: Auth0PhoneTemplateContentInput;
 	};
-	'branding.phone.templates.delete': {
+	'branding.phoneTemplates.delete': {
 		id: string;
 	};
-	'branding.phone.templates.getPhoneTemplate': {
+	'branding.phoneTemplates.get': {
 		id: string;
 	};
-	'branding.phone.templates.getPhoneTemplates': {
+	'branding.phoneTemplates.list': {
 		/** Whether the template is enabled (false) or disabled (true). */
 		disabled?: boolean;
 	};
-	'branding.phone.templates.reset.update': {
+	'branding.phoneTemplates.reset': {
 		id: string;
 	};
-	'branding.phone.templates.try': {
+	'branding.phoneTemplates.try': {
 		id: string;
 		/** Custom domain to be used for this request */
 		customDomain?: string;
@@ -21755,15 +21755,15 @@ export type Auth0OperationInputs = {
 		/** Medium to use to send the notification */
 		delivery_method?: Auth0PhoneProviderDeliveryMethodEnumInput;
 	};
-	'branding.phone.templates.update': {
+	'branding.phoneTemplates.update': {
 		id: string;
 		content?: Auth0PartialPhoneTemplateContentInput;
 		/** Whether the template is enabled (false) or disabled (true). */
 		disabled?: boolean;
 	};
-	'branding.templates.universalLogin.delete': Record<string, never>;
-	'branding.templates.universalLogin.get': Record<string, never>;
-	'branding.templates.universalLogin.replace': {
+	'branding.templatesUniversalLogin.delete': Record<string, never>;
+	'branding.templatesUniversalLogin.get': Record<string, never>;
+	'branding.templatesUniversalLogin.replace': {
 		body: Auth0UpdateUniversalLoginTemplateRequestContentInput;
 	};
 	'branding.themes.create': {
@@ -21776,7 +21776,6 @@ export type Auth0OperationInputs = {
 		page_background: Auth0BrandingThemePageBackgroundInput;
 		widget: Auth0BrandingThemeWidgetInput;
 	};
-	'branding.themes.default.get': Record<string, never>;
 	'branding.themes.delete': {
 		/** The ID of the theme */
 		themeId: string;
@@ -21797,6 +21796,7 @@ export type Auth0OperationInputs = {
 		page_background: Auth0BrandingThemePageBackgroundInput;
 		widget: Auth0BrandingThemeWidgetInput;
 	};
+	'branding.themesDefault.get': Record<string, never>;
 	'branding.update': {
 		colors?: Auth0UpdateBrandingColorsInput;
 		/** URL for the favicon. Must use HTTPS. */
@@ -21923,11 +21923,11 @@ export type Auth0OperationInputs = {
 		client_configuration?: Auth0ClientProfileClientConfigurationInput;
 		apply_policy?: Auth0ClientProfileApplyPolicyInput;
 	};
-	'clients.cimd.preview.create': {
+	'clients.cimd.preview': {
 		/** URL to the Client ID Metadata Document */
 		external_client_id: string;
 	};
-	'clients.cimd.register.create': {
+	'clients.cimdRegister.create': {
 		/** URL to the Client ID Metadata Document. Acts as the unique identifier for upsert operations. */
 		external_client_id: string;
 	};
@@ -22064,15 +22064,15 @@ export type Auth0OperationInputs = {
 		/** ID of the credential to delete. */
 		credential_id: string;
 	};
-	'clients.credentials.getCredentials': {
-		/** ID of the client. */
-		client_id: string;
-	};
-	'clients.credentials.getCredentialsByCredentialId': {
+	'clients.credentials.get': {
 		/** ID of the client. */
 		client_id: string;
 		/** ID of the credential. */
 		credential_id: string;
+	};
+	'clients.credentials.list': {
+		/** ID of the client. */
+		client_id: string;
 	};
 	'clients.credentials.update': {
 		/** ID of the client. */
@@ -22267,14 +22267,11 @@ export type Auth0OperationInputs = {
 		/** Number of results per page. Defaults to 5. */
 		take?: number;
 	};
-	'connectionProfiles.templates.getConnectionProfileTemplate': {
+	'connectionProfiles.templates.get': {
 		/** ID of the connection-profile-template to retrieve. */
 		id: string;
 	};
-	'connectionProfiles.templates.getConnectionProfileTemplates': Record<
-		string,
-		never
-	>;
+	'connectionProfiles.templates.list': Record<string, never>;
 	'connectionProfiles.update': {
 		/** ID of the connection profile to update. */
 		id: string;
@@ -22334,10 +22331,6 @@ export type Auth0OperationInputs = {
 		synchronize_automatically?: boolean;
 		synchronize_groups?: Auth0SynchronizeGroupsEnumInput;
 	};
-	'connections.directoryProvisioning.defaultMapping.get': {
-		/** The id of the connection to retrieve its directory provisioning configuration */
-		id: string;
-	};
 	'connections.directoryProvisioning.delete': {
 		/** The id of the connection to delete its directory provisioning configuration */
 		id: string;
@@ -22345,38 +22338,6 @@ export type Auth0OperationInputs = {
 	'connections.directoryProvisioning.get': {
 		/** The id of the connection to retrieve its directory provisioning configuration */
 		id: string;
-	};
-	'connections.directoryProvisioning.synchronizations.create': {
-		/** The id of the connection to trigger synchronization for */
-		id: string;
-	};
-	'connections.directoryProvisioning.synchronizedGroups.create': {
-		/** The id of the connection to add synchronized groups to */
-		id: string;
-		/** Array of Google Workspace Directory group objects to synchronize. */
-		groups: Array<Auth0SynchronizedGroupPayloadInput>;
-	};
-	'connections.directoryProvisioning.synchronizedGroups.delete': {
-		/** The id of the connection to delete synchronized group selections for */
-		id: string;
-		/** Array of groups to remove from the selection set. */
-		groups: Array<Auth0SynchronizedGroupSelectionIdInput>;
-	};
-	'connections.directoryProvisioning.synchronizedGroups.list': {
-		/** The id of the connection to list synchronized groups for. */
-		id: string;
-		/** Optional Id from which to start selection. */
-		from?: string;
-		/** Number of results per page. Defaults to 50. */
-		take?: number;
-		/** Query in <a target='_new' href ='https://lucene.apache.org/core/2_9_4/queryparsersyntax.html'>Lucene query string syntax</a>. Only prefix search on "name" or "email" fields are allowed, with a single wildcard suffix. Operators, modifiers, and groupings are not allowed. Terms are treated as… */
-		q?: string;
-	};
-	'connections.directoryProvisioning.synchronizedGroups.replace': {
-		/** The id of the connection to create or replace synchronized groups for */
-		id: string;
-		/** Array of Google Workspace Directory group objects to synchronize. */
-		groups: Array<Auth0SynchronizedGroupPayloadInput>;
 	};
 	'connections.directoryProvisioning.update': {
 		/** The id of the connection to create its directory provisioning configuration */
@@ -22386,6 +22347,42 @@ export type Auth0OperationInputs = {
 		/** Whether periodic automatic synchronization is enabled */
 		synchronize_automatically?: boolean;
 		synchronize_groups?: Auth0SynchronizeGroupsEnumInput;
+	};
+	'connections.directoryProvisioningDefaultMapping.get': {
+		/** The id of the connection to retrieve its directory provisioning configuration */
+		id: string;
+	};
+	'connections.directoryProvisioningSynchronizations.create': {
+		/** The id of the connection to trigger synchronization for */
+		id: string;
+	};
+	'connections.directoryProvisioningSynchronizedGroups.create': {
+		/** The id of the connection to add synchronized groups to */
+		id: string;
+		/** Array of Google Workspace Directory group objects to synchronize. */
+		groups: Array<Auth0SynchronizedGroupPayloadInput>;
+	};
+	'connections.directoryProvisioningSynchronizedGroups.deleteMany': {
+		/** The id of the connection to delete synchronized group selections for */
+		id: string;
+		/** Array of groups to remove from the selection set. */
+		groups: Array<Auth0SynchronizedGroupSelectionIdInput>;
+	};
+	'connections.directoryProvisioningSynchronizedGroups.list': {
+		/** The id of the connection to list synchronized groups for. */
+		id: string;
+		/** Optional Id from which to start selection. */
+		from?: string;
+		/** Number of results per page. Defaults to 50. */
+		take?: number;
+		/** Query in <a target='_new' href ='https://lucene.apache.org/core/2_9_4/queryparsersyntax.html'>Lucene query string syntax</a>. Only prefix search on "name" or "email" fields are allowed, with a single wildcard suffix. Operators, modifiers, and groupings are not allowed. Terms are treated as… */
+		q?: string;
+	};
+	'connections.directoryProvisioningSynchronizedGroups.replace': {
+		/** The id of the connection to create or replace synchronized groups for */
+		id: string;
+		/** Array of Google Workspace Directory group objects to synchronize. */
+		groups: Array<Auth0SynchronizedGroupPayloadInput>;
 	};
 	'connections.get': {
 		/** The id of the connection to retrieve */
@@ -22449,33 +22446,11 @@ export type Auth0OperationInputs = {
 		/** The mapping between auth0 and SCIM */
 		mapping?: Array<Auth0ScimMappingItemInput>;
 	};
-	'connections.scimConfiguration.defaultMapping.get': {
-		/** The id of the connection to retrieve its default SCIM mapping */
-		id: string;
-	};
 	'connections.scimConfiguration.delete': {
 		/** The id of the connection to delete its SCIM configuration */
 		id: string;
 	};
 	'connections.scimConfiguration.get': {
-		/** The id of the connection to retrieve its SCIM configuration */
-		id: string;
-	};
-	'connections.scimConfiguration.tokens.create': {
-		/** The id of the connection to create its SCIM token */
-		id: string;
-		/** The scopes of the scim token */
-		scopes?: Array<string>;
-		/** Lifetime of the token in seconds. Must be greater than 900 */
-		token_lifetime?: number | null;
-	};
-	'connections.scimConfiguration.tokens.delete': {
-		/** The connection id that owns the SCIM token to delete */
-		id: string;
-		/** The id of the scim token to delete */
-		tokenId: string;
-	};
-	'connections.scimConfiguration.tokens.get': {
 		/** The id of the connection to retrieve its SCIM configuration */
 		id: string;
 	};
@@ -22486,6 +22461,28 @@ export type Auth0OperationInputs = {
 		user_id_attribute: string;
 		/** The mapping between auth0 and SCIM */
 		mapping: Array<Auth0ScimMappingItemInput>;
+	};
+	'connections.scimConfigurationDefaultMapping.get': {
+		/** The id of the connection to retrieve its default SCIM mapping */
+		id: string;
+	};
+	'connections.scimConfigurationTokens.create': {
+		/** The id of the connection to create its SCIM token */
+		id: string;
+		/** The scopes of the scim token */
+		scopes?: Array<string>;
+		/** Lifetime of the token in seconds. Must be greater than 900 */
+		token_lifetime?: number | null;
+	};
+	'connections.scimConfigurationTokens.delete': {
+		/** The connection id that owns the SCIM token to delete */
+		id: string;
+		/** The id of the scim token to delete */
+		tokenId: string;
+	};
+	'connections.scimConfigurationTokens.get': {
+		/** The id of the connection to retrieve its SCIM configuration */
+		id: string;
 	};
 	'connections.update': {
 		/** The id of the connection to update */
@@ -22751,7 +22748,13 @@ export type Auth0OperationInputs = {
 		/** Number of results per page. Defaults to 50. */
 		take?: number;
 	};
-	'eventStreams.postRedeliver': {
+	'eventStreams.redeliver': {
+		/** Unique identifier for the event stream. */
+		id: string;
+		/** Unique identifier for the event */
+		event_id: string;
+	};
+	'eventStreams.redeliverFailed': {
 		/** Unique identifier for the event stream. */
 		id: string;
 		/** An RFC-3339 date-time for redelivery start, inclusive. Does not allow sub-second precision. */
@@ -22762,12 +22765,6 @@ export type Auth0OperationInputs = {
 		statuses?: Array<Auth0EventStreamDeliveryStatusEnumInput>;
 		/** Filter by event type */
 		event_types?: Array<Auth0EventStreamEventTypeEnumInput>;
-	};
-	'eventStreams.postRedeliverByEventId': {
-		/** Unique identifier for the event stream. */
-		id: string;
-		/** Unique identifier for the event */
-		event_id: string;
 	};
 	'eventStreams.test': {
 		/** Unique identifier for the event stream. */
@@ -22885,7 +22882,7 @@ export type Auth0OperationInputs = {
 		/** Target lifecycle status (draft → active, draft → archived, active → archived). Activating a flag requires at least 2 variations. When combined with field edits, the edits and the transition are applied together; if the transition is rejected, no edits are applied. */
 		status?: Auth0FeatureFlagStatusEnumInput;
 	};
-	'experimentation.featureFlags.variations.create': {
+	'experimentation.featureFlagsVariations.create': {
 		/** The ID of the parent feature flag. */
 		id: string;
 		/** A human-readable name for the variation */
@@ -22895,23 +22892,23 @@ export type Auth0OperationInputs = {
 		/** Configuration overrides for this variation; keys must exist in the parent flag parameters. Empty {} is the baseline (control) variation that overrides nothing. */
 		overrides: Auth0VariationOverridesMapInput;
 	};
-	'experimentation.featureFlags.variations.delete': {
+	'experimentation.featureFlagsVariations.delete': {
 		/** The ID of the parent feature flag. */
 		id: string;
 		/** The ID of the variation to delete. */
 		vid: string;
 	};
-	'experimentation.featureFlags.variations.get': {
+	'experimentation.featureFlagsVariations.get': {
 		/** The ID of the parent feature flag. */
 		id: string;
 		/** The ID of the variation to retrieve. */
 		vid: string;
 	};
-	'experimentation.featureFlags.variations.list': {
+	'experimentation.featureFlagsVariations.list': {
 		/** The ID of the parent feature flag. */
 		id: string;
 	};
-	'experimentation.featureFlags.variations.update': {
+	'experimentation.featureFlagsVariations.update': {
 		/** The ID of the parent feature flag. */
 		id: string;
 		/** The ID of the variation to update. */
@@ -23020,7 +23017,7 @@ export type Auth0OperationInputs = {
 		name?: string;
 		actions?: Array<Auth0FlowActionInput> | null;
 	};
-	'flows.vault.connections.create': {
+	'flows.vaultConnections.create': {
 		/** Flows Vault Connection name. */
 		name: string;
 		app_id:
@@ -23084,15 +23081,15 @@ export type Auth0OperationInputs = {
 			| Auth0FlowsVaultConnectioSetupTwilioApiKeyInput
 			| Auth0FlowsVaultConnectioSetupWebhookInput;
 	};
-	'flows.vault.connections.delete': {
+	'flows.vaultConnections.delete': {
 		/** Vault connection id */
 		id: string;
 	};
-	'flows.vault.connections.get': {
+	'flows.vaultConnections.get': {
 		/** Flows Vault connection ID */
 		id: string;
 	};
-	'flows.vault.connections.list': {
+	'flows.vaultConnections.list': {
 		/** Page index of the results to return. First page is 0. */
 		page?: number;
 		/** Number of results per page. Defaults to 50. */
@@ -23100,7 +23097,7 @@ export type Auth0OperationInputs = {
 		/** Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). */
 		include_totals?: boolean;
 	};
-	'flows.vault.connections.update': {
+	'flows.vaultConnections.update': {
 		/** Flows Vault connection ID */
 		id: string;
 		/** Flows Vault Connection name. */
@@ -23149,11 +23146,11 @@ export type Auth0OperationInputs = {
 		ending?: Auth0FormEndingNodeNullableInput;
 		style?: Auth0FormStyleNullableInput;
 	};
-	'grants.deleteGrantsById': {
+	'grants.delete': {
 		/** ID of the grant to delete. */
 		id: string;
 	};
-	'grants.deleteGrantsByUserId': {
+	'grants.deleteByUser': {
 		/** user_id of the grant to delete. */
 		user_id: string;
 	};
@@ -23221,7 +23218,7 @@ export type Auth0OperationInputs = {
 		/** Array of role IDs to assign to the group. */
 		roles: Array<string>;
 	};
-	'groups.roles.delete': {
+	'groups.roles.deleteMany': {
 		/** Unique identifier for the group (service-generated). */
 		id: string;
 		/** Array of role IDs to remove from the group. */
@@ -23235,15 +23232,7 @@ export type Auth0OperationInputs = {
 		/** Number of results per page. Defaults to 50. */
 		take?: number;
 	};
-	'guardian.enrollments.delete': {
-		/** ID of the enrollment to be deleted. */
-		id: string;
-	};
-	'guardian.enrollments.get': {
-		/** ID of the enrollment to be retrieve. */
-		id: string;
-	};
-	'guardian.enrollments.ticket.create': {
+	'guardian.enrollments.createTicket': {
 		/** Custom domain to be used for this request */
 		customDomain?: string;
 		/** user_id for the enrollment ticket */
@@ -23258,112 +23247,46 @@ export type Auth0OperationInputs = {
 		/** Optional. Allows a user who has previously enrolled in MFA to enroll with additional factors.<br />Note: Parameter can only be used with Universal Login; it cannot be used with Classic Login or custom MFA pages. */
 		allow_multiple_enrollments?: boolean;
 	};
-	'guardian.factors.duo.settings.get': Record<string, never>;
-	'guardian.factors.duo.settings.replace': {
-		ikey?: string;
-		skey?: string;
-		host?: string;
+	'guardian.enrollments.delete': {
+		/** ID of the enrollment to be deleted. */
+		id: string;
 	};
-	'guardian.factors.duo.settings.update': {
-		ikey?: string;
-		skey?: string;
-		host?: string;
-	};
-	'guardian.factors.email.settings.get': Record<string, never>;
-	'guardian.factors.email.settings.replace': {
-		/** The length of the OTP code. */
-		otp_length: number;
-		/** The OTP expiration time in seconds. */
-		otp_expiration_time: number;
+	'guardian.enrollments.get': {
+		/** ID of the enrollment to be retrieve. */
+		id: string;
 	};
 	'guardian.factors.get': Record<string, never>;
-	'guardian.factors.phone.messageTypes.get': Record<string, never>;
-	'guardian.factors.phone.messageTypes.replace': {
-		/** The list of phone factors to enable on the tenant. Can include `sms` and `voice`. */
-		message_types: Array<Auth0GuardianFactorPhoneFactorMessageTypeEnumInput>;
-	};
-	'guardian.factors.phone.providers.twilio.get': Record<string, never>;
-	'guardian.factors.phone.providers.twilio.replace': {
-		/** From number */
-		from?: string | null;
-		/** Copilot SID */
-		messaging_service_sid?: string | null;
-		/** Twilio Authentication token */
-		auth_token?: string | null;
-		/** Twilio SID */
-		sid?: string | null;
-	};
-	'guardian.factors.phone.selectedProvider.get': Record<string, never>;
-	'guardian.factors.phone.selectedProvider.replace': {
-		provider: Auth0GuardianFactorsProviderSmsProviderEnumInput;
-	};
-	'guardian.factors.phone.settings.get': Record<string, never>;
-	'guardian.factors.phone.settings.replace': {
-		/** The length of the OTP code. */
-		otp_length: number;
-		/** The OTP expiration time in seconds. */
-		otp_expiration_time: number;
-	};
-	'guardian.factors.phone.templates.get': Record<string, never>;
-	'guardian.factors.phone.templates.replace': {
-		/** Message sent to the user when they are invited to enroll with a phone number. */
-		enrollment_message: string;
-		/** Message sent to the user when they are prompted to verify their account. */
-		verification_message: string;
-	};
-	'guardian.factors.pushNotification.providers.apns.get': Record<string, never>;
-	'guardian.factors.pushNotification.providers.apns.replace': {
-		sandbox?: boolean;
-		bundle_id?: string | null;
-		p12?: string | null;
-	};
-	'guardian.factors.pushNotification.providers.apns.update': {
-		sandbox?: boolean;
-		bundle_id?: string | null;
-		p12?: string | null;
-	};
-	'guardian.factors.pushNotification.providers.fcm.replace': {
-		server_key?: string | null;
-	};
-	'guardian.factors.pushNotification.providers.fcm.update': {
-		server_key?: string | null;
-	};
-	'guardian.factors.pushNotification.providers.fcmv1.replace': {
-		server_credentials?: string | null;
-	};
-	'guardian.factors.pushNotification.providers.fcmv1.update': {
-		server_credentials?: string | null;
-	};
-	'guardian.factors.pushNotification.providers.sns.get': Record<string, never>;
-	'guardian.factors.pushNotification.providers.sns.replace': {
-		aws_access_key_id?: string | null;
-		aws_secret_access_key?: string | null;
-		aws_region?: string | null;
-		sns_apns_platform_application_arn?: string | null;
-		sns_gcm_platform_application_arn?: string | null;
-	};
-	'guardian.factors.pushNotification.providers.sns.update': {
-		aws_access_key_id?: string | null;
-		aws_secret_access_key?: string | null;
-		aws_region?: string | null;
-		sns_apns_platform_application_arn?: string | null;
-		sns_gcm_platform_application_arn?: string | null;
-	};
-	'guardian.factors.pushNotification.selectedProvider.get': Record<
-		string,
-		never
-	>;
-	'guardian.factors.pushNotification.selectedProvider.replace': {
-		provider: Auth0GuardianFactorsProviderPushNotificationProviderDataEnumInput;
-	};
 	'guardian.factors.replace': {
 		/** Factor name. Can be `sms`, `push-notification`, `email`, `duo`, `otp`, `webauthn-roaming`, `webauthn-platform`, `recovery-code`, or `passkey`. */
 		name: Auth0GuardianFactorNameEnumInput;
 		/** Whether this factor is enabled (true) or disabled (false). */
 		enabled: boolean;
 	};
-	'guardian.factors.sms.providers.twilio.get': Record<string, never>;
-	'guardian.factors.sms.providers.twilio.replace': {
+	'guardian.factorsDuoSettings.get': Record<string, never>;
+	'guardian.factorsDuoSettings.replace': {
+		ikey?: string;
+		skey?: string;
+		host?: string;
+	};
+	'guardian.factorsDuoSettings.update': {
+		ikey?: string;
+		skey?: string;
+		host?: string;
+	};
+	'guardian.factorsEmailSettings.get': Record<string, never>;
+	'guardian.factorsEmailSettings.replace': {
+		/** The length of the OTP code. */
+		otp_length: number;
+		/** The OTP expiration time in seconds. */
+		otp_expiration_time: number;
+	};
+	'guardian.factorsPhoneMessageTypes.get': Record<string, never>;
+	'guardian.factorsPhoneMessageTypes.replace': {
+		/** The list of phone factors to enable on the tenant. Can include `sms` and `voice`. */
+		message_types: Array<Auth0GuardianFactorPhoneFactorMessageTypeEnumInput>;
+	};
+	'guardian.factorsPhoneProvidersTwilio.get': Record<string, never>;
+	'guardian.factorsPhoneProvidersTwilio.replace': {
 		/** From number */
 		from?: string | null;
 		/** Copilot SID */
@@ -23373,12 +23296,83 @@ export type Auth0OperationInputs = {
 		/** Twilio SID */
 		sid?: string | null;
 	};
-	'guardian.factors.sms.selectedProvider.get': Record<string, never>;
-	'guardian.factors.sms.selectedProvider.replace': {
+	'guardian.factorsPhoneSelectedProvider.get': Record<string, never>;
+	'guardian.factorsPhoneSelectedProvider.replace': {
 		provider: Auth0GuardianFactorsProviderSmsProviderEnumInput;
 	};
-	'guardian.factors.sms.templates.get': Record<string, never>;
-	'guardian.factors.sms.templates.replace': {
+	'guardian.factorsPhoneSettings.get': Record<string, never>;
+	'guardian.factorsPhoneSettings.replace': {
+		/** The length of the OTP code. */
+		otp_length: number;
+		/** The OTP expiration time in seconds. */
+		otp_expiration_time: number;
+	};
+	'guardian.factorsPhoneTemplates.get': Record<string, never>;
+	'guardian.factorsPhoneTemplates.replace': {
+		/** Message sent to the user when they are invited to enroll with a phone number. */
+		enrollment_message: string;
+		/** Message sent to the user when they are prompted to verify their account. */
+		verification_message: string;
+	};
+	'guardian.factorsPushNotificationProvidersApns.get': Record<string, never>;
+	'guardian.factorsPushNotificationProvidersApns.replace': {
+		sandbox?: boolean;
+		bundle_id?: string | null;
+		p12?: string | null;
+	};
+	'guardian.factorsPushNotificationProvidersApns.update': {
+		sandbox?: boolean;
+		bundle_id?: string | null;
+		p12?: string | null;
+	};
+	'guardian.factorsPushNotificationProvidersFcm.replace': {
+		server_key?: string | null;
+	};
+	'guardian.factorsPushNotificationProvidersFcm.update': {
+		server_key?: string | null;
+	};
+	'guardian.factorsPushNotificationProvidersFcmv1.replace': {
+		server_credentials?: string | null;
+	};
+	'guardian.factorsPushNotificationProvidersFcmv1.update': {
+		server_credentials?: string | null;
+	};
+	'guardian.factorsPushNotificationProvidersSns.get': Record<string, never>;
+	'guardian.factorsPushNotificationProvidersSns.replace': {
+		aws_access_key_id?: string | null;
+		aws_secret_access_key?: string | null;
+		aws_region?: string | null;
+		sns_apns_platform_application_arn?: string | null;
+		sns_gcm_platform_application_arn?: string | null;
+	};
+	'guardian.factorsPushNotificationProvidersSns.update': {
+		aws_access_key_id?: string | null;
+		aws_secret_access_key?: string | null;
+		aws_region?: string | null;
+		sns_apns_platform_application_arn?: string | null;
+		sns_gcm_platform_application_arn?: string | null;
+	};
+	'guardian.factorsPushNotificationSelectedProvider.get': Record<string, never>;
+	'guardian.factorsPushNotificationSelectedProvider.replace': {
+		provider: Auth0GuardianFactorsProviderPushNotificationProviderDataEnumInput;
+	};
+	'guardian.factorsSmsProvidersTwilio.get': Record<string, never>;
+	'guardian.factorsSmsProvidersTwilio.replace': {
+		/** From number */
+		from?: string | null;
+		/** Copilot SID */
+		messaging_service_sid?: string | null;
+		/** Twilio Authentication token */
+		auth_token?: string | null;
+		/** Twilio SID */
+		sid?: string | null;
+	};
+	'guardian.factorsSmsSelectedProvider.get': Record<string, never>;
+	'guardian.factorsSmsSelectedProvider.replace': {
+		provider: Auth0GuardianFactorsProviderSmsProviderEnumInput;
+	};
+	'guardian.factorsSmsTemplates.get': Record<string, never>;
+	'guardian.factorsSmsTemplates.replace': {
 		/** Message sent to the user when they are invited to enroll with a phone number. */
 		enrollment_message: string;
 		/** Message sent to the user when they are prompted to verify their account. */
@@ -23444,6 +23438,13 @@ export type Auth0OperationInputs = {
 		/** An array of custom public signing keys. */
 		keys: Array<Auth0CustomSigningKeyJWKInput>;
 	};
+	'keys.encryption.create': {
+		type: Auth0CreateEncryptionKeyTypeInput;
+	};
+	'keys.encryption.createWrappingKey': {
+		/** Encryption key ID */
+		kid: string;
+	};
 	'keys.encryption.delete': {
 		/** Encryption key ID */
 		kid: string;
@@ -23451,6 +23452,12 @@ export type Auth0OperationInputs = {
 	'keys.encryption.get': {
 		/** Encryption key ID */
 		kid: string;
+	};
+	'keys.encryption.import': {
+		/** Encryption key ID */
+		kid: string;
+		/** Base64 encoded ciphertext of key material wrapped by public wrapping key. */
+		wrapped_key: string;
 	};
 	'keys.encryption.list': {
 		/** Page index of the results to return. First page is 0. */
@@ -23460,20 +23467,7 @@ export type Auth0OperationInputs = {
 		/** Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). */
 		include_totals?: boolean;
 	};
-	'keys.encryption.postEncryption': {
-		type: Auth0CreateEncryptionKeyTypeInput;
-	};
-	'keys.encryption.postEncryptionKey': {
-		/** Encryption key ID */
-		kid: string;
-		/** Base64 encoded ciphertext of key material wrapped by public wrapping key. */
-		wrapped_key: string;
-	};
-	'keys.encryption.rekey.create': Record<string, never>;
-	'keys.encryption.wrappingKey.create': {
-		/** Encryption key ID */
-		kid: string;
-	};
+	'keys.encryption.rekey': Record<string, never>;
 	'keys.networkAcls.create': {
 		/** Customer-supplied label with no cryptographic meaning. Must be unique across all Network ACL keys for the tenant. */
 		name: string;
@@ -23485,17 +23479,17 @@ export type Auth0OperationInputs = {
 		/** ID of the Network ACL Key to delete. */
 		id: string;
 	};
-	'keys.networkAcls.getAllKeysNetworkAcls': Record<string, never>;
-	'keys.networkAcls.getKeysNetworkAcls': {
+	'keys.networkAcls.get': {
 		/** ID of the Network ACL Key to retrieve. */
 		id: string;
 	};
-	'keys.signing.getSigningKey': {
+	'keys.networkAcls.list': Record<string, never>;
+	'keys.signing.get': {
 		/** Key id of the key to retrieve */
 		kid: string;
 	};
-	'keys.signing.getSigningKeys': Record<string, never>;
-	'keys.signing.revoke.replace': {
+	'keys.signing.list': Record<string, never>;
+	'keys.signing.revoke': {
 		/** Key id of the key to revoke */
 		kid: string;
 	};
@@ -23653,7 +23647,7 @@ export type Auth0OperationInputs = {
 		/** List of clients to associate with the organization. */
 		clients: Array<Auth0CreateOrganizationClientRequestItemInput>;
 	};
-	'organizations.clients.delete': {
+	'organizations.clients.deleteMany': {
 		/** ID of the organization. */
 		id: string;
 		/** List of client IDs to disassociate from the organization. */
@@ -23788,12 +23782,6 @@ export type Auth0OperationInputs = {
 		/** Number of results per page. Defaults to 50. */
 		take?: number;
 	};
-	'organizations.discoveryDomains.name.get': {
-		/** ID of the organization. */
-		id: string;
-		/** Domain name of the discovery domain. */
-		discovery_domain: string;
-	};
 	'organizations.discoveryDomains.update': {
 		/** ID of the organization. */
 		id: string;
@@ -23802,6 +23790,12 @@ export type Auth0OperationInputs = {
 		status?: Auth0OrganizationDiscoveryDomainStatusInput;
 		/** Indicates whether this domain should be used for organization discovery. */
 		use_for_organization_discovery?: boolean;
+	};
+	'organizations.discoveryDomainsName.get': {
+		/** ID of the organization. */
+		id: string;
+		/** Domain name of the discovery domain. */
+		discovery_domain: string;
 	};
 	'organizations.enabledConnections.create': {
 		/** Organization identifier. */
@@ -23861,7 +23855,7 @@ export type Auth0OperationInputs = {
 		/** Number of results per page. Defaults to 50. */
 		take?: number;
 	};
-	'organizations.groups.roles.create': {
+	'organizations.groupsRoles.create': {
 		/** ID of the organization */
 		organization_id: string;
 		/** ID of the group */
@@ -23869,7 +23863,7 @@ export type Auth0OperationInputs = {
 		/** Array of role IDs to assign to organization group. */
 		roles: Array<string>;
 	};
-	'organizations.groups.roles.delete': {
+	'organizations.groupsRoles.deleteMany': {
 		/** ID of the organization */
 		organization_id: string;
 		/** ID of the group */
@@ -23877,7 +23871,7 @@ export type Auth0OperationInputs = {
 		/** Array of role IDs to delete from organization group. */
 		roles: Array<string>;
 	};
-	'organizations.groups.roles.list': {
+	'organizations.groupsRoles.list': {
 		/** ID of the organization */
 		organization_id: string;
 		/** ID of the group */
@@ -23961,33 +23955,11 @@ export type Auth0OperationInputs = {
 		/** List of user IDs to add to the organization as members. */
 		members: Array<string>;
 	};
-	'organizations.members.delete': {
+	'organizations.members.deleteMany': {
 		/** Organization identifier. */
 		id: string;
 		/** List of user IDs to remove from the organization. */
 		members: Array<string>;
-	};
-	'organizations.members.effectiveRoles.list': {
-		/** Organization identifier. */
-		id: string;
-		/** ID of the user to list effective roles for. */
-		user_id: string;
-		/** Optional Id from which to start selection. */
-		from?: string;
-		/** Number of results per page. Defaults to 50. */
-		take?: number;
-	};
-	'organizations.members.effectiveRoles.sources.groups.list': {
-		/** Organization identifier. */
-		id: string;
-		/** ID of the user to list role source groups for. */
-		user_id: string;
-		/** Optional Id from which to start selection. */
-		from?: string;
-		/** Number of results per page. Defaults to 50. */
-		take?: number;
-		/** The role ID to get group sources for. */
-		role_id: string;
 	};
 	'organizations.members.list': {
 		/** Organization identifier. */
@@ -24007,7 +23979,29 @@ export type Auth0OperationInputs = {
 		/** Whether specified fields are to be included (true) or excluded (false). */
 		include_fields?: boolean;
 	};
-	'organizations.members.roles.create': {
+	'organizations.membersEffectiveRoles.list': {
+		/** Organization identifier. */
+		id: string;
+		/** ID of the user to list effective roles for. */
+		user_id: string;
+		/** Optional Id from which to start selection. */
+		from?: string;
+		/** Number of results per page. Defaults to 50. */
+		take?: number;
+	};
+	'organizations.membersEffectiveRolesSourcesGroups.list': {
+		/** Organization identifier. */
+		id: string;
+		/** ID of the user to list role source groups for. */
+		user_id: string;
+		/** Optional Id from which to start selection. */
+		from?: string;
+		/** Number of results per page. Defaults to 50. */
+		take?: number;
+		/** The role ID to get group sources for. */
+		role_id: string;
+	};
+	'organizations.membersRoles.create': {
 		/** Organization identifier. */
 		id: string;
 		/** ID of the user to associate roles with. */
@@ -24015,7 +24009,7 @@ export type Auth0OperationInputs = {
 		/** List of roles IDs to associated with the user. */
 		roles: Array<string>;
 	};
-	'organizations.members.roles.delete': {
+	'organizations.membersRoles.deleteMany': {
 		/** Organization identifier. */
 		id: string;
 		/** User ID of the organization member to remove roles from. */
@@ -24023,7 +24017,7 @@ export type Auth0OperationInputs = {
 		/** List of roles IDs associated with the organization member to remove. */
 		roles: Array<string>;
 	};
-	'organizations.members.roles.list': {
+	'organizations.membersRoles.list': {
 		/** Organization identifier. */
 		id: string;
 		/** ID of the user to associate roles with. */
@@ -24039,7 +24033,7 @@ export type Auth0OperationInputs = {
 		/** name of the organization to retrieve. */
 		name: string;
 	};
-	'organizations.roles.groups.list': {
+	'organizations.rolesGroups.list': {
 		/** ID of the organization. */
 		organization_id: string;
 		/** ID of the role. */
@@ -24049,7 +24043,7 @@ export type Auth0OperationInputs = {
 		/** Number of results per page. Defaults to 50. */
 		take?: number;
 	};
-	'organizations.roles.members.list': {
+	'organizations.rolesMembers.list': {
 		/** ID of the organization. */
 		id: string;
 		/** ID of the role to retrieve the assigned members for. */
@@ -24155,13 +24149,13 @@ export type Auth0OperationInputs = {
 	'prompts.rendering.update': {
 		configs: Auth0AculConfigsInput;
 	};
-	'prompts.screen.rendering.get': {
+	'prompts.screenRendering.get': {
 		/** Name of the prompt */
 		prompt: Auth0PromptGroupNameEnumInput;
 		/** Name of the screen */
 		screen: Auth0ScreenGroupNameEnumInput;
 	};
-	'prompts.screen.rendering.update': {
+	'prompts.screenRendering.update': {
 		/** Name of the prompt */
 		prompt: Auth0PromptGroupNameEnumInput;
 		/** Name of the screen */
@@ -24369,14 +24363,14 @@ export type Auth0OperationInputs = {
 		type?: Auth0ResourceServerTypeEnumInput;
 	};
 	'riskAssessments.settings.get': Record<string, never>;
-	'riskAssessments.settings.newDevice.get': Record<string, never>;
-	'riskAssessments.settings.newDevice.update': {
-		/** Length of time to remember devices for, in days. */
-		remember_for: number;
-	};
 	'riskAssessments.settings.update': {
 		/** Whether or not risk assessment is enabled. */
 		enabled: boolean;
+	};
+	'riskAssessments.settingsNewDevice.get': Record<string, never>;
+	'riskAssessments.settingsNewDevice.update': {
+		/** Length of time to remember devices for, in days. */
+		remember_for: number;
 	};
 	'roles.create': {
 		/** Name of the role. */
@@ -24402,7 +24396,7 @@ export type Auth0OperationInputs = {
 		/** Array of group IDs to assign to the role. */
 		groups: Array<string>;
 	};
-	'roles.groups.delete': {
+	'roles.groups.deleteMany': {
 		/** Unique identifier for the role (service-generated). */
 		id: string;
 		/** Array of group IDs to remove from the role. */
@@ -24440,7 +24434,7 @@ export type Auth0OperationInputs = {
 		/** array of resource_server_identifier, permission_name pairs. */
 		permissions: Array<Auth0PermissionRequestPayloadInput>;
 	};
-	'roles.permissions.delete': {
+	'roles.permissions.deleteMany': {
 		/** ID of the role to remove permissions from. */
 		id: string;
 		/** array of resource_server_identifier, permission_name pairs. */
@@ -24589,7 +24583,7 @@ export type Auth0OperationInputs = {
 		session_metadata?: Auth0SessionMetadataInput;
 	};
 	'stats.activeUsers.get': Record<string, never>;
-	'stats.daily.get': {
+	'stats.daily.list': {
 		/** Optional first day of the date range (inclusive) in YYYYMMDD format. */
 		from?: string;
 		/** Optional last day of the date range (inclusive) in YYYYMMDD format. */
@@ -24777,14 +24771,11 @@ export type Auth0OperationInputs = {
 		/** Number of results per page. Defaults to 5. */
 		take?: number;
 	};
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplate': {
+	'userAttributeProfiles.templates.get': {
 		/** ID of the user-attribute-profile-template to retrieve. */
 		id: string;
 	};
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplates': Record<
-		string,
-		never
-	>;
+	'userAttributeProfiles.templates.list': Record<string, never>;
 	'userAttributeProfiles.update': {
 		/** ID of the user attribute profile to update. */
 		id: string;
@@ -24792,13 +24783,13 @@ export type Auth0OperationInputs = {
 		user_id?: Auth0UserAttributeProfilePatchUserIdInput;
 		user_attributes?: Auth0UserAttributeProfileUserAttributesInput;
 	};
-	'userBlocks.deleteUserBlocks': {
-		/** Should be any of a username, phone number, or email. */
-		identifier: string;
-	};
-	'userBlocks.deleteUserBlocksById': {
+	'userBlocks.delete': {
 		/** The user_id of the user to update. */
 		id: string;
+	};
+	'userBlocks.deleteByIdentifier': {
+		/** Should be any of a username, phone number, or email. */
+		identifier: string;
 	};
 	'userBlocks.get': {
 		/** user_id of the user blocks to retrieve. */
@@ -24845,15 +24836,15 @@ export type Auth0OperationInputs = {
 		/** Applies to passkeys only. The transports used by clients to communicate with the authenticator. */
 		transports?: Array<string>;
 	};
-	'users.authenticationMethods.deleteAuthenticationMethods': {
-		/** The ID of the user in question. */
-		id: string;
-	};
-	'users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId': {
+	'users.authenticationMethods.delete': {
 		/** The ID of the user in question. */
 		id: string;
 		/** The ID of the authentication method to delete. */
 		authentication_method_id: string;
+	};
+	'users.authenticationMethods.deleteAll': {
+		/** The ID of the user in question. */
+		id: string;
 	};
 	'users.authenticationMethods.get': {
 		/** The ID of the user in question. */
@@ -24886,7 +24877,7 @@ export type Auth0OperationInputs = {
 		/** Preferred phone authentication method */
 		preferred_authentication_method?: Auth0PreferredAuthenticationMethodEnumInput;
 	};
-	'users.authenticators.delete': {
+	'users.authenticators.deleteAll': {
 		/** ID of the user to delete. */
 		id: string;
 	};
@@ -24904,13 +24895,13 @@ export type Auth0OperationInputs = {
 		/** The key identifier of the consent signing key. */
 		kid: string;
 	};
-	'users.consentSigningKeys.getUserConsentSigningKeyByKid': {
+	'users.consentSigningKeys.get': {
 		/** The ID of the user. */
 		id: string;
 		/** The key identifier of the consent signing key. */
 		kid: string;
 	};
-	'users.consentSigningKeys.getUserConsentSigningKeys': {
+	'users.consentSigningKeys.list': {
 		/** The ID of the user. */
 		id: string;
 	};
@@ -24964,7 +24955,7 @@ export type Auth0OperationInputs = {
 		/** The identifier of the resource server for which to calculate user permissions. */
 		resource_server_identifier: string;
 	};
-	'users.effectivePermissions.sources.effectiveRoles.list': {
+	'users.effectivePermissionsSourcesEffectiveRoles.list': {
 		/** ID of the user to retrieve the permissions for. */
 		id: string;
 		/** Optional Id from which to start selection. */
@@ -24984,7 +24975,7 @@ export type Auth0OperationInputs = {
 		/** Number of results per page. Defaults to 50. */
 		take?: number;
 	};
-	'users.effectiveRoles.sources.groups.list': {
+	'users.effectiveRolesSourcesGroups.list': {
 		/** ID of the user to list role source groups for. */
 		id: string;
 		/** ID of the role to get source groups for. */
@@ -25088,15 +25079,15 @@ export type Auth0OperationInputs = {
 		/** Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). */
 		include_totals?: boolean;
 	};
-	'users.multifactor.actions.invalidateRememberBrowser': {
-		/** ID of the user to invalidate all remembered browsers and authentication factors for. */
-		id: string;
-	};
 	'users.multifactor.delete': {
 		/** ID of the user to remove a multifactor configuration from. */
 		id: string;
 		/** The multi-factor provider. Supported values 'duo' or 'google-authenticator' */
 		provider: Auth0UserMultifactorProviderEnumInput;
+	};
+	'users.multifactorActions.invalidateRememberBrowser': {
+		/** ID of the user to invalidate all remembered browsers and authentication factors for. */
+		id: string;
 	};
 	'users.organizations.list': {
 		/** ID of the user to retrieve the organizations for. */
@@ -25118,7 +25109,7 @@ export type Auth0OperationInputs = {
 		/** List of permissions to add to this user. */
 		permissions: Array<Auth0PermissionRequestPayloadInput>;
 	};
-	'users.permissions.delete': {
+	'users.permissions.deleteMany': {
 		/** ID of the user to remove permissions from. */
 		id: string;
 		/** List of permissions to remove from this user. */
@@ -25174,7 +25165,7 @@ export type Auth0OperationInputs = {
 		/** List of roles IDs to associated with the user. */
 		roles: Array<string>;
 	};
-	'users.roles.delete': {
+	'users.roles.deleteMany': {
 		/** ID of the user to remove roles from. */
 		id: string;
 		/** List of roles IDs to remove from the user. */
@@ -25246,7 +25237,7 @@ export type Auth0OperationInputs = {
 		/** The user's username. Only valid if the connection requires a username. */
 		username?: string | null;
 	};
-	'verifiableCredentials.verification.templates.create': {
+	'verifiableCredentials.verificationTemplates.create': {
 		name: string;
 		type: string;
 		dialect: string;
@@ -25254,21 +25245,21 @@ export type Auth0OperationInputs = {
 		custom_certificate_authority?: string | null;
 		well_known_trusted_issuers: string;
 	};
-	'verifiableCredentials.verification.templates.delete': {
+	'verifiableCredentials.verificationTemplates.delete': {
 		/** ID of the template to retrieve. */
 		id: string;
 	};
-	'verifiableCredentials.verification.templates.get': {
+	'verifiableCredentials.verificationTemplates.get': {
 		/** ID of the template to retrieve. */
 		id: string;
 	};
-	'verifiableCredentials.verification.templates.list': {
+	'verifiableCredentials.verificationTemplates.list': {
 		/** Optional Id from which to start selection. */
 		from?: string;
 		/** Number of results per page. Defaults to 50. */
 		take?: number;
 	};
-	'verifiableCredentials.verification.templates.update': {
+	'verifiableCredentials.verificationTemplates.update': {
 		/** ID of the template to retrieve. */
 		id: string;
 		name?: string | null;
@@ -25318,23 +25309,23 @@ export type Auth0OperationOutputs = {
 	'actions.executions.get': Auth0GetActionExecutionResponseContent;
 	'actions.get': Auth0GetActionResponseContent;
 	'actions.list': Auth0ListActionsPaginatedResponseContent;
+	'actions.moduleActions.list': Auth0GetActionModuleActionsResponseContent;
 	'actions.modules.create': Auth0CreateActionModuleResponseContent;
 	'actions.modules.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'actions.modules.get': Auth0GetActionModuleResponseContent;
-	'actions.modules.getActionModuleActions': Auth0GetActionModuleActionsResponseContent;
-	'actions.modules.getActionModules': Auth0GetActionModulesResponseContent;
+	'actions.modules.list': Auth0GetActionModulesResponseContent;
 	'actions.modules.rollback': Auth0RollbackActionModuleResponseContent;
 	'actions.modules.update': Auth0UpdateActionModuleResponseContent;
-	'actions.modules.versions.create': Auth0CreateActionModuleVersionResponseContent;
-	'actions.modules.versions.get': Auth0GetActionModuleVersionResponseContent;
-	'actions.modules.versions.list': Auth0GetActionModuleVersionsResponseContent;
+	'actions.modulesVersions.create': Auth0CreateActionModuleVersionResponseContent;
+	'actions.modulesVersions.get': Auth0GetActionModuleVersionResponseContent;
+	'actions.modulesVersions.list': Auth0GetActionModuleVersionsResponseContent;
 	'actions.test': Auth0TestActionResponseContent;
-	'actions.triggers.bindings.list': Auth0ListActionBindingsPaginatedResponseContent;
-	'actions.triggers.bindings.update': Auth0UpdateActionBindingsResponseContent;
 	'actions.triggers.get': Auth0ListActionTriggersResponseContent;
+	'actions.triggersBindings.list': Auth0ListActionBindingsPaginatedResponseContent;
+	'actions.triggersBindings.update': Auth0UpdateActionBindingsResponseContent;
 	'actions.update': Auth0UpdateActionResponseContent;
 	'actions.versions.deploy': Auth0DeployActionVersionResponseContent;
 	'actions.versions.get': Auth0GetActionVersionResponseContent;
@@ -25347,11 +25338,11 @@ export type Auth0OperationOutputs = {
 	'agents.get': Auth0AgentResponseContent;
 	'agents.list': Auth0ListAgentsResponseContent;
 	'agents.update': Auth0AgentResponseContent;
-	'anomaly.blocks.ips.delete': {
+	'anomaly.blocksIps.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'anomaly.blocks.ips.get': {
+	'anomaly.blocksIps.get': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -25368,42 +25359,42 @@ export type Auth0OperationOutputs = {
 	'attackProtection.suspiciousIpThrottling.get': Auth0GetSuspiciousIPThrottlingSettingsResponseContent;
 	'attackProtection.suspiciousIpThrottling.update': Auth0UpdateSuspiciousIPThrottlingSettingsResponseContent;
 	'branding.list': Auth0GetBrandingResponseContent;
-	'branding.phone.providers.create': Auth0CreateBrandingPhoneProviderResponseContent;
-	'branding.phone.providers.delete': {
+	'branding.phoneProviders.create': Auth0CreateBrandingPhoneProviderResponseContent;
+	'branding.phoneProviders.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'branding.phone.providers.getBrandingPhoneProviders': Auth0ListBrandingPhoneProvidersResponseContent;
-	'branding.phone.providers.getPhoneProvider': Auth0GetBrandingPhoneProviderResponseContent;
-	'branding.phone.providers.try': Auth0CreatePhoneProviderSendTestResponseContent;
-	'branding.phone.providers.update': Auth0UpdateBrandingPhoneProviderResponseContent;
-	'branding.phone.templates.create': Auth0CreatePhoneTemplateResponseContent;
-	'branding.phone.templates.delete': {
+	'branding.phoneProviders.get': Auth0GetBrandingPhoneProviderResponseContent;
+	'branding.phoneProviders.list': Auth0ListBrandingPhoneProvidersResponseContent;
+	'branding.phoneProviders.try': Auth0CreatePhoneProviderSendTestResponseContent;
+	'branding.phoneProviders.update': Auth0UpdateBrandingPhoneProviderResponseContent;
+	'branding.phoneTemplates.create': Auth0CreatePhoneTemplateResponseContent;
+	'branding.phoneTemplates.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'branding.phone.templates.getPhoneTemplate': Auth0GetPhoneTemplateResponseContent;
-	'branding.phone.templates.getPhoneTemplates': Auth0ListPhoneTemplatesResponseContent;
-	'branding.phone.templates.reset.update': Auth0ResetPhoneTemplateResponseContent;
-	'branding.phone.templates.try': Auth0CreatePhoneTemplateTestNotificationResponseContent;
-	'branding.phone.templates.update': Auth0UpdatePhoneTemplateResponseContent;
-	'branding.templates.universalLogin.delete': {
+	'branding.phoneTemplates.get': Auth0GetPhoneTemplateResponseContent;
+	'branding.phoneTemplates.list': Auth0ListPhoneTemplatesResponseContent;
+	'branding.phoneTemplates.reset': Auth0ResetPhoneTemplateResponseContent;
+	'branding.phoneTemplates.try': Auth0CreatePhoneTemplateTestNotificationResponseContent;
+	'branding.phoneTemplates.update': Auth0UpdatePhoneTemplateResponseContent;
+	'branding.templatesUniversalLogin.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'branding.templates.universalLogin.get': Auth0GetUniversalLoginTemplateResponseContent;
-	'branding.templates.universalLogin.replace': {
+	'branding.templatesUniversalLogin.get': Auth0GetUniversalLoginTemplateResponseContent;
+	'branding.templatesUniversalLogin.replace': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'branding.themes.create': Auth0CreateBrandingThemeResponseContent;
-	'branding.themes.default.get': Auth0GetBrandingDefaultThemeResponseContent;
 	'branding.themes.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'branding.themes.get': Auth0GetBrandingThemeResponseContent;
 	'branding.themes.update': Auth0UpdateBrandingThemeResponseContent;
+	'branding.themesDefault.get': Auth0GetBrandingDefaultThemeResponseContent;
 	'branding.update': Auth0UpdateBrandingResponseContent;
 	'clientGrants.create': Auth0CreateClientGrantResponseContent;
 	'clientGrants.delete': {
@@ -25423,8 +25414,8 @@ export type Auth0OperationOutputs = {
 	'clientProfiles.get': Auth0ClientProfile;
 	'clientProfiles.list': Auth0ListClientProfilesPaginatedResponseContent;
 	'clientProfiles.update': Auth0ClientProfile;
-	'clients.cimd.preview.create': Auth0PreviewCimdMetadataResponseContent;
-	'clients.cimd.register.create': Auth0RegisterCimdClientResponseContent;
+	'clients.cimd.preview': Auth0PreviewCimdMetadataResponseContent;
+	'clients.cimdRegister.create': Auth0RegisterCimdClientResponseContent;
 	'clients.connections.list': Auth0ListClientConnectionsResponseContent;
 	'clients.create': Auth0CreateClientResponseContent;
 	'clients.credentials.create': Auth0PostClientCredentialResponseContent;
@@ -25432,8 +25423,8 @@ export type Auth0OperationOutputs = {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'clients.credentials.getCredentials': Array<Auth0ClientCredential>;
-	'clients.credentials.getCredentialsByCredentialId': Auth0GetClientCredentialResponseContent;
+	'clients.credentials.get': Auth0GetClientCredentialResponseContent;
+	'clients.credentials.list': Array<Auth0ClientCredential>;
 	'clients.credentials.update': Auth0PatchClientCredentialResponseContent;
 	'clients.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
@@ -25454,8 +25445,8 @@ export type Auth0OperationOutputs = {
 	};
 	'connectionProfiles.get': Auth0GetConnectionProfileResponseContent;
 	'connectionProfiles.list': Auth0ListConnectionProfilesPaginatedResponseContent;
-	'connectionProfiles.templates.getConnectionProfileTemplate': Auth0GetConnectionProfileTemplateResponseContent;
-	'connectionProfiles.templates.getConnectionProfileTemplates': Auth0ListConnectionProfileTemplateResponseContent;
+	'connectionProfiles.templates.get': Auth0GetConnectionProfileTemplateResponseContent;
+	'connectionProfiles.templates.list': Auth0ListConnectionProfileTemplateResponseContent;
 	'connectionProfiles.update': Auth0UpdateConnectionProfileResponseContent;
 	'connections.clients.list': Auth0GetConnectionEnabledClientsResponseContent;
 	'connections.clients.update': {
@@ -25468,27 +25459,27 @@ export type Auth0OperationOutputs = {
 		success: true;
 	};
 	'connections.directoryProvisioning.create': Auth0CreateDirectoryProvisioningResponseContent;
-	'connections.directoryProvisioning.defaultMapping.get': Auth0GetDirectoryProvisioningDefaultMappingResponseContent;
 	'connections.directoryProvisioning.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'connections.directoryProvisioning.get': Auth0GetDirectoryProvisioningResponseContent;
-	'connections.directoryProvisioning.synchronizations.create': Auth0CreateDirectorySynchronizationResponseContent;
-	'connections.directoryProvisioning.synchronizedGroups.create': {
-		/** Auth0 accepted the call; it answered with no body. */
-		success: true;
-	};
-	'connections.directoryProvisioning.synchronizedGroups.delete': {
-		/** Auth0 accepted the call; it answered with no body. */
-		success: true;
-	};
-	'connections.directoryProvisioning.synchronizedGroups.list': Auth0ListSynchronizedGroupsResponseContent;
-	'connections.directoryProvisioning.synchronizedGroups.replace': {
-		/** Auth0 accepted the call; it answered with no body. */
-		success: true;
-	};
 	'connections.directoryProvisioning.update': Auth0UpdateDirectoryProvisioningResponseContent;
+	'connections.directoryProvisioningDefaultMapping.get': Auth0GetDirectoryProvisioningDefaultMappingResponseContent;
+	'connections.directoryProvisioningSynchronizations.create': Auth0CreateDirectorySynchronizationResponseContent;
+	'connections.directoryProvisioningSynchronizedGroups.create': {
+		/** Auth0 accepted the call; it answered with no body. */
+		success: true;
+	};
+	'connections.directoryProvisioningSynchronizedGroups.deleteMany': {
+		/** Auth0 accepted the call; it answered with no body. */
+		success: true;
+	};
+	'connections.directoryProvisioningSynchronizedGroups.list': Auth0ListSynchronizedGroupsResponseContent;
+	'connections.directoryProvisioningSynchronizedGroups.replace': {
+		/** Auth0 accepted the call; it answered with no body. */
+		success: true;
+	};
 	'connections.get': Auth0GetConnectionResponseContent;
 	'connections.getStatus': {
 		/** Auth0 accepted the call; it answered with no body. */
@@ -25499,19 +25490,19 @@ export type Auth0OperationOutputs = {
 	'connections.keys.rotate': Auth0RotateConnectionsKeysResponseContent;
 	'connections.list': Auth0ListConnectionsResponseContent;
 	'connections.scimConfiguration.create': Auth0CreateScimConfigurationResponseContent;
-	'connections.scimConfiguration.defaultMapping.get': Auth0GetScimConfigurationDefaultMappingResponseContent;
 	'connections.scimConfiguration.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'connections.scimConfiguration.get': Auth0GetScimConfigurationResponseContent;
-	'connections.scimConfiguration.tokens.create': Auth0CreateScimTokenResponseContent;
-	'connections.scimConfiguration.tokens.delete': {
+	'connections.scimConfiguration.update': Auth0UpdateScimConfigurationResponseContent;
+	'connections.scimConfigurationDefaultMapping.get': Auth0GetScimConfigurationDefaultMappingResponseContent;
+	'connections.scimConfigurationTokens.create': Auth0CreateScimTokenResponseContent;
+	'connections.scimConfigurationTokens.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'connections.scimConfiguration.tokens.get': Auth0GetScimTokensResponseContent;
-	'connections.scimConfiguration.update': Auth0UpdateScimConfigurationResponseContent;
+	'connections.scimConfigurationTokens.get': Auth0GetScimTokensResponseContent;
 	'connections.update': Auth0UpdateConnectionResponseContent;
 	'connections.users.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
@@ -25557,11 +25548,11 @@ export type Auth0OperationOutputs = {
 	'eventStreams.deliveries.list': Auth0ListEventStreamDeliveriesResponseContent;
 	'eventStreams.get': Auth0GetEventStreamResponseContent;
 	'eventStreams.list': Auth0ListEventStreamsResponseContent;
-	'eventStreams.postRedeliver': Auth0CreateEventStreamRedeliveryResponseContent;
-	'eventStreams.postRedeliverByEventId': {
+	'eventStreams.redeliver': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
+	'eventStreams.redeliverFailed': Auth0CreateEventStreamRedeliveryResponseContent;
 	'eventStreams.test': Auth0CreateEventStreamTestEventResponseContent;
 	'eventStreams.update': Auth0UpdateEventStreamResponseContent;
 	'experimentation.experiments.advanceRamp': Auth0AdvanceRampResponseContent;
@@ -25582,14 +25573,14 @@ export type Auth0OperationOutputs = {
 	'experimentation.featureFlags.get': Auth0GetFeatureFlagResponseContent;
 	'experimentation.featureFlags.list': Auth0ListFeatureFlagsResponseContent;
 	'experimentation.featureFlags.update': Auth0UpdateFeatureFlagResponseContent;
-	'experimentation.featureFlags.variations.create': Auth0CreateVariationResponseContent;
-	'experimentation.featureFlags.variations.delete': {
+	'experimentation.featureFlagsVariations.create': Auth0CreateVariationResponseContent;
+	'experimentation.featureFlagsVariations.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'experimentation.featureFlags.variations.get': Auth0GetVariationResponseContent;
-	'experimentation.featureFlags.variations.list': Auth0ListVariationsResponseContent;
-	'experimentation.featureFlags.variations.update': Auth0UpdateVariationResponseContent;
+	'experimentation.featureFlagsVariations.get': Auth0GetVariationResponseContent;
+	'experimentation.featureFlagsVariations.list': Auth0ListVariationsResponseContent;
+	'experimentation.featureFlagsVariations.update': Auth0UpdateVariationResponseContent;
 	'experimentation.segments.create': Auth0CreateSegmentResponseContent;
 	'experimentation.segments.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
@@ -25612,14 +25603,14 @@ export type Auth0OperationOutputs = {
 	'flows.get': Auth0GetFlowResponseContent;
 	'flows.list': Auth0ListFlowsResponseContent;
 	'flows.update': Auth0UpdateFlowResponseContent;
-	'flows.vault.connections.create': Auth0CreateFlowsVaultConnectionResponseContent;
-	'flows.vault.connections.delete': {
+	'flows.vaultConnections.create': Auth0CreateFlowsVaultConnectionResponseContent;
+	'flows.vaultConnections.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'flows.vault.connections.get': Auth0GetFlowsVaultConnectionResponseContent;
-	'flows.vault.connections.list': Auth0ListFlowsVaultConnectionsResponseContent;
-	'flows.vault.connections.update': Auth0UpdateFlowsVaultConnectionResponseContent;
+	'flows.vaultConnections.get': Auth0GetFlowsVaultConnectionResponseContent;
+	'flows.vaultConnections.list': Auth0ListFlowsVaultConnectionsResponseContent;
+	'flows.vaultConnections.update': Auth0UpdateFlowsVaultConnectionResponseContent;
 	'forms.create': Auth0CreateFormResponseContent;
 	'forms.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
@@ -25628,11 +25619,11 @@ export type Auth0OperationOutputs = {
 	'forms.get': Auth0GetFormResponseContent;
 	'forms.list': Auth0ListFormsResponseContent;
 	'forms.update': Auth0UpdateFormResponseContent;
-	'grants.deleteGrantsById': {
+	'grants.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'grants.deleteGrantsByUserId': {
+	'grants.deleteByUser': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -25648,56 +25639,56 @@ export type Auth0OperationOutputs = {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'groups.roles.delete': {
+	'groups.roles.deleteMany': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'groups.roles.list': Auth0ListGroupRolesResponseContent;
+	'guardian.enrollments.createTicket': Auth0CreateGuardianEnrollmentTicketResponseContent;
 	'guardian.enrollments.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'guardian.enrollments.get': Auth0GetGuardianEnrollmentResponseContent;
-	'guardian.enrollments.ticket.create': Auth0CreateGuardianEnrollmentTicketResponseContent;
-	'guardian.factors.duo.settings.get': Auth0GetGuardianFactorDuoSettingsResponseContent;
-	'guardian.factors.duo.settings.replace': Auth0SetGuardianFactorDuoSettingsResponseContent;
-	'guardian.factors.duo.settings.update': Auth0UpdateGuardianFactorDuoSettingsResponseContent;
-	'guardian.factors.email.settings.get': Auth0GetEmailFactorSettingsResponseContent;
-	'guardian.factors.email.settings.replace': Auth0SetEmailFactorSettingsResponseContent;
 	'guardian.factors.get': Array<Auth0GuardianFactor>;
-	'guardian.factors.phone.messageTypes.get': Auth0GetGuardianFactorPhoneMessageTypesResponseContent;
-	'guardian.factors.phone.messageTypes.replace': Auth0SetGuardianFactorPhoneMessageTypesResponseContent;
-	'guardian.factors.phone.providers.twilio.get': Auth0GetGuardianFactorsProviderPhoneTwilioResponseContent;
-	'guardian.factors.phone.providers.twilio.replace': Auth0SetGuardianFactorsProviderPhoneTwilioResponseContent;
-	'guardian.factors.phone.selectedProvider.get': Auth0GetGuardianFactorsProviderPhoneResponseContent;
-	'guardian.factors.phone.selectedProvider.replace': Auth0SetGuardianFactorsProviderPhoneResponseContent;
-	'guardian.factors.phone.settings.get': Auth0GetPhoneFactorSettingsResponseContent;
-	'guardian.factors.phone.settings.replace': Auth0SetPhoneFactorSettingsResponseContent;
-	'guardian.factors.phone.templates.get': Auth0GetGuardianFactorPhoneTemplatesResponseContent;
-	'guardian.factors.phone.templates.replace': Auth0SetGuardianFactorPhoneTemplatesResponseContent;
-	'guardian.factors.pushNotification.providers.apns.get': Auth0GetGuardianFactorsProviderApnsResponseContent;
-	'guardian.factors.pushNotification.providers.apns.replace': Auth0SetGuardianFactorsProviderPushNotificationApnsResponseContent;
-	'guardian.factors.pushNotification.providers.apns.update': Auth0UpdateGuardianFactorsProviderPushNotificationApnsResponseContent;
-	'guardian.factors.pushNotification.providers.fcm.replace': Auth0SetGuardianFactorsProviderPushNotificationFcmResponseContent;
-	'guardian.factors.pushNotification.providers.fcm.update': Auth0UpdateGuardianFactorsProviderPushNotificationFcmResponseContent;
-	'guardian.factors.pushNotification.providers.fcmv1.replace': Auth0SetGuardianFactorsProviderPushNotificationFcmv1ResponseContent;
-	'guardian.factors.pushNotification.providers.fcmv1.update': Auth0UpdateGuardianFactorsProviderPushNotificationFcmv1ResponseContent;
-	'guardian.factors.pushNotification.providers.sns.get': Auth0GetGuardianFactorsProviderSnsResponseContent;
-	'guardian.factors.pushNotification.providers.sns.replace': Auth0SetGuardianFactorsProviderPushNotificationSnsResponseContent;
-	'guardian.factors.pushNotification.providers.sns.update': Auth0UpdateGuardianFactorsProviderPushNotificationSnsResponseContent;
-	'guardian.factors.pushNotification.selectedProvider.get': Auth0GetGuardianFactorsProviderPushNotificationResponseContent;
-	'guardian.factors.pushNotification.selectedProvider.replace': Auth0SetGuardianFactorsProviderPushNotificationResponseContent;
 	'guardian.factors.replace': Auth0SetGuardianFactorResponseContent;
-	'guardian.factors.sms.providers.twilio.get': Auth0GetGuardianFactorsProviderSmsTwilioResponseContent;
-	'guardian.factors.sms.providers.twilio.replace': Auth0SetGuardianFactorsProviderSmsTwilioResponseContent;
-	'guardian.factors.sms.selectedProvider.get': Auth0GetGuardianFactorsProviderSmsResponseContent;
-	'guardian.factors.sms.selectedProvider.replace': Auth0SetGuardianFactorsProviderSmsResponseContent;
-	'guardian.factors.sms.templates.get':
+	'guardian.factorsDuoSettings.get': Auth0GetGuardianFactorDuoSettingsResponseContent;
+	'guardian.factorsDuoSettings.replace': Auth0SetGuardianFactorDuoSettingsResponseContent;
+	'guardian.factorsDuoSettings.update': Auth0UpdateGuardianFactorDuoSettingsResponseContent;
+	'guardian.factorsEmailSettings.get': Auth0GetEmailFactorSettingsResponseContent;
+	'guardian.factorsEmailSettings.replace': Auth0SetEmailFactorSettingsResponseContent;
+	'guardian.factorsPhoneMessageTypes.get': Auth0GetGuardianFactorPhoneMessageTypesResponseContent;
+	'guardian.factorsPhoneMessageTypes.replace': Auth0SetGuardianFactorPhoneMessageTypesResponseContent;
+	'guardian.factorsPhoneProvidersTwilio.get': Auth0GetGuardianFactorsProviderPhoneTwilioResponseContent;
+	'guardian.factorsPhoneProvidersTwilio.replace': Auth0SetGuardianFactorsProviderPhoneTwilioResponseContent;
+	'guardian.factorsPhoneSelectedProvider.get': Auth0GetGuardianFactorsProviderPhoneResponseContent;
+	'guardian.factorsPhoneSelectedProvider.replace': Auth0SetGuardianFactorsProviderPhoneResponseContent;
+	'guardian.factorsPhoneSettings.get': Auth0GetPhoneFactorSettingsResponseContent;
+	'guardian.factorsPhoneSettings.replace': Auth0SetPhoneFactorSettingsResponseContent;
+	'guardian.factorsPhoneTemplates.get': Auth0GetGuardianFactorPhoneTemplatesResponseContent;
+	'guardian.factorsPhoneTemplates.replace': Auth0SetGuardianFactorPhoneTemplatesResponseContent;
+	'guardian.factorsPushNotificationProvidersApns.get': Auth0GetGuardianFactorsProviderApnsResponseContent;
+	'guardian.factorsPushNotificationProvidersApns.replace': Auth0SetGuardianFactorsProviderPushNotificationApnsResponseContent;
+	'guardian.factorsPushNotificationProvidersApns.update': Auth0UpdateGuardianFactorsProviderPushNotificationApnsResponseContent;
+	'guardian.factorsPushNotificationProvidersFcm.replace': Auth0SetGuardianFactorsProviderPushNotificationFcmResponseContent;
+	'guardian.factorsPushNotificationProvidersFcm.update': Auth0UpdateGuardianFactorsProviderPushNotificationFcmResponseContent;
+	'guardian.factorsPushNotificationProvidersFcmv1.replace': Auth0SetGuardianFactorsProviderPushNotificationFcmv1ResponseContent;
+	'guardian.factorsPushNotificationProvidersFcmv1.update': Auth0UpdateGuardianFactorsProviderPushNotificationFcmv1ResponseContent;
+	'guardian.factorsPushNotificationProvidersSns.get': Auth0GetGuardianFactorsProviderSnsResponseContent;
+	'guardian.factorsPushNotificationProvidersSns.replace': Auth0SetGuardianFactorsProviderPushNotificationSnsResponseContent;
+	'guardian.factorsPushNotificationProvidersSns.update': Auth0UpdateGuardianFactorsProviderPushNotificationSnsResponseContent;
+	'guardian.factorsPushNotificationSelectedProvider.get': Auth0GetGuardianFactorsProviderPushNotificationResponseContent;
+	'guardian.factorsPushNotificationSelectedProvider.replace': Auth0SetGuardianFactorsProviderPushNotificationResponseContent;
+	'guardian.factorsSmsProvidersTwilio.get': Auth0GetGuardianFactorsProviderSmsTwilioResponseContent;
+	'guardian.factorsSmsProvidersTwilio.replace': Auth0SetGuardianFactorsProviderSmsTwilioResponseContent;
+	'guardian.factorsSmsSelectedProvider.get': Auth0GetGuardianFactorsProviderSmsResponseContent;
+	'guardian.factorsSmsSelectedProvider.replace': Auth0SetGuardianFactorsProviderSmsResponseContent;
+	'guardian.factorsSmsTemplates.get':
 		| Auth0GetGuardianFactorSmsTemplatesResponseContent
 		| {
 				/** Auth0 accepted the call; it answered with no body. */ success: true;
 		  };
-	'guardian.factors.sms.templates.replace': Auth0SetGuardianFactorSmsTemplatesResponseContent;
+	'guardian.factorsSmsTemplates.replace': Auth0SetGuardianFactorSmsTemplatesResponseContent;
 	'guardian.policies.get': Auth0ListGuardianPoliciesResponseContent;
 	'guardian.policies.replace': Auth0SetGuardianPoliciesResponseContent;
 	'guardian.settings.get': Auth0GetGuardianSettingsResponseContent;
@@ -25720,29 +25711,29 @@ export type Auth0OperationOutputs = {
 	};
 	'keys.customSigning.get': Auth0GetCustomSigningKeysResponseContent;
 	'keys.customSigning.replace': Auth0SetCustomSigningKeysResponseContent;
+	'keys.encryption.create': Auth0CreateEncryptionKeyResponseContent;
+	'keys.encryption.createWrappingKey': Auth0CreateEncryptionKeyPublicWrappingResponseContent;
 	'keys.encryption.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'keys.encryption.get': Auth0GetEncryptionKeyResponseContent;
+	'keys.encryption.import': Auth0ImportEncryptionKeyResponseContent;
 	'keys.encryption.list': Auth0ListEncryptionKeysResponseContent;
-	'keys.encryption.postEncryption': Auth0CreateEncryptionKeyResponseContent;
-	'keys.encryption.postEncryptionKey': Auth0ImportEncryptionKeyResponseContent;
-	'keys.encryption.rekey.create': {
+	'keys.encryption.rekey': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'keys.encryption.wrappingKey.create': Auth0CreateEncryptionKeyPublicWrappingResponseContent;
 	'keys.networkAcls.create': Auth0CreateKeysNetworkAclsResponseContent;
 	'keys.networkAcls.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'keys.networkAcls.getAllKeysNetworkAcls': Auth0GetAllKeysNetworkAclsResponseContent;
-	'keys.networkAcls.getKeysNetworkAcls': Auth0NetworkAclKey;
-	'keys.signing.getSigningKey': Auth0GetSigningKeysResponseContent;
-	'keys.signing.getSigningKeys': Array<Auth0SigningKeys>;
-	'keys.signing.revoke.replace': Auth0RevokedSigningKeysResponseContent;
+	'keys.networkAcls.get': Auth0NetworkAclKey;
+	'keys.networkAcls.list': Auth0GetAllKeysNetworkAclsResponseContent;
+	'keys.signing.get': Auth0GetSigningKeysResponseContent;
+	'keys.signing.list': Array<Auth0SigningKeys>;
+	'keys.signing.revoke': Auth0RevokedSigningKeysResponseContent;
 	'keys.signing.rotate': Auth0RotateSigningKeysResponseContent;
 	'logStreams.create': Auth0CreateLogStreamResponseContent;
 	'logStreams.delete': {
@@ -25773,7 +25764,7 @@ export type Auth0OperationOutputs = {
 	};
 	'organizations.clientGrants.list': Auth0ListOrganizationClientGrantsResponseContent;
 	'organizations.clients.create': Auth0CreateOrganizationClientsResponseContent;
-	'organizations.clients.delete': {
+	'organizations.clients.deleteMany': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -25800,8 +25791,8 @@ export type Auth0OperationOutputs = {
 	};
 	'organizations.discoveryDomains.get': Auth0GetOrganizationDiscoveryDomainResponseContent;
 	'organizations.discoveryDomains.list': Auth0ListOrganizationDiscoveryDomainsResponseContent;
-	'organizations.discoveryDomains.name.get': Auth0GetOrganizationDiscoveryDomainByNameResponseContent;
 	'organizations.discoveryDomains.update': Auth0UpdateOrganizationDiscoveryDomainResponseContent;
+	'organizations.discoveryDomainsName.get': Auth0GetOrganizationDiscoveryDomainByNameResponseContent;
 	'organizations.enabledConnections.create': Auth0AddOrganizationConnectionResponseContent;
 	'organizations.enabledConnections.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
@@ -25812,15 +25803,15 @@ export type Auth0OperationOutputs = {
 	'organizations.enabledConnections.update': Auth0UpdateOrganizationConnectionResponseContent;
 	'organizations.get': Auth0GetOrganizationResponseContent;
 	'organizations.groups.list': Auth0ListOrganizationGroupsResponseContent;
-	'organizations.groups.roles.create': {
+	'organizations.groupsRoles.create': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'organizations.groups.roles.delete': {
+	'organizations.groupsRoles.deleteMany': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'organizations.groups.roles.list': Auth0ListOrganizationGroupRolesResponseContent;
+	'organizations.groupsRoles.list': Auth0ListOrganizationGroupRolesResponseContent;
 	'organizations.invitations.create': Auth0CreateOrganizationInvitationResponseContent;
 	'organizations.invitations.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
@@ -25833,25 +25824,25 @@ export type Auth0OperationOutputs = {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'organizations.members.delete': {
+	'organizations.members.deleteMany': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'organizations.members.effectiveRoles.list': Auth0ListOrganizationMemberEffectiveRolesResponseContent;
-	'organizations.members.effectiveRoles.sources.groups.list': Auth0ListOrganizationMemberRoleSourceGroupsResponseContent;
 	'organizations.members.list': Auth0ListOrganizationMembersResponseContent;
-	'organizations.members.roles.create': {
+	'organizations.membersEffectiveRoles.list': Auth0ListOrganizationMemberEffectiveRolesResponseContent;
+	'organizations.membersEffectiveRolesSourcesGroups.list': Auth0ListOrganizationMemberRoleSourceGroupsResponseContent;
+	'organizations.membersRoles.create': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'organizations.members.roles.delete': {
+	'organizations.membersRoles.deleteMany': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'organizations.members.roles.list': Auth0ListOrganizationMemberRolesResponseContent;
+	'organizations.membersRoles.list': Auth0ListOrganizationMemberRolesResponseContent;
 	'organizations.name.get': Auth0GetOrganizationByNameResponseContent;
-	'organizations.roles.groups.list': Auth0ListOrganizationRoleGroupsResponseContent;
-	'organizations.roles.members.list': Auth0ListOrganizationRoleMembersResponseContent;
+	'organizations.rolesGroups.list': Auth0ListOrganizationRoleGroupsResponseContent;
+	'organizations.rolesMembers.list': Auth0ListOrganizationRoleMembersResponseContent;
 	'organizations.search': Auth0SearchOrganizationsPaginatedResponseContent;
 	'organizations.update': Auth0UpdateOrganizationResponseContent;
 	'portals.create': Auth0Portal;
@@ -25875,8 +25866,8 @@ export type Auth0OperationOutputs = {
 	};
 	'prompts.rendering.list': Auth0ListAculsResponseContent;
 	'prompts.rendering.update': Auth0BulkUpdateAculResponseContent;
-	'prompts.screen.rendering.get': Auth0GetAculResponseContent;
-	'prompts.screen.rendering.update': Auth0UpdateAculResponseContent;
+	'prompts.screenRendering.get': Auth0GetAculResponseContent;
+	'prompts.screenRendering.update': Auth0UpdateAculResponseContent;
 	'prompts.update': Auth0UpdateSettingsResponseContent;
 	'rateLimitPolicies.create': Auth0CreateRateLimitPolicyResponseContent;
 	'rateLimitPolicies.delete': {
@@ -25907,9 +25898,9 @@ export type Auth0OperationOutputs = {
 	'resourceServers.search': Auth0SearchResourceServersResponseContent;
 	'resourceServers.update': Auth0UpdateResourceServerResponseContent;
 	'riskAssessments.settings.get': Auth0GetRiskAssessmentsSettingsResponseContent;
-	'riskAssessments.settings.newDevice.get': Auth0GetRiskAssessmentsSettingsNewDeviceResponseContent;
-	'riskAssessments.settings.newDevice.update': Auth0UpdateRiskAssessmentsSettingsNewDeviceResponseContent;
 	'riskAssessments.settings.update': Auth0UpdateRiskAssessmentsSettingsResponseContent;
+	'riskAssessments.settingsNewDevice.get': Auth0GetRiskAssessmentsSettingsNewDeviceResponseContent;
+	'riskAssessments.settingsNewDevice.update': Auth0UpdateRiskAssessmentsSettingsNewDeviceResponseContent;
 	'roles.create': Auth0CreateRoleResponseContent;
 	'roles.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
@@ -25920,7 +25911,7 @@ export type Auth0OperationOutputs = {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'roles.groups.delete': {
+	'roles.groups.deleteMany': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -25930,7 +25921,7 @@ export type Auth0OperationOutputs = {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'roles.permissions.delete': {
+	'roles.permissions.deleteMany': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -25967,7 +25958,7 @@ export type Auth0OperationOutputs = {
 	};
 	'sessions.update': Auth0UpdateSessionResponseContent;
 	'stats.activeUsers.get': Auth0GetActiveUsersCountStatsResponseContent;
-	'stats.daily.get': Array<Auth0DailyStats>;
+	'stats.daily.list': Array<Auth0DailyStats>;
 	'supplementalSignals.list': Auth0GetSupplementalSignalsResponseContent;
 	'supplementalSignals.update': Auth0PatchSupplementalSignalsResponseContent;
 	'tenants.getSettings': Auth0GetTenantSettingsResponseContent;
@@ -25992,25 +25983,25 @@ export type Auth0OperationOutputs = {
 	};
 	'userAttributeProfiles.get': Auth0GetUserAttributeProfileResponseContent;
 	'userAttributeProfiles.list': Auth0ListUserAttributeProfilesPaginatedResponseContent;
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplate': Auth0GetUserAttributeProfileTemplateResponseContent;
-	'userAttributeProfiles.templates.getUserAttributeProfileTemplates': Auth0ListUserAttributeProfileTemplateResponseContent;
+	'userAttributeProfiles.templates.get': Auth0GetUserAttributeProfileTemplateResponseContent;
+	'userAttributeProfiles.templates.list': Auth0ListUserAttributeProfileTemplateResponseContent;
 	'userAttributeProfiles.update': Auth0UpdateUserAttributeProfileResponseContent;
-	'userBlocks.deleteUserBlocks': {
+	'userBlocks.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'userBlocks.deleteUserBlocksById': {
+	'userBlocks.deleteByIdentifier': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'userBlocks.get': Auth0ListUserBlocksResponseContent;
 	'userBlocks.list': Auth0ListUserBlocksByIdentifierResponseContent;
 	'users.authenticationMethods.create': Auth0CreateUserAuthenticationMethodResponseContent;
-	'users.authenticationMethods.deleteAuthenticationMethods': {
+	'users.authenticationMethods.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId': {
+	'users.authenticationMethods.deleteAll': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -26018,7 +26009,7 @@ export type Auth0OperationOutputs = {
 	'users.authenticationMethods.list': Auth0ListUserAuthenticationMethodsResponseContent;
 	'users.authenticationMethods.replace': Array<Auth0SetUserAuthenticationMethodResponseContent>;
 	'users.authenticationMethods.update': Auth0UpdateUserAuthenticationMethodResponseContent;
-	'users.authenticators.delete': {
+	'users.authenticators.deleteAll': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -26027,17 +26018,17 @@ export type Auth0OperationOutputs = {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.consentSigningKeys.getUserConsentSigningKeyByKid': Auth0ConsentSigningKey;
-	'users.consentSigningKeys.getUserConsentSigningKeys': Auth0ListUserConsentSigningKeysResponseContent;
+	'users.consentSigningKeys.get': Auth0ConsentSigningKey;
+	'users.consentSigningKeys.list': Auth0ListUserConsentSigningKeysResponseContent;
 	'users.create': Auth0CreateUserResponseContent;
 	'users.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
 	'users.effectivePermissions.list': Auth0ListUserEffectivePermissionsResponseContent;
-	'users.effectivePermissions.sources.effectiveRoles.list': Auth0ListUserEffectivePermissionRoleSourcesResponseContent;
+	'users.effectivePermissionsSourcesEffectiveRoles.list': Auth0ListUserEffectivePermissionRoleSourcesResponseContent;
 	'users.effectiveRoles.list': Auth0ListUserEffectiveRolesResponseContent;
-	'users.effectiveRoles.sources.groups.list': Auth0ListUserRoleSourceGroupsResponseContent;
+	'users.effectiveRolesSourcesGroups.list': Auth0ListUserRoleSourceGroupsResponseContent;
 	'users.enrollments.get': Array<Auth0UsersEnrollment>;
 	'users.findByEmail': Array<Auth0UserResponseSchema>;
 	'users.get': Auth0GetUserResponseContent;
@@ -26046,11 +26037,11 @@ export type Auth0OperationOutputs = {
 	'users.identities.delete': Auth0DeleteUserIdentityResponseContent;
 	'users.list': Auth0ListUsersResponseContent;
 	'users.logs.list': Auth0UserListLogResponseContent;
-	'users.multifactor.actions.invalidateRememberBrowser': {
+	'users.multifactor.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.multifactor.delete': {
+	'users.multifactorActions.invalidateRememberBrowser': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -26059,7 +26050,7 @@ export type Auth0OperationOutputs = {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.permissions.delete': {
+	'users.permissions.deleteMany': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -26082,7 +26073,7 @@ export type Auth0OperationOutputs = {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.roles.delete': {
+	'users.roles.deleteMany': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -26093,14 +26084,14 @@ export type Auth0OperationOutputs = {
 	};
 	'users.sessions.list': Auth0ListUserSessionsPaginatedResponseContent;
 	'users.update': Auth0UpdateUserResponseContent;
-	'verifiableCredentials.verification.templates.create': Auth0CreateVerifiableCredentialTemplateResponseContent;
-	'verifiableCredentials.verification.templates.delete': {
+	'verifiableCredentials.verificationTemplates.create': Auth0CreateVerifiableCredentialTemplateResponseContent;
+	'verifiableCredentials.verificationTemplates.delete': {
 		/** Auth0 accepted the call; it answered with no body. */
 		success: true;
 	};
-	'verifiableCredentials.verification.templates.get': Auth0GetVerifiableCredentialTemplateResponseContent;
-	'verifiableCredentials.verification.templates.list': Auth0ListVerifiableCredentialTemplatesPaginatedResponseContent;
-	'verifiableCredentials.verification.templates.update': Auth0UpdateVerifiableCredentialTemplateResponseContent;
+	'verifiableCredentials.verificationTemplates.get': Auth0GetVerifiableCredentialTemplateResponseContent;
+	'verifiableCredentials.verificationTemplates.list': Auth0ListVerifiableCredentialTemplatesPaginatedResponseContent;
+	'verifiableCredentials.verificationTemplates.update': Auth0UpdateVerifiableCredentialTemplateResponseContent;
 	'workloadIdentityIssuers.create': Auth0WorkloadIdentityIssuer;
 	'workloadIdentityIssuers.delete': {
 		/** Auth0 accepted the call; it answered with no body. */

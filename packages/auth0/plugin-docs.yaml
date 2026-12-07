@@ -6,7 +6,7 @@ domain: auth0.com
 description: "Manage Auth0 users, applications, organizations, connections, roles and tenant settings with the Management API v2."
 recommendedAuth: api_key
 overviewNote: |
-  Use a Management API access token issued for the tenant and configure its HTTPS origin as instanceUrl. Issue a token with the scopes required for the routes you call. Early access routes require the matching feature on the tenant. List endpoints expose the vendor's pagination parameters and return its original pagination fields. The SSE subscription route is excluded because Corsair endpoints return a single response. Rules and Hooks reached end of life in November 2026 and are excluded. To receive Event Stream webhooks, configure Bearer Token authorization in Auth0 and save the same token as webhookSecret or as the account webhook signature. For custom log streams, set the Authorization Token to Bearer followed by the same token. The logs.received webhook accepts a single record, a JSON array or JSON Lines.
+  Configure the HTTPS origin of your Auth0 tenant and a machine-to-machine application's client ID and secret. Authorize the application for the Management API with the scopes each operation requires, such as read:users for users.list. Corsair caches each access token by tenant and renews it before its configured expiry. Auth0's default token lifetime is 24 hours. A scoped Management API token also works. Early access routes require the matching feature on the tenant. List endpoints expose the vendor's pagination parameters and return its original pagination fields. The SSE subscription route is excluded because Corsair endpoints return a single response. Rules and Hooks reached end of life in November 2026 and are excluded. To receive Event Stream webhooks, configure Bearer Token authorization in Auth0 and save the same token as webhookSecret or as the account webhook signature. For custom log streams, set the Authorization Token to Bearer followed by the same token. The logs.received webhook accepts a single record, a JSON array or JSON Lines. On a shared Corsair endpoint, associate the Event Stream ID with the account as event_stream_id. Give each custom log stream a tenant-specific delivery URL.
 examples:
   read:
     path: users.list
@@ -15,10 +15,10 @@ examples:
   write:
     path: roles.create
     title: Create a role
-    args: {"name": "test-role"}
+    args: {"name": "Support Agent", "description": "Read customer accounts and respond to support requests."}
 apiExamples:
   actions.create:
-    args: {"name": "test-role", "supported_triggers": [{"id": "post-login"}]}
+    args: {"name": "customer-support", "supported_triggers": [{"id": "post-login"}]}
   actions.delete:
     args: {"id": "fixtureid"}
   actions.deploy:
@@ -29,34 +29,34 @@ apiExamples:
     args: {"id": "fixtureid"}
   actions.list:
     args: {}
+  actions.moduleActions.list:
+    args: {"id": "fixtureid"}
   actions.modules.create:
-    args: {"name": "test-role", "code": "example"}
+    args: {"name": "customer-support", "code": "exports.onExecutePostLogin = async (event, api) => { api.idToken.setCustomClaim(\"https://support.example.com/workspace\", event.tenant.id); };"}
   actions.modules.delete:
     args: {"id": "fixtureid"}
   actions.modules.get:
     args: {"id": "fixtureid"}
-  actions.modules.getActionModuleActions:
-    args: {"id": "fixtureid"}
-  actions.modules.getActionModules:
+  actions.modules.list:
     args: {}
   actions.modules.rollback:
     args: {"id": "fixtureid", "module_version_id": "example"}
   actions.modules.update:
     args: {"id": "fixtureid"}
-  actions.modules.versions.create:
+  actions.modulesVersions.create:
     args: {"id": "fixtureid"}
-  actions.modules.versions.get:
+  actions.modulesVersions.get:
     args: {"id": "fixtureid", "versionId": "example"}
-  actions.modules.versions.list:
+  actions.modulesVersions.list:
     args: {"id": "fixtureid"}
   actions.test:
     args: {"id": "fixtureid", "payload": {}}
-  actions.triggers.bindings.list:
-    args: {"triggerId": "post-login"}
-  actions.triggers.bindings.update:
-    args: {"triggerId": "post-login"}
   actions.triggers.get:
     args: {}
+  actions.triggersBindings.list:
+    args: {"triggerId": "post-login"}
+  actions.triggersBindings.update:
+    args: {"triggerId": "post-login"}
   actions.update:
     args: {"id": "fixtureid"}
   actions.versions.deploy:
@@ -66,7 +66,7 @@ apiExamples:
   actions.versions.list:
     args: {"actionId": "example"}
   agents.create:
-    args: {"name": "test-role"}
+    args: {"name": "customer-support"}
   agents.delete:
     args: {"id": "fixtureid"}
   agents.get:
@@ -75,9 +75,9 @@ apiExamples:
     args: {}
   agents.update:
     args: {"id": "fixtureid"}
-  anomaly.blocks.ips.delete:
+  anomaly.blocksIps.delete:
     args: {"id": "fixtureid"}
-  anomaly.blocks.ips.get:
+  anomaly.blocksIps.get:
     args: {"id": "fixtureid"}
   attackProtection.botDetection.get:
     args: {}
@@ -105,48 +105,48 @@ apiExamples:
     args: {}
   branding.list:
     args: {}
-  branding.phone.providers.create:
+  branding.phoneProviders.create:
     args: {"name": "twilio", "credentials": {"auth_token": "example"}}
-  branding.phone.providers.delete:
+  branding.phoneProviders.delete:
     args: {"id": "fixtureid"}
-  branding.phone.providers.getBrandingPhoneProviders:
+  branding.phoneProviders.get:
+    args: {"id": "fixtureid"}
+  branding.phoneProviders.list:
     args: {}
-  branding.phone.providers.getPhoneProvider:
-    args: {"id": "fixtureid"}
-  branding.phone.providers.try:
+  branding.phoneProviders.try:
     args: {"id": "fixtureid", "to": "example"}
-  branding.phone.providers.update:
+  branding.phoneProviders.update:
     args: {"id": "fixtureid"}
-  branding.phone.templates.create:
+  branding.phoneTemplates.create:
     args: {}
-  branding.phone.templates.delete:
+  branding.phoneTemplates.delete:
     args: {"id": "fixtureid"}
-  branding.phone.templates.getPhoneTemplate:
+  branding.phoneTemplates.get:
     args: {"id": "fixtureid"}
-  branding.phone.templates.getPhoneTemplates:
+  branding.phoneTemplates.list:
     args: {}
-  branding.phone.templates.reset.update:
+  branding.phoneTemplates.reset:
     args: {"id": "fixtureid"}
-  branding.phone.templates.try:
+  branding.phoneTemplates.try:
     args: {"id": "fixtureid", "to": "example"}
-  branding.phone.templates.update:
+  branding.phoneTemplates.update:
     args: {"id": "fixtureid"}
-  branding.templates.universalLogin.delete:
+  branding.templatesUniversalLogin.delete:
     args: {}
-  branding.templates.universalLogin.get:
+  branding.templatesUniversalLogin.get:
     args: {}
-  branding.templates.universalLogin.replace:
+  branding.templatesUniversalLogin.replace:
     args: {"body": {"template": "<!DOCTYPE html><html><head>{%- auth0:head -%}</head><body>{%- auth0:widget -%}</body></html>"}}
   branding.themes.create:
     args: {"borders": {"button_border_radius": 1, "button_border_weight": 1, "buttons_style": "pill", "input_border_radius": 1, "input_border_weight": 1, "inputs_style": "pill", "show_widget_shadow": true, "widget_border_weight": 1, "widget_corner_radius": 1}, "colors": {"body_text": "#aabbcc", "error": "#aabbcc", "header": "#aabbcc", "icons": "#aabbcc", "input_background": "#aabbcc", "input_border": "#aabbcc", "input_filled_text": "#aabbcc", "input_labels_placeholders": "#aabbcc", "links_focused_components": "#aabbcc", "primary_button": "#aabbcc", "primary_button_label": "#aabbcc", "secondary_button_border": "#aabbcc", "secondary_button_label": "#aabbcc", "success": "#aabbcc", "widget_background": "#aabbcc", "widget_border": "#aabbcc"}, "fonts": {"body_text": {"bold": true, "size": 1}, "buttons_text": {"bold": true, "size": 1}, "font_url": "https://example.com/callback", "input_labels": {"bold": true, "size": 1}, "links": {"bold": true, "size": 1}, "links_style": "normal", "reference_text_size": 12, "subtitle": {"bold": true, "size": 1}, "title": {"bold": true, "size": 75}}, "page_background": {"background_color": "#aabbcc", "background_image_url": "https://example.com/callback", "page_layout": "center"}, "widget": {"header_text_alignment": "center", "logo_height": 1, "logo_position": "center", "logo_url": "https://example.com/callback", "social_buttons_layout": "bottom"}}
-  branding.themes.default.get:
-    args: {}
   branding.themes.delete:
     args: {"themeId": "example"}
   branding.themes.get:
     args: {"themeId": "example"}
   branding.themes.update:
     args: {"themeId": "example", "borders": {"button_border_radius": 1, "button_border_weight": 1, "buttons_style": "pill", "input_border_radius": 1, "input_border_weight": 1, "inputs_style": "pill", "show_widget_shadow": true, "widget_border_weight": 1, "widget_corner_radius": 1}, "colors": {"body_text": "#aabbcc", "error": "#aabbcc", "header": "#aabbcc", "icons": "#aabbcc", "input_background": "#aabbcc", "input_border": "#aabbcc", "input_filled_text": "#aabbcc", "input_labels_placeholders": "#aabbcc", "links_focused_components": "#aabbcc", "primary_button": "#aabbcc", "primary_button_label": "#aabbcc", "secondary_button_border": "#aabbcc", "secondary_button_label": "#aabbcc", "success": "#aabbcc", "widget_background": "#aabbcc", "widget_border": "#aabbcc"}, "fonts": {"body_text": {"bold": true, "size": 1}, "buttons_text": {"bold": true, "size": 1}, "font_url": "https://example.com/callback", "input_labels": {"bold": true, "size": 1}, "links": {"bold": true, "size": 1}, "links_style": "normal", "reference_text_size": 12, "subtitle": {"bold": true, "size": 1}, "title": {"bold": true, "size": 75}}, "page_background": {"background_color": "#aabbcc", "background_image_url": "https://example.com/callback", "page_layout": "center"}, "widget": {"header_text_alignment": "center", "logo_height": 1, "logo_position": "center", "logo_url": "https://example.com/callback", "social_buttons_layout": "bottom"}}
+  branding.themesDefault.get:
+    args: {}
   branding.update:
     args: {}
   clientGrants.create:
@@ -164,7 +164,7 @@ apiExamples:
   clientGrants.update:
     args: {"id": "fixtureid"}
   clientProfiles.create:
-    args: {"name": "test-role", "client_configuration": {}, "apply_policy": {"external_metadata_type": "cimd", "external_metadata_created_by": "client"}}
+    args: {"name": "customer-support", "client_configuration": {}, "apply_policy": {"external_metadata_type": "cimd", "external_metadata_created_by": "client"}}
   clientProfiles.delete:
     args: {"id": "fixtureid"}
   clientProfiles.get:
@@ -173,22 +173,22 @@ apiExamples:
     args: {}
   clientProfiles.update:
     args: {"id": "fixtureid"}
-  clients.cimd.preview.create:
+  clients.cimd.preview:
     args: {"external_client_id": "example"}
-  clients.cimd.register.create:
+  clients.cimdRegister.create:
     args: {"external_client_id": "example"}
   clients.connections.list:
     args: {"id": "fixtureid"}
   clients.create:
-    args: {"name": "test-role"}
+    args: {"name": "Customer Support Portal", "app_type": "regular_web"}
   clients.credentials.create:
     args: {"client_id": "example", "credential_type": "public_key"}
   clients.credentials.delete:
     args: {"client_id": "example", "credential_id": "example"}
-  clients.credentials.getCredentials:
-    args: {"client_id": "example"}
-  clients.credentials.getCredentialsByCredentialId:
+  clients.credentials.get:
     args: {"client_id": "example", "credential_id": "example"}
+  clients.credentials.list:
+    args: {"client_id": "example"}
   clients.credentials.update:
     args: {"client_id": "example", "credential_id": "example"}
   clients.delete:
@@ -204,16 +204,16 @@ apiExamples:
   clients.update:
     args: {"id": "fixtureid"}
   connectionProfiles.create:
-    args: {"name": "test-role"}
+    args: {"name": "customer-support"}
   connectionProfiles.delete:
     args: {"id": "fixtureid"}
   connectionProfiles.get:
     args: {"id": "fixtureid"}
   connectionProfiles.list:
     args: {}
-  connectionProfiles.templates.getConnectionProfileTemplate:
+  connectionProfiles.templates.get:
     args: {"id": "fixtureid"}
-  connectionProfiles.templates.getConnectionProfileTemplates:
+  connectionProfiles.templates.list:
     args: {}
   connectionProfiles.update:
     args: {"id": "fixtureid"}
@@ -222,29 +222,29 @@ apiExamples:
   connections.clients.update:
     args: {"id": "con_1234567890abcdef", "body": [{"client_id": "example-client", "status": true}]}
   connections.create:
-    args: {"name": "test-role", "strategy": "ad"}
+    args: {"name": "customer-support", "strategy": "ad"}
   connections.delete:
     args: {"id": "fixtureid"}
   connections.directoryProvisioning.create:
-    args: {"id": "fixtureid"}
-  connections.directoryProvisioning.defaultMapping.get:
     args: {"id": "fixtureid"}
   connections.directoryProvisioning.delete:
     args: {"id": "fixtureid"}
   connections.directoryProvisioning.get:
     args: {"id": "fixtureid"}
-  connections.directoryProvisioning.synchronizations.create:
-    args: {"id": "fixtureid"}
-  connections.directoryProvisioning.synchronizedGroups.create:
-    args: {"id": "fixtureid", "groups": [{"id": "fixtureid"}]}
-  connections.directoryProvisioning.synchronizedGroups.delete:
-    args: {"id": "fixtureid", "groups": [{"id": "fixtureid"}]}
-  connections.directoryProvisioning.synchronizedGroups.list:
-    args: {"id": "fixtureid"}
-  connections.directoryProvisioning.synchronizedGroups.replace:
-    args: {"id": "fixtureid", "groups": [{"id": "fixtureid"}]}
   connections.directoryProvisioning.update:
     args: {"id": "fixtureid"}
+  connections.directoryProvisioningDefaultMapping.get:
+    args: {"id": "fixtureid"}
+  connections.directoryProvisioningSynchronizations.create:
+    args: {"id": "fixtureid"}
+  connections.directoryProvisioningSynchronizedGroups.create:
+    args: {"id": "fixtureid", "groups": [{"id": "fixtureid"}]}
+  connections.directoryProvisioningSynchronizedGroups.deleteMany:
+    args: {"id": "fixtureid", "groups": [{"id": "fixtureid"}]}
+  connections.directoryProvisioningSynchronizedGroups.list:
+    args: {"id": "fixtureid"}
+  connections.directoryProvisioningSynchronizedGroups.replace:
+    args: {"id": "fixtureid", "groups": [{"id": "fixtureid"}]}
   connections.get:
     args: {"id": "fixtureid"}
   connections.getStatus:
@@ -259,20 +259,20 @@ apiExamples:
     args: {}
   connections.scimConfiguration.create:
     args: {"id": "fixtureid"}
-  connections.scimConfiguration.defaultMapping.get:
-    args: {"id": "fixtureid"}
   connections.scimConfiguration.delete:
     args: {"id": "fixtureid"}
   connections.scimConfiguration.get:
     args: {"id": "fixtureid"}
-  connections.scimConfiguration.tokens.create:
-    args: {"id": "fixtureid"}
-  connections.scimConfiguration.tokens.delete:
-    args: {"id": "fixtureid", "tokenId": "example"}
-  connections.scimConfiguration.tokens.get:
-    args: {"id": "fixtureid"}
   connections.scimConfiguration.update:
     args: {"id": "fixtureid", "user_id_attribute": "example", "mapping": [{}]}
+  connections.scimConfigurationDefaultMapping.get:
+    args: {"id": "fixtureid"}
+  connections.scimConfigurationTokens.create:
+    args: {"id": "fixtureid"}
+  connections.scimConfigurationTokens.delete:
+    args: {"id": "fixtureid", "tokenId": "example"}
+  connections.scimConfigurationTokens.get:
+    args: {"id": "fixtureid"}
   connections.update:
     args: {"id": "fixtureid"}
   connections.users.delete:
@@ -333,10 +333,10 @@ apiExamples:
     args: {"id": "fixtureidxxxxxxxxxxxxxxxxx"}
   eventStreams.list:
     args: {}
-  eventStreams.postRedeliver:
-    args: {"id": "fixtureidxxxxxxxxxxxxxxxxx"}
-  eventStreams.postRedeliverByEventId:
+  eventStreams.redeliver:
     args: {"id": "fixtureidxxxxxxxxxxxxxxxxx", "event_id": "examplexxxxxxxxxxxxxxxxxxx"}
+  eventStreams.redeliverFailed:
+    args: {"id": "fixtureidxxxxxxxxxxxxxxxxx"}
   eventStreams.test:
     args: {"id": "fixtureidxxxxxxxxxxxxxxxxx", "event_type": "connection.created"}
   eventStreams.update:
@@ -344,7 +344,7 @@ apiExamples:
   experimentation.experiments.advanceRamp:
     args: {"id": "fixtureid", "target_level": 1}
   experimentation.experiments.create:
-    args: {"name": "test-role", "feature_flag_id": "flg_example", "authentication_flow": "authentication", "allocation_strategy": "percentage"}
+    args: {"name": "customer-support", "feature_flag_id": "flg_example", "authentication_flow": "authentication", "allocation_strategy": "percentage"}
   experimentation.experiments.delete:
     args: {"id": "fixtureid"}
   experimentation.experiments.get:
@@ -356,7 +356,7 @@ apiExamples:
   experimentation.experiments.validate:
     args: {"id": "fixtureid"}
   experimentation.featureFlags.create:
-    args: {"name": "test-role", "parameters": {}}
+    args: {"name": "customer-support", "parameters": {}}
   experimentation.featureFlags.delete:
     args: {"id": "fixtureid"}
   experimentation.featureFlags.get:
@@ -365,18 +365,18 @@ apiExamples:
     args: {}
   experimentation.featureFlags.update:
     args: {"id": "fixtureid"}
-  experimentation.featureFlags.variations.create:
-    args: {"id": "fixtureid", "name": "test-role", "overrides": {}}
-  experimentation.featureFlags.variations.delete:
+  experimentation.featureFlagsVariations.create:
+    args: {"id": "fixtureid", "name": "customer-support", "overrides": {}}
+  experimentation.featureFlagsVariations.delete:
     args: {"id": "fixtureid", "vid": "example"}
-  experimentation.featureFlags.variations.get:
+  experimentation.featureFlagsVariations.get:
     args: {"id": "fixtureid", "vid": "example"}
-  experimentation.featureFlags.variations.list:
+  experimentation.featureFlagsVariations.list:
     args: {"id": "fixtureid"}
-  experimentation.featureFlags.variations.update:
+  experimentation.featureFlagsVariations.update:
     args: {"id": "fixtureid", "vid": "example"}
   experimentation.segments.create:
-    args: {"name": "test-role", "rules": [{}]}
+    args: {"name": "customer-support", "rules": [{}]}
   experimentation.segments.delete:
     args: {"id": "fixtureid"}
   experimentation.segments.get:
@@ -386,7 +386,7 @@ apiExamples:
   experimentation.segments.update:
     args: {"id": "fixtureid"}
   flows.create:
-    args: {"name": "test-role"}
+    args: {"name": "customer-support"}
   flows.delete:
     args: {"id": "fixtureid"}
   flows.executions.delete:
@@ -401,18 +401,18 @@ apiExamples:
     args: {}
   flows.update:
     args: {"id": "fixtureid"}
-  flows.vault.connections.create:
-    args: {"name": "test-role", "app_id": "ACTIVECAMPAIGN"}
-  flows.vault.connections.delete:
+  flows.vaultConnections.create:
+    args: {"name": "customer-support", "app_id": "ACTIVECAMPAIGN"}
+  flows.vaultConnections.delete:
     args: {"id": "fixtureid"}
-  flows.vault.connections.get:
+  flows.vaultConnections.get:
     args: {"id": "fixtureid"}
-  flows.vault.connections.list:
+  flows.vaultConnections.list:
     args: {}
-  flows.vault.connections.update:
+  flows.vaultConnections.update:
     args: {"id": "fixtureid"}
   forms.create:
-    args: {"name": "test-role"}
+    args: {"name": "customer-support"}
   forms.delete:
     args: {"id": "fixtureid"}
   forms.get:
@@ -421,9 +421,9 @@ apiExamples:
     args: {}
   forms.update:
     args: {"id": "fixtureid"}
-  grants.deleteGrantsById:
+  grants.delete:
     args: {"id": "fixtureid"}
-  grants.deleteGrantsByUserId:
+  grants.deleteByUser:
     args: {"user_id": "example"}
   grants.list:
     args: {}
@@ -437,85 +437,85 @@ apiExamples:
     args: {"id": "fixtureidxxxxxxxxx"}
   groups.roles.create:
     args: {"id": "fixtureidxxxxxxxxx", "roles": ["example"]}
-  groups.roles.delete:
+  groups.roles.deleteMany:
     args: {"id": "fixtureidxxxxxxxxx", "roles": ["example"]}
   groups.roles.list:
     args: {"id": "fixtureidxxxxxxxxx"}
+  guardian.enrollments.createTicket:
+    args: {"user_id": "example"}
   guardian.enrollments.delete:
     args: {"id": "fixtureid"}
   guardian.enrollments.get:
     args: {"id": "fixtureid"}
-  guardian.enrollments.ticket.create:
-    args: {"user_id": "example"}
-  guardian.factors.duo.settings.get:
-    args: {}
-  guardian.factors.duo.settings.replace:
-    args: {}
-  guardian.factors.duo.settings.update:
-    args: {}
-  guardian.factors.email.settings.get:
-    args: {}
-  guardian.factors.email.settings.replace:
-    args: {"otp_length": 4, "otp_expiration_time": 30}
   guardian.factors.get:
     args: {}
-  guardian.factors.phone.messageTypes.get:
-    args: {}
-  guardian.factors.phone.messageTypes.replace:
-    args: {"message_types": ["sms"]}
-  guardian.factors.phone.providers.twilio.get:
-    args: {}
-  guardian.factors.phone.providers.twilio.replace:
-    args: {}
-  guardian.factors.phone.selectedProvider.get:
-    args: {}
-  guardian.factors.phone.selectedProvider.replace:
-    args: {"provider": "auth0"}
-  guardian.factors.phone.settings.get:
-    args: {}
-  guardian.factors.phone.settings.replace:
-    args: {"otp_length": 4, "otp_expiration_time": 30}
-  guardian.factors.phone.templates.get:
-    args: {}
-  guardian.factors.phone.templates.replace:
-    args: {"enrollment_message": "example", "verification_message": "example"}
-  guardian.factors.pushNotification.providers.apns.get:
-    args: {}
-  guardian.factors.pushNotification.providers.apns.replace:
-    args: {}
-  guardian.factors.pushNotification.providers.apns.update:
-    args: {}
-  guardian.factors.pushNotification.providers.fcm.replace:
-    args: {}
-  guardian.factors.pushNotification.providers.fcm.update:
-    args: {}
-  guardian.factors.pushNotification.providers.fcmv1.replace:
-    args: {}
-  guardian.factors.pushNotification.providers.fcmv1.update:
-    args: {}
-  guardian.factors.pushNotification.providers.sns.get:
-    args: {}
-  guardian.factors.pushNotification.providers.sns.replace:
-    args: {}
-  guardian.factors.pushNotification.providers.sns.update:
-    args: {}
-  guardian.factors.pushNotification.selectedProvider.get:
-    args: {}
-  guardian.factors.pushNotification.selectedProvider.replace:
-    args: {"provider": "guardian"}
   guardian.factors.replace:
     args: {"name": "push-notification", "enabled": true}
-  guardian.factors.sms.providers.twilio.get:
+  guardian.factorsDuoSettings.get:
     args: {}
-  guardian.factors.sms.providers.twilio.replace:
+  guardian.factorsDuoSettings.replace:
     args: {}
-  guardian.factors.sms.selectedProvider.get:
+  guardian.factorsDuoSettings.update:
     args: {}
-  guardian.factors.sms.selectedProvider.replace:
+  guardian.factorsEmailSettings.get:
+    args: {}
+  guardian.factorsEmailSettings.replace:
+    args: {"otp_length": 4, "otp_expiration_time": 30}
+  guardian.factorsPhoneMessageTypes.get:
+    args: {}
+  guardian.factorsPhoneMessageTypes.replace:
+    args: {"message_types": ["sms"]}
+  guardian.factorsPhoneProvidersTwilio.get:
+    args: {}
+  guardian.factorsPhoneProvidersTwilio.replace:
+    args: {}
+  guardian.factorsPhoneSelectedProvider.get:
+    args: {}
+  guardian.factorsPhoneSelectedProvider.replace:
     args: {"provider": "auth0"}
-  guardian.factors.sms.templates.get:
+  guardian.factorsPhoneSettings.get:
     args: {}
-  guardian.factors.sms.templates.replace:
+  guardian.factorsPhoneSettings.replace:
+    args: {"otp_length": 4, "otp_expiration_time": 30}
+  guardian.factorsPhoneTemplates.get:
+    args: {}
+  guardian.factorsPhoneTemplates.replace:
+    args: {"enrollment_message": "example", "verification_message": "example"}
+  guardian.factorsPushNotificationProvidersApns.get:
+    args: {}
+  guardian.factorsPushNotificationProvidersApns.replace:
+    args: {}
+  guardian.factorsPushNotificationProvidersApns.update:
+    args: {}
+  guardian.factorsPushNotificationProvidersFcm.replace:
+    args: {}
+  guardian.factorsPushNotificationProvidersFcm.update:
+    args: {}
+  guardian.factorsPushNotificationProvidersFcmv1.replace:
+    args: {}
+  guardian.factorsPushNotificationProvidersFcmv1.update:
+    args: {}
+  guardian.factorsPushNotificationProvidersSns.get:
+    args: {}
+  guardian.factorsPushNotificationProvidersSns.replace:
+    args: {}
+  guardian.factorsPushNotificationProvidersSns.update:
+    args: {}
+  guardian.factorsPushNotificationSelectedProvider.get:
+    args: {}
+  guardian.factorsPushNotificationSelectedProvider.replace:
+    args: {"provider": "guardian"}
+  guardian.factorsSmsProvidersTwilio.get:
+    args: {}
+  guardian.factorsSmsProvidersTwilio.replace:
+    args: {}
+  guardian.factorsSmsSelectedProvider.get:
+    args: {}
+  guardian.factorsSmsSelectedProvider.replace:
+    args: {"provider": "auth0"}
+  guardian.factorsSmsTemplates.get:
+    args: {}
+  guardian.factorsSmsTemplates.replace:
     args: {"enrollment_message": "example", "verification_message": "example"}
   guardian.policies.get:
     args: {}
@@ -541,33 +541,33 @@ apiExamples:
     args: {}
   keys.customSigning.replace:
     args: {"keys": [{"kty": "EC"}]}
+  keys.encryption.create:
+    args: {"type": "customer-provided-root-key"}
+  keys.encryption.createWrappingKey:
+    args: {"kid": "example"}
   keys.encryption.delete:
     args: {"kid": "example"}
   keys.encryption.get:
     args: {"kid": "example"}
+  keys.encryption.import:
+    args: {"kid": "example", "wrapped_key": "example"}
   keys.encryption.list:
     args: {}
-  keys.encryption.postEncryption:
-    args: {"type": "customer-provided-root-key"}
-  keys.encryption.postEncryptionKey:
-    args: {"kid": "example", "wrapped_key": "example"}
-  keys.encryption.rekey.create:
+  keys.encryption.rekey:
     args: {}
-  keys.encryption.wrappingKey.create:
-    args: {"kid": "example"}
   keys.networkAcls.create:
-    args: {"name": "test-role", "alg": "hmac-sha256", "value": "example"}
+    args: {"name": "customer-support", "alg": "hmac-sha256", "value": "example"}
   keys.networkAcls.delete:
     args: {"id": "fixtureid"}
-  keys.networkAcls.getAllKeysNetworkAcls:
-    args: {}
-  keys.networkAcls.getKeysNetworkAcls:
+  keys.networkAcls.get:
     args: {"id": "fixtureid"}
-  keys.signing.getSigningKey:
-    args: {"kid": "example"}
-  keys.signing.getSigningKeys:
+  keys.networkAcls.list:
     args: {}
-  keys.signing.revoke.replace:
+  keys.signing.get:
+    args: {"kid": "example"}
+  keys.signing.list:
+    args: {}
+  keys.signing.revoke:
     args: {"kid": "example"}
   keys.signing.rotate:
     args: {}
@@ -586,7 +586,7 @@ apiExamples:
   logs.list:
     args: {}
   networkAcls.create:
-    args: {"description": "example", "active": true, "rule": {"action": {}, "scope": "management"}}
+    args: {"description": "Support portal access for workspace administrators.", "active": true, "rule": {"action": {}, "scope": "management"}}
   networkAcls.delete:
     args: {"id": "fixtureid"}
   networkAcls.get:
@@ -594,7 +594,7 @@ apiExamples:
   networkAcls.list:
     args: {}
   networkAcls.replace:
-    args: {"id": "fixtureid", "description": "example", "active": true, "rule": {"action": {}, "scope": "management"}}
+    args: {"id": "fixtureid", "description": "Support portal access for workspace administrators.", "active": true, "rule": {"action": {}, "scope": "management"}}
   networkAcls.update:
     args: {"id": "fixtureid"}
   organizations.clientGrants.create:
@@ -605,7 +605,7 @@ apiExamples:
     args: {"id": "fixtureid"}
   organizations.clients.create:
     args: {"id": "fixtureid", "clients": [{"client_id": "example", "use_for_member_access": true}]}
-  organizations.clients.delete:
+  organizations.clients.deleteMany:
     args: {"id": "fixtureid", "clients": ["example"]}
   organizations.clients.get:
     args: {"id": "fixtureid", "client_id": "example"}
@@ -624,7 +624,7 @@ apiExamples:
   organizations.connections.update:
     args: {"id": "fixtureid", "connection_id": "con_1234567890abcdef"}
   organizations.create:
-    args: {"name": "test-role"}
+    args: {"name": "customer-support"}
   organizations.delete:
     args: {"id": "fixtureid"}
   organizations.discoveryDomains.create:
@@ -635,10 +635,10 @@ apiExamples:
     args: {"id": "fixtureid", "discovery_domain_id": "example"}
   organizations.discoveryDomains.list:
     args: {"id": "fixtureid"}
-  organizations.discoveryDomains.name.get:
-    args: {"id": "fixtureid", "discovery_domain": "example"}
   organizations.discoveryDomains.update:
     args: {"id": "fixtureid", "discovery_domain_id": "example"}
+  organizations.discoveryDomainsName.get:
+    args: {"id": "fixtureid", "discovery_domain": "example"}
   organizations.enabledConnections.create:
     args: {"id": "fixtureid", "connection_id": "con_1234567890abcdef"}
   organizations.enabledConnections.delete:
@@ -653,14 +653,14 @@ apiExamples:
     args: {"id": "fixtureid"}
   organizations.groups.list:
     args: {"organization_id": "example"}
-  organizations.groups.roles.create:
+  organizations.groupsRoles.create:
     args: {"organization_id": "example", "group_id": "example", "roles": ["example"]}
-  organizations.groups.roles.delete:
+  organizations.groupsRoles.deleteMany:
     args: {"organization_id": "example", "group_id": "example", "roles": ["example"]}
-  organizations.groups.roles.list:
+  organizations.groupsRoles.list:
     args: {"organization_id": "example", "group_id": "example"}
   organizations.invitations.create:
-    args: {"id": "fixtureid", "inviter": {"name": "test-role"}, "invitee": {"email": "ada@example.com"}, "client_id": "example"}
+    args: {"id": "fixtureid", "inviter": {"name": "customer-support"}, "invitee": {"email": "ada@example.com"}, "client_id": "example"}
   organizations.invitations.delete:
     args: {"id": "fixtureid", "invitation_id": "example"}
   organizations.invitations.get:
@@ -671,32 +671,32 @@ apiExamples:
     args: {}
   organizations.members.create:
     args: {"id": "fixtureid", "members": ["example"]}
-  organizations.members.delete:
+  organizations.members.deleteMany:
     args: {"id": "fixtureid", "members": ["example"]}
-  organizations.members.effectiveRoles.list:
-    args: {"id": "fixtureid", "user_id": "example"}
-  organizations.members.effectiveRoles.sources.groups.list:
-    args: {"id": "fixtureid", "user_id": "example", "role_id": "example"}
   organizations.members.list:
     args: {"id": "fixtureid"}
-  organizations.members.roles.create:
+  organizations.membersEffectiveRoles.list:
+    args: {"id": "fixtureid", "user_id": "example"}
+  organizations.membersEffectiveRolesSourcesGroups.list:
+    args: {"id": "fixtureid", "user_id": "example", "role_id": "example"}
+  organizations.membersRoles.create:
     args: {"id": "fixtureid", "user_id": "example", "roles": ["example"]}
-  organizations.members.roles.delete:
+  organizations.membersRoles.deleteMany:
     args: {"id": "fixtureid", "user_id": "example", "roles": ["example"]}
-  organizations.members.roles.list:
+  organizations.membersRoles.list:
     args: {"id": "fixtureid", "user_id": "example"}
   organizations.name.get:
-    args: {"name": "test-role"}
-  organizations.roles.groups.list:
+    args: {"name": "customer-support"}
+  organizations.rolesGroups.list:
     args: {"organization_id": "example", "role_id": "example"}
-  organizations.roles.members.list:
+  organizations.rolesMembers.list:
     args: {"id": "fixtureid", "role_id": "example"}
   organizations.search:
     args: {}
   organizations.update:
     args: {"id": "fixtureid"}
   portals.create:
-    args: {"slug": "example", "name": "test-role", "client": {"token_endpoint_auth_method": "client_secret_post", "client_id": "example", "client_secret": "example"}}
+    args: {"slug": "example", "name": "customer-support", "client": {"token_endpoint_auth_method": "client_secret_post", "client_id": "example", "client_secret": "example"}}
   portals.delete:
     args: {"id": "fixtureid"}
   portals.get:
@@ -719,9 +719,9 @@ apiExamples:
     args: {}
   prompts.rendering.update:
     args: {"configs": [{"prompt": "login", "screen": "login"}]}
-  prompts.screen.rendering.get:
+  prompts.screenRendering.get:
     args: {"prompt": "login", "screen": "login"}
-  prompts.screen.rendering.update:
+  prompts.screenRendering.update:
     args: {"prompt": "login", "screen": "login"}
   prompts.update:
     args: {}
@@ -759,21 +759,21 @@ apiExamples:
     args: {"id": "fixtureid"}
   riskAssessments.settings.get:
     args: {}
-  riskAssessments.settings.newDevice.get:
-    args: {}
-  riskAssessments.settings.newDevice.update:
-    args: {"remember_for": 1}
   riskAssessments.settings.update:
     args: {"enabled": true}
+  riskAssessments.settingsNewDevice.get:
+    args: {}
+  riskAssessments.settingsNewDevice.update:
+    args: {"remember_for": 1}
   roles.create:
-    args: {"name": "test-role"}
+    args: {"name": "Support Agent", "description": "Read customer accounts and respond to support requests."}
   roles.delete:
     args: {"id": "fixtureid"}
   roles.get:
     args: {"id": "fixtureid"}
   roles.groups.create:
     args: {"id": "fixtureid", "groups": ["grp_123456789ABCDE"]}
-  roles.groups.delete:
+  roles.groups.deleteMany:
     args: {"id": "fixtureid", "groups": ["grp_123456789ABCDE"]}
   roles.groups.list:
     args: {"id": "fixtureid"}
@@ -781,7 +781,7 @@ apiExamples:
     args: {}
   roles.permissions.create:
     args: {"id": "fixtureid", "permissions": [{"resource_server_identifier": "example", "permission_name": "example"}]}
-  roles.permissions.delete:
+  roles.permissions.deleteMany:
     args: {"id": "fixtureid", "permissions": [{"resource_server_identifier": "example", "permission_name": "example"}]}
   roles.permissions.list:
     args: {"id": "fixtureid"}
@@ -792,7 +792,7 @@ apiExamples:
   roles.users.list:
     args: {"id": "fixtureid"}
   selfServiceProfiles.create:
-    args: {"name": "test-role"}
+    args: {"name": "customer-support"}
   selfServiceProfiles.customText.get:
     args: {"id": "fixtureid", "language": "en", "page": "get-started"}
   selfServiceProfiles.customText.replace:
@@ -819,7 +819,7 @@ apiExamples:
     args: {"id": "fixtureid"}
   stats.activeUsers.get:
     args: {}
-  stats.daily.get:
+  stats.daily.list:
     args: {}
   supplementalSignals.list:
     args: {}
@@ -834,7 +834,7 @@ apiExamples:
   tickets.passwordChange.create:
     args: {}
   tokenExchangeProfiles.create:
-    args: {"name": "test-role", "subject_token_type": "examplex", "action_id": "example", "type": "custom_authentication"}
+    args: {"name": "customer-support", "subject_token_type": "examplex", "action_id": "example", "type": "custom_authentication"}
   tokenExchangeProfiles.delete:
     args: {"id": "fixtureid"}
   tokenExchangeProfiles.get:
@@ -844,33 +844,33 @@ apiExamples:
   tokenExchangeProfiles.update:
     args: {"id": "fixtureid"}
   userAttributeProfiles.create:
-    args: {"name": "test-role", "user_attributes": {}}
+    args: {"name": "customer-support", "user_attributes": {}}
   userAttributeProfiles.delete:
     args: {"id": "fixtureid"}
   userAttributeProfiles.get:
     args: {"id": "fixtureid"}
   userAttributeProfiles.list:
     args: {}
-  userAttributeProfiles.templates.getUserAttributeProfileTemplate:
+  userAttributeProfiles.templates.get:
     args: {"id": "fixtureid"}
-  userAttributeProfiles.templates.getUserAttributeProfileTemplates:
+  userAttributeProfiles.templates.list:
     args: {}
   userAttributeProfiles.update:
     args: {"id": "fixtureid"}
-  userBlocks.deleteUserBlocks:
-    args: {"identifier": "example"}
-  userBlocks.deleteUserBlocksById:
+  userBlocks.delete:
     args: {"id": "fixtureid"}
+  userBlocks.deleteByIdentifier:
+    args: {"identifier": "example"}
   userBlocks.get:
     args: {"id": "fixtureid"}
   userBlocks.list:
     args: {"identifier": "example"}
   users.authenticationMethods.create:
     args: {"id": "fixtureid", "type": "phone"}
-  users.authenticationMethods.deleteAuthenticationMethods:
-    args: {"id": "fixtureid"}
-  users.authenticationMethods.deleteAuthenticationMethodsByAuthenticationMethodId:
+  users.authenticationMethods.delete:
     args: {"id": "fixtureid", "authentication_method_id": "example"}
+  users.authenticationMethods.deleteAll:
+    args: {"id": "fixtureid"}
   users.authenticationMethods.get:
     args: {"id": "fixtureid", "authentication_method_id": "example"}
   users.authenticationMethods.list:
@@ -879,15 +879,15 @@ apiExamples:
     args: {"id": "fixtureid", "body": [{"type": "phone"}]}
   users.authenticationMethods.update:
     args: {"id": "fixtureid", "authentication_method_id": "example"}
-  users.authenticators.delete:
+  users.authenticators.deleteAll:
     args: {"id": "fixtureid"}
   users.connectedAccounts.list:
     args: {"id": "fixtureid"}
   users.consentSigningKeys.delete:
     args: {"id": "fixtureid", "kid": "example"}
-  users.consentSigningKeys.getUserConsentSigningKeyByKid:
+  users.consentSigningKeys.get:
     args: {"id": "fixtureid", "kid": "example"}
-  users.consentSigningKeys.getUserConsentSigningKeys:
+  users.consentSigningKeys.list:
     args: {"id": "fixtureid"}
   users.create:
     args: {"connection": "example"}
@@ -895,11 +895,11 @@ apiExamples:
     args: {"id": "fixtureid"}
   users.effectivePermissions.list:
     args: {"id": "fixtureid", "resource_server_identifier": "example"}
-  users.effectivePermissions.sources.effectiveRoles.list:
+  users.effectivePermissionsSourcesEffectiveRoles.list:
     args: {"id": "fixtureid", "resource_server_identifier": "example", "permission_name": "example"}
   users.effectiveRoles.list:
     args: {"id": "fixtureid"}
-  users.effectiveRoles.sources.groups.list:
+  users.effectiveRolesSourcesGroups.list:
     args: {"id": "fixtureid", "role_id": "example"}
   users.enrollments.get:
     args: {"id": "fixtureid"}
@@ -917,15 +917,15 @@ apiExamples:
     args: {"page": 0, "per_page": 10}
   users.logs.list:
     args: {"id": "fixtureid"}
-  users.multifactor.actions.invalidateRememberBrowser:
-    args: {"id": "fixtureid"}
   users.multifactor.delete:
     args: {"id": "fixtureid", "provider": "duo"}
+  users.multifactorActions.invalidateRememberBrowser:
+    args: {"id": "fixtureid"}
   users.organizations.list:
     args: {"id": "fixtureid"}
   users.permissions.create:
     args: {"id": "fixtureid", "permissions": [{"resource_server_identifier": "example", "permission_name": "example"}]}
-  users.permissions.delete:
+  users.permissions.deleteMany:
     args: {"id": "fixtureid", "permissions": [{"resource_server_identifier": "example", "permission_name": "example"}]}
   users.permissions.list:
     args: {"id": "fixtureid"}
@@ -941,7 +941,7 @@ apiExamples:
     args: {"id": "fixtureid", "connection": "example", "assessors": ["new-device"]}
   users.roles.create:
     args: {"id": "fixtureid", "roles": ["example"]}
-  users.roles.delete:
+  users.roles.deleteMany:
     args: {"id": "fixtureid", "roles": ["example"]}
   users.roles.list:
     args: {"id": "fixtureid"}
@@ -951,15 +951,15 @@ apiExamples:
     args: {"user_id": "example"}
   users.update:
     args: {"id": "fixtureid"}
-  verifiableCredentials.verification.templates.create:
-    args: {"name": "test-role", "type": "example", "dialect": "simplified/1.0", "presentation": {"org.iso.18013.5.1.mDL": {"org.iso.18013.5.1": {}}}, "well_known_trusted_issuers": "aamva"}
-  verifiableCredentials.verification.templates.delete:
+  verifiableCredentials.verificationTemplates.create:
+    args: {"name": "customer-support", "type": "example", "dialect": "simplified/1.0", "presentation": {"org.iso.18013.5.1.mDL": {"org.iso.18013.5.1": {}}}, "well_known_trusted_issuers": "aamva"}
+  verifiableCredentials.verificationTemplates.delete:
     args: {"id": "fixtureid"}
-  verifiableCredentials.verification.templates.get:
+  verifiableCredentials.verificationTemplates.get:
     args: {"id": "fixtureid"}
-  verifiableCredentials.verification.templates.list:
+  verifiableCredentials.verificationTemplates.list:
     args: {}
-  verifiableCredentials.verification.templates.update:
+  verifiableCredentials.verificationTemplates.update:
     args: {"id": "fixtureid"}
   workloadIdentityIssuers.create:
     args: {"issuer": "example", "jwks_uri": "https://example.com/callback"}

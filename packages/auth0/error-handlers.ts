@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 import { auth0EndpointMeta } from './endpoints/catalog';
 import { auth0Operations } from './endpoints/manifest';
 
-// Errors keep the HTTP status and Retry-After header. API error bodies are excluded because they can contain settings, identifiers and credentials.
+// Errors retain the provider reason, HTTP status, and retry metadata. Request data is redacted.
 // The status is the signal; the message text is a fallback for an error that
 // lost it.
 function text(error: Error): string {
