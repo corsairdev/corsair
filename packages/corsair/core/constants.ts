@@ -839,6 +839,7 @@ export const BaseProviders = [
 	'vercel',
 	'veriphone',
 	'vestaboard',
+	'vimeo',
 	'virustotal',
 	'voyage',
 	'vpndetection',
@@ -1719,6 +1720,7 @@ export const ProviderDisplayNames = {
 	vercel: 'Vercel',
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
+	vimeo: 'Vimeo',
 	virustotal: 'VirusTotal',
 	voyage: 'Voyage',
 	vpndetection: 'VPNDetection',
@@ -2606,6 +2608,7 @@ export type AllProviders =
 	| 'vercel'
 	| 'veriphone'
 	| 'vestaboard'
+	| 'vimeo'
 	| 'virustotal'
 	| 'voyage'
 	| 'vpndetection'

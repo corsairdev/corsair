@@ -1,0 +1,607 @@
+---
+title: "Vimeo webhooks"
+sidebarTitle: "Webhooks"
+description: "Vimeo incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Vimeo plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/vimeo/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `automaticThumbnailAvailable` (`events.automaticThumbnailAvailable`)
+  - `contentScanCompleted` (`events.contentScanCompleted`)
+  - `liveEventArchiveAvailable` (`events.liveEventArchiveAvailable`)
+  - `liveEventClipCreated` (`events.liveEventClipCreated`)
+  - `liveEventDeleted` (`events.liveEventDeleted`)
+  - `liveEventEnded` (`events.liveEventEnded`)
+  - `liveEventStarted` (`events.liveEventStarted`)
+  - `liveEventUpdated` (`events.liveEventUpdated`)
+  - `registrationCreated` (`events.registrationCreated`)
+  - `registrationDeleted` (`events.registrationDeleted`)
+  - `registrationUpdated` (`events.registrationUpdated`)
+  - `transcriptStatusComplete` (`events.transcriptStatusComplete`)
+  - `transcriptStatusUpdated` (`events.transcriptStatusUpdated`)
+  - `videoCreated` (`events.videoCreated`)
+  - `videoDeleted` (`events.videoDeleted`)
+  - `videoTranscodeComplete` (`events.videoTranscodeComplete`)
+  - `videoTranscodeFullyPlayable` (`events.videoTranscodeFullyPlayable`)
+  - `videoTranscodePlayable` (`events.videoTranscodePlayable`)
+  - `videoUpdated` (`events.videoUpdated`)
+  - `videoUploadFailed` (`events.videoUploadFailed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Automatic Thumbnail Available
+
+`events.automaticThumbnailAvailable`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            automaticThumbnailAvailable: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Content Scan Completed
+
+`events.contentScanCompleted`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            contentScanCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Live Event Archive Available
+
+`events.liveEventArchiveAvailable`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            liveEventArchiveAvailable: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Live Event Clip Created
+
+`events.liveEventClipCreated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            liveEventClipCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Live Event Deleted
+
+`events.liveEventDeleted`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            liveEventDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Live Event Ended
+
+`events.liveEventEnded`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            liveEventEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Live Event Started
+
+`events.liveEventStarted`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            liveEventStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Live Event Updated
+
+`events.liveEventUpdated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            liveEventUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Registration Created
+
+`events.registrationCreated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            registrationCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Registration Deleted
+
+`events.registrationDeleted`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            registrationDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Registration Updated
+
+`events.registrationUpdated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            registrationUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transcript Status Complete
+
+`events.transcriptStatusComplete`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            transcriptStatusComplete: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transcript Status Updated
+
+`events.transcriptStatusUpdated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            transcriptStatusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Video Created
+
+`events.videoCreated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            videoCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Video Deleted
+
+`events.videoDeleted`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            videoDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Video Transcode Complete
+
+`events.videoTranscodeComplete`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            videoTranscodeComplete: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Video Transcode Fully Playable
+
+`events.videoTranscodeFullyPlayable`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            videoTranscodeFullyPlayable: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Video Transcode Playable
+
+`events.videoTranscodePlayable`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            videoTranscodePlayable: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Video Updated
+
+`events.videoUpdated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            videoUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Video Upload Failed
+
+`events.videoUploadFailed`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+vimeo({
+    webhookHooks: {
+        events: {
+            videoUploadFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
