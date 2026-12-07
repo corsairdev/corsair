@@ -299,6 +299,7 @@ export const BaseProviders = [
 	'filevine',
 	'filloutforms',
 	'finage',
+	'financialdatasets',
 	'findymail',
 	'finerworks',
 	'finmei',
@@ -1179,6 +1180,7 @@ export const ProviderDisplayNames = {
 	filevine: 'Filevine',
 	filloutforms: 'FilloutForms',
 	finage: 'Finage',
+	financialdatasets: 'Financial Datasets',
 	findymail: 'Findymail',
 	finerworks: 'FinerWorks',
 	finmei: 'Finmei',
@@ -2066,6 +2068,7 @@ export type AllProviders =
 	| 'filevine'
 	| 'filloutforms'
 	| 'finage'
+	| 'financialdatasets'
 	| 'findymail'
 	| 'finerworks'
 	| 'finmei'
