@@ -353,7 +353,7 @@ function schemaFromOpenApi(
 		// ZohoForms ids are 19-digit numbers, past what a JavaScript number holds
 		// exactly, and the spec types many of them as integers: a request takes
 		// them as digit strings too.
-		if (strict && type === 'integer' && false) {
+		if (strict && type === 'integer' && Boolean(false)) {
 			const bounded = [
 				'minimum',
 				'maximum',
