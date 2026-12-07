@@ -2,7 +2,8 @@
 // fetched 2026-12-08); microsoftdefender-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how
-// the zod output schemas parse. Regenerate rather than edit.
+// the Zod output schemas parse. Update the manifest, types, and catalog together
+// when changing a contract. Run pnpm generate:docs -- --plugin=microsoftdefender.
 
 export type MicrosoftDefenderJsonValue =
 	| null
@@ -478,6 +479,7 @@ export type MicrosoftDefenderMicrosoftGraphSecurityHuntingQueryResults = {
 };
 
 export type MicrosoftDefenderMicrosoftGraphSecurityHuntingRowResult = {
+	[column: string]: MicrosoftDefenderJsonValue | undefined;
 	'@odata.type'?: string | null;
 };
 
@@ -990,10 +992,7 @@ export type MicrosoftDefenderOperationOutputs = {
 	'healthIssues.get': MicrosoftDefenderMicrosoftGraphSecurityHealthIssue;
 	'healthIssues.list': MicrosoftDefenderMicrosoftGraphSecurityHealthIssueCollectionResponse;
 	'healthIssues.update': MicrosoftDefenderMicrosoftGraphSecurityHealthIssue;
-	'hunting.run':
-		| MicrosoftDefenderMicrosoftGraphSecurityHuntingQueryResults
-		| Record<string, MicrosoftDefenderJsonValue>
-		| null;
+	'hunting.run': MicrosoftDefenderMicrosoftGraphSecurityHuntingQueryResults | null;
 	'incidents.addComment':
 		| {
 				value?: Array<MicrosoftDefenderMicrosoftGraphSecurityAlertComment> | null;

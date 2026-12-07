@@ -120,15 +120,10 @@ describe('error handlers', () => {
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = microsoftdefenderOperations.find(
-			(o) => o.method === 'DELETE',
-		);
-		if (write) {
-			await expect(
-				errorHandlers.SERVER_ERROR.handler(
-					apiError(503, write.method, write.path),
-				),
-			).resolves.toEqual({ maxRetries: 0 });
-		}
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(503, 'POST', '/security/incidents/{incident-id}/comments'),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

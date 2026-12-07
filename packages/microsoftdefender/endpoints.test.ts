@@ -11,7 +11,12 @@ import {
 	microsoftdefenderDefinitions,
 	microsoftdefenderOperations,
 } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
+import {
+	customerMapKeys,
+	getMicrosoftDefenderInputSchema,
+	getMicrosoftDefenderOutputSchema,
+} from './endpoints/openapi-schema';
+import type { MicrosoftDefenderOperationOutputs } from './endpoints/operation-types';
 import { queryValue } from './endpoints/operations';
 import type { MicrosoftDefenderContext } from './index';
 
@@ -421,16 +426,12 @@ describe('errors', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = microsoftdefenderOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
+	it('keeps the quota guard on the hunting operation', () => {
+		expect(
+			microsoftdefenderOperations
+				.filter((operation) => operation.singleAttempt)
+				.map((operation) => operation.id),
+		).toEqual(['hunting.run']);
 	});
 
 	it('refuses a binary body on a text route', async () => {
@@ -606,6 +607,49 @@ describe('Defender hunting and Secure Score contracts', () => {
 		expect(calls[0]).toMatchObject({
 			method: 'PATCH',
 			url: 'https://graph.microsoft.com/v1.0/security/secureScoreControlProfiles/MFARegistrationV2',
+		});
+	});
+});
+
+describe('Defender typed hunting results and Graph diagnostics', () => {
+	it('validates hunting results while preserving dynamic columns', () => {
+		const schema = getMicrosoftDefenderOutputSchema('hunting.run');
+		const output: MicrosoftDefenderOperationOutputs['hunting.run'] = {
+			results: [{ Result: 42 }],
+		};
+		expect(schema.parse(output)).toEqual(output);
+		expect(output.results?.[0]?.Result).toBe(42);
+		expect(schema.safeParse({ results: 'not an array' }).success).toBe(false);
+		expect(schema.parse({ results: [] })).toEqual({ results: [] });
+		for (const query of [undefined, null, '']) {
+			expect(
+				getMicrosoftDefenderInputSchema('hunting.run').safeParse({ query })
+					.success,
+			).toBe(false);
+		}
+	});
+
+	it('redacts addresses exposed by Graph in errors from an incident comment', async () => {
+		reply(400, {
+			error: {
+				code: 'BadRequest',
+				message: 'Invalid recipient ada@example.test for analyst@example.test',
+			},
+		});
+		await expect(
+			endpointFor('incidents.addComment')(ctx(), {
+				incidentId: 'incident-1',
+				'@odata.type': 'microsoft.graph.security.alertComment',
+				comment: 'Please contact ada@example.test',
+			}),
+		).rejects.toMatchObject({
+			status: 400,
+			body: {
+				error: {
+					code: 'BadRequest',
+					message: 'Invalid recipient [REDACTED] for [REDACTED]',
+				},
+			},
 		});
 	});
 });
