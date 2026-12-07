@@ -398,10 +398,15 @@ export function schemaFromOpenApi(
 			}
 			// Unknown keys are kept (see SchemaMode), except in a request object the
 			// spec closes with `additionalProperties: false`.
+			const extra = isRecord(value.additionalProperties)
+				? schemaFromOpenApi(value.additionalProperties, mode, cache)
+				: undefined;
 			let objectSchema =
 				strict && value.additionalProperties === false
 					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+					: extra
+						? z.object(shape).catchall(extra)
+						: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
@@ -474,6 +479,23 @@ function buildInputSchema(
 	operation: FinancialDatasetsOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'financials.searchFinancials') {
+		return schema.refine(
+			(input) =>
+				!isRecord(input) ||
+				!Array.isArray(input.filters) ||
+				input.filters.every(
+					(filter) =>
+						!isRecord(filter) ||
+						filter.operator !== 'in' ||
+						Array.isArray(filter.value),
+				),
+			{
+				path: ['filters'],
+				message: 'The in operator requires a list of values',
+			},
+		);
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	if (operation.request !== 'none' || !(schema instanceof z.ZodObject))
@@ -481,7 +503,10 @@ function buildInputSchema(
 	const initial = schema.strict();
 	// A continuation cursor contains the original filters and can be sent alone.
 	if (Object.hasOwn(schema.shape, 'cursor')) {
-		return z.union([initial, z.strictObject({ cursor: z.string().min(1) })]);
+		return z.union([
+			initial,
+			initial.partial().extend({ cursor: z.string().min(1) }),
+		]);
 	}
 	return initial;
 }
@@ -515,6 +540,32 @@ function buildOutputSchema(
 		'response',
 		definitionCache,
 	);
+	if (
+		operation.id === 'filings.getFilingItemsRequestResult' ||
+		operation.id === 'indexFunds.list'
+	) {
+		return schema.refine((value) => {
+			if (!isRecord(value)) return false;
+			let definition: string;
+			if (operation.id === 'indexFunds.list') {
+				definition =
+					'funds' in value
+						? 'IndexFundsForHoldingResponse'
+						: 'IndexFundHoldingsResponse';
+			} else if (value.status === 'processing') {
+				definition = 'FilingItemsRequestProcessing';
+			} else if (value.status === 'failed') {
+				definition = 'FilingItemsRequestFailed';
+			} else {
+				definition = 'FilingItemsResponse';
+			}
+			return schemaFromOpenApi(
+				{ $ref: definition },
+				'response',
+				definitionCache,
+			).safeParse(value).success;
+		}, 'Response fields must match the requested result variant');
+	}
 	const paging = operation.headerCursor;
 	if (paging) {
 		return z.object({

@@ -370,3 +370,31 @@ it('accepts the reference earnings payload and routes each destination independe
 		jest.restoreAllMocks();
 	}
 });
+
+it('accepts a Hub-verified event without the vendor signature and validates the payload', async () => {
+	const plugin = financialdatasets();
+	const event = plugin.webhooks?.balanceSheets.created;
+	const payload = {
+		id: '6e5fb0a9-1840-4616-9f01-113a90025336',
+		type: 'balance_sheets.created' as const,
+		created: 1796688000,
+		api_version: '2026-05-20',
+		livemode: false,
+		data: { object: { balance_sheets: [] } },
+	};
+	const keyless = {} as FinancialDatasetsContext;
+	await expect(
+		event?.handler(keyless, { payload, headers: {}, hubVerified: true }),
+	).resolves.toEqual({ success: true, data: payload });
+	await expect(
+		event?.handler(keyless, {
+			payload,
+			rawBody: '{}',
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({
+		success: false,
+		statusCode: 400,
+	});
+});

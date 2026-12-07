@@ -7,6 +7,7 @@ import {
 	FINANCIALDATASETS_UPLOAD_MAX_BYTES,
 	makeFinancialDatasetsHeaderPagedRequest,
 	makeFinancialDatasetsRequest,
+	retryAfterMs,
 } from '../client';
 import type { FinancialDatasetsContext } from '../index';
 import type { FinancialDatasetsOperationDefinition } from './manifest';
@@ -368,6 +369,13 @@ export function createFinancialDatasetsOperation<
 			rawPathValues.add(pathParameters[field.wire] as string);
 		}
 
+		if (typeof query.cursor === 'string') {
+			for (const key of Object.keys(query)) {
+				if (key !== 'cursor') delete query[key];
+			}
+		}
+		if (id === 'earnings.list' && typeof query.limit === 'number')
+			query.limit = Math.min(query.limit, 40);
 		const request: FinancialDatasetsRequest = {
 			method: operation.method,
 			path: operation.path,
@@ -453,6 +461,23 @@ export function createFinancialDatasetsOperation<
 			// counting as a success.
 			decodeMaybeEmpty(id, await makeFinancialDatasetsRequest(ctx, request));
 			response = { success: true };
+		} else if (id === 'filings.getFilingItemsRequestResult') {
+			const { body, header } = await makeFinancialDatasetsHeaderPagedRequest(
+				ctx,
+				request,
+				'Retry-After',
+			);
+			const retryAfter = retryAfterMs(header);
+			response = body;
+			if (
+				body &&
+				typeof body === 'object' &&
+				'status' in body &&
+				body.status === 'processing' &&
+				retryAfter !== undefined
+			) {
+				response = { ...body, retryAfterMs: retryAfter };
+			}
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;
 			const page = await makeFinancialDatasetsHeaderPagedRequest(

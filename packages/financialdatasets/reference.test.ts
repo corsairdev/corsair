@@ -87,9 +87,9 @@ it('follows the opaque cursor from an income statement list', async () => {
 	expect(page).toEqual(first);
 	const cursor =
 		new URL(page?.next_page_url ?? '').searchParams.get('cursor') ?? '';
-	await expect(api.financials.getIncomeStatements({ cursor })).resolves.toEqual(
-		next,
-	);
+	await expect(
+		api.financials.getIncomeStatements({ cursor, limit: 25 }),
+	).resolves.toEqual(next);
 	expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
@@ -167,4 +167,70 @@ it('looks up annual financial metrics', async () => {
 	await expect(
 		api.metrics.list({ ticker: 'AAPL', period: 'annual', limit: 1 }),
 	).resolves.toEqual(response);
+});
+
+it('repeats filing type query parameters rather than joining them', async () => {
+	jest.spyOn(globalThis, 'fetch').mockImplementationOnce(async (input) => {
+		const url = new URL(String(input));
+		expect(url.pathname).toBe('/filings');
+		expect(url.searchParams.getAll('filing_type')).toEqual(['10-Q', '10-K']);
+		return Response.json({ filings: [] });
+	});
+	await expect(
+		api.filings.list({ ticker: 'AAPL', filing_type: ['10-Q', '10-K'] }),
+	).resolves.toEqual({ filings: [] });
+});
+
+it('returns the provider delay on a filing request that is still processing', async () => {
+	const requestId = '48805604-29b5-431f-ae85-7a405d576984';
+	jest.spyOn(globalThis, 'fetch').mockImplementationOnce(async (input) => {
+		expect(String(input)).toBe(
+			'https://api.financialdatasets.ai/filings/items/requests/' + requestId,
+		);
+		return Response.json(
+			{ status: 'processing', request_id: requestId },
+			{ status: 202, headers: { 'Retry-After': '30' } },
+		);
+	});
+	await expect(
+		api.filings.getFilingItemsRequestResult({ request_id: requestId }),
+	).resolves.toEqual({
+		status: 'processing',
+		request_id: requestId,
+		retryAfterMs: 30000,
+	});
+});
+
+it('scrubs the normalized key and an unsolicited email address from provider errors', async () => {
+	const padded = createCorsair({
+		plugins: [financialdatasets({ key: '  fixture-padded-key  ' })],
+	}).financialdatasets.api;
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(async (_input, init) => {
+			expect(new Headers(init?.headers).get('x-api-key')).toBe(
+				'fixture-padded-key',
+			);
+			return Response.json(
+				{ message: 'Invalid fixture-padded-key for fixture@example.test' },
+				{ status: 403 },
+			);
+		});
+	const error = await padded.prices
+		.getSnapshot({ ticker: 'AAPL' })
+		.catch((error: unknown) => error);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(JSON.stringify(error)).not.toMatch(
+		/fixture-padded-key|fixture@example[.]test/,
+	);
+});
+
+it('rejects the screener in operator with a scalar value', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.financials.searchFinancials({
+			filters: [{ field: 'ticker', operator: 'in', value: 'AAPL' }],
+		}),
+	).rejects.toThrow(/filters/);
+	expect(fetch).not.toHaveBeenCalled();
 });

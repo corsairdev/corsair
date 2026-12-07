@@ -104,6 +104,11 @@ export function baseUrlOf(ctx: FinancialDatasetsCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return FINANCIALDATASETS_API_BASE;
 	const url = new URL(configured);
+	if (url.search || url.hash) {
+		throw new Error(
+			'Financial Datasets baseUrl cannot include a query string or fragment',
+		);
+	}
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -138,8 +143,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, honouring a numeric `Retry-After`, with a backoff of 1, 2 and 4 seconds when the header is missing.
  */
 export const FINANCIALDATASETS_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -173,13 +177,13 @@ export async function makeFinancialDatasetsRequest(
 	ctx: FinancialDatasetsCallContext,
 	options: FinancialDatasetsRequest,
 ): Promise<unknown> {
-	if (!ctx.key) {
+	if (!ctx.key?.trim()) {
 		throw new AuthMissingError('financialdatasets', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
 	const config = configFor(
 		base,
-		ctx.key,
+		ctx.key.trim(),
 		options.timeoutMs,
 		options.rawPathValues,
 	);
@@ -228,19 +232,17 @@ export function withoutRequestData(
 	base: string = FINANCIALDATASETS_API_BASE,
 	sensitive: readonly string[] = [],
 ): ApiError {
+	const normalizedKey = key?.trim();
 	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+		...(normalizedKey ? [{ text: normalizedKey, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = financialdatasetsErrorMessage(
-		error.status,
-		error.statusText,
-		body,
-	);
+	const statusText = String(scrubSent(error.statusText, sent));
+	const message = financialdatasetsErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -254,7 +256,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -404,7 +406,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		let text = value.replace(
+			/[a-z0-9.!#$%&'*+/=?^_{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}/gi,
+			REDACTED,
+		);
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -532,11 +537,16 @@ export function financialdatasetsRequestUrl(
 	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
 }
 
-function retryAfterMs(value: string | null): number | undefined {
+export function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	if (/^\d+$/.test(value)) {
+		const delay = Number(value) * 1000;
+		return Number.isSafeInteger(delay) ? delay : undefined;
+	}
+	const timestamp = Date.parse(value);
+	return Number.isNaN(timestamp)
+		? undefined
+		: Math.max(0, timestamp - Date.now());
 }
 
 /**
@@ -544,7 +554,7 @@ function retryAfterMs(value: string | null): number | undefined {
  * `headerCursor` routes, such as a `Next-Cursor` header). Core's `request()` returns the body or
  * one header, never both, so this sends the call with `fetch` and keeps the
  * header. Everything else matches `makeFinancialDatasetsRequest`: the same URL, API key
- * header and timeout, a 429 retried three times (Retry-After in seconds, else
+ * header and timeout, a 429 retried three times (Retry-After in seconds or as an HTTP date, else
  * 1, 2 and 4 s), and failures raised as the same scrubbed `ApiError`.
  */
 export async function makeFinancialDatasetsHeaderPagedRequest(
@@ -552,7 +562,7 @@ export async function makeFinancialDatasetsHeaderPagedRequest(
 	options: FinancialDatasetsRequest,
 	header: string,
 ): Promise<FinancialDatasetsHeaderPage> {
-	if (!ctx.key) {
+	if (!ctx.key?.trim()) {
 		throw new AuthMissingError('financialdatasets', 'api_key');
 	}
 	if (options.method !== 'GET' || options.body !== undefined) {
@@ -561,7 +571,7 @@ export async function makeFinancialDatasetsHeaderPagedRequest(
 	const base = baseUrlOf(ctx);
 	const config = configFor(
 		base,
-		ctx.key,
+		ctx.key.trim(),
 		options.timeoutMs,
 		options.rawPathValues,
 	);
@@ -579,6 +589,7 @@ export async function makeFinancialDatasetsHeaderPagedRequest(
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
 			method: 'GET',
+			redirect: 'error',
 			headers: { ...config.HEADERS, ...options.headers },
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
@@ -621,7 +632,7 @@ export async function makeFinancialDatasetsHeaderPagedRequest(
 					response.statusText || `HTTP ${response.status}`,
 					retryAfter === undefined ? undefined : { retryAfter },
 				),
-				ctx.key,
+				ctx.key.trim(),
 				base,
 				options.sensitive,
 			);

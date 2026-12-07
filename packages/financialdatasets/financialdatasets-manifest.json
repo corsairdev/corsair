@@ -224,7 +224,6 @@
           "limit": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 40,
             "default": 1,
             "description": "Number of most-recent **report periods** worth of filings to return, sorted by `(report_period DESC, filing_date ASC)`. The number of entries returned may exceed `limit` when a recent period has both an 8-K and a 10-Q / 10-K. Values above 40 are clamped to 40. Non-positive or non-integer values return 400. This is the total across all pages, not a page size: each page holds up to 10 records, linked by `next_page_url`.",
             "x-corsair-in": "query"
@@ -5823,6 +5822,11 @@
         "estimated_ready_at": {
           "type": "string",
           "description": "When the filing is expected to be ready."
+        },
+        "retryAfterMs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Milliseconds before polling again, when the response has Retry-After."
         }
       }
     },
@@ -7094,6 +7098,10 @@
           "items": {
             "$ref": "FundHolding"
           }
+        },
+        "next_page_url": {
+          "type": "string",
+          "description": "Absolute URL of the next page of results. Present only when more results remain; request it as-is to continue. Each page holds up to 10 records."
         }
       }
     },
@@ -7137,6 +7145,10 @@
           "items": {
             "$ref": "FundPosition"
           }
+        },
+        "next_page_url": {
+          "type": "string",
+          "description": "Absolute URL of the next page of results. Present only when more results remain; request it as-is to continue. Each page holds up to 10 records."
         }
       }
     },

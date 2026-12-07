@@ -709,6 +709,8 @@ export type FinancialDatasetsFilingItemsRequestFailed = {
 };
 
 export type FinancialDatasetsFilingItemsRequestProcessing = {
+	/** Milliseconds before polling again, when Retry-After is provided. */
+	retryAfterMs?: number | null;
 	/** The filing is still being prepared. Poll again after the Retry-After duration. */
 	status?: string | null;
 	request_id?: string | null;
@@ -948,6 +950,7 @@ export type FinancialDatasetsFinancialsResponse = {
 export type FinancialDatasetsFinancialsScreenerResponse = {
 	/** The companies that match every filter, sorted by ticker, or by order_by when given. */
 	results?: Array<{
+		[key: string]: FinancialDatasetsJsonValue | undefined;
 		/** The ticker symbol of the company. */
 		ticker?: string | null;
 		/** The period end of the matched statement data. Companies whose latest period is more than 180 days before the screen date are left out. */
@@ -982,6 +985,7 @@ export type FinancialDatasetsFinancialsScreenerResponse = {
 
 export type FinancialDatasetsFinancialsSearchResponse = {
 	search_results?: Array<{
+		[key: string]: string | null | undefined;
 		/** The ticker symbol of the company. */
 		ticker?: string | null;
 		/** The reporting period of the financial data. */
@@ -1234,6 +1238,7 @@ export type FinancialDatasetsIncomeTaxesResponse = {
 
 /** Forward response (`?ticker=...`): a fund header plus its constituents, sorted by weight descending. */
 export type FinancialDatasetsIndexFundHoldingsResponse = {
+	next_page_url?: string | null;
 	/** The fund ticker echoed back from the request. */
 	ticker?: string | null;
 	/** Fund header: identity, the as-of period, and coverage counts for the full fund (not the returned page). */
@@ -1264,6 +1269,7 @@ export type FinancialDatasetsIndexFundHoldingsResponse = {
 
 /** Reverse response (`?holding=...`): a security header plus the funds whose latest filing holds it, sorted by weight descending. */
 export type FinancialDatasetsIndexFundsForHoldingResponse = {
+	next_page_url?: string | null;
 	/** The held-security ticker echoed back from the request. */
 	holding?: string | null;
 	/** Security header: the queried security plus result counts. */

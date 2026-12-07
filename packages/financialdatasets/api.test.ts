@@ -14,6 +14,7 @@ if (!key)
 		const result = await corsair.financialdatasets.api.prices.getSnapshot({
 			ticker: 'AAPL',
 		});
-		expect(result.snapshot).toBeDefined();
+		expect(result?.snapshot?.ticker).toBe('AAPL');
+		expect(typeof result?.snapshot?.price).toBe('number');
 	});
 });

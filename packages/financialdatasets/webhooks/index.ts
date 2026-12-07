@@ -356,7 +356,7 @@ function webhookFor<Name extends EventName>(
 		match: (request) => eventName(request) === name,
 		handler: async (ctx, request) => {
 			if (
-				!request.rawBody ||
+				request.hubVerified !== true &&
 				!verifyFinancialDatasetsSignature(request, ctx.key)
 			) {
 				return {
@@ -366,7 +366,9 @@ function webhookFor<Name extends EventName>(
 				};
 			}
 			try {
-				const data = schema.parse(JSON.parse(request.rawBody)) as Payload<Name>;
+				const data = schema.parse(
+					request.rawBody ? JSON.parse(request.rawBody) : request.payload,
+				) as Payload<Name>;
 				return { success: true, data };
 			} catch {
 				return {

@@ -149,6 +149,10 @@ describe('schemas', () => {
 				__added_later__: { nested: true },
 			});
 			if (!parsed.success) failed.push(operation.id);
+			else
+				expect(parsed.data).toMatchObject({
+					__added_later__: { nested: true },
+				});
 		}
 		expect(failed).toEqual([]);
 	});
