@@ -244,6 +244,21 @@ export async function makeZohoSignRequest(
 }
 
 const REDACTED = '[REDACTED]';
+const PROVIDER_ERROR_KEYS = new Set([
+	'message',
+	'errorMessage',
+	'error',
+	'errors',
+	'detail',
+	'details',
+	'code',
+	'errorCode',
+	'title',
+	'status',
+	'status_code',
+	'reason',
+	'summary',
+]);
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
@@ -273,7 +288,8 @@ export function withoutRequestData(
 		...sentStrings(error.request, input),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = zohosignErrorMessage(error.status, error.statusText, body);
+	const statusText = scrubSent(error.statusText, sent) as string;
+	const message = zohosignErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -287,7 +303,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -399,8 +415,8 @@ function sentStrings(
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			if (value.length >= (secret ? 1 : 2) && (secret || !found.has(value))) {
+				found.set(value, !secret && value.length < WHOLE_WORD_BELOW);
 			}
 			return;
 		}
@@ -471,7 +487,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		const result: Record<string, unknown> = {};
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
-			const name = scrubSent(key, sent, depth + 1) as string;
+			const name = PROVIDER_ERROR_KEYS.has(key)
+				? key
+				: (scrubSent(key, sent, depth + 1) as string);
 			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
 				scrubSent(inner, sent, depth + 1);
 		}

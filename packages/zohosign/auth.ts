@@ -70,7 +70,11 @@ export async function resolveZohoSignRegion(ctx: {
 }): Promise<ZohoSignRegion | undefined> {
 	// A read that fails throws: falling back would send this call to another
 	// data center than a read that worked elsewhere in the same operation.
-	const stored = await ctx.keys?.get_api_domain?.();
+	const stored = await ctx.keys?.get_api_domain?.().catch((error: unknown) => {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	});
 	const fromStored =
 		typeof stored === 'string'
 			? zohosignRegionFromApiDomain(stored)

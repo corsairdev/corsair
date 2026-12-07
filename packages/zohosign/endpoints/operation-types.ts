@@ -424,6 +424,11 @@ export type ZohoSignOperationInputs = {
 					verify_recipient?: boolean;
 				}>;
 				notes?: string;
+				field_data?: {
+					field_text_data?: Record<string, string>;
+					field_boolean_data?: Record<string, boolean>;
+					field_date_data?: Record<string, string>;
+				};
 			};
 		};
 		is_quicksend: boolean;
@@ -517,7 +522,7 @@ export type ZohoSignOperationOutputs = {
 		request_types?: Array<{
 			request_type_description?: string | null;
 			request_type_name?: string | null;
-			request__type_id?: (number | string) | null;
+			request_type_id?: (number | string) | null;
 		}> | null;
 		message?: string | null;
 		status?: string | null;
@@ -527,7 +532,7 @@ export type ZohoSignOperationOutputs = {
 		request_types?: Array<{
 			request_type_description?: string | null;
 			request_type_name?: string | null;
-			request__type_id?: (number | string) | null;
+			request_type_id?: (number | string) | null;
 		}> | null;
 		message?: string | null;
 		status?: string | null;
@@ -537,7 +542,7 @@ export type ZohoSignOperationOutputs = {
 		request_types?: Array<{
 			request_type_description?: string | null;
 			request_type_name?: string | null;
-			request__type_id?: (number | string) | null;
+			request_type_id?: (number | string) | null;
 		}> | null;
 		message?: string | null;
 		status?: string | null;
@@ -593,7 +598,7 @@ export type ZohoSignOperationOutputs = {
 				allow_signing?: boolean | null;
 				action_status?: string | null;
 			}> | null;
-			attachemnt_size?: number | null;
+			attachment_size?: number | null;
 		} | null;
 		message?: string | null;
 		status?: string | null;
@@ -668,7 +673,7 @@ export type ZohoSignOperationOutputs = {
 				allow_signing?: boolean | null;
 				action_status?: string | null;
 			}> | null;
-			attachemnt_size?: number | null;
+			attachment_size?: number | null;
 		} | null;
 		message?: string | null;
 		status?: string | null;
@@ -736,7 +741,7 @@ export type ZohoSignOperationOutputs = {
 				allow_signing?: boolean | null;
 				action_status?: string | null;
 			}> | null;
-			attachemnt_size?: number | null;
+			attachment_size?: number | null;
 		}> | null;
 		message?: string | null;
 		status?: string | null;
@@ -842,7 +847,7 @@ export type ZohoSignOperationOutputs = {
 				recipient_name?: string | null;
 				action_status?: string | null;
 			}> | null;
-			attachemnt_size?: number | null;
+			attachment_size?: number | null;
 		} | null;
 		message?: string | null;
 		status?: string | null;
@@ -898,7 +903,7 @@ export type ZohoSignOperationOutputs = {
 				allow_signing?: boolean | null;
 				action_status?: string | null;
 			}> | null;
-			attachemnt_size?: number | null;
+			attachment_size?: number | null;
 		} | null;
 		message?: string | null;
 		status?: string | null;
@@ -1206,6 +1211,51 @@ export type ZohoSignOperationOutputs = {
 		code?: number | null;
 		message?: string | null;
 		status?: string | null;
+		requests?: {
+			request_status?: string | null;
+			notes?: string | null;
+			reminder_period?: number | null;
+			owner_id?: string | null;
+			description?: string | null;
+			request_name?: string | null;
+			modified_time?: number | null;
+			is_deleted?: boolean | null;
+			expiration_days?: number | null;
+			is_sequential?: boolean | null;
+			owner_first_name?: string | null;
+			sign_percentage?: number | null;
+			owner_email?: string | null;
+			created_time?: number | null;
+			email_reminders?: boolean | null;
+			document_ids?: Array<{
+				document_name?: string | null;
+				document_size?: number | null;
+				document_order?: string | null;
+				is_editable?: boolean | null;
+				total_pages?: number | null;
+				document_id?: string | null;
+			}> | null;
+			self_sign?: boolean | null;
+			in_process?: boolean | null;
+			validity?: number | null;
+			request_type_name?: string | null;
+			request_id?: string | null;
+			request_type_id?: string | null;
+			owner_last_name?: string | null;
+			actions?: Array<{
+				verify_recipient?: boolean | null;
+				is_bulk?: boolean | null;
+				action_id?: string | null;
+				action_type?: string | null;
+				recipient_email?: string | null;
+				signing_order?: number | null;
+				send_completed_document?: boolean | null;
+				recipient_name?: string | null;
+				allow_signing?: boolean | null;
+				action_status?: string | null;
+			}> | null;
+			attachment_size?: number | null;
+		} | null;
 	};
 	'templates.update': {
 		code?: number | null;

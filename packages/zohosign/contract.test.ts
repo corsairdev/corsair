@@ -453,3 +453,71 @@ it('uses the UAE OAuth endpoints and Sign host', async () => {
 		expect.objectContaining({ method: 'GET' }),
 	);
 });
+
+it('round trips template prefill values and returns the draft request ID', async () => {
+	const data = {
+		templates: {
+			actions: [
+				{
+					recipient_name: 'First signer',
+					recipient_email: 'first@example.test',
+					action_type: 'SIGN',
+				},
+			],
+			field_data: {
+				field_text_data: { Reference: 'A-220' },
+				field_boolean_data: { Agreed: true },
+				field_date_data: { Start: '14 January 2027' },
+			},
+		},
+	};
+	const body = {
+		code: 0,
+		status: 'success',
+		requests: { request_id: '2000000492177', request_status: 'draft' },
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(body));
+	const output = await endpoints.templates.send(ctx, {
+		template_id: '2000000492177',
+		data,
+		is_quicksend: false,
+	});
+	expect(output.requests?.request_id).toBe('2000000492177');
+	const request = fetch.mock.calls[0]?.[1];
+	const form =
+		request?.body instanceof FormData
+			? request.body
+			: new URLSearchParams(String(request?.body));
+	expect(JSON.parse(String(form.get('data')))).toEqual(data);
+});
+
+it('redacts short passwords inside a longer string without renaming error fields', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			code: 1002,
+			message: 'Password prefixpinSuffix is invalid.',
+		}),
+	);
+	await expect(
+		endpoints.documents.download(ctx, {
+			request_id: '2000000492177',
+			password: 'pin',
+		}),
+	).rejects.toMatchObject({
+		body: { message: 'Password prefix[REDACTED]Suffix is invalid.' },
+	});
+});
+
+it('rejects an iframe host without a URL authority', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		endpoints.documents.createSigningLink(ctx, {
+			request_id: '2000000492177',
+			action_id: '2000000492180',
+			host: 'https:///',
+		}),
+	).rejects.toThrow(/host/);
+	expect(fetch).not.toHaveBeenCalled();
+});

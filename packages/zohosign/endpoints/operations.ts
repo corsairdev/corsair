@@ -313,6 +313,20 @@ export function createZohoSignOperation<Id extends ZohoSignOperationId>(
 				`Invalid input for zohosign ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
+		if (
+			id === 'documents.createSigningLink' &&
+			typeof parsedInput.data.host === 'string'
+		) {
+			try {
+				const host = new URL(parsedInput.data.host);
+				if (!host.hostname) throw new Error();
+			} catch {
+				throw new Error(
+					'The embedded signing host must be a valid HTTP or HTTPS URL.',
+				);
+			}
+		}
+
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
