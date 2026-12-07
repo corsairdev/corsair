@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import type { ZohoSignContext } from '../index';
 import {
+	matchZohoSignTenantWebhook,
 	verifyZohoSignSignature,
 	zohosignWebhookSchemas,
 	zohosignWebhooks,
@@ -40,7 +41,11 @@ it.each(eventSpecs)(
 			].payload;
 		const safeEvent = {
 			notifications: { operation_type: kind, performed_at: 1555062604837 },
-			requests: { request_id: '1234567890123456', request_status: 'completed' },
+			requests: {
+				request_id: '1234567890123456',
+				request_status: 'completed',
+				org_id: '9876543210',
+			},
 		};
 		const body = {
 			notifications: {
@@ -52,7 +57,10 @@ it.each(eventSpecs)(
 		const request = signed(JSON.stringify(body));
 		const webhook = zohosignWebhooks.documents[name];
 		expect(webhook.match({ headers: request.headers, body })).toBe(true);
-		expect(schema.parse(body)).toEqual(safeEvent);
+		expect(schema.parse(body)).toEqual(body);
+		expect(
+			matchZohoSignTenantWebhook({ headers: request.headers, body }),
+		).toEqual({ linkType: 'org_id', externalId: '9876543210' });
 		expect(verifyZohoSignSignature(request, secret)).toBe(true);
 		// The webhook key selects a specific event. The handler reparses the raw
 		// bytes and checks that key, so the dispatcher payload need not be trusted.
@@ -62,7 +70,7 @@ it.each(eventSpecs)(
 		) => Promise<unknown>;
 		await expect(
 			handle(ctx, { ...request, payload: safeEvent }),
-		).resolves.toEqual({ success: true, data: safeEvent });
+		).resolves.toEqual({ success: true, data: body });
 		await expect(
 			handle(ctx, {
 				...request,
@@ -79,3 +87,26 @@ it.each(eventSpecs)(
 		).resolves.toMatchObject({ statusCode: 400 });
 	},
 );
+
+it('matches the HMAC published in Zoho Sign webhook security docs', () => {
+	const rawBody =
+		'{{"requests":{"request_name":"Test Name"},"notifications":{"operation_type":"RequestSigningSuccess"}}';
+	const headers = {
+		'X-ZS-WEBHOOK-SIGNATURE': 'drbSrM4H816RYKpZiRBLddUa0yHaTrwjtY04sIZFZus=',
+	};
+	expect(
+		verifyZohoSignSignature(
+			{ headers, rawBody },
+			'thisisthesamplekeyfortestingpurposes',
+		),
+	).toBe(true);
+	expect(
+		verifyZohoSignSignature(
+			{
+				headers: { ...headers, 'X-ZS-WEBHOOK-TIMESTAMP': '1730000000' },
+				rawBody,
+			},
+			'thisisthesamplekeyfortestingpurposes',
+		),
+	).toBe(false);
+});

@@ -32,6 +32,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { ZohoSignSchema } from './schema';
 import {
+	matchZohoSignTenantWebhook,
 	matchZohoSignWebhook,
 	zohosignWebhookSchemas,
 	zohosignWebhooks,
@@ -40,7 +41,6 @@ import {
 export type ZohoSignPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 	region?: ZohoSignRegion;
-	webhookSecret?: string;
 	webhookHooks?: InternalZohoSignPlugin['webhookHooks'];
 	hooks?: InternalZohoSignPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -91,7 +91,7 @@ export type BaseZohoSignPlugin<T extends ZohoSignPluginOptions> = CorsairPlugin<
 	'zohosign',
 	typeof ZohoSignSchema,
 	typeof zohosignEndpointsNested,
-	{},
+	typeof zohosignWebhooks,
 	T,
 	typeof defaultAuthType,
 	typeof zohosignAuthConfig
@@ -131,6 +131,7 @@ export function zohosign<const T extends ZohoSignPluginOptions>(
 		endpointMeta: zohosignEndpointMeta,
 		endpointSchemas: zohosignEndpointSchemas,
 		pluginWebhookMatcher: matchZohoSignWebhook,
+		pluginTenantWebhookMatcher: matchZohoSignTenantWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -146,9 +147,9 @@ export function zohosign<const T extends ZohoSignPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ZohoSignKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				const secret =
-					options.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature()));
+				const secret = await tryGetStoredKey(() =>
+					ctx.keys.get_webhook_signature(),
+				);
 				if (!secret?.trim())
 					throw new AuthMissingError('zohosign', 'webhook_signature');
 				return secret;

@@ -4,8 +4,9 @@ import type {
 	RawWebhookRequest,
 	RequiredPluginWebhookSchemas,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
-import { getHeader } from 'corsair/core';
+import { asRecord, getHeader, readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
 import type { ZohoSignContext } from '../index';
 
@@ -27,6 +28,7 @@ export function verifyZohoSignSignature(
 	const signature = getHeader(request.headers, signatureHeader);
 	if (
 		!signature ||
+		getHeader(request.headers, 'X-ZS-WEBHOOK-TIMESTAMP') !== undefined ||
 		!/^[A-Za-z0-9+/]{43}=$/.test(signature) ||
 		request.rawBody === undefined ||
 		!secret.trim()
@@ -39,27 +41,31 @@ export function verifyZohoSignSignature(
 }
 
 function eventSchema<const Kind extends string>(kind: Kind) {
-	return z.object({
-		notifications: z.object({
+	return z.looseObject({
+		notifications: z.looseObject({
 			operation_type: z.literal(kind),
 			action_id: z.string().nullish(),
 			performed_at: z.number().nullish(),
 		}),
-		requests: z.object({
+		requests: z.looseObject({
 			request_id: z.string().min(1),
+			org_id: z.string().nullish(),
 			request_status: z.string().nullish(),
-			document_ids: z.array(z.object({ document_id: z.string() })).nullish(),
+			document_ids: z
+				.array(z.looseObject({ document_id: z.string().nullish() }))
+				.nullish(),
 		}),
 	});
 }
 
 function event<const Kind extends string>(kind: Kind, description: string) {
-	const schema = eventSchema(kind);
-	type Event = z.infer<typeof schema>;
+	let cached: ReturnType<typeof eventSchema<Kind>> | undefined;
+	const schema = () => (cached ??= eventSchema(kind));
+	type Event = z.infer<ReturnType<typeof schema>>;
 	const webhook: CorsairWebhook<ZohoSignContext, Event, Event> = {
 		match: (request) =>
 			matchZohoSignWebhook(request) &&
-			schema.safeParse(parseBody(request.body)).success,
+			schema().safeParse(parseBody(request.body)).success,
 		handler: async (ctx, request) => {
 			if (!verifyZohoSignSignature(request, ctx.key)) {
 				return {
@@ -68,7 +74,7 @@ function event<const Kind extends string>(kind: Kind, description: string) {
 					error: 'Invalid Zoho Sign webhook signature',
 				};
 			}
-			const parsed = schema.safeParse(parseBody(request.rawBody));
+			const parsed = schema().safeParse(parseBody(request.rawBody));
 			if (!parsed.success) {
 				return {
 					success: false,
@@ -81,12 +87,29 @@ function event<const Kind extends string>(kind: Kind, description: string) {
 	};
 	return {
 		webhook,
-		schemas: { description, payload: schema, response: schema },
+		schemas: {
+			description,
+			get payload() {
+				return schema();
+			},
+			get response() {
+				return schema();
+			},
+		},
 	};
 }
 
 export function matchZohoSignWebhook(request: RawWebhookRequest): boolean {
 	return getHeader(request.headers, signatureHeader) !== undefined;
+}
+
+export function matchZohoSignTenantWebhook(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	if (!matchZohoSignWebhook(request)) return null;
+	const orgId = asRecord(readBodyRecord(request)?.requests)?.org_id;
+	if (typeof orgId !== 'string' || !/^[0-9]+$/.test(orgId)) return null;
+	return { linkType: 'org_id', externalId: orgId };
 }
 
 const submitted = event(

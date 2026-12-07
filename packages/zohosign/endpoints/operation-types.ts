@@ -124,6 +124,8 @@ export type ZohoSignOperationInputs = {
 	'documents.delete': {
 		/** Request ID of document to be deleted. */
 		request_id: string;
+		recall_inprogress?: boolean;
+		reason?: string;
 	};
 	'documents.download': {
 		/** Request ID of the content to be downloaded */

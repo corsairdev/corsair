@@ -134,13 +134,11 @@ export const zohosignEndpointMeta = {
 		description: 'Create a new document.',
 	},
 	'documents.createSendingLink': {
-		riskLevel: 'destructive',
-		irreversible: true,
+		riskLevel: 'write',
 		description: 'Generate an embedded sending URL for a draft document.',
 	},
 	'documents.createSigningLink': {
-		riskLevel: 'destructive',
-		irreversible: true,
+		riskLevel: 'write',
 		description: 'Generate a short-lived embedded signing URL.',
 	},
 	'documents.delete': {
