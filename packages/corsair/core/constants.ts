@@ -888,6 +888,7 @@ export const BaseProviders = [
 	'zohoinventory',
 	'zohoinvoice',
 	'zohomail',
+	'zohosign',
 	'zoom',
 	'zoominfo',
 ] as const;
@@ -1768,6 +1769,7 @@ export const ProviderDisplayNames = {
 	zohoinventory: 'Zoho Inventory',
 	zohoinvoice: 'Zoho Invoice',
 	zohomail: 'Zoho Mail',
+	zohosign: 'Zoho Sign',
 	zoom: 'Zoom',
 	zoominfo: 'ZoomInfo',
 } as const satisfies Record<(typeof BaseProviders)[number], string>;
@@ -2655,6 +2657,7 @@ export type AllProviders =
 	| 'zohoinventory'
 	| 'zohoinvoice'
 	| 'zohomail'
+	| 'zohosign'
 	| 'zoom'
 	| 'zoominfo'
 	| (string & {});

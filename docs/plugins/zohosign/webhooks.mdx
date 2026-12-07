@@ -1,0 +1,719 @@
+---
+title: "Zoho Sign webhooks"
+sidebarTitle: "Webhooks"
+description: "Zoho Sign incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Zoho Sign plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/zohosign/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `documents`
+  - `completed` (`documents.completed`)
+  - `expired` (`documents.expired`)
+  - `forwarded` (`documents.forwarded`)
+  - `recalled` (`documents.recalled`)
+  - `rejected` (`documents.rejected`)
+  - `signed` (`documents.signed`)
+  - `submitted` (`documents.submitted`)
+  - `viewed` (`documents.viewed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Documents
+
+### Completed
+
+`documents.completed`
+
+All recipients completed their actions.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object` | Yes | — |
+| `requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```ts
+{
+  operation_type: RequestCompleted,
+  action_id?: string | null,
+  performed_at?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  request_id: string,
+  request_status?: string | null,
+  document_ids?: {
+    document_id: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  notifications: {
+    operation_type: RequestCompleted,
+    action_id?: string | null,
+    performed_at?: number | null
+  },
+  requests: {
+    request_id: string,
+    request_status?: string | null,
+    document_ids?: {
+      document_id: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zohosign({
+    webhookHooks: {
+        documents: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`documents.expired`
+
+The signature request expired.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object` | Yes | — |
+| `requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```ts
+{
+  operation_type: RequestExpired,
+  action_id?: string | null,
+  performed_at?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  request_id: string,
+  request_status?: string | null,
+  document_ids?: {
+    document_id: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  notifications: {
+    operation_type: RequestExpired,
+    action_id?: string | null,
+    performed_at?: number | null
+  },
+  requests: {
+    request_id: string,
+    request_status?: string | null,
+    document_ids?: {
+      document_id: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zohosign({
+    webhookHooks: {
+        documents: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Forwarded
+
+`documents.forwarded`
+
+A recipient reassigned the signature request.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object` | Yes | — |
+| `requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```ts
+{
+  operation_type: RequestForwarded,
+  action_id?: string | null,
+  performed_at?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  request_id: string,
+  request_status?: string | null,
+  document_ids?: {
+    document_id: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  notifications: {
+    operation_type: RequestForwarded,
+    action_id?: string | null,
+    performed_at?: number | null
+  },
+  requests: {
+    request_id: string,
+    request_status?: string | null,
+    document_ids?: {
+      document_id: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zohosign({
+    webhookHooks: {
+        documents: {
+            forwarded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recalled
+
+`documents.recalled`
+
+The sender recalled the signature request.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object` | Yes | — |
+| `requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```ts
+{
+  operation_type: RequestRecalled,
+  action_id?: string | null,
+  performed_at?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  request_id: string,
+  request_status?: string | null,
+  document_ids?: {
+    document_id: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  notifications: {
+    operation_type: RequestRecalled,
+    action_id?: string | null,
+    performed_at?: number | null
+  },
+  requests: {
+    request_id: string,
+    request_status?: string | null,
+    document_ids?: {
+      document_id: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zohosign({
+    webhookHooks: {
+        documents: {
+            recalled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`documents.rejected`
+
+A recipient rejected the request.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object` | Yes | — |
+| `requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```ts
+{
+  operation_type: RequestRejected,
+  action_id?: string | null,
+  performed_at?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  request_id: string,
+  request_status?: string | null,
+  document_ids?: {
+    document_id: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  notifications: {
+    operation_type: RequestRejected,
+    action_id?: string | null,
+    performed_at?: number | null
+  },
+  requests: {
+    request_id: string,
+    request_status?: string | null,
+    document_ids?: {
+      document_id: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zohosign({
+    webhookHooks: {
+        documents: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signed
+
+`documents.signed`
+
+A recipient signed the request.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object` | Yes | — |
+| `requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```ts
+{
+  operation_type: RequestSigningSuccess,
+  action_id?: string | null,
+  performed_at?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  request_id: string,
+  request_status?: string | null,
+  document_ids?: {
+    document_id: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  notifications: {
+    operation_type: RequestSigningSuccess,
+    action_id?: string | null,
+    performed_at?: number | null
+  },
+  requests: {
+    request_id: string,
+    request_status?: string | null,
+    document_ids?: {
+      document_id: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zohosign({
+    webhookHooks: {
+        documents: {
+            signed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Submitted
+
+`documents.submitted`
+
+A request was sent for signature.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object` | Yes | — |
+| `requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```ts
+{
+  operation_type: RequestSubmitted,
+  action_id?: string | null,
+  performed_at?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  request_id: string,
+  request_status?: string | null,
+  document_ids?: {
+    document_id: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  notifications: {
+    operation_type: RequestSubmitted,
+    action_id?: string | null,
+    performed_at?: number | null
+  },
+  requests: {
+    request_id: string,
+    request_status?: string | null,
+    document_ids?: {
+      document_id: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zohosign({
+    webhookHooks: {
+        documents: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Viewed
+
+`documents.viewed`
+
+A recipient viewed the signature request.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object` | Yes | — |
+| `requests` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```ts
+{
+  operation_type: RequestViewed,
+  action_id?: string | null,
+  performed_at?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```ts
+{
+  request_id: string,
+  request_status?: string | null,
+  document_ids?: {
+    document_id: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  notifications: {
+    operation_type: RequestViewed,
+    action_id?: string | null,
+    performed_at?: number | null
+  },
+  requests: {
+    request_id: string,
+    request_status?: string | null,
+    document_ids?: {
+      document_id: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zohosign({
+    webhookHooks: {
+        documents: {
+            viewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

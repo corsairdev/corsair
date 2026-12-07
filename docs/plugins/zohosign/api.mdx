@@ -1,0 +1,2563 @@
+---
+title: "Zoho Sign API reference"
+sidebarTitle: "API"
+description: "API reference for the Zoho Sign plugin in Corsair: every `zohosign.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### get
+
+`accounts.get`
+
+Get the connected Zoho Sign account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.accounts.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `accounts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Documents
+
+### create
+
+`documents.create`
+
+Create a new document.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.documents.create({
+	file: { base64: 'JVBERi0xLjQKJSVFT0Y=', filename: 'agreement.pdf', contentType: 'application/pdf' },
+	data: {
+		requests: { request_name: 'Project agreement', is_sequential: true },
+	},
+	testing: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `data` | `object` | Yes | — |
+| `testing` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```ts
+{
+  requests: {
+    request_name: string,
+    actions?: {
+      recipient_name?: string,
+      recipient_email?: string,
+      action_type?: string,
+      signing_order?: number,
+      verify_recipient?: boolean,
+      verification_type?: string,
+      verification_code?: string,
+      private_notes?: string,
+      is_embedded?: boolean,
+      in_person_name?: string,
+      in_person_email?: string,
+      language?: string,
+      delivery_mode?: string
+    }[],
+    expiration_days?: number,
+    is_sequential: boolean,
+    email_reminders?: boolean,
+    reminder_period?: number,
+    request_type_id?: string,
+    notes?: string,
+    folder_id?: string,
+    description?: string,
+    redirect_pages?: {
+      sign_success?: string,
+      sign_completed?: string,
+      sign_declined?: string,
+      sign_later?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `requests` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```ts
+{
+  request_status?: string | null,
+  notes?: string | null,
+  reminder_period?: number | null,
+  owner_id?: string | null,
+  description?: string | null,
+  request_name?: string | null,
+  modified_time?: number | null,
+  is_deleted?: boolean | null,
+  expiration_days?: number | null,
+  is_sequential?: boolean | null,
+  owner_first_name?: string | null,
+  sign_percentage?: number | null,
+  owner_email?: string | null,
+  created_time?: number | null,
+  email_reminders?: boolean | null,
+  document_ids?: {
+    image_string?: string | null,
+    document_name?: string | null,
+    pages?: {
+      image_string?: string | null,
+      page?: number | null,
+      is_thumbanil?: boolean | null
+    }[] | null,
+    document_size?: number | null,
+    document_order?: string | null,
+    is_editable?: boolean | null,
+    total_pages?: number | null,
+    document_id?: string | null
+  }[] | null,
+  self_sign?: boolean | null,
+  in_process?: boolean | null,
+  validity?: number | null,
+  request_type_name?: string | null,
+  request_id?: string | null,
+  request_type_id?: string | null,
+  owner_last_name?: string | null,
+  actions?: {
+    verify_recipient?: boolean | null,
+    is_bulk?: boolean | null,
+    action_id?: string | null,
+    action_type?: string | null,
+    recipient_email?: string | null,
+    signing_order?: number | null,
+    send_completed_document?: boolean | null,
+    recipient_name?: string | null,
+    allow_signing?: boolean | null,
+    action_status?: string | null
+  }[] | null,
+  attachemnt_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createSendingLink
+
+`documents.createSendingLink`
+
+Generate an embedded sending URL for a draft document.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosign.api.documents.createSendingLink({ request_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `send_url` | `string \| null` | No | — |
+
+
+
+---
+
+### createSigningLink
+
+`documents.createSigningLink`
+
+Generate a short-lived embedded signing URL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosign.api.documents.createSigningLink({ request_id: '123456789', action_id: '123456789', host: 'https://example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `action_id` | `string` | Yes | — |
+| `host` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sign_url` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`documents.delete`
+
+Deleting a document moves it to trash.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosign.api.documents.delete({ request_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID of document to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### download
+
+`documents.download`
+
+Retrieve the downloadable PDF content.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.documents.download({ request_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID of the content to be downloaded |
+| `with_coc` | `boolean` | No | Download completion certificate along with document. |
+| `merge` | `boolean` | No | All signed documents will be merged along with the completion certificate. |
+| `password` | `string` | No | Enter your document's password |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### downloadCertificate
+
+`documents.downloadCertificate`
+
+Retrieves the completion certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.documents.downloadCertificate({ request_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID of the content to be downloaded |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### downloadFile
+
+`documents.downloadFile`
+
+Retrieve the PDF content of a particular file.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.documents.downloadFile({ request_id: '123456789', document_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID of the content. |
+| `document_id` | `string` | Yes | Document ID of the file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### extend
+
+`documents.extend`
+
+Extend document validity.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.documents.extend({ request_id: '123456789', expire_by: '31 December 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID of document. |
+| `expire_by` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`documents.get`
+
+Get details of particular document.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.documents.get({ request_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID of the document for which details to be fetched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `requests` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```ts
+{
+  request_status?: string | null,
+  notes?: string | null,
+  reminder_period?: number | null,
+  owner_id?: string | null,
+  description?: string | null,
+  request_name?: string | null,
+  modified_time?: number | null,
+  is_deleted?: boolean | null,
+  expiration_days?: number | null,
+  is_sequential?: boolean | null,
+  owner_first_name?: string | null,
+  sign_percentage?: number | null,
+  owner_email?: string | null,
+  created_time?: number | null,
+  email_reminders?: boolean | null,
+  document_ids?: {
+    document_name?: string | null,
+    document_size?: number | null,
+    document_order?: string | null,
+    is_editable?: boolean | null,
+    total_pages?: number | null,
+    document_id?: string | null
+  }[] | null,
+  self_sign?: boolean | null,
+  in_process?: boolean | null,
+  validity?: number | null,
+  request_type_name?: string | null,
+  request_id?: string | null,
+  request_type_id?: string | null,
+  owner_last_name?: string | null,
+  actions?: {
+    verify_recipient?: boolean | null,
+    is_bulk?: boolean | null,
+    action_id?: string | null,
+    action_type?: string | null,
+    recipient_email?: string | null,
+    signing_order?: number | null,
+    send_completed_document?: boolean | null,
+    recipient_name?: string | null,
+    allow_signing?: boolean | null,
+    action_status?: string | null
+  }[] | null,
+  attachemnt_size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFieldData
+
+`documents.getFieldData`
+
+Retrieve the filled field data for a particular document.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.documents.getFieldData({ request_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `document_form_data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document_form_data full type">
+
+```ts
+{
+  request_name?: string | null,
+  zsdocumentid?: string | null,
+  actions?: {
+    signed_time?: string | null,
+    action_type?: string | null,
+    recipient_email?: string | null,
+    recipient_name?: string | null,
+    fields?: {
+      field_label?: string | null,
+      field_value?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`documents.list`
+
+Get the list of all the documents in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.documents.list({
+	data: {
+		page_context: {
+			start_index: 1,
+			row_count: 25,
+			sort_order: 'DESC',
+			sort_column: 'created_time',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  page_context: {
+    row_count?: number,
+    start_index?: number,
+    sort_column?: string,
+    sort_order?: ASC | DESC,
+    search_columns?: {
+      request_name?: string,
+      folder_name?: string,
+      owner_full_name?: string,
+      recipient_email?: string,
+      recipient_name?: string,
+      form_name?: string,
+      template_name?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `requests` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```ts
+{
+  request_status?: string | null,
+  notes?: string | null,
+  reminder_period?: number | null,
+  owner_id?: string | null,
+  description?: string | null,
+  request_name?: string | null,
+  modified_time?: number | null,
+  is_deleted?: boolean | null,
+  expiration_days?: number | null,
+  is_sequential?: boolean | null,
+  owner_first_name?: string | null,
+  sign_percentage?: number | null,
+  owner_email?: string | null,
+  created_time?: number | null,
+  email_reminders?: boolean | null,
+  document_ids?: {
+    document_name?: string | null,
+    document_size?: number | null,
+    document_order?: string | null,
+    is_editable?: boolean | null,
+    total_pages?: number | null,
+    document_id?: string | null
+  }[] | null,
+  self_sign?: boolean | null,
+  in_process?: boolean | null,
+  validity?: number | null,
+  request_type_name?: string | null,
+  request_id?: string | null,
+  request_type_id?: string | null,
+  owner_last_name?: string | null,
+  actions?: {
+    verify_recipient?: boolean | null,
+    is_bulk?: boolean | null,
+    action_id?: string | null,
+    action_type?: string | null,
+    recipient_email?: string | null,
+    signing_order?: number | null,
+    send_completed_document?: boolean | null,
+    recipient_name?: string | null,
+    allow_signing?: boolean | null,
+    action_status?: string | null
+  }[] | null,
+  attachemnt_size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### markForCorrection
+
+`documents.markForCorrection`
+
+Correct document in Zoho Sign.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.documents.markForCorrection({ request_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID of the document to be corrected |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `request_status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### recall
+
+`documents.recall`
+
+Recall a document to cancel the signing process.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosign.api.documents.recall({ request_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID of the document which to be recalled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `action_time` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### remind
+
+`documents.remind`
+
+Reminder is sent to the person who needs to sign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosign.api.documents.remind({ request_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID to which the reminder to be sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### send
+
+`documents.send`
+
+Send an existing document for signature.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosign.api.documents.send({
+	request_id: '123456789',
+	data: {
+		requests: {
+			actions: [{
+				recipient_name: 'Example signer',
+				recipient_email: 'signer@example.com',
+				action_type: 'SIGN',
+				verify_recipient: false,
+			}],
+		},
+	},
+	testing: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID |
+| `data` | `object` | Yes | — |
+| `testing` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  requests: {
+    actions: {
+      verify_recipient?: boolean,
+      action_id?: string,
+      action_type?: string,
+      private_notes?: string,
+      signing_order?: number,
+      fields?: {
+        field_type_name?: string,
+        text_property?: {
+          font?: string,
+          font_size?: number,
+          font_color?: string,
+          max_field_length?: number,
+          is_bold?: boolean,
+          is_italic?: boolean
+        },
+        field_category?: string,
+        field_label?: string,
+        is_mandatory?: boolean,
+        page_no?: number,
+        document_id?: string,
+        field_name?: string,
+        action_id?: string,
+        x_coord?: number,
+        y_coord?: number,
+        abs_height?: number,
+        abs_width?: number
+      }[],
+      is_embedded?: boolean,
+      in_person_name?: string,
+      in_person_email?: string,
+      language?: string,
+      verification_code?: string,
+      delivery_mode?: string
+    }[],
+    request_type_id?: string,
+    notes?: string,
+    folder_id?: string,
+    description?: string,
+    redirect_pages?: {
+      sign_success?: string,
+      sign_completed?: string,
+      sign_declined?: string,
+      sign_later?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `requests` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```ts
+{
+  request_status?: string | null,
+  notes?: string | null,
+  reminder_period?: number | null,
+  owner_id?: string | null,
+  description?: string | null,
+  request_name?: string | null,
+  modified_time?: number | null,
+  is_deleted?: boolean | null,
+  expiration_days?: number | null,
+  is_sequential?: boolean | null,
+  owner_first_name?: string | null,
+  sign_percentage?: number | null,
+  owner_email?: string | null,
+  created_time?: number | null,
+  email_reminders?: boolean | null,
+  document_ids?: {
+    image_string?: string | null,
+    document_name?: string | null,
+    pages?: {
+      image_string?: string | null,
+      page?: number | null,
+      is_thumbanil?: boolean | null
+    }[] | null,
+    document_size?: number | null,
+    document_order?: string | null,
+    is_editable?: boolean | null,
+    total_pages?: number | null,
+    document_id?: string | null
+  }[] | null,
+  self_sign?: boolean | null,
+  in_process?: boolean | null,
+  validity?: number | null,
+  request_type_name?: string | null,
+  request_id?: string | null,
+  request_type_id?: string | null,
+  owner_last_name?: string | null,
+  actions?: {
+    verify_recipient?: boolean | null,
+    is_bulk?: boolean | null,
+    action_id?: string | null,
+    action_type?: string | null,
+    recipient_email?: string | null,
+    signing_order?: number | null,
+    send_completed_document?: boolean | null,
+    allow_signing?: boolean | null,
+    fields?: {
+      field_id?: string | null,
+      field_type_id?: string | null,
+      text_property?: {
+        font?: string | null,
+        font_size?: number | null,
+        font_color?: string | null,
+        max_field_length?: number | null,
+        is_bold?: boolean | null,
+        is_italic?: boolean | null,
+        is_read_only?: boolean | null
+      } | null,
+      field_category?: string | null,
+      field_label?: string | null,
+      is_mandatory?: boolean | null,
+      page_no?: number | null,
+      document_id?: string | null,
+      field_name?: string | null,
+      abs_width?: number | null,
+      action_id?: string | null,
+      y_coord?: number | null,
+      field_type_name?: string | null,
+      x_coord?: number | null,
+      abs_height?: number | null
+    }[] | null,
+    recipient_name?: string | null,
+    action_status?: string | null
+  }[] | null,
+  attachemnt_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`documents.update`
+
+Update an existing document.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.documents.update({
+	request_id: '123456789',
+	data: {
+		requests: { request_name: 'Updated agreement' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  requests: {
+    request_name?: string,
+    actions?: {
+      recipient_name?: string,
+      recipient_email?: string,
+      action_type?: string,
+      action_id?: string,
+      private_notes?: string,
+      signing_order?: number,
+      is_bulk?: boolean,
+      verify_recipient?: boolean,
+      verification_type?: string,
+      is_embedded?: boolean,
+      in_person_name?: string,
+      in_person_email?: string,
+      language?: string,
+      verification_code?: string,
+      delivery_mode?: string
+    }[],
+    notes?: string,
+    expiration_days?: number,
+    is_sequential?: boolean,
+    description?: string,
+    email_reminders?: boolean,
+    reminder_period?: number,
+    validity?: number,
+    request_type_id?: string,
+    folder_id?: string,
+    redirect_pages?: {
+      sign_success?: string,
+      sign_completed?: string,
+      sign_declined?: string,
+      sign_later?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `requests` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```ts
+{
+  request_status?: string | null,
+  notes?: string | null,
+  reminder_period?: number | null,
+  owner_id?: string | null,
+  description?: string | null,
+  request_name?: string | null,
+  modified_time?: number | null,
+  is_deleted?: boolean | null,
+  expiration_days?: number | null,
+  is_sequential?: boolean | null,
+  owner_first_name?: string | null,
+  sign_percentage?: number | null,
+  owner_email?: string | null,
+  created_time?: number | null,
+  email_reminders?: boolean | null,
+  document_ids?: {
+    image_string?: string | null,
+    document_name?: string | null,
+    pages?: {
+      image_string?: string | null,
+      page?: number | null,
+      is_thumbanil?: boolean | null
+    }[] | null,
+    document_size?: number | null,
+    document_order?: string | null,
+    is_editable?: boolean | null,
+    total_pages?: number | null,
+    document_id?: string | null
+  }[] | null,
+  self_sign?: boolean | null,
+  in_process?: boolean | null,
+  validity?: number | null,
+  request_type_name?: string | null,
+  request_id?: string | null,
+  request_type_id?: string | null,
+  owner_last_name?: string | null,
+  actions?: {
+    verify_recipient?: boolean | null,
+    is_bulk?: boolean | null,
+    action_id?: string | null,
+    action_type?: string | null,
+    recipient_email?: string | null,
+    signing_order?: number | null,
+    send_completed_document?: boolean | null,
+    recipient_name?: string | null,
+    allow_signing?: boolean | null,
+    action_status?: string | null
+  }[] | null,
+  attachemnt_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Document Types
+
+### create
+
+`documentTypes.create`
+
+Create a new document type.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.documentTypes.create({
+	data: {
+		request_types: { request_type_name: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  request_types: {
+    request_type_name: string,
+    request_type_description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `request_types` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_types full type">
+
+```ts
+{
+  request_type_description?: string | null,
+  request_type_name?: string | null,
+  request__type_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`documentTypes.list`
+
+Find the document type.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.documentTypes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `request_types` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_types full type">
+
+```ts
+{
+  request_type_description?: string | null,
+  request_type_name?: string | null,
+  request__type_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`documentTypes.update`
+
+Update the existing document type.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.documentTypes.update({
+	request_type_id: '123456789',
+	data: {
+		request_types: { request_type_name: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_type_id` | `string` | Yes | Request Type ID which is to be updated. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  request_types: {
+    request_type_name: string,
+    request_type_description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `request_types` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_types full type">
+
+```ts
+{
+  request_type_description?: string | null,
+  request_type_name?: string | null,
+  request__type_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Field Types
+
+### list
+
+`fieldTypes.list`
+
+Retrieve all field types.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.fieldTypes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_types` | `object[] \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="field_types full type">
+
+```ts
+{
+  field_type_id?: number | null,
+  field_category?: string | null,
+  is_mandatory?: boolean | null,
+  field_type_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Folders
+
+### create
+
+`folders.create`
+
+Create a new folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.folders.create({
+	data: {
+		folders: { folder_name: 'example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  folders: {
+    folder_name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `folders` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```ts
+{
+  folder_name?: string | null,
+  folder_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`folders.list`
+
+Fetch the list of folders in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.folders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `folders` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```ts
+{
+  folder_name?: string | null,
+  folder_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Signer Groups
+
+### create
+
+`signerGroups.create`
+
+Create a group of eligible signers.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.signerGroups.create({
+	data: {
+		signing_group_name: 'example',
+		recipients: [{ recipient_name: 'example', recipient_email: 'ada@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  signing_group_name: string,
+  recipients: {
+    recipient_name: string,
+    recipient_email: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `signing_groups` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signing_groups full type">
+
+```ts
+{
+  signing_group_id?: string | null,
+  signing_group_name?: string | null,
+  signing_group_count?: number | null,
+  recipients?: {
+    recipient_name?: string | null,
+    recipient_email?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`signerGroups.list`
+
+List signer groups, with an optional name filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.signerGroups.list({
+	data: {
+		page_context: {
+			start_index: 1,
+			row_count: 25,
+			search_columns: { signing_group_name: 'Finance' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  page_context: {
+    row_count?: number,
+    start_index?: number,
+    sort_column?: string,
+    sort_order?: ASC | DESC,
+    search_columns?: {
+      signing_group_name?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `signing_groups` | `object[] \| null` | No | — |
+| `page_context` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signing_groups full type">
+
+```ts
+{
+  signing_group_id?: string | null,
+  signing_group_name?: string | null,
+  signing_group_count?: number | null,
+  recipients?: {
+    recipient_name?: string | null,
+    recipient_email?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_context full type">
+
+```ts
+{
+  has_more_rows?: boolean | null,
+  row_count?: number | null,
+  start_index?: number | null,
+  total_count?: number | null,
+  sort_column?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRecipients
+
+`signerGroups.listRecipients`
+
+List the recipients in a signer group.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.signerGroups.listRecipients({ signing_group_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_group_id` | `string` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  page_context: {
+    row_count?: number,
+    start_index?: number,
+    sort_column?: string,
+    sort_order?: ASC | DESC,
+    search_columns?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `page_context` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```ts
+{
+  recipient_name?: string | null,
+  recipient_email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_context full type">
+
+```ts
+{
+  has_more_rows?: boolean | null,
+  row_count?: number | null,
+  start_index?: number | null,
+  total_count?: number | null,
+  sort_column?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`signerGroups.update`
+
+Update a group of eligible signers.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.signerGroups.update({
+	signing_group_id: '123456789',
+	data: { signing_group_name: 'Finance signers' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_group_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  signing_group_name?: string,
+  recipients?: {
+    recipient_id?: string,
+    recipient_name?: string,
+    recipient_email?: string
+  }[],
+  delete_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `signing_groups` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signing_groups full type">
+
+```ts
+{
+  signing_group_id?: string | null,
+  signing_group_name?: string | null,
+  signing_group_count?: number | null,
+  recipients?: {
+    recipient_name?: string | null,
+    recipient_email?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+Create a template in Zoho Sign.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.templates.create({
+	data: {
+		templates: { template_name: 'example' },
+	},
+	file: { base64: 'JVBERi0xLjQKJSVFT0Y=', filename: 'agreement.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```ts
+{
+  templates: {
+    template_name: string,
+    expiration_days?: number,
+    is_sequential?: boolean,
+    email_reminders?: boolean,
+    reminder_period?: number,
+    actions?: {
+      action_type?: string,
+      signing_order?: number,
+      role?: string,
+      verify_recipient?: boolean,
+      verification_type?: string,
+      verification_code?: string,
+      private_notes?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `templates` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```ts
+{
+  owner_email?: string | null,
+  created_time?: number | null,
+  email_reminders?: boolean | null,
+  document_ids?: {
+    image_string?: string | null,
+    document_name?: string | null,
+    pages?: {
+      image_string?: string | null,
+      page?: number | null,
+      is_thumbanil?: boolean | null
+    }[] | null,
+    document_size?: number | null,
+    document_order?: string | null,
+    is_editable?: boolean | null,
+    total_pages?: number | null,
+    document_id?: string | null
+  }[] | null,
+  notes?: string | null,
+  reminder_period?: number | null,
+  owner_id?: string | null,
+  description?: string | null,
+  template_name?: string | null,
+  modified_time?: number | null,
+  is_deleted?: boolean | null,
+  expiration_days?: number | null,
+  is_sequential?: boolean | null,
+  template_id?: string | null,
+  validity?: number | null,
+  request_type_name?: string | null,
+  owner_first_name?: string | null,
+  request_type_id?: string | null,
+  owner_last_name?: string | null,
+  actions?: {
+    is_host?: boolean | null,
+    verify_recipient?: boolean | null,
+    role?: string | null,
+    action_id?: string | null,
+    action_type?: string | null,
+    private_notes?: string | null,
+    signing_order?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createEditingLink
+
+`templates.createEditingLink`
+
+Generate an embedded editing URL for a template.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.templates.createEditingLink({ template_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `send_url` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`templates.delete`
+
+Delete a particular template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosign.api.templates.delete({ template_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Template ID which is to be delated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`templates.get`
+
+Get the details of particular template.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.templates.get({ template_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Template ID of which the details to be fetched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `templates` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```ts
+{
+  owner_email?: string | null,
+  created_time?: number | null,
+  email_reminders?: boolean | null,
+  document_ids?: {
+    image_string?: string | null,
+    document_name?: string | null,
+    pages?: {
+      image_string?: string | null,
+      page?: number | null,
+      is_thumbanil?: boolean | null
+    }[] | null,
+    document_size?: number | null,
+    document_order?: string | null,
+    is_editable?: boolean | null,
+    total_pages?: number | null,
+    document_id?: string | null
+  }[] | null,
+  notes?: string | null,
+  reminder_period?: number | null,
+  owner_id?: string | null,
+  document_fields?: {
+    document_id?: string | null,
+    fields?: {
+      field_id?: string | null,
+      field_type_id?: string | null,
+      text_property?: {
+        font?: string | null,
+        font_size?: number | null,
+        font_color?: string | null,
+        max_field_length?: number | null,
+        is_bold?: boolean | null,
+        is_italic?: boolean | null,
+        is_read_only?: boolean | null
+      } | null,
+      field_category?: string | null,
+      field_label?: string | null,
+      is_mandatory?: boolean | null,
+      page_no?: number | null,
+      document_id?: string | null,
+      field_name?: string | null,
+      abs_width?: number | null,
+      action_id?: string | null,
+      y_coord?: number | null,
+      field_type_name?: string | null,
+      x_coord?: number | null,
+      abs_height?: number | null
+    }[] | null
+  }[] | null,
+  description?: string | null,
+  template_name?: string | null,
+  modified_time?: number | null,
+  is_deleted?: boolean | null,
+  expiration_days?: number | null,
+  is_sequential?: boolean | null,
+  template_id?: string | null,
+  validity?: number | null,
+  request_type_name?: string | null,
+  owner_first_name?: string | null,
+  request_type_id?: string | null,
+  owner_last_name?: string | null,
+  actions?: {
+    is_host?: boolean | null,
+    verify_recipient?: boolean | null,
+    role?: string | null,
+    recipient_email?: string | null,
+    action_id?: string | null,
+    action_type?: string | null,
+    private_notes?: string | null,
+    signing_order?: number | null,
+    recipient_name?: string | null,
+    fields?: {
+      field_id?: string | null,
+      field_type_id?: string | null,
+      field_category?: string | null,
+      field_label?: string | null,
+      is_mandatory?: boolean | null,
+      page_no?: number | null,
+      document_id?: string | null,
+      field_name?: string | null,
+      abs_width?: number | null,
+      action_id?: string | null,
+      y_coord?: number | null,
+      field_type_name?: string | null,
+      x_coord?: number | null,
+      abs_height?: number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+Get the list of templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.templates.list({
+	data: {
+		page_context: {
+			start_index: 1,
+			row_count: 25,
+			sort_order: 'DESC',
+			sort_column: 'created_time',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  page_context: {
+    row_count?: number,
+    start_index?: number,
+    sort_column?: string,
+    sort_order?: ASC | DESC,
+    search_columns?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `templates` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```ts
+{
+  owner_email?: string | null,
+  created_time?: number | null,
+  email_reminders?: boolean | null,
+  document_ids?: {
+    document_name?: string | null,
+    document_size?: number | null,
+    document_order?: string | null,
+    is_editable?: boolean | null,
+    total_pages?: number | null,
+    document_id?: string | null
+  }[] | null,
+  notes?: string | null,
+  reminder_period?: number | null,
+  owner_id?: string | null,
+  description?: string | null,
+  template_name?: string | null,
+  modified_time?: number | null,
+  is_deleted?: boolean | null,
+  expiration_days?: number | null,
+  is_sequential?: boolean | null,
+  template_id?: string | null,
+  validity?: number | null,
+  request_type_name?: string | null,
+  owner_first_name?: string | null,
+  request_type_id?: string | null,
+  owner_last_name?: string | null,
+  actions?: {
+    is_host?: boolean | null,
+    verify_recipient?: boolean | null,
+    role?: string | null,
+    action_id?: string | null,
+    action_type?: string | null,
+    private_notes?: string | null,
+    signing_order?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### send
+
+`templates.send`
+
+Send an existing template for signing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohosign.api.templates.send({
+	template_id: '123456789',
+	data: {
+		templates: {
+			actions: [{}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Template ID which is to be delated. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  templates: {
+    actions: {
+      action_id?: string,
+      action_type?: string,
+      role?: string,
+      recipient_name?: string,
+      recipient_email?: string,
+      verify_recipient?: boolean
+    }[],
+    notes?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`templates.update`
+
+Update an existing template.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosign.api.templates.update({
+	template_id: '123456789',
+	data: {
+		templates: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Template ID which is to be updated. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  templates: {
+    document_fields?: {
+      fields?: {
+        text_fields?: {
+          field_type_id?: string,
+          field_name?: string,
+          field_label?: string,
+          document_id?: string,
+          field_category?: string,
+          is_mandatory?: boolean,
+          page_no?: number,
+          x_coord?: number,
+          y_coord?: number,
+          abs_height?: number,
+          abs_width?: number,
+          text_property?: {
+            font?: string,
+            font_size?: number,
+            font_color?: string
+          }
+        }[]
+      },
+      document_id?: string
+    }[],
+    actions?: {
+      action_id?: string,
+      action_type?: string,
+      signing_order?: number,
+      role?: string,
+      recipient_name?: string,
+      recipient_email?: string,
+      recipient_phonenumber?: string,
+      recipient_countrycode?: string,
+      is_embedded?: boolean,
+      verify_recipient?: boolean,
+      verification_type?: string,
+      verification_code?: string,
+      private_notes?: string,
+      fields?: {
+        image_fields?: {
+          field_type_id?: string,
+          field_name?: string,
+          field_type_name?: string,
+          field_label?: string,
+          field_category?: string,
+          document_id?: string,
+          action_id?: string,
+          is_mandatory?: boolean,
+          page_no?: number,
+          x_coord?: number,
+          y_coord?: number,
+          abs_height?: number,
+          abs_width?: number,
+          is_resizable?: boolean
+        }[]
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `templates` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```ts
+{
+  owner_email?: string | null,
+  created_time?: number | null,
+  email_reminders?: boolean | null,
+  document_ids?: {
+    image_string?: string | null,
+    document_name?: string | null,
+    pages?: {
+      image_string?: string | null,
+      page?: number | null,
+      is_thumbanil?: boolean | null
+    }[] | null,
+    document_size?: number | null,
+    document_order?: string | null,
+    is_editable?: boolean | null,
+    total_pages?: number | null,
+    document_id?: string | null
+  }[] | null,
+  notes?: string | null,
+  reminder_period?: number | null,
+  owner_id?: string | null,
+  document_fields?: {
+    document_id?: string | null,
+    fields?: {
+      field_id?: string | null,
+      field_type_id?: string | null,
+      text_property?: {
+        font?: string | null,
+        font_size?: number | null,
+        font_color?: string | null,
+        max_field_length?: number | null,
+        is_bold?: boolean | null,
+        is_italic?: boolean | null,
+        is_read_only?: boolean | null
+      } | null,
+      field_category?: string | null,
+      field_label?: string | null,
+      is_mandatory?: boolean | null,
+      page_no?: number | null,
+      document_id?: string | null,
+      field_name?: string | null,
+      abs_width?: number | null,
+      action_id?: string | null,
+      y_coord?: number | null,
+      field_type_name?: string | null,
+      x_coord?: number | null,
+      abs_height?: number | null
+    }[] | null
+  }[] | null,
+  description?: string | null,
+  template_name?: string | null,
+  modified_time?: number | null,
+  is_deleted?: boolean | null,
+  expiration_days?: number | null,
+  is_sequential?: boolean | null,
+  template_id?: string | null,
+  validity?: number | null,
+  request_type_name?: string | null,
+  owner_first_name?: string | null,
+  request_type_id?: string | null,
+  owner_last_name?: string | null,
+  actions?: {
+    is_host?: boolean | null,
+    verify_recipient?: boolean | null,
+    role?: string | null,
+    recipient_email?: string | null,
+    action_id?: string | null,
+    action_type?: string | null,
+    private_notes?: string | null,
+    signing_order?: number | null,
+    recipient_name?: string | null,
+    fields?: {
+      field_id?: string | null,
+      field_type_id?: string | null,
+      field_category?: string | null,
+      field_label?: string | null,
+      is_mandatory?: boolean | null,
+      page_no?: number | null,
+      document_id?: string | null,
+      field_name?: string | null,
+      abs_width?: number | null,
+      action_id?: string | null,
+      y_coord?: number | null,
+      field_type_name?: string | null,
+      x_coord?: number | null,
+      abs_height?: number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+List users in the connected Zoho Sign account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosign.api.users.list({
+	data: {
+		page_context: {
+			start_index: 1,
+			row_count: 25,
+			sort_order: 'DESC',
+			sort_column: 'created_time',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  page_context: {
+    row_count?: number,
+    start_index?: number,
+    sort_column?: string,
+    sort_order?: ASC | DESC,
+    search_columns?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `page_context` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_context full type">
+
+```ts
+{
+  has_more_rows?: boolean | null,
+  row_count?: number | null,
+  start_index?: number | null,
+  total_count?: number | null,
+  sort_column?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

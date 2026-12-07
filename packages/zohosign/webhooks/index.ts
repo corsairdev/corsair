@@ -1,0 +1,140 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type {
+	CorsairWebhook,
+	RawWebhookRequest,
+	RequiredPluginWebhookSchemas,
+	WebhookRequest,
+} from 'corsair/core';
+import { getHeader } from 'corsair/core';
+import { z } from 'zod';
+import type { ZohoSignContext } from '../index';
+
+const signatureHeader = 'X-ZS-WEBHOOK-SIGNATURE';
+
+function parseBody(body: unknown): unknown {
+	if (typeof body !== 'string') return body;
+	try {
+		return JSON.parse(body);
+	} catch {
+		return undefined;
+	}
+}
+
+export function verifyZohoSignSignature(
+	request: Pick<WebhookRequest, 'headers' | 'rawBody'>,
+	secret: string,
+): boolean {
+	const signature = getHeader(request.headers, signatureHeader);
+	if (
+		!signature ||
+		!/^[A-Za-z0-9+/]{43}=$/.test(signature) ||
+		request.rawBody === undefined ||
+		!secret.trim()
+	)
+		return false;
+	const computed = createHmac('sha256', secret)
+		.update(request.rawBody, 'utf8')
+		.digest('base64');
+	return timingSafeEqual(Buffer.from(signature), Buffer.from(computed));
+}
+
+function eventSchema<const Kind extends string>(kind: Kind) {
+	return z.object({
+		notifications: z.object({
+			operation_type: z.literal(kind),
+			action_id: z.string().nullish(),
+			performed_at: z.number().nullish(),
+		}),
+		requests: z.object({
+			request_id: z.string().min(1),
+			request_status: z.string().nullish(),
+			document_ids: z.array(z.object({ document_id: z.string() })).nullish(),
+		}),
+	});
+}
+
+function event<const Kind extends string>(kind: Kind, description: string) {
+	const schema = eventSchema(kind);
+	type Event = z.infer<typeof schema>;
+	const webhook: CorsairWebhook<ZohoSignContext, Event, Event> = {
+		match: (request) =>
+			matchZohoSignWebhook(request) &&
+			schema.safeParse(parseBody(request.body)).success,
+		handler: async (ctx, request) => {
+			if (!verifyZohoSignSignature(request, ctx.key)) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Zoho Sign webhook signature',
+				};
+			}
+			const parsed = schema.safeParse(parseBody(request.rawBody));
+			if (!parsed.success) {
+				return {
+					success: false,
+					statusCode: 400,
+					error: 'Invalid Zoho Sign webhook payload',
+				};
+			}
+			return { success: true, data: parsed.data };
+		},
+	};
+	return {
+		webhook,
+		schemas: { description, payload: schema, response: schema },
+	};
+}
+
+export function matchZohoSignWebhook(request: RawWebhookRequest): boolean {
+	return getHeader(request.headers, signatureHeader) !== undefined;
+}
+
+const submitted = event(
+	'RequestSubmitted',
+	'A request was sent for signature.',
+);
+const viewed = event(
+	'RequestViewed',
+	'A recipient viewed the signature request.',
+);
+const signed = event(
+	'RequestSigningSuccess',
+	'A recipient signed the request.',
+);
+const completed = event(
+	'RequestCompleted',
+	'All recipients completed their actions.',
+);
+const rejected = event('RequestRejected', 'A recipient rejected the request.');
+const recalled = event(
+	'RequestRecalled',
+	'The sender recalled the signature request.',
+);
+const forwarded = event(
+	'RequestForwarded',
+	'A recipient reassigned the signature request.',
+);
+const expired = event('RequestExpired', 'The signature request expired.');
+
+export const zohosignWebhooks = {
+	documents: {
+		submitted: submitted.webhook,
+		viewed: viewed.webhook,
+		signed: signed.webhook,
+		completed: completed.webhook,
+		rejected: rejected.webhook,
+		recalled: recalled.webhook,
+		forwarded: forwarded.webhook,
+		expired: expired.webhook,
+	},
+};
+export const zohosignWebhookSchemas = {
+	'documents.submitted': submitted.schemas,
+	'documents.viewed': viewed.schemas,
+	'documents.signed': signed.schemas,
+	'documents.completed': completed.schemas,
+	'documents.rejected': rejected.schemas,
+	'documents.recalled': recalled.schemas,
+	'documents.forwarded': forwarded.schemas,
+	'documents.expired': expired.schemas,
+} satisfies RequiredPluginWebhookSchemas<typeof zohosignWebhooks>;
