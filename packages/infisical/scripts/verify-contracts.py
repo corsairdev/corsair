@@ -1,5 +1,6 @@
 """Verify every supported REST binding with synthetic requests and responses.
-Build the plugin first, then pass the published Infisical OpenAPI JSON as argv[1].
+Run `pnpm --filter @corsair-dev/infisical... build` to build the plugin and its
+workspace dependencies, including corsair/core. Pass the published OpenAPI JSON as argv[1].
 No credentials or network access are used by this test.
 """
 
@@ -140,21 +141,38 @@ def fixtures(spec):
                 args["folderId" if name == "folders.get" and key == "id" else key] = (
                     value
                 )
-            success = next(
-                response
+            status, response = next(
+                (int(code), response)
                 for code, response in op["responses"].items()
                 if code.startswith("2")
             )
-            output = sample(success["content"]["application/json"]["schema"])
-            yield {
+            fixture = {
                 "name": name,
                 "method": method.upper(),
                 "path": url,
                 "query": query,
                 "body": body,
                 "input": args,
-                "output": output,
+                "status": status,
             }
+            if status not in (204, 205) and response.get("content"):
+                fixture["output"] = sample(
+                    response["content"]["application/json"]["schema"]
+                )
+            yield fixture
+            # A true deletion flag has different effects; exercise each flag independently.
+            for flag in (
+                "hardDelete",
+                "deleteSecrets",
+                "revokeGeneratedCredentials",
+                "removeSecrets",
+            ):
+                if query.get(flag) is False:
+                    yield {
+                        **fixture,
+                        "query": {**query, flag: True},
+                        "input": {**args, flag: True},
+                    }
 
 
 if __name__ == "__main__":

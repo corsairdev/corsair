@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
+from itertools import product
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,6 +100,40 @@ def union(values):
     return unique[0] if len(unique) == 1 else "z.union([" + ", ".join(unique) + "])"
 
 
+def combined_object_shape(parts):
+    """Flatten an allOf of named fields before closing each complete request variant.
+
+    Infisical splits AWS and Octopus configuration across a shared object and
+    closed alternatives. Closing either fragment on its own rejects sibling keys.
+    Schemas with explicit maps must keep their dynamic keys.
+    """
+    branches = []
+    for combination in product(*(part.get("anyOf", [part]) for part in parts)):
+        if not all(
+            part.get("type") == "object"
+            and part.get("properties")
+            and part.get("additionalProperties") in (None, False)
+            for part in combination
+        ) or not any(part.get("additionalProperties") is False for part in combination):
+            return None
+        properties, required = {}, []
+        for part in combination:
+            for key, field in part["properties"].items():
+                if key in properties and properties[key] != field:
+                    field = {"allOf": [properties[key], field]}
+                properties[key] = field
+            required.extend(part.get("required", []))
+        branches.append(
+            {
+                "type": "object",
+                "properties": properties,
+                "required": list(dict.fromkeys(required)),
+                "additionalProperties": False,
+            }
+        )
+    return branches[0] if len(branches) == 1 else {"anyOf": branches}
+
+
 class Schemas:
     def __init__(self):
         self.expressions = {}
@@ -169,6 +204,9 @@ class Schemas:
                 ),
             )
         if "allOf" in s:
+            combined = combined_object_shape(s["allOf"])
+            if combined:
+                return self.emit(combined, name, mode)
             left, right = s["allOf"]
             return self.named(
                 name,
@@ -230,7 +268,7 @@ class Schemas:
                 "boolean": "z.boolean()",
             }[kind]
         elif kind is None:
-            return "z.unknown()"
+            return "unspecifiedValue"
         else:
             raise ValueError(s)
         for k, fn in (
@@ -273,6 +311,10 @@ class Types(Schemas):
             )
         if "enum" in s:
             return "(" + " | ".join(js(x) for x in s["enum"]) + ")"
+        if "allOf" in s:
+            combined = combined_object_shape(s["allOf"])
+            if combined:
+                return self.emit(combined, name, mode)
         for key, join in [("anyOf", " | "), ("allOf", " & ")]:
             if key in s:
                 return self.named(
@@ -312,14 +354,20 @@ class Types(Schemas):
             "number": "number",
             "string": "string",
             "boolean": "boolean",
-            None: "string" if s.get("pathSegment") else "unknown",
+            None: "string" if s.get("pathSegment") else "UnspecifiedApiValue",
         }[kind]
 
 
 def success(operation):
-    responses = [r for k, r in operation["responses"].items() if k.startswith("2")]
-    assert len(responses) == 1
-    return responses[0]["content"]["application/json"]["schema"]
+    responses = [
+        (int(code), response)
+        for code, response in operation["responses"].items()
+        if code.startswith("2")
+    ]
+    [(status, response)] = responses
+    if status in (204, 205) or not response.get("content"):
+        return status, None
+    return status, response["content"]["application/json"]["schema"]
 
 
 def generate(spec):
@@ -389,15 +437,20 @@ def generate(spec):
             inp = schemas.emit(input_schema, label + "Input", "input")
             input_type = types.emit(input_schema, label + "Input", "input")
             input_types[provider] = input_type
-            output_types.append(
-                types.emit(success(op), label + "Output", "output")
-                if name != "rotations.checkCredentials"
-                else '"" | undefined'
-            )
-            out = schemas.emit(success(op), label + "Output", "output")
-            # Fastify can return an empty 200 without a Content-Type for a credential check.
-            if name == "rotations.checkCredentials":
-                out = 'z.union([z.literal(""), z.undefined()])'
+            _, response_schema = success(op)
+            if response_schema is None:
+                # Also accept an empty text response from older credential-check endpoints.
+                if name == "rotations.checkCredentials":
+                    output_types.append('"" | undefined')
+                    out = 'z.union([z.literal(""), z.undefined()])'
+                else:
+                    output_types.append("undefined")
+                    out = "z.undefined()"
+            else:
+                output_types.append(
+                    types.emit(response_schema, label + "Output", "output")
+                )
+                out = schemas.emit(response_schema, label + "Output", "output")
             inputs[provider] = inp
             outputs[provider] = out
             layouts.add((tuple(sorted(query)), bool(body)))
@@ -526,6 +579,9 @@ def generate(spec):
     header = "// Generated from Infisical's published OpenAPI document by scripts/generate-contracts.py.\n"
     type_lines = [
         header,
+        "// Infisical leaves conflict payloads and reference-tree children unconstrained in OpenAPI.",
+        "type UnspecifiedApiValue = unknown;",
+        "",
         *types.lines,
         "",
         "export type ExpandedInputs = {",
@@ -544,6 +600,10 @@ def generate(spec):
         "import type { ExpandedInputs, ExpandedOutputs } from './generated-types';",
         "import { z } from 'zod';",
         "import { pathSegment } from './path-segment';",
+        "",
+        "// OpenAPI leaves these response values unspecified. Discovery forms also accept provider-defined",
+        "// fields here until the selected destination or rotation schema validates them.",
+        "const unspecifiedValue = z.unknown();",
         "",
         *schemas.lines,
         "",

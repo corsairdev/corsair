@@ -7,12 +7,10 @@ import type {
 	InfisicalEndpointOutputs,
 } from './types';
 import { infisicalEndpointSchemas as schemas } from './types';
+import type { WireFields } from './wire';
 import { bindRoute } from './wire';
 
-function endpoint<
-	I extends z.ZodType<Record<string, unknown>>,
-	O extends z.ZodType,
->(
+function endpoint<I extends z.ZodType<WireFields>, O extends z.ZodType>(
 	schema: { input: I; output: O },
 	method: ApiRequestOptions['method'],
 	url: string,

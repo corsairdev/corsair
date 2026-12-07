@@ -6,6 +6,10 @@ import { pathSegment } from './path-segment';
 import type { WireContract } from './wire';
 import { providerForm } from './wire';
 
+// OpenAPI leaves these response values unspecified. Discovery forms also accept provider-defined
+// fields here until the selected destination or rotation schema validates them.
+const unspecifiedValue = z.unknown();
+
 const environmentsCreateInput = z.strictObject({
 	projectId: pathSegment,
 	name: z.string().min(1).max(255),
@@ -2959,9 +2963,9 @@ const rotationsCreateForm = z.strictObject({
 	isAutoRotationEnabled: z.boolean().optional(),
 	rotationInterval: z.number(),
 	rotateAtUtc: rotationsCreatePostgresCredentialsInputRotateAtUtc.optional(),
-	parameters: z.record(z.string(), z.unknown()),
-	secretsMapping: z.record(z.string(), z.unknown()),
-	temporaryParameters: z.record(z.string(), z.unknown()).optional(),
+	parameters: z.record(z.string(), unspecifiedValue),
+	secretsMapping: z.record(z.string(), unspecifiedValue),
+	temporaryParameters: z.record(z.string(), unspecifiedValue).optional(),
 	rotationType: z.enum([
 		'postgres-credentials',
 		'mssql-credentials',
@@ -4765,8 +4769,8 @@ const rotationsUpdateForm = z.strictObject({
 	isAutoRotationEnabled: z.boolean().optional(),
 	rotationInterval: z.number().optional(),
 	rotateAtUtc: rotationsCreatePostgresCredentialsInputRotateAtUtc.optional(),
-	parameters: z.record(z.string(), z.unknown()).optional(),
-	secretsMapping: z.record(z.string(), z.unknown()).optional(),
+	parameters: z.record(z.string(), unspecifiedValue).optional(),
+	secretsMapping: z.record(z.string(), unspecifiedValue).optional(),
 	rotationType: z.enum([
 		'postgres-credentials',
 		'mssql-credentials',
@@ -4834,7 +4838,7 @@ const secretsCreateManyOutputVariant2Approval = z.looseObject({
 	policyId: z.string(),
 	hasMerged: z.boolean().optional(),
 	status: z.string().optional(),
-	conflicts: z.unknown().nullable().optional(),
+	conflicts: unspecifiedValue.nullable().optional(),
 	slug: z.string(),
 	folderId: z.string(),
 	createdAt: z.string(),
@@ -4943,7 +4947,7 @@ const secretsGetReferenceDependenciesOutputTree = z.looseObject({
 	environment: z.string(),
 	secretPath: z.string(),
 	project: secretsGetReferenceDependenciesOutputTreeProject.optional(),
-	children: z.array(z.unknown()),
+	children: z.array(unspecifiedValue),
 });
 const secretsGetReferenceDependenciesOutput = z.looseObject({
 	tree: secretsGetReferenceDependenciesOutputTree,
@@ -5147,54 +5151,81 @@ const syncsCreateAwsParameterStoreOutputSecretSync = z.looseObject({
 const syncsCreateAwsParameterStoreOutput = z.looseObject({
 	secretSync: syncsCreateAwsParameterStoreOutputSecretSync,
 });
-const syncsCreateAwsSecretsManagerInputDestinationConfigLeftVariant1 =
-	z.looseObject({ mappingBehavior: z.literal('one-to-one') });
-const syncsCreateAwsSecretsManagerInputDestinationConfigLeftVariant2 =
-	z.looseObject({
+const syncsCreateAwsSecretsManagerInputDestinationConfigVariant1 =
+	z.strictObject({
+		mappingBehavior: z.literal('one-to-one'),
+		region: z.enum([
+			'us-east-1',
+			'us-east-2',
+			'us-west-1',
+			'us-west-2',
+			'us-gov-east-1',
+			'us-gov-west-1',
+			'af-south-1',
+			'ap-east-1',
+			'ap-south-1',
+			'ap-south-2',
+			'ap-northeast-1',
+			'ap-northeast-2',
+			'ap-northeast-3',
+			'ap-southeast-1',
+			'ap-southeast-2',
+			'ap-southeast-3',
+			'ap-southeast-4',
+			'ca-central-1',
+			'eu-central-1',
+			'eu-central-2',
+			'eu-west-1',
+			'eu-west-2',
+			'eu-west-3',
+			'eu-south-1',
+			'eu-south-2',
+			'eu-north-1',
+			'me-south-1',
+			'me-central-1',
+			'sa-east-1',
+		]),
+	});
+const syncsCreateAwsSecretsManagerInputDestinationConfigVariant2 =
+	z.strictObject({
 		mappingBehavior: z.literal('many-to-one'),
 		secretName: z.string().min(1).max(256),
+		region: z.enum([
+			'us-east-1',
+			'us-east-2',
+			'us-west-1',
+			'us-west-2',
+			'us-gov-east-1',
+			'us-gov-west-1',
+			'af-south-1',
+			'ap-east-1',
+			'ap-south-1',
+			'ap-south-2',
+			'ap-northeast-1',
+			'ap-northeast-2',
+			'ap-northeast-3',
+			'ap-southeast-1',
+			'ap-southeast-2',
+			'ap-southeast-3',
+			'ap-southeast-4',
+			'ca-central-1',
+			'eu-central-1',
+			'eu-central-2',
+			'eu-west-1',
+			'eu-west-2',
+			'eu-west-3',
+			'eu-south-1',
+			'eu-south-2',
+			'eu-north-1',
+			'me-south-1',
+			'me-central-1',
+			'sa-east-1',
+		]),
 	});
-const syncsCreateAwsSecretsManagerInputDestinationConfigLeft = z.union([
-	syncsCreateAwsSecretsManagerInputDestinationConfigLeftVariant1,
-	syncsCreateAwsSecretsManagerInputDestinationConfigLeftVariant2,
+const syncsCreateAwsSecretsManagerInputDestinationConfig = z.union([
+	syncsCreateAwsSecretsManagerInputDestinationConfigVariant1,
+	syncsCreateAwsSecretsManagerInputDestinationConfigVariant2,
 ]);
-const syncsCreateAwsSecretsManagerInputDestinationConfigRight = z.looseObject({
-	region: z.enum([
-		'us-east-1',
-		'us-east-2',
-		'us-west-1',
-		'us-west-2',
-		'us-gov-east-1',
-		'us-gov-west-1',
-		'af-south-1',
-		'ap-east-1',
-		'ap-south-1',
-		'ap-south-2',
-		'ap-northeast-1',
-		'ap-northeast-2',
-		'ap-northeast-3',
-		'ap-southeast-1',
-		'ap-southeast-2',
-		'ap-southeast-3',
-		'ap-southeast-4',
-		'ca-central-1',
-		'eu-central-1',
-		'eu-central-2',
-		'eu-west-1',
-		'eu-west-2',
-		'eu-west-3',
-		'eu-south-1',
-		'eu-south-2',
-		'eu-north-1',
-		'me-south-1',
-		'me-central-1',
-		'sa-east-1',
-	]),
-});
-const syncsCreateAwsSecretsManagerInputDestinationConfig = z.intersection(
-	syncsCreateAwsSecretsManagerInputDestinationConfigLeft,
-	syncsCreateAwsSecretsManagerInputDestinationConfigRight,
-);
 const syncsCreateAwsSecretsManagerInput = z.strictObject({
 	name: z.string().min(1).max(256),
 	projectId: z.string().min(1),
@@ -5207,6 +5238,81 @@ const syncsCreateAwsSecretsManagerInput = z.strictObject({
 	syncOptions: syncsCreateAwsParameterStoreInputSyncOptions,
 	destinationConfig: syncsCreateAwsSecretsManagerInputDestinationConfig,
 });
+const syncsCreateAwsSecretsManagerOutputSecretSyncDestinationConfigVariant1 =
+	z.looseObject({
+		mappingBehavior: z.literal('one-to-one'),
+		region: z.enum([
+			'us-east-1',
+			'us-east-2',
+			'us-west-1',
+			'us-west-2',
+			'us-gov-east-1',
+			'us-gov-west-1',
+			'af-south-1',
+			'ap-east-1',
+			'ap-south-1',
+			'ap-south-2',
+			'ap-northeast-1',
+			'ap-northeast-2',
+			'ap-northeast-3',
+			'ap-southeast-1',
+			'ap-southeast-2',
+			'ap-southeast-3',
+			'ap-southeast-4',
+			'ca-central-1',
+			'eu-central-1',
+			'eu-central-2',
+			'eu-west-1',
+			'eu-west-2',
+			'eu-west-3',
+			'eu-south-1',
+			'eu-south-2',
+			'eu-north-1',
+			'me-south-1',
+			'me-central-1',
+			'sa-east-1',
+		]),
+	});
+const syncsCreateAwsSecretsManagerOutputSecretSyncDestinationConfigVariant2 =
+	z.looseObject({
+		mappingBehavior: z.literal('many-to-one'),
+		secretName: z.string().min(1).max(256),
+		region: z.enum([
+			'us-east-1',
+			'us-east-2',
+			'us-west-1',
+			'us-west-2',
+			'us-gov-east-1',
+			'us-gov-west-1',
+			'af-south-1',
+			'ap-east-1',
+			'ap-south-1',
+			'ap-south-2',
+			'ap-northeast-1',
+			'ap-northeast-2',
+			'ap-northeast-3',
+			'ap-southeast-1',
+			'ap-southeast-2',
+			'ap-southeast-3',
+			'ap-southeast-4',
+			'ca-central-1',
+			'eu-central-1',
+			'eu-central-2',
+			'eu-west-1',
+			'eu-west-2',
+			'eu-west-3',
+			'eu-south-1',
+			'eu-south-2',
+			'eu-north-1',
+			'me-south-1',
+			'me-central-1',
+			'sa-east-1',
+		]),
+	});
+const syncsCreateAwsSecretsManagerOutputSecretSyncDestinationConfig = z.union([
+	syncsCreateAwsSecretsManagerOutputSecretSyncDestinationConfigVariant1,
+	syncsCreateAwsSecretsManagerOutputSecretSyncDestinationConfigVariant2,
+]);
 const syncsCreateAwsSecretsManagerOutputSecretSync = z.looseObject({
 	id: z.string(),
 	name: z.string(),
@@ -5239,7 +5345,8 @@ const syncsCreateAwsSecretsManagerOutputSecretSync = z.looseObject({
 	folder:
 		rotationsCreatePostgresCredentialsOutputSecretRotationFolder.nullable(),
 	destination: z.literal('aws-secrets-manager'),
-	destinationConfig: syncsCreateAwsSecretsManagerInputDestinationConfig,
+	destinationConfig:
+		syncsCreateAwsSecretsManagerOutputSecretSyncDestinationConfig,
 });
 const syncsCreateAwsSecretsManagerOutput = z.looseObject({
 	secretSync: syncsCreateAwsSecretsManagerOutputSecretSync,
@@ -8148,12 +8255,11 @@ const syncsCreateChefOutputSecretSync = z.looseObject({
 const syncsCreateChefOutput = z.looseObject({
 	secretSync: syncsCreateChefOutputSecretSync,
 });
-const syncsCreateOctopusDeployInputDestinationConfigLeft = z.looseObject({
-	spaceId: z.string().min(1),
-	spaceName: z.string().optional(),
-	scope: z.literal('project').optional(),
-});
-const syncsCreateOctopusDeployInputDestinationConfigRightVariant1ScopeValues =
+const syncsCreateOctopusDeployInputDestinationConfigScope = z.intersection(
+	z.literal('project'),
+	z.literal('project'),
+);
+const syncsCreateOctopusDeployInputDestinationConfigScopeValues =
 	z.strictObject({
 		environments: z.array(z.string()).optional(),
 		roles: z.array(z.string()).optional(),
@@ -8162,20 +8268,15 @@ const syncsCreateOctopusDeployInputDestinationConfigRightVariant1ScopeValues =
 		actions: z.array(z.string()).optional(),
 		channels: z.array(z.string()).optional(),
 	});
-const syncsCreateOctopusDeployInputDestinationConfigRightVariant1 =
-	z.looseObject({
-		scope: z.literal('project'),
-		projectId: z.string().min(1),
-		projectName: z.string().optional(),
-		scopeValues:
-			syncsCreateOctopusDeployInputDestinationConfigRightVariant1ScopeValues.optional(),
-	});
-const syncsCreateOctopusDeployInputDestinationConfigRight =
-	syncsCreateOctopusDeployInputDestinationConfigRightVariant1;
-const syncsCreateOctopusDeployInputDestinationConfig = z.intersection(
-	syncsCreateOctopusDeployInputDestinationConfigLeft,
-	syncsCreateOctopusDeployInputDestinationConfigRight,
-);
+const syncsCreateOctopusDeployInputDestinationConfig = z.strictObject({
+	spaceId: z.string().min(1),
+	spaceName: z.string().optional(),
+	scope: syncsCreateOctopusDeployInputDestinationConfigScope,
+	projectId: z.string().min(1),
+	projectName: z.string().optional(),
+	scopeValues:
+		syncsCreateOctopusDeployInputDestinationConfigScopeValues.optional(),
+});
 const syncsCreateOctopusDeployInput = z.strictObject({
 	name: z.string().min(1).max(256),
 	projectId: z.string().min(1),
@@ -8193,7 +8294,7 @@ const syncsCreateOctopusDeployOutputSecretSyncConnection = z.looseObject({
 	name: z.string(),
 	id: z.string(),
 });
-const syncsCreateOctopusDeployOutputSecretSyncDestinationConfigRightVariant1ScopeValues =
+const syncsCreateOctopusDeployOutputSecretSyncDestinationConfigScopeValues =
 	z.looseObject({
 		environments: z.array(z.string()).optional(),
 		roles: z.array(z.string()).optional(),
@@ -8202,21 +8303,17 @@ const syncsCreateOctopusDeployOutputSecretSyncDestinationConfigRightVariant1Scop
 		actions: z.array(z.string()).optional(),
 		channels: z.array(z.string()).optional(),
 	});
-const syncsCreateOctopusDeployOutputSecretSyncDestinationConfigRightVariant1 =
-	z.looseObject({
-		scope: z.literal('project'),
+const syncsCreateOctopusDeployOutputSecretSyncDestinationConfig = z.looseObject(
+	{
+		spaceId: z.string().min(1),
+		spaceName: z.string().optional(),
+		scope: syncsCreateOctopusDeployInputDestinationConfigScope,
 		projectId: z.string().min(1),
 		projectName: z.string().optional(),
 		scopeValues:
-			syncsCreateOctopusDeployOutputSecretSyncDestinationConfigRightVariant1ScopeValues.optional(),
-	});
-const syncsCreateOctopusDeployOutputSecretSyncDestinationConfigRight =
-	syncsCreateOctopusDeployOutputSecretSyncDestinationConfigRightVariant1;
-const syncsCreateOctopusDeployOutputSecretSyncDestinationConfig =
-	z.intersection(
-		syncsCreateOctopusDeployInputDestinationConfigLeft,
-		syncsCreateOctopusDeployOutputSecretSyncDestinationConfigRight,
-	);
+			syncsCreateOctopusDeployOutputSecretSyncDestinationConfigScopeValues.optional(),
+	},
+);
 const syncsCreateOctopusDeployOutputSecretSync = z.looseObject({
 	id: z.string(),
 	name: z.string(),
@@ -9581,8 +9678,8 @@ const syncsCreateForm = z.strictObject({
 	secretPath: z.string().min(1),
 	includeAllSubFolders: z.boolean().optional(),
 	isAutoSyncEnabled: z.boolean().optional(),
-	syncOptions: z.record(z.string(), z.unknown()),
-	destinationConfig: z.record(z.string(), z.unknown()),
+	syncOptions: z.record(z.string(), unspecifiedValue),
+	destinationConfig: z.record(z.string(), unspecifiedValue),
 	destination: z.enum([
 		'aws-parameter-store',
 		'aws-secrets-manager',
@@ -11511,8 +11608,8 @@ const syncsUpdateForm = z.strictObject({
 	secretPath: z.string().min(1).optional(),
 	includeAllSubFolders: z.boolean().optional(),
 	isAutoSyncEnabled: z.boolean().optional(),
-	syncOptions: z.record(z.string(), z.unknown()).optional(),
-	destinationConfig: z.record(z.string(), z.unknown()).optional(),
+	syncOptions: z.record(z.string(), unspecifiedValue).optional(),
+	destinationConfig: z.record(z.string(), unspecifiedValue).optional(),
 	destination: z.enum([
 		'aws-parameter-store',
 		'aws-secrets-manager',

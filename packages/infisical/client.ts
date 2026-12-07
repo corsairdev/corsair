@@ -26,6 +26,7 @@ export async function callInfisical<S extends z.ZodType>(
 	schema: S,
 ): Promise<z.output<S>> {
 	try {
+		// The HTTP body is untrusted until this operation’s response schema parses it.
 		const result = await request<unknown>(
 			{
 				BASE: infisicalOrigin(ctx.options.siteUrl),

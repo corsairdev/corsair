@@ -20,7 +20,7 @@ pnpm add @corsair-dev/infisical
 | `environments.update` | `infisical.api.environments.update` | `write` | Change the name, slug or position of a project environment. |
 | `folders.create` | `infisical.api.folders.create` | `write` | Create a folder in an environment. |
 | `folders.delete` | `infisical.api.folders.delete` | `destructive` | Delete a folder. Force deletion can remove its contents. |
-| `folders.get` | `infisical.api.folders.get` | `read` | Get a folder and its environment by folder ID. |
+| `folders.get` | `infisical.api.folders.get` | `read` | Get a folder by ID. |
 | `folders.list` | `infisical.api.folders.list` | `read` | List folders below a path in a project environment. |
 | `folders.move` | `infisical.api.folders.move` | `destructive` | Move a folder to another path or environment. |
 | `folders.update` | `infisical.api.folders.update` | `write` | Rename a folder or update its description. |
@@ -58,10 +58,10 @@ pnpm add @corsair-dev/infisical
 | `secrets.update` | `infisical.api.secrets.update` | `write` | Change a secret or submit the change for approval. |
 | `secrets.updateMany` | `infisical.api.secrets.updateMany` | `write` | Update multiple secrets or submit the batch for approval. |
 | `syncs.create` | `infisical.api.syncs.create` | `destructive` | Create a secret sync for an existing app connection. |
-| `syncs.delete` | `infisical.api.syncs.delete` | `destructive` | Delete a sync and optionally remove secrets at its destination. |
+| `syncs.delete` | `infisical.api.syncs.delete` | `destructive` | Delete a sync. Set removeSecrets to clean up destination secrets when listOptions reports canRemoveSecretsOnDeletion. |
 | `syncs.get` | `infisical.api.syncs.get` | `read` | Get a sync by destination and ID. |
 | `syncs.getByName` | `infisical.api.syncs.getByName` | `read` | Find a named sync for a destination in a project. |
-| `syncs.importSecrets` | `infisical.api.syncs.importSecrets` | `destructive` | Import secrets from a configured destination. |
+| `syncs.importSecrets` | `infisical.api.syncs.importSecrets` | `destructive` | Import secrets from a destination that reports canImportSecrets in syncs.listOptions. |
 | `syncs.list` | `infisical.api.syncs.list` | `read` | List secret syncs across destinations in a project. |
 | `syncs.listByProvider` | `infisical.api.syncs.listByProvider` | `read` | List a project’s syncs for one destination. |
 | `syncs.listOptions` | `infisical.api.syncs.listOptions` | `read` | List supported secret sync destinations and their options. |

@@ -15,8 +15,12 @@ assertFixtureCoverage(
 	(name) => getStructuredSchema(sdk, 'infisical.api.' + name)?.input?.fields,
 );
 let passes = 0;
+const routes = new Set();
+const failedRoutes = new Set();
 const failures = new Map();
 for (const f of fixtures) {
+	const route = f.method + ' ' + f.path;
+	routes.add(route);
 	let called = false;
 	globalThis.fetch = async (url, req) => {
 		called = true;
@@ -30,18 +34,18 @@ for (const f of fixtures) {
 			),
 		);
 		assert.deepEqual(req.body ? JSON.parse(req.body) : null, f.body);
-		return f.name === 'rotations.checkCredentials'
-			? new Response(null, { status: 200 })
-			: Response.json(f.output);
+		return Object.hasOwn(f, 'output')
+			? Response.json(f.output, { status: f.status })
+			: new Response(null, { status: f.status });
 	};
 	const [group, action] = f.name.split('.');
 	try {
 		const output = await api[group][action](f.input);
 		assert.ok(called);
-		if (f.name !== 'rotations.checkCredentials')
-			assert.deepEqual(output, f.output);
+		assert.deepEqual(output, f.output);
 		passes++;
 	} catch (e) {
+		failedRoutes.add(route);
 		const k =
 			f.name +
 			' ' +
@@ -54,7 +58,7 @@ for (const f of fixtures) {
 	}
 }
 console.log(
-	`Verified ${passes} of ${fixtures.length} Infisical REST contracts`,
+	`Verified ${routes.size - failedRoutes.size} of ${routes.size} Infisical REST routes (${passes}/${fixtures.length} request cases)`,
 );
 if (failures.size) {
 	console.error([...failures.entries()]);

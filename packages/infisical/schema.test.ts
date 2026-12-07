@@ -4,6 +4,7 @@ import {
 } from './endpoints/types';
 import { infisical } from './index';
 
+// YAML examples can contain any nested provider input. The test validates each one with its route schema.
 const docs = require('./plugin-docs.yaml') as {
 	apiExamples: Record<string, { args: Record<string, unknown> }>;
 };

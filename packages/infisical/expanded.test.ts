@@ -1,7 +1,9 @@
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import { expandedContracts } from './endpoints/generated';
-import type { WireContract } from './endpoints/wire';
-import { bindRoute } from './endpoints/wire';
+import type { InfisicalEndpointInputs } from './endpoints/types';
+import type { WireContract, WireFields } from './endpoints/wire';
+import { bindRoute, providerForm } from './endpoints/wire';
 import { infisical } from './index';
 
 // Baseline wire paths from the public API, independent of the generated dispatcher.
@@ -69,8 +71,9 @@ const routes: Record<keyof typeof expandedContracts, string> = {
 	'syncs.removeSecrets':
 		'POST /api/v1/secret-syncs/{destination}/{syncId}/remove-secrets',
 };
+// YAML supplies untyped provider arguments; route validation runs before the mocked request.
 const docs = require('./plugin-docs.yaml') as {
-	apiExamples: Record<string, { args: Record<string, unknown> }>;
+	apiExamples: Record<string, { args: WireFields }>;
 };
 const ctx = { key: 'fixture-token', options: {} };
 const names = Object.keys(routes) as (keyof typeof expandedContracts)[];
@@ -89,10 +92,8 @@ it.each(names)(
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValue(Response.json({}, { status: 403 }));
-		const contract: WireContract<
-			Record<string, unknown>,
-			unknown
-		> = expandedContracts[name];
+		// Across all operations the response type varies; this test only checks the outgoing request.
+		const contract: WireContract<WireFields, unknown> = expandedContracts[name];
 		await expect(bindRoute(contract)(ctx, args)).rejects.toBeInstanceOf(
 			ApiError,
 		);
@@ -122,9 +123,7 @@ it.each(names)(
 	},
 );
 
-it('checks destination-specific configuration before sending a request', async () => {
-	const api = infisical().endpoints;
-	if (!api) throw new Error('Infisical endpoints are missing');
+it('checks destination-specific configuration before sending a request', () => {
 	const sample = docs.apiExamples['syncs.create']!.args;
 	const schema = expandedContracts['syncs.create'].input;
 	expect(schema.safeParse(sample).success).toBe(true);
@@ -135,16 +134,6 @@ it('checks destination-specific configuration before sending a request', async (
 		schema.safeParse({ ...sample, destination: 'unregistered' }).success,
 	).toBe(false);
 	const id = '00000000-0000-4000-8000-000000000001';
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValue(new Response(null, { status: 200 }));
-	await expect(
-		api.rotations.checkCredentials(ctx, {
-			rotationId: id,
-			rotationType: 'postgres-credentials',
-		}),
-	).resolves.toBeUndefined();
-	expect(fetch).toHaveBeenCalledTimes(1);
 	expect(
 		expandedContracts['rotations.reconcile'].input.safeParse({
 			rotationId: id,
@@ -152,6 +141,24 @@ it('checks destination-specific configuration before sending a request', async (
 		}).success,
 	).toBe(false);
 });
+
+it.each([200, 204])(
+	'accepts an empty HTTP %i credential check',
+	async (status) => {
+		const api = infisical().endpoints;
+		if (!api) throw new Error('Infisical endpoints are missing');
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(new Response(null, { status }));
+		await expect(
+			api.rotations.checkCredentials(ctx, {
+				rotationId: '00000000-0000-4000-8000-000000000001',
+				rotationType: 'postgres-credentials',
+			}),
+		).resolves.toBeUndefined();
+		expect(fetch).toHaveBeenCalledTimes(1);
+	},
+);
 
 it('classifies destination-changing and credential-changing actions for approval', () => {
 	const meta = infisical().endpointMeta;
@@ -163,4 +170,111 @@ it('classifies destination-changing and credential-changing actions for approval
 		'secrets.deleteMany',
 	] as const)
 		expect(meta?.[name]?.riskLevel).toBe('destructive');
+});
+
+type DestinationConfig<D extends string> = Extract<
+	InfisicalEndpointInputs['syncs.create'],
+	{ destination: D }
+>['destinationConfig'];
+it('rejects misspelled configuration keys in the published SDK types and runtime schemas', () => {
+	const awsTypo = {
+		mappingBehavior: 'one-to-one',
+		region: 'us-east-1',
+		// @ts-expect-error A region typo must fail excess-property checking.
+		regoin: 'typo',
+	} satisfies DestinationConfig<'aws-secrets-manager'>;
+	const octopusTypo = {
+		spaceId: 'Spaces-1',
+		scope: 'project',
+		projectId: 'Projects-1',
+		// @ts-expect-error Octopus only accepts named fields for the selected scope.
+		projectNam: 'typo',
+	} satisfies DestinationConfig<'octopus-deploy'>;
+	for (const [destination, destinationConfig] of [
+		['aws-secrets-manager', awsTypo],
+		['octopus-deploy', octopusTypo],
+	] as const) {
+		expect(
+			expandedContracts['syncs.update'].input.safeParse({
+				destination,
+				syncId: '00000000-0000-4000-8000-000000000001',
+				destinationConfig,
+			}).success,
+		).toBe(false);
+	}
+});
+
+it('preserves shared and variant fields when configuring AWS and Octopus syncs', () => {
+	const variants = [
+		{
+			destination: 'aws-secrets-manager',
+			config: { region: 'us-east-1', mappingBehavior: 'one-to-one' },
+		},
+		{
+			destination: 'aws-secrets-manager',
+			config: {
+				region: 'us-east-1',
+				mappingBehavior: 'many-to-one',
+				secretName: 'billing',
+			},
+		},
+		{
+			destination: 'octopus-deploy',
+			config: {
+				spaceId: 'Spaces-1',
+				spaceName: 'Infra',
+				scope: 'project',
+				projectId: 'Projects-1',
+			},
+		},
+	];
+	for (const { destination, config } of variants) {
+		const create = {
+			...docs.apiExamples['syncs.create']!.args,
+			destination,
+			syncOptions: { initialSyncBehavior: 'overwrite-destination' },
+		};
+		const update = {
+			syncId: '00000000-0000-4000-8000-000000000001',
+			destination,
+		};
+		for (const [schema, input] of [
+			[expandedContracts['syncs.create'].input, create],
+			[expandedContracts['syncs.update'].input, update],
+		] as const) {
+			expect(
+				schema.parse({ ...input, destinationConfig: config }).destinationConfig,
+			).toEqual(config);
+			expect(
+				schema.safeParse({
+					...input,
+					destinationConfig: { ...config, regoin: 'typo' },
+				}).success,
+			).toBe(false);
+		}
+	}
+});
+
+it('sends the provider variant’s parsed defaults and transforms', async () => {
+	const input = providerForm(
+		z.object({ name: z.string(), enabled: z.boolean().optional() }),
+		z.object({ name: z.string().trim(), enabled: z.boolean().default(true) }),
+	);
+	const route = bindRoute({
+		input,
+		output: z.object({}),
+		method: 'POST',
+		url: '/test',
+		query: [],
+		body: true,
+		riskLevel: 'write',
+	});
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({}));
+	await route(ctx, { name: ' billing ', enabled: undefined });
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+		name: 'billing',
+		enabled: true,
+	});
 });

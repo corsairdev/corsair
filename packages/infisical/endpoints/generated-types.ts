@@ -1,5 +1,8 @@
 // Generated from Infisical's published OpenAPI document by scripts/generate-contracts.py.
 
+// Infisical leaves conflict payloads and reference-tree children unconstrained in OpenAPI.
+type UnspecifiedApiValue = unknown;
+
 type EnvironmentsCreateInput = {
 	projectId: string;
 	name: string;
@@ -3183,7 +3186,7 @@ type SecretsCreateManyOutputVariant2Approval = {
 	policyId: string;
 	hasMerged?: boolean;
 	status?: string;
-	conflicts?: unknown | null;
+	conflicts?: UnspecifiedApiValue | null;
 	slug: string;
 	folderId: string;
 	createdAt: string;
@@ -3287,7 +3290,7 @@ type SecretsGetReferenceDependenciesOutputTree = {
 	environment: string;
 	secretPath: string;
 	project?: SecretsGetReferenceDependenciesOutputTreeProject;
-	children: Array<unknown>;
+	children: Array<UnspecifiedApiValue>;
 };
 type SecretsGetReferenceDependenciesOutput = {
 	tree: SecretsGetReferenceDependenciesOutputTree;
@@ -3424,17 +3427,8 @@ type SyncsCreateAwsParameterStoreOutputSecretSync = {
 type SyncsCreateAwsParameterStoreOutput = {
 	secretSync: SyncsCreateAwsParameterStoreOutputSecretSync;
 };
-type SyncsCreateAwsSecretsManagerInputDestinationConfigVariant1Variant1 = {
+type SyncsCreateAwsSecretsManagerInputDestinationConfigVariant1 = {
 	mappingBehavior: 'one-to-one';
-};
-type SyncsCreateAwsSecretsManagerInputDestinationConfigVariant1Variant2 = {
-	mappingBehavior: 'many-to-one';
-	secretName: string;
-};
-type SyncsCreateAwsSecretsManagerInputDestinationConfigVariant1 =
-	| SyncsCreateAwsSecretsManagerInputDestinationConfigVariant1Variant1
-	| SyncsCreateAwsSecretsManagerInputDestinationConfigVariant1Variant2;
-type SyncsCreateAwsSecretsManagerInputDestinationConfigVariant2 = {
 	region:
 		| 'us-east-1'
 		| 'us-east-2'
@@ -3465,11 +3459,44 @@ type SyncsCreateAwsSecretsManagerInputDestinationConfigVariant2 = {
 		| 'me-south-1'
 		| 'me-central-1'
 		| 'sa-east-1';
-	[key: string]: unknown;
+};
+type SyncsCreateAwsSecretsManagerInputDestinationConfigVariant2 = {
+	mappingBehavior: 'many-to-one';
+	secretName: string;
+	region:
+		| 'us-east-1'
+		| 'us-east-2'
+		| 'us-west-1'
+		| 'us-west-2'
+		| 'us-gov-east-1'
+		| 'us-gov-west-1'
+		| 'af-south-1'
+		| 'ap-east-1'
+		| 'ap-south-1'
+		| 'ap-south-2'
+		| 'ap-northeast-1'
+		| 'ap-northeast-2'
+		| 'ap-northeast-3'
+		| 'ap-southeast-1'
+		| 'ap-southeast-2'
+		| 'ap-southeast-3'
+		| 'ap-southeast-4'
+		| 'ca-central-1'
+		| 'eu-central-1'
+		| 'eu-central-2'
+		| 'eu-west-1'
+		| 'eu-west-2'
+		| 'eu-west-3'
+		| 'eu-south-1'
+		| 'eu-south-2'
+		| 'eu-north-1'
+		| 'me-south-1'
+		| 'me-central-1'
+		| 'sa-east-1';
 };
 type SyncsCreateAwsSecretsManagerInputDestinationConfig =
-	SyncsCreateAwsSecretsManagerInputDestinationConfigVariant1 &
-		SyncsCreateAwsSecretsManagerInputDestinationConfigVariant2;
+	| SyncsCreateAwsSecretsManagerInputDestinationConfigVariant1
+	| SyncsCreateAwsSecretsManagerInputDestinationConfigVariant2;
 type SyncsCreateAwsSecretsManagerInput = {
 	name: string;
 	projectId: string;
@@ -5790,32 +5817,24 @@ type SyncsCreateChefOutputSecretSync = {
 	destinationConfig: SyncsCreateChefInputDestinationConfig;
 };
 type SyncsCreateChefOutput = { secretSync: SyncsCreateChefOutputSecretSync };
-type SyncsCreateOctopusDeployInputDestinationConfigVariant1 = {
+type SyncsCreateOctopusDeployInputDestinationConfigScope = 'project' &
+	'project';
+type SyncsCreateOctopusDeployInputDestinationConfigScopeValues = {
+	environments?: Array<string>;
+	roles?: Array<string>;
+	machines?: Array<string>;
+	processes?: Array<string>;
+	actions?: Array<string>;
+	channels?: Array<string>;
+};
+type SyncsCreateOctopusDeployInputDestinationConfig = {
 	spaceId: string;
 	spaceName?: string;
-	scope?: 'project';
-	[key: string]: unknown;
-};
-type SyncsCreateOctopusDeployInputDestinationConfigVariant2Variant1ScopeValues =
-	{
-		environments?: Array<string>;
-		roles?: Array<string>;
-		machines?: Array<string>;
-		processes?: Array<string>;
-		actions?: Array<string>;
-		channels?: Array<string>;
-	};
-type SyncsCreateOctopusDeployInputDestinationConfigVariant2Variant1 = {
-	scope: 'project';
+	scope: SyncsCreateOctopusDeployInputDestinationConfigScope;
 	projectId: string;
 	projectName?: string;
-	scopeValues?: SyncsCreateOctopusDeployInputDestinationConfigVariant2Variant1ScopeValues;
+	scopeValues?: SyncsCreateOctopusDeployInputDestinationConfigScopeValues;
 };
-type SyncsCreateOctopusDeployInputDestinationConfigVariant2 =
-	SyncsCreateOctopusDeployInputDestinationConfigVariant2Variant1;
-type SyncsCreateOctopusDeployInputDestinationConfig =
-	SyncsCreateOctopusDeployInputDestinationConfigVariant1 &
-		SyncsCreateOctopusDeployInputDestinationConfigVariant2;
 type SyncsCreateOctopusDeployInput = {
 	name: string;
 	projectId: string;

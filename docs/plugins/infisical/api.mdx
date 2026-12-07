@@ -436,7 +436,7 @@ await corsair.infisical.api.folders.delete({ projectId: 'project-id', environmen
 
 `folders.get`
 
-Get a folder and its environment by folder ID.
+Get a folder by ID.
 
 **Risk:** `read`
 
@@ -18567,6 +18567,8 @@ await corsair.infisical.api.syncs.create({
 | `destinationConfig` | `Record<string, any>` | Yes | — |
 | `destination` | `aws-parameter-store \| aws-secrets-manager \| github \| gcp-secret-manager \| azure-key-vault \| azure-app-configuration \| azure-devops \| databricks \| humanitec \| terraform-cloud \| camunda \| vercel \| windmill \| hashicorp-vault \| teamcity \| oci-vault \| 1password \| heroku \| render \| flyio \| trigger-dev \| gitlab \| cloudflare-pages \| cloudflare-workers \| cloudflare-secrets-store \| convex \| supabase \| rundeck \| portainer \| zabbix \| railway \| checkly \| digital-ocean-app-platform \| netlify \| northflank \| bitbucket \| laravel-forge \| chef \| octopus-deploy \| circleci \| azure-entra-id-scim \| external-infisical \| ovh \| devin \| ona \| travis-ci \| snowflake \| hasura-cloud \| qovery \| cloud-66 \| spacelift \| daytona \| keeper-password-manager \| jenkins \| coolify \| buildkite` | Yes | — |
 
+`syncOptions` and `destinationConfig` depend on the selected `destination`. Use the matching member of `InfisicalEndpointInputs['syncs.create']` for its TypeScript request type. For example, a GitHub repository sync requires `scope: "repository"`, `owner`, and `repo` in `destinationConfig`, and `initialSyncBehavior: "overwrite-destination"` in `syncOptions`.
+
 
 
 **Output:** `object`
@@ -18686,14 +18688,12 @@ await corsair.infisical.api.syncs.create({
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   }
@@ -20675,9 +20675,7 @@ await corsair.infisical.api.syncs.create({
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {
@@ -21587,7 +21585,7 @@ await corsair.infisical.api.syncs.create({
 
 `syncs.delete`
 
-Delete a sync and optionally remove secrets at its destination.
+Delete a sync. Set removeSecrets to clean up destination secrets when listOptions reports canRemoveSecretsOnDeletion.
 
 **Risk:** `destructive`
 
@@ -21722,14 +21720,12 @@ await corsair.infisical.api.syncs.delete({ destination: 'aws-parameter-store', r
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   }
@@ -23711,9 +23707,7 @@ await corsair.infisical.api.syncs.delete({ destination: 'aws-parameter-store', r
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {
@@ -24757,14 +24751,12 @@ await corsair.infisical.api.syncs.get({ destination: 'aws-parameter-store', sync
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   }
@@ -26746,9 +26738,7 @@ await corsair.infisical.api.syncs.get({ destination: 'aws-parameter-store', sync
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {
@@ -27793,14 +27783,12 @@ await corsair.infisical.api.syncs.getByName({ destination: 'aws-parameter-store'
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   }
@@ -29782,9 +29770,7 @@ await corsair.infisical.api.syncs.getByName({ destination: 'aws-parameter-store'
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {
@@ -30694,7 +30680,7 @@ await corsair.infisical.api.syncs.getByName({ destination: 'aws-parameter-store'
 
 `syncs.importSecrets`
 
-Import secrets from a configured destination.
+Import secrets from a destination that reports canImportSecrets in syncs.listOptions.
 
 **Risk:** `destructive`
 
@@ -30829,14 +30815,12 @@ await corsair.infisical.api.syncs.importSecrets({ destination: 'aws-parameter-st
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   }
@@ -32818,9 +32802,7 @@ await corsair.infisical.api.syncs.importSecrets({ destination: 'aws-parameter-st
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {
@@ -33865,14 +33847,12 @@ await corsair.infisical.api.syncs.list({ projectId: '00000000-0000-4000-8000-000
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   } | {
@@ -35936,9 +35916,7 @@ await corsair.infisical.api.syncs.list({ projectId: '00000000-0000-4000-8000-000
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {
@@ -36793,14 +36771,12 @@ await corsair.infisical.api.syncs.listByProvider({ destination: 'aws-parameter-s
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   }[]
@@ -38782,9 +38758,7 @@ await corsair.infisical.api.syncs.listByProvider({ destination: 'aws-parameter-s
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {
@@ -40207,14 +40181,12 @@ await corsair.infisical.api.syncs.removeSecrets({ destination: 'aws-parameter-st
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   }
@@ -42196,9 +42168,7 @@ await corsair.infisical.api.syncs.removeSecrets({ destination: 'aws-parameter-st
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {
@@ -43242,14 +43212,12 @@ await corsair.infisical.api.syncs.sync({ destination: 'aws-parameter-store', syn
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   }
@@ -45231,9 +45199,7 @@ await corsair.infisical.api.syncs.sync({ destination: 'aws-parameter-store', syn
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {
@@ -46286,14 +46252,12 @@ await corsair.infisical.api.syncs.update({ destination: 'aws-parameter-store', s
       path: string
     } | null,
     destination: aws-secrets-manager,
-    destinationConfig: (
-      {
-        mappingBehavior: one-to-one
-      } | {
-        mappingBehavior: many-to-one,
-        secretName: string
-      }
-    )& {
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
       region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
     }
   }
@@ -48275,9 +48239,7 @@ await corsair.infisical.api.syncs.update({ destination: 'aws-parameter-store', s
     destinationConfig: {
       spaceId: string,
       spaceName?: string,
-      scope?: project
-    }& {
-      scope: project,
+      scope: project & project,
       projectId: string,
       projectName?: string,
       scopeValues?: {

@@ -92,10 +92,11 @@ const expandedDescriptions = {
 		'Update multiple secrets or submit the batch for approval.',
 	'syncs.create': 'Create a secret sync for an existing app connection.',
 	'syncs.delete':
-		'Delete a sync and optionally remove secrets at its destination.',
+		'Delete a sync. Set removeSecrets to clean up destination secrets when listOptions reports canRemoveSecretsOnDeletion.',
 	'syncs.get': 'Get a sync by destination and ID.',
 	'syncs.getByName': 'Find a named sync for a destination in a project.',
-	'syncs.importSecrets': 'Import secrets from a configured destination.',
+	'syncs.importSecrets':
+		'Import secrets from a destination that reports canImportSecrets in syncs.listOptions.',
 	'syncs.list': 'List secret syncs across destinations in a project.',
 	'syncs.listByProvider': 'List a project’s syncs for one destination.',
 	'syncs.listOptions':
@@ -160,7 +161,7 @@ const endpointMeta = {
 	},
 	'folders.get': {
 		riskLevel: 'read',
-		description: 'Get a folder and its environment by folder ID.',
+		description: 'Get a folder by ID.',
 	},
 	'folders.create': {
 		riskLevel: 'write',
