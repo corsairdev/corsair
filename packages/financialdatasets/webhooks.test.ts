@@ -382,6 +382,7 @@ it('accepts a Hub-verified event without the vendor signature and validates the 
 		livemode: false,
 		data: { object: { balance_sheets: [] } },
 	};
+	expect(event?.match({ body: payload, headers: {} })).toBe(true);
 	const keyless = {} as FinancialDatasetsContext;
 	await expect(
 		event?.handler(keyless, { payload, headers: {}, hubVerified: true }),

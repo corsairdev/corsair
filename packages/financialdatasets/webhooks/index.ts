@@ -287,7 +287,6 @@ function signatureHeader(
 }
 
 function eventName(request: RawWebhookRequest): EventName | undefined {
-	if (!signatureHeader(request.headers)) return undefined;
 	let body: unknown = request.body;
 	if (typeof body === 'string') {
 		try {
@@ -306,7 +305,10 @@ function eventName(request: RawWebhookRequest): EventName | undefined {
 export function matchFinancialDatasetsWebhook(
 	request: RawWebhookRequest,
 ): boolean {
-	return eventName(request) !== undefined;
+	return (
+		Boolean(signatureHeader(request.headers)) &&
+		eventName(request) !== undefined
+	);
 }
 
 export function matchFinancialDatasetsTenantWebhook(
@@ -314,7 +316,7 @@ export function matchFinancialDatasetsTenantWebhook(
 ): WebhookTenantMatch | null {
 	const destination = request.query?.destination_id;
 	if (
-		!eventName(request) ||
+		!matchFinancialDatasetsWebhook(request) ||
 		typeof destination !== 'string' ||
 		!/^[a-zA-Z0-9_-]{1,128}$/.test(destination)
 	) {
