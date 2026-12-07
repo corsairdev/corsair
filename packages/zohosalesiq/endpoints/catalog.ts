@@ -1319,7 +1319,7 @@ export const zohosalesiqEndpointMeta = {
 		description: 'Bulk Delete Conversations.',
 	},
 	'conversations.emailTranscript': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Email conversation transcript.',
 	},
 	'conversations.export': {
@@ -1655,7 +1655,7 @@ export const zohosalesiqEndpointMeta = {
 		description: 'Mark multiple messages as read using message IDs or a range.',
 	},
 	'messages.replyTo': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Reply to a specific message in a conversation with text, files, or templates.',
 	},
@@ -1838,7 +1838,7 @@ export const zohosalesiqEndpointMeta = {
 		description: 'Toggle Portal.',
 	},
 	'portals.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update Portal.',
 	},
 	'portals.updateOwner': {
@@ -1846,7 +1846,7 @@ export const zohosalesiqEndpointMeta = {
 		description: 'Update Portal Owner.',
 	},
 	'portals.updateProfile': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update Portal Profile.',
 	},
 	'resourceCategories.createResourceCategory': {
@@ -2260,7 +2260,7 @@ export const zohosalesiqEndpointMeta = {
 		description: 'Initiate OTP verification for a WhatsApp phone number.',
 	},
 	'whatsApp.purchaseWalletCredits': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Purchase additional WhatsApp wallet credits.',
 	},
 	'whatsApp.updateChannelConfiguration': {

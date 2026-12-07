@@ -72,7 +72,7 @@ pnpm add @corsair-dev/zohosalesiq
 | `conversations.closeMissed` | `zohosalesiq.api.conversations.closeMissed` | `write` | Bulk Close Missed Conversations. |
 | `conversations.convertCallToChat` | `zohosalesiq.api.conversations.convertCallToChat` | `write` | Convert call to chat. |
 | `conversations.deleteMany` | `zohosalesiq.api.conversations.deleteMany` | `destructive` | Bulk Delete Conversations. |
-| `conversations.emailTranscript` | `zohosalesiq.api.conversations.emailTranscript` | `write` | Email conversation transcript. |
+| `conversations.emailTranscript` | `zohosalesiq.api.conversations.emailTranscript` | `destructive` | Email conversation transcript. |
 | `conversations.export` | `zohosalesiq.api.conversations.export` | `write` | export the conversation data. |
 | `conversations.exportList` | `zohosalesiq.api.conversations.exportList` | `read` | Export conversations list. |
 | `conversations.getTranslatedMessages` | `zohosalesiq.api.conversations.getTranslatedMessages` | `read` | to get translated message. |
@@ -157,7 +157,7 @@ pnpm add @corsair-dev/zohosalesiq
 | `messages.inConversation.delete` | `zohosalesiq.api.messages.inConversation.delete` | `destructive` | Delete a specific message from a conversation. |
 | `messages.markAsRead` | `zohosalesiq.api.messages.markAsRead` | `write` | Mark a specific message as read by the operator. |
 | `messages.markAsReadBulk` | `zohosalesiq.api.messages.markAsReadBulk` | `write` | Mark multiple messages as read using message IDs or a range. |
-| `messages.replyTo` | `zohosalesiq.api.messages.replyTo` | `write` | Reply to a specific message in a conversation with text, files, or templates. |
+| `messages.replyTo` | `zohosalesiq.api.messages.replyTo` | `destructive` | Reply to a specific message in a conversation with text, files, or templates. |
 | `messages.resend` | `zohosalesiq.api.messages.resend` | `destructive` | Resend a previously failed channel message. |
 | `messages.sendInConversation` | `zohosalesiq.api.messages.sendInConversation` | `destructive` | Send a new message in a conversation with optional file attachments and templates. |
 | `notes.addConversations` | `zohosalesiq.api.notes.addConversations` | `write` | Add a note to a conversation. |
@@ -199,9 +199,9 @@ pnpm add @corsair-dev/zohosalesiq
 | `portals.join` | `zohosalesiq.api.portals.join` | `write` | Join Portal. |
 | `portals.list` | `zohosalesiq.api.portals.list` | `read` | List Portals. |
 | `portals.toggle` | `zohosalesiq.api.portals.toggle` | `write` | Toggle Portal. |
-| `portals.update` | `zohosalesiq.api.portals.update` | `write` | Update Portal. |
+| `portals.update` | `zohosalesiq.api.portals.update` | `destructive` | Update Portal. |
 | `portals.updateOwner` | `zohosalesiq.api.portals.updateOwner` | `destructive` | Update Portal Owner. |
-| `portals.updateProfile` | `zohosalesiq.api.portals.updateProfile` | `write` | Update Portal Profile. |
+| `portals.updateProfile` | `zohosalesiq.api.portals.updateProfile` | `destructive` | Update Portal Profile. |
 | `resourceCategories.createResourceCategory` | `zohosalesiq.api.resourceCategories.createResourceCategory` | `write` | Create a resource category. |
 | `resourceCategories.getResourceCategory` | `zohosalesiq.api.resourceCategories.getResourceCategory` | `read` | Get a resource category. |
 | `resourceCategories.updateResourceCategory` | `zohosalesiq.api.resourceCategories.updateResourceCategory` | `write` | Update a resource category. |
@@ -301,7 +301,7 @@ pnpm add @corsair-dev/zohosalesiq
 | `whatsApp.getTemplateTranslation` | `zohosalesiq.api.whatsApp.getTemplateTranslation` | `read` | Get a specific language translation of a WhatsApp message template. |
 | `whatsApp.getWalletCredits` | `zohosalesiq.api.whatsApp.getWalletCredits` | `read` | Get available WhatsApp wallet credit balance. |
 | `whatsApp.initiatePhoneOtp` | `zohosalesiq.api.whatsApp.initiatePhoneOtp` | `write` | Initiate OTP verification for a WhatsApp phone number. |
-| `whatsApp.purchaseWalletCredits` | `zohosalesiq.api.whatsApp.purchaseWalletCredits` | `write` | Purchase additional WhatsApp wallet credits. |
+| `whatsApp.purchaseWalletCredits` | `zohosalesiq.api.whatsApp.purchaseWalletCredits` | `destructive` | Purchase additional WhatsApp wallet credits. |
 | `whatsApp.updateChannelConfiguration` | `zohosalesiq.api.whatsApp.updateChannelConfiguration` | `write` | Update WhatsApp Business channel configuration for an app. |
 | `whatsApp.updateMessageTemplate` | `zohosalesiq.api.whatsApp.updateMessageTemplate` | `write` | Update a specific WhatsApp message template. |
 | `whatsApp.updateTemplateTranslation` | `zohosalesiq.api.whatsApp.updateTemplateTranslation` | `write` | Update a specific language translation of a WhatsApp message template. |

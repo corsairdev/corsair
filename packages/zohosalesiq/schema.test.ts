@@ -27,7 +27,10 @@ describe('zohosalesiq-manifest.json', () => {
 		expect(new Set(ids).size).toBe(OPERATION_COUNT);
 		expect([...ZOHOSALESIQ_OPERATION_IDS].sort()).toEqual([...ids].sort());
 		const routes = new Set(
-			zohosalesiqOperations.map((o) => `${o.method} ${o.path}:${o.request}`),
+			zohosalesiqOperations.map(
+				(o) =>
+					`${o.method} ${o.path}:${o.request}:${o.fixedQuery?.method ?? o.fixedBody?.method ?? o.variant ?? ''}`,
+			),
 		);
 		expect(routes.size).toBe(OPERATION_COUNT);
 	});

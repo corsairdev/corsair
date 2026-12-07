@@ -74,10 +74,9 @@ export const workflowEvent: CorsairWebhook<
 		const signature = getHeader(request.headers, 'x-siqsignature')?.trim();
 		const body = request.rawBody;
 		if (
-			!ctx.key ||
 			!body ||
-			!signature ||
-			!verifySignature(ctx.key, body, signature)
+			(!request.hubVerified &&
+				(!ctx.key || !signature || !verifySignature(ctx.key, body, signature)))
 		) {
 			return {
 				success: false,
