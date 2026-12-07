@@ -1,5 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { SlackWebhooks } from '../index';
+import { toChannelEvents } from './events';
+import { saveEvents } from './save';
 import { createSlackEventMatch, verifySlackWebhookSignature } from './types';
 
 export const created: SlackWebhooks['channelCreated'] = {
@@ -32,25 +34,8 @@ export const created: SlackWebhooks['channelCreated'] = {
 			creator: event.channel.creator,
 		});
 
-		let corsairEntityId = '';
-
-		if (ctx.db.channels && event.channel.id) {
-			try {
-				const entity = await ctx.db.channels.upsertByEntityId(
-					event.channel.id,
-					{
-						...event.channel,
-						createdAt: event.channel.created
-							? new Date(event.channel.created * 1000)
-							: new Date(),
-					},
-				);
-
-				corsairEntityId = entity?.id;
-			} catch (error) {
-				console.warn('Failed to save channel to database:', error);
-			}
-		}
+		const saved = await saveEvents(ctx, toChannelEvents(request.payload));
+		if ('error' in saved) return saved;
 
 		await logEventFromContext(
 			ctx,
@@ -61,7 +46,7 @@ export const created: SlackWebhooks['channelCreated'] = {
 
 		return {
 			success: true,
-			corsairEntityId,
+			corsairEntityId: saved.corsairEntityId,
 			data: event,
 		};
 	},

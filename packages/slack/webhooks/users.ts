@@ -1,5 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { SlackWebhooks } from '../index';
+import { toUserEvents } from './events';
+import { saveEvents } from './save';
 import { createSlackEventMatch, verifySlackWebhookSignature } from './types';
 
 export const teamJoin: SlackWebhooks['teamJoin'] = {
@@ -32,21 +34,8 @@ export const teamJoin: SlackWebhooks['teamJoin'] = {
 			real_name: event.user.real_name,
 		});
 
-		let corsairEntityId = '';
-
-		if (ctx.db.users && event.user.id) {
-			try {
-				const entity = await ctx.db.users.upsertByEntityId(event.user.id, {
-					...event.user,
-					display_name: event.user.profile?.display_name,
-					email: event.user.profile?.email,
-				});
-
-				corsairEntityId = entity?.id || '';
-			} catch (error) {
-				console.warn('Failed to save user to database:', error);
-			}
-		}
+		const saved = await saveEvents(ctx, toUserEvents(request.payload));
+		if ('error' in saved) return saved;
 
 		await logEventFromContext(
 			ctx,
@@ -57,7 +46,7 @@ export const teamJoin: SlackWebhooks['teamJoin'] = {
 
 		return {
 			success: true,
-			corsairEntityId,
+			corsairEntityId: saved.corsairEntityId,
 			data: event,
 		};
 	},
@@ -93,21 +82,8 @@ export const userChange: SlackWebhooks['userChange'] = {
 			real_name: event.user.real_name,
 		});
 
-		let corsairEntityId = '';
-
-		if (ctx.db.users && event.user.id) {
-			try {
-				const entity = await ctx.db.users.upsertByEntityId(event.user.id, {
-					...event.user,
-					display_name: event.user.profile?.display_name,
-					email: event.user.profile?.email,
-				});
-
-				corsairEntityId = entity?.id || '';
-			} catch (error) {
-				console.warn('Failed to update user in database:', error);
-			}
-		}
+		const saved = await saveEvents(ctx, toUserEvents(request.payload));
+		if ('error' in saved) return saved;
 
 		await logEventFromContext(
 			ctx,
@@ -118,7 +94,7 @@ export const userChange: SlackWebhooks['userChange'] = {
 
 		return {
 			success: true,
-			corsairEntityId,
+			corsairEntityId: saved.corsairEntityId,
 			data: event,
 		};
 	},
