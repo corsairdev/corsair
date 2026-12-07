@@ -89,6 +89,8 @@ type KeyBuilder = (
 const keyBuilderOf = (candidate: { keyBuilder?: unknown }): KeyBuilder =>
 	candidate.keyBuilder as KeyBuilder;
 
+// unknown: the plugin's endpoint tree is untyped on the test side; only the
+// group and operation keys matter here.
 function flatten(endpoints: Record<string, Record<string, unknown>>): string[] {
 	const paths: string[] = [];
 	for (const [group, members] of Object.entries(endpoints)) {

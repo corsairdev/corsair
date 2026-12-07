@@ -24,6 +24,7 @@ async function createClient() {
 
 let fetchMock: jest.SpyInstance;
 
+// unknown: each test queues a raw provider body of a different shape.
 // Fresh Response per call: a Response body can be read once only.
 function respond(body: unknown, status = 200) {
 	fetchMock.mockResolvedValueOnce(
@@ -34,6 +35,7 @@ function respond(body: unknown, status = 200) {
 	);
 }
 
+// unknown: the raw provider body until the schema narrows it.
 const envelope = (data: unknown) => ({ success: true, data });
 const rateLimited = () => ({
 	success: false,

@@ -572,6 +572,10 @@ describe('webhooks', () => {
 		});
 	});
 
+	it('rejects a null signing secret; generation happens at registration only', async () => {
+		await expectRejected(Webhooks.setSigningSecret, { signing_secret: null });
+	});
+
 	it('rejects register with a secret and generation requested together', async () => {
 		await expectRejected(Webhooks.register, {
 			url: 'https://example.com/hooks',

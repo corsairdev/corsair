@@ -285,7 +285,9 @@ describe('context', () => {
 		const graph_payload = {
 			ctx_1: {
 				entities: { acme: { name: 'Acme', type: 'ORG' } },
-				relations: [{ source: 'acme', predicate: 'partner_of', target: 'acme' }],
+				relations: [
+					{ source: 'acme', predicate: 'partner_of', target: 'acme' },
+				],
 			},
 		};
 

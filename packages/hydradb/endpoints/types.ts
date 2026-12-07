@@ -2617,7 +2617,7 @@ export type WebhooksRetryDeliveryResponse = z.infer<
 
 const WebhooksSetSigningSecretInputSchema = z.object({
 	signing_secret: SigningSecretInputSchema.optional().describe(
-		'Omit it, or send null, to have a secret generated for you.',
+		'The new signing secret, at least 16 characters. To have HydraDB generate one, set generate_signing_secret on webhooks.register.',
 	),
 });
 
