@@ -11,7 +11,14 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { Context, Databases, Query } from './endpoints';
+import {
+	Byog,
+	Connectors,
+	Context,
+	Databases,
+	Feedback,
+	Query,
+} from './endpoints';
 import type {
 	HydraDbEndpointInputs,
 	HydraDbEndpointOutputs,
@@ -68,6 +75,29 @@ export type HydraDbEndpoints = {
 	contextGetSubgraph: HydraDbEndpoint<'contextGetSubgraph'>;
 	contextUpdateMetadata: HydraDbEndpoint<'contextUpdateMetadata'>;
 	querySearch: HydraDbEndpoint<'querySearch'>;
+	byogQueryManaged: HydraDbEndpoint<'byogQueryManaged'>;
+	byogListCollections: HydraDbEndpoint<'byogListCollections'>;
+	byogRemoveCollection: HydraDbEndpoint<'byogRemoveCollection'>;
+	byogCreateDatabase: HydraDbEndpoint<'byogCreateDatabase'>;
+	byogRemoveDatabase: HydraDbEndpoint<'byogRemoveDatabase'>;
+	byogQuery: HydraDbEndpoint<'byogQuery'>;
+	connectorsList: HydraDbEndpoint<'connectorsList'>;
+	connectorsCreate: HydraDbEndpoint<'connectorsCreate'>;
+	connectorsProviders: HydraDbEndpoint<'connectorsProviders'>;
+	connectorsGet: HydraDbEndpoint<'connectorsGet'>;
+	connectorsUpdate: HydraDbEndpoint<'connectorsUpdate'>;
+	connectorsRemove: HydraDbEndpoint<'connectorsRemove'>;
+	connectorsConfigure: HydraDbEndpoint<'connectorsConfigure'>;
+	connectorsDiscover: HydraDbEndpoint<'connectorsDiscover'>;
+	connectorsPause: HydraDbEndpoint<'connectorsPause'>;
+	connectorsResume: HydraDbEndpoint<'connectorsResume'>;
+	connectorsStatus: HydraDbEndpoint<'connectorsStatus'>;
+	connectorsSync: HydraDbEndpoint<'connectorsSync'>;
+	connectorsListResources: HydraDbEndpoint<'connectorsListResources'>;
+	connectorsCreateResource: HydraDbEndpoint<'connectorsCreateResource'>;
+	connectorsRemoveResource: HydraDbEndpoint<'connectorsRemoveResource'>;
+	connectorsUpdateResource: HydraDbEndpoint<'connectorsUpdateResource'>;
+	feedbackCreate: HydraDbEndpoint<'feedbackCreate'>;
 };
 
 const hydraDbEndpointsNested = {
@@ -95,6 +125,35 @@ const hydraDbEndpointsNested = {
 	},
 	query: {
 		search: Query.search,
+	},
+	byog: {
+		queryManaged: Byog.queryManaged,
+		listCollections: Byog.listCollections,
+		deleteCollection: Byog.deleteCollection,
+		createDatabase: Byog.createDatabase,
+		deleteDatabase: Byog.deleteDatabase,
+		query: Byog.query,
+	},
+	connectors: {
+		list: Connectors.list,
+		create: Connectors.create,
+		providers: Connectors.providers,
+		get: Connectors.get,
+		update: Connectors.update,
+		delete: Connectors.delete,
+		configure: Connectors.configure,
+		discover: Connectors.discover,
+		pause: Connectors.pause,
+		resume: Connectors.resume,
+		status: Connectors.status,
+		sync: Connectors.sync,
+		listResources: Connectors.listResources,
+		createResource: Connectors.createResource,
+		deleteResource: Connectors.deleteResource,
+		updateResource: Connectors.updateResource,
+	},
+	feedback: {
+		create: Feedback.create,
 	},
 } as const;
 
@@ -174,6 +233,98 @@ export const hydraDbEndpointSchemas = {
 	'query.search': {
 		input: HydraDbEndpointInputSchemas.querySearch,
 		output: HydraDbEndpointOutputSchemas.querySearch,
+	},
+	'byog.queryManaged': {
+		input: HydraDbEndpointInputSchemas.byogQueryManaged,
+		output: HydraDbEndpointOutputSchemas.byogQueryManaged,
+	},
+	'byog.listCollections': {
+		input: HydraDbEndpointInputSchemas.byogListCollections,
+		output: HydraDbEndpointOutputSchemas.byogListCollections,
+	},
+	'byog.deleteCollection': {
+		input: HydraDbEndpointInputSchemas.byogRemoveCollection,
+		output: HydraDbEndpointOutputSchemas.byogRemoveCollection,
+	},
+	'byog.createDatabase': {
+		input: HydraDbEndpointInputSchemas.byogCreateDatabase,
+		output: HydraDbEndpointOutputSchemas.byogCreateDatabase,
+	},
+	'byog.deleteDatabase': {
+		input: HydraDbEndpointInputSchemas.byogRemoveDatabase,
+		output: HydraDbEndpointOutputSchemas.byogRemoveDatabase,
+	},
+	'byog.query': {
+		input: HydraDbEndpointInputSchemas.byogQuery,
+		output: HydraDbEndpointOutputSchemas.byogQuery,
+	},
+	'connectors.list': {
+		input: HydraDbEndpointInputSchemas.connectorsList,
+		output: HydraDbEndpointOutputSchemas.connectorsList,
+	},
+	'connectors.create': {
+		input: HydraDbEndpointInputSchemas.connectorsCreate,
+		output: HydraDbEndpointOutputSchemas.connectorsCreate,
+	},
+	'connectors.providers': {
+		input: HydraDbEndpointInputSchemas.connectorsProviders,
+		output: HydraDbEndpointOutputSchemas.connectorsProviders,
+	},
+	'connectors.get': {
+		input: HydraDbEndpointInputSchemas.connectorsGet,
+		output: HydraDbEndpointOutputSchemas.connectorsGet,
+	},
+	'connectors.update': {
+		input: HydraDbEndpointInputSchemas.connectorsUpdate,
+		output: HydraDbEndpointOutputSchemas.connectorsUpdate,
+	},
+	'connectors.delete': {
+		input: HydraDbEndpointInputSchemas.connectorsRemove,
+		output: HydraDbEndpointOutputSchemas.connectorsRemove,
+	},
+	'connectors.configure': {
+		input: HydraDbEndpointInputSchemas.connectorsConfigure,
+		output: HydraDbEndpointOutputSchemas.connectorsConfigure,
+	},
+	'connectors.discover': {
+		input: HydraDbEndpointInputSchemas.connectorsDiscover,
+		output: HydraDbEndpointOutputSchemas.connectorsDiscover,
+	},
+	'connectors.pause': {
+		input: HydraDbEndpointInputSchemas.connectorsPause,
+		output: HydraDbEndpointOutputSchemas.connectorsPause,
+	},
+	'connectors.resume': {
+		input: HydraDbEndpointInputSchemas.connectorsResume,
+		output: HydraDbEndpointOutputSchemas.connectorsResume,
+	},
+	'connectors.status': {
+		input: HydraDbEndpointInputSchemas.connectorsStatus,
+		output: HydraDbEndpointOutputSchemas.connectorsStatus,
+	},
+	'connectors.sync': {
+		input: HydraDbEndpointInputSchemas.connectorsSync,
+		output: HydraDbEndpointOutputSchemas.connectorsSync,
+	},
+	'connectors.listResources': {
+		input: HydraDbEndpointInputSchemas.connectorsListResources,
+		output: HydraDbEndpointOutputSchemas.connectorsListResources,
+	},
+	'connectors.createResource': {
+		input: HydraDbEndpointInputSchemas.connectorsCreateResource,
+		output: HydraDbEndpointOutputSchemas.connectorsCreateResource,
+	},
+	'connectors.deleteResource': {
+		input: HydraDbEndpointInputSchemas.connectorsRemoveResource,
+		output: HydraDbEndpointOutputSchemas.connectorsRemoveResource,
+	},
+	'connectors.updateResource': {
+		input: HydraDbEndpointInputSchemas.connectorsUpdateResource,
+		output: HydraDbEndpointOutputSchemas.connectorsUpdateResource,
+	},
+	'feedback.create': {
+		input: HydraDbEndpointInputSchemas.feedbackCreate,
+		output: HydraDbEndpointOutputSchemas.feedbackCreate,
 	},
 } as const satisfies RequiredPluginEndpointSchemas<
 	typeof hydraDbEndpointsNested
@@ -276,6 +427,119 @@ const hydraDbEndpointMeta = {
 		description:
 			'Search a database for ranked chunks, graph paths and table answers; the read-only retrieval call',
 	},
+	'byog.queryManaged': {
+		riskLevel: 'read',
+		description:
+			'Run a read-only Cypher query over a managed graph collection, with named parameters',
+	},
+	'byog.listCollections': {
+		riskLevel: 'read',
+		description:
+			'List the graph collections created by writes in a database, empty when none exist',
+	},
+	'byog.deleteCollection': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a graph collection and its graph data',
+	},
+	'byog.createDatabase': {
+		riskLevel: 'write',
+		description:
+			'Provision a dedicated BYOG graph database, ready or still provisioning in the response',
+	},
+	'byog.deleteDatabase': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete a BYOG graph database, its collections and their graph data',
+	},
+	'byog.query': {
+		riskLevel: 'read',
+		description:
+			'Run a read-only Cypher query over a graph database you bring and manage, with named parameters',
+	},
+	'connectors.list': {
+		riskLevel: 'read',
+		description:
+			'List your connectors with their sync state, optionally with per-connector health rollups',
+	},
+	'connectors.create': {
+		riskLevel: 'write',
+		description:
+			'Create a connector for a provider such as Slack, Gmail or GitHub, with credentials and a sync target',
+	},
+	'connectors.providers': {
+		riskLevel: 'read',
+		description:
+			'List the supported connector providers, or describe one in detail with its credential schema and fields',
+	},
+	'connectors.get': {
+		riskLevel: 'read',
+		description: 'Return one connector with its sync state and settings',
+	},
+	'connectors.update': {
+		riskLevel: 'write',
+		description:
+			'Update a connector credentials, indexing instructions, ACL enforcement or sync interval',
+	},
+	'connectors.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a connector and stop its syncs',
+	},
+	'connectors.configure': {
+		riskLevel: 'write',
+		description:
+			'Set the resources a connector syncs, with per-resource ACLs, targets and sync modes',
+	},
+	'connectors.discover': {
+		riskLevel: 'write',
+		description:
+			'List the resources a connector credentials can see, grouped by provider type and paged by cursor',
+	},
+	'connectors.pause': {
+		riskLevel: 'write',
+		description: 'Pause a connector automatic syncs',
+	},
+	'connectors.resume': {
+		riskLevel: 'write',
+		description: 'Resume the automatic syncs of a paused connector',
+	},
+	'connectors.status': {
+		riskLevel: 'read',
+		description:
+			'Health of one connector: lifecycle, last syncs, failing or retrying resources, and the current error',
+	},
+	'connectors.sync': {
+		riskLevel: 'write',
+		description:
+			'Trigger a sync now; the response carries the run and workflow IDs',
+	},
+	'connectors.listResources': {
+		riskLevel: 'read',
+		description:
+			'List the resources configured on a connector with their ACLs, overrides and sync blockers',
+	},
+	'connectors.createResource': {
+		riskLevel: 'write',
+		description:
+			'Add a resource to a connector, with its ACL, filters, metadata and target overrides',
+	},
+	'connectors.deleteResource': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a connector resource and its indexed data',
+	},
+	'connectors.updateResource': {
+		riskLevel: 'write',
+		description:
+			"Update a resource's ACL rule or its custom indexing instructions",
+	},
+	'feedback.create': {
+		riskLevel: 'write',
+		description:
+			'Record a rating, comment or ground-truth answer for a query, linked by its request_id',
+	},
 } as const satisfies RequiredPluginEndpointMeta<typeof hydraDbEndpointsNested>;
 
 export type BaseHydraDbPlugin<T extends HydraDbPluginOptions> = CorsairPlugin<
@@ -326,6 +590,47 @@ export function hydradb<const T extends HydraDbPluginOptions>(
 }
 
 export type {
+	ByogCreateDatabaseInput,
+	ByogCreateDatabaseResponse,
+	ByogListCollectionsInput,
+	ByogListCollectionsResponse,
+	ByogQueryInput,
+	ByogQueryManagedInput,
+	ByogQueryResponse,
+	ByogRemoveCollectionInput,
+	ByogRemoveCollectionResponse,
+	ByogRemoveDatabaseInput,
+	ByogRemoveDatabaseResponse,
+	ConnectorsConfigureInput,
+	ConnectorsConfigureResponse,
+	ConnectorsCreateInput,
+	ConnectorsCreateResourceInput,
+	ConnectorsCreateResourceResponse,
+	ConnectorsCreateResponse,
+	ConnectorsDiscoverInput,
+	ConnectorsDiscoverResponse,
+	ConnectorsGetInput,
+	ConnectorsGetResponse,
+	ConnectorsListInput,
+	ConnectorsListResourcesInput,
+	ConnectorsListResourcesResponse,
+	ConnectorsListResponse,
+	ConnectorsPauseInput,
+	ConnectorsProvidersInput,
+	ConnectorsProvidersResponse,
+	ConnectorsRemoveInput,
+	ConnectorsRemoveResourceInput,
+	ConnectorsRemoveResourceResponse,
+	ConnectorsRemoveResponse,
+	ConnectorsResumeInput,
+	ConnectorsStatusInput,
+	ConnectorsStatusResponse,
+	ConnectorsSyncInput,
+	ConnectorsSyncResponse,
+	ConnectorsUpdateInput,
+	ConnectorsUpdateResourceInput,
+	ConnectorsUpdateResourceResponse,
+	ConnectorsUpdateResponse,
 	ContextGetInput,
 	ContextGetResponse,
 	ContextIngestInput,
@@ -360,10 +665,13 @@ export type {
 	DatabasesStatusResponse,
 	DatabasesUpdateMetadataSchemaInput,
 	DatabasesUpdateMetadataSchemaResponse,
+	FeedbackCreateInput,
+	FeedbackCreateResponse,
 	HydraDbEndpointInputs,
 	HydraDbEndpointOutputs,
 	HydraDbIngestItemInput,
 	HydraDbMetadataFieldInput,
+	PauseResumeResponse,
 	QuerySearchInput,
 	QuerySearchResponse,
 } from './endpoints/types';

@@ -1,5 +1,31 @@
 import {
-	get,
+	createDatabase as createByogDatabase,
+	listCollections as listByogCollections,
+	query as queryByog,
+	queryManaged,
+	removeCollection as removeByogCollection,
+	removeDatabase as removeByogDatabase,
+} from './byog';
+import {
+	configure,
+	create as createConnector,
+	createResource,
+	discover,
+	get as getConnector,
+	list as listConnectors,
+	listResources,
+	pause,
+	providers,
+	remove as removeConnector,
+	removeResource,
+	resume,
+	status as statusConnector,
+	sync,
+	update as updateConnector,
+	updateResource,
+} from './connectors';
+import {
+	get as getContext,
 	getSubgraph,
 	ingest,
 	list as listContext,
@@ -20,7 +46,40 @@ import {
 	status,
 	updateMetadataSchema,
 } from './databases';
+import { create as createFeedback } from './feedback';
 import { search } from './query';
+
+export const Byog = {
+	queryManaged,
+	listCollections: listByogCollections,
+	deleteCollection: removeByogCollection,
+	createDatabase: createByogDatabase,
+	deleteDatabase: removeByogDatabase,
+	query: queryByog,
+};
+
+export const Connectors = {
+	list: listConnectors,
+	create: createConnector,
+	providers,
+	get: getConnector,
+	update: updateConnector,
+	delete: removeConnector,
+	configure,
+	discover,
+	pause,
+	resume,
+	status: statusConnector,
+	sync,
+	listResources,
+	createResource,
+	deleteResource: removeResource,
+	updateResource,
+};
+
+export const Feedback = {
+	create: createFeedback,
+};
 
 export const Databases = {
 	list,
@@ -37,7 +96,7 @@ export const Databases = {
 export const Context = {
 	ingest,
 	list: listContext,
-	get,
+	get: getContext,
 	delete: removeContext,
 	relations,
 	status: statusContext,

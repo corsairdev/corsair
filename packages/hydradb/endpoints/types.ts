@@ -1445,6 +1445,951 @@ const QuerySearchResponseSchema = z
 
 export type QuerySearchResponse = z.infer<typeof QuerySearchResponseSchema>;
 
+// ── byog.queryManaged (POST /byog) ────────────────────────────────────────
+
+// Shared shape of the two Cypher reads; queryManaged adds the corpus type.
+const ByogCypherFieldsSchema = {
+	database: DatabaseNameSchema.describe(
+		'Database whose graph to read. Required.',
+	),
+	query: z
+		.string()
+		.min(1)
+		.describe(
+			'Read-only Cypher. Node patterns are scoped to the requested database and collection.',
+		),
+	collection: CollectionNameSchema.optional(),
+	params: z
+		.record(z.string(), z.unknown())
+		.optional()
+		.describe(
+			'Named Cypher parameters. Pass user values here instead of interpolating them into the query.',
+		),
+};
+
+const ByogQueryManagedInputSchema = z.object({
+	...ByogCypherFieldsSchema,
+	type: z
+		.enum(['knowledge', 'memory'])
+		.optional()
+		.describe('Corpus to read on a split database. Defaults to `knowledge`.'),
+});
+
+export type ByogQueryManagedInput = z.input<typeof ByogQueryManagedInputSchema>;
+
+// data is the array of rows itself: one object per row, keyed by column name.
+const ByogQueryResponseSchema = z
+	.array(z.record(z.string(), z.unknown()))
+	.describe('Rows selected by the Cypher query. Empty when none match.');
+
+export type ByogQueryResponse = z.infer<typeof ByogQueryResponseSchema>;
+
+// ── byog.query (POST /byog/query) ─────────────────────────────────────────
+
+const ByogQueryInputSchema = z.object({
+	...ByogCypherFieldsSchema,
+});
+
+export type ByogQueryInput = z.input<typeof ByogQueryInputSchema>;
+
+// ── byog.listCollections ──────────────────────────────────────────────────
+
+const ByogListCollectionsInputSchema = DatabaseScopeInputSchema;
+
+export type ByogListCollectionsInput = z.input<
+	typeof ByogListCollectionsInputSchema
+>;
+
+const ByogListCollectionsResponseSchema = z
+	.object({
+		collections: z
+			.array(z.string())
+			.describe(
+				'Graph collections created by writes in the database. Empty when none exist.',
+			),
+		database: z.string().nullish(),
+	})
+	.loose();
+
+export type ByogListCollectionsResponse = z.infer<
+	typeof ByogListCollectionsResponseSchema
+>;
+
+// ── byog.removeCollection (deleteCollection) ──────────────────────────────
+
+const ByogRemoveCollectionInputSchema = z.object({
+	database: DatabaseNameSchema.describe(
+		'The database that holds the graph collection.',
+	),
+	collection: CollectionNameSchema.optional().describe(
+		'The collection to delete, graph data included. Defaults to the default collection.',
+	),
+});
+
+export type ByogRemoveCollectionInput = z.input<
+	typeof ByogRemoveCollectionInputSchema
+>;
+
+const ByogRemoveCollectionResponseSchema = z
+	.object({
+		collection: z.string().nullish(),
+		database: z.string().nullish(),
+		deleted: z.boolean().nullish(),
+	})
+	.loose();
+
+export type ByogRemoveCollectionResponse = z.infer<
+	typeof ByogRemoveCollectionResponseSchema
+>;
+
+// ── byog.createDatabase / removeDatabase (deleteDatabase) ─────────────────
+
+const ByogDatabaseNameInputSchema = z.object({
+	database: DatabaseNameSchema.describe(
+		'Name of the dedicated BYOG graph database.',
+	),
+});
+
+const ByogCreateDatabaseInputSchema = ByogDatabaseNameInputSchema;
+
+export type ByogCreateDatabaseInput = z.input<
+	typeof ByogCreateDatabaseInputSchema
+>;
+
+const ByogCreateDatabaseResponseSchema = z
+	.object({
+		cluster: z.string().nullish(),
+		database: z.string().nullish(),
+		status: z.enum(['ready', 'provisioning']).nullish(),
+	})
+	.loose();
+
+export type ByogCreateDatabaseResponse = z.infer<
+	typeof ByogCreateDatabaseResponseSchema
+>;
+
+const ByogRemoveDatabaseInputSchema = ByogDatabaseNameInputSchema;
+
+export type ByogRemoveDatabaseInput = z.input<
+	typeof ByogRemoveDatabaseInputSchema
+>;
+
+const ByogRemoveDatabaseResponseSchema = z
+	.object({
+		cluster: z.string().nullish(),
+		database: z.string().nullish(),
+		deleted: z.boolean().nullish(),
+		deleted_collections: z.array(z.string()).nullish(),
+	})
+	.loose();
+
+export type ByogRemoveDatabaseResponse = z.infer<
+	typeof ByogRemoveDatabaseResponseSchema
+>;
+
+// ── connectors ────────────────────────────────────────────────────────────
+
+// Shared connector summary: the list, get and create bodies. Deprecated
+// fields (`status`, `tenant_id`, `sub_tenant_id`) are not modeled; `.loose()`
+// still passes them through.
+const ConnectorSummaryFieldsSchema = {
+	active_resource_count: z.number().int().nullish(),
+	auth_type: z.string().nullish(),
+	collection: z.string().nullish(),
+	connector_id: z.string(),
+	custom_instructions: z.string().nullish(),
+	database: z.string().nullish(),
+	documents_dispatched: z.number().int().nullish(),
+	enforce_acl: z.boolean().nullish(),
+	first_data_dispatched_at: z.string().nullish(),
+	last_attempted_sync_at: z.string().nullish(),
+	last_error: z.string().nullish(),
+	last_successful_sync_at: z.string().nullish(),
+	lifecycle: z.string().nullish(),
+	name: z.string().nullish(),
+	needs_reauth: z.boolean().nullish(),
+	needs_reauth_at: z.string().nullish(),
+	needs_reauth_reason: z.string().nullish(),
+	next_sync_at: z.string().nullish(),
+	paused: z.boolean().nullish(),
+	paused_at: z.string().nullish(),
+	paused_reason: z.string().nullish(),
+	provider: z.string().nullish(),
+	provider_account_scope: z.string().nullish(),
+	resources_pending_first_sync: z.number().int().nullish(),
+	sync_blocked: z.boolean().nullish(),
+	sync_blocked_at: z.string().nullish(),
+	sync_blocked_reason: z.string().nullish(),
+	sync_interval_seconds: z.number().int().nullish(),
+	sync_status: z.string().nullish(),
+};
+
+const ConnectorSummarySchema = z
+	.object({ ...ConnectorSummaryFieldsSchema })
+	.loose();
+
+const ConnectorsListInputSchema = z.object({
+	provider: z
+		.string()
+		.optional()
+		.describe('Filter by provider, for example `slack`.'),
+	include: z
+		.enum(['health'])
+		.optional()
+		.describe(
+			'`health` adds each connector health rollup. Any other value is rejected.',
+		),
+});
+
+export type ConnectorsListInput = z.input<typeof ConnectorsListInputSchema>;
+
+const HealthCountsSchema = z
+	.object({
+		resources_failing: z.number().int().nullish(),
+		resources_retrying: z.number().int().nullish(),
+	})
+	.loose();
+
+const ConnectorsListResponseSchema = z
+	.object({
+		connectors: z.array(ConnectorSummarySchema),
+		connector_limit: z
+			.object({
+				count: z.number().int().nullish(),
+				limit: z.number().int().nullish(),
+				message: z.string().nullish(),
+				plan: z.string().nullish(),
+			})
+			.loose()
+			.nullish(),
+		health: z.record(z.string(), z.unknown()).nullish(),
+		health_counts: z
+			.record(z.string(), HealthCountsSchema)
+			.nullish()
+			.describe('Per-provider failing and retrying resource counts.'),
+		plan_cap: z
+			.object({
+				message: z.string().nullish(),
+				meter: z.string().nullish(),
+				plan: z.string().nullish(),
+			})
+			.loose()
+			.nullish(),
+	})
+	.loose();
+
+export type ConnectorsListResponse = z.infer<
+	typeof ConnectorsListResponseSchema
+>;
+
+const ConnectorsCreateInputSchema = z.object({
+	provider: z
+		.string()
+		.min(1)
+		.describe(
+			'Provider to connect, for example `slack`, `gmail` or `github`. List them with connectors.providers.',
+		),
+	name: z.string().optional().describe('Readable name for the connector.'),
+	auth_type: z
+		.string()
+		.optional()
+		.describe(
+			'Provider authentication method, where the provider offers several.',
+		),
+	database: DatabaseNameSchema.optional().describe(
+		'Database the connector syncs into.',
+	),
+	collection: CollectionNameSchema.optional(),
+	credential_id: z
+		.string()
+		.optional()
+		.describe('Saved credential to use instead of inline `credentials`.'),
+	credentials: z
+		.record(z.string(), z.unknown())
+		.optional()
+		.describe(
+			'Provider credentials as name-value pairs; the shape comes from the provider `credential_schema`.',
+		),
+	enforce_acl: z
+		.boolean()
+		.optional()
+		.describe('Restrict retrieval to the resource ACLs from the provider.'),
+	custom_instructions: z
+		.string()
+		.optional()
+		.describe('Extra instructions applied while indexing this connector.'),
+	provider_account_scope: z
+		.string()
+		.optional()
+		.describe(
+			'Account scope when the provider offers several, for example `personal` or `shared`.',
+		),
+	sync_interval_seconds: z
+		.number()
+		.int()
+		.positive()
+		.optional()
+		.describe('Seconds between automatic syncs.'),
+});
+
+export type ConnectorsCreateInput = z.input<typeof ConnectorsCreateInputSchema>;
+
+const ConnectorsCreateResponseSchema = z
+	.object({
+		...ConnectorSummaryFieldsSchema,
+		first_sync_at: z.string().nullish(),
+		message: z.string().nullish(),
+	})
+	.loose();
+
+export type ConnectorsCreateResponse = z.infer<
+	typeof ConnectorsCreateResponseSchema
+>;
+
+// ── connectors.providers ──────────────────────────────────────────────────
+
+const ProviderFieldSchema = z
+	.object({
+		name: z.string().nullish(),
+		data_type: z.string().nullish(),
+		filter_key: z.string().nullish(),
+	})
+	.loose();
+
+const TokenScopeSchema = z
+	.object({
+		id: z.string().nullish(),
+		required: z.boolean().nullish(),
+		reason: z.string().nullish(),
+	})
+	.loose();
+
+// One route answers two shapes: the provider list without `id`, one provider
+// detail with it. Both modeled, the absent one stays undefined.
+const ConnectorsProvidersInputSchema = z.object({
+	id: z
+		.string()
+		.optional()
+		.describe(
+			'Provider name, for example `slack`. Omit it to list every supported provider.',
+		),
+});
+
+export type ConnectorsProvidersInput = z.input<
+	typeof ConnectorsProvidersInputSchema
+>;
+
+const ProviderSummarySchema = z
+	.object({
+		provider: z.string().nullish(),
+		category: z.string().nullish(),
+		acl_supported: z.boolean().nullish(),
+		acl_description: z.string().nullish(),
+		is_alpha: z.boolean().nullish(),
+		is_beta: z.boolean().nullish(),
+		moveit_support: z.boolean().nullish(),
+		rank: z.number().int().nullish(),
+		supported: z.boolean().nullish(),
+		webhook_support: z.boolean().nullish(),
+	})
+	.loose();
+
+const ConnectorsProvidersResponseSchema = z
+	.object({
+		providers: z.array(ProviderSummarySchema).nullish(),
+		provider: z.string().nullish(),
+		connector_type: z.string().nullish(),
+		indexed_object_types: z.array(z.string()).nullish(),
+		searchable_fields: z.array(ProviderFieldSchema).nullish(),
+		filterable_fields: z.array(ProviderFieldSchema).nullish(),
+		credential_schema: z.record(z.string(), z.unknown()).nullish(),
+		setup_guide: z.array(z.string()).nullish(),
+		token_scopes: z.array(TokenScopeSchema).nullish(),
+		token_scopes_note: z.string().nullish(),
+	})
+	.loose();
+
+export type ConnectorsProvidersResponse = z.infer<
+	typeof ConnectorsProvidersResponseSchema
+>;
+
+// ── connectors.get / update / remove ──────────────────────────────────────
+
+const ConnectorIdInputSchema = z.object({
+	id: z
+		.string()
+		.min(1)
+		.describe('Connector ID, from connectors.list or the create response.'),
+});
+
+const ConnectorsGetInputSchema = ConnectorIdInputSchema;
+
+export type ConnectorsGetInput = z.input<typeof ConnectorsGetInputSchema>;
+
+const ConnectorsGetResponseSchema = z
+	.object({ ...ConnectorSummaryFieldsSchema })
+	.loose();
+
+export type ConnectorsGetResponse = z.infer<typeof ConnectorsGetResponseSchema>;
+
+const ConnectorsUpdateInputSchema = z.object({
+	id: ConnectorIdInputSchema.shape.id,
+	credentials: z
+		.record(z.string(), z.unknown())
+		.optional()
+		.describe('Replacement provider credentials.'),
+	custom_instructions: z
+		.string()
+		.optional()
+		.describe('Replacement indexing instructions.'),
+	enforce_acl: z.boolean().optional(),
+	sync_interval_seconds: z
+		.number()
+		.int()
+		.positive()
+		.optional()
+		.describe('New interval between automatic syncs.'),
+});
+
+export type ConnectorsUpdateInput = z.input<typeof ConnectorsUpdateInputSchema>;
+
+const ConnectorsUpdateResponseSchema = z
+	.object({
+		connector_id: z.string(),
+		credentials_updated: z.boolean().nullish(),
+		custom_instructions_updated: z.boolean().nullish(),
+		enforce_acl: z.boolean().nullish(),
+		max_sync_interval_seconds: z.number().int().nullish(),
+		min_sync_interval_seconds: z.number().int().nullish(),
+		next_sync_at: z.string().nullish(),
+		sync_interval_seconds: z.number().int().nullish(),
+	})
+	.loose();
+
+export type ConnectorsUpdateResponse = z.infer<
+	typeof ConnectorsUpdateResponseSchema
+>;
+
+const ConnectorsRemoveInputSchema = ConnectorIdInputSchema;
+
+export type ConnectorsRemoveInput = z.input<typeof ConnectorsRemoveInputSchema>;
+
+const ConnectorsRemoveResponseSchema = z
+	.object({
+		connector_id: z.string(),
+		deleted: z.boolean().nullish(),
+	})
+	.loose();
+
+export type ConnectorsRemoveResponse = z.infer<
+	typeof ConnectorsRemoveResponseSchema
+>;
+
+// ── connectors.configure / discover ───────────────────────────────────────
+
+const ConfigureResourceInputSchema = z.object({
+	resource_id: z
+		.string()
+		.min(1)
+		.describe(
+			'Resource ID from connectors.discover or connectors.listResources.',
+		),
+	resource_type: z
+		.string()
+		.optional()
+		.describe('Provider resource type, for example `channel` or `repository`.'),
+	name: z.string().optional(),
+	acl: z
+		.array(z.string().min(1))
+		.optional()
+		.describe('Principals allowed to retrieve this resource.'),
+	database: z.string().optional().describe('Per-resource database override.'),
+	collection: z
+		.string()
+		.optional()
+		.describe('Per-resource collection override.'),
+	metadata: z.record(z.string(), z.unknown()).optional(),
+	additional_metadata: z.record(z.string(), z.unknown()).optional(),
+	custom_instructions: z.string().optional(),
+	sync_mode: z
+		.enum(['rescan', 'new_only'])
+		.optional()
+		.describe(
+			'`rescan` re-reads existing content; `new_only` indexes from now on.',
+		),
+	calendar_binding: z
+		.object({
+			calendar_id: z.string().min(1),
+			connector_id: z.string().min(1),
+			resource_id: z.string().min(1),
+		})
+		.loose()
+		.optional()
+		.describe('Binds a calendar resource to the calendar it mirrors.'),
+});
+
+const ConnectorsConfigureInputSchema = z.object({
+	id: ConnectorIdInputSchema.shape.id,
+	resources: z
+		.array(ConfigureResourceInputSchema)
+		.min(1)
+		.describe('Resources to configure, replacing the previous selection.'),
+	full_visibility_roles: z
+		.array(z.string().min(1))
+		.optional()
+		.describe('Roles that see every document regardless of ACL.'),
+	lookback_days: z
+		.number()
+		.int()
+		.positive()
+		.optional()
+		.describe('Days of history to backfill.'),
+	table_configs: z
+		.array(
+			z
+				.object({
+					table: z.string().min(1),
+					replication_key: z.string().optional(),
+					change_history: z.string().optional(),
+				})
+				.loose(),
+		)
+		.optional()
+		.describe('Per-table settings for database-style providers.'),
+});
+
+export type ConnectorsConfigureInput = z.input<
+	typeof ConnectorsConfigureInputSchema
+>;
+
+const ConnectorsConfigureResponseSchema = z
+	.object({
+		connector_id: z.string(),
+		backfill: z.boolean().nullish(),
+		configured: z.number().int().nullish(),
+		first_sync_at: z.string().nullish(),
+		message: z.string().nullish(),
+		unverified: z.array(z.string()).nullish(),
+		warnings: z.array(z.string()).nullish(),
+	})
+	.loose();
+
+export type ConnectorsConfigureResponse = z.infer<
+	typeof ConnectorsConfigureResponseSchema
+>;
+
+const DiscoveredResourceSchema = z
+	.object({
+		id: z.string().nullish(),
+		name: z.string().nullish(),
+		resource_type: z.string().nullish(),
+		metadata: z.record(z.string(), z.unknown()).nullish(),
+	})
+	.loose();
+
+const ConnectorsDiscoverInputSchema = z.object({
+	id: ConnectorIdInputSchema.shape.id,
+	cursor: z
+		.string()
+		.optional()
+		.describe('Opaque pagination cursor from the previous `next_cursor`.'),
+	limit: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.optional()
+		.describe('Resources per page, from 1 to 100; larger values are clamped.'),
+});
+
+export type ConnectorsDiscoverInput = z.input<
+	typeof ConnectorsDiscoverInputSchema
+>;
+
+// Provider groups appear only for providers that return them.
+const ConnectorsDiscoverResponseSchema = z
+	.object({
+		provider: z.string().nullish(),
+		resources: z.array(DiscoveredResourceSchema).nullish(),
+		channels: z.array(DiscoveredResourceSchema).nullish(),
+		mailboxes: z.array(DiscoveredResourceSchema).nullish(),
+		primary: z.array(DiscoveredResourceSchema).nullish(),
+		shared: z.array(DiscoveredResourceSchema).nullish(),
+		repos: z.array(DiscoveredResourceSchema).nullish(),
+		pages: z.array(DiscoveredResourceSchema).nullish(),
+		databases: z.array(DiscoveredResourceSchema).nullish(),
+		projects: z.array(DiscoveredResourceSchema).nullish(),
+		teams: z.array(DiscoveredResourceSchema).nullish(),
+		other: z.array(DiscoveredResourceSchema).nullish(),
+		has_more: z.boolean().nullish(),
+		next_cursor: z.string().nullish(),
+		google_group_membership_resolves: z.boolean().nullish(),
+	})
+	.loose();
+
+export type ConnectorsDiscoverResponse = z.infer<
+	typeof ConnectorsDiscoverResponseSchema
+>;
+
+// ── connectors.pause / resume / status / sync ─────────────────────────────
+
+const PauseResumeResponseSchema = z
+	.object({
+		connector_id: z.string(),
+		paused: z.boolean().nullish(),
+		paused_at: z.string().nullish(),
+	})
+	.loose();
+
+export type PauseResumeResponse = z.infer<typeof PauseResumeResponseSchema>;
+
+const ConnectorsPauseInputSchema = ConnectorIdInputSchema;
+
+export type ConnectorsPauseInput = z.input<typeof ConnectorsPauseInputSchema>;
+
+const ConnectorsResumeInputSchema = ConnectorIdInputSchema;
+
+export type ConnectorsResumeInput = z.input<typeof ConnectorsResumeInputSchema>;
+
+const ConnectorResourceStatusSchema = z
+	.object({
+		resource_id: z.string().nullish(),
+		display_name: z.string().nullish(),
+		status: z.string().nullish(),
+		sync_state: z.string().nullish(),
+		sync_blocked: z.boolean().nullish(),
+		sync_blocked_at: z.string().nullish(),
+		sync_blocked_reason: z.string().nullish(),
+		acl_warning: z.string().nullish(),
+		acl_warning_at: z.string().nullish(),
+		page_acl_warning: z.string().nullish(),
+		page_acl_warning_at: z.string().nullish(),
+		backfill_status: z.string().nullish(),
+		backfill_error: z.string().nullish(),
+		backfill_error_at: z.string().nullish(),
+		backfill_oldest: z.string().nullish(),
+		backfill_last_error: z.string().nullish(),
+		backfill_next_chunk_at: z.string().nullish(),
+		backfill_retrying: z.boolean().nullish(),
+		action: z.string().nullish(),
+		message: z.string().nullish(),
+		retryable: z.boolean().nullish(),
+		checked_at: z.string().nullish(),
+		consecutive_failures: z.number().int().nullish(),
+		failing_since: z.string().nullish(),
+		http_status: z.number().int().nullish(),
+		last_progress_at: z.string().nullish(),
+		last_row_count: z.number().int().nullish(),
+		last_successful_sync_at: z.string().nullish(),
+		next_attempt_at: z.string().nullish(),
+	})
+	.loose();
+
+const ConnectorsStatusInputSchema = ConnectorIdInputSchema;
+
+export type ConnectorsStatusInput = z.input<typeof ConnectorsStatusInputSchema>;
+
+const ConnectorsStatusResponseSchema = z
+	.object({
+		connector_id: z.string(),
+		status: z.string().nullish(),
+		lifecycle: z.string().nullish(),
+		sync_status: z.string().nullish(),
+		provider: z.string().nullish(),
+		error: z
+			.object({
+				code: z.string().nullish(),
+				message: z.string().nullish(),
+				failure_class: z.string().nullish(),
+				action: z.string().nullish(),
+				retryable: z.boolean().nullish(),
+				detected_at: z.string().nullish(),
+			})
+			.loose()
+			.nullish(),
+		last_attempted_sync_at: z.string().nullish(),
+		last_successful_sync_at: z.string().nullish(),
+		next_sync_at: z.string().nullish(),
+		resources_failing: z.number().int().nullish(),
+		resources_retrying: z.number().int().nullish(),
+		resources: z.array(ConnectorResourceStatusSchema).nullish(),
+		plan_cap: z
+			.object({
+				message: z.string().nullish(),
+				meter: z.string().nullish(),
+				plan: z.string().nullish(),
+			})
+			.loose()
+			.nullish(),
+	})
+	.loose();
+
+export type ConnectorsStatusResponse = z.infer<
+	typeof ConnectorsStatusResponseSchema
+>;
+
+const ConnectorsSyncInputSchema = ConnectorIdInputSchema;
+
+export type ConnectorsSyncInput = z.input<typeof ConnectorsSyncInputSchema>;
+
+const ConnectorsSyncResponseSchema = z
+	.object({
+		run_id: z.string().nullish(),
+		workflow_id: z.string().nullish(),
+	})
+	.loose();
+
+export type ConnectorsSyncResponse = z.infer<
+	typeof ConnectorsSyncResponseSchema
+>;
+
+// ── connectors resources ──────────────────────────────────────────────────
+
+const ConnectorResourceFieldsSchema = {
+	resource_id: z.string(),
+	connector_id: z.string().nullish(),
+	resource_type: z.string().nullish(),
+	display_name: z.string().nullish(),
+	status: z.string().nullish(),
+	acl: z.array(z.string()).nullish(),
+	acl_warning: z.string().nullish(),
+	acl_warning_at: z.string().nullish(),
+	page_acl_warning: z.string().nullish(),
+	page_acl_warning_at: z.string().nullish(),
+	additional_metadata: z.record(z.string(), z.unknown()).nullish(),
+	backfill_error: z.string().nullish(),
+	backfill_error_at: z.string().nullish(),
+	backfill_oldest: z.string().nullish(),
+	collection_override: z.string().nullish(),
+	custom_instructions: z.string().nullish(),
+	database_override: z.string().nullish(),
+	filters: z.record(z.string(), z.unknown()).nullish(),
+	metadata: z.record(z.string(), z.unknown()).nullish(),
+	provider_cursor: z.string().nullish(),
+	provider_metadata: z.record(z.string(), z.unknown()).nullish(),
+	sync_blocked: z.boolean().nullish(),
+	sync_blocked_at: z.string().nullish(),
+	sync_blocked_reason: z.string().nullish(),
+};
+
+const ConnectorResourceSchema = z
+	.object({ ...ConnectorResourceFieldsSchema })
+	.loose();
+
+const ConnectorsListResourcesInputSchema = ConnectorIdInputSchema;
+
+export type ConnectorsListResourcesInput = z.input<
+	typeof ConnectorsListResourcesInputSchema
+>;
+
+const ConnectorsListResourcesResponseSchema = z
+	.object({
+		resources: z.array(ConnectorResourceSchema),
+	})
+	.loose();
+
+export type ConnectorsListResourcesResponse = z.infer<
+	typeof ConnectorsListResourcesResponseSchema
+>;
+
+const ConnectorsCreateResourceInputSchema = z.object({
+	id: ConnectorIdInputSchema.shape.id,
+	resource_id: z
+		.string()
+		.min(1)
+		.describe('Provider resource ID, for example the channel or repo ID.'),
+	resource_type: z.string().optional(),
+	display_name: z.string().optional(),
+	acl: z.array(z.string().min(1)).optional(),
+	database_override: z.string().optional(),
+	collection_override: z.string().optional(),
+	filters: z.record(z.string(), z.unknown()).optional(),
+	metadata: z.record(z.string(), z.unknown()).optional(),
+	additional_metadata: z.record(z.string(), z.unknown()).optional(),
+	custom_instructions: z.string().optional(),
+	provider_metadata: z.record(z.string(), z.unknown()).optional(),
+});
+
+export type ConnectorsCreateResourceInput = z.input<
+	typeof ConnectorsCreateResourceInputSchema
+>;
+
+const ConnectorsCreateResourceResponseSchema = z
+	.object({
+		...ConnectorResourceFieldsSchema,
+		unverified: z.array(z.string()).nullish(),
+		warnings: z.array(z.string()).nullish(),
+	})
+	.loose();
+
+export type ConnectorsCreateResourceResponse = z.infer<
+	typeof ConnectorsCreateResourceResponseSchema
+>;
+
+const ConnectorsRemoveResourceInputSchema = z.object({
+	id: ConnectorIdInputSchema.shape.id,
+	resource_id: z
+		.string()
+		.min(1)
+		.describe('The resource to remove, its indexed data included.'),
+});
+
+export type ConnectorsRemoveResourceInput = z.input<
+	typeof ConnectorsRemoveResourceInputSchema
+>;
+
+const ConnectorsRemoveResourceResponseSchema = z
+	.object({
+		connector_id: z.string(),
+		resource_id: z.string(),
+		deleted: z.boolean().nullish(),
+	})
+	.loose();
+
+export type ConnectorsRemoveResourceResponse = z.infer<
+	typeof ConnectorsRemoveResourceResponseSchema
+>;
+
+const ConnectorsUpdateResourceInputSchema = z.object({
+	id: ConnectorIdInputSchema.shape.id,
+	resource_id: ConnectorIdInputSchema.shape.id.describe(
+		'Resource whose ACL rule or instructions change.',
+	),
+	acl: z
+		.array(z.string().min(1))
+		.optional()
+		.describe('Replacement resource ACL.'),
+	custom_instructions: z
+		.string()
+		.optional()
+		.describe('Replacement resource instructions.'),
+});
+
+export type ConnectorsUpdateResourceInput = z.input<
+	typeof ConnectorsUpdateResourceInputSchema
+>;
+
+const ConnectorsUpdateResourceResponseSchema = z
+	.object({
+		connector_id: z.string(),
+		resource_id: z.string(),
+		acl: z.array(z.string()).nullish(),
+		custom_instructions: z.string().nullish(),
+		custom_instructions_updated: z.boolean().nullish(),
+	})
+	.loose();
+
+export type ConnectorsUpdateResourceResponse = z.infer<
+	typeof ConnectorsUpdateResourceResponseSchema
+>;
+
+// ── feedback.create ───────────────────────────────────────────────────────
+
+export const HYDRADB_MAX_FEEDBACK_LENGTH = 8000;
+export const HYDRADB_MAX_FEEDBACK_METADATA_KEYS = 20;
+
+const FeedbackGroundTruthInputSchema = z
+	.object({
+		answer: z
+			.string()
+			.max(HYDRADB_MAX_FEEDBACK_LENGTH)
+			.optional()
+			.describe('The answer a correct system would have produced.'),
+		source_ids: z
+			.array(z.string().min(1).max(256))
+			.max(100)
+			.optional()
+			.describe(
+				'IDs of the sources that contain the right answer, at most 100.',
+			),
+	})
+	.superRefine((groundTruth, ctx) => {
+		if (!groundTruth.answer && !groundTruth.source_ids?.length) {
+			ctx.addIssue({
+				code: 'custom',
+				message: 'Set `answer` or `source_ids` inside `ground_truth`.',
+			});
+		}
+	});
+
+const FeedbackCreateInputSchema = z
+	.object({
+		request_id: z
+			.string()
+			.uuid()
+			.describe(
+				'The `request_id` from the query `meta` this feedback is about.',
+			),
+		rating: z
+			.enum(['positive', 'negative', 'neutral'])
+			.optional()
+			.describe('How good the query results were.'),
+		feedback: z
+			.string()
+			.max(HYDRADB_MAX_FEEDBACK_LENGTH)
+			.optional()
+			.describe(
+				'Free-text comment. Required unless `ground_truth` is supplied.',
+			),
+		ground_truth: FeedbackGroundTruthInputSchema.optional(),
+		source: z
+			.enum(['user', 'agent'])
+			.optional()
+			.describe('Who produced this feedback.'),
+		database: DatabaseNameSchema.optional(),
+		collection: CollectionNameSchema.optional(),
+		metadata: z
+			.record(z.string().min(1).max(64), z.string().max(512))
+			.optional()
+			.describe(
+				'Key-value context stored alongside the feedback, at most 20 entries; keys up to 64 and values up to 512 characters.',
+			),
+	})
+	.superRefine((input, ctx) => {
+		if (input.collection && !input.database) {
+			ctx.addIssue({
+				code: 'custom',
+				message:
+					'A collection is scoped to a database, so send `database` alongside it.',
+			});
+		}
+		if (
+			!input.feedback &&
+			!input.ground_truth?.answer &&
+			!input.ground_truth?.source_ids?.length
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				message: 'Send `feedback` or `ground_truth`.',
+			});
+		}
+		if (
+			input.metadata &&
+			Object.keys(input.metadata).length > HYDRADB_MAX_FEEDBACK_METADATA_KEYS
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				message: '`metadata` carries more than 20 entries.',
+			});
+		}
+	});
+
+export type FeedbackCreateInput = z.input<typeof FeedbackCreateInputSchema>;
+
+const FeedbackCreateResponseSchema = z
+	.object({
+		created_at: z.string().nullish(),
+		feedback_id: z.string().nullish(),
+		message: z.string().nullish(),
+		recorded: z.boolean().nullish(),
+		request_id: z.string().nullish(),
+	})
+	.loose();
+
+export type FeedbackCreateResponse = z.infer<
+	typeof FeedbackCreateResponseSchema
+>;
+
 // ── Registry ──────────────────────────────────────────────────────────────
 
 export type HydraDbEndpointInputs = {
@@ -1467,6 +2412,29 @@ export type HydraDbEndpointInputs = {
 	contextGetSubgraph: ContextGetSubgraphInput;
 	contextUpdateMetadata: ContextUpdateMetadataInput;
 	querySearch: QuerySearchInput;
+	byogQueryManaged: ByogQueryManagedInput;
+	byogListCollections: ByogListCollectionsInput;
+	byogRemoveCollection: ByogRemoveCollectionInput;
+	byogCreateDatabase: ByogCreateDatabaseInput;
+	byogRemoveDatabase: ByogRemoveDatabaseInput;
+	byogQuery: ByogQueryInput;
+	connectorsList: ConnectorsListInput;
+	connectorsCreate: ConnectorsCreateInput;
+	connectorsProviders: ConnectorsProvidersInput;
+	connectorsGet: ConnectorsGetInput;
+	connectorsUpdate: ConnectorsUpdateInput;
+	connectorsRemove: ConnectorsRemoveInput;
+	connectorsConfigure: ConnectorsConfigureInput;
+	connectorsDiscover: ConnectorsDiscoverInput;
+	connectorsPause: ConnectorsPauseInput;
+	connectorsResume: ConnectorsResumeInput;
+	connectorsStatus: ConnectorsStatusInput;
+	connectorsSync: ConnectorsSyncInput;
+	connectorsListResources: ConnectorsListResourcesInput;
+	connectorsCreateResource: ConnectorsCreateResourceInput;
+	connectorsRemoveResource: ConnectorsRemoveResourceInput;
+	connectorsUpdateResource: ConnectorsUpdateResourceInput;
+	feedbackCreate: FeedbackCreateInput;
 };
 
 export type HydraDbEndpointOutputs = {
@@ -1489,6 +2457,29 @@ export type HydraDbEndpointOutputs = {
 	contextGetSubgraph: ContextSubgraphResponse;
 	contextUpdateMetadata: ContextUpdateMetadataResponse;
 	querySearch: QuerySearchResponse;
+	byogQueryManaged: ByogQueryResponse;
+	byogListCollections: ByogListCollectionsResponse;
+	byogRemoveCollection: ByogRemoveCollectionResponse;
+	byogCreateDatabase: ByogCreateDatabaseResponse;
+	byogRemoveDatabase: ByogRemoveDatabaseResponse;
+	byogQuery: ByogQueryResponse;
+	connectorsList: ConnectorsListResponse;
+	connectorsCreate: ConnectorsCreateResponse;
+	connectorsProviders: ConnectorsProvidersResponse;
+	connectorsGet: ConnectorsGetResponse;
+	connectorsUpdate: ConnectorsUpdateResponse;
+	connectorsRemove: ConnectorsRemoveResponse;
+	connectorsConfigure: ConnectorsConfigureResponse;
+	connectorsDiscover: ConnectorsDiscoverResponse;
+	connectorsPause: PauseResumeResponse;
+	connectorsResume: PauseResumeResponse;
+	connectorsStatus: ConnectorsStatusResponse;
+	connectorsSync: ConnectorsSyncResponse;
+	connectorsListResources: ConnectorsListResourcesResponse;
+	connectorsCreateResource: ConnectorsCreateResourceResponse;
+	connectorsRemoveResource: ConnectorsRemoveResourceResponse;
+	connectorsUpdateResource: ConnectorsUpdateResourceResponse;
+	feedbackCreate: FeedbackCreateResponse;
 };
 
 export const HydraDbEndpointInputSchemas = {
@@ -1511,6 +2502,29 @@ export const HydraDbEndpointInputSchemas = {
 	contextGetSubgraph: ContextGetSubgraphInputSchema,
 	contextUpdateMetadata: ContextUpdateMetadataInputSchema,
 	querySearch: QuerySearchInputSchema,
+	byogQueryManaged: ByogQueryManagedInputSchema,
+	byogListCollections: ByogListCollectionsInputSchema,
+	byogRemoveCollection: ByogRemoveCollectionInputSchema,
+	byogCreateDatabase: ByogCreateDatabaseInputSchema,
+	byogRemoveDatabase: ByogRemoveDatabaseInputSchema,
+	byogQuery: ByogQueryInputSchema,
+	connectorsList: ConnectorsListInputSchema,
+	connectorsCreate: ConnectorsCreateInputSchema,
+	connectorsProviders: ConnectorsProvidersInputSchema,
+	connectorsGet: ConnectorsGetInputSchema,
+	connectorsUpdate: ConnectorsUpdateInputSchema,
+	connectorsRemove: ConnectorsRemoveInputSchema,
+	connectorsConfigure: ConnectorsConfigureInputSchema,
+	connectorsDiscover: ConnectorsDiscoverInputSchema,
+	connectorsPause: ConnectorsPauseInputSchema,
+	connectorsResume: ConnectorsResumeInputSchema,
+	connectorsStatus: ConnectorsStatusInputSchema,
+	connectorsSync: ConnectorsSyncInputSchema,
+	connectorsListResources: ConnectorsListResourcesInputSchema,
+	connectorsCreateResource: ConnectorsCreateResourceInputSchema,
+	connectorsRemoveResource: ConnectorsRemoveResourceInputSchema,
+	connectorsUpdateResource: ConnectorsUpdateResourceInputSchema,
+	feedbackCreate: FeedbackCreateInputSchema,
 } as const;
 
 export const HydraDbEndpointOutputSchemas = {
@@ -1533,4 +2547,27 @@ export const HydraDbEndpointOutputSchemas = {
 	contextGetSubgraph: ContextSubgraphResponseSchema,
 	contextUpdateMetadata: ContextUpdateMetadataResponseSchema,
 	querySearch: QuerySearchResponseSchema,
+	byogQueryManaged: ByogQueryResponseSchema,
+	byogListCollections: ByogListCollectionsResponseSchema,
+	byogRemoveCollection: ByogRemoveCollectionResponseSchema,
+	byogCreateDatabase: ByogCreateDatabaseResponseSchema,
+	byogRemoveDatabase: ByogRemoveDatabaseResponseSchema,
+	byogQuery: ByogQueryResponseSchema,
+	connectorsList: ConnectorsListResponseSchema,
+	connectorsCreate: ConnectorsCreateResponseSchema,
+	connectorsProviders: ConnectorsProvidersResponseSchema,
+	connectorsGet: ConnectorsGetResponseSchema,
+	connectorsUpdate: ConnectorsUpdateResponseSchema,
+	connectorsRemove: ConnectorsRemoveResponseSchema,
+	connectorsConfigure: ConnectorsConfigureResponseSchema,
+	connectorsDiscover: ConnectorsDiscoverResponseSchema,
+	connectorsPause: PauseResumeResponseSchema,
+	connectorsResume: PauseResumeResponseSchema,
+	connectorsStatus: ConnectorsStatusResponseSchema,
+	connectorsSync: ConnectorsSyncResponseSchema,
+	connectorsListResources: ConnectorsListResourcesResponseSchema,
+	connectorsCreateResource: ConnectorsCreateResourceResponseSchema,
+	connectorsRemoveResource: ConnectorsRemoveResourceResponseSchema,
+	connectorsUpdateResource: ConnectorsUpdateResourceResponseSchema,
+	feedbackCreate: FeedbackCreateResponseSchema,
 } as const;
