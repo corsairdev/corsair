@@ -185,6 +185,8 @@ it.each([
 it('refuses interrupted word timings and accepts a terminal event without audio', async () => {
 	const bytes = [
 		'event: Audio\ndata: {"type":"Audio","audio":"AAAA"}\n\n',
+		'event: Termination\ndata: {"type":\n\n',
+		'event: Termination\ndata: {"type":"Termination"}',
 		'event: Termination\ndata: {"type":"Termination","word_boundaries_status":"disabled"}\n\n',
 	];
 	global.fetch = jest.fn(
@@ -196,13 +198,18 @@ it('refuses interrupted word timings and accepts a terminal event without audio'
 	const client = createCorsair({
 		plugins: [assemblyai({ key: 'fixture-key' })],
 	}).assemblyai.api;
+	for (let index = 0; index < 2; index += 1) {
+		await expect(
+			client.speech.getWordTimings({ text: 'Hello' }),
+		).rejects.toThrow('ended before Termination');
+	}
 	await expect(client.speech.getWordTimings({ text: 'Hello' })).rejects.toThrow(
 		'ended before Termination',
 	);
 	await expect(
 		client.speech.getWordTimings({ text: 'Hello' }),
 	).resolves.toMatchObject({ contentType: 'text/event-stream' });
-	expect(global.fetch).toHaveBeenCalledTimes(2);
+	expect(global.fetch).toHaveBeenCalledTimes(4);
 });
 
 it('scrubs dictation configuration and original query credentials from provider errors', async () => {

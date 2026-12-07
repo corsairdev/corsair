@@ -28,7 +28,7 @@ import type {
 /** Assemble the event type from each complete SSE frame. */
 function checkSpeechStream(text: string): void {
 	let terminated = false;
-	for (const frame of text.split(/\r?\n\r?\n/)) {
+	for (const frame of text.split(/\r?\n\r?\n/).slice(0, -1)) {
 		const lines = frame.split(/\r?\n/);
 		const event = lines
 			.find((line) => line.startsWith('event:'))
@@ -38,16 +38,20 @@ function checkSpeechStream(text: string): void {
 			.filter((line) => line.startsWith('data:'))
 			.map((line) => line.slice(5).trimStart())
 			.join('\n');
-		let type: unknown;
+		let record: Record<string, unknown> | undefined;
 		try {
 			const value: unknown = JSON.parse(data);
-			type =
-				value && typeof value === 'object' && 'type' in value
-					? value.type
-					: undefined;
+			if (
+				value !== null &&
+				typeof value === 'object' &&
+				!Array.isArray(value)
+			) {
+				record = value as Record<string, unknown>;
+			}
 		} catch {
-			type = undefined;
+			record = undefined;
 		}
+		const type = record?.type;
 		if (
 			event?.toLowerCase() === 'error' ||
 			(typeof type === 'string' && type.toLowerCase() === 'error')
@@ -56,7 +60,7 @@ function checkSpeechStream(text: string): void {
 				'AssemblyAI speech.getWordTimings stream ended with an error event',
 			);
 		}
-		if (data && (event === 'Termination' || type === 'Termination'))
+		if (record && (event === 'Termination' || type === 'Termination'))
 			terminated = true;
 	}
 	if (!terminated)
