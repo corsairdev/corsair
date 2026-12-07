@@ -205,7 +205,11 @@ await corsair.zohoforms.api.forms.get({ formId: '4000000012001' });
         sequence_number?: number | null,
         creation_time?: string | null,
         modified_time?: string | null,
-        parent?: any | null,
+        parent?: {
+          type?: string | null,
+          id?: string | null,
+          column?: number | null
+        }& any | null,
         type?: string | null,
         display_name?: string | null,
         grid_info?: {
@@ -263,8 +267,8 @@ await corsair.zohoforms.api.forms.list({ page: 1, limit: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `number \| string` | No | To get the list of forms from the respective pages. The default value is 1. |
-| `limit` | `number \| string` | No | The number of forms to return per page. The maximum value is 100. The default value is 50. |
+| `page` | `number` | No | To get the list of forms from the respective pages. The default value is 1. |
+| `limit` | `number` | No | The number of forms to return per page. The maximum value is 100. The default value is 50. |
 | `search` | `string` | No | To search forms by name. Partial matches are supported. |
 | `status` | `active \| disable \| deactive \| deleted_user_form` | No | Returns only the forms with this status: active (accepting responses) or disable (not accepting responses). |
 | `sort_by` | `created_time \| modified_time \| display_name` | No | The value to sort the forms by. display_name sorts by the form name. The default value is created_time. |
@@ -318,7 +322,7 @@ await corsair.zohoforms.api.forms.list({ page: 1, limit: 25 });
 
 `records.create`
 
-Adds a new record (entry) to a form. Note: Send the field values in data , keyed by the field API names from Get form details . Include every mandatory field. The following fields are not supported: Geo Complete, Zoho Sign, Payment, Zoho CRM and Zoho Vertical Solutions. For Upload fields, upload the file using the Upload a file API, then use the returned file path in the Add a Record request. Values by field type Field type Value Example Single Line, Multi Line, Email, Website Text "Email": "jane@example.com" Number, Rating, Slider Whole number "Number": 25 Decimal, Currency Text with "." as decimal point "Currency": "1250.75" Date yyyy-MM-dd "Date": "2026-11-02" Time HH:mm (24-hour) "Time": "14:30" Date-Time UTC, ending with Z "DateTime": "2026-10-15T19:20:46Z" Dropdown, Radio One choice "Dropdown": "Second Choice" Checkbox, Multiple Choice List of choices "Checkbox": ["Email", "SMS"] Decision Box, Yes or No true or false "DecisionBox": true Name, Address Object, one key per part "Name": &#123;"Name_First": "Jane", "Name_Last": "Doe"&#125; Subform List of rows "SubForm": [&#123;"SingleLine1": "Row 1"&#125;] File Upload, Image Upload List of uploaded file paths "FileUpload": [&#123;"path": "..."&#125;] A phone number with a country code, or a choice from a grouped dropdown, also needs the key &#123;api_name&#125;_det . See the examples.
+Submit fields by API name. For file and image fields, upload the file first and pass its returned path as [&#123;path&#125;].
 
 **Risk:** `destructive`
 
@@ -340,7 +344,7 @@ await corsair.zohoforms.api.records.create({
 <Accordion title="data full type">
 
 ```ts
-Record<string, string | string | string | string | string | number | string | string | number | string | number | string | string | string | string | string | string | {
+Record<string, string | string | string | string | string | number | string | number | number | string | string | string | string | string | {
   country_code: string,
   country_iso_code: string
 } | string | {
@@ -453,8 +457,8 @@ await corsair.zohoforms.api.records.list({ formId: '4000000012001' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `formId` | `string` | Yes | The unique ID of a form you own. Get it from List forms. |
-| `page` | `number \| string` | No | To get the records from the respective pages. The default value is 1. |
-| `limit` | `number \| string` | No | To limit the number of records returned per page. The maximum value is 100. |
+| `page` | `number` | No | To get the records from the respective pages. The default value is 1. |
+| `limit` | `number` | No | To limit the number of records returned per page. The maximum value is 100. |
 | `sort_by` | `string` | No | To sort the records by a specific field. Pass the API name of the field to sort by. |
 | `sort_order` | `asc \| desc` | No | To specify the order in which records are sorted, based on the field provided in sort_by. Allowed values: asc, desc. |
 
@@ -520,8 +524,8 @@ await corsair.zohoforms.api.records.search({ formId: '4000000012001' });
 | `search` | `object` | No | Conditions that records must match. |
 | `fields` | `string[]` | No | Fields to return. |
 | `sort_by` | `object[]` | No | Fields to sort by. |
-| `page` | `number \| string` | No | Page to return. |
-| `limit` | `number \| string` | No | Records per page. |
+| `page` | `number` | No | Page to return. |
+| `limit` | `number` | No | Records per page. |
 
 <AccordionGroup>
 <Accordion title="search full type">
@@ -593,7 +597,7 @@ await corsair.zohoforms.api.records.search({ formId: '4000000012001' });
 
 `reports.list`
 
-Returns the reports created for a form, newest first.
+List reports for the form, newest first by default.
 
 **Risk:** `read`
 
@@ -606,8 +610,8 @@ await corsair.zohoforms.api.reports.list({ formId: '4000000012001' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `formId` | `string` | Yes | The unique ID of a form you own. Get it from List forms. |
-| `page` | `number \| string` | No | The page of reports to return, starting at 1. The default value is 1. |
-| `limit` | `number \| string` | No | The number of reports to return per page. The maximum value is 100. The default value is 50. |
+| `page` | `number` | No | The page of reports to return, starting at 1. The default value is 1. |
+| `limit` | `number` | No | The number of reports to return per page. The maximum value is 100. The default value is 50. |
 | `search` | `string` | No | Text to search for in report names. The search is not case-sensitive, and a report matches if its display_name contains the text. |
 | `sort_by` | `created_time \| modified_time \| display_name` | No | The field to sort the reports by. The default value is created_time. |
 | `sort_order` | `asc \| desc` | No | The order in which reports are sorted, based on the field in sort_by. The default value is desc. |
@@ -671,8 +675,8 @@ await corsair.zohoforms.api.reports.listRecords({ formId: '4000000012001', repor
 |------|------|----------|-------------|
 | `formId` | `string` | Yes | The unique ID of a form you own. Get it from List forms. |
 | `reportId` | `string` | Yes | The unique ID of the report whose records you want to retrieve. Get it from List reports. |
-| `page` | `number \| string` | No | The page of records to return, starting at 1. page multiplied by limit cannot exceed 100,000. The default value is 1. |
-| `limit` | `number \| string` | No | To limit the number of records returned per page. The maximum value is 100. The default value is 50. |
+| `page` | `number` | No | The page of records to return, starting at 1. page multiplied by limit cannot exceed 100,000. The default value is 1. |
+| `limit` | `number` | No | To limit the number of records returned per page. The maximum value is 100. The default value is 50. |
 | `sort_by` | `string` | No | API name of the field to sort the records by, from Get form details. Fields inside a grid and system fields such as ADDED_TIME are allowed; subform fields are not. The default value is ADDED_TIME. |
 | `sort_order` | `asc \| desc` | No | The order in which records are sorted, based on the field in sort_by. The default value is desc. |
 
@@ -732,8 +736,8 @@ await corsair.zohoforms.api.reports.searchRecords({ formId: '4000000012001', rep
 | `search` | `object` | No | Conditions that records must match. |
 | `fields` | `string[]` | No | Fields to return. |
 | `sort_by` | `object[]` | No | Fields to sort by. |
-| `page` | `number \| string` | No | Page to return. |
-| `limit` | `number \| string` | No | Records per page. |
+| `page` | `number` | No | Page to return. |
+| `limit` | `number` | No | Records per page. |
 
 <AccordionGroup>
 <Accordion title="search full type">

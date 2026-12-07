@@ -39,9 +39,8 @@ export const submitted: CorsairWebhook<
 	handler: async (ctx, request) => {
 		const header = getHeader(request.headers, secretHeader);
 		if (
-			!ctx.key ||
-			!header ||
-			!timingSafeEqual(digest(ctx.key), digest(header))
+			!request.hubVerified &&
+			(!ctx.key || !header || !timingSafeEqual(digest(ctx.key), digest(header)))
 		) {
 			return {
 				success: false,

@@ -53,3 +53,13 @@ it('routes by the form ID configured in the webhook', () => {
 	).toEqual({ linkType: 'form_id', externalId: '4000000012001' });
 	expect(matcher?.({ headers, body: payload })).toBeNull();
 });
+
+it('accepts an already verified Hub delivery without requesting a local key', async () => {
+	await expect(
+		submitted.handler({ key: undefined } as unknown as ZohoFormsContext, {
+			headers: { 'content-type': 'application/json' },
+			payload,
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
+});

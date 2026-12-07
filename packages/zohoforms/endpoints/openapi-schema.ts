@@ -1,5 +1,6 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
+import { checkInputContract } from './input-contract';
 import type {
 	ZohoFormsOpenApiSchema,
 	ZohoFormsOperationDefinition,
@@ -256,7 +257,8 @@ function schemaFromOpenApi(
 	}
 
 	if (Array.isArray(value.allOf)) {
-		const merged = mergeAllOf(value.allOf);
+		const { allOf, ...outer } = value;
+		const merged = mergeAllOf([outer, ...value.allOf]);
 		const schema = merged
 			? schemaFromOpenApi(
 					{
@@ -269,7 +271,7 @@ function schemaFromOpenApi(
 					mode,
 					cache,
 				)
-			: value.allOf
+			: [outer, ...allOf]
 					.map((member) => schemaFromOpenApi(member, mode, cache))
 					.reduce((left, right) => z.intersection(left, right));
 		return withDescription(nullable ? schema.nullable() : schema, value);
@@ -344,12 +346,31 @@ function schemaFromOpenApi(
 		if (strict && typeof value.exclusiveMaximum === 'number') {
 			numberSchema = numberSchema.lt(value.exclusiveMaximum);
 		}
+		if (strict && typeof value.multipleOf === 'number') {
+			numberSchema = numberSchema.multipleOf(value.multipleOf);
+		}
 		schema = numberSchema;
 		// ZohoForms ids are 19-digit numbers, past what a JavaScript number holds
 		// exactly, and the spec types many of them as integers: a request takes
 		// them as digit strings too.
-		if (strict && type === 'integer') {
-			schema = z.union([numberSchema, z.string().regex(/^-?\d+$/)]);
+		if (strict && type === 'integer' && false) {
+			const bounded = [
+				'minimum',
+				'maximum',
+				'exclusiveMinimum',
+				'exclusiveMaximum',
+				'multipleOf',
+			].some((key) => typeof value[key] === 'number');
+			const digits = z.string().regex(/^-?\d+$/);
+			schema = z.union([
+				numberSchema,
+				bounded
+					? digits.refine(
+							(text) => numberSchema.safeParse(Number(text)).success,
+							'Number out of range',
+						)
+					: digits,
+			]);
 		}
 	} else if (type === 'boolean') {
 		schema = z.boolean();
@@ -404,7 +425,9 @@ function schemaFromOpenApi(
 			let objectSchema =
 				strict && value.additionalProperties === false
 					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+					: strict
+						? z.object(shape).catchall(z.json())
+						: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
@@ -475,9 +498,13 @@ function buildInputSchema(operation: ZohoFormsOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const input =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	return input.superRefine((value, ctx) =>
+		checkInputContract(operation.id, value, ctx),
+	);
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

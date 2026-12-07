@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from ZohoForms's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from the ZohoForms API reference:
 // one entry per operation in zohoforms-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -67,7 +67,7 @@ export const zohoformsEndpointMeta = {
 	'records.create': {
 		riskLevel: 'destructive',
 		description:
-			'Adds a new record (entry) to a form. Note: Send the field values in data , keyed by the field API names from Get form details . Include every mandatory field. The following fields are not supported: Geo Complete, Zoho Sign, Payment, Zoho CRM and Zoho Vertical Solutions. For Upload fields, upload the file using the Upload a file API, then use the returned file path in the Add a Record request. Values by field type Field type Value Example Single Line, Multi Line, Email, Website Text "Email": "jane@example.com" Number, Rating, Slider Whole number "Number": 25 Decimal, Currency Text with "." as decimal point "Currency": "1250.75" Date yyyy-MM-dd "Date": "2026-11-02" Time HH:mm (24-hour) "Time": "14:30" Date-Time UTC, ending with Z "DateTime": "2026-10-15T19:20:46Z" Dropdown, Radio One choice "Dropdown": "Second Choice" Checkbox, Multiple Choice List of choices "Checkbox": ["Email", "SMS"] Decision Box, Yes or No true or false "DecisionBox": true Name, Address Object, one key per part "Name": {"Name_First": "Jane", "Name_Last": "Doe"} Subform List of rows "SubForm": [{"SingleLine1": "Row 1"}] File Upload, Image Upload List of uploaded file paths "FileUpload": [{"path": "..."}] A phone number with a country code, or a choice from a grouped dropdown, also needs the key {api_name}_det . See the examples.',
+			'Submit fields by API name. For file and image fields, upload the file first and pass its returned path as [{path}].',
 	},
 	'records.get': {
 		riskLevel: 'read',
@@ -85,7 +85,7 @@ export const zohoformsEndpointMeta = {
 	},
 	'reports.list': {
 		riskLevel: 'read',
-		description: 'Returns the reports created for a form, newest first.',
+		description: 'List reports for the form, newest first by default.',
 	},
 	'reports.listRecords': {
 		riskLevel: 'read',

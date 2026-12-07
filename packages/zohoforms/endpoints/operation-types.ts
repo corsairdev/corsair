@@ -1,4 +1,4 @@
-// Generated from ZohoForms's OpenAPI spec (https://www.zoho.com/forms/help/restapi/v1/openapi-all.zip,
+// Generated from the ZohoForms API reference (https://www.zoho.com/forms/help/restapi/v1/openapi-all.zip,
 // fetched 2026-12-08); zohoforms-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how
@@ -376,6 +376,7 @@ export type ZohoFormsRecordsRecordData = {
 	ADDED_LANGUAGE?: string | null;
 	/** Payment currency. Present only on forms with payment settings. */
 	PaymentCurrency?: string | null;
+	[field: string]: ZohoFormsJsonValue | undefined;
 };
 
 export type ZohoFormsRecordsRecordListData = {
@@ -441,6 +442,7 @@ export type ZohoFormsRecordsRecordSuccessResponse = {
 export type ZohoFormsRecordsReportRecord = {
 	/** ID of the record. Use it with Get a record. */
 	id?: string | null;
+	[field: string]: ZohoFormsJsonValue | undefined;
 };
 
 /** Paging and sort of this response. sort_by repeats the sort you sent. The total count is not returned. */
@@ -510,6 +512,7 @@ export type ZohoFormsReportsReportListSuccessResponse = {
 export type ZohoFormsReportsReportRecord = {
 	/** ID of the record. Use it with Get a record. */
 	id?: string | null;
+	[field: string]: ZohoFormsJsonValue | undefined;
 };
 
 /** Paging and sort of this page. Without sort_by, records are always sorted by ADDED_TIME, newest first. The total number of records is not returned. */

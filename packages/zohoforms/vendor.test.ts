@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair';
+import { getZohoFormsInputSchema } from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import { zohoforms } from './index';
 
@@ -144,4 +145,36 @@ test('uses regional consent and sends the access token on List Forms', async () 
 	expect(
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
 	).toBe('Zoho-oauthtoken fixture-access-token');
+});
+
+test('enforces the report record window and numeric pagination', () => {
+	const schema = getZohoFormsInputSchema('reports.listRecords');
+	const args = { formId, reportId: '4000000019005', page: 1000, limit: 100 };
+	expect(schema.safeParse(args).success).toBe(true);
+	expect(
+		schema.safeParse({ ...args, page: 1001 }).error?.issues[0]?.path,
+	).toEqual(['page']);
+	expect(schema.safeParse({ ...args, limit: '101' }).success).toBe(false);
+});
+
+test('requires a pattern for multi-condition searches', () => {
+	const schema = getZohoFormsInputSchema('records.search');
+	const conditions = [
+		{ api_name: 'Email', operator: 'ends_with', value: '@example.com' },
+		{ api_name: 'Date', operator: 'greater_equal', value: '2026-01-01' },
+	];
+	expect(schema.safeParse({ formId, search: { conditions } }).success).toBe(
+		false,
+	);
+	expect(
+		schema.safeParse({ formId, search: { conditions, pattern: '1 and 2' } })
+			.success,
+	).toBe(true);
+});
+
+test('requires the form ID and rejects unknown keys for the get route', () => {
+	const schema = getZohoFormsInputSchema('forms.get');
+	expect(schema.safeParse({ formId }).success).toBe(true);
+	expect(schema.safeParse({}).success).toBe(false);
+	expect(schema.safeParse({ formId, stray: 'field' }).success).toBe(false);
 });
