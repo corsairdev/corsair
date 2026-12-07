@@ -653,3 +653,20 @@ describe('Defender typed hunting results and Graph diagnostics', () => {
 		});
 	});
 });
+
+it('redacts provider email addresses that overlap with a request value', async () => {
+	reply(400, {
+		message: 'Cannot use Ada.Lovelace@contoso.example for Contoso',
+	});
+	await expect(
+		endpointFor('incidents.addComment')(ctx(), {
+			incidentId: 'incident-1',
+			'@odata.type': 'microsoft.graph.security.alertComment',
+			comment: 'Contoso',
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: { message: 'Cannot use [REDACTED] for [REDACTED]' },
+		message: 'MicrosoftDefender 400: Cannot use [REDACTED] for [REDACTED]',
+	});
+});
