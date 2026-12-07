@@ -322,7 +322,20 @@ function schemaFromOpenApi(
 			);
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
-		if (pattern) stringSchema = stringSchema.regex(pattern);
+		if (
+			pattern?.source ===
+			String.raw`^\+?(?:[0-9]*[1-9][0-9]*(?:\.[0-9]*)?|[0-9]*\.[0-9]*[1-9][0-9]*)(?:[eE][+-]?[0-9]+)?$`
+		) {
+			stringSchema = stringSchema.refine((amount) => {
+				const decimal =
+					/^\+?([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/.exec(
+						amount,
+					);
+				return decimal?.[1] !== undefined && /[1-9]/.test(decimal[1]);
+			}, 'Expected a positive decimal amount');
+		} else if (pattern) {
+			stringSchema = stringSchema.regex(pattern);
+		}
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.

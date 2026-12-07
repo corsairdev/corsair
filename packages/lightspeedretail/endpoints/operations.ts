@@ -473,15 +473,20 @@ export function createLightspeedRetailOperation<
 			const type = (binary.contentType ?? '').toLowerCase();
 			const textual =
 				type.startsWith('text/') || type.startsWith('application/x-ndjson');
-			if (!textual || type.startsWith('text/html')) {
+			const text = new TextDecoder().decode(binary.bytes);
+			const html = type.startsWith('text/html');
+			const packingSlip =
+				id === 'packingSlip.get' || id === 'partialPackingSlip.create';
+			const proxyPage =
+				/<title[^>]*>\s*(?:sign in|log in|login|bad gateway|proxy error|service unavailable)\b/i.test(
+					text,
+				) || /<input[^>]+type=["']?password\b/i.test(text);
+			if (!textual || (packingSlip ? !html || proxyPage : html)) {
 				throw new Error(
-					`Lightspeed Retail ${id} answered with ${type || 'no content type'}, not text`,
+					`Lightspeed Retail ${id} answered with ${type || 'no content type'}, not ${packingSlip ? 'the expected packing slip' : 'text'}`,
 				);
 			}
-			response = {
-				text: new TextDecoder().decode(binary.bytes),
-				contentType: binary.contentType ?? null,
-			};
+			response = { text, contentType: binary.contentType ?? null };
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: JSON is fine, but bytes that aren't JSON point at

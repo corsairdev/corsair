@@ -34,6 +34,7 @@ import {
 	lightspeedretailWebhooks,
 	matchLightspeedRetailTenantWebhook,
 	matchLightspeedRetailWebhook,
+	protectLightspeedRetailWebhookHooks,
 } from './webhooks';
 
 export type LightspeedRetailPluginOptions = LightspeedRetailAuthOptions & {
@@ -126,7 +127,7 @@ export function lightspeedretail<const T extends LightspeedRetailPluginOptions>(
 		endpoints: lightspeedretailEndpointsNested,
 		webhooks: lightspeedretailWebhooks,
 		webhookSchemas: lightspeedretailWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectLightspeedRetailWebhookHooks(options.webhookHooks),
 		authConfig: lightspeedretailAuthConfig,
 		endpointMeta: lightspeedretailEndpointMeta,
 		endpointSchemas: lightspeedretailEndpointSchemas,

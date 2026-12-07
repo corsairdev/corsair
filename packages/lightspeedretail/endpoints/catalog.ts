@@ -78,8 +78,8 @@ export const lightspeedretailEndpointsNested = {
 		listContactChannels: op('customers.listContactChannels'),
 		update: op('customers.update'),
 		updateAddresses: op('customers.updateAddresses'),
+		updateContactChannel: op('customers.updateContactChannel'),
 		updateContactChannels: op('customers.updateContactChannels'),
-		updatecustomercontactchannel: op('customers.updatecustomercontactchannel'),
 	},
 	discount: {
 		create: op('discount.create'),
@@ -104,13 +104,13 @@ export const lightspeedretailEndpointsNested = {
 		list: op('giftCards.list'),
 	},
 	inventory: {
-		create: op('inventory.create'),
 		createReorderPoints: op('inventory.createReorderPoints'),
 		get: op('inventory.get'),
+		list: op('inventory.list'),
 	},
 	inventoryLevels: {
-		create: op('inventoryLevels.create'),
 		get: op('inventoryLevels.get'),
+		list: op('inventoryLevels.list'),
 	},
 	loyalty: {
 		createAdjustmentsBulk: op('loyalty.createAdjustmentsBulk'),
@@ -187,7 +187,7 @@ export const lightspeedretailEndpointsNested = {
 		update: op('products.update'),
 	},
 	promocode: {
-		createBulkActive: op('promocode.createBulkActive'),
+		checkActiveMany: op('promocode.checkActiveMany'),
 		deleteManyBulk: op('promocode.deleteManyBulk'),
 	},
 	promotions: {
@@ -298,10 +298,10 @@ export const lightspeedretailEndpointsNested = {
 		list: op('user.list'),
 	},
 	users: {
-		createBulk: op('users.createBulk'),
 		delete: op('users.delete'),
 		deleteManySessions: op('users.deleteManySessions'),
 		get: op('users.get'),
+		getMany: op('users.getMany'),
 		getSaleTotals: op('users.getSaleTotals'),
 		list: op('users.list'),
 	},
@@ -434,11 +434,11 @@ export const lightspeedretailEndpointSchemas = {
 	'customers.updateAddresses': lightspeedretailSchemaEntry(
 		'customers.updateAddresses',
 	),
+	'customers.updateContactChannel': lightspeedretailSchemaEntry(
+		'customers.updateContactChannel',
+	),
 	'customers.updateContactChannels': lightspeedretailSchemaEntry(
 		'customers.updateContactChannels',
-	),
-	'customers.updatecustomercontactchannel': lightspeedretailSchemaEntry(
-		'customers.updatecustomercontactchannel',
 	),
 	'discount.create': lightspeedretailSchemaEntry('discount.create'),
 	'fulfillments.createFulfill': lightspeedretailSchemaEntry(
@@ -474,15 +474,13 @@ export const lightspeedretailEndpointSchemas = {
 		'giftCards.getTransactions',
 	),
 	'giftCards.list': lightspeedretailSchemaEntry('giftCards.list'),
-	'inventory.create': lightspeedretailSchemaEntry('inventory.create'),
 	'inventory.createReorderPoints': lightspeedretailSchemaEntry(
 		'inventory.createReorderPoints',
 	),
 	'inventory.get': lightspeedretailSchemaEntry('inventory.get'),
-	'inventoryLevels.create': lightspeedretailSchemaEntry(
-		'inventoryLevels.create',
-	),
+	'inventory.list': lightspeedretailSchemaEntry('inventory.list'),
 	'inventoryLevels.get': lightspeedretailSchemaEntry('inventoryLevels.get'),
+	'inventoryLevels.list': lightspeedretailSchemaEntry('inventoryLevels.list'),
 	'loyalty.createAdjustmentsBulk': lightspeedretailSchemaEntry(
 		'loyalty.createAdjustmentsBulk',
 	),
@@ -575,8 +573,8 @@ export const lightspeedretailEndpointSchemas = {
 		'products.listPriceBookProducts',
 	),
 	'products.update': lightspeedretailSchemaEntry('products.update'),
-	'promocode.createBulkActive': lightspeedretailSchemaEntry(
-		'promocode.createBulkActive',
+	'promocode.checkActiveMany': lightspeedretailSchemaEntry(
+		'promocode.checkActiveMany',
 	),
 	'promocode.deleteManyBulk': lightspeedretailSchemaEntry(
 		'promocode.deleteManyBulk',
@@ -686,12 +684,12 @@ export const lightspeedretailEndpointSchemas = {
 	'taxes.get': lightspeedretailSchemaEntry('taxes.get'),
 	'taxes.list': lightspeedretailSchemaEntry('taxes.list'),
 	'user.list': lightspeedretailSchemaEntry('user.list'),
-	'users.createBulk': lightspeedretailSchemaEntry('users.createBulk'),
 	'users.delete': lightspeedretailSchemaEntry('users.delete'),
 	'users.deleteManySessions': lightspeedretailSchemaEntry(
 		'users.deleteManySessions',
 	),
 	'users.get': lightspeedretailSchemaEntry('users.get'),
+	'users.getMany': lightspeedretailSchemaEntry('users.getMany'),
 	'users.getSaleTotals': lightspeedretailSchemaEntry('users.getSaleTotals'),
 	'users.list': lightspeedretailSchemaEntry('users.list'),
 	'variantAttributes.create': lightspeedretailSchemaEntry(
@@ -1002,15 +1000,16 @@ export const lightspeedretailEndpointMeta = {
 		description:
 			'Update an address. Lightspeed Retail PUT /api/2026-10/customers/{customer_id}/addresses/{address_id}.',
 	},
-	'customers.updateContactChannels': {
-		riskLevel: 'write',
-		description:
-			'Replace all contact channels of a customer. Lightspeed Retail PUT /api/2026-10/customers/{customer_id}/contact_channels.',
-	},
-	'customers.updatecustomercontactchannel': {
+	'customers.updateContactChannel': {
 		riskLevel: 'write',
 		description:
 			'Update a contact channel. Lightspeed Retail PUT /api/2026-10/customers/{customer_id}/contact_channels/{contact_channel_id}.',
+	},
+	'customers.updateContactChannels': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Replace all contact channels of a customer. Lightspeed Retail PUT /api/2026-10/customers/{customer_id}/contact_channels.',
 	},
 	'discount.create': {
 		riskLevel: 'write',
@@ -1053,7 +1052,8 @@ export const lightspeedretailEndpointMeta = {
 			'Create gift card. Lightspeed Retail POST /api/2026-10/gift_cards.',
 	},
 	'giftCards.createTransactions': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Create a gift card transaction. Lightspeed Retail POST /api/2026-10/gift_cards/{card_number}/transactions.',
 	},
@@ -1095,11 +1095,6 @@ export const lightspeedretailEndpointMeta = {
 		description:
 			'List gift cards. Lightspeed Retail GET /api/2026-10/gift_cards.',
 	},
-	'inventory.create': {
-		riskLevel: 'write',
-		description:
-			'List inventory records. Lightspeed Retail POST /api/2026-10/inventory.',
-	},
 	'inventory.createReorderPoints': {
 		riskLevel: 'write',
 		description:
@@ -1110,15 +1105,20 @@ export const lightspeedretailEndpointMeta = {
 		description:
 			'List inventory records for a single product. Lightspeed Retail GET /api/2026-10/inventory/{product_id}.',
 	},
-	'inventoryLevels.create': {
-		riskLevel: 'write',
+	'inventory.list': {
+		riskLevel: 'read',
 		description:
-			'List inventory levels. Lightspeed Retail POST /api/2026-10/inventory_levels.',
+			'List inventory records. Lightspeed Retail POST /api/2026-10/inventory.',
 	},
 	'inventoryLevels.get': {
 		riskLevel: 'read',
 		description:
 			'List inventory levels for a single product. Lightspeed Retail GET /api/2026-10/inventory_levels/{product_id}.',
+	},
+	'inventoryLevels.list': {
+		riskLevel: 'read',
+		description:
+			'List inventory levels. Lightspeed Retail POST /api/2026-10/inventory_levels.',
 	},
 	'loyalty.createAdjustmentsBulk': {
 		riskLevel: 'destructive',
@@ -1345,8 +1345,8 @@ export const lightspeedretailEndpointMeta = {
 		description:
 			'Update product. Lightspeed Retail PATCH /api/2026-10/products/{id}.',
 	},
-	'promocode.createBulkActive': {
-		riskLevel: 'write',
+	'promocode.checkActiveMany': {
+		riskLevel: 'read',
 		description:
 			'Get the active status of promo codes. Lightspeed Retail POST /api/2026-10/promocode/bulk/active.',
 	},
@@ -1692,11 +1692,6 @@ export const lightspeedretailEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get current user. Lightspeed Retail GET /api/2026-10/user.',
 	},
-	'users.createBulk': {
-		riskLevel: 'write',
-		description:
-			'Get multiple users by id. Lightspeed Retail POST /api/2026-10/users/bulk.',
-	},
 	'users.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -1713,6 +1708,11 @@ export const lightspeedretailEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'Get a single user. Lightspeed Retail GET /api/2026-10/users/{id}.',
+	},
+	'users.getMany': {
+		riskLevel: 'read',
+		description:
+			'Get multiple users by id. Lightspeed Retail POST /api/2026-10/users/bulk.',
 	},
 	'users.getSaleTotals': {
 		riskLevel: 'read',

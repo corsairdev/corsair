@@ -65,8 +65,8 @@ export const LIGHTSPEEDRETAIL_OPERATION_IDS = [
 	'customers.listContactChannels',
 	'customers.update',
 	'customers.updateAddresses',
+	'customers.updateContactChannel',
 	'customers.updateContactChannels',
-	'customers.updatecustomercontactchannel',
 	'discount.create',
 	'fulfillments.createFulfill',
 	'fulfillments.createPack',
@@ -83,11 +83,11 @@ export const LIGHTSPEEDRETAIL_OPERATION_IDS = [
 	'giftCards.getByNumber',
 	'giftCards.getTransactions',
 	'giftCards.list',
-	'inventory.create',
 	'inventory.createReorderPoints',
 	'inventory.get',
-	'inventoryLevels.create',
+	'inventory.list',
 	'inventoryLevels.get',
+	'inventoryLevels.list',
 	'loyalty.createAdjustmentsBulk',
 	'outletTaxes.list',
 	'outlets.get',
@@ -132,7 +132,7 @@ export const LIGHTSPEEDRETAIL_OPERATION_IDS = [
 	'products.listFamily',
 	'products.listPriceBookProducts',
 	'products.update',
-	'promocode.createBulkActive',
+	'promocode.checkActiveMany',
 	'promocode.deleteManyBulk',
 	'promotions.create',
 	'promotions.get',
@@ -201,10 +201,10 @@ export const LIGHTSPEEDRETAIL_OPERATION_IDS = [
 	'taxes.get',
 	'taxes.list',
 	'user.list',
-	'users.createBulk',
 	'users.delete',
 	'users.deleteManySessions',
 	'users.get',
+	'users.getMany',
 	'users.getSaleTotals',
 	'users.list',
 	'variantAttributes.create',
@@ -13141,13 +13141,7 @@ export type LightspeedRetailOperationInputs = {
 		/** The type of address. */
 		type: 'BILLING' | 'SHIPPING';
 	};
-	'customers.updateContactChannels': {
-		/** The unique identifier of the customer. */
-		customer_id: string;
-		/** The complete list of contact channels the customer should have after the request. Items with an `id` update that channel. Items without an `id` update the existing channel with the same `type` and `value`, or create a new channel if there is none. */
-		data: Array<LightspeedRetailSetcustomercontactchannelsContactChannelInputInput>;
-	};
-	'customers.updatecustomercontactchannel': {
+	'customers.updateContactChannel': {
 		/** The unique identifier of the customer. */
 		customer_id: string;
 		/** The identifier of the contact channel, as returned in the `id` field of a contact channel. */
@@ -13159,6 +13153,12 @@ export type LightspeedRetailOperationInputs = {
 		type: LightspeedRetailUpdatecustomercontactchannelContactChannelTypeInput;
 		/** The contact value. Maximum 2048 characters, or 255 characters for the `email`, `phone`, `fax`, `mobile` and `website` types. Must be a valid email address when `type` is `email`. */
 		value: string;
+	};
+	'customers.updateContactChannels': {
+		/** The unique identifier of the customer. */
+		customer_id: string;
+		/** The complete list of contact channels the customer should have after the request. Items with an `id` update that channel. Items without an `id` update the existing channel with the same `type` and `value`, or create a new channel if there is none. */
+		data: Array<LightspeedRetailSetcustomercontactchannelsContactChannelInputInput>;
 	};
 	'discount.create': {
 		/** The channel where the sale is coming from */
@@ -13294,22 +13294,6 @@ export type LightspeedRetailOperationInputs = {
 		/** Filter by gift card status. */
 		status?: 'ACTIVE' | 'INACTIVE' | 'REDEEMED' | 'VOIDED' | 'EXPIRED';
 	};
-	'inventory.create': {
-		/** Exclusive lower version bound. Must be less than `before` when both are set. */
-		after?: number;
-		/** Exclusive upper version bound. */
-		before?: number;
-		/** Whether to include inventory records for deleted products. */
-		include_deleted?: boolean;
-		/** Optional filter to restrict results to the specified product. When combined with variants: true, it's treated as a root product ID and matches all variants of that product; otherwise it matches the exact product. */
-		product_id?: string;
-		/** Maximum records to return. Zero uses the default. */
-		size?: number;
-		/** Whether to sort the response by ascending or descending. */
-		sort_direction?: 'asc' | 'desc';
-		/** When true (and product_id is set), matches all variant products sharing the same root_product_id, rather than just the exact product. */
-		variants?: boolean;
-	};
 	'inventory.createReorderPoints': {
 		body: LightspeedRetailSetreorderpointsSetReorderPointsRequestInput;
 	};
@@ -13329,7 +13313,29 @@ export type LightspeedRetailOperationInputs = {
 		/** Whether to order the results ascending or descending by version. */
 		order_direction?: 'asc' | 'desc';
 	};
-	'inventoryLevels.create': {
+	'inventory.list': {
+		/** Exclusive lower version bound. Must be less than `before` when both are set. */
+		after?: number;
+		/** Exclusive upper version bound. */
+		before?: number;
+		/** Whether to include inventory records for deleted products. */
+		include_deleted?: boolean;
+		/** Optional filter to restrict results to the specified product. When combined with variants: true, it's treated as a root product ID and matches all variants of that product; otherwise it matches the exact product. */
+		product_id?: string;
+		/** Maximum records to return. Zero uses the default. */
+		size?: number;
+		/** Whether to sort the response by ascending or descending. */
+		sort_direction?: 'asc' | 'desc';
+		/** When true (and product_id is set), matches all variant products sharing the same root_product_id, rather than just the exact product. */
+		variants?: boolean;
+	};
+	'inventoryLevels.get': {
+		/** The product to fetch inventory levels for. */
+		product_id: string;
+		/** Whether to include inactive products in the response. */
+		include_inactive?: boolean;
+	};
+	'inventoryLevels.list': {
 		/** Combine variants into one level per product family and outlet. Cannot be used with nonempty `product_ids`. */
 		group_variants?: boolean;
 		/** Include composite products in the response. */
@@ -13361,12 +13367,6 @@ export type LightspeedRetailOperationInputs = {
 		supplier_ids?: Array<string> | null;
 		/** Only include inventory with a positive quantity to procure. */
 		to_be_procured_only?: boolean;
-	};
-	'inventoryLevels.get': {
-		/** The product to fetch inventory levels for. */
-		product_id: string;
-		/** Whether to include inactive products in the response. */
-		include_inactive?: boolean;
 	};
 	'loyalty.createAdjustmentsBulk': {
 		adjustments: Array<
@@ -13860,7 +13860,7 @@ export type LightspeedRetailOperationInputs = {
 		/** Variant attribute values (e.g., ["Small", "Red"]). Set to null to clear. */
 		variant_attributes?: Array<string> | null;
 	};
-	'promocode.createBulkActive': {
+	'promocode.checkActiveMany': {
 		body: Array<string>;
 	};
 	'promocode.deleteManyBulk': {
@@ -14674,9 +14674,6 @@ export type LightspeedRetailOperationInputs = {
 		page_size?: number;
 	};
 	'user.list': Record<string, never>;
-	'users.createBulk': {
-		body: LightspeedRetailGetusersbyidGetUsersByIdsRequestInput;
-	};
 	'users.delete': {
 		/** A valid user id that is not the current user nor a primary admin */
 		id: string;
@@ -14688,6 +14685,9 @@ export type LightspeedRetailOperationInputs = {
 	'users.get': {
 		/** A valid user id */
 		id: string;
+	};
+	'users.getMany': {
+		body: LightspeedRetailGetusersbyidGetUsersByIdsRequestInput;
 	};
 	'users.getSaleTotals': {
 		/** A valid user id */
@@ -14930,8 +14930,8 @@ export type LightspeedRetailOperationOutputs = {
 	'customers.listContactChannels': LightspeedRetailListcustomercontactchannelsContactChannelCollection;
 	'customers.update': LightspeedRetailUpdatecustomerbyidCustomerResponse;
 	'customers.updateAddresses': LightspeedRetailUpdatecustomeraddressCustomerAddressResponse;
+	'customers.updateContactChannel': LightspeedRetailUpdatecustomercontactchannelContactChannelResponse;
 	'customers.updateContactChannels': LightspeedRetailSetcustomercontactchannelsContactChannelCollection;
-	'customers.updatecustomercontactchannel': LightspeedRetailUpdatecustomercontactchannelContactChannelResponse;
 	'discount.create': LightspeedRetailApplydiscountDiscountResponse;
 	'fulfillments.createFulfill': LightspeedRetailPostfulfilllineitemsFulfillLineItemsResponse;
 	'fulfillments.createPack': LightspeedRetailPostpacklineitemsPackLineItemsResponse;
@@ -14948,11 +14948,11 @@ export type LightspeedRetailOperationOutputs = {
 	'giftCards.getByNumber': LightspeedRetailFindgiftcardbynumberGiftCardSingleton;
 	'giftCards.getTransactions': LightspeedRetailFindgiftcardbytransactionidGiftCardSingleton;
 	'giftCards.list': LightspeedRetailListgiftcardsGiftCardCollection;
-	'inventory.create': Array<LightspeedRetailListinventoryrecordsInventory>;
 	'inventory.createReorderPoints': LightspeedRetailSetreorderpointsReorderPointsCollection;
 	'inventory.get': Array<LightspeedRetailListproductinventoryrecordsInventory>;
-	'inventoryLevels.create': Array<LightspeedRetailListinventorylevelsInventoryLevel> | null;
+	'inventory.list': Array<LightspeedRetailListinventoryrecordsInventory>;
 	'inventoryLevels.get': Array<LightspeedRetailListproductinventorylevelsInventoryLevel> | null;
+	'inventoryLevels.list': Array<LightspeedRetailListinventorylevelsInventoryLevel> | null;
 	'loyalty.createAdjustmentsBulk': LightspeedRetailBulkadjustloyaltybalancesLoyaltyAdjustmentResponse;
 	'outletTaxes.list': LightspeedRetailListoutletproducttaxesOutletTaxCollection;
 	'outlets.get': LightspeedRetailGetoutletbyidOutletResponse;
@@ -15085,7 +15085,7 @@ export type LightspeedRetailOperationOutputs = {
 			id?: string | null;
 		} | null;
 	};
-	'promocode.createBulkActive': LightspeedRetailGetactivepromocodesbulkPromoCodesMap;
+	'promocode.checkActiveMany': LightspeedRetailGetactivepromocodesbulkPromoCodesMap;
 	'promocode.deleteManyBulk': LightspeedRetailDeletepromocodesbulkPromotionDeletePromoCodesResponse;
 	'promotions.create': LightspeedRetailCreatepromotionPromotionResponse;
 	'promotions.get': {
@@ -15220,13 +15220,13 @@ export type LightspeedRetailOperationOutputs = {
 	'taxes.get': LightspeedRetailGettaxbyidTaxResponse;
 	'taxes.list': LightspeedRetailListtaxesTaxCollection;
 	'user.list': LightspeedRetailGetuserUserResponse;
-	'users.createBulk': LightspeedRetailGetusersbyidUserCollection;
 	'users.delete': LightspeedRetailDeleteuserbyidUserResponse;
 	'users.deleteManySessions': {
 		/** Lightspeed Retail accepted the call; it answered with no body. */
 		success: true;
 	};
 	'users.get': LightspeedRetailGetuserbyidUserResponse;
+	'users.getMany': LightspeedRetailGetusersbyidUserCollection;
 	'users.getSaleTotals': LightspeedRetailGetsalestotalsforuserbyidUserSaleTotalResponse;
 	'users.list': LightspeedRetailListusersUserCollection;
 	'variantAttributes.create': LightspeedRetailCreatevariantattributeVariantAttributeCreateResponse;

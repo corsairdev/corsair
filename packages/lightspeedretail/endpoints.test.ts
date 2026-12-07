@@ -128,7 +128,15 @@ describe('every operation', () => {
 			if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
 			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
+				if (id === 'packingSlip.get' || id === 'partialPackingSlip.create') {
+					reply(
+						200,
+						'<html><title>Packing slip</title><body>Order 101</body></html>',
+						'text/html',
+					);
+				} else {
+					reply(200, '# profile', 'text/markdown');
+				}
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {

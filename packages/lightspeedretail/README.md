@@ -57,8 +57,8 @@ pnpm add @corsair-dev/lightspeedretail
 | `customers.listContactChannels` | `lightspeedretail.api.customers.listContactChannels` | `read` | List contact channels for a customer. Lightspeed Retail GET /api/2026-10/customers/{customer_id}/contact_channels. |
 | `customers.update` | `lightspeedretail.api.customers.update` | `write` | Update a customer. Lightspeed Retail PUT /api/2026-10/customers/{id}. |
 | `customers.updateAddresses` | `lightspeedretail.api.customers.updateAddresses` | `write` | Update an address. Lightspeed Retail PUT /api/2026-10/customers/{customer_id}/addresses/{address_id}. |
-| `customers.updateContactChannels` | `lightspeedretail.api.customers.updateContactChannels` | `write` | Replace all contact channels of a customer. Lightspeed Retail PUT /api/2026-10/customers/{customer_id}/contact_channels. |
-| `customers.updatecustomercontactchannel` | `lightspeedretail.api.customers.updatecustomercontactchannel` | `write` | Update a contact channel. Lightspeed Retail PUT /api/2026-10/customers/{customer_id}/contact_channels/{contact_channel_id}. |
+| `customers.updateContactChannel` | `lightspeedretail.api.customers.updateContactChannel` | `write` | Update a contact channel. Lightspeed Retail PUT /api/2026-10/customers/{customer_id}/contact_channels/{contact_channel_id}. |
+| `customers.updateContactChannels` | `lightspeedretail.api.customers.updateContactChannels` | `destructive` | Replace all contact channels of a customer. Lightspeed Retail PUT /api/2026-10/customers/{customer_id}/contact_channels. |
 | `customerTaxes.createBulk` | `lightspeedretail.api.customerTaxes.createBulk` | `write` | Bulk update customer tax assignments. Lightspeed Retail POST /api/2026-10/customer_taxes/bulk. |
 | `customerTaxes.list` | `lightspeedretail.api.customerTaxes.list` | `read` | List customer tax assignments. Lightspeed Retail GET /api/2026-10/customer_taxes. |
 | `customInventoryAdjustmentReasons.create` | `lightspeedretail.api.customInventoryAdjustmentReasons.create` | `write` | Create a custom inventory adjustment reason. Lightspeed Retail POST /api/2026-10/custom_inventory_adjustment_reasons. |
@@ -72,7 +72,7 @@ pnpm add @corsair-dev/lightspeedretail
 | `fulfillments.listHistory` | `lightspeedretail.api.fulfillments.listHistory` | `read` | Get Fulfillment History. Lightspeed Retail GET /api/2026-10/fulfillments/{id}/history. |
 | `fulfillments.postfulfillsale` | `lightspeedretail.api.fulfillments.postfulfillsale` | `write` | Fulfill a Sale. Lightspeed Retail POST /api/2026-10/fulfillments/fulfill. |
 | `giftCards.create` | `lightspeedretail.api.giftCards.create` | `write` | Create gift card. Lightspeed Retail POST /api/2026-10/gift_cards. |
-| `giftCards.createTransactions` | `lightspeedretail.api.giftCards.createTransactions` | `write` | Create a gift card transaction. Lightspeed Retail POST /api/2026-10/gift_cards/{card_number}/transactions. |
+| `giftCards.createTransactions` | `lightspeedretail.api.giftCards.createTransactions` | `destructive` | Create a gift card transaction. Lightspeed Retail POST /api/2026-10/gift_cards/{card_number}/transactions. |
 | `giftCards.deleteById` | `lightspeedretail.api.giftCards.deleteById` | `destructive` | Void gift card by id. Lightspeed Retail DELETE /api/2026-10/gift_cards/by_id/{id}. |
 | `giftCards.deleteByNumber` | `lightspeedretail.api.giftCards.deleteByNumber` | `destructive` | Void gift card by number. Lightspeed Retail DELETE /api/2026-10/gift_cards/by_number/{card_number}. |
 | `giftCards.deleteTransactions` | `lightspeedretail.api.giftCards.deleteTransactions` | `destructive` | Reverse gift card transaction. Lightspeed Retail DELETE /api/2026-10/gift_cards/transactions/{transaction_id}. |
@@ -80,11 +80,11 @@ pnpm add @corsair-dev/lightspeedretail
 | `giftCards.getByNumber` | `lightspeedretail.api.giftCards.getByNumber` | `read` | Find gift card by number. Lightspeed Retail GET /api/2026-10/gift_cards/by_number/{card_number}. |
 | `giftCards.getTransactions` | `lightspeedretail.api.giftCards.getTransactions` | `read` | Find gift card by transaction id. Lightspeed Retail GET /api/2026-10/gift_cards/transactions/{transaction_id}. |
 | `giftCards.list` | `lightspeedretail.api.giftCards.list` | `read` | List gift cards. Lightspeed Retail GET /api/2026-10/gift_cards. |
-| `inventory.create` | `lightspeedretail.api.inventory.create` | `write` | List inventory records. Lightspeed Retail POST /api/2026-10/inventory. |
 | `inventory.createReorderPoints` | `lightspeedretail.api.inventory.createReorderPoints` | `write` | Set reorder points. Lightspeed Retail POST /api/2026-10/inventory/reorder_points. |
 | `inventory.get` | `lightspeedretail.api.inventory.get` | `read` | List inventory records for a single product. Lightspeed Retail GET /api/2026-10/inventory/{product_id}. |
-| `inventoryLevels.create` | `lightspeedretail.api.inventoryLevels.create` | `write` | List inventory levels. Lightspeed Retail POST /api/2026-10/inventory_levels. |
+| `inventory.list` | `lightspeedretail.api.inventory.list` | `read` | List inventory records. Lightspeed Retail POST /api/2026-10/inventory. |
 | `inventoryLevels.get` | `lightspeedretail.api.inventoryLevels.get` | `read` | List inventory levels for a single product. Lightspeed Retail GET /api/2026-10/inventory_levels/{product_id}. |
+| `inventoryLevels.list` | `lightspeedretail.api.inventoryLevels.list` | `read` | List inventory levels. Lightspeed Retail POST /api/2026-10/inventory_levels. |
 | `loyalty.createAdjustmentsBulk` | `lightspeedretail.api.loyalty.createAdjustmentsBulk` | `destructive` | Perform a Loyalty Adjustment bulk operation. Lightspeed Retail POST /api/2026-10/loyalty/adjustments/bulk. |
 | `outlets.get` | `lightspeedretail.api.outlets.get` | `read` | Get a single outlet. Lightspeed Retail GET /api/2026-10/outlets/{id}. |
 | `outlets.list` | `lightspeedretail.api.outlets.list` | `read` | List outlets. Lightspeed Retail GET /api/2026-10/outlets. |
@@ -129,7 +129,7 @@ pnpm add @corsair-dev/lightspeedretail
 | `products.listPriceBookProducts` | `lightspeedretail.api.products.listPriceBookProducts` | `read` | Get a list of price books the given product is in. Lightspeed Retail GET /api/2026-10/products/{id}/price_book_products. |
 | `products.update` | `lightspeedretail.api.products.update` | `write` | Update product. Lightspeed Retail PATCH /api/2026-10/products/{id}. |
 | `productTypes.get` | `lightspeedretail.api.productTypes.get` | `read` | Get a single product type. Lightspeed Retail GET /api/2026-10/product_types/{id}. |
-| `promocode.createBulkActive` | `lightspeedretail.api.promocode.createBulkActive` | `write` | Get the active status of promo codes. Lightspeed Retail POST /api/2026-10/promocode/bulk/active. |
+| `promocode.checkActiveMany` | `lightspeedretail.api.promocode.checkActiveMany` | `read` | Get the active status of promo codes. Lightspeed Retail POST /api/2026-10/promocode/bulk/active. |
 | `promocode.deleteManyBulk` | `lightspeedretail.api.promocode.deleteManyBulk` | `destructive` | Delete promo codes. Lightspeed Retail DELETE /api/2026-10/promocode/bulk. |
 | `promotions.create` | `lightspeedretail.api.promotions.create` | `write` | Create a promotion. Lightspeed Retail POST /api/2026-10/promotions. |
 | `promotions.get` | `lightspeedretail.api.promotions.get` | `read` | Get a promotion by ID. Lightspeed Retail GET /api/2026-10/promotions/{id}. |
@@ -198,10 +198,10 @@ pnpm add @corsair-dev/lightspeedretail
 | `taxes.get` | `lightspeedretail.api.taxes.get` | `read` | Get a single tax. Lightspeed Retail GET /api/2026-10/taxes/{id}. |
 | `taxes.list` | `lightspeedretail.api.taxes.list` | `read` | List taxes. Lightspeed Retail GET /api/2026-10/taxes. |
 | `user.list` | `lightspeedretail.api.user.list` | `read` | Get current user. Lightspeed Retail GET /api/2026-10/user. |
-| `users.createBulk` | `lightspeedretail.api.users.createBulk` | `write` | Get multiple users by id. Lightspeed Retail POST /api/2026-10/users/bulk. |
 | `users.delete` | `lightspeedretail.api.users.delete` | `destructive` | Delete a single user. Lightspeed Retail DELETE /api/2026-10/users/{id}. |
 | `users.deleteManySessions` | `lightspeedretail.api.users.deleteManySessions` | `destructive` | Delete user sessions. Lightspeed Retail DELETE /api/2026-10/users/{id}/sessions. |
 | `users.get` | `lightspeedretail.api.users.get` | `read` | Get a single user. Lightspeed Retail GET /api/2026-10/users/{id}. |
+| `users.getMany` | `lightspeedretail.api.users.getMany` | `read` | Get multiple users by id. Lightspeed Retail POST /api/2026-10/users/bulk. |
 | `users.getSaleTotals` | `lightspeedretail.api.users.getSaleTotals` | `read` | Get the sales totals for a single user. Lightspeed Retail GET /api/2026-10/users/{id}/sale_totals. |
 | `users.list` | `lightspeedretail.api.users.list` | `read` | List users. Lightspeed Retail GET /api/2026-10/users. |
 | `variantAttributes.create` | `lightspeedretail.api.variantAttributes.create` | `write` | Create a Variant Attribute. Lightspeed Retail POST /api/2026-10/variant_attributes. |

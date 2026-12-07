@@ -10,7 +10,7 @@ overviewNote: |
 
   Catalog requests use the 2026-10 API. List calls expose the pagination parameters in the retailer reference. Sales, payments, loyalty adjustments, and deletion require destructive approval.
 
-  Lightspeed signs notifications created by OAuth apps. To receive these notifications, register the retailer ID on the connected Corsair account and provide the app's client secret as the webhook secret.
+  Lightspeed signs notifications created by OAuth apps. Register the retailer ID on the receiving Corsair account and store the app's client secret as the webhook secret. In a direct receiver, pass the original URL-encoded body as `rawBody` when calling the SDK webhook handler. The shared `processWebhook` helper currently parses input as JSON.
 examples:
   read:
     path: products.list
@@ -121,10 +121,10 @@ apiExamples:
     args: {"id": "doc_8f2k1x9q", "first_name": "example", "last_name": "example"}
   customers.updateAddresses:
     args: {"customer_id": "example", "address_id": 1, "address_line_1": "example", "city": "example", "country_code": "example", "postcode": "example", "type": "BILLING"}
+  customers.updateContactChannel:
+    args: {"customer_id": "example", "contact_channel_id": "example", "type": "email", "value": "example"}
   customers.updateContactChannels:
     args: {"customer_id": "example", "data": [{"type": "email", "value": "example"}]}
-  customers.updatecustomercontactchannel:
-    args: {"customer_id": "example", "contact_channel_id": "example", "type": "email", "value": "example"}
   discount.create:
     args: {"channel": "example", "customer": {}, "outlet_id": "example", "sale": {"line_items": [{"handle": "example", "product_brand_id": "example", "product_id": "example", "product_supplier_id": "example", "product_tag_ids": ["example"], "product_type_id": "example", "quantity": 1, "unit_price": 1, "unit_tax_discount": 1}], "sale_date": "example", "total_price": 1, "total_tax": 1}}
   fulfillments.createFulfill:
@@ -157,16 +157,16 @@ apiExamples:
     args: {"transaction_id": "example"}
   giftCards.list:
     args: {}
-  inventory.create:
-    args: {}
   inventory.createReorderPoints:
     args: {"body": [{"product_id": "example", "outlet_id": "example", "method": "FIXED", "reorder_point": 1, "reorder_amount": 1}]}
   inventory.get:
     args: {"product_id": "example"}
-  inventoryLevels.create:
+  inventory.list:
     args: {}
   inventoryLevels.get:
     args: {"product_id": "example"}
+  inventoryLevels.list:
+    args: {}
   loyalty.createAdjustmentsBulk:
     args: {"adjustments": [{"customer_id": "example", "reason": "example", "credit": "1.00"}], "session_id": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
   outletTaxes.list:
@@ -255,7 +255,7 @@ apiExamples:
     args: {"id": "doc_8f2k1x9q"}
   products.update:
     args: {"id": "doc_8f2k1x9q"}
-  promocode.createBulkActive:
+  promocode.checkActiveMany:
     args: {"body": ["example"]}
   promocode.deleteManyBulk:
     args: {"body": ["example"]}
@@ -393,14 +393,14 @@ apiExamples:
     args: {}
   user.list:
     args: {}
-  users.createBulk:
-    args: {"body": ["example"]}
   users.delete:
     args: {"id": "doc_8f2k1x9q"}
   users.deleteManySessions:
     args: {"id": "doc_8f2k1x9q"}
   users.get:
     args: {"id": "doc_8f2k1x9q"}
+  users.getMany:
+    args: {"body": ["example"]}
   users.getSaleTotals:
     args: {"id": "doc_8f2k1x9q"}
   users.list:

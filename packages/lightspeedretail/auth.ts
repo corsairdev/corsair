@@ -6,6 +6,7 @@ export const lightspeedretailAccountFields = ['store', 'retailer_id'] as const;
 export type LightspeedRetailAuthOptions = {
 	store?: string;
 	webhookSecret?: string;
+	retailerId?: string;
 };
 
 export type LightspeedRetailStoredKeys = {

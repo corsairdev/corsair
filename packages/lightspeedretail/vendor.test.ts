@@ -130,3 +130,29 @@ it('sends the retailer token only to its configured domain', async () => {
 		'Bearer mock-retailer-token',
 	);
 });
+
+it('returns packing slip HTML and rejects a proxy login page', async () => {
+	const slip = '<html><title>Packing slip</title><body>Order 101</body></html>';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(slip, { headers: { 'content-type': 'text/html' } }),
+		)
+		.mockResolvedValueOnce(
+			new Response(
+				'<html><title>Sign in</title><input type="password"></html>',
+				{ headers: { 'content-type': 'text/html' } },
+			),
+		);
+	await expect(api.packingSlip.get({ pickListGroupID: 17 })).resolves.toEqual({
+		text: slip,
+		contentType: 'text/html',
+	});
+	await expect(api.packingSlip.get({ pickListGroupID: 17 })).rejects.toThrow(
+		'not the expected packing slip',
+	);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://fixture.retail.lightspeed.app/api/2026-10/packing_slip/17',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});

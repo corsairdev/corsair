@@ -2099,38 +2099,7 @@
       }
     },
     {
-      "id": "customers.updateContactChannels",
-      "method": "PUT",
-      "path": "/api/2026-10/customers/{customer_id}/contact_channels",
-      "tag": "Customer Contact Channels",
-      "summary": "Replace all contact channels of a customer",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "customer_id": {
-            "type": "string",
-            "description": "The unique identifier of the customer.",
-            "x-corsair-in": "path"
-          },
-          "data": {
-            "description": "The complete list of contact channels the customer should have after the request. Items with an `id` update that channel. Items without an `id` update the existing channel with the same `type` and `value`, or create a new channel if there is none.",
-            "items": {
-              "$ref": "setcustomercontactchannels_ContactChannelInput"
-            },
-            "type": "array"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["customer_id", "data"]
-      },
-      "output": {
-        "$ref": "setcustomercontactchannels_ContactChannelCollection"
-      }
-    },
-    {
-      "id": "customers.updatecustomercontactchannel",
+      "id": "customers.updateContactChannel",
       "method": "PUT",
       "path": "/api/2026-10/customers/{customer_id}/contact_channels/{contact_channel_id}",
       "tag": "Customer Contact Channels",
@@ -2177,6 +2146,37 @@
       },
       "output": {
         "$ref": "updatecustomercontactchannel_ContactChannelResponse"
+      }
+    },
+    {
+      "id": "customers.updateContactChannels",
+      "method": "PUT",
+      "path": "/api/2026-10/customers/{customer_id}/contact_channels",
+      "tag": "Customer Contact Channels",
+      "summary": "Replace all contact channels of a customer",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "customer_id": {
+            "type": "string",
+            "description": "The unique identifier of the customer.",
+            "x-corsair-in": "path"
+          },
+          "data": {
+            "description": "The complete list of contact channels the customer should have after the request. Items with an `id` update that channel. Items without an `id` update the existing channel with the same `type` and `value`, or create a new channel if there is none.",
+            "items": {
+              "$ref": "setcustomercontactchannels_ContactChannelInput"
+            },
+            "type": "array"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["customer_id", "data"]
+      },
+      "output": {
+        "$ref": "setcustomercontactchannels_ContactChannelCollection"
       }
     },
     {
@@ -2747,64 +2747,6 @@
       }
     },
     {
-      "id": "inventory.create",
-      "method": "POST",
-      "path": "/api/2026-10/inventory",
-      "tag": "Inventory",
-      "summary": "List inventory records",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "after": {
-            "description": "Exclusive lower version bound. Must be less than `before` when both are set.",
-            "minimum": 0,
-            "type": "integer"
-          },
-          "before": {
-            "description": "Exclusive upper version bound.",
-            "minimum": 0,
-            "type": "integer"
-          },
-          "include_deleted": {
-            "default": false,
-            "description": "Whether to include inventory records for deleted products.",
-            "type": "boolean"
-          },
-          "product_id": {
-            "description": "Optional filter to restrict results to the specified product. When combined with variants: true, it's treated as a root product ID and matches all variants of that product; otherwise it matches the exact product.",
-            "type": "string"
-          },
-          "size": {
-            "default": 1000,
-            "description": "Maximum records to return. Zero uses the default.",
-            "maximum": 5000,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "sort_direction": {
-            "default": "desc",
-            "description": "Whether to sort the response by ascending or descending.",
-            "enum": ["asc", "desc"],
-            "type": "string"
-          },
-          "variants": {
-            "default": false,
-            "description": "When true (and product_id is set), matches all variant products sharing the same root_product_id, rather than just the exact product.",
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "items": {
-          "$ref": "listinventoryrecords_Inventory"
-        },
-        "type": "array"
-      }
-    },
-    {
       "id": "inventory.createReorderPoints",
       "method": "POST",
       "path": "/api/2026-10/inventory/reorder_points",
@@ -2895,7 +2837,99 @@
       }
     },
     {
-      "id": "inventoryLevels.create",
+      "id": "inventory.list",
+      "method": "POST",
+      "path": "/api/2026-10/inventory",
+      "tag": "Inventory",
+      "summary": "List inventory records",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "description": "Exclusive lower version bound. Must be less than `before` when both are set.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "before": {
+            "description": "Exclusive upper version bound.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "include_deleted": {
+            "default": false,
+            "description": "Whether to include inventory records for deleted products.",
+            "type": "boolean"
+          },
+          "product_id": {
+            "description": "Optional filter to restrict results to the specified product. When combined with variants: true, it's treated as a root product ID and matches all variants of that product; otherwise it matches the exact product.",
+            "type": "string"
+          },
+          "size": {
+            "default": 1000,
+            "description": "Maximum records to return. Zero uses the default.",
+            "maximum": 5000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sort_direction": {
+            "default": "desc",
+            "description": "Whether to sort the response by ascending or descending.",
+            "enum": ["asc", "desc"],
+            "type": "string"
+          },
+          "variants": {
+            "default": false,
+            "description": "When true (and product_id is set), matches all variant products sharing the same root_product_id, rather than just the exact product.",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "items": {
+          "$ref": "listinventoryrecords_Inventory"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "id": "inventoryLevels.get",
+      "method": "GET",
+      "path": "/api/2026-10/inventory_levels/{product_id}",
+      "tag": "Inventory",
+      "summary": "List inventory levels for a single product",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "description": "The product to fetch inventory levels for.",
+            "x-corsair-in": "path"
+          },
+          "include_inactive": {
+            "default": false,
+            "type": "boolean",
+            "description": "Whether to include inactive products in the response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["product_id"]
+      },
+      "output": {
+        "items": {
+          "$ref": "listproductinventorylevels_InventoryLevel"
+        },
+        "nullable": true,
+        "type": "array"
+      }
+    },
+    {
+      "id": "inventoryLevels.list",
       "method": "POST",
       "path": "/api/2026-10/inventory_levels",
       "tag": "Inventory",
@@ -3000,40 +3034,6 @@
       "output": {
         "items": {
           "$ref": "listinventorylevels_InventoryLevel"
-        },
-        "nullable": true,
-        "type": "array"
-      }
-    },
-    {
-      "id": "inventoryLevels.get",
-      "method": "GET",
-      "path": "/api/2026-10/inventory_levels/{product_id}",
-      "tag": "Inventory",
-      "summary": "List inventory levels for a single product",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "product_id": {
-            "type": "string",
-            "description": "The product to fetch inventory levels for.",
-            "x-corsair-in": "path"
-          },
-          "include_inactive": {
-            "default": false,
-            "type": "boolean",
-            "description": "Whether to include inactive products in the response.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["product_id"]
-      },
-      "output": {
-        "items": {
-          "$ref": "listproductinventorylevels_InventoryLevel"
         },
         "nullable": true,
         "type": "array"
@@ -5148,7 +5148,7 @@
       }
     },
     {
-      "id": "promocode.createBulkActive",
+      "id": "promocode.checkActiveMany",
       "method": "POST",
       "path": "/api/2026-10/promocode/bulk/active",
       "tag": "Promo Code",
@@ -8482,30 +8482,6 @@
       }
     },
     {
-      "id": "users.createBulk",
-      "method": "POST",
-      "path": "/api/2026-10/users/bulk",
-      "tag": "Users",
-      "summary": "Get multiple users by id",
-      "request": "json",
-      "response": "json",
-      "bodyField": "body",
-      "input": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "$ref": "getusersbyid_GetUsersByIdsRequest",
-            "x-corsair-in": "rawBody"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["body"]
-      },
-      "output": {
-        "$ref": "getusersbyid_UserCollection"
-      }
-    },
-    {
       "id": "users.delete",
       "method": "DELETE",
       "path": "/api/2026-10/users/{id}",
@@ -8572,6 +8548,30 @@
       },
       "output": {
         "$ref": "getuserbyid_UserResponse"
+      }
+    },
+    {
+      "id": "users.getMany",
+      "method": "POST",
+      "path": "/api/2026-10/users/bulk",
+      "tag": "Users",
+      "summary": "Get multiple users by id",
+      "request": "json",
+      "response": "json",
+      "bodyField": "body",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "$ref": "getusersbyid_GetUsersByIdsRequest",
+            "x-corsair-in": "rawBody"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["body"]
+      },
+      "output": {
+        "$ref": "getusersbyid_UserCollection"
       }
     },
     {

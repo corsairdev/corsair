@@ -5,7 +5,11 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { LightspeedRetailContext } from '../index';
+import { tryGetStoredKey } from '../client';
+import type {
+	InternalLightspeedRetailPlugin,
+	LightspeedRetailContext,
+} from '../index';
 
 const topics = [
 	'product.update',
@@ -77,6 +81,47 @@ export function matchLightspeedRetailWebhook(request: RawWebhookRequest) {
 	return matchLightspeedRetailTenantWebhook(request) !== null;
 }
 
+async function authenticate(
+	ctx: LightspeedRetailContext,
+	request: import('corsair/core').WebhookRequest<Delivery>,
+) {
+	if (request.hubVerified !== true) {
+		const supplied = signature(request.headers);
+		if (!ctx.key || !request.rawBody || supplied?.length !== 32) {
+			return {
+				error: 'Invalid Lightspeed Retail signature',
+				statusCode: 401,
+			} as const;
+		}
+		const expected = createHmac('sha256', ctx.key)
+			.update(request.rawBody)
+			.digest();
+		if (!timingSafeEqual(expected, supplied)) {
+			return {
+				error: 'Invalid Lightspeed Retail signature',
+				statusCode: 401,
+			} as const;
+		}
+	}
+	const body = parse(request.rawBody ?? request.payload);
+	if (!body)
+		return {
+			error: 'Invalid Lightspeed Retail notification',
+			statusCode: 400,
+		} as const;
+	const retailer =
+		(await tryGetStoredKey(
+			() => ctx.keys?.get_retailer_id?.() ?? Promise.resolve(undefined),
+		)) ?? (ctx.tenantId ? undefined : ctx.options.retailerId);
+	if (!retailer || body.retailer_id !== retailer) {
+		return {
+			error: 'Lightspeed Retail notification belongs to another retailer',
+			statusCode: 403,
+		} as const;
+	}
+	return { body };
+}
+
 function endpoint(
 	topic: Topic,
 ): CorsairWebhook<LightspeedRetailContext, Delivery, Delivery> {
@@ -85,29 +130,10 @@ function endpoint(
 			Boolean(signature(request.headers)) &&
 			parse(request.body)?.type === topic,
 		handler: async (ctx, request) => {
-			if (request.hubVerified !== true) {
-				const supplied = signature(request.headers);
-				if (!ctx.key || !request.rawBody || supplied?.length !== 32) {
-					return {
-						success: false,
-						statusCode: 401,
-						error: 'Invalid Lightspeed Retail signature',
-					};
-				}
-				const expected = createHmac('sha256', ctx.key)
-					.update(request.rawBody)
-					.digest();
-				if (!timingSafeEqual(expected, supplied)) {
-					return {
-						success: false,
-						statusCode: 401,
-						error: 'Invalid Lightspeed Retail signature',
-					};
-				}
-			}
-			const body = parse(request.rawBody ?? request.payload);
-			return body?.type === topic
-				? { success: true, data: body }
+			const result = await authenticate(ctx, request);
+			if ('error' in result) return { success: false, ...result };
+			return result.body.type === topic
+				? { success: true, data: result.body }
 				: {
 						success: false,
 						statusCode: 400,
@@ -115,6 +141,38 @@ function endpoint(
 					};
 		},
 	};
+}
+
+type Hooks = InternalLightspeedRetailPlugin['webhookHooks'];
+
+export function protectLightspeedRetailWebhookHooks(hooks: Hooks): Hooks {
+	if (!hooks) return undefined;
+	return Object.fromEntries(
+		Object.entries(hooks).map(([resource, actions]) => [
+			resource,
+			Object.fromEntries(
+				Object.entries(actions ?? {}).map(([action, hook]) => {
+					const before = hook?.before;
+					if (!before) return [action, hook];
+					return [
+						action,
+						{
+							...hook,
+							async before(
+								ctx: LightspeedRetailContext,
+								request: import('corsair/core').WebhookRequest<Delivery>,
+							) {
+								const result = await authenticate(ctx, request);
+								return 'error' in result
+									? { ctx, args: request, continue: true }
+									: before(ctx, request);
+							},
+						},
+					];
+				}),
+			),
+		]),
+	);
 }
 
 export const lightspeedretailWebhooks = {

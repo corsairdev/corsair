@@ -2671,13 +2671,69 @@ await corsair.lightspeedretail.api.customers.updateAddresses({
 
 ---
 
+### updateContactChannel
+
+`customers.updateContactChannel`
+
+Update a contact channel. Lightspeed Retail PUT /api/2026-10/customers/&#123;customer_id&#125;/contact_channels/&#123;contact_channel_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.customers.updateContactChannel({
+	customer_id: 'example',
+	contact_channel_id: 'example',
+	type: 'email',
+	value: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The unique identifier of the customer. |
+| `contact_channel_id` | `string` | Yes | The identifier of the contact channel, as returned in the `id` field of a contact channel. |
+| `note` | `string \| null` | No | Optional free-text note. Maximum 4000 characters. |
+| `sort_order` | `number` | No | Position of the channel in ordered listings. |
+| `type` | `email \| phone \| fax \| mobile \| fb_messenger \| whatsapp \| telegram \| viber \| facebook \| instagram \| tiktok \| twitter \| youtube \| website \| other` | Yes | The kind of contact channel. |
+| `value` | `string` | Yes | The contact value. Maximum 2048 characters, or 255 characters for the `email`, `phone`, `fax`, `mobile` and `website` types. Must be a valid email address when `type` is `email`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  is_default?: boolean | null,
+  note?: string | null,
+  sort_order?: number | null,
+  type?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### updateContactChannels
 
 `customers.updateContactChannels`
 
 Replace all contact channels of a customer. Lightspeed Retail PUT /api/2026-10/customers/&#123;customer_id&#125;/contact_channels.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.lightspeedretail.api.customers.updateContactChannels({
@@ -2729,62 +2785,6 @@ await corsair.lightspeedretail.api.customers.updateContactChannels({
   type?: string | null,
   value?: string | null
 }[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### updatecustomercontactchannel
-
-`customers.updatecustomercontactchannel`
-
-Update a contact channel. Lightspeed Retail PUT /api/2026-10/customers/&#123;customer_id&#125;/contact_channels/&#123;contact_channel_id&#125;.
-
-**Risk:** `write`
-
-```ts
-await corsair.lightspeedretail.api.customers.updatecustomercontactchannel({
-	customer_id: 'example',
-	contact_channel_id: 'example',
-	type: 'email',
-	value: 'example',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customer_id` | `string` | Yes | The unique identifier of the customer. |
-| `contact_channel_id` | `string` | Yes | The identifier of the contact channel, as returned in the `id` field of a contact channel. |
-| `note` | `string \| null` | No | Optional free-text note. Maximum 4000 characters. |
-| `sort_order` | `number` | No | Position of the channel in ordered listings. |
-| `type` | `email \| phone \| fax \| mobile \| fb_messenger \| whatsapp \| telegram \| viber \| facebook \| instagram \| tiktok \| twitter \| youtube \| website \| other` | Yes | The kind of contact channel. |
-| `value` | `string` | Yes | The contact value. Maximum 2048 characters, or 255 characters for the `email`, `phone`, `fax`, `mobile` and `website` types. Must be a valid email address when `type` is `email`. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id?: string | null,
-  is_default?: boolean | null,
-  note?: string | null,
-  sort_order?: number | null,
-  type?: string | null,
-  value?: string | null
-} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3664,7 +3664,7 @@ await corsair.lightspeedretail.api.giftCards.create({ amount: 1, number: 'exampl
 
 Create a gift card transaction. Lightspeed Retail POST /api/2026-10/gift_cards/&#123;card_number&#125;/transactions.
 
-**Risk:** `write`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.lightspeedretail.api.giftCards.createTransactions({
@@ -4131,59 +4131,6 @@ await corsair.lightspeedretail.api.giftCards.list({});
 
 ## Inventory
 
-### create
-
-`inventory.create`
-
-List inventory records. Lightspeed Retail POST /api/2026-10/inventory.
-
-**Risk:** `write`
-
-```ts
-await corsair.lightspeedretail.api.inventory.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `after` | `number` | No | Exclusive lower version bound. Must be less than `before` when both are set. |
-| `before` | `number` | No | Exclusive upper version bound. |
-| `include_deleted` | `boolean` | No | Whether to include inventory records for deleted products. |
-| `product_id` | `string` | No | Optional filter to restrict results to the specified product. When combined with variants: true, it's treated as a root product ID and matches all variants of that product; otherwise it matches the exact product. |
-| `size` | `number` | No | Maximum records to return. Zero uses the default. |
-| `sort_direction` | `asc \| desc` | No | Whether to sort the response by ascending or descending. |
-| `variants` | `boolean` | No | When true (and product_id is set), matches all variant products sharing the same root_product_id, rather than just the exact product. |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  average_cost?: number | null | null,
-  current_inventory_level?: number | null,
-  deleted_at?: string | null | null,
-  id?: string | null,
-  outlet_id?: string | null,
-  product_id?: string | null,
-  quantity_to_procure?: number | null,
-  reorder_amount?: number | null | null,
-  reorder_method?: string | null | null,
-  reorder_point?: number | null | null,
-  reorder_target?: number | null | null,
-  version?: number | null | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
 ### createReorderPoints
 
 `inventory.createReorderPoints`
@@ -4314,36 +4261,79 @@ await corsair.lightspeedretail.api.inventory.get({ product_id: 'example' });
 
 ---
 
-## Inventory Levels
+### list
 
-### create
+`inventory.list`
 
-`inventoryLevels.create`
+List inventory records. Lightspeed Retail POST /api/2026-10/inventory.
 
-List inventory levels. Lightspeed Retail POST /api/2026-10/inventory_levels.
-
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
-await corsair.lightspeedretail.api.inventoryLevels.create({});
+await corsair.lightspeedretail.api.inventory.list({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `group_variants` | `boolean` | No | Combine variants into one level per product family and outlet. Cannot be used with nonempty `product_ids`. |
-| `include_composites` | `boolean` | No | Include composite products in the response. |
-| `include_inactive` | `boolean` | No | Include inactive products in the response. |
-| `location_ids` | `string[] \| null` | No | Optional outlet IDs to filter response by. |
-| `offset` | `number` | No | How many inventory levels to skip. |
-| `product_ids` | `string[] \| null` | No | Optional product IDs to filter response by. Mutually exclusive with `root_product_ids`. When omitted, returns inventory levels for all products. |
-| `root_product_ids` | `string[] \| null` | No | Optional root product IDs to filter response by. Mutually exclusive with `product_ids`. When omitted, returns inventory levels for all products. |
-| `size` | `number` | No | Maximum levels to return. Zero uses the default. |
-| `sort_direction` | `asc \| desc` | No | Whether to sort the response ascending or descending. |
-| `sort_type` | `total_count \| total_cost \| average_cost \| reorder_point \| reorder_amount \| product_name \| created_at` | No | Which response field to sort by. |
-| `supplier_ids` | `string[] \| null` | No | Optional supplier IDs to filter response by. |
-| `to_be_procured_only` | `boolean` | No | Only include inventory with a positive quantity to procure. |
+| `after` | `number` | No | Exclusive lower version bound. Must be less than `before` when both are set. |
+| `before` | `number` | No | Exclusive upper version bound. |
+| `include_deleted` | `boolean` | No | Whether to include inventory records for deleted products. |
+| `product_id` | `string` | No | Optional filter to restrict results to the specified product. When combined with variants: true, it's treated as a root product ID and matches all variants of that product; otherwise it matches the exact product. |
+| `size` | `number` | No | Maximum records to return. Zero uses the default. |
+| `sort_direction` | `asc \| desc` | No | Whether to sort the response by ascending or descending. |
+| `variants` | `boolean` | No | When true (and product_id is set), matches all variant products sharing the same root_product_id, rather than just the exact product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  average_cost?: number | null | null,
+  current_inventory_level?: number | null,
+  deleted_at?: string | null | null,
+  id?: string | null,
+  outlet_id?: string | null,
+  product_id?: string | null,
+  quantity_to_procure?: number | null,
+  reorder_amount?: number | null | null,
+  reorder_method?: string | null | null,
+  reorder_point?: number | null | null,
+  reorder_target?: number | null | null,
+  version?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Inventory Levels
+
+### get
+
+`inventoryLevels.get`
+
+List inventory levels for a single product. Lightspeed Retail GET /api/2026-10/inventory_levels/&#123;product_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.inventoryLevels.get({ product_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The product to fetch inventory levels for. |
+| `include_inactive` | `boolean` | No | Whether to include inactive products in the response. |
 
 
 
@@ -4377,24 +4367,34 @@ await corsair.lightspeedretail.api.inventoryLevels.create({});
 
 ---
 
-### get
+### list
 
-`inventoryLevels.get`
+`inventoryLevels.list`
 
-List inventory levels for a single product. Lightspeed Retail GET /api/2026-10/inventory_levels/&#123;product_id&#125;.
+List inventory levels. Lightspeed Retail POST /api/2026-10/inventory_levels.
 
 **Risk:** `read`
 
 ```ts
-await corsair.lightspeedretail.api.inventoryLevels.get({ product_id: 'example' });
+await corsair.lightspeedretail.api.inventoryLevels.list({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `product_id` | `string` | Yes | The product to fetch inventory levels for. |
-| `include_inactive` | `boolean` | No | Whether to include inactive products in the response. |
+| `group_variants` | `boolean` | No | Combine variants into one level per product family and outlet. Cannot be used with nonempty `product_ids`. |
+| `include_composites` | `boolean` | No | Include composite products in the response. |
+| `include_inactive` | `boolean` | No | Include inactive products in the response. |
+| `location_ids` | `string[] \| null` | No | Optional outlet IDs to filter response by. |
+| `offset` | `number` | No | How many inventory levels to skip. |
+| `product_ids` | `string[] \| null` | No | Optional product IDs to filter response by. Mutually exclusive with `root_product_ids`. When omitted, returns inventory levels for all products. |
+| `root_product_ids` | `string[] \| null` | No | Optional root product IDs to filter response by. Mutually exclusive with `product_ids`. When omitted, returns inventory levels for all products. |
+| `size` | `number` | No | Maximum levels to return. Zero uses the default. |
+| `sort_direction` | `asc \| desc` | No | Whether to sort the response ascending or descending. |
+| `sort_type` | `total_count \| total_cost \| average_cost \| reorder_point \| reorder_amount \| product_name \| created_at` | No | Which response field to sort by. |
+| `supplier_ids` | `string[] \| null` | No | Optional supplier IDs to filter response by. |
+| `to_be_procured_only` | `boolean` | No | Only include inventory with a positive quantity to procure. |
 
 
 
@@ -8491,16 +8491,16 @@ await corsair.lightspeedretail.api.productTypes.get({ id: 'doc_8f2k1x9q' });
 
 ## Promocode
 
-### createBulkActive
+### checkActiveMany
 
-`promocode.createBulkActive`
+`promocode.checkActiveMany`
 
 Get the active status of promo codes. Lightspeed Retail POST /api/2026-10/promocode/bulk/active.
 
-**Risk:** `write`
+**Risk:** `read`
 
 ```ts
-await corsair.lightspeedretail.api.promocode.createBulkActive({
+await corsair.lightspeedretail.api.promocode.checkActiveMany({
 	body: ['example'],
 });
 ```
@@ -14984,103 +14984,6 @@ await corsair.lightspeedretail.api.user.list({});
 
 ## Users
 
-### createBulk
-
-`users.createBulk`
-
-Get multiple users by id. Lightspeed Retail POST /api/2026-10/users/bulk.
-
-**Risk:** `write`
-
-```ts
-await corsair.lightspeedretail.api.users.createBulk({
-	body: ['example'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `string[]` | Yes | An array of user IDs to retrieve. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[] \| null` | No | An array of users. |
-| `version` | `object \| null` | No | An object containing the highest and lowest version numbers for all items of the returned collection. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  account_type?: string | null,
-  created_at?: string | null,
-  deleted_at?: string | null | null,
-  display_name?: string | null | null,
-  email?: string | null | null,
-  email_verified_at?: string | null | null,
-  enabled?: boolean | null,
-  enabled_mfa?: {
-    created_at?: string | null,
-    id?: string | null,
-    type?: string | null
-  } | null | null,
-  id?: string | null,
-  image_source?: string | null,
-  images?: {
-    original?: string | null,
-    sl?: string | null,
-    sm?: string | null,
-    ss?: string | null,
-    st?: string | null,
-    standard?: string | null,
-    thumb?: string | null
-  } | null | null,
-  is_primary_user?: boolean | null,
-  permissions?: string[] | null | null,
-  require_password_change?: boolean | null,
-  restricted_outlet_id?: string | null | null,
-  restricted_outlet_ids?: string[] | null,
-  roles?: {
-    id?: string | null,
-    name?: string | null,
-    system_role_id?: string | null
-  }[] | null,
-  rules?: {
-  } | null,
-  seen_at?: string | null,
-  switch_id?: string | null,
-  target_daily?: number | null | null,
-  target_monthly?: number | null | null,
-  target_weekly?: number | null | null,
-  time_until_deletion?: string | null | null,
-  updated_at?: string | null,
-  username?: string | null,
-  version?: number | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="version full type">
-
-```ts
-{
-  max?: number | null | null,
-  min?: number | null | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### delete
 
 `users.delete`
@@ -15270,6 +15173,103 @@ await corsair.lightspeedretail.api.users.get({ id: 'doc_8f2k1x9q' });
   updated_at?: string | null,
   username?: string | null,
   version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMany
+
+`users.getMany`
+
+Get multiple users by id. Lightspeed Retail POST /api/2026-10/users/bulk.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.users.getMany({
+	body: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string[]` | Yes | An array of user IDs to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of users. |
+| `version` | `object \| null` | No | An object containing the highest and lowest version numbers for all items of the returned collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  account_type?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null | null,
+  display_name?: string | null | null,
+  email?: string | null | null,
+  email_verified_at?: string | null | null,
+  enabled?: boolean | null,
+  enabled_mfa?: {
+    created_at?: string | null,
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  id?: string | null,
+  image_source?: string | null,
+  images?: {
+    original?: string | null,
+    sl?: string | null,
+    sm?: string | null,
+    ss?: string | null,
+    st?: string | null,
+    standard?: string | null,
+    thumb?: string | null
+  } | null | null,
+  is_primary_user?: boolean | null,
+  permissions?: string[] | null | null,
+  require_password_change?: boolean | null,
+  restricted_outlet_id?: string | null | null,
+  restricted_outlet_ids?: string[] | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null,
+    system_role_id?: string | null
+  }[] | null,
+  rules?: {
+  } | null,
+  seen_at?: string | null,
+  switch_id?: string | null,
+  target_daily?: number | null | null,
+  target_monthly?: number | null | null,
+  target_weekly?: number | null | null,
+  time_until_deletion?: string | null | null,
+  updated_at?: string | null,
+  username?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```ts
+{
+  max?: number | null | null,
+  min?: number | null | null
 } | null
 ```
 </Accordion>

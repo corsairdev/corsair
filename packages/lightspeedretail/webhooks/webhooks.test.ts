@@ -6,7 +6,10 @@ import {
 } from './index';
 
 const key = 'fixture-app-secret';
-const ctx = { key } as LightspeedRetailContext;
+const ctx = {
+	key,
+	options: { retailerId: '00000000-0001-0001-0001-000000000001' },
+} as LightspeedRetailContext;
 const { product, inventory, consignment, sale, customer, registerClosure } =
 	lightspeedretailWebhooks;
 
@@ -47,6 +50,13 @@ it.each([
 			domain_prefix: 'weggieincl',
 			payload,
 		};
+		const other = {
+			...ctx,
+			options: { retailerId: '00000000-0001-0001-0001-000000000002' },
+		};
+		await expect(
+			handler.handler(other, { headers, payload: data, rawBody }),
+		).resolves.toMatchObject({ success: false, statusCode: 403 });
 		await expect(
 			handler.handler(ctx, { headers, payload: data, rawBody }),
 		).resolves.toEqual({ success: true, data });
