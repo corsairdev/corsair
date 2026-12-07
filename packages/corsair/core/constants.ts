@@ -822,6 +822,7 @@ export const BaseProviders = [
 	'uniswapapi',
 	'updownio',
 	'uploadcare',
+	'upstash',
 	'uptimerobot',
 	'userflow',
 	'userlist',
@@ -1692,6 +1693,7 @@ export const ProviderDisplayNames = {
 	uniswapapi: 'Uniswap',
 	updownio: 'Updown.io',
 	uploadcare: 'Uploadcare',
+	upstash: 'Upstash',
 	uptimerobot: 'UptimeRobot',
 	userflow: 'Userflow',
 	userlist: 'Userlist',
@@ -2569,6 +2571,7 @@ export type AllProviders =
 	| 'uniswapapi'
 	| 'updownio'
 	| 'uploadcare'
+	| 'upstash'
 	| 'uptimerobot'
 	| 'userflow'
 	| 'userlist'
