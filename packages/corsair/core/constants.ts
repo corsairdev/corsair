@@ -365,6 +365,7 @@ export const BaseProviders = [
 	'googledrive',
 	'googlemaps',
 	'googlemeet',
+	'googleplay',
 	'googlesheets',
 	'googlesearchconsole',
 	'googleslides',
@@ -1245,6 +1246,7 @@ export const ProviderDisplayNames = {
 	googledrive: 'Google Drive',
 	googlemaps: 'Google Maps',
 	googlemeet: 'Google Meet',
+	googleplay: 'Google Play',
 	googlesheets: 'Google Sheets',
 	googlesearchconsole: 'Google Search Console',
 	googleslides: 'Google Slides',
@@ -2132,6 +2134,7 @@ export type AllProviders =
 	| 'googledrive'
 	| 'googlemaps'
 	| 'googlemeet'
+	| 'googleplay'
 	| 'googlesheets'
 	| 'googlesearchconsole'
 	| 'googleslides'

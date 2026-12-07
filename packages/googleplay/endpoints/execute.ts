@@ -1,0 +1,131 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { z } from 'zod';
+import type { RequestContext } from '../client';
+import { sendRequest } from '../client';
+import { discovery } from './discovery';
+import { schemasFor } from './schemas';
+import type {
+	GooglePlayEndpointInputs,
+	GooglePlayEndpointOutputs,
+	OperationId,
+} from './types';
+
+const fileSchema = z.object({
+	base64: z.string(),
+	contentType: z.string().optional(),
+});
+const binarySchema = z.object({
+	bytes: z.instanceof(Uint8Array),
+	contentType: z.string().nullable(),
+});
+
+function expand(template: string, input: Record<string, unknown>) {
+	return template.replace(
+		/\{(\+?)(\w+)\}/g,
+		(_placeholder, reserved: string, key: string) => {
+			const value = String(input[key]);
+			const segments = reserved ? value.split('/') : [value];
+			if (segments.some((segment) => segment === '.' || segment === '..')) {
+				throw new Error('Google resource paths cannot contain dot segments');
+			}
+			return segments
+				.map((segment) => {
+					const encoded = encodeURIComponent(segment);
+					return reserved
+						? encoded.replace(/%3A/g, ':').replace(/%40/g, '@')
+						: encoded;
+				})
+				.join('/');
+		},
+	);
+}
+
+export async function execute<Id extends OperationId>(
+	id: Id,
+	ctx: RequestContext,
+	input: GooglePlayEndpointInputs[Id],
+): Promise<GooglePlayEndpointOutputs[Id]> {
+	const op = discovery.operations[id];
+	const schemas = schemasFor(id);
+	const parsed = schemas.input.safeParse(input ?? {});
+	if (!parsed.success)
+		throw new Error(`Invalid input for Google operation ${id}`);
+	// Every generated operation input is an object.
+	const args = parsed.data as Record<string, unknown>;
+	const query = Object.fromEntries(
+		Object.entries(op.params)
+			.filter(([, location]) => location === 'query')
+			.map(([name]) => [name, args[name]]),
+	);
+	const headers = Object.fromEntries(
+		Object.entries(op.params)
+			.filter(
+				([name, location]) => location === 'header' && args[name] !== undefined,
+			)
+			.map(([name]) => [name, args[name]]),
+	);
+	let base = op.base;
+	let path = op.path;
+	let body = op.input.properties?.body ? (args.body ?? {}) : undefined;
+	let mediaType = body === undefined ? undefined : 'application/json';
+	if (op.upload) {
+		const file = fileSchema.parse(args.file);
+		const bytes = Buffer.from(file.base64, 'base64');
+		const mime = file.contentType ?? 'application/octet-stream';
+		base = op.upload.base;
+		path = op.upload.path;
+		query.uploadType = args.body === undefined ? 'media' : 'multipart';
+		if (args.body === undefined) {
+			body = new Blob([bytes], { type: mime });
+			mediaType = mime;
+		} else {
+			const boundary = `corsair-${crypto.randomUUID()}`;
+			mediaType = `multipart/related; boundary=${boundary}`;
+			body = new Blob(
+				[
+					`--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(args.body)}\r\n`,
+					`--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`,
+					bytes,
+					`\r\n--${boundary}--\r\n`,
+				],
+				{ type: mediaType },
+			);
+		}
+	}
+	if (op.downloadAlt) query.alt = 'media';
+	const response = await sendRequest(base, ctx, {
+		method: op.method,
+		url: expand(path, args),
+		query,
+		headers,
+		body,
+		mediaType,
+		responseType: op.download ? 'binary' : undefined,
+	});
+	const payload = op.download
+		? (() => {
+				const file = binarySchema.parse(response);
+				return {
+					base64: Buffer.from(file.bytes).toString('base64'),
+					contentType: file.contentType,
+				};
+			})()
+		: op.empty && response === undefined
+			? {}
+			: response;
+	const result = schemas.output.safeParse(payload);
+	if (!result.success)
+		throw new Error(`Invalid response for Google operation ${id}`);
+	// The same Discovery shapes generate the runtime schema and the indexed TypeScript type.
+	return result.data as GooglePlayEndpointOutputs[Id];
+}
+
+export function createEndpoint<Id extends OperationId>(
+	id: Id,
+): CorsairEndpoint<
+	import('../index').GooglePlayContext,
+	GooglePlayEndpointInputs[Id],
+	GooglePlayEndpointOutputs[Id]
+> {
+	return (ctx, input) => execute(id, ctx, input);
+}
