@@ -285,7 +285,8 @@ export const subgraph: HydraDbEndpoints['contextSubgraph'] = (ctx, input) =>
 		({ id, ...query }) => ({
 			method: 'GET',
 			path: '/context/subgraph',
-			query: toSubgraphQuery(query),
+			// id is a required query parameter on this route.
+			query: { id, ...toSubgraphQuery(query) },
 		}),
 		{
 			log: ({ id, database }, result) => ({
