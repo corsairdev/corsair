@@ -48,6 +48,17 @@ import {
 } from './databases';
 import { create as createFeedback } from './feedback';
 import { search } from './query';
+import {
+	disableSigningSecret,
+	getDelivery,
+	get as getWebhook,
+	listDeliveries,
+	register,
+	remove as removeWebhook,
+	retryDelivery,
+	setSigningSecret,
+	test,
+} from './webhooks';
 
 export const Byog = {
 	queryManaged,
@@ -107,6 +118,18 @@ export const Context = {
 
 export const Query = {
 	search,
+};
+
+export const Webhooks = {
+	register,
+	get: getWebhook,
+	delete: removeWebhook,
+	listDeliveries,
+	getDelivery,
+	retryDelivery,
+	setSigningSecret,
+	disableSigningSecret,
+	test,
 };
 
 export * from './types';

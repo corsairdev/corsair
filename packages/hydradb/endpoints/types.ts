@@ -2390,6 +2390,265 @@ export type FeedbackCreateResponse = z.infer<
 	typeof FeedbackCreateResponseSchema
 >;
 
+// ── webhooks ──────────────────────────────────────────────────────────────
+
+// One webhook per organization: register, get and remove address
+// /webhooks/indexing itself, with no ID segment. Delivery IDs are the only
+// path parameters in the group.
+export const HYDRADB_MIN_SIGNING_SECRET_LENGTH = 16;
+
+const WebhooksNoInputSchema = z.object({});
+
+const WebhooksGetInputSchema = WebhooksNoInputSchema;
+
+export type WebhooksGetInput = z.input<typeof WebhooksGetInputSchema>;
+
+const WebhooksRemoveInputSchema = WebhooksNoInputSchema;
+
+export type WebhooksRemoveInput = z.input<typeof WebhooksRemoveInputSchema>;
+
+// Signing secrets are never logged or put in error messages; they exist only
+// in the request body and, once, in the response of register/setSigningSecret.
+const SigningSecretInputSchema = z
+	.string()
+	.min(HYDRADB_MIN_SIGNING_SECRET_LENGTH)
+	.describe(
+		'Secret that signs deliveries: `X-HydraDB-Signature: sha256=<hex>` is the HMAC-SHA256 of the raw body keyed by it. At least 16 characters.',
+	);
+
+const WebhooksRegisterInputSchema = z
+	.object({
+		url: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('Endpoint URL to deliver webhook events to.'),
+		event_types: z
+			.array(z.string().min(1))
+			.optional()
+			.describe(
+				'Event types to subscribe to, for example `indexing.status_changed`.',
+			),
+		signing_secret: SigningSecretInputSchema.optional().describe(
+			'Omit it to keep any existing secret.',
+		),
+		generate_signing_secret: z
+			.boolean()
+			.optional()
+			.describe(
+				'Generate a signing secret in this request. It is returned once and cannot be retrieved later.',
+			),
+	})
+	.superRefine((input, ctx) => {
+		if (input.signing_secret && input.generate_signing_secret === true) {
+			ctx.addIssue({
+				code: 'custom',
+				message:
+					'Send `signing_secret` or `generate_signing_secret`, not both.',
+			});
+		}
+	});
+
+export type WebhooksRegisterInput = z.input<typeof WebhooksRegisterInputSchema>;
+
+const WebhooksRegisterResponseSchema = z
+	.object({
+		registered: z.boolean(),
+		message: z.string().nullish(),
+		url: z.string().nullish(),
+		event_types: z.array(z.string()).nullish(),
+		// Returned once, on registration: store it if you need it.
+		signing_secret: z.string().nullish(),
+		signing_secret_configured: z.boolean().nullish(),
+	})
+	.loose();
+
+export type WebhooksRegisterResponse = z.infer<
+	typeof WebhooksRegisterResponseSchema
+>;
+
+const WebhooksGetResponseSchema = z
+	.object({
+		registered: z.boolean(),
+		url: z.string().nullish(),
+		event_types: z.array(z.string()).nullish(),
+		signing_secret_configured: z.boolean().nullish(),
+	})
+	.loose();
+
+export type WebhooksGetResponse = z.infer<typeof WebhooksGetResponseSchema>;
+
+const WebhooksRemoveResponseSchema = z
+	.object({
+		deleted: z.boolean(),
+		message: z.string().nullish(),
+	})
+	.loose();
+
+export type WebhooksRemoveResponse = z.infer<
+	typeof WebhooksRemoveResponseSchema
+>;
+
+// The delivery states; separate from the indexing outcome.
+const WebhooksDeliveryStatusFilterSchema = z
+	.enum(['pending', 'sweeping', 'delivered', 'failed', 'permanently_failed'])
+	.optional()
+	.describe('Only return deliveries in this state.');
+
+export const HYDRADB_WEBHOOK_DELIVERIES_DEFAULT_LIMIT = 20;
+
+const WebhooksListDeliveriesInputSchema = z.object({
+	limit: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.optional()
+		.describe(
+			`Maximum deliveries to return, from 1 to 100. Default ${HYDRADB_WEBHOOK_DELIVERIES_DEFAULT_LIMIT}.`,
+		),
+	cursor: z
+		.string()
+		.optional()
+		.describe(
+			'The `next_cursor` from the previous page, passed back unchanged.',
+		),
+	status: WebhooksDeliveryStatusFilterSchema,
+});
+
+export type WebhooksListDeliveriesInput = z.input<
+	typeof WebhooksListDeliveriesInputSchema
+>;
+
+// Delivery record. Internal ids (`tenant_id`, deprecated `sub_tenant_id`) are
+// not modeled; `.loose()` still passes them through.
+const WebhooksDeliveryItemSchema = z
+	.object({
+		delivery_id: z.string(),
+		status: z.string().nullish(),
+		event_type: z.string().nullish(),
+		event_at: z.string().nullish(),
+		indexing_status: z
+			.string()
+			.nullish()
+			.describe(
+				'Indexing outcome: `completed` or `success` for success, `errored` for failure. Separate from the delivery status.',
+			),
+		attempts: z.number().int().nullish(),
+		doc_id: z.string().nullish(),
+		database: z.string().nullish(),
+		collection: z.string().nullish(),
+		webhook_url: z.string().nullish(),
+		error_code: z.string().nullish(),
+		error_message: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	})
+	.loose();
+
+const WebhooksListDeliveriesResponseSchema = z
+	.object({
+		deliveries: z.array(WebhooksDeliveryItemSchema),
+		count: z.number().int().nullish(),
+		next_cursor: z
+			.string()
+			.nullish()
+			.describe('Cursor for the next page, or null on the last page.'),
+	})
+	.loose();
+
+export type WebhooksListDeliveriesResponse = z.infer<
+	typeof WebhooksListDeliveriesResponseSchema
+>;
+
+const DeliveryIdInputSchema = z.object({
+	delivery_id: z
+		.string()
+		.min(1)
+		.describe('Delivery ID, from webhooks.listDeliveries.'),
+});
+
+const WebhooksGetDeliveryInputSchema = DeliveryIdInputSchema;
+
+export type WebhooksGetDeliveryInput = z.input<
+	typeof WebhooksGetDeliveryInputSchema
+>;
+
+// The envelope data is the delivery record itself.
+const WebhooksGetDeliveryResponseSchema = WebhooksDeliveryItemSchema;
+
+export type WebhooksGetDeliveryResponse = z.infer<
+	typeof WebhooksGetDeliveryResponseSchema
+>;
+
+const WebhooksRetryDeliveryInputSchema = DeliveryIdInputSchema;
+
+export type WebhooksRetryDeliveryInput = z.input<
+	typeof WebhooksRetryDeliveryInputSchema
+>;
+
+const WebhooksRetryDeliveryResponseSchema = z
+	.object({
+		delivery_id: z.string(),
+		queued: z.boolean().nullish(),
+		message: z.string().nullish(),
+	})
+	.loose();
+
+export type WebhooksRetryDeliveryResponse = z.infer<
+	typeof WebhooksRetryDeliveryResponseSchema
+>;
+
+const WebhooksSetSigningSecretInputSchema = z.object({
+	signing_secret: SigningSecretInputSchema.optional().describe(
+		'Omit it, or send null, to have a secret generated for you.',
+	),
+});
+
+export type WebhooksSetSigningSecretInput = z.input<
+	typeof WebhooksSetSigningSecretInputSchema
+>;
+
+const WebhooksSetSigningSecretResponseSchema = z
+	.object({
+		signing_secret: z.string(),
+		generated: z.boolean().nullish(),
+		message: z.string().nullish(),
+	})
+	.loose();
+
+export type WebhooksSetSigningSecretResponse = z.infer<
+	typeof WebhooksSetSigningSecretResponseSchema
+>;
+
+const WebhooksDisableSigningSecretInputSchema = WebhooksNoInputSchema;
+
+export type WebhooksDisableSigningSecretInput = z.input<
+	typeof WebhooksDisableSigningSecretInputSchema
+>;
+
+// The disable route answers the same body as a registration.
+const WebhooksDisableSigningSecretResponseSchema =
+	WebhooksRegisterResponseSchema;
+
+export type WebhooksDisableSigningSecretResponse = z.infer<
+	typeof WebhooksDisableSigningSecretResponseSchema
+>;
+
+const WebhooksTestInputSchema = WebhooksNoInputSchema;
+
+export type WebhooksTestInput = z.input<typeof WebhooksTestInputSchema>;
+
+const WebhooksTestResponseSchema = z
+	.object({
+		delivered: z.boolean(),
+		status_code: z.number().int().nullish(),
+		message: z.string().nullish(),
+	})
+	.loose();
+
+export type WebhooksTestResponse = z.infer<typeof WebhooksTestResponseSchema>;
+
 // ── Registry ──────────────────────────────────────────────────────────────
 
 export type HydraDbEndpointInputs = {
@@ -2435,6 +2694,15 @@ export type HydraDbEndpointInputs = {
 	connectorsRemoveResource: ConnectorsRemoveResourceInput;
 	connectorsUpdateResource: ConnectorsUpdateResourceInput;
 	feedbackCreate: FeedbackCreateInput;
+	webhooksRegister: WebhooksRegisterInput;
+	webhooksGet: WebhooksGetInput;
+	webhooksRemove: WebhooksRemoveInput;
+	webhooksListDeliveries: WebhooksListDeliveriesInput;
+	webhooksGetDelivery: WebhooksGetDeliveryInput;
+	webhooksRetryDelivery: WebhooksRetryDeliveryInput;
+	webhooksSetSigningSecret: WebhooksSetSigningSecretInput;
+	webhooksDisableSigningSecret: WebhooksDisableSigningSecretInput;
+	webhooksTest: WebhooksTestInput;
 };
 
 export type HydraDbEndpointOutputs = {
@@ -2480,6 +2748,15 @@ export type HydraDbEndpointOutputs = {
 	connectorsRemoveResource: ConnectorsRemoveResourceResponse;
 	connectorsUpdateResource: ConnectorsUpdateResourceResponse;
 	feedbackCreate: FeedbackCreateResponse;
+	webhooksRegister: WebhooksRegisterResponse;
+	webhooksGet: WebhooksGetResponse;
+	webhooksRemove: WebhooksRemoveResponse;
+	webhooksListDeliveries: WebhooksListDeliveriesResponse;
+	webhooksGetDelivery: WebhooksGetDeliveryResponse;
+	webhooksRetryDelivery: WebhooksRetryDeliveryResponse;
+	webhooksSetSigningSecret: WebhooksSetSigningSecretResponse;
+	webhooksDisableSigningSecret: WebhooksDisableSigningSecretResponse;
+	webhooksTest: WebhooksTestResponse;
 };
 
 export const HydraDbEndpointInputSchemas = {
@@ -2525,6 +2802,15 @@ export const HydraDbEndpointInputSchemas = {
 	connectorsRemoveResource: ConnectorsRemoveResourceInputSchema,
 	connectorsUpdateResource: ConnectorsUpdateResourceInputSchema,
 	feedbackCreate: FeedbackCreateInputSchema,
+	webhooksRegister: WebhooksRegisterInputSchema,
+	webhooksGet: WebhooksGetInputSchema,
+	webhooksRemove: WebhooksRemoveInputSchema,
+	webhooksListDeliveries: WebhooksListDeliveriesInputSchema,
+	webhooksGetDelivery: WebhooksGetDeliveryInputSchema,
+	webhooksRetryDelivery: WebhooksRetryDeliveryInputSchema,
+	webhooksSetSigningSecret: WebhooksSetSigningSecretInputSchema,
+	webhooksDisableSigningSecret: WebhooksDisableSigningSecretInputSchema,
+	webhooksTest: WebhooksTestInputSchema,
 } as const;
 
 export const HydraDbEndpointOutputSchemas = {
@@ -2570,4 +2856,13 @@ export const HydraDbEndpointOutputSchemas = {
 	connectorsRemoveResource: ConnectorsRemoveResourceResponseSchema,
 	connectorsUpdateResource: ConnectorsUpdateResourceResponseSchema,
 	feedbackCreate: FeedbackCreateResponseSchema,
+	webhooksRegister: WebhooksRegisterResponseSchema,
+	webhooksGet: WebhooksGetResponseSchema,
+	webhooksRemove: WebhooksRemoveResponseSchema,
+	webhooksListDeliveries: WebhooksListDeliveriesResponseSchema,
+	webhooksGetDelivery: WebhooksGetDeliveryResponseSchema,
+	webhooksRetryDelivery: WebhooksRetryDeliveryResponseSchema,
+	webhooksSetSigningSecret: WebhooksSetSigningSecretResponseSchema,
+	webhooksDisableSigningSecret: WebhooksDisableSigningSecretResponseSchema,
+	webhooksTest: WebhooksTestResponseSchema,
 } as const;

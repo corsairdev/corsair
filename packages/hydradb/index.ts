@@ -18,6 +18,7 @@ import {
 	Databases,
 	Feedback,
 	Query,
+	Webhooks,
 } from './endpoints';
 import type {
 	HydraDbEndpointInputs,
@@ -98,6 +99,15 @@ export type HydraDbEndpoints = {
 	connectorsRemoveResource: HydraDbEndpoint<'connectorsRemoveResource'>;
 	connectorsUpdateResource: HydraDbEndpoint<'connectorsUpdateResource'>;
 	feedbackCreate: HydraDbEndpoint<'feedbackCreate'>;
+	webhooksRegister: HydraDbEndpoint<'webhooksRegister'>;
+	webhooksGet: HydraDbEndpoint<'webhooksGet'>;
+	webhooksRemove: HydraDbEndpoint<'webhooksRemove'>;
+	webhooksListDeliveries: HydraDbEndpoint<'webhooksListDeliveries'>;
+	webhooksGetDelivery: HydraDbEndpoint<'webhooksGetDelivery'>;
+	webhooksRetryDelivery: HydraDbEndpoint<'webhooksRetryDelivery'>;
+	webhooksSetSigningSecret: HydraDbEndpoint<'webhooksSetSigningSecret'>;
+	webhooksDisableSigningSecret: HydraDbEndpoint<'webhooksDisableSigningSecret'>;
+	webhooksTest: HydraDbEndpoint<'webhooksTest'>;
 };
 
 const hydraDbEndpointsNested = {
@@ -154,6 +164,17 @@ const hydraDbEndpointsNested = {
 	},
 	feedback: {
 		create: Feedback.create,
+	},
+	webhooks: {
+		register: Webhooks.register,
+		get: Webhooks.get,
+		delete: Webhooks.delete,
+		listDeliveries: Webhooks.listDeliveries,
+		getDelivery: Webhooks.getDelivery,
+		retryDelivery: Webhooks.retryDelivery,
+		setSigningSecret: Webhooks.setSigningSecret,
+		disableSigningSecret: Webhooks.disableSigningSecret,
+		test: Webhooks.test,
 	},
 } as const;
 
@@ -325,6 +346,42 @@ export const hydraDbEndpointSchemas = {
 	'feedback.create': {
 		input: HydraDbEndpointInputSchemas.feedbackCreate,
 		output: HydraDbEndpointOutputSchemas.feedbackCreate,
+	},
+	'webhooks.register': {
+		input: HydraDbEndpointInputSchemas.webhooksRegister,
+		output: HydraDbEndpointOutputSchemas.webhooksRegister,
+	},
+	'webhooks.get': {
+		input: HydraDbEndpointInputSchemas.webhooksGet,
+		output: HydraDbEndpointOutputSchemas.webhooksGet,
+	},
+	'webhooks.delete': {
+		input: HydraDbEndpointInputSchemas.webhooksRemove,
+		output: HydraDbEndpointOutputSchemas.webhooksRemove,
+	},
+	'webhooks.listDeliveries': {
+		input: HydraDbEndpointInputSchemas.webhooksListDeliveries,
+		output: HydraDbEndpointOutputSchemas.webhooksListDeliveries,
+	},
+	'webhooks.getDelivery': {
+		input: HydraDbEndpointInputSchemas.webhooksGetDelivery,
+		output: HydraDbEndpointOutputSchemas.webhooksGetDelivery,
+	},
+	'webhooks.retryDelivery': {
+		input: HydraDbEndpointInputSchemas.webhooksRetryDelivery,
+		output: HydraDbEndpointOutputSchemas.webhooksRetryDelivery,
+	},
+	'webhooks.setSigningSecret': {
+		input: HydraDbEndpointInputSchemas.webhooksSetSigningSecret,
+		output: HydraDbEndpointOutputSchemas.webhooksSetSigningSecret,
+	},
+	'webhooks.disableSigningSecret': {
+		input: HydraDbEndpointInputSchemas.webhooksDisableSigningSecret,
+		output: HydraDbEndpointOutputSchemas.webhooksDisableSigningSecret,
+	},
+	'webhooks.test': {
+		input: HydraDbEndpointInputSchemas.webhooksTest,
+		output: HydraDbEndpointOutputSchemas.webhooksTest,
 	},
 } as const satisfies RequiredPluginEndpointSchemas<
 	typeof hydraDbEndpointsNested
@@ -540,6 +597,50 @@ const hydraDbEndpointMeta = {
 		description:
 			'Record a rating, comment or ground-truth answer for a query, linked by its request_id',
 	},
+	'webhooks.register': {
+		riskLevel: 'write',
+		description:
+			'Register the organization webhook URL, its event types and an optional signing secret; one webhook per organization, and a generated secret is returned once',
+	},
+	'webhooks.get': {
+		riskLevel: 'read',
+		description:
+			'Return the registered webhook, its event types and whether a signing secret is configured',
+	},
+	'webhooks.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete the registered webhook and stop its event deliveries',
+	},
+	'webhooks.listDeliveries': {
+		riskLevel: 'read',
+		description:
+			'List recent webhook delivery attempts with their status and error details, paged by cursor and filterable by delivery status',
+	},
+	'webhooks.getDelivery': {
+		riskLevel: 'read',
+		description:
+			'Return one webhook delivery attempt with its status, attempt count and error details',
+	},
+	'webhooks.retryDelivery': {
+		riskLevel: 'write',
+		description: 'Re-queue a failed or permanently failed webhook delivery',
+	},
+	'webhooks.setSigningSecret': {
+		riskLevel: 'write',
+		description:
+			'Set the webhook signing secret, or have one generated; the secret comes back once and is never logged',
+	},
+	'webhooks.disableSigningSecret': {
+		riskLevel: 'write',
+		description:
+			'Remove the signing secret and disable webhook payload signing',
+	},
+	'webhooks.test': {
+		riskLevel: 'write',
+		description:
+			'Send a test webhook delivery to the registered URL and report whether it was accepted',
+	},
 } as const satisfies RequiredPluginEndpointMeta<typeof hydraDbEndpointsNested>;
 
 export type BaseHydraDbPlugin<T extends HydraDbPluginOptions> = CorsairPlugin<
@@ -674,5 +775,23 @@ export type {
 	PauseResumeResponse,
 	QuerySearchInput,
 	QuerySearchResponse,
+	WebhooksDisableSigningSecretInput,
+	WebhooksDisableSigningSecretResponse,
+	WebhooksGetDeliveryInput,
+	WebhooksGetDeliveryResponse,
+	WebhooksGetInput,
+	WebhooksGetResponse,
+	WebhooksListDeliveriesInput,
+	WebhooksListDeliveriesResponse,
+	WebhooksRegisterInput,
+	WebhooksRegisterResponse,
+	WebhooksRemoveInput,
+	WebhooksRemoveResponse,
+	WebhooksRetryDeliveryInput,
+	WebhooksRetryDeliveryResponse,
+	WebhooksSetSigningSecretInput,
+	WebhooksSetSigningSecretResponse,
+	WebhooksTestInput,
+	WebhooksTestResponse,
 } from './endpoints/types';
 export { HydraDbApiError } from './errors';
