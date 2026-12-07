@@ -29,6 +29,8 @@ const REGION_DOMAIN: Record<ZohoBooksRegion, string> = {
 	sa: 'sa',
 	ae: 'ae',
 	cn: 'com.cn',
+	uk: 'uk',
+	sg: 'sg',
 };
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoBooksRegion, string> = {
@@ -41,6 +43,8 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoBooksRegion, string> = {
 	sa: 'accounts.zoho.sa',
 	ae: 'accounts.zoho.ae',
 	cn: 'accounts.zoho.com.cn',
+	uk: 'accounts.zoho.uk',
+	sg: 'accounts.zoho.sg',
 };
 
 export const MAX_BINARY_RESPONSE_BYTES = 10 * 1024 * 1024;
@@ -61,6 +65,65 @@ const RATE_LIMIT_CONFIG: RateLimitConfig = {
 	backoffMultiplier: 1,
 	headerNames: { retryAfter: 'retry-after' },
 };
+
+/**
+ * The data center named by an `api_domain` from a Zoho token response:
+ * https://www.zohoapis.<tld> or https://api.zoho.<tld> (also api.zohocloud.ca
+ * for Canada). Only those https hosts of a known data center count; anything
+ * else is undefined. The host itself is never called: calls go to that data
+ * center's www.zohoapis.<tld>.
+ */
+export function zohoBooksRegionFromApiDomain(
+	apiDomain: string,
+): ZohoBooksRegion | undefined {
+	let host: string;
+	try {
+		const trimmed = apiDomain.trim();
+		const url = new URL(
+			trimmed.includes('://') ? trimmed : `https://${trimmed}`,
+		);
+		if (url.protocol !== 'https:') return undefined;
+		host = url.hostname.toLowerCase();
+	} catch {
+		return undefined;
+	}
+	const regions = Object.keys(REGION_DOMAIN) as ZohoBooksRegion[];
+	return regions.find((region) => {
+		const tld = REGION_DOMAIN[region];
+		return (
+			host === `www.zohoapis.${tld}` ||
+			host === `zohoapis.${tld}` ||
+			host === `api.zoho.${tld}` ||
+			// Canada's api host is on zohocloud.ca; api.zoho.ca stays accepted too.
+			(region === 'ca' && host === 'api.zohocloud.ca')
+		);
+	});
+}
+
+/** Reads the account's stored `api_domain`; optional so test contexts can leave it out. */
+export type ZohoBooksApiDomainKeys = {
+	get_api_domain?: () => Promise<string | null | undefined>;
+};
+
+/**
+ * The data center for a call: the one named by the `api_domain` stored with
+ * the account (the token's own data center), else the `region` option, else
+ * US. A stored value that is blank or not a Zoho API host is ignored; a read
+ * that fails throws.
+ */
+export async function resolveZohoBooksRegion(ctx: {
+	options: { region?: ZohoBooksRegion };
+	keys?: ZohoBooksApiDomainKeys;
+}): Promise<ZohoBooksRegion | undefined> {
+	// A read that fails throws: falling back would send this call to another
+	// data center than a read that worked elsewhere in the same operation.
+	const stored = await ctx.keys?.get_api_domain?.();
+	const fromStored =
+		typeof stored === 'string'
+			? zohoBooksRegionFromApiDomain(stored)
+			: undefined;
+	return fromStored ?? ctx.options.region;
+}
 
 export function zohoBooksApiBase(region: ZohoBooksRegion = 'us'): string {
 	return `https://www.zohoapis.${REGION_DOMAIN[region]}/books/v3`;

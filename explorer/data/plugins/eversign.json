@@ -1,0 +1,2724 @@
+{
+  "id": "eversign",
+  "displayName": "Eversign (Xodo Sign)",
+  "description": "Xodo Sign (formerly Eversign) e-signature documents and templates, embedded signing links, reminders, signer reassignment, PDF downloads, audit logs, file uploads, bulk sending and custom requester emails, with signed document webhooks.",
+  "npmPackageName": "@corsair-dev/eversign",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 29,
+    "webhooks": 13,
+    "db": 2
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "eversign.api.bulkJobs.create",
+      "shortPath": "bulkJobs.create",
+      "description": "Create and send up to 250 documents from a template; each counts against the API quota and may bill overages.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "templateHash",
+            "optional": false,
+            "type": "string",
+            "description": "The template hash."
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "any[]",
+            "description": "The validated rows exactly as bulkSending.validateCsv returned them (max 250 documents)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "eversign.api.bulkJobs.get",
+      "shortPath": "bulkJobs.get",
+      "description": "Get a bulk job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "bulkJobId",
+            "optional": false,
+            "type": "number | string",
+            "description": "Bulk job id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entry_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "template_hash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "business_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "document_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.bulkJobs.getStatus",
+      "shortPath": "bulkJobs.getStatus",
+      "description": "A bulk job's counts of completed, cancelled and in-progress documents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "bulkJobId",
+            "optional": false,
+            "type": "number | string",
+            "description": "Bulk job id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bulk_job_created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_documents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cancelled_documents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "in_progress_documents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "document_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "origin_template",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "bulk_job_owner",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.bulkJobs.list",
+      "shortPath": "bulkJobs.list",
+      "description": "List bulk jobs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ limit?: number | string | null, offset?: number | string | null, count?: number | string | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ entry_id?: number | string | null, template_hash?: string | null, business_id?: number | string | null, user_id?: number | string | null, document_count?: number | string | null, created_at?: string | null, status?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.bulkJobs.listDocuments",
+      "shortPath": "bulkJobs.listDocuments",
+      "description": "List a bulk job's documents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "bulkJobId",
+            "optional": false,
+            "type": "number | string",
+            "description": "Bulk job id."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ limit?: number | string | null, offset?: number | string | null, count?: number | string | null, total?: number | string | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.bulkSending.getBlankCsv",
+      "shortPath": "bulkSending.getBlankCsv",
+      "description": "A template's blank bulk-sending CSV (headers to fill).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "templateHash",
+            "optional": false,
+            "type": "string",
+            "description": "The template hash."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "csv",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.bulkSending.validateCsv",
+      "shortPath": "bulkSending.validateCsv",
+      "description": "Check a filled bulk-sending CSV; returns the rows for bulkJobs.create or the problems.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "templateHash",
+            "optional": false,
+            "type": "string",
+            "description": "The template hash."
+          },
+          {
+            "key": "csv",
+            "optional": false,
+            "type": "string",
+            "description": "The CSV text, with the headers bulkSending.getBlankCsv gave."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any[] | Record<string, any>"
+      }
+    },
+    {
+      "path": "eversign.api.businessEmails.create",
+      "shortPath": "businessEmails.create",
+      "description": "Add a custom requester email address (unverified until confirmed).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "emailAddress",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "business",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emailAddress",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.businessEmails.delete",
+      "shortPath": "businessEmails.delete",
+      "description": "Remove a business email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "hash",
+            "optional": false,
+            "type": "string",
+            "description": "The business email hash."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.businessEmails.get",
+      "shortPath": "businessEmails.get",
+      "description": "Get a business email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "hash",
+            "optional": false,
+            "type": "string",
+            "description": "The business email hash."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "business",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emailAddress",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.businessEmails.list",
+      "shortPath": "businessEmails.list",
+      "description": "List business emails (custom requester addresses) and whether they are verified.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "itemsPerPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "emailAddress",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "unverified | verified"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ hash: string, business?: string | null, emailAddress?: string | null, scope?: string | null, status?: string | null, createdAt?: string | null, createdBy?: string | null }[]"
+      }
+    },
+    {
+      "path": "eversign.api.businessEmails.sendVerification",
+      "shortPath": "businessEmails.sendVerification",
+      "description": "Email a verification code to a business email address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "hash",
+            "optional": false,
+            "type": "string",
+            "description": "The business email hash."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "business",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emailAddress",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.businessEmails.verify",
+      "shortPath": "businessEmails.verify",
+      "description": "Submit the verification code from that email.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "hash",
+            "optional": false,
+            "type": "string",
+            "description": "The business email hash."
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "The code from the verification email."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.businesses.list",
+      "shortPath": "businesses.list",
+      "description": "List the businesses on the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ business_id?: number | string | null, business_status?: number | string | null, business_identifier?: string | null, business_name?: string | null, creation_time_stamp?: number | string | null, is_primary?: number | boolean | string | null }[]"
+      }
+    },
+    {
+      "path": "eversign.api.documents.auditLog",
+      "shortPath": "documents.auditLog",
+      "description": "A document's audit log, oldest event first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "documentHash",
+            "optional": false,
+            "type": "string",
+            "description": "The document or template hash (its id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ entry_id?: number | string | null, event_type?: string | null, event_assoc_signer?: number | string | null, event_assoc_signer_name?: string | null, event_assoc_signer_email?: string | null, event_assoc_signer_additional_data?: any, time_stamp?: number | string | null, document_checksum?: string | null, combined_checksum?: string | null, client_ip?: string | null, signer_ip?: string | null, merged_document_file_checksum?: string | null }[]"
+      }
+    },
+    {
+      "path": "eversign.api.documents.cancel",
+      "shortPath": "documents.cancel",
+      "description": "Cancel a pending document; signers can no longer sign it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "documentHash",
+            "optional": false,
+            "type": "string",
+            "description": "The document or template hash (its id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Create a document and send it to its signers by email (unless isDraft, or embeddedSigningEnabled without deliverEmail). Sandbox mode makes it a non-binding test; production documents count against the plan quota.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "sandbox",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sandbox mode: not legally binding, title marked as a test. Default: the sandbox option."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Message shown to all signers."
+          },
+          {
+            "key": "customRequesterName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customRequesterEmail",
+            "optional": true,
+            "type": "string",
+            "description": "Sender address; must be verified (see businessEmails)."
+          },
+          {
+            "key": "redirect",
+            "optional": true,
+            "type": "string",
+            "description": "URL after signing."
+          },
+          {
+            "key": "redirectDecline",
+            "optional": true,
+            "type": "string",
+            "description": "URL after declining."
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string",
+            "description": "Your own reference."
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number",
+            "description": "Expiry as a Unix timestamp. Default: the business setting."
+          },
+          {
+            "key": "embeddedSigningEnabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sign inside your page (iframe) via each signer embedded_signing_url; signers are not emailed unless deliverEmail."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Your key-value data, returned with the document."
+          },
+          {
+            "key": "isDraft",
+            "optional": true,
+            "type": "boolean",
+            "description": "Save as a draft; nothing is sent."
+          },
+          {
+            "key": "useSignerOrder",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "reminders",
+            "optional": true,
+            "type": "boolean",
+            "description": "Automatic reminders."
+          },
+          {
+            "key": "requireAllSigners",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "flexibleSigning",
+            "optional": true,
+            "type": "boolean",
+            "description": "No fields: signers place their own."
+          },
+          {
+            "key": "useHiddenTags",
+            "optional": true,
+            "type": "boolean",
+            "description": "Read hidden tags in the file."
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ name: string, fileId?: string, fileUrl?: string, fileBase64?: string }[]"
+          },
+          {
+            "key": "signers",
+            "optional": false,
+            "type": "{ id: number, name: string, email: string, order?: number, pin?: string, smsAuthentication?: boolean, phoneNumber?: string, message?: string, deliverEmail?: boolean, language?: string }[]"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ name: string, email: string, language?: string }[]",
+            "description": "CCs."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ type: signature | initials | date_signed | note | text | checkbox | radio | dropdown | attachment, x: number, y: number, width?: number, height?: number, page: number, signer?: number | OWNER, name?: string, identifier: string, required?: boolean, readonly?: boolean, merge?: boolean, validationType?: email_address | letters_only | numbers_only, textStyle?: string, textFont?: string, textSize?: number, textColor?: string, value?: string | number, options?: string[], group?: number }[][]",
+            "description": "One list of fields per file, in file order. Left out, a signature page is added."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_requester_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_draft",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_template",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_completed",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_trashed",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_cancelled",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_expired",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "embedded",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "in_person",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "embedded_signing_enabled",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "flexible_signing",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "permission",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "use_signer_order",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "reminders",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "require_all_signers",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "redirect",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "redirect_decline",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ name?: string | null, file_id?: string | null, pages?: number | string | null }[] | null"
+          },
+          {
+            "key": "signers",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | null, email?: string | null, role?: string | null, order?: number | string | null, pin?: string | null, signer_authentication_sms_enabled?: number | boolean | string | null, signer_authentication_phone_number?: string | null, message?: string | null, signed?: number | boolean | string | null, signed_timestamp?: number | string | null, required?: number | boolean | string | null, deliver_email?: number | boolean | string | null, language?: string | null, declined?: number | boolean | string | null, removed?: number | boolean | string | null, bounced?: number | boolean | string | null, sent?: number | boolean | string | null, viewed?: number | boolean | string | null, embedded_signing_url?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, role?: string | null, language?: string | null }[] | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, any>[][] | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "{ event?: string | null, signer?: number | string | null, timestamp?: number | string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.documents.delete",
+      "shortPath": "documents.delete",
+      "description": "Delete a document or template for good. Cancel a pending one and trash a completed or draft one first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "documentHash",
+            "optional": false,
+            "type": "string",
+            "description": "The document or template hash (its id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.documents.downloadFinal",
+      "shortPath": "documents.downloadFinal",
+      "description": "Download the signed PDF, optionally with the audit trail, or only its URL. Fails until the document is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "documentHash",
+            "optional": false,
+            "type": "string",
+            "description": "The document or template hash (its id)."
+          },
+          {
+            "key": "auditTrail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Attach the audit trail to the PDF."
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "AT | number",
+            "description": "AT for the audit trail only, or a file number from 0."
+          },
+          {
+            "key": "urlOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return a link to the PDF instead of the file."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { url: string }"
+      }
+    },
+    {
+      "path": "eversign.api.documents.downloadOriginal",
+      "shortPath": "documents.downloadOriginal",
+      "description": "Download the original PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "documentHash",
+            "optional": false,
+            "type": "string",
+            "description": "The document or template hash (its id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string } | { url: string }"
+      }
+    },
+    {
+      "path": "eversign.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Get a document or template: status, signers (with embedded signing URLs), files, fields and log.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "documentHash",
+            "optional": false,
+            "type": "string",
+            "description": "The document or template hash (its id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_requester_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_draft",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_template",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_completed",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_trashed",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_cancelled",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_expired",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "embedded",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "in_person",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "embedded_signing_enabled",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "flexible_signing",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "permission",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "use_signer_order",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "reminders",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "require_all_signers",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "redirect",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "redirect_decline",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ name?: string | null, file_id?: string | null, pages?: number | string | null }[] | null"
+          },
+          {
+            "key": "signers",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | null, email?: string | null, role?: string | null, order?: number | string | null, pin?: string | null, signer_authentication_sms_enabled?: number | boolean | string | null, signer_authentication_phone_number?: string | null, message?: string | null, signed?: number | boolean | string | null, signed_timestamp?: number | string | null, required?: number | boolean | string | null, deliver_email?: number | boolean | string | null, language?: string | null, declined?: number | boolean | string | null, removed?: number | boolean | string | null, bounced?: number | boolean | string | null, sent?: number | boolean | string | null, viewed?: number | boolean | string | null, embedded_signing_url?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, role?: string | null, language?: string | null }[] | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, any>[][] | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "{ event?: string | null, signer?: number | string | null, timestamp?: number | string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "List documents by status: all, my_action_required, waiting_for_others, completed, drafts or cancelled.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "all | my_action_required | waiting_for_others | completed | drafts | cancelled",
+            "description": "Which documents. Defaults to \"all\"."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page (default and max 500)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ document_hash: string, requester_email?: string | null, custom_requester_name?: string | null, custom_requester_email?: string | null, is_draft?: number | boolean | string | null, is_template?: number | boolean | string | null, is_completed?: number | boolean | string | null, is_archived?: number | boolean | string | null, is_deleted?: number | boolean | string | null, is_trashed?: number | boolean | string | null, is_cancelled?: number | boolean | string | null, is_expired?: number | boolean | string | null, embedded?: number | boolean | string | null, in_person?: number | boolean | string | null, embedded_signing_enabled?: number | boolean | string | null, flexible_signing?: number | boolean | string | null, permission?: string | number | null, template_id?: string | null, title?: string | null, subject?: string | null, message?: string | null, use_signer_order?: number | boolean | string | null, reminders?: number | boolean | string | null, require_all_signers?: number | boolean | string | null, redirect?: string | null, redirect_decline?: string | null, client?: string | null, created?: number | string | null, completed?: number | string | null, expires?: number | string | null, files?: { name?: string | null, file_id?: string | null, pages?: number | string | null }[] | null, signers?: { id?: number | string | null, name?: string | null, email?: string | null, role?: string | null, order?: number | string | null, pin?: string | null, signer_authentication_sms_enabled?: number | boolean | string | null, signer_authentication_phone_number?: string | null, message?: string | null, signed?: number | boolean | string | null, signed_timestamp?: number | string | null, required?: number | boolean | string | null, deliver_email?: number | boolean | string | null, language?: string | null, declined?: number | boolean | string | null, removed?: number | boolean | string | null, bounced?: number | boolean | string | null, sent?: number | boolean | string | null, viewed?: number | boolean | string | null, embedded_signing_url?: string | null, status?: string | null }[] | null, recipients?: { name?: string | null, email?: string | null, role?: string | null, language?: string | null }[] | null, fields?: Record<string, any>[][] | null, log?: { event?: string | null, signer?: number | string | null, timestamp?: number | string | null }[] | null, meta?: Record<string, any> | any[] | null }[]"
+      }
+    },
+    {
+      "path": "eversign.api.documents.reassignSigner",
+      "shortPath": "documents.reassignSigner",
+      "description": "Replace a signer; the owner, the old and the new signer are emailed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "documentHash",
+            "optional": false,
+            "type": "string",
+            "description": "The document or template hash (its id)."
+          },
+          {
+            "key": "signerId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "newSignerName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "newSignerEmail",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.documents.sendReminder",
+      "shortPath": "documents.sendReminder",
+      "description": "Email a signer a reminder.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "documentHash",
+            "optional": false,
+            "type": "string",
+            "description": "The document or template hash (its id)."
+          },
+          {
+            "key": "signerId",
+            "optional": false,
+            "type": "number",
+            "description": "The signer to remind."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.documents.trash",
+      "shortPath": "documents.trash",
+      "description": "Move a document or template to the trash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "documentHash",
+            "optional": false,
+            "type": "string",
+            "description": "The document or template hash (its id)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.documents.useTemplate",
+      "shortPath": "documents.useTemplate",
+      "description": "Create a document from a template and send it to the signers given for its roles.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "sandbox",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sandbox mode: not legally binding, title marked as a test. Default: the sandbox option."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Message shown to all signers."
+          },
+          {
+            "key": "customRequesterName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customRequesterEmail",
+            "optional": true,
+            "type": "string",
+            "description": "Sender address; must be verified (see businessEmails)."
+          },
+          {
+            "key": "redirect",
+            "optional": true,
+            "type": "string",
+            "description": "URL after signing."
+          },
+          {
+            "key": "redirectDecline",
+            "optional": true,
+            "type": "string",
+            "description": "URL after declining."
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string",
+            "description": "Your own reference."
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number",
+            "description": "Expiry as a Unix timestamp. Default: the business setting."
+          },
+          {
+            "key": "embeddedSigningEnabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sign inside your page (iframe) via each signer embedded_signing_url; signers are not emailed unless deliverEmail."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Your key-value data, returned with the document."
+          },
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string",
+            "description": "The template hash."
+          },
+          {
+            "key": "signers",
+            "optional": false,
+            "type": "{ role: string, name?: string, email?: string, pin?: string, smsAuthentication?: boolean, phoneNumber?: string, message?: string, deliverEmail?: boolean, language?: string }[]",
+            "description": "One entry per signer role; every required role."
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ role: string, name: string, email: string, language?: string }[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ identifier: string, value: string | number }[]",
+            "description": "Values for the template merge fields, by identifier."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_requester_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_draft",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_template",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_completed",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_trashed",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_cancelled",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_expired",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "embedded",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "in_person",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "embedded_signing_enabled",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "flexible_signing",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "permission",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "use_signer_order",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "reminders",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "require_all_signers",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "redirect",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "redirect_decline",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ name?: string | null, file_id?: string | null, pages?: number | string | null }[] | null"
+          },
+          {
+            "key": "signers",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | null, email?: string | null, role?: string | null, order?: number | string | null, pin?: string | null, signer_authentication_sms_enabled?: number | boolean | string | null, signer_authentication_phone_number?: string | null, message?: string | null, signed?: number | boolean | string | null, signed_timestamp?: number | string | null, required?: number | boolean | string | null, deliver_email?: number | boolean | string | null, language?: string | null, declined?: number | boolean | string | null, removed?: number | boolean | string | null, bounced?: number | boolean | string | null, sent?: number | boolean | string | null, viewed?: number | boolean | string | null, embedded_signing_url?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, role?: string | null, language?: string | null }[] | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, any>[][] | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "{ event?: string | null, signer?: number | string | null, timestamp?: number | string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file; its file_id can be used in documents for 30 days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The PDF or office file: a public URL, or {base64, filename}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create a template with signer roles and fields.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "sandbox",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sandbox mode: not legally binding, title marked as a test. Default: the sandbox option."
+          },
+          {
+            "key": "isDraft",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "useSignerOrder",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "reminders",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "requireAllSigners",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ name: string, fileId?: string, fileUrl?: string, fileBase64?: string }[]"
+          },
+          {
+            "key": "signers",
+            "optional": true,
+            "type": "{ id: number, role: string, name?: string, email?: string, order?: number, pin?: string, message?: string, language?: string, required?: boolean }[]",
+            "description": "Signer roles. Without roles the template is an appendix."
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ role: string, name?: string, email?: string, language?: string, required?: boolean }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Your key-value data, returned with the document."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ type: signature | initials | date_signed | note | text | checkbox | radio | dropdown | attachment, x: number, y: number, width?: number, height?: number, page: number, signer?: number | OWNER, name?: string, identifier: string, required?: boolean, readonly?: boolean, merge?: boolean, validationType?: email_address | letters_only | numbers_only, textStyle?: string, textFont?: string, textSize?: number, textColor?: string, value?: string | number, options?: string[], group?: number }[][]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_requester_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_draft",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_template",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_completed",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_trashed",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_cancelled",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "is_expired",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "embedded",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "in_person",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "embedded_signing_enabled",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "flexible_signing",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "permission",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "use_signer_order",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "reminders",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "require_all_signers",
+            "optional": true,
+            "type": "number | boolean | string | null"
+          },
+          {
+            "key": "redirect",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "redirect_decline",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ name?: string | null, file_id?: string | null, pages?: number | string | null }[] | null"
+          },
+          {
+            "key": "signers",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | null, email?: string | null, role?: string | null, order?: number | string | null, pin?: string | null, signer_authentication_sms_enabled?: number | boolean | string | null, signer_authentication_phone_number?: string | null, message?: string | null, signed?: number | boolean | string | null, signed_timestamp?: number | string | null, required?: number | boolean | string | null, deliver_email?: number | boolean | string | null, language?: string | null, declined?: number | boolean | string | null, removed?: number | boolean | string | null, bounced?: number | boolean | string | null, sent?: number | boolean | string | null, viewed?: number | boolean | string | null, embedded_signing_url?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, role?: string | null, language?: string | null }[] | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, any>[][] | null"
+          },
+          {
+            "key": "log",
+            "optional": true,
+            "type": "{ event?: string | null, signer?: number | string | null, timestamp?: number | string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, any> | any[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "eversign.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List templates, archived templates or drafts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessId",
+            "optional": true,
+            "type": "number",
+            "description": "Business to act in. Default: the businessId option, else the primary business."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "templates | templates_archived | template_drafts",
+            "description": "Defaults to \"templates\"."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page (default and max 500)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ document_hash: string, requester_email?: string | null, custom_requester_name?: string | null, custom_requester_email?: string | null, is_draft?: number | boolean | string | null, is_template?: number | boolean | string | null, is_completed?: number | boolean | string | null, is_archived?: number | boolean | string | null, is_deleted?: number | boolean | string | null, is_trashed?: number | boolean | string | null, is_cancelled?: number | boolean | string | null, is_expired?: number | boolean | string | null, embedded?: number | boolean | string | null, in_person?: number | boolean | string | null, embedded_signing_enabled?: number | boolean | string | null, flexible_signing?: number | boolean | string | null, permission?: string | number | null, template_id?: string | null, title?: string | null, subject?: string | null, message?: string | null, use_signer_order?: number | boolean | string | null, reminders?: number | boolean | string | null, require_all_signers?: number | boolean | string | null, redirect?: string | null, redirect_decline?: string | null, client?: string | null, created?: number | string | null, completed?: number | string | null, expires?: number | string | null, files?: { name?: string | null, file_id?: string | null, pages?: number | string | null }[] | null, signers?: { id?: number | string | null, name?: string | null, email?: string | null, role?: string | null, order?: number | string | null, pin?: string | null, signer_authentication_sms_enabled?: number | boolean | string | null, signer_authentication_phone_number?: string | null, message?: string | null, signed?: number | boolean | string | null, signed_timestamp?: number | string | null, required?: number | boolean | string | null, deliver_email?: number | boolean | string | null, language?: string | null, declined?: number | boolean | string | null, removed?: number | boolean | string | null, bounced?: number | boolean | string | null, sent?: number | boolean | string | null, viewed?: number | boolean | string | null, embedded_signing_url?: string | null, status?: string | null }[] | null, recipients?: { name?: string | null, email?: string | null, role?: string | null, language?: string | null }[] | null, fields?: Record<string, any>[][] | null, log?: { event?: string | null, signer?: number | string | null, timestamp?: number | string | null }[] | null, meta?: Record<string, any> | any[] | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "eversign.webhooks.documents.cancelled",
+      "shortPath": "documents.cancelled",
+      "description": "A document was cancelled (after a revoke or a bounce). Event document_cancelled.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            cancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.completed",
+      "shortPath": "documents.completed",
+      "description": "Every required signer has signed. Event document_completed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.created",
+      "shortPath": "documents.created",
+      "description": "A document was created. Event document_created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.declined",
+      "shortPath": "documents.declined",
+      "description": "A signer declined a document. Event document_declined.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            declined: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.emailValidationWaived",
+      "shortPath": "documents.emailValidationWaived",
+      "description": "Email validation was turned off for a document (embedded or in-person signing). Event email_validation_waived.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            emailValidationWaived: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.expired",
+      "shortPath": "documents.expired",
+      "description": "A document expired before it was completed. Event document_expired.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            expired: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.forwarded",
+      "shortPath": "documents.forwarded",
+      "description": "A signer forwarded a document. Event document_forwarded.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            forwarded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.revoked",
+      "shortPath": "documents.revoked",
+      "description": "The owner cancelled a document. Event document_revoked.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            revoked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.sent",
+      "shortPath": "documents.sent",
+      "description": "A document was sent to a signer. Event document_sent.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            sent: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.signed",
+      "shortPath": "documents.signed",
+      "description": "A signer signed a document. Event document_signed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            signed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.documents.viewed",
+      "shortPath": "documents.viewed",
+      "description": "A signer viewed a document. Event document_viewed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        documents: {\n            viewed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.signers.bounced",
+      "shortPath": "signers.bounced",
+      "description": "A document could not be delivered to a signer. Event signer_bounced.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        signers: {\n            bounced: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "eversign.webhooks.signers.removed",
+      "shortPath": "signers.removed",
+      "description": "A signer was removed from a document. Event signer_removed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_hash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ related_document_hash?: string | null, related_user_id?: string | number | null, related_business_id?: string | number | null, related_app_id?: string | number | null } | null"
+          },
+          {
+            "key": "signer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, role?: string | null, order?: string | number | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ event_time: number | string, event_type: string, event_hash: string, document_hash?: string | null, business_id?: string | null, user_id?: string | null, app_id?: string | null, signer?: { id?: string | null, role?: string | null, order?: string | null } | null }",
+      "usageExample": "eversign({\n    webhookHooks: {\n        signers: {\n            removed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [
+    {
+      "path": "eversign.db.businesses.search",
+      "entityName": "businesses",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "identifier",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "isPrimary",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "active",
+          "type": "boolean",
+          "operators": ["equals"]
+        }
+      ]
+    },
+    {
+      "path": "eversign.db.documents.search",
+      "entityName": "documents",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "isTemplate",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "isDraft",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "isCompleted",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "isCancelled",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "isSandbox",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "signerCount",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "signedCount",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "created",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        }
+      ]
+    }
+  ]
+}

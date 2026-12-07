@@ -15,6 +15,7 @@ on:
       - '!packages/**/tests/**'
       - 'explorer/src/**'
       - 'scripts/build-explorer-catalog.ts'
+      - 'scripts/plugin-docs-urls.ts'
       - 'scripts/catalog-bot.mjs'
       - '.github/workflows/catalog-bot.yml'
   workflow_dispatch:
@@ -66,11 +67,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts --filter . --filter "./packages/**" --filter "./adapters/**"
 
-      # The build imports every plugin into one process. Node's default 4 GB
-      # heap ran out at about 620 plugins and 8 GB at about 840. The runner has 16 GB.
+      # The build imports the plugins in chunks, one child process at a time, and
+      # each chunk has this limit. The runner has 16 GB.
       - name: Rebuild the catalog
         env:
-          NODE_OPTIONS: --max-old-space-size=12288
+          NODE_OPTIONS: --max-old-space-size=8192
         run: node scripts/catalog-bot.mjs build --out "$RUNNER_TEMP/catalog-plan.json"
 
       # So a run keeps the icons a previous one found or a person replaced.

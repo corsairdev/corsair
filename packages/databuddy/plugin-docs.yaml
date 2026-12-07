@@ -1,0 +1,290 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub, and one call example per
+# operation. Written by kits/plugin-gen/databuddy/gen_docs_yaml.py; docs-examples.test.ts
+# parses every example with its input schema.
+displayName: "Databuddy"
+domain: "databuddy.cc"
+description: "Cookieless product analytics on Databuddy: analytics reports and read-only SQL, custom events and identities, session replays, websites, feature flags and target groups, funnels, goals, annotations, short links, uptime monitors, alarms, status pages and incidents, and visitor-data export and deletion (133 operations)."
+recommendedAuth: "api_key"
+overviewNote: |
+  Create an organization API key in Databuddy under Organization settings > API keys and pick its scopes: read:data for analytics, SQL and replays, track:events for events.*, read:links and write:links, read:monitors and write:monitors, read:status_pages and write:status_pages, read:flags, manage:flags, manage:websites, delete:visitor_data. Where Databuddy's spec names the scope a route needs, the operation's description repeats it; the others only name the permission Databuddy checks. apiKeys.self shows the key's scopes and organization.
+
+  - **Reports.** analytics.listWebsites gives website IDs; analytics.query runs one report or a batch of up to 25 with a date preset or range, filters, granularity and page/limit paging. The top-level success only means the request was valid: check each parameter's success too.
+  - **Events** go to the Basket API (basket.databuddy.cc) with the same key. events.track takes a list; events that fail validation come back in rejected while the others are stored.
+  - **Not in the plugin:** managing other API keys (Databuddy refuses that for API keys), the signed-in person's feedback and email preferences, and the tracker-only Basket routes (/vitals, /errors).
+  - **Risk.** Deletes, transfers, revoking the key, publishing a website's analytics (websites.togglePublic), status page incidents and alarms.test (it notifies every destination) are `destructive`.
+examples:
+  read:
+    path: "analytics.query"
+    title: "Last week's traffic"
+    args: {"scope": {"website_id": "web_123", "timezone": "UTC"}, "report": {"parameters": ["summary_metrics", "top_pages"], "preset": "last_7d", "limit": 10}}
+  write:
+    path: "events.track"
+    title: "Record a purchase"
+    args: {"events": [{"name": "purchase", "properties": {"value": 99.99, "currency": "USD"}, "anonymousId": "anon_123", "websiteId": "web_123"}]}
+apiExamples:
+  alarms.create:
+    args: {"organizationId": "org_123", "name": "Launch", "triggerType": "uptime", "triggerConditions": {"monitorIds": ["schedule_123"]}, "destinations": [{"type": "webhook", "identifier": "https://example.com"}]}
+  alarms.delete:
+    args: {"alarmId": "alarm_123"}
+  alarms.list:
+    args: {}
+  alarms.test:
+    args: {"alarmId": "alarm_123"}
+  alarms.update:
+    args: {"alarmId": "alarm_123", "enabled": false}
+  analytics.compile:
+    args: {"type": "summary_metrics", "projectId": "web_123", "from": "2026-11-01", "to": "2026-11-07"}
+  analytics.listQueryTypes:
+    args: {"includeMeta": true}
+  analytics.listWebsites:
+    args: {}
+  analytics.query:
+    args: {"scope": {"website_id": "web_123", "timezone": "UTC"}, "report": {"parameters": ["summary_metrics", "top_pages"], "preset": "last_7d", "limit": 10}}
+  annotations.create:
+    args: {"annotationType": "point", "xValue": "2026-11-01", "websiteId": "web_123", "chartType": "metrics", "chartContext": {"dateRange": {"start_date": "2026-11-01", "end_date": "2026-11-07", "granularity": "hourly"}}, "text": "Pricing page launch"}
+  annotations.delete:
+    args: {"id": "id_123"}
+  annotations.getById:
+    args: {"id": "id_123"}
+  annotations.githubMarkers:
+    args: {"websiteId": "web_123"}
+  annotations.list:
+    args: {"websiteId": "web_123", "chartType": "metrics"}
+  annotations.update:
+    args: {"id": "id_123", "text": "Pricing page launch (v2)"}
+  apiKeys.revokeSelf:
+    args: {}
+  apiKeys.self:
+    args: {}
+  apiKeys.verify:
+    args: {}
+  autocomplete.get:
+    args: {"websiteId": "web_123"}
+  events.group:
+    args: {"groupType": "workspace", "groupKey": "ws_123", "traits": {"name": "Acme"}, "websiteId": "web_123"}
+  events.identify:
+    args: {"profileId": "user_123", "anonymousId": "anon_123", "traits": {"plan": "pro"}, "websiteId": "web_123"}
+  events.track:
+    args: {"events": [{"name": "purchase", "properties": {"value": 99.99, "currency": "USD"}, "anonymousId": "anon_123", "websiteId": "web_123"}]}
+  flags.create:
+    args: {"key": "new_checkout", "type": "boolean", "status": "active", "defaultValue": true, "rolloutPercentage": 1}
+  flags.delete:
+    args: {"id": "id_123"}
+  flags.experimentResults:
+    args: {"websiteId": "web_123", "flagId": "flag_123", "goalId": "goal_123"}
+  flags.getById:
+    args: {"id": "id_123"}
+  flags.getByKey:
+    args: {"key": "new_checkout"}
+  flags.list:
+    args: {}
+  flags.listChanges:
+    args: {"id": "id_123"}
+  flags.stats:
+    args: {"websiteId": "web_123"}
+  flags.update:
+    args: {"id": "id_123", "rolloutPercentage": 25}
+  funnels.bulkAnalytics:
+    args: {"funnelIds": ["funnel_123"], "websiteId": "web_123"}
+  funnels.create:
+    args: {"websiteId": "web_123", "name": "Launch", "steps": [{"type": "PAGE_VIEW", "target": "/pricing", "name": "Launch"}, {"type": "PAGE_VIEW", "target": "/pricing", "name": "Launch"}]}
+  funnels.delete:
+    args: {"id": "id_123"}
+  funnels.getAnalytics:
+    args: {"funnelId": "funnel_123", "websiteId": "web_123"}
+  funnels.getAnalyticsByLink:
+    args: {"funnelId": "funnel_123", "websiteId": "web_123", "linkId": "link_123"}
+  funnels.getAnalyticsByReferrer:
+    args: {"funnelId": "funnel_123", "websiteId": "web_123"}
+  funnels.getById:
+    args: {"id": "id_123"}
+  funnels.list:
+    args: {"websiteId": "web_123"}
+  funnels.update:
+    args: {"id": "id_123", "name": "Signup funnel"}
+  goals.bulkAnalytics:
+    args: {"goalIds": ["goal_123"], "websiteId": "web_123"}
+  goals.create:
+    args: {"websiteId": "web_123", "type": "PAGE_VIEW", "target": "/pricing", "name": "Launch"}
+  goals.delete:
+    args: {"id": "id_123"}
+  goals.getAnalytics:
+    args: {"goalId": "goal_123", "websiteId": "web_123"}
+  goals.getById:
+    args: {"id": "id_123"}
+  goals.list:
+    args: {"websiteId": "web_123"}
+  goals.update:
+    args: {"id": "id_123", "name": "Visited pricing"}
+  linkFolders.create:
+    args: {"name": "Launch"}
+  linkFolders.delete:
+    args: {"id": "id_123"}
+  linkFolders.list:
+    args: {}
+  linkFolders.update:
+    args: {"id": "id_123", "name": "Launch links"}
+  links.clickCounts:
+    args: {"ids": ["id_123"]}
+  links.conversions:
+    args: {"startDate": "2026-11-01", "endDate": "2026-11-01", "id": "id_123"}
+  links.create:
+    args: {"name": "Launch", "targetUrl": "https://example.com"}
+  links.delete:
+    args: {"id": "id_123"}
+  links.get:
+    args: {"id": "id_123"}
+  links.list:
+    args: {}
+  links.paginated:
+    args: {}
+  links.update:
+    args: {"id": "id_123", "targetUrl": "https://example.com/launch-v2"}
+  organizations.clearExpiredInvitations:
+    args: {"organizationId": "org_123"}
+  organizations.getBillingContext:
+    args: {}
+  organizations.getEmailNotificationSettings:
+    args: {}
+  organizations.getPendingInvitations:
+    args: {"organizationId": "org_123"}
+  organizations.getPlanUsage:
+    args: {"organizationId": "org_123"}
+  organizations.updateAvatarSeed:
+    args: {"organizationId": "org_123", "seed": "acme"}
+  organizations.updateEmailNotificationSettings:
+    args: {"settings": {}}
+  replays.events:
+    args: {"sessionId": "session_123", "websiteId": "web_123"}
+  replays.issues:
+    args: {"websiteId": "web_123"}
+  replays.list:
+    args: {"websiteId": "web_123"}
+  replays.recorded:
+    args: {"sessionIds": ["session_123"], "websiteId": "web_123"}
+  replays.status:
+    args: {"sessionId": "session_123", "websiteId": "web_123"}
+  sql.query:
+    args: {"sql": "SELECT path, count() AS views FROM analytics.events WHERE event_name = 'screen_view' GROUP BY path ORDER BY views DESC LIMIT 10", "websiteId": "web_123"}
+  sql.schema:
+    args: {}
+  statusPage.addMonitor:
+    args: {"statusPageId": "page_123", "uptimeScheduleId": "schedule_123"}
+  statusPage.create:
+    args: {"name": "Launch", "slug": "slug-1"}
+  statusPage.createAssetUploadUrl:
+    args: {"asset": "logo", "contentLength": 1, "contentType": "image/jpeg", "organizationId": "org_123"}
+  statusPage.createIncident:
+    args: {"statusPageId": "page_123", "title": "API latency", "message": "We are looking into it."}
+  statusPage.customDomain:
+    args: {"statusPageId": "page_123"}
+  statusPage.delete:
+    args: {"statusPageId": "page_123"}
+  statusPage.deleteIncident:
+    args: {"incidentId": "incident_123"}
+  statusPage.get:
+    args: {"statusPageId": "page_123"}
+  statusPage.getByDomain:
+    args: {"hostname": "status.example.com"}
+  statusPage.getBySlug:
+    args: {"slug": "acme-status"}
+  statusPage.list:
+    args: {"organizationId": "org_123"}
+  statusPage.listIncidents:
+    args: {"statusPageId": "page_123"}
+  statusPage.listPublic:
+    args: {}
+  statusPage.removeMonitor:
+    args: {"statusPageId": "page_123", "uptimeScheduleId": "schedule_123"}
+  statusPage.reorderMonitors:
+    args: {"statusPageId": "page_123", "monitorIds": ["page_monitor_123"]}
+  statusPage.setCustomDomain:
+    args: {"statusPageId": "page_123", "hostname": "status.example.com"}
+  statusPage.transfer:
+    args: {"statusPageId": "page_123", "targetOrganizationId": "org_456"}
+  statusPage.update:
+    args: {"statusPageId": "page_123", "description": "Status of Acme services"}
+  statusPage.updateIncident:
+    args: {"incidentId": "incident_123", "status": "investigating", "message": "We are looking into it."}
+  statusPage.updateMonitorSettings:
+    args: {"monitorId": "page_monitor_123", "hideUrl": true}
+  statusPage.verifyCustomDomain:
+    args: {"statusPageId": "page_123"}
+  targetGroups.create:
+    args: {"websiteId": "web_123", "name": "Launch", "color": "#3366ff", "rules": [{"type": "user_id", "operator": "equals", "enabled": true, "batch": true}]}
+  targetGroups.delete:
+    args: {"id": "id_123"}
+  targetGroups.list:
+    args: {"websiteId": "web_123"}
+  targetGroups.update:
+    args: {"id": "id_123", "description": "Beta testers"}
+  tracker.getCurrentVersions:
+    args: {}
+  tracker.listVersions:
+    args: {}
+  uptime.createSchedule:
+    args: {"url": "https://example.com", "granularity": "minute"}
+  uptime.deleteSchedule:
+    args: {"scheduleId": "schedule_123"}
+  uptime.getSchedule:
+    args: {"scheduleId": "schedule_123"}
+  uptime.getScheduleByWebsiteId:
+    args: {"websiteId": "web_123"}
+  uptime.listSchedules:
+    args: {}
+  uptime.manualCheck:
+    args: {"scheduleId": "schedule_123"}
+  uptime.pauseSchedule:
+    args: {"scheduleId": "schedule_123"}
+  uptime.resumeSchedule:
+    args: {"scheduleId": "schedule_123"}
+  uptime.transfer:
+    args: {"scheduleId": "schedule_123", "targetOrganizationId": "org_456"}
+  uptime.updateSchedule:
+    args: {"scheduleId": "schedule_123", "granularity": "five_minutes"}
+  visitorData.delete:
+    args: {"websiteId": "web_123", "visitorId": "anon_123"}
+  visitorData.deleteGroup:
+    args: {"websiteId": "web_123", "groupType": "grouptype_1", "groupKey": "ws_123"}
+  visitorData.deletionStatus:
+    args: {"websiteId": "web_123", "requestId": "request_123"}
+  visitorData.export:
+    args: {"websiteId": "web_123", "visitorId": "anon_123"}
+  visitorData.groupDeletionStatus:
+    args: {"websiteId": "web_123", "requestId": "request_123"}
+  websites.agentInstallProgress:
+    args: {"websiteId": "web_123"}
+  websites.checkAgentSetup:
+    args: {"websiteId": "web_123"}
+  websites.checkAiRobots:
+    args: {"websiteId": "web_123", "userAgents": ["userAgents_1"]}
+  websites.create:
+    args: {"name": "Launch", "domain": "example.com"}
+  websites.delete:
+    args: {"id": "id_123"}
+  websites.exportDownload:
+    args: {"websiteId": "web_123"}
+  websites.getById:
+    args: {"id": "id_123"}
+  websites.getPublicSummary:
+    args: {"id": "id_123"}
+  websites.isTrackingSetup:
+    args: {"websiteId": "web_123"}
+  websites.list:
+    args: {}
+  websites.listWithCharts:
+    args: {}
+  websites.setupStatus:
+    args: {"websiteId": "web_123"}
+  websites.togglePublic:
+    args: {"id": "id_123", "isPublic": true}
+  websites.trackingRequests:
+    args: {"websiteId": "web_123"}
+  websites.transfer:
+    args: {"websiteId": "web_123"}
+  websites.transferToOrganization:
+    args: {"websiteId": "web_123", "targetOrganizationId": "org_456"}
+  websites.update:
+    args: {"id": "id_123", "name": "Launch"}
+  websites.updateSettings:
+    args: {"id": "id_123", "settings": {"reportingTimezone": "Europe/Berlin"}}

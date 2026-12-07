@@ -201,8 +201,11 @@ export type DiscordWebhookOutputs = {
  */
 export function verifyDiscordWebhookSignature(
 	request: WebhookRequest<unknown>,
-	publicKey: string,
+	publicKey: string | undefined,
 ): { valid: boolean; error?: string } {
+	// Corsair Hub checked Discord's signature (managed mode: Hub holds the
+	// shared app's public key) and core passes no key for these.
+	if (request.hubVerified === true) return { valid: true };
 	if (!publicKey) {
 		return { valid: false, error: 'Missing Discord application public key' };
 	}

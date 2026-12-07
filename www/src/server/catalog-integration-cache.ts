@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { db } from '@/db';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import type { IntegrationCatalogEntry } from '@/lib/integrations-catalog.types';
+import { isRedirectedIntegration } from '@/lib/redirected-integrations';
 import { nullIfNotFound } from '@/server/api/null-if-not-found';
 import { appRouter } from '@/server/api/root';
 
@@ -59,7 +60,10 @@ const noDB = !process.env.DATABASE_URL;
 export const getCatalogIntegrationsList = cache(
 	async (): Promise<IntegrationCatalogEntry[]> => {
 		try {
-			return await getCachedCatalogIntegrationsList();
+			// A redirected id's page points elsewhere, so don't list it.
+			return (await getCachedCatalogIntegrationsList()).filter(
+				(entry) => !isRedirectedIntegration(entry.id),
+			);
 		} catch (err) {
 			if (noDB) return [];
 			throw err;
@@ -69,7 +73,9 @@ export const getCatalogIntegrationsList = cache(
 
 export const getCatalogIntegrationIds = cache(async (): Promise<string[]> => {
 	try {
-		return await getCachedCatalogIntegrationIds();
+		return (await getCachedCatalogIntegrationIds()).filter(
+			(id) => !isRedirectedIntegration(id),
+		);
 	} catch (err) {
 		if (noDB) return [];
 		throw err;

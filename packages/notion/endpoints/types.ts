@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { workspaceInputs, workspaceOutputs } from './workspace-schemas';
 
 // ============================================================================
 // Common Types
@@ -406,40 +407,19 @@ export type UsersGetManyUsersResponse = z.infer<
 >;
 
 export type NotionEndpointInputs = {
-	blocksAppendBlock: BlocksAppendBlockInput;
-	blocksGetManyChildBlocks: BlocksGetManyChildBlocksInput;
-	databasesGetDatabase: DatabasesGetDatabaseInput;
-	databasesGetManyDatabases: DatabasesGetManyDatabasesInput;
-	databasesSearchDatabase: DatabasesSearchDatabaseInput;
-	databasePagesCreateDatabasePage: DatabasePagesCreateDatabasePageInput;
-	databasePagesGetDatabasePage: DatabasePagesGetDatabasePageInput;
-	databasePagesGetManyDatabasePages: DatabasePagesGetManyDatabasePagesInput;
-	databasePagesUpdateDatabasePage: DatabasePagesUpdateDatabasePageInput;
-	pagesArchivePage: PagesArchivePageInput;
-	pagesCreatePage: PagesCreatePageInput;
-	pagesSearchPage: PagesSearchPageInput;
-	usersGetUser: UsersGetUserInput;
-	usersGetManyUsers: UsersGetManyUsersInput;
+	[K in keyof typeof NotionEndpointInputSchemas]: z.infer<
+		(typeof NotionEndpointInputSchemas)[K]
+	>;
 };
 
 export type NotionEndpointOutputs = {
-	blocksAppendBlock: BlocksAppendBlockResponse;
-	blocksGetManyChildBlocks: BlocksGetManyChildBlocksResponse;
-	databasesGetDatabase: DatabasesGetDatabaseResponse;
-	databasesGetManyDatabases: DatabasesGetManyDatabasesResponse;
-	databasesSearchDatabase: DatabasesSearchDatabaseResponse;
-	databasePagesCreateDatabasePage: DatabasePagesCreateDatabasePageResponse;
-	databasePagesGetDatabasePage: DatabasePagesGetDatabasePageResponse;
-	databasePagesGetManyDatabasePages: DatabasePagesGetManyDatabasePagesResponse;
-	databasePagesUpdateDatabasePage: DatabasePagesUpdateDatabasePageResponse;
-	pagesArchivePage: PagesArchivePageResponse;
-	pagesCreatePage: PagesCreatePageResponse;
-	pagesSearchPage: PagesSearchPageResponse;
-	usersGetUser: UsersGetUserResponse;
-	usersGetManyUsers: UsersGetManyUsersResponse;
+	[K in keyof typeof NotionEndpointOutputSchemas]: z.infer<
+		(typeof NotionEndpointOutputSchemas)[K]
+	>;
 };
 
 export const NotionEndpointInputSchemas = {
+	...workspaceInputs,
 	blocksAppendBlock: BlocksAppendBlockInputSchema,
 	blocksGetManyChildBlocks: BlocksGetManyChildBlocksInputSchema,
 	databasesGetDatabase: DatabasesGetDatabaseInputSchema,
@@ -458,6 +438,7 @@ export const NotionEndpointInputSchemas = {
 } as const;
 
 export const NotionEndpointOutputSchemas = {
+	...workspaceOutputs,
 	blocksAppendBlock: ListResponseSchema(BlockSchema),
 	blocksGetManyChildBlocks: ListResponseSchema(BlockSchema),
 	databasesGetDatabase: DatabaseSchema,

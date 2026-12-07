@@ -28,6 +28,8 @@ export type ConnectSessionTokenPayload = {
 	tenantId: string;
 	/** App delivery endpoint used for credential transfer for this session. */
 	deliveryUrl: string;
+	/** Hub user id the link is bound to; absent on links anyone can open. */
+	userId?: string;
 	/** Unix expiry (seconds). */
 	exp: number;
 	/** Unix issued-at (seconds). */

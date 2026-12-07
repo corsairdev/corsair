@@ -1,6 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedLinkedInRequest } from '../client';
 import type { LinkedInEndpoints } from '../index';
+import { encodeRestliValue, projectionParam } from '../restli';
 import type { LinkedInEndpointOutputs } from './types';
 
 export const getMyInfo: LinkedInEndpoints['GetMyInfo'] = async (ctx, input) => {
@@ -8,7 +9,7 @@ export const getMyInfo: LinkedInEndpoints['GetMyInfo'] = async (ctx, input) => {
 		LinkedInEndpointOutputs['GetMyInfo']
 	>('/v2/userinfo', ctx, {
 		method: 'GET',
-		query: input.projection ? { projection: input.projection } : undefined,
+		query: { projection: projectionParam(input.projection) },
 	});
 
 	const entityId = result.sub ?? result.id;
@@ -40,12 +41,19 @@ export const getMyInfo: LinkedInEndpoints['GetMyInfo'] = async (ctx, input) => {
 	return result;
 };
 
+const PERSON_URN_PREFIX = 'urn:li:person:';
+
 export const getPerson: LinkedInEndpoints['GetPerson'] = async (ctx, input) => {
+	// The Profile API addresses a member as /v2/people/(id:{id}) under
+	// Rest.li 2.0; a bare /v2/people/{id} path is not the documented form.
+	const personId = input.person_id.startsWith(PERSON_URN_PREFIX)
+		? input.person_id.slice(PERSON_URN_PREFIX.length)
+		: input.person_id;
 	const result = await makeAuthenticatedLinkedInRequest<
 		LinkedInEndpointOutputs['GetPerson']
-	>(`/v2/people/${encodeURIComponent(input.person_id)}`, ctx, {
+	>(`/v2/people/(id:${encodeRestliValue(personId)})`, ctx, {
 		method: 'GET',
-		query: input.projection ? { projection: input.projection } : undefined,
+		query: { projection: projectionParam(input.projection) },
 	});
 
 	await logEventFromContext(

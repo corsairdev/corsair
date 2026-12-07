@@ -483,3 +483,75 @@ describe('processCorsair — webhook failures', () => {
 		expect(ack.retryable).toBe(false);
 	});
 });
+
+describe('processCorsair — webhook challenge answers', () => {
+	// One plugin whose handler returns the given result for every delivery.
+	function corsairReturning(reply: Record<string, unknown>) {
+		return {
+			passslot: {
+				pluginWebhookMatcher: () => true,
+				webhooks: {
+					verify: {
+						match: () => true,
+						handler: async () => reply,
+					},
+				},
+			},
+			[CORSAIR_INTERNAL]: {
+				plugins: [],
+				kek: 'test-kek-with-at-least-32-characters!!',
+				multiTenancy: false,
+			},
+		};
+	}
+	const delivery = JSON.stringify({
+		type: 'webhook',
+		payload: {
+			headers: {},
+			body: '{"type":"webhook.verify","data":{"token":"tok-123"}}',
+			plugin: 'passslot',
+		},
+	});
+
+	it('answers a bare validationToken with the token alone, not JSON', async () => {
+		const ack = await processCorsair(
+			corsairReturning({
+				success: true,
+				returnToSender: { validationToken: 'tok-123' },
+				responseHeaders: { 'Content-Type': 'text/plain; charset=utf-8' },
+			}),
+			{ headers: {}, body: delivery },
+			{ allowUnsignedTunnel: true },
+		);
+		expect(ack.status).toBe('ok');
+		expect(ack.webhookResponse?.status).toBe(200);
+		expect(ack.webhookResponse?.body).toBe('tok-123');
+		expect(ack.webhookResponse?.headers).toEqual({
+			'Content-Type': 'text/plain; charset=utf-8',
+		});
+	});
+
+	it("keeps a JSON challenge (Slack's) and its success flag as JSON", async () => {
+		const ack = await processCorsair(
+			corsairReturning({
+				success: true,
+				returnToSender: { challenge: 'abc' },
+			}),
+			{ headers: {}, body: delivery },
+			{ allowUnsignedTunnel: true },
+		);
+		expect(ack.webhookResponse?.body).toEqual({
+			challenge: 'abc',
+			success: true,
+		});
+	});
+
+	it('keeps the success ack for an ordinary delivery', async () => {
+		const ack = await processCorsair(
+			corsairReturning({ success: true, data: { received: true } }),
+			{ headers: {}, body: delivery },
+			{ allowUnsignedTunnel: true },
+		);
+		expect(ack.webhookResponse?.body).toEqual({ success: true });
+	});
+});
