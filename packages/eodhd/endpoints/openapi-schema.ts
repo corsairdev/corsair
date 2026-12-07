@@ -480,14 +480,19 @@ export function getEodhdInputSchema(
 	return schema;
 }
 
-function buildOutputSchema(operation: EodhdOperationDefinition): z.ZodType {
+function buildOutputSchema(
+	operation: EodhdOperationDefinition,
+	fullFundamentals = false,
+): z.ZodType {
 	if (operation.response === 'empty') return EodhdEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	if (operation.response === 'text') return EodhdTextResponseSchema;
 	const schema = schemaFromOpenApi(
-		operation.output,
+		fullFundamentals && Array.isArray(operation.output?.anyOf)
+			? operation.output.anyOf[0]
+			: operation.output,
 		'response',
 		definitionCache,
 	);
@@ -508,11 +513,15 @@ function buildOutputSchema(operation: EodhdOperationDefinition): z.ZodType {
 		: schema;
 }
 
-export function getEodhdOutputSchema(id: string): z.ZodType {
-	let schema = outputSchemaCache.get(id);
+export function getEodhdOutputSchema(
+	id: string,
+	fullFundamentals = false,
+): z.ZodType {
+	const key = fullFundamentals ? id + ':full' : id;
+	let schema = outputSchemaCache.get(key);
 	if (!schema) {
-		schema = buildOutputSchema(eodhdOperationFor(id));
-		outputSchemaCache.set(id, schema);
+		schema = buildOutputSchema(eodhdOperationFor(id), fullFundamentals);
+		outputSchemaCache.set(key, schema);
 	}
 	return schema;
 }

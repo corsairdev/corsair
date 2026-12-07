@@ -246,3 +246,45 @@ it('follows a Cboe indices link using the account token', async () => {
 		api.cboe.listIndices({ nextPageUrl: page?.links?.next ?? undefined }),
 	).resolves.toEqual(second);
 });
+
+it.each([
+	{ path: 'fundamentals', call: api.fundamentals.getFundamentalData },
+	{ path: 'v1.1/fundamentals', call: api.fundamentals.getExtended },
+])(
+	'preserves EODHD keyed statements and a selected scalar on /$path',
+	async ({ path, call }) => {
+		const statement = {
+			Financials: {
+				Balance_Sheet: {
+					quarterly: { '2024-06-30': { totalAssets: '331612000000' } },
+				},
+			},
+			Earnings: { History: { '2024-06-30': { epsActual: 1.4 } } },
+			Holders: {
+				Institutions: { '0': { name: 'Fixture Fund', totalShares: 4 } },
+			},
+			InsiderTransactions: {
+				'0': { date: '2024-06-30', transactionAmount: 3 },
+			},
+			outstandingShares: {
+				annual: { '0': { date: '2024-06-30', shares: 10 } },
+			},
+		};
+		const base =
+			'https://eodhd.com/api/' +
+			path +
+			'/AAPL.US?api_token=eodhd-fixture&fmt=json';
+		expectGet(base, Response.json(statement));
+		await expect(call({ ticker: 'AAPL.US' })).resolves.toEqual(statement);
+
+		const filter =
+			'Financials::Balance_Sheet::quarterly::2024-06-30::totalAssets';
+		expectGet(
+			base + '&filter=' + encodeURIComponent(filter),
+			Response.json('331612000000'),
+		);
+		await expect(call({ ticker: 'AAPL.US', filter })).resolves.toBe(
+			'331612000000',
+		);
+	},
+);

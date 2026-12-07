@@ -561,7 +561,13 @@ export function createEodhdOperation<Id extends EodhdOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getEodhdOutputSchema(id).safeParse(response);
+		const fullFundamentals =
+			(id === 'fundamentals.getFundamentalData' ||
+				id === 'fundamentals.getExtended') &&
+			!query.filter;
+		const parsedOutput = getEodhdOutputSchema(id, fullFundamentals).safeParse(
+			response,
+		);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Eodhd ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

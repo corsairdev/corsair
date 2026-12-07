@@ -1841,235 +1841,555 @@ export type EodhdOperationOutputs = {
 			ForwardPE?: number | null;
 		} | null;
 	}>;
-	'fundamentals.getExtended': {
-		/** General company information */
-		General?: {
-			Code?: string | null;
-			Name?: string | null;
-			Exchange?: string | null;
-			Sector?: string | null;
-		} | null;
-		/** Key financial highlights */
-		Highlights?: {
-			MarketCapitalization?: number | null;
-			EBITDA?: number | null;
-			PERatio?: number | null;
-		} | null;
-		/** Company valuation metrics */
-		Valuation?: {
-			TrailingPE?: number | null;
-			ForwardPE?: number | null;
-			EnterpriseValue?: number | null;
-		} | null;
-		/** Shares statistics */
-		SharesStats?: {
-			SharesOutstanding?: number | null;
-			SharesFloat?: number | null;
-			PercentInstitutions?: number | null;
-		} | null;
-		/** Technical indicators */
-		Technicals?: {
-			Beta?: number | null;
-			'52WeekHigh'?: number | null;
-			'52WeekLow'?: number | null;
-		} | null;
-		/** Dividend and split information */
-		SplitsDividends?: {
-			DividendYield?: number | null;
-			DividendDate?: string | null;
-			LastSplitFactor?: string | null;
-		} | null;
-		/** Analyst ratings */
-		AnalystRatings?: {
-			Rating?: number | null;
-			StrongBuy?: number | null;
-			Sell?: number | null;
-		} | null;
-		/** Institutional and fund holders */
-		Holders?: {
-			Institutions?: Array<{
-				name?: string | null;
-				totalShares?: number | null;
-			}> | null;
-			Funds?: Array<{
-				name?: string | null;
-				totalShares?: number | null;
-			}> | null;
-		} | null;
-		/** Insider transactions */
-		InsiderTransactions?: Array<{
-			date?: string | null;
-			ownerName?: string | null;
-			transactionCode?: string | null;
-			transactionAmount?: number | null;
-		}> | null;
-		/** Environmental, social, and governance scores */
-		ESGScores?: {
-			environmentScore?: number | null;
-			socialScore?: number | null;
-			governanceScore?: number | null;
-		} | null;
-		/** Outstanding shares data */
-		outstandingShares?: {
-			annual?: Array<{
-				date?: string | null;
-				shares?: number | null;
-			}> | null;
-			quarterly?: Array<{
-				date?: string | null;
-				shares?: number | null;
-			}> | null;
-		} | null;
-		/** Earnings data. In v1.1, Trend is split into Quarterly and Annual sub-objects. Quarterly items include a "quarter" field (Q1-Q4). */
-		Earnings?: {
-			History?: Array<{
-				date?: string | null;
-				epsActual?: number | null;
-			}> | null;
-			/** Earnings trend data split into Quarterly and Annual sub-objects. This is the key difference from v1 where Trend was a flat array. */
-			Trend?: {
-				/** Quarterly earnings trend items with an additional quarter identifier. */
-				Quarterly?: Array<{
-					period?: string | null;
-					/** Fiscal quarter identifier. */
-					quarter?: string | null;
-					epsEstimateAvg?: number | null;
-				}> | null;
-				/** Annual earnings trend items. */
-				Annual?: Array<{
-					period?: string | null;
-					epsEstimateAvg?: number | null;
-				}> | null;
-			} | null;
-		} | null;
-		/** Financial statements */
-		Financials?: {
-			/** Balance sheet data */
-			Balance_Sheet?: {
-				annual?: Array<EodhdJsonValue> | null;
-				quarterly?: Array<EodhdJsonValue> | null;
-			} | null;
-			/** Income statement data */
-			Income_Statement?: {
-				annual?: Array<EodhdJsonValue> | null;
-				quarterly?: Array<EodhdJsonValue> | null;
-			} | null;
-			/** Cash flow data */
-			Cash_Flow?: {
-				annual?: Array<EodhdJsonValue> | null;
-				quarterly?: Array<EodhdJsonValue> | null;
-			} | null;
-		} | null;
-	};
-	'fundamentals.getFundamentalData': {
-		/** General company information */
-		General?: {
-			Code?: string | null;
-			Name?: string | null;
-			Exchange?: string | null;
-			Sector?: string | null;
-		} | null;
-		/** Key financial highlights */
-		Highlights?: {
-			MarketCapitalization?: number | null;
-			EBITDA?: number | null;
-			PERatio?: number | null;
-		} | null;
-		/** Company valuation metrics */
-		Valuation?: {
-			TrailingPE?: number | null;
-			ForwardPE?: number | null;
-			EnterpriseValue?: number | null;
-		} | null;
-		/** Shares statistics */
-		SharesStats?: {
-			SharesOutstanding?: number | null;
-			SharesFloat?: number | null;
-			PercentInstitutions?: number | null;
-		} | null;
-		/** Technical indicators */
-		Technicals?: {
-			Beta?: number | null;
-			'52WeekHigh'?: number | null;
-			'52WeekLow'?: number | null;
-		} | null;
-		/** Dividend and split information */
-		SplitsDividends?: {
-			DividendYield?: number | null;
-			DividendDate?: string | null;
-			LastSplitFactor?: string | null;
-		} | null;
-		/** Analyst ratings */
-		AnalystRatings?: {
-			Rating?: number | null;
-			StrongBuy?: number | null;
-			Sell?: number | null;
-		} | null;
-		/** Institutional and fund holders */
-		Holders?: {
-			Institutions?: Array<{
-				name?: string | null;
-				totalShares?: number | null;
-			}> | null;
-			Funds?: Array<{
-				name?: string | null;
-				totalShares?: number | null;
-			}> | null;
-		} | null;
-		/** Insider transactions */
-		InsiderTransactions?: Array<{
-			date?: string | null;
-			ownerName?: string | null;
-			transactionCode?: string | null;
-			transactionAmount?: number | null;
-		}> | null;
-		/** Environmental, social, and governance scores */
-		ESGScores?: {
-			environmentScore?: number | null;
-			socialScore?: number | null;
-			governanceScore?: number | null;
-		} | null;
-		/** Outstanding shares data */
-		outstandingShares?: {
-			annual?: Array<{
-				date?: string | null;
-				shares?: number | null;
-			}> | null;
-			quarterly?: Array<{
-				date?: string | null;
-				shares?: number | null;
-			}> | null;
-		} | null;
-		/** Earnings data */
-		Earnings?: {
-			History?: Array<{
-				date?: string | null;
-				epsActual?: number | null;
-			}> | null;
-			Trend?: Array<{
-				period?: string | null;
-				epsEstimateAvg?: number | null;
-			}> | null;
-		} | null;
-		/** Financial statements */
-		Financials?: {
-			/** Balance sheet data */
-			Balance_Sheet?: {
-				annual?: Array<EodhdJsonValue> | null;
-				quarterly?: Array<EodhdJsonValue> | null;
-			} | null;
-			/** Income statement data */
-			Income_Statement?: {
-				annual?: Array<EodhdJsonValue> | null;
-				quarterly?: Array<EodhdJsonValue> | null;
-			} | null;
-			/** Cash flow data */
-			Cash_Flow?: {
-				annual?: Array<EodhdJsonValue> | null;
-				quarterly?: Array<EodhdJsonValue> | null;
-			} | null;
-		} | null;
-	};
+	'fundamentals.getExtended':
+		| (
+				| {
+						/** General company information */
+						General?: {
+							Code?: string | null;
+							Name?: string | null;
+							Exchange?: string | null;
+							Sector?: string | null;
+						} | null;
+						/** Key financial highlights */
+						Highlights?: {
+							MarketCapitalization?: number | null;
+							EBITDA?: number | null;
+							PERatio?: number | null;
+						} | null;
+						/** Company valuation metrics */
+						Valuation?: {
+							TrailingPE?: number | null;
+							ForwardPE?: number | null;
+							EnterpriseValue?: number | null;
+						} | null;
+						/** Shares statistics */
+						SharesStats?: {
+							SharesOutstanding?: number | null;
+							SharesFloat?: number | null;
+							PercentInstitutions?: number | null;
+						} | null;
+						/** Technical indicators */
+						Technicals?: {
+							Beta?: number | null;
+							'52WeekHigh'?: number | null;
+							'52WeekLow'?: number | null;
+						} | null;
+						/** Dividend and split information */
+						SplitsDividends?: {
+							DividendYield?: number | null;
+							DividendDate?: string | null;
+							LastSplitFactor?: string | null;
+						} | null;
+						/** Analyst ratings */
+						AnalystRatings?: {
+							Rating?: number | null;
+							StrongBuy?: number | null;
+							Sell?: number | null;
+						} | null;
+						/** Institutional and fund holders */
+						Holders?: {
+							/** Records keyed by reporting date or provider identifier. */
+							Institutions?:
+								| (
+										| Record<
+												string,
+												{
+													name?: string | null;
+													totalShares?: number | null;
+												}
+										  >
+										| Array<{
+												name?: string | null;
+												totalShares?: number | null;
+										  }>
+								  )
+								| null;
+							/** Records keyed by reporting date or provider identifier. */
+							Funds?:
+								| (
+										| Record<
+												string,
+												{
+													name?: string | null;
+													totalShares?: number | null;
+												}
+										  >
+										| Array<{
+												name?: string | null;
+												totalShares?: number | null;
+										  }>
+								  )
+								| null;
+						} | null;
+						/** Insider transactions */
+						InsiderTransactions?:
+							| (
+									| Record<
+											string,
+											{
+												date?: string | null;
+												ownerName?: string | null;
+												transactionCode?: string | null;
+												transactionAmount?: number | null;
+											}
+									  >
+									| Array<{
+											date?: string | null;
+											ownerName?: string | null;
+											transactionCode?: string | null;
+											transactionAmount?: number | null;
+									  }>
+							  )
+							| null;
+						/** Environmental, social, and governance scores */
+						ESGScores?: {
+							environmentScore?: number | null;
+							socialScore?: number | null;
+							governanceScore?: number | null;
+						} | null;
+						/** Outstanding shares data */
+						outstandingShares?: {
+							/** Records keyed by reporting date or provider identifier. */
+							annual?:
+								| (
+										| Record<
+												string,
+												{
+													date?: string | null;
+													shares?: number | null;
+												}
+										  >
+										| Array<{
+												date?: string | null;
+												shares?: number | null;
+										  }>
+								  )
+								| null;
+							/** Records keyed by reporting date or provider identifier. */
+							quarterly?:
+								| (
+										| Record<
+												string,
+												{
+													date?: string | null;
+													shares?: number | null;
+												}
+										  >
+										| Array<{
+												date?: string | null;
+												shares?: number | null;
+										  }>
+								  )
+								| null;
+						} | null;
+						/** Earnings data. In v1.1, Trend is split into Quarterly and Annual sub-objects. Quarterly items include a "quarter" field (Q1-Q4). */
+						Earnings?: {
+							/** Records keyed by reporting date or provider identifier. */
+							History?:
+								| (
+										| Record<
+												string,
+												{
+													date?: string | null;
+													epsActual?: number | null;
+												}
+										  >
+										| Array<{
+												date?: string | null;
+												epsActual?: number | null;
+										  }>
+								  )
+								| null;
+							/** Earnings trend data split into Quarterly and Annual sub-objects. This is the key difference from v1 where Trend was a flat array. */
+							Trend?: {
+								/** Quarterly earnings trend items with an additional quarter identifier. */
+								Quarterly?:
+									| (
+											| Record<
+													string,
+													{
+														period?: string | null;
+														/** Fiscal quarter identifier. */
+														quarter?: string | null;
+														epsEstimateAvg?: number | null;
+													}
+											  >
+											| Array<{
+													period?: string | null;
+													/** Fiscal quarter identifier. */
+													quarter?: string | null;
+													epsEstimateAvg?: number | null;
+											  }>
+									  )
+									| null;
+								/** Annual earnings trend items. */
+								Annual?:
+									| (
+											| Record<
+													string,
+													{
+														period?: string | null;
+														epsEstimateAvg?: number | null;
+													}
+											  >
+											| Array<{
+													period?: string | null;
+													epsEstimateAvg?: number | null;
+											  }>
+									  )
+									| null;
+							} | null;
+						} | null;
+						/** Financial statements */
+						Financials?: {
+							/** Balance sheet data */
+							Balance_Sheet?: {
+								/** Records keyed by reporting date or provider identifier. */
+								annual?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								quarterly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								yearly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								currency_symbol?: string | null;
+							} | null;
+							/** Income statement data */
+							Income_Statement?: {
+								/** Records keyed by reporting date or provider identifier. */
+								annual?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								quarterly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								yearly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								currency_symbol?: string | null;
+							} | null;
+							/** Cash flow data */
+							Cash_Flow?: {
+								/** Records keyed by reporting date or provider identifier. */
+								annual?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								quarterly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								yearly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								currency_symbol?: string | null;
+							} | null;
+						} | null;
+				  }
+				| Record<string, EodhdJsonValue>
+				| Array<EodhdJsonValue>
+				| string
+				| number
+				| boolean
+		  )
+		| null;
+	'fundamentals.getFundamentalData':
+		| (
+				| {
+						/** General company information */
+						General?: {
+							Code?: string | null;
+							Name?: string | null;
+							Exchange?: string | null;
+							Sector?: string | null;
+						} | null;
+						/** Key financial highlights */
+						Highlights?: {
+							MarketCapitalization?: number | null;
+							EBITDA?: number | null;
+							PERatio?: number | null;
+						} | null;
+						/** Company valuation metrics */
+						Valuation?: {
+							TrailingPE?: number | null;
+							ForwardPE?: number | null;
+							EnterpriseValue?: number | null;
+						} | null;
+						/** Shares statistics */
+						SharesStats?: {
+							SharesOutstanding?: number | null;
+							SharesFloat?: number | null;
+							PercentInstitutions?: number | null;
+						} | null;
+						/** Technical indicators */
+						Technicals?: {
+							Beta?: number | null;
+							'52WeekHigh'?: number | null;
+							'52WeekLow'?: number | null;
+						} | null;
+						/** Dividend and split information */
+						SplitsDividends?: {
+							DividendYield?: number | null;
+							DividendDate?: string | null;
+							LastSplitFactor?: string | null;
+						} | null;
+						/** Analyst ratings */
+						AnalystRatings?: {
+							Rating?: number | null;
+							StrongBuy?: number | null;
+							Sell?: number | null;
+						} | null;
+						/** Institutional and fund holders */
+						Holders?: {
+							/** Records keyed by reporting date or provider identifier. */
+							Institutions?:
+								| (
+										| Record<
+												string,
+												{
+													name?: string | null;
+													totalShares?: number | null;
+												}
+										  >
+										| Array<{
+												name?: string | null;
+												totalShares?: number | null;
+										  }>
+								  )
+								| null;
+							/** Records keyed by reporting date or provider identifier. */
+							Funds?:
+								| (
+										| Record<
+												string,
+												{
+													name?: string | null;
+													totalShares?: number | null;
+												}
+										  >
+										| Array<{
+												name?: string | null;
+												totalShares?: number | null;
+										  }>
+								  )
+								| null;
+						} | null;
+						/** Insider transactions */
+						InsiderTransactions?:
+							| (
+									| Record<
+											string,
+											{
+												date?: string | null;
+												ownerName?: string | null;
+												transactionCode?: string | null;
+												transactionAmount?: number | null;
+											}
+									  >
+									| Array<{
+											date?: string | null;
+											ownerName?: string | null;
+											transactionCode?: string | null;
+											transactionAmount?: number | null;
+									  }>
+							  )
+							| null;
+						/** Environmental, social, and governance scores */
+						ESGScores?: {
+							environmentScore?: number | null;
+							socialScore?: number | null;
+							governanceScore?: number | null;
+						} | null;
+						/** Outstanding shares data */
+						outstandingShares?: {
+							/** Records keyed by reporting date or provider identifier. */
+							annual?:
+								| (
+										| Record<
+												string,
+												{
+													date?: string | null;
+													shares?: number | null;
+												}
+										  >
+										| Array<{
+												date?: string | null;
+												shares?: number | null;
+										  }>
+								  )
+								| null;
+							/** Records keyed by reporting date or provider identifier. */
+							quarterly?:
+								| (
+										| Record<
+												string,
+												{
+													date?: string | null;
+													shares?: number | null;
+												}
+										  >
+										| Array<{
+												date?: string | null;
+												shares?: number | null;
+										  }>
+								  )
+								| null;
+						} | null;
+						/** Earnings data */
+						Earnings?: {
+							/** Records keyed by reporting date or provider identifier. */
+							History?:
+								| (
+										| Record<
+												string,
+												{
+													date?: string | null;
+													epsActual?: number | null;
+												}
+										  >
+										| Array<{
+												date?: string | null;
+												epsActual?: number | null;
+										  }>
+								  )
+								| null;
+							/** Records keyed by reporting date or provider identifier. */
+							Trend?:
+								| (
+										| Record<
+												string,
+												{
+													period?: string | null;
+													epsEstimateAvg?: number | null;
+												}
+										  >
+										| Array<{
+												period?: string | null;
+												epsEstimateAvg?: number | null;
+										  }>
+								  )
+								| null;
+						} | null;
+						/** Financial statements */
+						Financials?: {
+							/** Balance sheet data */
+							Balance_Sheet?: {
+								/** Records keyed by reporting date or provider identifier. */
+								annual?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								quarterly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								yearly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								currency_symbol?: string | null;
+							} | null;
+							/** Income statement data */
+							Income_Statement?: {
+								/** Records keyed by reporting date or provider identifier. */
+								annual?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								quarterly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								yearly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								currency_symbol?: string | null;
+							} | null;
+							/** Cash flow data */
+							Cash_Flow?: {
+								/** Records keyed by reporting date or provider identifier. */
+								annual?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								quarterly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								/** Records keyed by reporting date or provider identifier. */
+								yearly?:
+									| (
+											| Record<string, Record<string, EodhdJsonValue>>
+											| Array<Record<string, EodhdJsonValue>>
+									  )
+									| null;
+								currency_symbol?: string | null;
+							} | null;
+						} | null;
+				  }
+				| Record<string, EodhdJsonValue>
+				| Array<EodhdJsonValue>
+				| string
+				| number
+				| boolean
+		  )
+		| null;
 	'fundamentals.listBulkExtended': Array<{
 		General?: {
 			Code?: string | null;
