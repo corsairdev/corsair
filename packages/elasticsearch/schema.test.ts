@@ -12,7 +12,7 @@ import {
 import { ELASTICSEARCH_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = elasticsearchOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 57;
+const OPERATION_COUNT = 480;
 
 describe('elasticsearch-manifest.json', () => {
 	it('matches the manifest schema', () => {
