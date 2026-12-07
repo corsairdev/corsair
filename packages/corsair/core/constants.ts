@@ -134,6 +134,7 @@ export const BaseProviders = [
 	'buildkite',
 	'builtwith',
 	'bunnycdn',
+	'businesscentral',
 	'bytedance',
 	'byteforms',
 	'cal',
@@ -1014,6 +1015,7 @@ export const ProviderDisplayNames = {
 	buildkite: 'Buildkite',
 	builtwith: 'BuiltWith',
 	bunnycdn: 'Bunnycdn',
+	businesscentral: 'Business Central',
 	bytedance: 'ByteDance',
 	byteforms: 'ByteForms',
 	cal: 'Cal',
@@ -1901,6 +1903,7 @@ export type AllProviders =
 	| 'buildkite'
 	| 'builtwith'
 	| 'bunnycdn'
+	| 'businesscentral'
 	| 'bytedance'
 	| 'byteforms'
 	| 'cal'
