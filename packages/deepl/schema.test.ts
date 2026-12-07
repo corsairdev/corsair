@@ -188,3 +188,18 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('rejects malformed segments for a known completed quality report', () => {
+	const schema = getDeepLOutputSchema('qualityEvaluations.get');
+	expect(
+		schema.safeParse({ job_id: 'report-1', status: 'done', segments: 'bad' })
+			.success,
+	).toBe(false);
+	const valid = {
+		job_id: 'report-1',
+		status: 'done',
+		segments: [],
+		extra_field: 'kept',
+	};
+	expect(schema.parse(valid)).toEqual(valid);
+});

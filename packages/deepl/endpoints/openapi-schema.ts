@@ -175,6 +175,54 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	return { type: 'object', properties, required };
 }
 
+/** Keep a known workflow or status tied to its declared response variant. */
+function discriminatedResponse(
+	members: unknown[],
+	schemas: z.ZodType[],
+): z.ZodType | undefined {
+	for (const field of ['workflow', 'status']) {
+		const values = members.map((member) => {
+			const definition = resolve(member);
+			if (!isRecord(definition) || !isRecord(definition.properties))
+				return undefined;
+			const discriminator = resolve(definition.properties[field]);
+			if (!isRecord(discriminator)) return undefined;
+			const { const: literal, enum: alternatives } = discriminator;
+			return typeof literal === 'string'
+				? literal
+				: Array.isArray(alternatives) &&
+						alternatives.length === 1 &&
+						typeof alternatives[0] === 'string'
+					? alternatives[0]
+					: undefined;
+		});
+		if (
+			values.length < 2 ||
+			values.includes(undefined) ||
+			new Set(values).size !== values.length
+		)
+			continue;
+		const branches = new Map(
+			values.map((value, index) => [value, schemas[index]]),
+		);
+		const fallback = z.looseObject({ [field]: z.string().nullish() });
+		return unionOf([...schemas, fallback]).superRefine((body, ctx) => {
+			const discriminator = isRecord(body) ? body[field] : undefined;
+			if (typeof discriminator !== 'string') return;
+			const result = branches.get(discriminator)?.safeParse(body);
+			if (result && !result.success) {
+				for (const issue of result.error.issues)
+					ctx.addIssue({
+						code: 'custom',
+						path: issue.path,
+						message: issue.message,
+					});
+			}
+		});
+	}
+	return undefined;
+}
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -190,6 +238,27 @@ function schemaFromOpenApi(
 		return z.unknown();
 	}
 
+	if (
+		strict &&
+		value['x-case-insensitive-enum'] === true &&
+		Array.isArray(value.enum)
+	) {
+		const allowed = value.enum.filter(
+			(item): item is string => typeof item === 'string',
+		);
+		return withDescription(
+			z.preprocess(
+				(input) =>
+					typeof input === 'string'
+						? (allowed.find(
+								(item) => item.toLowerCase() === input.toLowerCase(),
+							) ?? input)
+						: input,
+				enumSchema(allowed),
+			),
+			value,
+		);
+	}
 	const reference = value.$ref;
 	if (typeof reference === 'string') {
 		const cacheKey = `${mode}:${reference}`;
@@ -241,9 +310,11 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+		const schemas = members.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
 		);
+		const schema =
+			(!strict && discriminatedResponse(members, schemas)) || unionOf(schemas);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}
@@ -374,10 +445,13 @@ function schemaFromOpenApi(
 			);
 		} else {
 			const shape: Record<string, z.ZodType> = {};
+			const readOnly: string[] = [];
 			for (const [name, property] of Object.entries(properties)) {
 				// Server-set fields (an id, a sync status) are never part of a request.
-				if (strict && isRecord(property) && property.readOnly === true)
+				if (strict && isRecord(property) && property.readOnly === true) {
+					readOnly.push(name);
 					continue;
+				}
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
 					strict && required.includes(name)
@@ -411,7 +485,14 @@ function schemaFromOpenApi(
 					}
 				});
 			}
-			schema = objectSchema;
+			schema =
+				readOnly.length === 0 || value.additionalProperties === false
+					? objectSchema
+					: objectSchema.overwrite((input) => {
+							const copy = { ...input };
+							for (const name of readOnly) delete copy[name];
+							return copy;
+						});
 		}
 	} else {
 		// `unknown` is necessary because the spec leaves this JSON value untyped.

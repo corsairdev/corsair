@@ -6,7 +6,7 @@ domain: deepl.com
 description: "Translate text and documents, manage glossaries and translation memories, and inspect DeepL usage across 68 operations."
 recommendedAuth: api_key
 overviewNote: |
-  Create an API key in DeepL API Keys and Limits. Free keys use api-free.deepl.com. Pro and administrative keys use api.deepl.com. Poll the document translation status endpoint before downloading its result.
+  Create an API key in DeepL API Keys and Limits. By default, keys ending in `:fx` use `api-free.deepl.com`; other keys use `api.deepl.com`. Use `baseUrl` to override routing. Poll the document translation status endpoint before downloading its result. Use a Corsair file sink for files exceeding the inline limit. Get a developer key ID from `developerKeys.list`.
 examples:
   read:
     path: usage.get
@@ -18,13 +18,13 @@ examples:
     args: {"text": ["Hallo Welt!"], "target_lang": "EN"}
 apiExamples:
   admin.getAnalytics:
-    args: {"start_date": "example", "end_date": "example"}
+    args: {"start_date": "2026-09-01", "end_date": "2026-09-30"}
   admin.getLanguagePairAnalytics:
-    args: {"start_date": "example", "end_date": "example"}
+    args: {"start_date": "2026-09-01", "end_date": "2026-09-30"}
   admin.listCustomTagAnalytics:
-    args: {"start_date": "example", "end_date": "example"}
+    args: {"start_date": "2026-09-01", "end_date": "2026-09-30"}
   bilingualGlossaries.create:
-    args: {"name": "example", "source_lang": "ar", "target_lang": "ar", "entries": "example", "entries_format": "tsv"}
+    args: {"name": "Greeting terms", "source_lang": "en", "target_lang": "de", "entries": "hello\thallo", "entries_format": "tsv"}
   bilingualGlossaries.delete:
     args: {"glossary_id": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7"}
   bilingualGlossaries.get:
@@ -60,7 +60,7 @@ apiExamples:
   exampleDocuments.startImport:
     args: {"source_file": {"file_name": "example", "content_length": 1}}
   glossaries.create:
-    args: {"name": "example", "dictionaries": [{}]}
+    args: {"name": "Greeting terms", "dictionaries": [{"source_lang": "en", "target_lang": "de", "entries": "hello\thallo", "entries_format": "tsv"}]}
   glossaries.delete:
     args: {"glossary_id": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7"}
   glossaries.deleteDictionary:
@@ -72,7 +72,7 @@ apiExamples:
   glossaries.list:
     args: {}
   glossaries.replaceDictionary:
-    args: {"glossary_id": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7"}
+    args: {"glossary_id": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7", "source_lang": "en", "target_lang": "de", "entries": "hello\thallo", "entries_format": "tsv"}
   glossaries.update:
     args: {"glossary_id": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7"}
   languages.list:
@@ -82,19 +82,19 @@ apiExamples:
   qualityEvaluations.get:
     args: {"job_id": "example"}
   spokenTerms.create:
-    args: {"name": "example", "term_lists": [{"lang": "example", "entries": "example"}]}
+    args: {"name": "Product names", "term_lists": [{"lang": "en", "entries": "Corsair"}]}
   spokenTerms.delete:
     args: {"spoken_terms_id": "example"}
   spokenTerms.deleteList:
-    args: {"spoken_terms_id": "example", "lang": "example"}
+    args: {"spoken_terms_id": "example", "lang": "en"}
   spokenTerms.get:
     args: {"spoken_terms_id": "example"}
   spokenTerms.getEntries:
-    args: {"spoken_terms_id": "example", "lang": "example"}
+    args: {"spoken_terms_id": "example", "lang": "en"}
   spokenTerms.list:
     args: {}
   spokenTerms.replaceList:
-    args: {"spoken_terms_id": "example", "lang": "example", "entries": "example"}
+    args: {"spoken_terms_id": "example", "lang": "en", "entries": "Corsair"}
   spokenTerms.update:
     args: {"spoken_terms_id": "example"}
   styleProfiles.create:
@@ -124,7 +124,7 @@ apiExamples:
   styleRules.update:
     args: {"style_id": "example"}
   styleRules.updateConfiguredRules:
-    args: {"style_id": "example"}
+    args: {"style_id": "example", "dates_and_times": {"date_format": "use_yyyy_hyphen_mm_hyphen_dd_with_leading_zeros_for_single_digit_days_and_months"}}
   styleRules.updateInstruction:
     args: {"style_id": "example", "instruction_id": "example", "label": "example", "prompt": "example"}
   text.correct:

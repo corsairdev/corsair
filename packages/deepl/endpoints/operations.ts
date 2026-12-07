@@ -141,6 +141,13 @@ async function buildForm(
 				}
 			}
 		} else if (Array.isArray(value)) {
+			if (
+				operation.id === 'documents.translate' &&
+				['translation_memory_ids', 'glossary_ids'].includes(key)
+			) {
+				if (value.length > 0) form.append(key, value.join(','));
+				continue;
+			}
 			for (const item of value) {
 				form.append(
 					key,
@@ -215,6 +222,12 @@ export function isUsableFile(
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
 	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
+	if (
+		operation.id === 'documents.download' &&
+		type === 'application/octet-stream'
+	) {
+		return bytes.byteLength > 0;
+	}
 	if (type.includes('html')) return false;
 	// An empty file is a file when it comes back with a type the route
 	// documents; an empty body without one is a proxy or a dropped answer.
@@ -410,9 +423,15 @@ export function createDeepLOperation<Id extends DeepLOperationId>(
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`DeepL ${id} answered without a file`);
 			}
-			response = toFileOutput(binary.bytes, binary.contentType, {
+			const file = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
 			});
+			if (id === 'documents.download' && file.contentOmitted) {
+				throw new Error(
+					'DeepL returned a translated document that exceeded the inline file limit. Configure a Corsair file sink for larger downloads.',
+				);
+			}
+			response = file;
 		} else if (operation.response === 'text') {
 			request.responseType = 'binary';
 			request.headers = {

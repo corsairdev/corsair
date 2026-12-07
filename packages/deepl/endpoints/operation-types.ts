@@ -94,13 +94,13 @@ export type DeepLApiKeyIdInput = string;
 export type DeepLApiKeyLabelInput = string;
 
 /** Restricts the number of total characters (across text translation, document translation, and text improvement) that can be consumed by an API key in a one-month usage period. Setting the limit to `0` means the API key will not be able to consume characters. Setting the limit to `null` disables… */
-export type DeepLApiKeyUsageCharactersInput = number;
+export type DeepLApiKeyUsageCharactersInput = number | null;
 
 /** Restricts the number of milliseconds of speech-to-speech that can be consumed by an API key in a one-month usage period. Setting the limit to `0` means the API key will not be able to consume speech-to-speech milliseconds. Setting the limit to `null` disables the limit, effectively allowing… */
-export type DeepLApiKeyUsageSpeechToSpeechMillisecondsInput = number;
+export type DeepLApiKeyUsageSpeechToSpeechMillisecondsInput = number | null;
 
 /** Restricts the number of milliseconds of speech-to-text that can be consumed by an API key in a one-month usage period. Setting the limit to `0` means the API key will not be able to consume speech-to-text milliseconds. Setting the limit to `null` disables the limit, effectively allowing… */
-export type DeepLApiKeyUsageSpeechToTextMillisecondsInput = number;
+export type DeepLApiKeyUsageSpeechToTextMillisecondsInput = number | null;
 
 /** The enabled rules for the style rule list including what option was selected for each rule. This schema combines rules from all supported languages. */
 export type DeepLConfiguredRulesInput = {
@@ -1044,52 +1044,7 @@ export type DeepLSpokenTermsListInputInput = {
 export type DeepLStyleProfileIdInput = string;
 
 /** The target language the style rule list applies to. Codes are matched case-insensitively; the response returns the canonical form (for example `de-CH`). A root code (for example `en`) applies to that language and all of its variants. A variant code (for example `en-GB`) applies only when… */
-export type DeepLStyleRuleLanguageInput =
-	| 'ar'
-	| 'bg'
-	| 'cs'
-	| 'da'
-	| 'de'
-	| 'de-CH'
-	| 'de-DE'
-	| 'el'
-	| 'en'
-	| 'en-GB'
-	| 'en-US'
-	| 'es'
-	| 'es-419'
-	| 'es-ES'
-	| 'et'
-	| 'fi'
-	| 'fr'
-	| 'fr-CA'
-	| 'fr-FR'
-	| 'he'
-	| 'hu'
-	| 'id'
-	| 'it'
-	| 'ja'
-	| 'ko'
-	| 'lt'
-	| 'lv'
-	| 'nb'
-	| 'nl'
-	| 'pl'
-	| 'pt'
-	| 'pt-BR'
-	| 'pt-PT'
-	| 'ro'
-	| 'ru'
-	| 'sk'
-	| 'sl'
-	| 'sv'
-	| 'th'
-	| 'tr'
-	| 'uk'
-	| 'vi'
-	| 'zh'
-	| 'zh-Hans'
-	| 'zh-Hant';
+export type DeepLStyleRuleLanguageInput = string;
 
 /** Name associated with the style rule list. */
 export type DeepLStyleRuleNameInput = string;

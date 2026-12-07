@@ -507,7 +507,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "maxItems": 5
           },
           "custom_instructions": {
             "description": "Specify a list of instructions to customize the translation behavior, as a JSON array of strings, for example `[\"Use a friendly, diplomatic tone\"]`. Up to 10 custom instructions can be specified, each with a maximum of 300 characters. Rejected with `400` before the upload is accepted if the value is not a JSON array of strings or exceeds these limits.",
@@ -1141,14 +1142,10 @@
       "output": {
         "anyOf": [
           {
-            "oneOf": [
-              {
-                "$ref": "QualityEvaluationDone"
-              },
-              {
-                "$ref": "QualityEvaluationFailed"
-              }
-            ]
+            "$ref": "QualityEvaluationDone"
+          },
+          {
+            "$ref": "QualityEvaluationFailed"
           },
           {
             "$ref": "QualityEvaluationProcessing"
@@ -3703,7 +3700,6 @@
             "type": "integer",
             "default": 10,
             "minimum": 1,
-            "maximum": 100,
             "description": "The maximum number of translation memories to return. Values above 100 are reduced to 100.",
             "x-corsair-in": "query"
           }
@@ -3745,7 +3741,6 @@
             "type": "integer",
             "default": 50,
             "minimum": 1,
-            "maximum": 100,
             "description": "The maximum number of segments to return per page. Values above 100 are reduced to 100.",
             "x-corsair-in": "query"
           },
@@ -4079,15 +4074,18 @@
     },
     "ApiKeyUsageCharacters": {
       "description": "Restricts the number of total characters (across text translation, document translation, and text improvement) that can be consumed by an API key in a one-month usage period. Setting the limit to `0` means the API key will not be able to consume characters. Setting the limit to `null` disables the limit, effectively allowing unlimited usage.",
-      "type": "number"
+      "type": "number",
+      "nullable": true
     },
     "ApiKeyUsageSpeechToSpeechMilliseconds": {
       "description": "Restricts the number of milliseconds of speech-to-speech that can be consumed by an API key in a one-month usage period. Setting the limit to `0` means the API key will not be able to consume speech-to-speech milliseconds. Setting the limit to `null` disables the limit, effectively allowing unlimited usage.",
-      "type": "number"
+      "type": "number",
+      "nullable": true
     },
     "ApiKeyUsageSpeechToTextMilliseconds": {
       "description": "Restricts the number of milliseconds of speech-to-text that can be consumed by an API key in a one-month usage period. Setting the limit to `0` means the API key will not be able to consume speech-to-text milliseconds. Setting the limit to `null` disables the limit, effectively allowing unlimited usage.",
-      "type": "number"
+      "type": "number",
+      "nullable": true
     },
     "ConfiguredRules": {
       "description": "The enabled rules for the style rule list including what option was selected for each rule. This schema combines rules from all supported languages.",
@@ -6576,7 +6574,8 @@
         "zh",
         "zh-Hans",
         "zh-Hant"
-      ]
+      ],
+      "x-case-insensitive-enum": true
     },
     "StyleRuleList": {
       "type": "object",

@@ -123,3 +123,42 @@ it('routes a Free key to api-free with the DeepL-Auth-Key scheme', async () => {
 		character_limit: 1250000,
 	});
 });
+
+it('downloads translated HTML served as the documented binary file type', async () => {
+	const html = '<!doctype html><html lang="en">Translated</html>';
+	global.fetch = jest.fn(
+		async () =>
+			new Response(html, {
+				headers: { 'content-type': 'application/octet-stream' },
+			}),
+	);
+	await expect(
+		api().documents.download({
+			document_id: 'fixture-document',
+			document_key: 'fixture-document-key',
+		}),
+	).resolves.toMatchObject({
+		contentBase64: Buffer.from(html).toString('base64'),
+	});
+});
+
+it('retains a reporting error reason without returning the submitted reporting tag', async () => {
+	global.fetch = jest.fn(async () =>
+		Response.json(
+			{ message: 'Invalid reporting tag customer-fixture-123' },
+			{ status: 400 },
+		),
+	);
+	const failure: unknown = await api()
+		.text.translate({
+			text: ['Hallo'],
+			target_lang: 'EN',
+			'X-DeepL-Reporting-Tag': 'customer-fixture-123',
+		})
+		.catch((cause: unknown) => cause);
+	expect(failure).toMatchObject({
+		status: 400,
+		message: 'DeepL 400: Invalid reporting tag [REDACTED]',
+	});
+	expect(JSON.stringify(failure)).not.toContain('customer-fixture-123');
+});

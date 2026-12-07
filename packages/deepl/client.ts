@@ -200,7 +200,14 @@ export async function makeDeepLRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				options.query,
+				options.headers,
+			);
 		}
 		throw error;
 	}
@@ -226,13 +233,29 @@ export function withoutRequestData(
 	key?: string,
 	base: string = DEEPL_API_BASE,
 	sensitive: readonly string[] = [],
+	originalQuery?: Record<string, unknown>,
+	originalHeaders?: Record<string, string>,
 ): ApiError {
+	const reportingTag = Object.entries(originalHeaders ?? {}).find(
+		([name]) => name.toLowerCase() === 'x-deepl-reporting-tag',
+	)?.[1];
 	const sent = [
+		...(reportingTag
+			? [
+					{
+						text: reportingTag,
+						wholeWord: reportingTag.length < WHOLE_WORD_BELOW,
+					},
+				]
+			: []),
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings({
+			...error.request,
+			query: originalQuery ?? error.request.query,
+		}),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = deeplErrorMessage(error.status, error.statusText, body);
@@ -615,6 +638,8 @@ export async function makeDeepLHeaderPagedRequest(
 				ctx.key,
 				base,
 				options.sensitive,
+				options.query,
+				options.headers,
 			);
 		}
 		// `unknown` because the page body is validated by the operation's output schema.
