@@ -502,6 +502,12 @@ export type {
 	WebhookTenantMatch,
 	WebhookTree,
 } from './webhooks';
+export type {
+	ApplyEventsResult,
+	CorsairEvent,
+	EntityChange,
+} from './webhooks/events';
+export { ApplyEventsError, applyEvents } from './webhooks/events';
 export { googleChannelSubscribe } from './webhooks/google-channel-subscribe';
 export {
 	MS_GRAPH_API_BASE,
