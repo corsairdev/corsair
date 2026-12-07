@@ -200,3 +200,30 @@ it('refreshes in the Recruit data center and uses the Zoho-oauthtoken header', a
 	).toBe('Zoho-oauthtoken mock-new-token');
 	expect(keys.set_access_token).toHaveBeenCalledWith('mock-new-token');
 });
+
+it('validates the Recruit search selector before sending a request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.records.search(ctx, { module_api_name: 'Candidates' }),
+	).rejects.toThrow('needs criteria, email, phone, or word');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('downloads a supported HTML attachment as a file', async () => {
+	const content = '<html><body>Recruit record attachment</body></html>';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(content, { headers: { 'content-type': 'text/html' } }),
+		);
+	const output = await api.attachments.download(ctx, {
+		module_api_name: 'Candidates',
+		record_id: '7530000000575433',
+		attachment_id: '7530000001701034',
+	});
+	expect(output).toMatchObject({ contentType: 'text/html' });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://recruit.zoho.com/recruit/v2/Candidates/7530000000575433/Attachments/7530000001701034',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});

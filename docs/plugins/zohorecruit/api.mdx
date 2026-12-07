@@ -146,7 +146,7 @@ await corsair.zohorecruit.api.attachments.list({ module_api_name: 'Candidates', 
 
 `attachments.upload`
 
-Upload a file to a Recruit record.
+Upload a file or URL to a Recruit record.
 
 **Risk:** `write`
 
@@ -154,7 +154,8 @@ Upload a file to a Recruit record.
 await corsair.zohorecruit.api.attachments.upload({
 	module_api_name: 'Candidates',
 	record_id: '486812000001224088',
-	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	attachments_category: 'Resume',
+	attachmentUrl: 'https://example.test/resume.pdf',
 });
 ```
 
@@ -164,7 +165,10 @@ await corsair.zohorecruit.api.attachments.upload({
 |------|------|----------|-------------|
 | `module_api_name` | `string` | Yes | — |
 | `record_id` | `string` | Yes | — |
-| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `attachments_category` | `string` | No | — |
+| `attachments_category_id` | `string` | No | — |
+| `file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `attachmentUrl` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -593,7 +597,7 @@ Update a note by its record ID.
 ```ts
 await corsair.zohorecruit.api.notes.update({
 	note_id: '486812000001224088',
-	data: [{}],
+	data: [{ Note_Title: 'Interview notes' }],
 });
 ```
 
@@ -1192,7 +1196,7 @@ Search for records in a Recruit module.
 **Risk:** `read`
 
 ```ts
-await corsair.zohorecruit.api.records.search({ module_api_name: 'Candidates', criteria: '(Last_Name:contains:Jacky)' });
+await corsair.zohorecruit.api.records.search({ module_api_name: 'Candidates', criteria: '(Last_Name:equals:Thomas)' });
 ```
 
 **Input**
@@ -1245,7 +1249,8 @@ Update records and run the enabled Recruit workflows.
 await corsair.zohorecruit.api.records.update({
 	module_api_name: 'Candidates',
 	record_id: '486812000001224088',
-	data: [{}],
+	data: [{ Last_Name: 'Thomas' }],
+	trigger: [],
 });
 ```
 

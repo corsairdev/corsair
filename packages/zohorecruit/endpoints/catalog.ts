@@ -128,7 +128,7 @@ export const zohorecruitEndpointMeta = {
 	},
 	'attachments.upload': {
 		riskLevel: 'write',
-		description: 'Upload a file to a Recruit record.',
+		description: 'Upload a file or URL to a Recruit record.',
 	},
 	'customViews.get': {
 		riskLevel: 'read',

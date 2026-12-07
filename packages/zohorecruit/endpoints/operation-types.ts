@@ -74,7 +74,10 @@ export type ZohoRecruitOperationInputs = {
 	'attachments.upload': {
 		module_api_name: string;
 		record_id: string;
-		file: FileInput;
+		attachments_category?: string;
+		attachments_category_id?: string;
+		file?: FileInput;
+		attachmentUrl?: string;
 	};
 	'customViews.get': {
 		custom_view_id: string;

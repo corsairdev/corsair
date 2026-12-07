@@ -316,6 +316,24 @@ export function createZohoRecruitOperation<Id extends ZohoRecruitOperationId>(
 				`Invalid input for zohorecruit ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
+		if (
+			id === 'records.search' &&
+			!['criteria', 'email', 'phone', 'word'].some(
+				(field) => parsedInput.data[field] !== undefined,
+			)
+		) {
+			throw new Error('Recruit search needs criteria, email, phone, or word.');
+		}
+		if (id === 'attachments.upload') {
+			if (!parsedInput.data.file && !parsedInput.data.attachmentUrl)
+				throw new Error('Recruit needs a file or attachment URL.');
+			if (
+				!parsedInput.data.attachments_category &&
+				!parsedInput.data.attachments_category_id
+			)
+				throw new Error('Recruit needs an attachment category or category ID.');
+		}
+
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
@@ -378,6 +396,7 @@ export function createZohoRecruitOperation<Id extends ZohoRecruitOperationId>(
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitiveInput: parsedInput.data,
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -470,6 +489,8 @@ export function createZohoRecruitOperation<Id extends ZohoRecruitOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			if (result === undefined)
+				throw new Error(`${id} returned no JSON response`);
 			response = result === EMPTY ? { success: true } : result;
 		}
 

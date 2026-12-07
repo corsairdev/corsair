@@ -182,7 +182,7 @@ describe('every operation', () => {
 			}
 			if (operation.request === 'json' && operation.bodyField) {
 				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField]);
+				expect(body).toEqual(args[operation.bodyField] ?? null);
 			}
 			if (operation.request === 'multipart') {
 				expect(calls[0]?.body).toBeInstanceOf(FormData);
@@ -191,7 +191,8 @@ describe('every operation', () => {
 				const form = new URLSearchParams(String(calls[0]?.body ?? ''));
 				for (const [name, value] of Object.entries(args)) {
 					if (value === undefined || value === null) continue;
-					if (properties[name]?.['x-corsair-in'] !== 'body') continue;
+					if ((properties[name]?.['x-corsair-in'] ?? 'body') !== 'body')
+						continue;
 					const wire =
 						(properties[name]?.['x-corsair-name'] as string | undefined) ??
 						name;

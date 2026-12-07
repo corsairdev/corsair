@@ -17,7 +17,7 @@ export const ZOHORECRUIT_API_BASE = 'https://recruit.zoho.com';
 export const ZOHORECRUIT_DEFAULT_TIMEOUT_MS = 60_000;
 
 /** Largest file the upload routes send. */
-export const ZOHORECRUIT_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
+export const ZOHORECRUIT_UPLOAD_MAX_BYTES = 20_971_520;
 
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
@@ -95,6 +95,7 @@ export type ZohoRecruitRequest = {
 	 * values sent.
 	 */
 	sensitive?: string[];
+	sensitiveInput?: Record<string, unknown>;
 };
 
 export async function baseUrlOf(ctx: ZohoRecruitCallContext): Promise<string> {
@@ -188,7 +189,13 @@ export async function makeZohoRecruitRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				options.sensitiveInput,
+			);
 		}
 		throw error;
 	}
@@ -214,16 +221,18 @@ export function withoutRequestData(
 	key?: string,
 	base: string = ZOHORECRUIT_API_BASE,
 	sensitive: readonly string[] = [],
+	input?: Record<string, unknown>,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(error.request, input),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = zohorecruitErrorMessage(error.status, error.statusText, body);
+	const statusText = scrubSent(error.statusText, sent) as string;
+	const message = zohorecruitErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -237,7 +246,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -258,6 +267,7 @@ function textOf(value: unknown): string | undefined {
 		const inner = value as Record<string, unknown>;
 		return (
 			textOf(inner.message) ??
+			textOf(inner.errorMessage) ??
 			textOf(inner.msg) ??
 			textOf(inner.detail) ??
 			textOf(inner.details)
@@ -308,7 +318,9 @@ export function zohorecruitErrorMessage(
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??
-		textOf(fields.details);
+		textOf(fields.details) ??
+		textOf(fields.errorMessage) ??
+		textOf(fields.data);
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
@@ -336,7 +348,10 @@ type SentString = { text: string; wholeWord: boolean };
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
-function sentStrings(request: ApiError['request']): SentString[] {
+function sentStrings(
+	request: ApiError['request'],
+	input?: Record<string, unknown>,
+): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
 	const visit = (value: unknown, depth: number, secret: boolean) => {
@@ -374,6 +389,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 		}
 	};
+	visit(input, 0, false);
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
@@ -612,6 +628,7 @@ export async function makeZohoRecruitHeaderPagedRequest(
 				ctx.key,
 				base,
 				options.sensitive,
+				options.sensitiveInput,
 			);
 		}
 		// `unknown` because the page body is validated by the operation's output schema.
