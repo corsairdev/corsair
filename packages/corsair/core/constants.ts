@@ -554,6 +554,7 @@ export const BaseProviders = [
 	'onedrive',
 	'onepassword',
 	'openai',
+	'opencage',
 	'opengraph',
 	'openrouter',
 	'opensea',
@@ -1434,6 +1435,7 @@ export const ProviderDisplayNames = {
 	onedrive: 'OneDrive',
 	onepassword: '1Password',
 	openai: 'OpenAI',
+	opencage: 'OpenCage',
 	opengraph: 'OpenGraph.io',
 	openrouter: 'OpenRouter',
 	opensea: 'OpenSea',
@@ -2321,6 +2323,7 @@ export type AllProviders =
 	| 'onedrive'
 	| 'onepassword'
 	| 'openai'
+	| 'opencage'
 	| 'opengraph'
 	| 'openrouter'
 	| 'opensea'
