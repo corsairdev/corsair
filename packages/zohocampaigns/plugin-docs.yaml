@@ -1,0 +1,79 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from the Zoho Campaigns API reference;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Zoho Campaigns
+domain: campaigns.zoho.com
+description: "Manage email campaigns, mailing lists, subscriptions, segments, and reports with Zoho Campaigns."
+recommendedAuth: oauth_2
+overviewNote: |
+  Zoho Campaigns uses OAuth 2.0. Corsair selects the regional API host from the account's stored Zoho API domain or the configured region.
+
+  The plugin requests JSON. Lists that support offset pagination expose fromindex and range. To schedule a send, supply scheduledate, schedulehour, scheduleminute, and am_pm together. Leave all four out to send immediately. The provider's Email API at /emailapi/v2 requires separate support activation.
+
+  For each contact event, configure a Zoho Campaigns POST webhook and select that event. Set the custom header X-Corsair-Campaigns-Event to subscribed, unsubscribed, profileUpdated, bounced, or subscriptionPreferencesChanged. Set X-Corsair-Campaigns-Webhook-Id to a unique ID for this webhook and link it to your Corsair tenant with link type webhook_id. Set X-Corsair-Campaigns-Secret to the random secret stored as webhook_signature on the Corsair account. These are Zoho Campaigns custom headers. Configure the data fields you want Zoho to deliver. Corsair returns all received fields after verifying the secret.
+examples:
+  read:
+    path: lists.list
+    title: List mailing lists
+    args: {"fromindex": 1, "range": 25, "sort": "asc"}
+  write:
+    path: campaigns.create
+    title: Create a campaign draft
+    args: {"campaignname": "Monthly update", "from_email": "sender@example.com", "subject": "December update", "topicId": "1001", "list_details": {"example-list-key": []}}
+apiExamples:
+  campaigns.clone:
+    args: {"campaigninfo": {"oldcampaignkey": "example-campaign-key", "campaignname": "example"}}
+  campaigns.create:
+    args: {"campaignname": "Monthly update", "from_email": "sender@example.com", "subject": "December update", "topicId": "1001", "list_details": {"example-list-key": []}}
+  campaigns.delete:
+    args: {"campaignkey": "example-campaign-key"}
+  campaigns.get:
+    args: {"campaignkey": "example-campaign-key"}
+  campaigns.list:
+    args: {"fromindex": 1, "range": 25, "status": "drafts"}
+  campaigns.listSent:
+    args: {"limit": 1}
+  campaigns.send:
+    args: {"campaignkey": "example-campaign-key", "scheduledate": "12/31/2026", "schedulehour": 9, "scheduleminute": 5, "am_pm": "am"}
+  contacts.markDoNotMail:
+    args: {"contactinfo": "contact@example.com"}
+  contacts.subscribe:
+    args: {"listkey": "example-list-key", "contactinfo": {"Contact Email": "contact@example.com"}}
+  contacts.unsubscribe:
+    args: {"listkey": "example-list-key", "contactinfo": {"Contact Email": "contact@example.com"}}
+  coupons.get:
+    args: {"couponCode": "example"}
+  coupons.markUsed:
+    args: {"couponCode": "example", "changeStatus": "used"}
+  fields.create:
+    args: {"fieldname": "example", "fieldtype": "Text"}
+  fields.list:
+    args: {}
+  lists.addContacts:
+    args: {"listkey": "example-list-key", "emailids": "contact@example.com"}
+  lists.countSubscribers:
+    args: {"listkey": "example-list-key"}
+  lists.createWithContacts:
+    args: {"listname": "example", "signupform": "public", "mode": "newlist", "emailids": "contact@example.com"}
+  lists.delete:
+    args: {"listkey": "example-list-key"}
+  lists.getDetails:
+    args: {"listkey": "example-list-key"}
+  lists.list:
+    args: {"fromindex": 1, "range": 25, "sort": "asc"}
+  lists.listSubscribers:
+    args: {"listkey": "example-list-key", "fromindex": 1, "range": 25, "status": "active"}
+  lists.update:
+    args: {"listkey": "example-list-key", "newlistname": "example", "signupform": "public"}
+  mergeTags.create:
+    args: {"fieldname": "example", "tagtype": "Custom", "fieldtype": "Text"}
+  reports.get:
+    args: {"campaignkey": "example-campaign-key"}
+  reports.getLast:
+    args: {}
+  reports.listRecipients:
+    args: {"campaignkey": "example-campaign-key", "action": "sentcontacts"}
+  segments.get:
+    args: {"listkey": "example-list-key", "cvid": 1}
+  segments.listContacts:
+    args: {"cvid": 1}

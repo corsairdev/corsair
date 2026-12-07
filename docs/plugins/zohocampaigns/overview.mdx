@@ -1,0 +1,164 @@
+---
+title: "Zoho Campaigns plugin"
+sidebarTitle: "Overview"
+description: "Manage email campaigns, mailing lists, subscriptions, segments, and reports with Zoho Campaigns."
+---
+
+Use **Zoho Campaigns** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Zoho Campaigns uses OAuth 2.0. Corsair selects the regional API host from the account's stored Zoho API domain or the configured region.
+
+The plugin requests JSON. Lists that support offset pagination expose fromindex and range. To schedule a send, supply scheduledate, schedulehour, scheduleminute, and am_pm together. Leave all four out to send immediately. The provider's Email API at /emailapi/v2 requires separate support activation.
+
+For each contact event, configure a Zoho Campaigns POST webhook and select that event. Set the custom header X-Corsair-Campaigns-Event to subscribed, unsubscribed, profileUpdated, bounced, or subscriptionPreferencesChanged. Set X-Corsair-Campaigns-Webhook-Id to a unique ID for this webhook and link it to your Corsair tenant with link type webhook_id. Set X-Corsair-Campaigns-Secret to the random secret stored as webhook_signature on the Corsair account. These are Zoho Campaigns custom headers. Configure the data fields you want Zoho to deliver. Corsair returns all received fields after verifying the secret.
+
+**What you get:**
+
+- 28 typed API operations
+- 5 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohocampaigns better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohocampaigns better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohocampaigns better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohocampaigns better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohocampaigns } from '@corsair-dev/zohocampaigns';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohocampaigns(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Campaigns OAuth app.
+
+```ts
+zohocampaigns()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Campaigns** — your tenants connect through Hub when they sign in.
+
+```ts
+zohocampaigns({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohocampaigns',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List mailing lists**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohocampaigns.api.lists.list({ fromindex: 1, range: 25, sort: 'asc' });
+```
+
+
+**Create a campaign draft**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohocampaigns.api.campaigns.create({
+	campaignname: 'Monthly update',
+	from_email: 'sender@example.com',
+	subject: 'December update',
+	topicId: '1001',
+	list_details: {
+		'example-list-key': [],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/zohocampaigns/api) page.
+
+## Webhooks
+
+This plugin registers **5** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zohocampaigns/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohocampaigns/api">
+    Every `zohocampaigns.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zohocampaigns/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
