@@ -50,7 +50,7 @@ export type BrazePluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const brazeAuthConfig = {
-	api_key: {},
+	api_key: { account: ['app_group_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type BrazeContext = CorsairPluginContext<
@@ -115,7 +115,7 @@ export function braze<const T extends BrazePluginOptions>(
 		hooks: options.hooks,
 		endpoints: brazeEndpointsNested,
 		webhooks: brazeWebhooks,
-		webhookSchemas: { 'events.delivery': brazeDeliverySchema },
+		webhookSchemas: { 'events.delivery': { payload: brazeDeliverySchema } },
 		webhookHooks: options.webhookHooks,
 		authConfig: brazeAuthConfig,
 		endpointMeta: brazeEndpointMeta,
@@ -138,8 +138,9 @@ export function braze<const T extends BrazePluginOptions>(
 		keyBuilder: async (ctx: BrazeKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const secret =
-					options.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature()));
+					ctx.tenantId === 'default' && options.webhookSecret
+						? options.webhookSecret
+						: await tryGetStoredKey(() => ctx.keys.get_webhook_signature());
 				if (!secret) throw new AuthMissingError('braze', 'webhook_signature');
 				return secret;
 			}

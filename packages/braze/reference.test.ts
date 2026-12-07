@@ -160,3 +160,21 @@ it('authenticates Currents v1 batches and acknowledges the empty verification ca
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
+
+it('accepts and validates a Currents batch already authenticated by the Hub', async () => {
+	const payload = { events: [{ user: { external_user_id: 'fixture-user' } }] };
+	expect(brazeDelivery.match({ headers: {}, body: payload })).toBe(true);
+	await expect(
+		brazeDelivery.handler({} as BrazeContext, {
+			headers: {},
+			payload,
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
+	await expect(
+		brazeDelivery.handler({} as BrazeContext, {
+			headers: {},
+			payload,
+		}),
+	).resolves.toMatchObject({ success: false, statusCode: 401 });
+});

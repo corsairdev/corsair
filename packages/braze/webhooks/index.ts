@@ -42,23 +42,27 @@ export function matchBrazeTenantWebhook(
 }
 
 export const brazeDelivery: CorsairWebhook<BrazeContext, unknown, Payload> = {
-	match: matchesBrazeWebhook,
+	match: (request) =>
+		matchesBrazeWebhook(request) ||
+		brazeDeliverySchema.safeParse(request.body).success,
 	handler: async (ctx, request) => {
-		const received = header(request.headers, 'authorization');
-		const value = received?.match(/^Bearer ([A-Za-z0-9._~+/-]+=*)$/i)?.[1];
-		const expected = Buffer.from(ctx.key);
-		const actual = value ? Buffer.from(value) : undefined;
-		if (
-			!ctx.key ||
-			!actual ||
-			expected.length !== actual.length ||
-			!timingSafeEqual(actual, expected)
-		) {
-			return {
-				success: false,
-				statusCode: 401,
-				error: 'Invalid Braze Currents token',
-			};
+		if (request.hubVerified !== true) {
+			const received = header(request.headers, 'authorization');
+			const value = received?.match(/^Bearer ([A-Za-z0-9._~+/-]+=*)$/i)?.[1];
+			const expected = Buffer.from(ctx.key ?? '');
+			const actual = value ? Buffer.from(value) : undefined;
+			if (
+				!ctx.key ||
+				!actual ||
+				expected.length !== actual.length ||
+				!timingSafeEqual(actual, expected)
+			) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Braze Currents token',
+				};
+			}
 		}
 
 		if (request.payload == null || request.payload === '')
