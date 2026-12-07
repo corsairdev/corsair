@@ -144,3 +144,18 @@ it('authenticates the setup probe and acknowledges it without delivering an even
 		handler.handler({ ...context, key: 'fixture-wrong-secret' }, request),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
+
+it('accepts a Hub-verified delivery without a local signing secret or target', async () => {
+	const request = delivery({
+		status: 'Sent',
+		messageid: 'fixture-delivered-message',
+	});
+	const hubContext = { key: '', options: {} } as ElasticEmailContext;
+	await expect(
+		elasticemailWebhooksNested.events.sent.handler(hubContext, {
+			...request,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ success: true, data: request.payload });
+});

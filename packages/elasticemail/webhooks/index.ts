@@ -116,6 +116,7 @@ export function verifyElasticEmailSignature(
 }
 
 async function verified(ctx: ElasticEmailContext, request: WebhookRequest) {
+	if (request.hubVerified === true) return true;
 	const target =
 		ctx.options.webhookRequestTarget ??
 		(await tryGetStoredKey(() => ctx.keys.get_webhook_request_target()));
