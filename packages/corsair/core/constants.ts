@@ -184,6 +184,7 @@ export const BaseProviders = [
 	'codeinterpreter',
 	'codereadr',
 	'cody',
+	'cohere',
 	'coinbase',
 	'coinmarketcal',
 	'coinmarketcap',
@@ -1054,6 +1055,7 @@ export const ProviderDisplayNames = {
 	codeinterpreter: 'CodeInterpreter',
 	codereadr: 'CodeREADr',
 	cody: 'Cody',
+	cohere: 'Cohere',
 	coinbase: 'Coinbase',
 	coinmarketcal: 'Coinmarketcal',
 	coinmarketcap: 'CoinMarketCap',
@@ -1931,6 +1933,7 @@ export type AllProviders =
 	| 'codeinterpreter'
 	| 'codereadr'
 	| 'cody'
+	| 'cohere'
 	| 'coinbase'
 	| 'coinmarketcal'
 	| 'coinmarketcap'
