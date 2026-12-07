@@ -238,23 +238,18 @@ export const ZOHOSALESIQ_OPERATION_IDS = [
 	'spammers.updateStatus',
 	'tags.delete.delete',
 	'tags.deleteSpecific.delete',
-	'tags.disassociateWithC.delete',
 	'tags.toArchiveSpecific',
 	'tags.toAssociateWithComp',
 	'tags.toAssociateWithCont',
-	'tags.toAssociateWithConv',
 	'tags.toAssociateWithVisi',
 	'tags.toCreate',
 	'tags.toGet',
-	'tags.toGetForSpecif',
 	'tags.toGetForSpecif1',
 	'tags.toGetForSpecif2',
 	'tags.toGetForSpecif3',
 	'tags.toGetNamesFromOpen',
-	'tags.toPerformBulkAssociati',
 	'tags.toPerformBulkAssociati1',
 	'tags.toUpdate',
-	'tags.toUpdateAssociateDisasso',
 	'tags.toUpdateAssociateDisasso1',
 	'tags.toUpdateAssociateDisasso2',
 	'tags.toUpdateAssociateDisasso3',
@@ -8049,16 +8044,6 @@ export type ZohoSalesIQOperationInputs = {
 		/** unique identifier that represents the tag */
 		resource_id: ZohoSalesIQTagsResourceIdRegexInput;
 	};
-	'tags.disassociateWithC.delete': {
-		/** Portal screen name */
-		screen_name: ZohoSalesIQTagsScreenNameRegexInput;
-		/** unique identifier that represents the conversation */
-		resource_id: ZohoSalesIQTagsResourceIdRegexInput;
-		/** unique identifier that represents the tag */
-		id?: number;
-		/** Tag ids */
-		ids?: ZohoSalesIQTagsTagidlistInput;
-	};
 	'tags.toArchiveSpecific': {
 		/** Portal screen name */
 		screen_name: ZohoSalesIQTagsScreenNameRegexInput;
@@ -8081,18 +8066,6 @@ export type ZohoSalesIQOperationInputs = {
 		/** Portal screen name */
 		screen_name: ZohoSalesIQTagsScreenNameRegexInput;
 		/** unique identifier that represents the contact */
-		resource_id: ZohoSalesIQTagsResourceIdRegexInput;
-		/** OpenAI generated tag names */
-		names?: ZohoSalesIQTagsStringarrayInput;
-		/** Color of the tag */
-		color?: ZohoSalesIQTagsColorCodeRegexInput;
-		/** Tag ids */
-		ids?: ZohoSalesIQTagsTagidlistInput;
-	};
-	'tags.toAssociateWithConv': {
-		/** Portal screen name */
-		screen_name: ZohoSalesIQTagsScreenNameRegexInput;
-		/** unique identifier that represents the conversation */
 		resource_id: ZohoSalesIQTagsResourceIdRegexInput;
 		/** OpenAI generated tag names */
 		names?: ZohoSalesIQTagsStringarrayInput;
@@ -8133,16 +8106,6 @@ export type ZohoSalesIQOperationInputs = {
 		/** Sync_time for getting tag details */
 		sync_time?: number;
 	};
-	'tags.toGetForSpecif': {
-		/** Portal screen name */
-		screen_name: ZohoSalesIQTagsScreenNameRegexInput;
-		/** CRC-Hash for available Id's */
-		crc?: number;
-		/** unique identifier that represents the conversation */
-		resource_id: ZohoSalesIQTagsResourceIdRegexInput;
-		/** Sync_time for getting tag details */
-		sync_time?: number;
-	};
 	'tags.toGetForSpecif1': {
 		/** Portal screen name */
 		screen_name: ZohoSalesIQTagsScreenNameRegexInput;
@@ -8179,14 +8142,6 @@ export type ZohoSalesIQOperationInputs = {
 		/** unique identifier that represents the conversation */
 		resource_id: ZohoSalesIQTagsResourceIdRegexInput;
 	};
-	'tags.toPerformBulkAssociati': {
-		/** Portal screen name */
-		screen_name: ZohoSalesIQTagsScreenNameRegexInput;
-		/** tag ids */
-		tag_ids?: ZohoSalesIQTagsTagidlistInput;
-		/** Resource ids */
-		ids?: ZohoSalesIQTagsTagidlistInput;
-	};
 	'tags.toPerformBulkAssociati1': {
 		/** Portal screen name */
 		screen_name: ZohoSalesIQTagsScreenNameRegexInput;
@@ -8204,18 +8159,6 @@ export type ZohoSalesIQOperationInputs = {
 		color?: ZohoSalesIQTagsColorCodeRegexInput;
 		/** Name of the tag */
 		name?: string;
-	};
-	'tags.toUpdateAssociateDisasso': {
-		/** Portal screen name */
-		screen_name: ZohoSalesIQTagsScreenNameRegexInput;
-		/** unique identifier that represents the conversation */
-		resource_id: ZohoSalesIQTagsResourceIdRegexInput;
-		/** OpenAI generated tag names */
-		names?: ZohoSalesIQTagsStringarrayInput;
-		/** Color of the tag */
-		color?: ZohoSalesIQTagsColorCodeRegexInput;
-		/** Tag ids */
-		ids?: ZohoSalesIQTagsTagidlistInput;
 	};
 	'tags.toUpdateAssociateDisasso1': {
 		/** Portal screen name */
@@ -16695,41 +16638,6 @@ export type ZohoSalesIQOperationOutputs = {
 		/** ZohoSalesIQ accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tags.disassociateWithC.delete': {
-		/** API endpoint URL used to disassociate tags with the specific conversation */
-		url?: string | null;
-		/** Indicates the type of payload processed in the request */
-		object?: string | null;
-		/** Contains the result of the tag association operation */
-		data?: {
-			/** List of tag IDs that failed to associate with the conversation */
-			failed_tag_ids?: Array<string> | null;
-			/** List of tags successfully associated with the resource */
-			associated_tags?: Array<{
-				/** User who last modified the tag */
-				modifier?: {
-					/** Name of the user who modified the tag */
-					name?: string | null;
-					/** Unique identifier of the user who modified the tag */
-					id?: string | null;
-				} | null;
-				/** Current status of the tag */
-				status?: string | null;
-				/** Hex color code assigned to the tag */
-				color?: string | null;
-				/** Name of the tag */
-				name?: string | null;
-				/** Module to which the tag belongs */
-				module?: string | null;
-				/** Indicates whether the tag is archived */
-				archived?: boolean | null;
-				/** Timestamp indicating when the tag was last modified */
-				modified_time?: string | null;
-				/** Unique identifier of the tag */
-				id?: string | null;
-			}> | null;
-		} | null;
-	};
 	'tags.toArchiveSpecific': {
 		/** API endpoint URL used to archive the tag */
 		url?: string | null;
@@ -16824,41 +16732,6 @@ export type ZohoSalesIQOperationOutputs = {
 				/** Indicates whether the tag is archived */
 				archived?: boolean | null;
 				/** Timestamp indicating when the tag was last modified */
-				modified_time?: string | null;
-				/** Unique identifier of the tag */
-				id?: string | null;
-			}> | null;
-		} | null;
-	};
-	'tags.toAssociateWithConv': {
-		/** API endpoint URL representing the conversation resource where tags are associated */
-		url?: string | null;
-		/** Indicates the type of payload used for the tag association operation */
-		object?: string | null;
-		/** Contains the result of the tag association operation */
-		data?: {
-			/** List of tag IDs that could not be associated with the conversation */
-			failed_tag_ids?: Array<string> | null;
-			/** List of tags successfully associated with the conversation */
-			associated_tags?: Array<{
-				/** Details of the user who last modified the tag */
-				modifier?: {
-					/** Name of the user who modified the tag */
-					name?: string | null;
-					/** Unique identifier of the user who modified the tag */
-					id?: string | null;
-				} | null;
-				/** Current status of the tag */
-				status?: string | null;
-				/** Hexadecimal color code assigned to the tag */
-				color?: string | null;
-				/** Display name of the tag */
-				name?: string | null;
-				/** Module to which the tag belongs */
-				module?: string | null;
-				/** Indicates whether the tag is archived or active */
-				archived?: boolean | null;
-				/** Timestamp representing when the tag was last modified */
 				modified_time?: string | null;
 				/** Unique identifier of the tag */
 				id?: string | null;
@@ -16990,43 +16863,6 @@ export type ZohoSalesIQOperationOutputs = {
 		/** Timestamp indicating when the tag data was last synchronized */
 		sync_time?: string | null;
 	};
-	'tags.toGetForSpecif': {
-		/** API endpoint URL that was used to retrieve the tags for the conversation */
-		url?: string | null;
-		/** Type of object returned in the response representing a list of tag IDs */
-		object?: string | null;
-		/** Container object holding synchronization metadata and the list of associated tags */
-		data?: {
-			/** Checksum value representing the current state of the tag list used for synchronization validation */
-			crc?: string | null;
-			/** Timestamp indicating the last synchronization time for the tag data */
-			sync_time?: string | null;
-			/** List of tag objects currently associated with the conversation */
-			tags?: Array<{
-				/** Details of the user who last modified the tag */
-				modifier?: {
-					/** Name of the user who last modified the tag */
-					name?: string | null;
-					/** Unique identifier of the user who last modified the tag */
-					id?: string | null;
-				} | null;
-				/** Current status of the tag such as archived or unarchived */
-				status?: string | null;
-				/** Hexadecimal color code representing the tag */
-				color?: string | null;
-				/** Display name of the tag */
-				name?: string | null;
-				/** Module to which the tag belongs, such as conversations */
-				module?: string | null;
-				/** Indicates whether the tag is archived */
-				archived?: boolean | null;
-				/** Timestamp indicating when the tag was last modified */
-				modified_time?: string | null;
-				/** Unique identifier of the tag */
-				id?: string | null;
-			}> | null;
-		} | null;
-	};
 	'tags.toGetForSpecif1': {
 		/** API endpoint URL used to fetch the visitor tags */
 		url?: string | null;
@@ -17142,44 +16978,6 @@ export type ZohoSalesIQOperationOutputs = {
 		/** ZohoSalesIQ accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tags.toPerformBulkAssociati': {
-		/** API endpoint URL that was used for bulk association of conversation tags */
-		url?: string | null;
-		/** Type of object returned in the response */
-		object?: string | null;
-		/** Container object holding the conversations data */
-		data?: {
-			/** List of conversations with their associated tags */
-			conversations?: Array<{
-				/** Unique identifier of the conversation */
-				id?: string | null;
-				/** List of tags associated with the visitor */
-				tags?: Array<{
-					/** Details of the user who last modified the tag */
-					modifier?: {
-						/** Name of the user who modified the tag */
-						name?: string | null;
-						/** Unique identifier of the user who modified the tag */
-						id?: string | null;
-					} | null;
-					/** Current status of the tag */
-					status?: string | null;
-					/** Hex color code assigned to the tag */
-					color?: string | null;
-					/** Name of the tag */
-					name?: string | null;
-					/** Module to which the tag belongs */
-					module?: string | null;
-					/** Indicates whether the tag is archived */
-					archived?: boolean | null;
-					/** Timestamp representing when the tag was last modified */
-					modified_time?: string | null;
-					/** Unique identifier of the tag */
-					id?: string | null;
-				}> | null;
-			}> | null;
-		} | null;
-	};
 	'tags.toPerformBulkAssociati1': {
 		/** API url for the Visitor bulk tags association */
 		url?: string | null;
@@ -17246,41 +17044,6 @@ export type ZohoSalesIQOperationOutputs = {
 			modified_time?: string | null;
 			/** Unique identifier of the tag configuration */
 			id?: string | null;
-		} | null;
-	};
-	'tags.toUpdateAssociateDisasso': {
-		/** API endpoint URL used to perform the tag association operation for the conversation */
-		url?: string | null;
-		/** Type of object returned in the response representing a list of tag IDs */
-		object?: string | null;
-		/** Container object holding the tag association results */
-		data?: {
-			/** List of tag IDs that failed to associate with the conversation */
-			failed_tag_ids?: Array<string> | null;
-			/** List of tag objects successfully associated with the conversation */
-			associated_tags?: Array<{
-				/** Details of the user who last modified the tag */
-				modifier?: {
-					/** Name of the user who last modified the tag */
-					name?: string | null;
-					/** Unique identifier of the user who last modified the tag */
-					id?: string | null;
-				} | null;
-				/** Current status of the tag such as archived or unarchived */
-				status?: string | null;
-				/** Hexadecimal color code representing the tag */
-				color?: string | null;
-				/** Display name of the tag */
-				name?: string | null;
-				/** Module to which the tag belongs, such as conversations */
-				module?: string | null;
-				/** Indicates whether the tag is archived */
-				archived?: boolean | null;
-				/** Timestamp representing when the tag was last modified */
-				modified_time?: string | null;
-				/** Unique identifier of the tag */
-				id?: string | null;
-			}> | null;
 		} | null;
 	};
 	'tags.toUpdateAssociateDisasso1': {

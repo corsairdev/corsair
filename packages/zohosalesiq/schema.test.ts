@@ -11,6 +11,11 @@ import {
 } from './endpoints/openapi-schema';
 import { ZOHOSALESIQ_OPERATION_IDS } from './endpoints/operation-types';
 
+const docs = require('./plugin-docs.yaml') as {
+	// `unknown` because example arguments are free-form YAML values.
+	apiExamples: Record<string, { args: Record<string, unknown> }>;
+};
+
 const ids = zohosalesiqOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 294;
 
@@ -29,7 +34,7 @@ describe('zohosalesiq-manifest.json', () => {
 		const routes = new Set(
 			zohosalesiqOperations.map(
 				(o) =>
-					`${o.method} ${o.path}:${o.request}:${o.fixedQuery?.method ?? o.fixedBody?.method ?? o.variant ?? ''}`,
+					`${o.method} ${o.path.replace(/\{[^}]+\}/g, '{}')}:${o.request}:${JSON.stringify([o.fixedQuery, o.fixedBody, o.fixedHeaders])}`,
 			),
 		);
 		expect(routes.size).toBe(OPERATION_COUNT);
@@ -101,34 +106,23 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		// A route whose only required fields are plain-string path values.
-		const operation = zohosalesiqOperations.find((o) => {
-			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		});
-		if (!operation) return;
-		const schema = getZohoSalesIQInputSchema(operation.id);
-		const valid = Object.fromEntries(
-			((operation.input.required ?? []) as string[]).map((name) => [
-				name,
-				'value-1',
-			]),
+		const operation = zohosalesiqOperations.find(
+			(entry) => entry.request === 'none' && /\{\w+\}/.test(entry.path),
 		);
-		expect(schema.safeParse({}).success).toBe(false);
+		expect(operation).toBeDefined();
+		if (!operation)
+			throw new Error('A body-less route with a path parameter is required');
+		const valid = docs.apiExamples[operation.id]?.args;
+		const required = Array.isArray(operation.input.required)
+			? operation.input.required[0]
+			: undefined;
+		if (!valid || typeof required !== 'string')
+			throw new Error(`Missing required example for ${operation.id}`);
+		const schema = getZohoSalesIQInputSchema(operation.id);
 		expect(schema.safeParse(valid).success).toBe(true);
+		expect(schema.safeParse({ ...valid, [required]: undefined }).success).toBe(
+			false,
+		);
 		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
 		expect(withUnknown.success).toBe(false);
 		expect(JSON.stringify(withUnknown.error?.issues)).toContain(
@@ -202,4 +196,32 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+test('validates documented timer and language-keyed handler values', () => {
+	const schedule = getZohoSalesIQInputSchema('conversations.scheduleClose');
+	expect(
+		schedule.safeParse({
+			portalid: 'zylker-inc',
+			id: '323080000000069005',
+			timer: '90',
+		}).success,
+	).toBe(false);
+	const handlers = getZohoSalesIQInputSchema('bots.updateHandlers');
+	expect(
+		handlers.safeParse({
+			screenname: 'zylker-inc',
+			bot_id: '323080000000069005',
+			trigger_handler: { en: 'hello' },
+		}).success,
+	).toBe(false);
+});
+
+test('requires approval for proactive messages and WhatsApp verification sends', () => {
+	expect(
+		zohosalesiqEndpointMeta['conversations.initiateProactive'].riskLevel,
+	).toBe('destructive');
+	expect(zohosalesiqEndpointMeta['whatsApp.initiatePhoneOtp'].riskLevel).toBe(
+		'destructive',
+	);
 });

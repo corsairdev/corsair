@@ -377,7 +377,9 @@ function schemaFromOpenApi(
 				numberSchema,
 				bounded
 					? digits.refine(
-							(text) => numberSchema.safeParse(Number(text)).success,
+							(text) =>
+								/^-?\d+$/.test(text) &&
+								withinIntegerBounds(BigInt(text), value),
 							'Number out of range',
 						)
 					: digits,
@@ -437,7 +439,13 @@ function schemaFromOpenApi(
 				strict && value.additionalProperties === false
 					? z.object(shape).strict()
 					: strict
-						? z.object(shape).catchall(jsonInput.optional())
+						? z
+								.object(shape)
+								.catchall(
+									isRecord(value.additionalProperties)
+										? schemaFromOpenApi(value.additionalProperties, mode, cache)
+										: jsonInput.optional(),
+								)
 						: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
@@ -794,4 +802,48 @@ function withinBounds(number: number, value: OpenApiDocument): boolean {
 	if (typeof exclusiveMaximum === 'number' && number >= exclusiveMaximum)
 		return false;
 	return true;
+}
+
+/** Check integer-string bounds without rounding identifiers through Number. */
+function withinIntegerBounds(number: bigint, value: OpenApiDocument): boolean {
+	const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf } =
+		value;
+	if (
+		typeof minimum === 'number' &&
+		number <
+			BigInt(
+				exclusiveMinimum === true
+					? Math.floor(minimum) + 1
+					: Math.ceil(minimum),
+			)
+	)
+		return false;
+	if (
+		typeof exclusiveMinimum === 'number' &&
+		number <= BigInt(Math.floor(exclusiveMinimum))
+	)
+		return false;
+	if (
+		typeof maximum === 'number' &&
+		number >
+			BigInt(
+				exclusiveMaximum === true
+					? Math.ceil(maximum) - 1
+					: Math.floor(maximum),
+			)
+	)
+		return false;
+	if (
+		typeof exclusiveMaximum === 'number' &&
+		number >= BigInt(Math.ceil(exclusiveMaximum))
+	)
+		return false;
+	if (typeof multipleOf !== 'number') return true;
+	if (Number.isInteger(multipleOf) && multipleOf > 0)
+		return number % BigInt(multipleOf) === 0n;
+	const numeric = Number(number);
+	return (
+		Number.isSafeInteger(numeric) &&
+		z.number().multipleOf(multipleOf).safeParse(numeric).success
+	);
 }

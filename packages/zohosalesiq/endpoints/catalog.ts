@@ -331,25 +331,18 @@ export const zohosalesiqEndpointsNested = {
 		deleteSpecific: {
 			delete: op('tags.deleteSpecific.delete'),
 		},
-		disassociateWithC: {
-			delete: op('tags.disassociateWithC.delete'),
-		},
 		toArchiveSpecific: op('tags.toArchiveSpecific'),
 		toAssociateWithComp: op('tags.toAssociateWithComp'),
 		toAssociateWithCont: op('tags.toAssociateWithCont'),
-		toAssociateWithConv: op('tags.toAssociateWithConv'),
 		toAssociateWithVisi: op('tags.toAssociateWithVisi'),
 		toCreate: op('tags.toCreate'),
 		toGet: op('tags.toGet'),
-		toGetForSpecif: op('tags.toGetForSpecif'),
 		toGetForSpecif1: op('tags.toGetForSpecif1'),
 		toGetForSpecif2: op('tags.toGetForSpecif2'),
 		toGetForSpecif3: op('tags.toGetForSpecif3'),
 		toGetNamesFromOpen: op('tags.toGetNamesFromOpen'),
-		toPerformBulkAssociati: op('tags.toPerformBulkAssociati'),
 		toPerformBulkAssociati1: op('tags.toPerformBulkAssociati1'),
 		toUpdate: op('tags.toUpdate'),
-		toUpdateAssociateDisasso: op('tags.toUpdateAssociateDisasso'),
 		toUpdateAssociateDisasso1: op('tags.toUpdateAssociateDisasso1'),
 		toUpdateAssociateDisasso2: op('tags.toUpdateAssociateDisasso2'),
 		toUpdateAssociateDisasso3: op('tags.toUpdateAssociateDisasso3'),
@@ -885,9 +878,6 @@ export const zohosalesiqEndpointSchemas = {
 	'tags.deleteSpecific.delete': zohosalesiqSchemaEntry(
 		'tags.deleteSpecific.delete',
 	),
-	'tags.disassociateWithC.delete': zohosalesiqSchemaEntry(
-		'tags.disassociateWithC.delete',
-	),
 	'tags.toArchiveSpecific': zohosalesiqSchemaEntry('tags.toArchiveSpecific'),
 	'tags.toAssociateWithComp': zohosalesiqSchemaEntry(
 		'tags.toAssociateWithComp',
@@ -895,29 +885,19 @@ export const zohosalesiqEndpointSchemas = {
 	'tags.toAssociateWithCont': zohosalesiqSchemaEntry(
 		'tags.toAssociateWithCont',
 	),
-	'tags.toAssociateWithConv': zohosalesiqSchemaEntry(
-		'tags.toAssociateWithConv',
-	),
 	'tags.toAssociateWithVisi': zohosalesiqSchemaEntry(
 		'tags.toAssociateWithVisi',
 	),
 	'tags.toCreate': zohosalesiqSchemaEntry('tags.toCreate'),
 	'tags.toGet': zohosalesiqSchemaEntry('tags.toGet'),
-	'tags.toGetForSpecif': zohosalesiqSchemaEntry('tags.toGetForSpecif'),
 	'tags.toGetForSpecif1': zohosalesiqSchemaEntry('tags.toGetForSpecif1'),
 	'tags.toGetForSpecif2': zohosalesiqSchemaEntry('tags.toGetForSpecif2'),
 	'tags.toGetForSpecif3': zohosalesiqSchemaEntry('tags.toGetForSpecif3'),
 	'tags.toGetNamesFromOpen': zohosalesiqSchemaEntry('tags.toGetNamesFromOpen'),
-	'tags.toPerformBulkAssociati': zohosalesiqSchemaEntry(
-		'tags.toPerformBulkAssociati',
-	),
 	'tags.toPerformBulkAssociati1': zohosalesiqSchemaEntry(
 		'tags.toPerformBulkAssociati1',
 	),
 	'tags.toUpdate': zohosalesiqSchemaEntry('tags.toUpdate'),
-	'tags.toUpdateAssociateDisasso': zohosalesiqSchemaEntry(
-		'tags.toUpdateAssociateDisasso',
-	),
 	'tags.toUpdateAssociateDisasso1': zohosalesiqSchemaEntry(
 		'tags.toUpdateAssociateDisasso1',
 	),
@@ -1335,7 +1315,7 @@ export const zohosalesiqEndpointMeta = {
 		description: 'To get translated message.',
 	},
 	'conversations.initiateProactive': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Initiate a proactive conversation.',
 	},
 	'conversations.inviteOperatorTo': {
@@ -1984,11 +1964,6 @@ export const zohosalesiqEndpointMeta = {
 		irreversible: true,
 		description: 'To delete the specific tag.',
 	},
-	'tags.disassociateWithC.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'To disassociate the tag with conversation.',
-	},
 	'tags.toArchiveSpecific': {
 		riskLevel: 'write',
 		description: 'To archive the specific tag.',
@@ -2001,10 +1976,6 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'write',
 		description: 'To associate the tag with contact.',
 	},
-	'tags.toAssociateWithConv': {
-		riskLevel: 'write',
-		description: 'To associate the tag with conversation.',
-	},
 	'tags.toAssociateWithVisi': {
 		riskLevel: 'write',
 		description: 'To associate the tag with visitor.',
@@ -2016,10 +1987,6 @@ export const zohosalesiqEndpointMeta = {
 	'tags.toGet': {
 		riskLevel: 'read',
 		description: 'To get all the Tag details.',
-	},
-	'tags.toGetForSpecif': {
-		riskLevel: 'read',
-		description: 'To get tags details for specific conversation.',
 	},
 	'tags.toGetForSpecif1': {
 		riskLevel: 'read',
@@ -2037,10 +2004,6 @@ export const zohosalesiqEndpointMeta = {
 		riskLevel: 'read',
 		description: 'To get the tag names from OpenAI.',
 	},
-	'tags.toPerformBulkAssociati': {
-		riskLevel: 'write',
-		description: 'To perform bulk tags association for multiple conversations.',
-	},
 	'tags.toPerformBulkAssociati1': {
 		riskLevel: 'write',
 		description: 'To perform bulk tags association for multiple visitors.',
@@ -2048,11 +2011,6 @@ export const zohosalesiqEndpointMeta = {
 	'tags.toUpdate': {
 		riskLevel: 'write',
 		description: 'To update the tag.',
-	},
-	'tags.toUpdateAssociateDisasso': {
-		riskLevel: 'write',
-		description:
-			'To update by associate/disassociate the tag with conversation.',
 	},
 	'tags.toUpdateAssociateDisasso1': {
 		riskLevel: 'write',
@@ -2256,7 +2214,7 @@ export const zohosalesiqEndpointMeta = {
 		description: 'Get available WhatsApp wallet credit balance.',
 	},
 	'whatsApp.initiatePhoneOtp': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Initiate OTP verification for a WhatsApp phone number.',
 	},
 	'whatsApp.purchaseWalletCredits': {

@@ -254,7 +254,7 @@ export function baseUrlOf(
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return zohosalesiqApiBase(ctx.options.region);
 	const url = new URL(configured);
-	if (url.search || url.hash || url.username || url.password) {
+	if (/[?#]/.test(configured) || url.username || url.password) {
 		throw new Error(
 			'ZohoSalesIQ baseUrl must not include credentials, a query or a fragment',
 		);
@@ -342,6 +342,8 @@ export async function makeZohoSalesIQRequest(
 		options.rawPathValues,
 		options.noAuth,
 	);
+	const readRawIds =
+		Boolean(false) && !options.responseType && options.path.startsWith('');
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -350,11 +352,13 @@ export async function makeZohoSalesIQRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
+		...(options.responseType || readRawIds
+			? { responseType: 'binary' as const }
+			: {}),
 	};
 	const rateLimitConfig = ZOHOSALESIQ_RATE_LIMIT_CONFIG;
 	const temporaryRateCodes: readonly string[] = [];
-	const inspectQuotaCode = temporaryRateCodes.length > 0 || Boolean(false);
+	const inspectQuotaCode = temporaryRateCodes.length > 0 || Boolean(true);
 	const transportConfig =
 		options.singleAttempt || inspectQuotaCode
 			? { ...rateLimitConfig, maxRetries: 0 }
@@ -366,7 +370,11 @@ export async function makeZohoSalesIQRequest(
 			const raw = await request<unknown>(config, requestOptions, {
 				rateLimitConfig: transportConfig,
 			});
-			const result = options.responseType ? raw : decodeJsonText(raw);
+			const result = readRawIds
+				? decodeExactIds(raw)
+				: options.responseType
+					? raw
+					: decodeJsonText(raw);
 			checkProviderResult(result, requestOptions, base);
 			if (true && options.responseType === 'binary') {
 				checkProviderResult(jsonErrorCandidate(result), requestOptions, base);
@@ -458,6 +466,39 @@ function checkProviderResult(
 	);
 }
 
+const idField = new RegExp('(^id$|_id$|Id$)', 'i');
+
+function decodeExactIds(value: unknown): unknown {
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		!('bytes' in value) ||
+		!(value.bytes instanceof Uint8Array)
+	) {
+		return value;
+	}
+	if (value.bytes.length === 0) return undefined;
+	const body = new TextDecoder().decode(value.bytes);
+	try {
+		return JSON.parse(
+			body,
+			(key: string, value: unknown, context?: { source?: string }) => {
+				const raw = context?.source;
+				return typeof value === 'number' &&
+					Number.isInteger(value) &&
+					!Number.isSafeInteger(value) &&
+					idField.test(key) &&
+					raw &&
+					/^-?\d+$/.test(raw)
+					? raw
+					: value;
+			},
+		);
+	} catch {
+		throw new Error('ZohoSalesIQ returned invalid JSON');
+	}
+}
+
 function jsonErrorCandidate(value: unknown): unknown {
 	if (
 		!value ||
@@ -536,7 +577,8 @@ export function withoutRequestData(
 		...sentStrings(originalRequest),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(decodeJsonText(error.body)), sent);
-	const message = zohosalesiqErrorMessage(error.status, error.statusText, body);
+	const statusText = String(scrubSent(error.statusText, sent));
+	const message = zohosalesiqErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -550,7 +592,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -751,6 +793,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false);
+	if (
+		typeof request.body === 'string' &&
+		request.mediaType?.startsWith('application/x-www-form-urlencoded')
+	) {
+		new URLSearchParams(request.body).forEach((value, key) =>
+			visit(value, 0, key === 'name' || SECRET_KEY.test(key)),
+		);
+	}
 	visit(request.query, 0, false);
 	for (const value of Object.values(request.query ?? {})) {
 		if (typeof value !== 'string' || !/^[{[]/.test(value)) continue;
@@ -775,11 +825,13 @@ function escapeRegExp(text: string): string {
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (
+		typeof value === 'number' &&
+		sent.some((item) => item.text === String(value))
+	)
+		return REDACTED;
 	if (typeof value === 'string') {
-		let text = value.replace(
-			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
-			REDACTED,
-		);
+		let text = value;
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -791,7 +843,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return text.replace(
+			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
+			REDACTED,
+		);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
