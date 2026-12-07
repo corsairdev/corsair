@@ -650,6 +650,30 @@ describe('Microsoft Learn directory updates', () => {
 		});
 	});
 
+	it('masks a complete provider address that overlaps with a sent domain', async () => {
+		reply(400, {
+			error: {
+				code: 'BadRequest',
+				message: 'Cannot update Ada.Lovelace@contoso.example in Contoso',
+			},
+		});
+		await expect(
+			endpointFor('users.update')(ctx(), {
+				userId: 'user-1',
+				displayName: 'Contoso',
+			}),
+		).rejects.toMatchObject({
+			status: 400,
+			body: {
+				error: {
+					code: 'BadRequest',
+					message: 'Cannot update [REDACTED] in [REDACTED]',
+				},
+			},
+			message: 'MicrosoftEntraId 400: Cannot update [REDACTED] in [REDACTED]',
+		});
+	});
+
 	it('redacts email addresses returned only by Graph', async () => {
 		reply(400, {
 			error: {
