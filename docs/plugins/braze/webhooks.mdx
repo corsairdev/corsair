@@ -1,0 +1,79 @@
+---
+title: "Braze webhooks"
+sidebarTitle: "Webhooks"
+description: "Braze incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Braze plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/braze/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Configure Braze Currents
+
+Create a [custom HTTP Currents connector](https://www.braze.com/docs/user_guide/data/distribution/braze_currents/setting_up_currents/custom_http_connector) with your callback URL and a Bearer token. Set the same token in `braze({ webhookSecret })`, or save it as the tenant's webhook signing secret. A shared callback can use `?your_app_group_key=acme` after you link that value to the tenant as `app_group_id`.
+
+The handler accepts Currents v1 batches and validates the connector token before returning `events.delivery`. Empty authenticated verification calls receive a success response without a batch. The handler preserves the event payload, including its event-specific fields.
+
+## Webhook map
+
+- `events`
+  - `delivery` (`events.delivery`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+### Delivery
+
+`events.delivery`
+
+**Payload:** An object with an `events` array. Each event retains its `user`, `properties`, and any other fields provided by Currents.
+
+
+**`webhookHooks` example**
+
+```ts
+braze({
+    webhookHooks: {
+        events: {
+            delivery: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
