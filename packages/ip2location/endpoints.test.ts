@@ -106,6 +106,7 @@ const SECURITY_EXTRAS = {
 	},
 };
 
+// Endpoint tests stub the key and lookup table. Core supplies the remaining binder fields in production.
 function context(key: string, upsert?: jest.Mock): Ip2locationContext {
 	return {
 		key,
