@@ -192,3 +192,34 @@ test('deletes an asset at the caller-selected ID', async () => {
 	);
 	expect(fetch.mock.calls[0]?.[1]?.method).toBe('DELETE');
 });
+
+test('uses the appointment blueprint path and sends the dispatch transition', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ code: 'SUCCESS', status: 'success' }));
+	const blueprint = [{ transition_id: '2287000000169057', data: {} }];
+	await api().appointments.dispatchAppointment({
+		record_id: '2287000000440090',
+		blueprint,
+	});
+	const [url, request] = fetch.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		'https://fsm.zoho.com/fsm/v1/Service_Appointments/2287000000440090/actions/blueprint',
+	);
+	expect(request?.method).toBe('PUT');
+	expect(JSON.parse(String(request?.body))).toEqual({ blueprint });
+});
+
+test('edits appointments by including the record ID in the collection body', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json({ data: [{ code: 'SUCCESS', status: 'success' }] }),
+		);
+	const data = [{ id: '1439000001168470', Summary: 'AC installation' }];
+	await api().appointments.update({ data });
+	const [url, request] = fetch.mock.calls[0] ?? [];
+	expect(String(url)).toBe('https://fsm.zoho.com/fsm/v1/Service_Appointments');
+	expect(request?.method).toBe('PUT');
+	expect(JSON.parse(String(request?.body))).toEqual({ data });
+});

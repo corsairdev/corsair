@@ -232,7 +232,7 @@
     {
       "id": "appointments.dispatchAppointment",
       "method": "PUT",
-      "path": "/fsm/v1/Service_Appointments",
+      "path": "/fsm/v1/Service_Appointments/{record_id}/actions/blueprint",
       "tag": "Other",
       "summary": "Dispatch an Appointment",
       "request": "json",
@@ -241,24 +241,33 @@
       "input": {
         "type": "object",
         "properties": {
+          "record_id": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "x-corsair-in": "path"
+          },
           "blueprint": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "transition_id": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1
                 },
                 "data": {
                   "type": "object",
                   "additionalProperties": true
                 }
               },
-              "additionalProperties": true
-            }
+              "additionalProperties": true,
+              "required": ["transition_id"]
+            },
+            "minItems": 1
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["record_id", "blueprint"]
       },
       "output": {
         "type": "object",
@@ -791,7 +800,7 @@
     {
       "id": "appointments.update",
       "method": "PUT",
-      "path": "/fsm/v1/Service_Appointments/{record_id}",
+      "path": "/fsm/v1/Service_Appointments",
       "tag": "Other",
       "summary": "Edit an Appointment",
       "request": "json",
@@ -800,11 +809,6 @@
       "input": {
         "type": "object",
         "properties": {
-          "record_id": {
-            "type": "string",
-            "minLength": 1,
-            "x-corsair-in": "path"
-          },
           "data": {
             "type": "array",
             "items": {
@@ -824,12 +828,14 @@
                   "type": "string"
                 }
               },
-              "additionalProperties": true
-            }
+              "additionalProperties": true,
+              "required": ["id"]
+            },
+            "minItems": 1
           }
         },
         "additionalProperties": false,
-        "required": ["record_id", "data"]
+        "required": ["data"]
       },
       "output": {
         "type": "object",
@@ -4338,13 +4344,25 @@
         "type": "object",
         "properties": {
           "start_date_time": {
-            "type": "string",
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
             "x-corsair-in": "query"
           },
           "end_date_time": {
-            "type": "string",
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
             "x-corsair-in": "query"
           },
           "territory_ids": {
@@ -4371,6 +4389,17 @@
           "service_resource_ids": {
             "type": "string",
             "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
             "x-corsair-in": "query"
           }
         },

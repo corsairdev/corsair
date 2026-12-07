@@ -108,8 +108,9 @@ export type ZohoFSMOperationInputs = {
 		record_id: string;
 	};
 	'appointments.dispatchAppointment': {
-		blueprint?: Array<{
-			transition_id?: string;
+		record_id: string;
+		blueprint: Array<{
+			transition_id: string;
 			data?: Record<string, ZohoFSMJsonValue>;
 		}>;
 	};
@@ -137,11 +138,10 @@ export type ZohoFSMOperationInputs = {
 		}>;
 	};
 	'appointments.update': {
-		record_id: string;
 		data: Array<{
 			Summary?: string;
 			Service_Line_Items?: Array<Record<string, ZohoFSMJsonValue>>;
-			id?: string;
+			id: string;
 		}>;
 	};
 	'assets.create': {
@@ -400,6 +400,8 @@ export type ZohoFSMOperationInputs = {
 		service_resource_type?: 'ALL' | 'Agent' | 'Crew' | 'Equipment';
 		service_resource_name?: string;
 		service_resource_ids?: string;
+		page?: number;
+		per_page?: number;
 	};
 	'users.fetchAvailableTimeSlots': {
 		date_time_range?: {
