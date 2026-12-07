@@ -112,7 +112,12 @@ export function baseUrlOf(ctx: DeepgramCallContext): string {
 			'Deepgram baseUrl must be an https URL (plain http only for localhost)',
 		);
 	}
-	return configured.replace(/\/+$/, '');
+	if (url.username || url.password || url.search || url.hash) {
+		throw new Error(
+			'Deepgram baseUrl must omit credentials, query parameters and fragments',
+		);
+	}
+	return url.href.replace(/\/+$/, '');
 }
 
 function configFor(
@@ -137,8 +142,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, honouring `Retry-After` (seconds), with a backoff of 1, 2 and 4 seconds when the header is missing.
  */
 export const DEEPGRAM_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -204,7 +208,13 @@ export async function makeDeepgramRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				options.query,
+			);
 		}
 		throw error;
 	}
@@ -230,13 +240,17 @@ export function withoutRequestData(
 	key?: string,
 	base: string = DEEPGRAM_API_BASE,
 	sensitive: readonly string[] = [],
+	originalQuery?: Record<string, unknown>,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings({
+			...error.request,
+			query: originalQuery ?? error.request.query,
+		}),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = deepgramErrorMessage(error.status, error.statusText, body);
@@ -403,6 +417,12 @@ function escapeRegExp(text: string): string {
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (
+		typeof value === 'number' &&
+		sent.some((item) => item.text === String(value))
+	) {
+		return REDACTED;
+	}
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
@@ -625,6 +645,7 @@ export async function makeDeepgramHeaderPagedRequest(
 				ctx.key,
 				base,
 				options.sensitive,
+				options.query,
 			);
 		}
 		// `unknown` because the page body is validated by the operation's output schema.

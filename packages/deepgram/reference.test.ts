@@ -134,3 +134,37 @@ it('validates Deepgram callback Basic Auth and returns the full response', async
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
+
+it('sends the default text-analysis language and exposes flat numeric analysis results', async () => {
+	const result = {
+		metadata: { request_id: 'a847f427-4ad5-4d67-9b95-db801e58251c' },
+		results: {
+			summary: { text: 'The call was resolved on Tuesday.' },
+			intents: {
+				segments: [
+					{ intents: [{ intent: 'resolve request', confidence_score: 0.91 }] },
+				],
+			},
+		},
+	};
+	global.fetch = jest.fn(async (input, init) => {
+		expect(String(input)).toBe(
+			'https://api.deepgram.com/v1/read?summarize=true&language=en',
+		);
+		expect(init?.method).toBe('POST');
+		expect(JSON.parse(String(init?.body))).toEqual({
+			text: 'The call was resolved on Tuesday.',
+		});
+		return Response.json(result);
+	});
+	await expect(
+		api().text.analyze({
+			text: 'The call was resolved on Tuesday.',
+			summarize: true,
+		}),
+	).resolves.toEqual(result);
+	await expect(api().text.analyze({ summarize: true })).rejects.toThrow(
+		/at least one of/,
+	);
+	expect(global.fetch).toHaveBeenCalledTimes(1);
+});

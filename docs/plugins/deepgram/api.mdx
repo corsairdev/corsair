@@ -19,7 +19,7 @@ Flux Text to Speech (batch).
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deepgram.api.audio.generate({ model: 'example', text: 'example' });
+await corsair.deepgram.api.audio.generate({ model: 'flux-alexis-en', text: 'example' });
 ```
 
 **Input**
@@ -37,7 +37,7 @@ await corsair.deepgram.api.audio.generate({ model: 'example', text: 'example' })
 | `sample_rate` | `8000 \| 16000 \| 24000 \| 32000 \| 44100 \| 48000 \| 8000 \| 16000 \| 8000 \| 16000 \| 8000 \| 16000 \| 22050 \| 32000 \| 48000` | No | — |
 | `speed` | `number` | No | Speaking rate multiplier that adjusts the pace of generated speech while preserving natural prosody and voice quality. Accepted values run `0.5` to `1.5` in `0.05` increments. Not yet supported in all languages. When the text contains an inline pause marker, speed is capped at `1.15` (`PAUSE_SPEED_CAP_EXCEEDED` above that). A value other than `1.0` cannot be combined with inline pronunciation controls (`CONTROL_COMBINATION_INVALID`). |
 | `priority` | `low` | No | — |
-| `text` | `string` | Yes | The text content to be converted to speech. For English, German, Dutch, French, Hindi, Italian, Japanese, Portuguese, Russian and Spanish, the server normalizes the text (numbers, dates, abbreviations) before synthesis; the other languages are in Early Access without text normalization, so write numbers and dates out in words. May contain inline pause controls (`\\{pause:500ms\\}`, 500-3000 ms in 100 ms steps, at most 8 per request) and inline pronunciation controls (`\\{"word": "...", "pronounce": "<IPA>"\\}`, Early Access). Pronunciation cannot be combined with pause or with a `speed` other than `1.0`, and `speed` is capped at `1.15` when a pause is present. See [Speed, Pause, Pronunciation](/docs/tts-voice-controls). |
+| `text` | `string` | Yes | The text content to be converted to speech. For English, German, Dutch, French, Hindi, Italian, Japanese, Portuguese, Russian and Spanish, the server normalizes the text (numbers, dates, abbreviations) before synthesis; the other languages are in Early Access without text normalization, so write numbers and dates out in words. May contain inline pause controls (`\\{pause:500ms\\}`, 500-3000 ms in 100 ms steps, at most 8 per request) and inline pronunciation controls (`\\{"word": "...", "pronounce": "<IPA>"\\}`, Early Access). Pronunciation cannot be combined with pause or with a `speed` other than `1.0`, and `speed` is capped at `1.15` when a pause is present. See [Speed, Pause, Pronunciation](https://developers.deepgram.com/docs/tts-voice-controls). |
 
 
 
@@ -263,7 +263,7 @@ Create an Agent Configuration.
 **Risk:** `write`
 
 ```ts
-await corsair.deepgram.api.configurations.create({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', config: 'example' });
+await corsair.deepgram.api.configurations.create({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', config: '{"language":"en","listen":{"provider":{"type":"deepgram","model":"nova-3"}},"think":{"provider":{"type":"open_ai","model":"gpt-4o-mini"}},"speak":{"provider":{"type":"deepgram","version":"v2","model":"flux-kit-en"}}}' });
 ```
 
 **Input**
@@ -959,7 +959,7 @@ await corsair.deepgram.api.media.transcribe({ url: 'https://dpgr.am/spacewalk.wa
       }[] | null,
       alternatives?: {
         transcript?: string | null,
-        confidence?: string | null,
+        confidence?: number | null,
         languages?: string[] | null,
         languages_hinted?: string[] | null,
         words?: {
@@ -1038,7 +1038,7 @@ await corsair.deepgram.api.media.transcribe({ url: 'https://dpgr.am/spacewalk.wa
         end_word?: number | null,
         topics?: {
           topic?: string | null,
-          confidence_score?: string | null
+          confidence_score?: number | null
         }[] | null
       }[] | null
     } | null,
@@ -1049,7 +1049,7 @@ await corsair.deepgram.api.media.transcribe({ url: 'https://dpgr.am/spacewalk.wa
         end_word?: number | null,
         intents?: {
           intent?: string | null,
-          confidence_score?: string | null
+          confidence_score?: number | null
         }[] | null
       }[] | null
     } | null,
@@ -1893,7 +1893,7 @@ Analyze text content.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deepgram.api.text.analyze({});
+await corsair.deepgram.api.text.analyze({ text: 'The call was resolved on Tuesday.', summarize: true });
 ```
 
 **Input**
@@ -1953,6 +1953,29 @@ await corsair.deepgram.api.text.analyze({});
       input_tokens?: number | null,
       output_tokens?: number | null
     } | null
+  } | null,
+  request_id?: string | null,
+  created?: string | null,
+  language?: string | null,
+  summary_info?: {
+    model_uuid?: string | null,
+    input_tokens?: number | null,
+    output_tokens?: number | null
+  } | null,
+  sentiment_info?: {
+    model_uuid?: string | null,
+    input_tokens?: number | null,
+    output_tokens?: number | null
+  } | null,
+  topics_info?: {
+    model_uuid?: string | null,
+    input_tokens?: number | null,
+    output_tokens?: number | null
+  } | null,
+  intents_info?: {
+    model_uuid?: string | null,
+    input_tokens?: number | null,
+    output_tokens?: number | null
   } | null
 } | null
 ```
@@ -1967,7 +1990,8 @@ await corsair.deepgram.api.text.analyze({});
       summary?: {
         text?: string | null
       } | null
-    } | null
+    } | null,
+    text?: string | null
   } | null,
   topics?: {
     segments?: {
@@ -1976,7 +2000,7 @@ await corsair.deepgram.api.text.analyze({});
       end_word?: number | null,
       topics?: {
         topic?: string | null,
-        confidence_score?: string | null
+        confidence_score?: number | null
       }[] | null
     }[] | null
   } | null,
@@ -1987,7 +2011,7 @@ await corsair.deepgram.api.text.analyze({});
       end_word?: number | null,
       intents?: {
         intent?: string | null,
-        confidence_score?: string | null
+        confidence_score?: number | null
       }[] | null
     }[] | null
   } | null,
@@ -2175,7 +2199,7 @@ Create an Agent Variable.
 **Risk:** `write`
 
 ```ts
-await corsair.deepgram.api.variables.create({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', key: 'example', value: 'example' });
+await corsair.deepgram.api.variables.create({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', key: 'DG_API_TIMEOUT', value: 30 });
 ```
 
 **Input**
@@ -2184,7 +2208,7 @@ await corsair.deepgram.api.variables.create({ project_id: 'a9ca2378-b6c7-4961-be
 |------|------|----------|-------------|
 | `project_id` | `string` | Yes | The unique identifier of the project |
 | `key` | `string` | Yes | The variable name, following the DG_&lt;VARIABLE_NAME&gt; format |
-| `value` | `any` | Yes | The value to substitute. Can be any valid JSON type (string, number, boolean, object, or array) |
+| `value` | `JsonValue` | Yes | — |
 | `api_version` | `number` | No | API version. Defaults to 1 |
 
 
@@ -2327,7 +2351,7 @@ await corsair.deepgram.api.variables.update({ project_id: 'a9ca2378-b6c7-4961-be
 |------|------|----------|-------------|
 | `project_id` | `string` | Yes | The unique identifier of the project |
 | `variable_id` | `string` | Yes | The unique identifier of the agent variable |
-| `value` | `any` | Yes | The new value to substitute |
+| `value` | `JsonValue` | Yes | — |
 
 
 

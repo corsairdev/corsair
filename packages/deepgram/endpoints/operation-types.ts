@@ -1144,7 +1144,7 @@ export type DeepgramListenV1ResponseResultsChannelsItems = {
 
 export type DeepgramListenV1ResponseResultsChannelsItemsAlternativesItems = {
 	transcript?: string | null;
-	confidence?: string | null;
+	confidence?: number | null;
 	/** [BCP-47](https://tools.ietf.org/html/bcp47) language tags of the languages detected in the transcript, sorted by word count in descending order. Only present when `language=multi`. Can be absent on audio that switches languages. */
 	languages?: Array<string> | null;
 	/** The `language_hint` values for the request, normalized: codes are returned in canonical form (`ES` → `es`, `zh-hk` → `zh-HK`), and a regional code the model has no tag for is returned as its base language (`en-GB` → `en`). Returned on every Nova-3 multilingual response… */
@@ -1296,9 +1296,10 @@ export type DeepgramReadV1Response = {
 	results?: DeepgramReadV1ResponseResults | null;
 };
 
-export type DeepgramReadV1ResponseMetadata = {
-	metadata?: DeepgramReadV1ResponseMetadataMetadata | null;
-};
+export type DeepgramReadV1ResponseMetadata =
+	DeepgramReadV1ResponseMetadataMetadata & {
+		metadata?: DeepgramReadV1ResponseMetadataMetadata | null;
+	};
 
 export type DeepgramReadV1ResponseMetadataMetadata = {
 	request_id?: string | null;
@@ -1343,6 +1344,7 @@ export type DeepgramReadV1ResponseResults = {
 
 /** Output whenever `summary=true` is used */
 export type DeepgramReadV1ResponseResultsSummary = {
+	text?: string | null;
 	results?: DeepgramReadV1ResponseResultsSummaryResults | null;
 };
 
@@ -1368,7 +1370,7 @@ export type DeepgramSharedIntentsSegmentsItems = {
 
 export type DeepgramSharedIntentsSegmentsItemsIntentsItems = {
 	intent?: string | null;
-	confidence_score?: string | null;
+	confidence_score?: number | null;
 };
 
 /** Output whenever `sentiment=true` is used */
@@ -1404,7 +1406,7 @@ export type DeepgramSharedTopicsSegmentsItems = {
 
 export type DeepgramSharedTopicsSegmentsItemsTopicsItems = {
 	topic?: string | null;
-	confidence_score?: string | null;
+	confidence_score?: number | null;
 };
 
 export type DeepgramUpdateProjectMemberScopesV1Response = {

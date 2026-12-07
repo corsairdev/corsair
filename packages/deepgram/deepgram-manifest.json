@@ -81,7 +81,7 @@
           },
           "text": {
             "type": "string",
-            "description": "The text content to be converted to speech. For English, German, Dutch, French, Hindi, Italian, Japanese, Portuguese, Russian and Spanish, the server normalizes the text (numbers, dates, abbreviations) before synthesis; the other languages are in Early Access without text normalization, so write numbers and dates out in words. May contain inline pause controls (`\\{pause:500ms\\}`, 500-3000 ms in 100 ms steps, at most 8 per request) and inline pronunciation controls (`\\{\"word\": \"...\", \"pronounce\": \"<IPA>\"\\}`, Early Access). Pronunciation cannot be combined with pause or with a `speed` other than `1.0`, and `speed` is capped at `1.15` when a pause is present. See [Speed, Pause, Pronunciation](/docs/tts-voice-controls)."
+            "description": "The text content to be converted to speech. For English, German, Dutch, French, Hindi, Italian, Japanese, Portuguese, Russian and Spanish, the server normalizes the text (numbers, dates, abbreviations) before synthesis; the other languages are in Early Access without text normalization, so write numbers and dates out in words. May contain inline pause controls (`\\{pause:500ms\\}`, 500-3000 ms in 100 ms steps, at most 8 per request) and inline pronunciation controls (`\\{\"word\": \"...\", \"pronounce\": \"<IPA>\"\\}`, Early Access). Pronunciation cannot be combined with pause or with a `speed` other than `1.0`, and `speed` is capped at `1.15` when a pause is present. See [Speed, Pause, Pronunciation](https://developers.deepgram.com/docs/tts-voice-controls)."
           }
         },
         "required": ["model", "text"]
@@ -1509,13 +1509,23 @@
           },
           "url": {
             "type": "string",
-            "description": "A URL pointing to the text source"
+            "description": "A URL pointing to the text source",
+            "minLength": 1
           },
           "text": {
             "type": "string",
-            "description": "The plain text to analyze"
+            "description": "The plain text to analyze",
+            "minLength": 1
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": ["url"]
+          },
+          {
+            "required": ["text"]
+          }
+        ]
       },
       "output": {
         "$ref": "ReadV1Response"
@@ -1813,7 +1823,8 @@
             "description": "The variable name, following the DG_<VARIABLE_NAME> format"
           },
           "value": {
-            "description": "The value to substitute. Can be any valid JSON type (string, number, boolean, object, or array)"
+            "description": "The value to substitute. Can be any valid JSON type (string, number, boolean, object, or array)",
+            "x-corsair-json-value": true
           },
           "api_version": {
             "type": "integer",
@@ -1928,7 +1939,8 @@
             "x-corsair-in": "path"
           },
           "value": {
-            "description": "The new value to substitute"
+            "description": "The new value to substitute",
+            "x-corsair-json-value": true
           }
         },
         "required": ["project_id", "variable_id", "value"]
@@ -3266,7 +3278,7 @@
           "type": "string"
         },
         "confidence": {
-          "type": "string"
+          "type": "number"
         },
         "languages": {
           "type": "array",
@@ -3630,6 +3642,27 @@
       "properties": {
         "metadata": {
           "$ref": "ReadV1ResponseMetadataMetadata"
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "summary_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataSummaryInfo"
+        },
+        "sentiment_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataSentimentInfo"
+        },
+        "topics_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataTopicsInfo"
+        },
+        "intents_info": {
+          "$ref": "ReadV1ResponseMetadataMetadataIntentsInfo"
         }
       }
     },
@@ -3737,6 +3770,9 @@
       "properties": {
         "results": {
           "$ref": "ReadV1ResponseResultsSummaryResults"
+        },
+        "text": {
+          "type": "string"
         }
       },
       "description": "Output whenever `summary=true` is used"
@@ -3796,7 +3832,7 @@
           "type": "string"
         },
         "confidence_score": {
-          "type": "string"
+          "type": "number"
         }
       }
     },
@@ -3885,7 +3921,7 @@
           "type": "string"
         },
         "confidence_score": {
-          "type": "string"
+          "type": "number"
         }
       }
     },

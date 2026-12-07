@@ -117,7 +117,9 @@ export function deepgram<const T extends DeepgramPluginOptions>(
 		hooks: options.hooks,
 		endpoints: deepgramEndpointsNested,
 		webhooks: deepgramWebhooks,
-		webhookSchemas: { 'events.transcription': deepgramCallbackSchema },
+		webhookSchemas: {
+			'events.transcription': { payload: deepgramCallbackSchema },
+		},
 		webhookHooks: options.webhookHooks,
 		authConfig: deepgramAuthConfig,
 		endpointMeta: deepgramEndpointMeta,

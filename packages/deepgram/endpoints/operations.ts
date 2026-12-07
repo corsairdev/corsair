@@ -352,6 +352,7 @@ export function createDeepgramOperation<Id extends DeepgramOperationId>(
 
 		// Slash-keeping values are encoded here, segment by segment, and sent
 		// as they are; the route keeps its placeholder for error URLs.
+		if (id === 'text.analyze') query.language ??= 'en';
 		const rawPathValues = new Set<string>();
 		for (const field of fields) {
 			const value = pathParameters[field.wire];

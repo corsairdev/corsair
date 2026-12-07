@@ -193,6 +193,8 @@ function schemaFromOpenApi(
 		return z.unknown();
 	}
 
+	if (value['x-corsair-json-value'] === true) return z.json();
+
 	const reference = value.$ref;
 	if (typeof reference === 'string') {
 		const cacheKey = `${mode}:${reference}`;
