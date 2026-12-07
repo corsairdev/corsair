@@ -210,6 +210,6 @@ test('omits undefined record members while rejecting non-finite numbers', async 
 	});
 	await expect(
 		api().records.update({ ...args, data: { Score: Number.NaN } }),
-	).rejects.toThrow('Score');
+	).rejects.toThrow('data.<key>');
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
