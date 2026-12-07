@@ -356,6 +356,25 @@ describe('domains.listHosted', () => {
 		expect(page1.next_page).toBeNull();
 	});
 
+	it('stops paging at the 1,000 domains IPinfo returns per IP', async () => {
+		const domains = Array.from({ length: 500 }, (_, i) => `d${i}.example`);
+		respond({ ip: '198.35.26.96', page: 0, total: 16596, domains });
+		const page0 = await Domains.listHosted(ctx, {
+			ip: '198.35.26.96',
+			page: 0,
+			limit: 500,
+		});
+		expect(page0.next_page).toBe(1);
+
+		respond({ ip: '198.35.26.96', page: 1, total: 16596, domains });
+		const page1 = await Domains.listHosted(ctx, {
+			ip: '198.35.26.96',
+			page: 1,
+			limit: 500,
+		});
+		expect(page1.next_page).toBeNull();
+	});
+
 	it('enforces page >= 0 and limit in 1..1000 without calling fetch', async () => {
 		await expect(
 			Domains.listHosted(ctx, { ip: '198.35.26.96', page: -1 }),

@@ -4,6 +4,7 @@ import { segment } from '../client';
 import { call } from './call';
 import {
 	IPINFO_DOMAINS_DEFAULT_LIMIT,
+	IPINFO_DOMAINS_RETRIEVABLE_CAP,
 	IpinfoEndpointInputSchemas,
 	IpinfoEndpointOutputSchemas,
 } from './types';
@@ -42,7 +43,8 @@ export const listHosted: IpinfoEndpoints['domainsListHosted'] = (ctx, input) =>
 					domains !== undefined &&
 					total !== undefined &&
 					domains.length >= effectiveLimit &&
-					(currentPage + 1) * effectiveLimit < total;
+					(currentPage + 1) * effectiveLimit <
+						Math.min(total, IPINFO_DOMAINS_RETRIEVABLE_CAP);
 
 				return {
 					...record,

@@ -27,6 +27,11 @@ const DomainInputValueSchema = z
 export const IPINFO_BATCH_TIERS = ['lookup', 'lite', 'legacy'] as const;
 export const IPINFO_DOMAINS_DEFAULT_LIMIT = 100;
 export const IPINFO_DOMAINS_MAX_LIMIT = 1000;
+/**
+ * IPinfo returns at most 1,000 domains per IP across all pages, whatever
+ * `total` says (https://ipinfo.io/developers/hosted-domains).
+ */
+export const IPINFO_DOMAINS_RETRIEVABLE_CAP = 1000;
 export const IPINFO_BATCH_MAX_QUERIES = 1000;
 
 // ── Shared sub-schemas ────────────────────────────────────────────────────
@@ -400,7 +405,7 @@ const DomainsListHostedResponseSchema = z
 			.int()
 			.nullable()
 			.describe(
-				'Next 0-based page index when more hosted domains remain, or null on the last page.',
+				'Next 0-based page index when more hosted domains can be retrieved, or null on the last page. IPinfo returns at most 1,000 domains per IP, so `total` can be larger than what paging reaches.',
 			),
 	})
 	.loose();
