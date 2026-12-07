@@ -3,6 +3,7 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
 import type { SquarespaceContext } from '../index';
@@ -94,6 +95,23 @@ function eventTopic(request: RawWebhookRequest): Topic | undefined {
 	return Object.hasOwn(dataSchemas, body.topic)
 		? (body.topic as Topic)
 		: undefined;
+}
+
+export function matchSquarespaceTenantWebhook(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	if (!eventTopic(request)) return null;
+	const body = parseBody(request.body);
+	if (typeof body !== 'object' || body === null) return null;
+	const id =
+		'subscriptionId' in body
+			? body.subscriptionId
+			: 'subscriptionsId' in body
+				? body.subscriptionsId
+				: undefined;
+	return typeof id === 'string' && id
+		? { linkType: 'subscription_id', externalId: id }
+		: null;
 }
 
 export function matchSquarespaceWebhook(request: RawWebhookRequest): boolean {

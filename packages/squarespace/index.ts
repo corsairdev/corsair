@@ -26,6 +26,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { SquarespaceSchema } from './schema';
 import {
+	matchSquarespaceTenantWebhook,
 	matchSquarespaceWebhook,
 	squarespaceWebhookSchemas,
 	squarespaceWebhooks,
@@ -124,6 +125,7 @@ export function squarespace<const T extends SquarespacePluginOptions>(
 		endpointMeta: squarespaceEndpointMeta,
 		endpointSchemas: squarespaceEndpointSchemas,
 		pluginWebhookMatcher: matchSquarespaceWebhook,
+		pluginTenantWebhookMatcher: matchSquarespaceTenantWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

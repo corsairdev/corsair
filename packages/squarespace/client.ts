@@ -130,9 +130,6 @@ export const SQUARESPACE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	backoffMultiplier: 2,
 	headerNames: {
 		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
 	},
 };
 
@@ -313,7 +310,9 @@ export function squarespaceErrorMessage(
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??
 		textOf(fields.details) ??
-		textOf(fields.Message);
+		textOf(fields.Message) ??
+		textOf(fields.title) ??
+		textOf(fields.reason);
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
