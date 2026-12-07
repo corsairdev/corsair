@@ -652,7 +652,10 @@ Activate the next QStash token pair and invalidate the current tokens
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.upstash.api.qstash.rollToken({ id: 'resource-123', next_token_hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' });
+await corsair.upstash.api.qstash.rollToken({
+  id: 'resource-123',
+  next_token_hash: createHash('sha256').update(deployedToken, 'utf8').digest('hex'),
+});
 ```
 
 **Input**
@@ -660,7 +663,9 @@ await corsair.upstash.api.qstash.rollToken({ id: 'resource-123', next_token_hash
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
-| `next_token_hash` | `string` | Yes | — |
+| `next_token_hash` | `string` | Yes | Hex-encoded SHA-256 digest of the next token or next read-only token deployed to your application. |
+
+Import `createHash` from `node:crypto`. Set `deployedToken` to the exact `next_token` or `next_read_only_token` your application now uses. Upstash rejects a mismatched hash with HTTP 409.
 
 
 
@@ -895,7 +900,7 @@ await corsair.upstash.api.qstash.updateBudget({ id: 'resource-123', budget: 100 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
-| `budget` | `0 \| number` | Yes | — |
+| `budget` | `0 \| number` | Yes | Monthly limit in whole US dollars, from 20 through 10,000. Set to 0 to remove the spending limit. |
 
 
 

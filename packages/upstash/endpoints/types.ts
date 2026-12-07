@@ -402,7 +402,12 @@ export const upstashEndpointSchemas = {
 	'qstash.rollToken': {
 		input: z.strictObject({
 			id: resourceId,
-			next_token_hash: z.string().regex(/^[a-f0-9]{64}$/i),
+			next_token_hash: z
+				.string()
+				.regex(/^[a-f0-9]{64}$/i)
+				.describe(
+					'Hex-encoded SHA-256 digest of the next token or next read-only token deployed to your application.',
+				),
 		}),
 		output: QStashUserSchema.extend({
 			token: z.string().optional(),
@@ -439,7 +444,11 @@ export const upstashEndpointSchemas = {
 	'qstash.updateBudget': {
 		input: z.strictObject({
 			id: resourceId,
-			budget: z.union([z.literal(0), z.number().int().min(20).max(10000)]),
+			budget: z
+				.union([z.literal(0), z.number().int().min(20).max(10000)])
+				.describe(
+					'Monthly limit in whole US dollars, from 20 through 10,000. Set to 0 to remove the spending limit.',
+				),
 		}),
 		output: z.string(),
 	},

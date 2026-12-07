@@ -1,10 +1,11 @@
-import { createCorsair } from 'corsair/core';
+import { AuthMissingError, createCorsair } from 'corsair/core';
 import { upstash, upstashEndpointSchemas } from './index';
 
-// The documented examples run through the SDK against HTTP fixtures for the Developer API.
+// Each operation accepts different arguments. Its input schema checks the YAML values at the SDK boundary.
 const examples: {
 	apiExamples: Record<string, { args: Record<string, unknown> }>;
 } = require('./plugin-docs.yaml');
+// Fixture bodies and responses vary by route. Each row exercises the corresponding input and output schemas.
 type RouteCase = [
 	string,
 	string,
@@ -510,19 +511,36 @@ it('assigns approval-sensitive permissions to token, billing and irreversible ch
 	expect(plugin.endpointMeta?.['redis.list']?.riskLevel).toBe('read');
 	expect(plugin.endpointMeta?.['redis.rename']?.riskLevel).toBe('write');
 });
-it('uses both credentials on the connected tenant and rejects an incomplete connection', async () => {
-	const resolve = upstash().keyBuilder!;
-	// The key builder only needs the tenant key getters.
-	const keys = (email: string | null, apiKey: string | null) =>
-		({
+describe('Upstash connection credentials', () => {
+	const resolve = upstash({ email: 'sdk@example.com', key: 'sdk-key' })
+		.keyBuilder!;
+	// The resolver reads only the two account getters. Core supplies the other key-manager methods.
+	function connection(email: string | null, apiKey: string | null) {
+		return {
 			keys: { get_email: async () => email, get_api_key: async () => apiKey },
-		}) as unknown as Parameters<typeof resolve>[0];
-	const first = await resolve(keys('a@example.com', 'one'), 'endpoint');
-	const second = await resolve(keys('b@example.com', 'two'), 'endpoint');
-	expect(Buffer.from(first, 'base64').toString()).toBe('a@example.com:one');
-	expect(Buffer.from(second, 'base64').toString()).toBe('b@example.com:two');
-	await expect(resolve(keys(null, 'one'), 'endpoint')).rejects.toThrow();
-	await expect(
-		resolve(keys('a@example.com', null), 'endpoint'),
-	).rejects.toThrow();
+		} as unknown as Parameters<typeof resolve>[0];
+	}
+
+	it('uses the selected connection even when SDK credentials are configured', async () => {
+		const first = await resolve(connection('a@example.com', 'one'), 'endpoint');
+		const second = await resolve(
+			connection('b@example.com', 'two'),
+			'endpoint',
+		);
+		expect(Buffer.from(first, 'base64').toString()).toBe('a@example.com:one');
+		expect(Buffer.from(second, 'base64').toString()).toBe('b@example.com:two');
+	});
+
+	it.each([
+		[null, 'one'],
+		['a@example.com', null],
+		[null, null],
+	])(
+		'rejects an incomplete stored pair even with SDK credentials',
+		async (email, key) => {
+			await expect(
+				resolve(connection(email, key), 'endpoint'),
+			).rejects.toBeInstanceOf(AuthMissingError);
+		},
+	);
 });

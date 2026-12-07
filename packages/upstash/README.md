@@ -79,7 +79,9 @@ pnpm add @corsair-dev/upstash
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Each connection needs the Upstash account email (`email`) and Developer API key (`api_key`). For a standalone SDK client without a credential store, pass both in `upstash({ email, key })`.
+
+A call with missing credentials raises `AuthMissingError`. With Hub configured and connect links enabled, the error can include a setup link for the tenant. [Connection setup](https://docs.corsair.dev/plugins/upstash/overview)
 
 ## Webhooks
 

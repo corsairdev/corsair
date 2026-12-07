@@ -23,6 +23,7 @@ export function endpoint<Input extends z.ZodObject, Output extends z.ZodType>(
 		args: z.input<Input>,
 	): Promise<z.output<Output>> => {
 		const values = input.parse(args);
+		// The input schema checks each field. These transport maps hold values from different route schemas.
 		const path: Record<string, unknown> = {};
 		const query: Record<string, unknown> = {};
 		const body: Record<string, unknown> = {};
@@ -41,6 +42,7 @@ export function endpoint<Input extends z.ZodObject, Output extends z.ZodType>(
 				? { body, mediaType: 'application/json' }
 				: {}),
 		};
+		// The provider response has no trusted type until this route’s output schema parses it.
 		const raw = await request<unknown>(
 			{
 				BASE: 'https://api.upstash.com',

@@ -80,8 +80,10 @@ export function upstash<const T extends UpstashPluginOptions>(
 		errorHandlers: errorHandlers(options.errorHandlers),
 		keyBuilder: async (ctx: UpstashKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			const email = options.email ?? (await ctx.keys?.get_email());
-			const key = options.key ?? (await ctx.keys?.get_api_key());
+			// An incomplete connection must never borrow credentials from another account.
+			const [email, key] = ctx.keys
+				? await Promise.all([ctx.keys.get_email(), ctx.keys.get_api_key()])
+				: [options.email, options.key];
 			if (!email || !key) throw new AuthMissingError('upstash', 'api_key');
 			return Buffer.from(`${email}:${key}`, 'utf8').toString('base64');
 		},

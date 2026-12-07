@@ -5,9 +5,9 @@ description: Manage Redis databases and backups, Vector and Search indexes, QSta
 recommendedAuth: api_key
 factory:
   note: |
-    Store both Upstash fields on the same connection. For example, run `pnpm corsair setup --plugin=upstash --tenant=acme email="$UPSTASH_EMAIL" api_key="$UPSTASH_API_KEY"`. For an SDK client without stored credentials, use `upstash({ email: process.env.UPSTASH_EMAIL, key: process.env.UPSTASH_API_KEY })`.
+    Store both Upstash fields on the same connection. For example, run `pnpm corsair setup --plugin=upstash --tenant=acme email="$UPSTASH_EMAIL" api_key="$UPSTASH_API_KEY"`. For an SDK client without a credential store, use `upstash({ email: process.env.UPSTASH_EMAIL, key: process.env.UPSTASH_API_KEY })`.
 overviewNote: |
-  In a native Upstash account, open **Account → Developer API** and create a key. Connect the account email as `email` and the Developer API key as `api_key`. In SDK options, pass `upstash({ email, key })`. A read-only key works for inventory and statistics. Changes require a read/write key and sufficient team permissions.
+  In a native Upstash account, open **Account → Developer API** and create a key. Connect the account email as `email` and the Developer API key as `api_key`. For standalone use without a credential store, pass `upstash({ email, key })`. A read-only key works for inventory and statistics. Changes require a read/write key and sufficient team permissions.
 
   Inventory calls return resource metadata and omit connection passwords and tokens. The QStash token rotation calls and Redis password reset can return credentials. Treat their results as secrets. To rotate QStash tokens without downtime, deploy the pair from `qstash.nextToken` and then call `qstash.rollToken` with the SHA-256 hash of the deployed token.
 
@@ -135,6 +135,11 @@ apiExamples:
   qstash.nextToken:
     args: {"id": "resource-123"}
   qstash.rollToken:
+    call: |
+      {
+        id: 'resource-123',
+        next_token_hash: createHash('sha256').update(deployedToken, 'utf8').digest('hex'),
+      }
     args: {"id": "resource-123", "next_token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
   qstash.setPlan:
     args: {"id": "resource-123", "plan_name": "paid"}
@@ -150,3 +155,5 @@ apiExamples:
     args: {"id": "resource-123"}
   qstash.disableProdPack:
     args: {"id": "resource-123"}
+apiNotes:
+  qstash.rollToken: "Import `createHash` from `node:crypto`. Set `deployedToken` to the exact `next_token` or `next_read_only_token` your application now uses. Upstash rejects a mismatched hash with HTTP 409."
