@@ -1,0 +1,127 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type {
+	CorsairWebhook,
+	RawWebhookRequest,
+	WebhookRequest,
+} from 'corsair/core';
+import { z } from 'zod';
+import { printfulWebhookDataSchema } from '../endpoints/openapi-schema';
+import type { PrintfulContext } from '../index';
+import { eventData } from './event-data';
+
+type Event = keyof typeof eventData;
+const events = Object.keys(eventData) as Event[];
+
+function payloadSchema(name: Event) {
+	return z.looseObject({
+		type: z.literal(name),
+		occurred_at: z.string(),
+		retries: z.number().int().nonnegative(),
+		store_id: z.number().int(),
+		data: printfulWebhookDataSchema(eventData[name]),
+	});
+}
+type Payload = z.infer<ReturnType<typeof payloadSchema>>;
+const schemas = Object.fromEntries(
+	events.map((name) => [name, payloadSchema(name)]),
+) as Record<Event, ReturnType<typeof payloadSchema>>;
+
+function signatureHeader(
+	request: RawWebhookRequest | WebhookRequest,
+): string | undefined {
+	const value = Object.entries(request.headers).find(
+		([key]) => key.toLowerCase() === 'x-pf-webhook-signature',
+	)?.[1];
+	return Array.isArray(value) ? value[0] : value;
+}
+
+function parseBody(body: unknown): unknown {
+	if (typeof body !== 'string') return body;
+	try {
+		return JSON.parse(body);
+	} catch {
+		return undefined;
+	}
+}
+
+function eventName(request: RawWebhookRequest): Event | undefined {
+	if (!signatureHeader(request)) return undefined;
+	const body = parseBody(request.body);
+	if (
+		typeof body !== 'object' ||
+		body === null ||
+		!('type' in body) ||
+		typeof body.type !== 'string'
+	)
+		return undefined;
+	return Object.hasOwn(eventData, body.type) ? (body.type as Event) : undefined;
+}
+
+export function matchPrintfulWebhook(request: RawWebhookRequest): boolean {
+	return eventName(request) !== undefined;
+}
+
+export function verifyPrintfulSignature(
+	request: WebhookRequest,
+	secret: string,
+): boolean {
+	const signature = signatureHeader(request);
+	if (
+		!request.rawBody ||
+		!signature ||
+		!/^[\da-f]{64}$/i.test(signature) ||
+		!/^(?:[\da-f]{2})+$/i.test(secret)
+	)
+		return false;
+	const expected = createHmac('sha256', Buffer.from(secret, 'hex'))
+		.update(request.rawBody)
+		.digest();
+	return timingSafeEqual(expected, Buffer.from(signature, 'hex'));
+}
+
+function webhookFor(
+	name: Event,
+): CorsairWebhook<PrintfulContext, Payload, Payload> {
+	return {
+		match: (request) => eventName(request) === name,
+		handler: async (ctx, request) => {
+			if (
+				request.hubVerified !== true &&
+				!verifyPrintfulSignature(request, ctx.key)
+			) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid Printful webhook signature',
+				};
+			}
+			const parsed = schemas[name].safeParse(
+				parseBody(request.rawBody ?? request.payload),
+			);
+			return parsed.success
+				? { success: true, data: parsed.data }
+				: {
+						success: false,
+						statusCode: 400,
+						error: 'Invalid Printful webhook payload',
+					};
+		},
+	};
+}
+
+export const printfulWebhooks = {
+	events: Object.fromEntries(
+		events.map((name) => [name, webhookFor(name)]),
+	) as Record<Event, ReturnType<typeof webhookFor>>,
+};
+
+export const printfulWebhookSchemas = Object.fromEntries(
+	events.map((name) => [
+		`events.${name}`,
+		{
+			description: `Printful ${name} notification.`,
+			payload: schemas[name],
+			response: schemas[name],
+		},
+	]),
+);
