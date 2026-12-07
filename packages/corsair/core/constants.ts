@@ -368,6 +368,7 @@ export const BaseProviders = [
 	'googlesheets',
 	'googlesearchconsole',
 	'googleslides',
+	'googletagmanager',
 	'googletasks',
 	'gorgias',
 	'gosquared',
@@ -1248,6 +1249,7 @@ export const ProviderDisplayNames = {
 	googlesheets: 'Google Sheets',
 	googlesearchconsole: 'Google Search Console',
 	googleslides: 'Google Slides',
+	googletagmanager: 'Google Tag Manager',
 	googletasks: 'Google Tasks',
 	gorgias: 'Gorgias',
 	gosquared: 'GoSquared',
@@ -2135,6 +2137,7 @@ export type AllProviders =
 	| 'googlesheets'
 	| 'googlesearchconsole'
 	| 'googleslides'
+	| 'googletagmanager'
 	| 'googletasks'
 	| 'gorgias'
 	| 'gosquared'

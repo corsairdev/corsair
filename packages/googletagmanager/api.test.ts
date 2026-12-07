@@ -1,0 +1,21 @@
+import { execute } from './endpoints/execute';
+import type { GoogleTagManagerEndpointInputs } from './endpoints/types';
+
+const operation = 'accounts.list';
+const token = process.env.GOOGLETAGMANAGER_ACCESS_TOKEN;
+const variables = {};
+const enabled = Boolean(token && Object.values(variables).every(Boolean));
+if (!enabled)
+	console.warn(
+		'Set GOOGLETAGMANAGER_ACCESS_TOKEN to run the live Google Tag Manager smoke test.',
+	);
+const liveTest = enabled ? it : it.skip;
+
+liveTest('runs a read against Google Tag Manager', async () => {
+	const input = {
+		...{},
+		...variables,
+	} as GoogleTagManagerEndpointInputs[typeof operation];
+	const result = await execute(operation, { key: token }, input);
+	expect(result).toBeDefined();
+});
