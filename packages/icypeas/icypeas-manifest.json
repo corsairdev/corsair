@@ -1,0 +1,4227 @@
+{
+  "source": "https://api-doc.icypeas.com/openapi.json",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "account.getSubscription",
+      "method": "POST",
+      "path": "/a/actions/subscription-information",
+      "tag": "Account",
+      "summary": "Subscription & credits",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email of the user you want to retrieve the subscription. Rule: has to be an email."
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": "string",
+                "description": "Icypeas user ID"
+              },
+              "customerId": {
+                "type": "string",
+                "description": "Stripe user ID"
+              },
+              "status": {
+                "type": "string",
+                "description": "Status of the user's payment"
+              },
+              "credits": {
+                "type": "number",
+                "description": "Number of credits"
+              },
+              "plan": {
+                "type": "string",
+                "description": "Name of the user's plan"
+              },
+              "priceId": {
+                "type": "string",
+                "description": "ID of the price the user subscribed to"
+              },
+              "lastInvoiceUrl": {
+                "type": "string",
+                "description": "URL for the user's last invoice"
+              },
+              "checkoutSession": {
+                "type": "string",
+                "description": "Stripe checkout session"
+              },
+              "currency": {
+                "type": "string",
+                "description": "Chosen currency of the user. It is an empty string is the user has never had a plan"
+              },
+              "quotas": {
+                "type": "object",
+                "properties": {
+                  "daily": {
+                    "type": "number",
+                    "description": "Deprecated: Not used anymore. The value is still returned for backward compatibility but has no effect: ignore it. Daily quota that was used by the SalesNav extractor.",
+                    "deprecated": true
+                  }
+                },
+                "required": ["daily"],
+                "description": "Quotas available in Icypeas"
+              }
+            },
+            "required": [
+              "userId",
+              "customerId",
+              "status",
+              "credits",
+              "plan",
+              "priceId",
+              "lastInvoiceUrl",
+              "checkoutSession",
+              "currency",
+              "quotas"
+            ]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bulkJobs.listProgress",
+      "method": "POST",
+      "path": "/search-files/read",
+      "tag": "Results",
+      "summary": "Bulk search progress",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "Limit of files to fetch. Rule: default value is 10, max value is 50."
+          },
+          "file": {
+            "type": "string",
+            "description": "If you want to get a specifc bulk, please use this field with your file id"
+          },
+          "status": {
+            "type": "string",
+            "description": "If you want to fetch only bulk searches that are in progress or that are done Rule: has to be either 'in_progress' or 'done'."
+          },
+          "next": {
+            "type": "boolean",
+            "description": "If you want to paginate, use this field. true = next page | false = previous page"
+          },
+          "sorts": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "creationDate": {
+                      "type": "number",
+                      "description": "I don't know what to write here."
+                    }
+                  },
+                  "required": ["creationDate"]
+                }
+              ]
+            },
+            "description": "Array used to paginate your files, it is this item you need to pass in your requests if you want to paginate further"
+          }
+        }
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "This field lets you know if your request was successful"
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "description": "Unique ID of your file"
+                    },
+                    "system": {
+                      "type": "object",
+                      "properties": {
+                        "createdAt": {
+                          "type": "string",
+                          "description": "ISO String Date representing the creation date of the search."
+                        },
+                        "modifiedAt": {
+                          "type": "string",
+                          "description": "ISO String Date representing the last modification date of the search."
+                        }
+                      },
+                      "required": ["createdAt", "modifiedAt"],
+                      "description": "Information concerning the search."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Name of your file"
+                    },
+                    "found": {
+                      "type": "number",
+                      "description": "Number of found items in your bulk search"
+                    },
+                    "done": {
+                      "type": "number",
+                      "description": "Number of items that are already processed"
+                    },
+                    "aborted": {
+                      "type": "number",
+                      "description": "Number of items that you have cancelled"
+                    },
+                    "credits-missing": {
+                      "type": "number",
+                      "description": "Number of items that have been cancelled by the system because you do not have enough credits"
+                    },
+                    "in-progress": {
+                      "type": "number",
+                      "description": "Number of items that are currently in progress"
+                    },
+                    "bad-input": {
+                      "type": "number",
+                      "description": "Number of items that cannot be analyzed because they are invalid (missing data, ...)"
+                    },
+                    "total": {
+                      "type": "number",
+                      "description": "Total number of items in your bulk search"
+                    },
+                    "finished": {
+                      "type": "boolean",
+                      "description": "Set to true when the bulk search has been entirely processed"
+                    },
+                    "task": {
+                      "type": "string",
+                      "description": "Task for the bulk search (email-verification, domain-search, ...)"
+                    },
+                    "generationInProgress": {
+                      "type": "boolean",
+                      "description": "Exposed for internal use only, please do not use"
+                    },
+                    "exported": {
+                      "type": "boolean",
+                      "description": "Exposed for internal use only, please do not use"
+                    }
+                  },
+                  "required": [
+                    "file",
+                    "system",
+                    "name",
+                    "found",
+                    "done",
+                    "aborted",
+                    "credits-missing",
+                    "in-progress",
+                    "bad-input",
+                    "total",
+                    "finished",
+                    "task",
+                    "generationInProgress",
+                    "exported"
+                  ]
+                },
+                "description": "Array of your files"
+              },
+              "sorts": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "creationDate": {
+                          "type": "number",
+                          "description": "Unix timestamp"
+                        }
+                      },
+                      "required": ["creationDate"]
+                    }
+                  ]
+                },
+                "description": "Array used to paginate your files, it is this item you need to pass in your requests if you want to paginate further"
+              },
+              "total": {
+                "type": "number",
+                "description": "Total number of bulk searches"
+              }
+            },
+            "required": ["success", "files", "total"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bulkJobs.start",
+      "method": "POST",
+      "path": "/bulk-search",
+      "tag": "Emails",
+      "summary": "Bulk search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the bulk search you are creating."
+          },
+          "task": {
+            "type": "string",
+            "description": "The type of bulk search you want to do. Rule: has to be either 'domain-search', 'email-search' or 'email-verification'."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {},
+              "description": "Each row you want to be analyzed. If you are doing an 'email-search' you should have 3 items in each row.In other modes it's only 1 item."
+            },
+            "description": "Emails, prospects or domains you want to analyze."
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "webhookUrlItem": {
+                "type": "string",
+                "description": "Custom webhook to be called each time a row is processed. It receives the result of that row. See the 'Search item processed' webhook."
+              },
+              "webhookUrlBulkDone": {
+                "type": "string",
+                "description": "Custom webhook to be called when the whole bulk search is processed. It receives the statistics of the bulk search (and the results if includeResultsInWebhook is true). See the 'Bulk search done' webhook."
+              },
+              "externalIds": {
+                "type": "array",
+                "items": {},
+                "description": "Array of strings. Each id should correspond to each row in your data array. So, if provided, the length of externalIds should match the length of your data array. We do not check for the uniqueness of your IDs, you are responsible of that."
+              },
+              "includeResultsInWebhook": {
+                "type": "boolean",
+                "description": "If provided, we add the results of your search directly in the webhook called at the end of the bulk. Please if your bulk search has more than 1000 items, make sure you have properly configured your webhook and server to accept large POST requests. If not, do not use this option."
+              }
+            },
+            "description": "Custom object for passing custom webhooks and/or custom ids that will be added to each row"
+          }
+        },
+        "required": ["name", "task", "data"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "This field lets you know if your request was successful"
+              },
+              "status": {
+                "type": "string",
+                "description": "The status of the bulk search."
+              },
+              "file": {
+                "type": "string",
+                "description": "The new file's id."
+              }
+            },
+            "required": ["success", "status", "file"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "companies.count",
+      "method": "POST",
+      "path": "/find-companies/count",
+      "tag": "Lead database",
+      "summary": "Count matching companies (free)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {},
+            "description": "The query Rule: should be a valid query (see available fields above)."
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "total": {
+                "type": "number",
+                "description": "The number of companies"
+              }
+            },
+            "required": ["success", "total"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "companies.find",
+      "method": "POST",
+      "path": "/find-companies",
+      "tag": "Lead database",
+      "summary": "Fetch matching companies",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {},
+            "description": "The query Rule: should be a valid query (see available fields above)."
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string",
+                "description": "The token returned with the previous page. Valid 15 minutes; each response returns a new token with a new 15-minute validity. Rule: should be a valid pagination token."
+              },
+              "size": {
+                "type": "number",
+                "description": "The number of companies returned per page Rule: should be a valid integer between 1 and 200.",
+                "default": "100"
+              }
+            },
+            "required": ["token"],
+            "description": "This is optional and used only if you want to retrieve more companies than the first page. Rule: should be a valid pagination object."
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "total": {
+                "type": "number",
+                "description": "The number of companies"
+              },
+              "pagination": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "description": "Token to request the next page. Valid 15 minutes from this response: request the next page before it expires."
+                  },
+                  "size": {
+                    "type": "number",
+                    "description": "The number of companies returned per page",
+                    "default": "100"
+                  }
+                },
+                "required": ["token"],
+                "description": "This is used if you want to retrieve more companies than the first page."
+              },
+              "leads": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "_id": {
+                      "type": "string",
+                      "description": "Icypeas unique identifier."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Company name"
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "LinkedIn company URL."
+                    },
+                    "urn": {
+                      "type": "string",
+                      "description": "LinkedIn company URN."
+                    },
+                    "website": {
+                      "type": "string",
+                      "description": "Company website"
+                    },
+                    "phone": {
+                      "type": "string",
+                      "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                    },
+                    "industry": {
+                      "type": "string",
+                      "description": "Company industry"
+                    },
+                    "foundedYear": {
+                      "type": "number",
+                      "description": "Company founded year (-1 when not known)"
+                    },
+                    "specialties": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "description": "Data value."
+                          }
+                        },
+                        "required": ["value"]
+                      },
+                      "description": "Company specialties"
+                    },
+                    "lid": {
+                      "type": "string",
+                      "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Company description."
+                    },
+                    "pictureUrl": {
+                      "type": "string",
+                      "description": "Company image URL."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                    },
+                    "address": {
+                      "type": "string",
+                      "description": "Company headquarters address"
+                    },
+                    "numberOfEmployees": {
+                      "type": "number",
+                      "description": "Number of employees (-1 when not known)."
+                    },
+                    "headcountRange": {
+                      "type": "string",
+                      "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                    },
+                    "estimatedRevenuRange": {
+                      "type": "object",
+                      "properties": {
+                        "estimatedMaxRevenue": {
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "number",
+                              "description": "Amount"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                            },
+                            "currency": {
+                              "type": "string",
+                              "description": "Amount currency (three letters)"
+                            }
+                          },
+                          "required": ["amount", "unit", "currency"],
+                          "description": "Estimation of max revenue"
+                        },
+                        "estimatedMinRevenue": {
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "number",
+                              "description": "Amount"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                            },
+                            "currency": {
+                              "type": "string",
+                              "description": "Amount currency (three letters)"
+                            }
+                          },
+                          "required": ["amount", "unit", "currency"],
+                          "description": "Estimation of min revenue"
+                        }
+                      },
+                      "description": "Estimated revenue"
+                    },
+                    "revenue": {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "number",
+                          "description": "Amount"
+                        },
+                        "unit": {
+                          "type": "string",
+                          "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "description": "Amount currency (three letters)"
+                        }
+                      },
+                      "required": ["amount", "unit", "currency"],
+                      "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                    },
+                    "employeeGrowth": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "growth": {
+                            "type": "object",
+                            "properties": {
+                              "percentage": {
+                                "type": "number",
+                                "description": "Employee growth percentage"
+                              },
+                              "timespan": {
+                                "type": "string",
+                                "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                              }
+                            },
+                            "required": ["percentage", "timespan"],
+                            "description": "employee growth for a given timespan"
+                          }
+                        },
+                        "required": ["growth"]
+                      },
+                      "description": "Employee growth over the year"
+                    }
+                  },
+                  "required": [
+                    "_id",
+                    "name",
+                    "url",
+                    "urn",
+                    "specialties",
+                    "lid",
+                    "numberOfEmployees"
+                  ]
+                },
+                "description": "An array containing the companies information"
+              }
+            },
+            "required": ["success", "total", "leads"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "companies.scrape",
+      "method": "GET",
+      "path": "/scrape/company",
+      "tag": "Profiles & companies",
+      "summary": "Scrape one company",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The company URL Rule: should be a correctly formatted company profile (e.g. https://www.linkedin.com/company/my-linkedin-id).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "FOUND because the profile has been found"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Icypeas unique identifier."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Company name"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "LinkedIn company URL."
+                  },
+                  "urn": {
+                    "type": "string",
+                    "description": "LinkedIn company URN."
+                  },
+                  "website": {
+                    "type": "string",
+                    "description": "Company website"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                  },
+                  "slogan": {
+                    "type": "string",
+                    "description": "Company slogan"
+                  },
+                  "industry": {
+                    "type": "string",
+                    "description": "Company industry"
+                  },
+                  "foundedYear": {
+                    "type": "number",
+                    "description": "Company founded year (-1 when not known)"
+                  },
+                  "specialties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string",
+                          "description": "Data value."
+                        }
+                      },
+                      "required": ["value"]
+                    },
+                    "description": "Company specialties"
+                  },
+                  "lid": {
+                    "type": "string",
+                    "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Company description."
+                  },
+                  "pictureUrl": {
+                    "type": "string",
+                    "description": "Company image URL."
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                  },
+                  "address": {
+                    "type": "object",
+                    "properties": {
+                      "streetAddress": {
+                        "type": "string",
+                        "description": "Street address."
+                      },
+                      "addressLocality": {
+                        "type": "string",
+                        "description": "Address locality."
+                      },
+                      "addressRegion": {
+                        "type": "string",
+                        "description": "Address region."
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal code."
+                      },
+                      "addressCountry": {
+                        "type": "string",
+                        "description": "Address country."
+                      },
+                      "addressCountryCode": {
+                        "type": "string",
+                        "description": "Address country code (ISO Alpha 2 or UNK)."
+                      }
+                    },
+                    "required": [
+                      "streetAddress",
+                      "addressLocality",
+                      "addressRegion",
+                      "postalCode",
+                      "addressCountry",
+                      "addressCountryCode"
+                    ],
+                    "description": "Address information."
+                  },
+                  "deleted": {
+                    "type": "boolean",
+                    "description": "Indicates if the company has been deleted."
+                  },
+                  "numberOfEmployees": {
+                    "type": "number",
+                    "description": "Number of employees (-1 when not known)."
+                  },
+                  "headcountRange": {
+                    "type": "string",
+                    "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                  },
+                  "estimatedRevenuRange": {
+                    "type": "object",
+                    "properties": {
+                      "estimatedMaxRevenue": {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "number",
+                            "description": "Amount"
+                          },
+                          "unit": {
+                            "type": "string",
+                            "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                          },
+                          "currency": {
+                            "type": "string",
+                            "description": "Amount currency (three letters)"
+                          }
+                        },
+                        "required": ["amount", "unit", "currency"],
+                        "description": "Estimation of max revenue"
+                      },
+                      "estimatedMinRevenue": {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "number",
+                            "description": "Amount"
+                          },
+                          "unit": {
+                            "type": "string",
+                            "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                          },
+                          "currency": {
+                            "type": "string",
+                            "description": "Amount currency (three letters)"
+                          }
+                        },
+                        "required": ["amount", "unit", "currency"],
+                        "description": "Estimation of min revenue"
+                      }
+                    },
+                    "description": "Estimated revenue"
+                  },
+                  "revenue": {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "type": "number",
+                        "description": "Amount"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "description": "Amount currency (three letters)"
+                      }
+                    },
+                    "required": ["amount", "unit", "currency"],
+                    "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                  },
+                  "employeeGrowth": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "growth": {
+                          "type": "object",
+                          "properties": {
+                            "percentage": {
+                              "type": "number",
+                              "description": "Employee growth percentage"
+                            },
+                            "timespan": {
+                              "type": "string",
+                              "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                            }
+                          },
+                          "required": ["percentage", "timespan"],
+                          "description": "employee growth for a given timespan"
+                        }
+                      },
+                      "required": ["growth"]
+                    },
+                    "description": "Employee growth over the year"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "url",
+                  "urn",
+                  "specialties",
+                  "lid",
+                  "address",
+                  "numberOfEmployees"
+                ],
+                "description": "The company"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "NOT_FOUND because the company was not found"
+              },
+              "result": {
+                "type": "object",
+                "properties": {},
+                "description": "The field is null"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "companyUrls.find",
+      "method": "POST",
+      "path": "/url-search/company",
+      "tag": "Profiles & companies",
+      "summary": "Find one company URL",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "companyOrDomain": {
+            "type": "string",
+            "description": "It should contain either the company name or its domain name (or website)"
+          }
+        },
+        "required": ["companyOrDomain"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "FOUND because the company has been found"
+              },
+              "result": {
+                "type": "string",
+                "description": "The company URL"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "NOT_FOUND because the company was not found"
+              },
+              "result": {
+                "type": "string",
+                "description": "The field is an empty string"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "emails.reverseLookup",
+      "method": "POST",
+      "path": "/reverse-email-lookup",
+      "tag": "Profiles & companies",
+      "summary": "Look up one email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "A professional email address"
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "FOUND because the profile URL was found"
+              },
+              "result": {
+                "type": "string",
+                "description": "The profile URL"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "NOT_FOUND because nothing was found"
+              },
+              "result": {
+                "type": "string",
+                "description": "An empty string, because nothing was found"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "emails.reverseLookupMany",
+      "method": "POST",
+      "path": "/reverse-email-lookups",
+      "tag": "Profiles & companies",
+      "summary": "Look up to 50 emails",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {},
+            "description": "An array of professional email addresses. Minimum of 2 addresses, maximum of 50 addresses Rule: should be valid email addresses."
+          }
+        },
+        "required": ["data"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "searchId": {
+                      "type": "string",
+                      "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "FOUND if the profile URL was found. NOT_FOUND otherwise"
+                    },
+                    "result": {
+                      "type": "string",
+                      "description": "The profile URL (if FOUND). An empty string otherwise"
+                    }
+                  },
+                  "required": ["searchId", "status", "result"]
+                }
+              }
+            },
+            "required": ["success", "data"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "emails.search",
+      "method": "POST",
+      "path": "/email-search",
+      "tag": "Emails",
+      "summary": "Email search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "firstname": {
+            "type": "string",
+            "description": "The firstname of the person you want to find. Rule: can be empty if a lastname is set."
+          },
+          "lastname": {
+            "type": "string",
+            "description": "The lastname of the person you want to find. Rule: can be empty if a firstname is set."
+          },
+          "domainOrCompany": {
+            "type": "string",
+            "description": "The domain or the company name of the person you want to find."
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "webhookUrl": {
+                "type": "string",
+                "description": "A URL Icypeas calls with the result as soon as this search is done. See the 'Search item processed' webhook."
+              },
+              "externalId": {
+                "type": "string",
+                "description": "Your own id for this search (for example a CRM id). It comes back with the result and in webhooks. Icypeas doesn't check that it's unique."
+              }
+            },
+            "description": "Optional settings for this search: a webhook URL and/or your own id."
+          }
+        },
+        "required": ["firstname", "lastname", "domainOrCompany"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search has been taken into account"
+              },
+              "item": {
+                "type": "object",
+                "properties": {
+                  "_id": {
+                    "type": "string",
+                    "description": "Search id to follow its progression"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Status of this search (NONE right after creation). See the Result statuses page."
+                  }
+                },
+                "required": ["_id", "status"],
+                "description": "Information about your search"
+              }
+            },
+            "required": ["success", "item"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "emails.searchByDomain",
+      "method": "POST",
+      "path": "/domain-search",
+      "tag": "Emails",
+      "summary": "Domain search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domainOrCompany": {
+            "type": "string",
+            "description": "The domain or the company name you want to scan."
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "webhookUrl": {
+                "type": "string",
+                "description": "A URL Icypeas calls with the result as soon as this search is done. See the 'Search item processed' webhook."
+              },
+              "externalId": {
+                "type": "string",
+                "description": "Your own id for this search (for example a CRM id). It comes back with the result and in webhooks. Icypeas doesn't check that it's unique."
+              }
+            },
+            "description": "Optional settings for this search: a webhook URL and/or your own id."
+          }
+        },
+        "required": ["domainOrCompany"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search has been taken into account"
+              },
+              "item": {
+                "type": "object",
+                "properties": {
+                  "_id": {
+                    "type": "string",
+                    "description": "Search id to follow its progression"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Status of this search (NONE right after creation). See the Result statuses page."
+                  }
+                },
+                "required": ["_id", "status"],
+                "description": "Information about your search"
+              }
+            },
+            "required": ["success", "item"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "emails.verify",
+      "method": "POST",
+      "path": "/email-verification",
+      "tag": "Emails",
+      "summary": "Email verification",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email address you want to verify."
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "webhookUrl": {
+                "type": "string",
+                "description": "A URL Icypeas calls with the result as soon as this search is done. See the 'Search item processed' webhook."
+              },
+              "externalId": {
+                "type": "string",
+                "description": "Your own id for this search (for example a CRM id). It comes back with the result and in webhooks. Icypeas doesn't check that it's unique."
+              }
+            },
+            "description": "Optional settings for this search: a webhook URL and/or your own id."
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search has been taken into account"
+              },
+              "item": {
+                "type": "object",
+                "properties": {
+                  "_id": {
+                    "type": "string",
+                    "description": "Search id to follow its progression"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Status of this search (NONE right after creation). See the Result statuses page."
+                  }
+                },
+                "required": ["_id", "status"],
+                "description": "Information about your search"
+              }
+            },
+            "required": ["success", "item"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "people.count",
+      "method": "POST",
+      "path": "/find-people/count",
+      "tag": "Lead database",
+      "summary": "Count matching people (free)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {},
+            "description": "The query Rule: should be a valid query (see available fields above)."
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "total": {
+                "type": "number",
+                "description": "The number of people"
+              }
+            },
+            "required": ["success", "total"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "people.find",
+      "method": "POST",
+      "path": "/find-people",
+      "tag": "Lead database",
+      "summary": "Fetch matching people",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {},
+            "description": "The query Rule: should be a valid query (see available fields above)."
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string",
+                "description": "The token returned with the previous page. Valid 15 minutes; each response returns a new token with a new 15-minute validity. Rule: should be a valid pagination token."
+              },
+              "size": {
+                "type": "number",
+                "description": "The number of people returned per page Rule: should be a valid integer between 1 and 200.",
+                "default": "100"
+              }
+            },
+            "required": ["token"],
+            "description": "This is optional and used only if you want to retrieve more people than the first page. Rule: should be a valid pagination object."
+          }
+        },
+        "required": ["query"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "total": {
+                "type": "number",
+                "description": "The number of people"
+              },
+              "pagination": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "description": "Token to request the next page. Valid 15 minutes from this response: request the next page before it expires."
+                  },
+                  "size": {
+                    "type": "number",
+                    "description": "The number of people returned per page",
+                    "default": "100"
+                  }
+                },
+                "required": ["token"],
+                "description": "This is used if you want to retrieve more people than the first page."
+              },
+              "leads": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "firstname": {
+                      "type": "string",
+                      "description": "The firstname of the lead"
+                    },
+                    "lastname": {
+                      "type": "string",
+                      "description": "The lastname of the lead"
+                    },
+                    "headline": {
+                      "type": "string",
+                      "description": "A brief summary or description of the lead's professional identity or role"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Detailed information about the lead's background, experience, and accomplishments"
+                    },
+                    "profileUrl": {
+                      "type": "string",
+                      "description": "The URL to the lead's LinkedIn profile"
+                    },
+                    "lastJobTitle": {
+                      "type": "string",
+                      "description": "The title of the lead's most recent job position"
+                    },
+                    "lastJobDescription": {
+                      "type": "string",
+                      "description": "A more detailed description about his/her most recent position"
+                    },
+                    "lastJobStartDate": {
+                      "type": "string",
+                      "description": "The start date of the lead's most recent job position"
+                    },
+                    "address": {
+                      "type": "string",
+                      "description": "The geographical location or address associated with the lead"
+                    },
+                    "lastCompanyName": {
+                      "type": "string",
+                      "description": "The name of the company where the lead was most recently employed"
+                    },
+                    "lastCompanyUrn": {
+                      "type": "string",
+                      "description": "The unique identifier (URN) of the most recent company on LinkedIn"
+                    },
+                    "lastCompanyUrl": {
+                      "type": "string",
+                      "description": "The URL to the LinkedIn page of the lead's most recent company"
+                    },
+                    "lastCompanyWebsite": {
+                      "type": "string",
+                      "description": "The website address of the lead's most recent company"
+                    },
+                    "lastCompanyDescription": {
+                      "type": "string",
+                      "description": "A brief description or overview of the lead's most recent company"
+                    },
+                    "lastCompanySize": {
+                      "type": "number",
+                      "description": "The number of employees inside the lead's most recent company"
+                    },
+                    "lastCompanyIndustry": {
+                      "type": "string",
+                      "description": "The industry in which the lead's most recent company operates"
+                    },
+                    "lastCompanyAddress": {
+                      "type": "string",
+                      "description": "The geographical location or address of the lead's most recent company"
+                    }
+                  },
+                  "required": ["firstname", "lastname"]
+                },
+                "description": "An array containing the people information"
+              }
+            },
+            "required": ["success", "total", "leads"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "phones.search",
+      "method": "POST",
+      "path": "/sync/phone-search",
+      "tag": "Phones",
+      "summary": "Find the phone number of one person",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email address of the person. Rule: send either email or profileUrl, not both."
+          },
+          "profileUrl": {
+            "type": "string",
+            "description": "The profile URL of the person. Rule: send either email or profileUrl, not both. Must be a user profile URL (e.g. https://www.linkedin.com/in/jane-doe)."
+          }
+        }
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true when the search ran. false when the phone search service was unavailable: nothing is charged and you can retry."
+              },
+              "status": {
+                "type": "string",
+                "description": "FOUND if at least one phone number was found. NOT_FOUND otherwise."
+              },
+              "phones": {
+                "type": "array",
+                "items": {},
+                "description": "The phone numbers found. Several numbers can be returned, the first one is always the best candidate. Most are in the international E.164 format (`+33600000000`), but a number that cannot be converted is returned in its local form. Empty when nothing is found."
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)."
+              }
+            },
+            "required": ["success", "status", "phones", "searchId"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true when the search ran. false when the phone search service was unavailable: nothing is charged and you can retry."
+              },
+              "status": {
+                "type": "string",
+                "description": "FOUND if at least one phone number was found. NOT_FOUND otherwise."
+              },
+              "phones": {
+                "type": "array",
+                "items": {},
+                "description": "The phone numbers found. Several numbers can be returned, the first one is always the best candidate. Most are in the international E.164 format (`+33600000000`), but a number that cannot be converted is returned in its local form. Empty when nothing is found."
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)."
+              }
+            },
+            "required": ["success", "status", "phones", "searchId"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true when the search ran. false when the phone search service was unavailable: nothing is charged and you can retry."
+              },
+              "status": {
+                "type": "string",
+                "description": "FOUND if at least one phone number was found. NOT_FOUND otherwise."
+              },
+              "phones": {
+                "type": "array",
+                "items": {},
+                "description": "The phone numbers found. Several numbers can be returned, the first one is always the best candidate. Most are in the international E.164 format (`+33600000000`), but a number that cannot be converted is returned in its local form. Empty when nothing is found."
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)."
+              }
+            },
+            "required": ["success", "status", "phones", "searchId"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "phones.searchMany",
+      "method": "POST",
+      "path": "/sync/bulk-search",
+      "tag": "Phones",
+      "summary": "Find the phone numbers of up to 50 people",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The kind of search to run. Today, phone-search is the only value. Rule: phone-search."
+          },
+          "data": {
+            "type": "array",
+            "items": {},
+            "description": "The people to search. Emails and profile URLs can be mixed in the same request. Rule: 1 to 50 items. Each item is an email address or a user profile URL."
+          }
+        },
+        "required": ["type", "data"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true when the search ran."
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "description": "FOUND if at least one phone number was found. NOT_FOUND otherwise."
+                    },
+                    "phones": {
+                      "type": "array",
+                      "items": {},
+                      "description": "The phone numbers found. Several numbers can be returned, the first one is always the best candidate. Most are in the international E.164 format (`+33600000000`), but a number that cannot be converted is returned in its local form. Empty when nothing is found."
+                    },
+                    "searchId": {
+                      "type": "string",
+                      "description": "The id of the search item (if you need to fetch the result later using the dedicated route)."
+                    }
+                  },
+                  "required": ["status", "phones", "searchId"]
+                },
+                "description": "One result per item, in the same order as the data you sent."
+              }
+            },
+            "required": ["success", "data"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "false because the phone search service was unavailable."
+              },
+              "data": {
+                "type": "array",
+                "items": {},
+                "description": "An empty array."
+              }
+            },
+            "required": ["success", "data"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "profileUrls.find",
+      "method": "POST",
+      "path": "/url-search/profile",
+      "tag": "Profiles & companies",
+      "summary": "Find one profile URL",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "firstname": {
+            "type": "string",
+            "description": "First name of your prospect"
+          },
+          "lastname": {
+            "type": "string",
+            "description": "Last name of your prospect"
+          },
+          "companyOrDomain": {
+            "type": "string",
+            "description": "It should contain either the company name or its domain name (or website) Rule: Can be empty if jobTitle is given."
+          },
+          "jobTitle": {
+            "type": "string",
+            "description": "It should contain the job title of your prospect Rule: Can be empty if companyOrDomain is given."
+          }
+        },
+        "required": ["firstname", "lastname"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "FOUND because the profile has been found"
+              },
+              "result": {
+                "type": "string",
+                "description": "The profile URL"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "NOT_FOUND because the profile was not found"
+              },
+              "result": {
+                "type": "string",
+                "description": "The field is an empty string"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "profiles.scrape",
+      "method": "GET",
+      "path": "/scrape/profile",
+      "tag": "Profiles & companies",
+      "summary": "Scrape one profile",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The profile URL Rule: should be a correctly formatted user profile (e.g. https://www.linkedin.com/in/my-linkedin-id).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "FOUND because the profile has been found"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Icypeas unique identifier."
+                  },
+                  "firstname": {
+                    "type": "string",
+                    "description": "First name."
+                  },
+                  "lastname": {
+                    "type": "string",
+                    "description": "Last name."
+                  },
+                  "numOfConnections": {
+                    "type": "number",
+                    "description": "Number of connections."
+                  },
+                  "headline": {
+                    "type": "string",
+                    "description": "Profile headline."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Profile URL."
+                  },
+                  "ContactInfo": {
+                    "type": "object",
+                    "properties": {
+                      "phoneNumber": {
+                        "type": "string",
+                        "description": "Phone number."
+                      },
+                      "linkedinEmail": {
+                        "type": "string",
+                        "description": "Email address."
+                      }
+                    },
+                    "required": ["phoneNumber", "linkedinEmail"],
+                    "description": "Contact information."
+                  },
+                  "skills": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string",
+                          "description": "Data value."
+                        }
+                      },
+                      "required": ["value"]
+                    },
+                    "description": "Skills."
+                  },
+                  "languages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string",
+                          "description": "Data value."
+                        },
+                        "norm": {
+                          "type": "string",
+                          "description": "Data normalized (country code, language code, etc.)."
+                        }
+                      },
+                      "required": ["value", "norm"]
+                    },
+                    "description": "Languages."
+                  },
+                  "lid": {
+                    "type": "string",
+                    "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/in/my-linkedin-id)."
+                  },
+                  "linkedinEmail": {
+                    "type": "string",
+                    "description": "Email address."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Profile description."
+                  },
+                  "address": {
+                    "type": "object",
+                    "properties": {
+                      "streetAddress": {
+                        "type": "string",
+                        "description": "Street address."
+                      },
+                      "addressLocality": {
+                        "type": "string",
+                        "description": "Address locality."
+                      },
+                      "addressRegion": {
+                        "type": "string",
+                        "description": "Address region."
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "description": "Postal code."
+                      },
+                      "addressCountry": {
+                        "type": "string",
+                        "description": "Address country."
+                      },
+                      "addressCountryCode": {
+                        "type": "string",
+                        "description": "Address country code (ISO Alpha 2 or UNK)."
+                      }
+                    },
+                    "required": [
+                      "streetAddress",
+                      "addressLocality",
+                      "addressRegion",
+                      "postalCode",
+                      "addressCountry",
+                      "addressCountryCode"
+                    ],
+                    "description": "Address information."
+                  },
+                  "educations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fieldsOfStudy": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string",
+                                "description": "Data value."
+                              }
+                            },
+                            "required": ["value"]
+                          },
+                          "description": "Fields of study."
+                        },
+                        "urn": {
+                          "type": "string",
+                          "description": "URN of the school"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "School name."
+                        },
+                        "degree": {
+                          "type": "string",
+                          "description": "Degree earned."
+                        },
+                        "startDate": {
+                          "type": "string",
+                          "description": "Start date (ISO 8601 format)."
+                        },
+                        "endDate": {
+                          "type": "string",
+                          "description": "End date (ISO 8601 format)."
+                        },
+                        "schoolInformation": {
+                          "type": "string",
+                          "description": "Additional school information. (if the education is still in progress this will be 0)"
+                        }
+                      },
+                      "required": [
+                        "fieldsOfStudy",
+                        "urn",
+                        "name",
+                        "degree",
+                        "startDate",
+                        "endDate",
+                        "schoolInformation"
+                      ]
+                    },
+                    "description": "Education history."
+                  },
+                  "worksFor": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Organization name."
+                        },
+                        "location": {
+                          "type": "string",
+                          "description": "Organization location."
+                        },
+                        "lid": {
+                          "type": "string",
+                          "description": "LinkedIn ID of the company."
+                        },
+                        "urn": {
+                          "type": "string",
+                          "description": "URN of the organization entry."
+                        },
+                        "startDate": {
+                          "type": "string",
+                          "description": "Start date (ISO 8601 format)."
+                        },
+                        "endDate": {
+                          "type": "string",
+                          "description": "End date (ISO 8601 format). If the"
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Job description."
+                        },
+                        "jobTitle": {
+                          "type": "string",
+                          "description": "Job title."
+                        },
+                        "company": {
+                          "type": "object",
+                          "properties": {
+                            "_id": {
+                              "type": "string",
+                              "description": "Icypeas unique identifier."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Company name"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "LinkedIn company URL."
+                            },
+                            "urn": {
+                              "type": "string",
+                              "description": "LinkedIn company URN."
+                            },
+                            "website": {
+                              "type": "string",
+                              "description": "Company website"
+                            },
+                            "phone": {
+                              "type": "string",
+                              "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                            },
+                            "slogan": {
+                              "type": "string",
+                              "description": "Company slogan"
+                            },
+                            "industry": {
+                              "type": "string",
+                              "description": "Company industry"
+                            },
+                            "foundedYear": {
+                              "type": "number",
+                              "description": "Company founded year (-1 when not known)"
+                            },
+                            "specialties": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "value": {
+                                    "type": "string",
+                                    "description": "Data value."
+                                  }
+                                },
+                                "required": ["value"]
+                              },
+                              "description": "Company specialties"
+                            },
+                            "lid": {
+                              "type": "string",
+                              "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                            },
+                            "description": {
+                              "type": "string",
+                              "description": "Company description."
+                            },
+                            "pictureUrl": {
+                              "type": "string",
+                              "description": "Company image URL."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                            },
+                            "address": {
+                              "type": "object",
+                              "properties": {
+                                "streetAddress": {
+                                  "type": "string",
+                                  "description": "Street address."
+                                },
+                                "addressLocality": {
+                                  "type": "string",
+                                  "description": "Address locality."
+                                },
+                                "addressRegion": {
+                                  "type": "string",
+                                  "description": "Address region."
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "description": "Postal code."
+                                },
+                                "addressCountry": {
+                                  "type": "string",
+                                  "description": "Address country."
+                                },
+                                "addressCountryCode": {
+                                  "type": "string",
+                                  "description": "Address country code (ISO Alpha 2 or UNK)."
+                                }
+                              },
+                              "required": [
+                                "streetAddress",
+                                "addressLocality",
+                                "addressRegion",
+                                "postalCode",
+                                "addressCountry",
+                                "addressCountryCode"
+                              ],
+                              "description": "Address information."
+                            },
+                            "deleted": {
+                              "type": "boolean",
+                              "description": "Indicates if the company has been deleted."
+                            },
+                            "numberOfEmployees": {
+                              "type": "number",
+                              "description": "Number of employees (-1 when not known)."
+                            },
+                            "headcountRange": {
+                              "type": "string",
+                              "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                            },
+                            "estimatedRevenuRange": {
+                              "type": "object",
+                              "properties": {
+                                "estimatedMaxRevenue": {
+                                  "type": "object",
+                                  "properties": {
+                                    "amount": {
+                                      "type": "number",
+                                      "description": "Amount"
+                                    },
+                                    "unit": {
+                                      "type": "string",
+                                      "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                    },
+                                    "currency": {
+                                      "type": "string",
+                                      "description": "Amount currency (three letters)"
+                                    }
+                                  },
+                                  "required": ["amount", "unit", "currency"],
+                                  "description": "Estimation of max revenue"
+                                },
+                                "estimatedMinRevenue": {
+                                  "type": "object",
+                                  "properties": {
+                                    "amount": {
+                                      "type": "number",
+                                      "description": "Amount"
+                                    },
+                                    "unit": {
+                                      "type": "string",
+                                      "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                    },
+                                    "currency": {
+                                      "type": "string",
+                                      "description": "Amount currency (three letters)"
+                                    }
+                                  },
+                                  "required": ["amount", "unit", "currency"],
+                                  "description": "Estimation of min revenue"
+                                }
+                              },
+                              "description": "Estimated revenue"
+                            },
+                            "revenue": {
+                              "type": "object",
+                              "properties": {
+                                "amount": {
+                                  "type": "number",
+                                  "description": "Amount"
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                },
+                                "currency": {
+                                  "type": "string",
+                                  "description": "Amount currency (three letters)"
+                                }
+                              },
+                              "required": ["amount", "unit", "currency"],
+                              "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                            },
+                            "employeeGrowth": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "growth": {
+                                    "type": "object",
+                                    "properties": {
+                                      "percentage": {
+                                        "type": "number",
+                                        "description": "Employee growth percentage"
+                                      },
+                                      "timespan": {
+                                        "type": "string",
+                                        "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                                      }
+                                    },
+                                    "required": ["percentage", "timespan"],
+                                    "description": "employee growth for a given timespan"
+                                  }
+                                },
+                                "required": ["growth"]
+                              },
+                              "description": "Employee growth over the year"
+                            }
+                          },
+                          "required": [
+                            "_id",
+                            "name",
+                            "url",
+                            "urn",
+                            "specialties",
+                            "lid",
+                            "address",
+                            "numberOfEmployees"
+                          ],
+                          "description": "Company data for this experience, when the organization is matched to a company page. Same fields as the company scraper result (see Company scraper), with the identifier returned as `_id`. Fields that are not known are omitted."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "location",
+                        "lid",
+                        "urn",
+                        "startDate",
+                        "endDate",
+                        "description",
+                        "jobTitle"
+                      ]
+                    },
+                    "description": "Work experience."
+                  },
+                  "alumniOf": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Organization name."
+                        },
+                        "location": {
+                          "type": "string",
+                          "description": "Organization location."
+                        },
+                        "lid": {
+                          "type": "string",
+                          "description": "LinkedIn ID of the company."
+                        },
+                        "urn": {
+                          "type": "string",
+                          "description": "URN of the organization entry."
+                        },
+                        "startDate": {
+                          "type": "string",
+                          "description": "Start date (ISO 8601 format)."
+                        },
+                        "endDate": {
+                          "type": "string",
+                          "description": "End date (ISO 8601 format). If the"
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Job description."
+                        },
+                        "jobTitle": {
+                          "type": "string",
+                          "description": "Job title."
+                        },
+                        "company": {
+                          "type": "object",
+                          "properties": {
+                            "_id": {
+                              "type": "string",
+                              "description": "Icypeas unique identifier."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Company name"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "LinkedIn company URL."
+                            },
+                            "urn": {
+                              "type": "string",
+                              "description": "LinkedIn company URN."
+                            },
+                            "website": {
+                              "type": "string",
+                              "description": "Company website"
+                            },
+                            "phone": {
+                              "type": "string",
+                              "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                            },
+                            "slogan": {
+                              "type": "string",
+                              "description": "Company slogan"
+                            },
+                            "industry": {
+                              "type": "string",
+                              "description": "Company industry"
+                            },
+                            "foundedYear": {
+                              "type": "number",
+                              "description": "Company founded year (-1 when not known)"
+                            },
+                            "specialties": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "value": {
+                                    "type": "string",
+                                    "description": "Data value."
+                                  }
+                                },
+                                "required": ["value"]
+                              },
+                              "description": "Company specialties"
+                            },
+                            "lid": {
+                              "type": "string",
+                              "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                            },
+                            "description": {
+                              "type": "string",
+                              "description": "Company description."
+                            },
+                            "pictureUrl": {
+                              "type": "string",
+                              "description": "Company image URL."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                            },
+                            "address": {
+                              "type": "object",
+                              "properties": {
+                                "streetAddress": {
+                                  "type": "string",
+                                  "description": "Street address."
+                                },
+                                "addressLocality": {
+                                  "type": "string",
+                                  "description": "Address locality."
+                                },
+                                "addressRegion": {
+                                  "type": "string",
+                                  "description": "Address region."
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "description": "Postal code."
+                                },
+                                "addressCountry": {
+                                  "type": "string",
+                                  "description": "Address country."
+                                },
+                                "addressCountryCode": {
+                                  "type": "string",
+                                  "description": "Address country code (ISO Alpha 2 or UNK)."
+                                }
+                              },
+                              "required": [
+                                "streetAddress",
+                                "addressLocality",
+                                "addressRegion",
+                                "postalCode",
+                                "addressCountry",
+                                "addressCountryCode"
+                              ],
+                              "description": "Address information."
+                            },
+                            "deleted": {
+                              "type": "boolean",
+                              "description": "Indicates if the company has been deleted."
+                            },
+                            "numberOfEmployees": {
+                              "type": "number",
+                              "description": "Number of employees (-1 when not known)."
+                            },
+                            "headcountRange": {
+                              "type": "string",
+                              "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                            },
+                            "estimatedRevenuRange": {
+                              "type": "object",
+                              "properties": {
+                                "estimatedMaxRevenue": {
+                                  "type": "object",
+                                  "properties": {
+                                    "amount": {
+                                      "type": "number",
+                                      "description": "Amount"
+                                    },
+                                    "unit": {
+                                      "type": "string",
+                                      "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                    },
+                                    "currency": {
+                                      "type": "string",
+                                      "description": "Amount currency (three letters)"
+                                    }
+                                  },
+                                  "required": ["amount", "unit", "currency"],
+                                  "description": "Estimation of max revenue"
+                                },
+                                "estimatedMinRevenue": {
+                                  "type": "object",
+                                  "properties": {
+                                    "amount": {
+                                      "type": "number",
+                                      "description": "Amount"
+                                    },
+                                    "unit": {
+                                      "type": "string",
+                                      "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                    },
+                                    "currency": {
+                                      "type": "string",
+                                      "description": "Amount currency (three letters)"
+                                    }
+                                  },
+                                  "required": ["amount", "unit", "currency"],
+                                  "description": "Estimation of min revenue"
+                                }
+                              },
+                              "description": "Estimated revenue"
+                            },
+                            "revenue": {
+                              "type": "object",
+                              "properties": {
+                                "amount": {
+                                  "type": "number",
+                                  "description": "Amount"
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                },
+                                "currency": {
+                                  "type": "string",
+                                  "description": "Amount currency (three letters)"
+                                }
+                              },
+                              "required": ["amount", "unit", "currency"],
+                              "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                            },
+                            "employeeGrowth": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "growth": {
+                                    "type": "object",
+                                    "properties": {
+                                      "percentage": {
+                                        "type": "number",
+                                        "description": "Employee growth percentage"
+                                      },
+                                      "timespan": {
+                                        "type": "string",
+                                        "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                                      }
+                                    },
+                                    "required": ["percentage", "timespan"],
+                                    "description": "employee growth for a given timespan"
+                                  }
+                                },
+                                "required": ["growth"]
+                              },
+                              "description": "Employee growth over the year"
+                            }
+                          },
+                          "required": [
+                            "_id",
+                            "name",
+                            "url",
+                            "urn",
+                            "specialties",
+                            "lid",
+                            "address",
+                            "numberOfEmployees"
+                          ],
+                          "description": "Company data for this experience, when the organization is matched to a company page. Same fields as the company scraper result (see Company scraper), with the identifier returned as `_id`. Fields that are not known are omitted."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "location",
+                        "lid",
+                        "urn",
+                        "startDate",
+                        "endDate",
+                        "description",
+                        "jobTitle"
+                      ]
+                    },
+                    "description": "Alumni of organizations."
+                  },
+                  "volunteeringExperiences": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Organization name."
+                        },
+                        "location": {
+                          "type": "string",
+                          "description": "Organization location."
+                        },
+                        "lid": {
+                          "type": "string",
+                          "description": "LinkedIn ID of the company."
+                        },
+                        "urn": {
+                          "type": "string",
+                          "description": "URN of the organization entry."
+                        },
+                        "startDate": {
+                          "type": "string",
+                          "description": "Start date (ISO 8601 format)."
+                        },
+                        "endDate": {
+                          "type": "string",
+                          "description": "End date (ISO 8601 format). If the"
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Job description."
+                        },
+                        "jobTitle": {
+                          "type": "string",
+                          "description": "Job title."
+                        },
+                        "company": {
+                          "type": "object",
+                          "properties": {
+                            "_id": {
+                              "type": "string",
+                              "description": "Icypeas unique identifier."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Company name"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "LinkedIn company URL."
+                            },
+                            "urn": {
+                              "type": "string",
+                              "description": "LinkedIn company URN."
+                            },
+                            "website": {
+                              "type": "string",
+                              "description": "Company website"
+                            },
+                            "phone": {
+                              "type": "string",
+                              "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                            },
+                            "slogan": {
+                              "type": "string",
+                              "description": "Company slogan"
+                            },
+                            "industry": {
+                              "type": "string",
+                              "description": "Company industry"
+                            },
+                            "foundedYear": {
+                              "type": "number",
+                              "description": "Company founded year (-1 when not known)"
+                            },
+                            "specialties": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "value": {
+                                    "type": "string",
+                                    "description": "Data value."
+                                  }
+                                },
+                                "required": ["value"]
+                              },
+                              "description": "Company specialties"
+                            },
+                            "lid": {
+                              "type": "string",
+                              "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                            },
+                            "description": {
+                              "type": "string",
+                              "description": "Company description."
+                            },
+                            "pictureUrl": {
+                              "type": "string",
+                              "description": "Company image URL."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                            },
+                            "address": {
+                              "type": "object",
+                              "properties": {
+                                "streetAddress": {
+                                  "type": "string",
+                                  "description": "Street address."
+                                },
+                                "addressLocality": {
+                                  "type": "string",
+                                  "description": "Address locality."
+                                },
+                                "addressRegion": {
+                                  "type": "string",
+                                  "description": "Address region."
+                                },
+                                "postalCode": {
+                                  "type": "string",
+                                  "description": "Postal code."
+                                },
+                                "addressCountry": {
+                                  "type": "string",
+                                  "description": "Address country."
+                                },
+                                "addressCountryCode": {
+                                  "type": "string",
+                                  "description": "Address country code (ISO Alpha 2 or UNK)."
+                                }
+                              },
+                              "required": [
+                                "streetAddress",
+                                "addressLocality",
+                                "addressRegion",
+                                "postalCode",
+                                "addressCountry",
+                                "addressCountryCode"
+                              ],
+                              "description": "Address information."
+                            },
+                            "deleted": {
+                              "type": "boolean",
+                              "description": "Indicates if the company has been deleted."
+                            },
+                            "numberOfEmployees": {
+                              "type": "number",
+                              "description": "Number of employees (-1 when not known)."
+                            },
+                            "headcountRange": {
+                              "type": "string",
+                              "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                            },
+                            "estimatedRevenuRange": {
+                              "type": "object",
+                              "properties": {
+                                "estimatedMaxRevenue": {
+                                  "type": "object",
+                                  "properties": {
+                                    "amount": {
+                                      "type": "number",
+                                      "description": "Amount"
+                                    },
+                                    "unit": {
+                                      "type": "string",
+                                      "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                    },
+                                    "currency": {
+                                      "type": "string",
+                                      "description": "Amount currency (three letters)"
+                                    }
+                                  },
+                                  "required": ["amount", "unit", "currency"],
+                                  "description": "Estimation of max revenue"
+                                },
+                                "estimatedMinRevenue": {
+                                  "type": "object",
+                                  "properties": {
+                                    "amount": {
+                                      "type": "number",
+                                      "description": "Amount"
+                                    },
+                                    "unit": {
+                                      "type": "string",
+                                      "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                    },
+                                    "currency": {
+                                      "type": "string",
+                                      "description": "Amount currency (three letters)"
+                                    }
+                                  },
+                                  "required": ["amount", "unit", "currency"],
+                                  "description": "Estimation of min revenue"
+                                }
+                              },
+                              "description": "Estimated revenue"
+                            },
+                            "revenue": {
+                              "type": "object",
+                              "properties": {
+                                "amount": {
+                                  "type": "number",
+                                  "description": "Amount"
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                },
+                                "currency": {
+                                  "type": "string",
+                                  "description": "Amount currency (three letters)"
+                                }
+                              },
+                              "required": ["amount", "unit", "currency"],
+                              "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                            },
+                            "employeeGrowth": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "growth": {
+                                    "type": "object",
+                                    "properties": {
+                                      "percentage": {
+                                        "type": "number",
+                                        "description": "Employee growth percentage"
+                                      },
+                                      "timespan": {
+                                        "type": "string",
+                                        "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                                      }
+                                    },
+                                    "required": ["percentage", "timespan"],
+                                    "description": "employee growth for a given timespan"
+                                  }
+                                },
+                                "required": ["growth"]
+                              },
+                              "description": "Employee growth over the year"
+                            }
+                          },
+                          "required": [
+                            "_id",
+                            "name",
+                            "url",
+                            "urn",
+                            "specialties",
+                            "lid",
+                            "address",
+                            "numberOfEmployees"
+                          ],
+                          "description": "Company data for this experience, when the organization is matched to a company page. Same fields as the company scraper result (see Company scraper), with the identifier returned as `_id`. Fields that are not known are omitted."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "location",
+                        "lid",
+                        "urn",
+                        "startDate",
+                        "endDate",
+                        "description",
+                        "jobTitle"
+                      ]
+                    },
+                    "description": "Volunteering experiences."
+                  },
+                  "openProfile": {
+                    "type": "boolean",
+                    "description": "Indicates if the profile is open to connections."
+                  },
+                  "deleted": {
+                    "type": "boolean",
+                    "description": "Indicates if the profile has been deleted."
+                  }
+                },
+                "required": [
+                  "id",
+                  "firstname",
+                  "lastname",
+                  "numOfConnections",
+                  "url",
+                  "skills",
+                  "languages",
+                  "lid",
+                  "address",
+                  "educations",
+                  "worksFor",
+                  "alumniOf",
+                  "volunteeringExperiences"
+                ],
+                "description": "The profile"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "searchId": {
+                "type": "string",
+                "description": "The id of the search item (if you need to fetch the result later using the dedicated route)"
+              },
+              "status": {
+                "type": "string",
+                "description": "NOT_FOUND because the profile was not found"
+              },
+              "result": {
+                "type": "object",
+                "properties": {},
+                "description": "The field is null"
+              }
+            },
+            "required": ["success", "searchId", "status", "result"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "results.list",
+      "method": "POST",
+      "path": "/bulk-single-searchs/read",
+      "tag": "Results",
+      "summary": "Read results",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Type of searches ('bulk' for bulk searches, 'single' for single searches) Rule: single or bulk."
+          },
+          "id": {
+            "type": "string",
+            "description": "The _id of the item you want to fetch Rule: existing id."
+          },
+          "file": {
+            "type": "string",
+            "description": "The file id for your bulk. Useful when you want to retrieve only the searches for a given bulk Rule: has to be a valid fileId."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Number of results to fetch Rule: default value is 10, max value is 100."
+          },
+          "next": {
+            "type": "boolean",
+            "description": "If you want to paginate, use this field. true = next page | false = previous page"
+          },
+          "sorts": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "description": "Array used to paginate your files, it is this item you need to pass to your requests to fetch the next page"
+          }
+        }
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "This field lets you know if your request was successful"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Name of the search ('__icypeas__individual' if it is a single search)."
+                    },
+                    "user": {
+                      "type": "string",
+                      "description": "User ID of the user linked to this search."
+                    },
+                    "file": {
+                      "type": "string",
+                      "description": "File id when it is a bulk search"
+                    },
+                    "results": {
+                      "type": "object",
+                      "properties": {
+                        "firstname": {
+                          "type": "string",
+                          "description": "First name found during the search, if any."
+                        },
+                        "lastname": {
+                          "type": "string",
+                          "description": "Last name found during the search, if any."
+                        },
+                        "fullname": {
+                          "type": "string",
+                          "description": "Concatenation of the user's first and last names, if any."
+                        },
+                        "emails": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "email": {
+                                "type": "string",
+                                "description": "Email address found during the search."
+                              },
+                              "certainty": {
+                                "type": "string",
+                                "description": "How sure Icypeas is that this address exists: ultra_sure, very_sure, probable, undeliverable or not_found. See the Email certainty page."
+                              },
+                              "mxProvider": {
+                                "type": "string",
+                                "description": "Who hosts the mailbox (google, microsoft, ovh…). See the MX providers page."
+                              },
+                              "mxRecords": {
+                                "type": "array",
+                                "items": {},
+                                "description": "Array of MX records. Those are strings"
+                              }
+                            },
+                            "required": ["email", "certainty", "mxRecords"]
+                          },
+                          "description": "Array of the found email addresses."
+                        },
+                        "phones": {
+                          "type": "array",
+                          "items": {},
+                          "description": "Currently empty."
+                        },
+                        "saasServices": {
+                          "type": "array",
+                          "items": {},
+                          "description": "Currently empty."
+                        }
+                      },
+                      "required": [
+                        "firstname",
+                        "lastname",
+                        "fullname",
+                        "emails",
+                        "phones",
+                        "saasServices"
+                      ],
+                      "description": "Object containing the results of your search."
+                    },
+                    "order": {
+                      "type": "number",
+                      "description": "If in bulk search mode, it is the row of the file it was in."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "Status of this search."
+                    },
+                    "system": {
+                      "type": "object",
+                      "properties": {
+                        "createdAt": {
+                          "type": "string",
+                          "description": "ISO String Date representing the creation date of the search."
+                        },
+                        "modifiedAt": {
+                          "type": "string",
+                          "description": "ISO String Date representing the last modification date of the search."
+                        }
+                      },
+                      "required": ["createdAt", "modifiedAt"],
+                      "description": "Information concerning the search."
+                    },
+                    "userData": {
+                      "type": "object",
+                      "properties": {
+                        "webhookUrl": {
+                          "type": "string",
+                          "description": "Custom webhook URL that will be called for this search (the field is empty if no URL has been passed when running the single/bulk search)"
+                        },
+                        "externalId": {
+                          "type": "string",
+                          "description": "Custom id provided by the user (the field is empty if not custom id was passed when running the single/bulk search)"
+                        }
+                      },
+                      "required": ["webhookUrl", "externalId"],
+                      "description": "Custom data that were passed when running either the bulk search or the single search"
+                    },
+                    "_id": {
+                      "type": "string",
+                      "description": "ID of the search."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "user",
+                    "results",
+                    "order",
+                    "status",
+                    "system",
+                    "_id"
+                  ]
+                },
+                "description": "Array of results"
+              },
+              "total": {
+                "type": "number",
+                "description": "Total number of results"
+              },
+              "sorts": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "description": "Array used to paginate your files, it is this item you need to pass to your requests to fetch the next page"
+              }
+            },
+            "required": ["success", "items", "total"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "scrapes.lookupMany",
+      "method": "POST",
+      "path": "/scrape",
+      "tag": "Profiles & companies",
+      "summary": "Scrape up to 50 companies / Scrape up to 50 profiles",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The type of data Rule: should always be 'company'.",
+            "enum": ["company", "profile"]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "An array containing the company URLs to scrape. Max number of companies per request is 50 Rule: should be valid company URLs.",
+                "maxItems": 50
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "An array containing the profile URLs to scrape. Max number of profiles per request is 50 Rule: should be valid profile URLs.",
+                "maxItems": 50
+              }
+            ]
+          }
+        },
+        "required": ["type", "data"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "searchId": {
+                      "type": "string",
+                      "description": "The id of each search item (if you need to fetch the result later using the dedicated route)"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "FOUND when the company was found & NOT_FOUND when not"
+                    },
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Icypeas unique identifier."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Company name"
+                        },
+                        "url": {
+                          "type": "string",
+                          "description": "LinkedIn company URL."
+                        },
+                        "urn": {
+                          "type": "string",
+                          "description": "LinkedIn company URN."
+                        },
+                        "website": {
+                          "type": "string",
+                          "description": "Company website"
+                        },
+                        "phone": {
+                          "type": "string",
+                          "description": "Main phone number given by the company (unnormalized, we keep what was given)"
+                        },
+                        "slogan": {
+                          "type": "string",
+                          "description": "Company slogan"
+                        },
+                        "industry": {
+                          "type": "string",
+                          "description": "Company industry"
+                        },
+                        "foundedYear": {
+                          "type": "number",
+                          "description": "Company founded year (-1 when not known)"
+                        },
+                        "specialties": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string",
+                                "description": "Data value."
+                              }
+                            },
+                            "required": ["value"]
+                          },
+                          "description": "Company specialties"
+                        },
+                        "lid": {
+                          "type": "string",
+                          "description": "LinkedIn ID (the `my-linkedin-id` in https://linkedin.com/company/my-linkedin-id)."
+                        },
+                        "description": {
+                          "type": "string",
+                          "description": "Company description."
+                        },
+                        "pictureUrl": {
+                          "type": "string",
+                          "description": "Company image URL."
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "Company legal form (LLC, SAS, SARL, GmbH, ...)"
+                        },
+                        "address": {
+                          "type": "object",
+                          "properties": {
+                            "streetAddress": {
+                              "type": "string",
+                              "description": "Street address."
+                            },
+                            "addressLocality": {
+                              "type": "string",
+                              "description": "Address locality."
+                            },
+                            "addressRegion": {
+                              "type": "string",
+                              "description": "Address region."
+                            },
+                            "postalCode": {
+                              "type": "string",
+                              "description": "Postal code."
+                            },
+                            "addressCountry": {
+                              "type": "string",
+                              "description": "Address country."
+                            },
+                            "addressCountryCode": {
+                              "type": "string",
+                              "description": "Address country code (ISO Alpha 2 or UNK)."
+                            }
+                          },
+                          "required": [
+                            "streetAddress",
+                            "addressLocality",
+                            "addressRegion",
+                            "postalCode",
+                            "addressCountry",
+                            "addressCountryCode"
+                          ],
+                          "description": "Address information."
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "description": "Indicates if the company has been deleted."
+                        },
+                        "numberOfEmployees": {
+                          "type": "number",
+                          "description": "Number of employees (-1 when not known)."
+                        },
+                        "headcountRange": {
+                          "type": "string",
+                          "description": "Declarative headcount range (e.g. 1-10 or 50-100)"
+                        },
+                        "estimatedRevenuRange": {
+                          "type": "object",
+                          "properties": {
+                            "estimatedMaxRevenue": {
+                              "type": "object",
+                              "properties": {
+                                "amount": {
+                                  "type": "number",
+                                  "description": "Amount"
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                },
+                                "currency": {
+                                  "type": "string",
+                                  "description": "Amount currency (three letters)"
+                                }
+                              },
+                              "required": ["amount", "unit", "currency"],
+                              "description": "Estimation of max revenue"
+                            },
+                            "estimatedMinRevenue": {
+                              "type": "object",
+                              "properties": {
+                                "amount": {
+                                  "type": "number",
+                                  "description": "Amount"
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                                },
+                                "currency": {
+                                  "type": "string",
+                                  "description": "Amount currency (three letters)"
+                                }
+                              },
+                              "required": ["amount", "unit", "currency"],
+                              "description": "Estimation of min revenue"
+                            }
+                          },
+                          "description": "Estimated revenue"
+                        },
+                        "revenue": {
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "number",
+                              "description": "Amount"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "description": "Amount unit (BILLION, MILLION, THOUSAND, ...)"
+                            },
+                            "currency": {
+                              "type": "string",
+                              "description": "Amount currency (three letters)"
+                            }
+                          },
+                          "required": ["amount", "unit", "currency"],
+                          "description": "When the revenue is known (because the company has to disclose it, for instance)"
+                        },
+                        "employeeGrowth": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "growth": {
+                                "type": "object",
+                                "properties": {
+                                  "percentage": {
+                                    "type": "number",
+                                    "description": "Employee growth percentage"
+                                  },
+                                  "timespan": {
+                                    "type": "string",
+                                    "description": "Time span (SIX_MONTHS, YEAR, TWO_YEAR, ...)"
+                                  }
+                                },
+                                "required": ["percentage", "timespan"],
+                                "description": "employee growth for a given timespan"
+                              }
+                            },
+                            "required": ["growth"]
+                          },
+                          "description": "Employee growth over the year"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "url",
+                        "urn",
+                        "specialties",
+                        "lid",
+                        "address",
+                        "numberOfEmployees"
+                      ],
+                      "description": "The company or null if no company was found"
+                    }
+                  },
+                  "required": ["searchId", "status", "result"]
+                }
+              }
+            },
+            "required": ["success", "data"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "urls.findMany",
+      "method": "POST",
+      "path": "/url-search",
+      "tag": "Profiles & companies",
+      "summary": "Find up to 50 company URLs / Find up to 50 profile URLs",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The type of data Rule: should always be 'company'.",
+            "enum": ["company", "profile"]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "companyOrDomain": {
+                      "type": "string",
+                      "description": "It should contains either the company name or its domain name (or website)"
+                    }
+                  },
+                  "required": ["companyOrDomain"]
+                },
+                "description": "An array containing the companies' information. Max number of companies per request is 50",
+                "maxItems": 50
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "firstname": {
+                      "type": "string",
+                      "description": "First name of your prospect"
+                    },
+                    "lastname": {
+                      "type": "string",
+                      "description": "Last name of your prospect"
+                    },
+                    "companyOrDomain": {
+                      "type": "string",
+                      "description": "It should contain either the company name or its domain name (or website) Rule: Can be empty if jobTitle is given."
+                    },
+                    "jobTitle": {
+                      "type": "string",
+                      "description": "It should contain the job title of your prospect Rule: Can be empty if companyOrDomain is given."
+                    }
+                  },
+                  "required": ["firstname", "lastname"]
+                },
+                "description": "An array containing the profiles' information. Max number of profiles per request is 50",
+                "maxItems": 50
+              }
+            ]
+          }
+        },
+        "required": ["type", "data"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "description": "true means that your search succeeded (no error was raised on our side)"
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "searchId": {
+                      "type": "string",
+                      "description": "The id of each search item (if you need to fetch the result later using the dedicated route)"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "FOUND when the company was found & NOT_FOUND when not"
+                    },
+                    "result": {
+                      "type": "string",
+                      "description": "The company URL or an empty string is the company page is not found"
+                    }
+                  },
+                  "required": ["searchId", "status", "result"]
+                }
+              }
+            },
+            "required": ["success", "data"]
+          },
+          {
+            "type": "object",
+            "description": "Returned with HTTP 200 when the request body is invalid. See the `validationErrors` array for every problem.",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "const": false
+              },
+              "validationErrors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expected": {
+                      "description": "What the API expected (for example `string`)."
+                    },
+                    "actual": {
+                      "description": "The value that was received."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "Validation error type, for example `required`."
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "The field in error."
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Stable machine-readable code, for example `validation_required`."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": {}
+}
