@@ -151,6 +151,14 @@ it.each([
 				query: { webhook_id: '32' },
 			}),
 		).toEqual({ linkType: 'webhook_id', externalId: '32' });
+		expect(event?.match({ body: payload, headers: {} })).toBe(true);
+		await expect(
+			event?.handler({} as TheirstackContext, {
+				payload,
+				headers: {},
+				hubVerified: true,
+			}),
+		).resolves.toEqual({ success: true, data: payload });
 		await expect(
 			event?.handler({ key } as TheirstackContext, request),
 		).resolves.toEqual({ success: true, data: payload });

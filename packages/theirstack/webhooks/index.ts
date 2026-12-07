@@ -76,21 +76,21 @@ function webhook(
 	TheirstackWebhookPayload
 > {
 	return {
-		match: (request) =>
-			Boolean(header(request.headers)) && parse(request.body)?.type === type,
+		match: (request) => parse(request.body)?.type === type,
 		handler: async (ctx, request) => {
 			const body = request.rawBody;
 			const signature = /^sha256=([0-9a-f]{64})$/i.exec(
 				header(request.headers) ?? '',
 			)?.[1];
 			if (
-				!body ||
-				!signature ||
-				!ctx.key ||
-				!timingSafeEqual(
-					createHmac('sha256', ctx.key).update(body).digest(),
-					Buffer.from(signature, 'hex'),
-				)
+				request.hubVerified !== true &&
+				(!body ||
+					!signature ||
+					!ctx.key ||
+					!timingSafeEqual(
+						createHmac('sha256', ctx.key).update(body).digest(),
+						Buffer.from(signature, 'hex'),
+					))
 			) {
 				return {
 					success: false,
@@ -98,7 +98,7 @@ function webhook(
 					error: 'Invalid TheirStack signature',
 				};
 			}
-			const parsed = parse(body);
+			const parsed = parse(body ?? request.payload);
 			if (!parsed || parsed.type !== type) {
 				return {
 					success: false,
