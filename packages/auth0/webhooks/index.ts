@@ -6,8 +6,10 @@ import type { Auth0Context } from '..';
 
 const LogRecord = z.looseObject({
 	log_id: z.string().min(1),
-	date: z.string(),
-	type: z.string().min(1),
+	data: z.looseObject({
+		date: z.string().nullish(),
+		type: z.string().nullish(),
+	}),
 });
 const LogBatch = z.array(LogRecord).min(1);
 const EventEnvelope = z.looseObject({
@@ -28,14 +30,7 @@ function decode(body: unknown): unknown {
 	try {
 		return JSON.parse(body);
 	} catch {
-		try {
-			return body
-				.trim()
-				.split(/\r?\n/)
-				.map((line) => JSON.parse(line));
-		} catch {
-			return undefined;
-		}
+		return undefined;
 	}
 }
 

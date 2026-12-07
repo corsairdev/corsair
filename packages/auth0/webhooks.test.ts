@@ -57,7 +57,14 @@ it.each(eventFixtures)(
 	},
 );
 
-const log = { log_id: 'example-log', date: '2026-01-01T00:00:00Z', type: 's' };
+const log = {
+	log_id: 'sample-log',
+	data: {
+		date: '2026-01-01T00:00:00Z',
+		type: 's',
+		description: 'Success Login',
+	},
+};
 it('uses the CloudEvents stream ID for routing and leaves log routing to the delivery URL', () => {
 	expect(
 		matchAuth0TenantWebhook({
@@ -74,12 +81,7 @@ it('uses the CloudEvents stream ID for routing and leaves log routing to the del
 	});
 	expect(matchAuth0TenantWebhook({ headers, body: [log] })).toBeNull();
 });
-it.each([
-	log,
-	[log],
-	JSON.stringify(log),
-	`${JSON.stringify(log)}\n${JSON.stringify(log)}`,
-])(
+it.each([log, [log], JSON.stringify(log), JSON.stringify([log, log])])(
 	'accepts the documented log formats with bearer authentication',
 	async (payload) => {
 		const hook = auth0Webhooks.logs.received;
@@ -88,10 +90,10 @@ it.each([
 			hook.handler(ctx, { payload, headers }),
 		).resolves.toMatchObject({
 			success: true,
-			data: [
-				log,
-				...(typeof payload === 'string' && payload.includes('\n') ? [log] : []),
-			],
+			data:
+				typeof payload === 'string' && payload.startsWith('[')
+					? [log, log]
+					: [log],
 		});
 		await expect(
 			hook.handler(ctx, { payload, headers: {} }),

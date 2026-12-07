@@ -204,3 +204,29 @@ it('renews an expiring token and keeps tenants isolated', async () => {
 	).resolves.toEqual(['renewed', 'renewed']);
 	expect(fetch).toHaveBeenCalledTimes(3);
 });
+
+it('uses the existing token when both optional client credential fields are blank', async () => {
+	const fetch = fetchMock();
+	await expect(
+		createAuth0TokenResolver()('one', {
+			instanceUrl,
+			key: 'existing-token',
+			clientId: '',
+			clientSecret: '',
+		}),
+	).resolves.toBe('existing-token');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('preserves status and Retry-After when Auth0 rate limits the token exchange', async () => {
+	fetchMock().mockResolvedValue(
+		new Response(null, { status: 429, headers: { 'Retry-After': '5' } }),
+	);
+	await expect(
+		createAuth0TokenResolver()('one', {
+			instanceUrl,
+			clientId: 'm2m-client',
+			clientSecret: 'fixture-secret',
+		}),
+	).rejects.toMatchObject({ status: 429, retryAfter: 5000 });
+});

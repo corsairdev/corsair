@@ -264,7 +264,8 @@ function textOf(value: unknown): string | undefined {
 			textOf(inner.message) ??
 			textOf(inner.Message) ??
 			textOf(inner.msg) ??
-			textOf(inner.detail)
+			textOf(inner.detail) ??
+			textOf(inner.reason)
 		);
 	}
 	if (Array.isArray(value)) {
@@ -411,6 +412,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);

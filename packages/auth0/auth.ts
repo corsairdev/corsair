@@ -1,4 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { tryGetStoredKey } from './client';
 
@@ -126,6 +127,32 @@ async function mint({
 				'Auth0 refused the client credentials. Check the application grant for the Management API.',
 			);
 		}
+		if (response.status === 429) {
+			const retry = response.headers.get('Retry-After');
+			const duration =
+				retry && /^\d+$/.test(retry)
+					? Number(retry) * 1000
+					: retry
+						? Date.parse(retry) - Date.now()
+						: undefined;
+			throw new ApiError(
+				{ method: 'POST', url: '/oauth/token' },
+				{
+					ok: false,
+					status: 429,
+					statusText: response.statusText,
+					url: `${origin}/oauth/token`,
+					body: undefined,
+				},
+				'Auth0 token exchange is rate limited',
+				{
+					retryAfter:
+						duration !== undefined && Number.isFinite(duration)
+							? Math.max(duration, 0)
+							: undefined,
+				},
+			);
+		}
 		throw new Error(`Auth0 token exchange failed with HTTP ${response.status}`);
 	}
 	const parsed = tokenResponse.safeParse(
@@ -183,8 +210,9 @@ export function createAuth0TokenResolver() {
 		options: Auth0AuthOptions & { key?: string },
 		keys?: Auth0StoredKeys & { get_api_key?: StoredGetter },
 	) => {
-		const explicit =
-			options.clientId !== undefined || options.clientSecret !== undefined;
+		const explicit = Boolean(
+			options.clientId?.trim() || options.clientSecret?.trim(),
+		);
 		if (!explicit && options.key) {
 			await resolveTenant(options, keys);
 			return options.key;
