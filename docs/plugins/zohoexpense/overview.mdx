@@ -1,0 +1,169 @@
+---
+title: "Zoho Expense plugin"
+sidebarTitle: "Overview"
+description: "Access expenses, reports, receipts, trips, advances, and settings in Zoho Expense v1 (147 operations)."
+---
+
+Use **Zoho Expense** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Set `region` for OAuth consent outside the US. Calls and token refresh use
+the account's stored Zoho API domain when available. Run `organizations.list`
+to look up the organization ID. Most operations take `organizationId` in a
+header. Reporting-tag operations use Zoho's `organization_id` query parameter.
+List operations that support pagination take `page` and `per_page`. Use
+`page_context.has_more_page` from the result to decide whether to continue.
+
+To receive a signed webhook, create a POST workflow action with Default Payload
+or a raw JSON body, enable its secret token, and configure that token as
+`webhookSecret` or as the OAuth account's `webhook_signature`. Add the header
+`X-Corsair-Webhook-Provider: zohoexpense` to identify the integration on a shared
+webhook endpoint. Use a webhook URL bound to the receiving tenant.
+[Zoho Expense webhook configuration](https://www.zoho.com/us/expense/help/automation/webhooks/)
+
+**What you get:**
+
+- 147 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohoexpense better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohoexpense better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohoexpense better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohoexpense better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohoexpense } from '@corsair-dev/zohoexpense';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohoexpense(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Expense OAuth app.
+
+```ts
+zohoexpense()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Expense** — your tenants connect through Hub when they sign in.
+
+```ts
+zohoexpense({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohoexpense',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List expenses**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohoexpense.api.expenses.list({ organizationId: '10001', page: 1, per_page: 50 });
+```
+
+
+**Create an expense**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohoexpense.api.expenses.create({
+	organizationId: '10001',
+	currency_id: '10002',
+	date: '2026-12-08',
+	line_items: [{ category_id: '10005', amount: 25 }],
+});
+```
+
+
+See the full list on the [API](/plugins/zohoexpense/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zohoexpense/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohoexpense/api">
+    Every `zohoexpense.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zohoexpense/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
