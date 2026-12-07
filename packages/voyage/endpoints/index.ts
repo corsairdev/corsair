@@ -10,6 +10,7 @@ type Endpoint<I extends z.ZodType, O extends z.ZodType> = CorsairEndpoint<
 	z.output<O>
 >;
 
+// `unknown` because each endpoint's validated input has its own value types.
 function defined(input: Record<string, unknown>): Record<string, unknown> {
 	return Object.fromEntries(
 		Object.entries(input).filter(([, value]) => value !== undefined),
@@ -21,6 +22,7 @@ const embed: Endpoint<typeof EmbedInput, typeof EmbedOutput> = async (
 	raw,
 ) => {
 	const parsed = EmbedInput.parse(raw);
+	// `unknown` until projectEmbed checks the reply against Voyage's documented shape.
 	const body = await voyageRequest<unknown>(
 		'/v1/embeddings',
 		ctx.key,
@@ -34,6 +36,7 @@ const rerank: Endpoint<typeof RerankInput, typeof RerankOutput> = async (
 	raw,
 ) => {
 	const parsed = RerankInput.parse(raw);
+	// `unknown` until projectRerank checks the reply against Voyage's documented shape.
 	const body = await voyageRequest<unknown>(
 		'/v1/rerank',
 		ctx.key,

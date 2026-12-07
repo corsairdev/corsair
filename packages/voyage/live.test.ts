@@ -1,17 +1,39 @@
-import { voyage } from './index';
+import { voyageEndpointsNested as endpoints } from './endpoints';
 
 const key = process.env.VOYAGE_API_KEY;
 if (!key) console.warn('VOYAGE_API_KEY is unset. Live calls are skipped.');
 
 (key ? describe : describe.skip)('voyage live', () => {
-	it('embeds a sentence', async () => {
-		const plugin = voyage({ authType: 'api_key', key });
-		const embed = plugin.endpoints?.embed.create;
-		if (!embed) throw new Error('missing embed.create');
-		const result = await embed({ key } as never, {
-			model: 'voyage-4',
-			input: 'hello',
+	// Endpoints read only `ctx.key`, so the live calls pass just the key.
+	it('embeds a sentence into one vector', async () => {
+		const result = await endpoints.embed.create({ key } as never, {
+			model: 'voyage-3.5',
+			input: 'hello world',
+			input_type: 'query',
 		});
-		expect(Array.isArray(result.embeddings)).toBe(true);
+		expect(result.embeddings).toHaveLength(1);
+		expect(result.embeddings[0]?.length).toBeGreaterThan(0);
+		expect(result.tokens).toBeGreaterThan(0);
+	});
+
+	it('reranks documents', async () => {
+		const result = await endpoints.rerank.create({ key } as never, {
+			model: 'rerank-2.5',
+			query: 'Where is the Eiffel Tower?',
+			documents: ['Bananas are yellow.', 'The Eiffel Tower is in Paris.'],
+		});
+		expect(result.results[0]?.index).toBe(1);
+	});
+
+	it("returns Voyage's reason for a bad model", async () => {
+		await expect(
+			endpoints.embed.create({ key } as never, {
+				model: 'no-such-model',
+				input: 'hello',
+			}),
+		).rejects.toMatchObject({
+			status: 400,
+			message: expect.stringContaining('not supported'),
+		});
 	});
 });

@@ -6,6 +6,9 @@ jest.mock('corsair/hub', () => ({
 	resolveManagedPricingApiKey: jest.fn().mockResolvedValue('metered-key'),
 }));
 
+// The real keyBuilder takes a full VoyageKeyBuilderContext (database, Hub,
+// key manager). These tests pass only the fields it reads, so the builder is
+// typed loosely here; `unknown` because each test builds its own partial context.
 type Builder = (
 	ctx: unknown,
 	source: 'endpoint' | 'webhook',
