@@ -59,7 +59,12 @@ export function encodeElasticsearchPathValue(value: string): string {
 	return encodeURIComponent(value);
 }
 
-export type ElasticsearchHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+export type ElasticsearchHttpMethod =
+	| 'GET'
+	| 'POST'
+	| 'PUT'
+	| 'PATCH'
+	| 'DELETE';
 
 export type ElasticsearchRequest = {
 	method: ElasticsearchHttpMethod;
@@ -129,7 +134,7 @@ export const ELASTICSEARCH_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
-		retryAfter: "retry-after",
+		retryAfter: 'retry-after',
 	},
 };
 
@@ -224,7 +229,11 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
-	const message = elasticsearchErrorMessage(error.status, error.statusText, body);
+	const message = elasticsearchErrorMessage(
+		error.status,
+		error.statusText,
+		body,
+	);
 	return new ApiError(
 		{
 			...error.request,
@@ -261,7 +270,8 @@ function textOf(value: unknown): string | undefined {
 			textOf(inner.message) ??
 			textOf(inner.Message) ??
 			textOf(inner.msg) ??
-			textOf(inner.detail) ?? textOf(inner.reason)
+			textOf(inner.detail) ??
+			textOf(inner.reason)
 		);
 	}
 	if (Array.isArray(value)) {
@@ -539,7 +549,10 @@ const MAX_RETRY_DELAY_MS = 60_000;
  * The URL core's `request()` builds for the same options: path values through
  * the same encoder, lists as repeated keys, maps as `name[key]=value`.
  */
-export function elasticsearchRequestUrl(base: string, options: ElasticsearchRequest): string {
+export function elasticsearchRequestUrl(
+	base: string,
+	options: ElasticsearchRequest,
+): string {
 	const path = options.path.replace(/\{([^}]+)\}/g, (match, name: string) => {
 		const value = options.pathParameters?.[name];
 		if (value === undefined) return match;
@@ -664,7 +677,8 @@ export async function makeElasticsearchHeaderRequest(
 					retryAfter ??
 						Math.min(
 							ELASTICSEARCH_RATE_LIMIT_CONFIG.initialRetryDelay *
-								ELASTICSEARCH_RATE_LIMIT_CONFIG.backoffMultiplier ** (attempt - 1),
+								ELASTICSEARCH_RATE_LIMIT_CONFIG.backoffMultiplier **
+									(attempt - 1),
 							MAX_RETRY_DELAY_MS,
 						),
 				),

@@ -4,21 +4,21 @@ import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { ElasticsearchRequest } from '../client';
 import {
+	ELASTICSEARCH_UPLOAD_MAX_BYTES,
 	makeElasticsearchHeaderPagedRequest,
 	makeElasticsearchHeaderRequest,
 	makeElasticsearchRequest,
-	ELASTICSEARCH_UPLOAD_MAX_BYTES,
 } from '../client';
 import type { ElasticsearchContext } from '../index';
 import type { ElasticsearchOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
+	elasticsearchInputFields,
+	elasticsearchOperationFor,
 	getElasticsearchInputSchema,
 	getElasticsearchOutputSchema,
 	MASKED_KEY,
 	maskedIssuePath,
-	elasticsearchInputFields,
-	elasticsearchOperationFor,
 } from './openapi-schema';
 import type {
 	ElasticsearchOperationId,
@@ -26,12 +26,13 @@ import type {
 	ElasticsearchOperationOutputs,
 } from './operation-types';
 
-export type ElasticsearchOperationEndpoint<Id extends ElasticsearchOperationId> =
-	CorsairEndpoint<
-		ElasticsearchContext,
-		ElasticsearchOperationInputs[Id],
-		ElasticsearchOperationOutputs[Id]
-	>;
+export type ElasticsearchOperationEndpoint<
+	Id extends ElasticsearchOperationId,
+> = CorsairEndpoint<
+	ElasticsearchContext,
+	ElasticsearchOperationInputs[Id],
+	ElasticsearchOperationOutputs[Id]
+>;
 
 type Issue = {
 	path: readonly PropertyKey[];
@@ -88,7 +89,9 @@ function isFileValue(value: unknown): value is FileInput | Blob {
 }
 
 /** Top-level input fields that hold a file. */
-export function fileFields(operation: ElasticsearchOperationDefinition): Set<string> {
+export function fileFields(
+	operation: ElasticsearchOperationDefinition,
+): Set<string> {
 	const names = new Set<string>();
 	const properties = operation.input.properties;
 	if (typeof properties !== 'object' || properties === null) return names;
@@ -105,7 +108,10 @@ export function fileFields(operation: ElasticsearchOperationDefinition): Set<str
 }
 
 // `unknown` because the value is a validated file input of any accepted form.
-async function bytesOf(value: unknown, maxBytes = ELASTICSEARCH_UPLOAD_MAX_BYTES) {
+async function bytesOf(
+	value: unknown,
+	maxBytes = ELASTICSEARCH_UPLOAD_MAX_BYTES,
+) {
 	return resolveFileInput(value as FileInput, {
 		maxBytes,
 		fallbackName: 'file',
@@ -197,7 +203,9 @@ export function decodeMaybeEmpty(id: string, value: unknown): unknown {
 		return JSON.parse(text);
 	} catch {
 		// The body itself stays out of the message: it can hold user data.
-		throw new Error(`Elasticsearch ${id} answered with a body that is not JSON`);
+		throw new Error(
+			`Elasticsearch ${id} answered with a body that is not JSON`,
+		);
 	}
 }
 
@@ -294,7 +302,9 @@ export function nextCursorFrom(
 	const value = raw.trim();
 	if (value.length === 0) return null;
 	if (value.length > MAX_CURSOR_LENGTH || !/^[\x21-\x7E]+$/.test(value)) {
-		throw new Error(`Elasticsearch ${id} sent a ${header} header that is not a token`);
+		throw new Error(
+			`Elasticsearch ${id} sent a ${header} header that is not a token`,
+		);
 	}
 	return value;
 }
@@ -304,9 +314,9 @@ export function nextCursorFrom(
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
-export function createElasticsearchOperation<Id extends ElasticsearchOperationId>(
-	id: Id,
-): ElasticsearchOperationEndpoint<Id> {
+export function createElasticsearchOperation<
+	Id extends ElasticsearchOperationId,
+>(id: Id): ElasticsearchOperationEndpoint<Id> {
 	return async (ctx, input) => {
 		const operation = elasticsearchOperationFor(id);
 		const parsedInput = getElasticsearchInputSchema(id).safeParse(input ?? {});
@@ -435,7 +445,8 @@ export function createElasticsearchOperation<Id extends ElasticsearchOperationId
 				};
 			}
 			const binary = await makeElasticsearchRequest(ctx, request);
-			if (!isBinaryResponse(binary)) throw new Error('Elasticsearch returned no file');
+			if (!isBinaryResponse(binary))
+				throw new Error('Elasticsearch returned no file');
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`Elasticsearch ${id} answered without a file`);
 			}
@@ -449,14 +460,17 @@ export function createElasticsearchOperation<Id extends ElasticsearchOperationId
 				...headers,
 			};
 			const binary = await makeElasticsearchRequest(ctx, request);
-			if (!isBinaryResponse(binary)) throw new Error('Elasticsearch returned no body');
+			if (!isBinaryResponse(binary))
+				throw new Error('Elasticsearch returned no body');
 			// A text route answers text or newline-delimited JSON (a command's
 			// output stream); an HTML page is a proxy or login page.
 			const type = (binary.contentType ?? '').toLowerCase();
 			const textual =
 				type.startsWith('text/') || type.startsWith('application/x-ndjson');
 			if (!textual || type.startsWith('text/html')) {
-				throw new Error(`Elasticsearch ${id} answered with ${type || 'no content type'}, not text`);
+				throw new Error(
+					`Elasticsearch ${id} answered with ${type || 'no content type'}, not text`,
+				);
 			}
 			response = {
 				text: new TextDecoder().decode(binary.bytes),
@@ -471,7 +485,11 @@ export function createElasticsearchOperation<Id extends ElasticsearchOperationId
 			response = { success: true };
 		} else if (operation.responseHeader) {
 			const kept = operation.responseHeader;
-			const answer = await makeElasticsearchHeaderRequest(ctx, request, kept.header);
+			const answer = await makeElasticsearchHeaderRequest(
+				ctx,
+				request,
+				kept.header,
+			);
 			response = {
 				...(answer.body as Record<string, unknown>),
 				[kept.field]: answer.header,
@@ -492,7 +510,9 @@ export function createElasticsearchOperation<Id extends ElasticsearchOperationId
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Elasticsearch answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`Elasticsearch ${id} answered with an HTML page, not JSON`);
+				throw new Error(
+					`Elasticsearch ${id} answered with an HTML page, not JSON`,
+				);
 			}
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);

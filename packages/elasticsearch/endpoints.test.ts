@@ -5,9 +5,12 @@ import {
 	withoutRequestData,
 } from './client';
 import { elasticsearchEndpointsNested } from './endpoints/catalog';
-import { elasticsearchDefinitions, elasticsearchOperations } from './endpoints/manifest';
-import { queryValue } from './endpoints/operations';
+import {
+	elasticsearchDefinitions,
+	elasticsearchOperations,
+} from './endpoints/manifest';
 import { customerMapKeys } from './endpoints/openapi-schema';
+import { queryValue } from './endpoints/operations';
 import type { ElasticsearchContext } from './index';
 
 // Every call goes through the real client and core transport; only fetch is fake.
@@ -79,7 +82,10 @@ function ctx(options: Record<string, string> = OPTIONS): ElasticsearchContext {
 }
 
 // `unknown` because the endpoint tree holds functions of many input types.
-type AnyEndpoint = (ctx: ElasticsearchContext, input: unknown) => Promise<unknown>;
+type AnyEndpoint = (
+	ctx: ElasticsearchContext,
+	input: unknown,
+) => Promise<unknown>;
 
 function endpointFor(id: string): AnyEndpoint {
 	// `unknown` because the walk goes through nested groups of endpoints.
@@ -188,7 +194,9 @@ describe('every operation', () => {
 				}
 			}
 			if (operation.request === 'json' && operation.bodyField) {
-				const rawText = operation.bodyMediaType?.startsWith('text/') || operation.bodyMediaType === 'application/x-ndjson';
+				const rawText =
+					operation.bodyMediaType?.startsWith('text/') ||
+					operation.bodyMediaType === 'application/x-ndjson';
 				const body = rawText
 					? calls[0]?.body
 					: JSON.parse(String(calls[0]?.body ?? 'null'));
@@ -201,7 +209,11 @@ describe('every operation', () => {
 			for (const [name, value] of Object.entries(args)) {
 				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
 				// Maps go out as name[key]=value; vendor tests check those.
-				if (typeof value === 'object' && value !== null && !Array.isArray(value))
+				if (
+					typeof value === 'object' &&
+					value !== null &&
+					!Array.isArray(value)
+				)
 					continue;
 				const wire =
 					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
@@ -363,9 +375,7 @@ describe('errors', () => {
 			},
 			'x',
 		);
-		const clean = withoutRequestData(error, KEY, BASE, [
-			'bob@example.test',
-		]);
+		const clean = withoutRequestData(error, KEY, BASE, ['bob@example.test']);
 		expect(clean.message).not.toContain('alice@example.test');
 		expect(clean.message).not.toContain('bob@example.test');
 		expect(clean.message).not.toContain('quarterly plan');
@@ -411,7 +421,9 @@ describe('errors', () => {
 	});
 
 	it('refuses an HTML page on a text route', async () => {
-		const operation = elasticsearchOperations.find((o) => o.response === 'text');
+		const operation = elasticsearchOperations.find(
+			(o) => o.response === 'text',
+		);
 		if (!operation) return;
 		reply(200, '<html>login</html>', 'text/html');
 		await expect(
@@ -423,9 +435,9 @@ describe('errors', () => {
 	});
 
 	it('reads the common error body shapes', () => {
-		expect(elasticsearchErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
-			'Elasticsearch 404: gone',
-		);
+		expect(
+			elasticsearchErrorMessage(404, 'Not Found', { message: 'gone' }),
+		).toBe('Elasticsearch 404: gone');
 		expect(elasticsearchErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
 			'Elasticsearch 400: nope',
 		);

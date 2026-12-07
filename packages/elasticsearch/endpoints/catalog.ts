@@ -102,13 +102,17 @@ export const elasticsearchEndpointSchemas = {
 	'documents.create': elasticsearchSchemaEntry('documents.create'),
 	'documents.createWithId': elasticsearchSchemaEntry('documents.createWithId'),
 	'documents.delete': elasticsearchSchemaEntry('documents.delete'),
-	'documents.deleteByQuery': elasticsearchSchemaEntry('documents.deleteByQuery'),
+	'documents.deleteByQuery': elasticsearchSchemaEntry(
+		'documents.deleteByQuery',
+	),
 	'documents.get': elasticsearchSchemaEntry('documents.get'),
 	'documents.getMany': elasticsearchSchemaEntry('documents.getMany'),
 	'documents.index': elasticsearchSchemaEntry('documents.index'),
 	'documents.reindex': elasticsearchSchemaEntry('documents.reindex'),
 	'documents.update': elasticsearchSchemaEntry('documents.update'),
-	'documents.updateByQuery': elasticsearchSchemaEntry('documents.updateByQuery'),
+	'documents.updateByQuery': elasticsearchSchemaEntry(
+		'documents.updateByQuery',
+	),
 	'indexTemplates.delete': elasticsearchSchemaEntry('indexTemplates.delete'),
 	'indexTemplates.get': elasticsearchSchemaEntry('indexTemplates.get'),
 	'indexTemplates.list': elasticsearchSchemaEntry('indexTemplates.list'),
@@ -135,7 +139,9 @@ export const elasticsearchEndpointSchemas = {
 	'pipelines.replace': elasticsearchSchemaEntry('pipelines.replace'),
 	'pipelines.simulate': elasticsearchSchemaEntry('pipelines.simulate'),
 	'search.clearScroll': elasticsearchSchemaEntry('search.clearScroll'),
-	'search.closePointInTime': elasticsearchSchemaEntry('search.closePointInTime'),
+	'search.closePointInTime': elasticsearchSchemaEntry(
+		'search.closePointInTime',
+	),
 	'search.count': elasticsearchSchemaEntry('search.count'),
 	'search.getScrollPage': elasticsearchSchemaEntry('search.getScrollPage'),
 	'search.openPointInTime': elasticsearchSchemaEntry('search.openPointInTime'),
@@ -149,238 +155,240 @@ export const elasticsearchEndpointSchemas = {
 export const elasticsearchEndpointMeta = {
 	'aliases.applyChanges': {
 		riskLevel: 'write',
-		description: "Update aliases and delete indices atomically.",
+		description: 'Update aliases and delete indices atomically.',
 	},
 	'aliases.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Delete an alias (DELETE /{index}/_alias/{name}).",
+		description: 'Delete an alias (DELETE /{index}/_alias/{name}).',
 	},
 	'aliases.get': {
 		riskLevel: 'read',
-		description: "Get aliases (GET /_alias/{name}).",
+		description: 'Get aliases (GET /_alias/{name}).',
 	},
 	'aliases.list': {
 		riskLevel: 'read',
-		description: "Get aliases (GET /_alias).",
+		description: 'Get aliases (GET /_alias).',
 	},
 	'aliases.replace': {
 		riskLevel: 'write',
-		description: "Create or update an alias.",
+		description: 'Create or update an alias.',
 	},
 	'cluster.getSettings': {
 		riskLevel: 'read',
-		description: "Get cluster-wide settings.",
+		description: 'Get cluster-wide settings.',
 	},
 	'cluster.health': {
 		riskLevel: 'read',
-		description: "Get the cluster health status.",
+		description: 'Get the cluster health status.',
 	},
 	'cluster.indexHealth': {
 		riskLevel: 'read',
-		description: "Get the cluster health status.",
+		description: 'Get the cluster health status.',
 	},
 	'cluster.info': {
 		riskLevel: 'read',
-		description: "Get cluster info (GET /).",
+		description: 'Get cluster info (GET /).',
 	},
 	'cluster.stats': {
 		riskLevel: 'read',
-		description: "Get cluster statistics.",
+		description: 'Get cluster statistics.',
 	},
 	'cluster.updateSettings': {
 		riskLevel: 'write',
-		description: "Update the cluster settings.",
+		description: 'Update the cluster settings.',
 	},
 	'documents.bulk': {
 		riskLevel: 'destructive',
-		description: "Bulk index or delete documents.",
+		description: 'Bulk index or delete documents.',
 	},
 	'documents.create': {
 		riskLevel: 'write',
-		description: "Create or update a document in an index.",
+		description: 'Create or update a document in an index.',
 	},
 	'documents.createWithId': {
 		riskLevel: 'write',
-		description: "Create a new document in the index.",
+		description: 'Create a new document in the index.',
 	},
 	'documents.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Delete a document (DELETE /{index}/_doc/{id}).",
+		description: 'Delete a document (DELETE /{index}/_doc/{id}).',
 	},
 	'documents.deleteByQuery': {
 		riskLevel: 'destructive',
-		description: "Delete documents (POST /{index}/_delete_by_query).",
+		description: 'Delete documents (POST /{index}/_delete_by_query).',
 	},
 	'documents.get': {
 		riskLevel: 'read',
-		description: "Get a document by its ID.",
+		description: 'Get a document by its ID.',
 	},
 	'documents.getMany': {
 		riskLevel: 'read',
-		description: "Get multiple documents.",
+		description: 'Get multiple documents.',
 	},
 	'documents.index': {
 		riskLevel: 'write',
-		description: "Create or update a document in an index.",
+		description: 'Create or update a document in an index.',
 	},
 	'documents.reindex': {
 		riskLevel: 'destructive',
-		description: "Reindex documents (POST /_reindex).",
+		description: 'Reindex documents (POST /_reindex).',
 	},
 	'documents.update': {
 		riskLevel: 'write',
-		description: "Update a document (POST /{index}/_update/{id}).",
+		description: 'Update a document (POST /{index}/_update/{id}).',
 	},
 	'documents.updateByQuery': {
 		riskLevel: 'destructive',
-		description: "Update documents (POST /{index}/_update_by_query).",
+		description: 'Update documents (POST /{index}/_update_by_query).',
 	},
 	'indexTemplates.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Delete an index template.",
+		description: 'Delete an index template.',
 	},
 	'indexTemplates.get': {
 		riskLevel: 'read',
-		description: "Get index templates (GET /_index_template/{name}).",
+		description: 'Get index templates (GET /_index_template/{name}).',
 	},
 	'indexTemplates.list': {
 		riskLevel: 'read',
-		description: "Get index templates (GET /_index_template).",
+		description: 'Get index templates (GET /_index_template).',
 	},
 	'indexTemplates.replace': {
 		riskLevel: 'write',
-		description: "Create or update an index template.",
+		description: 'Create or update an index template.',
 	},
 	'indices.close': {
 		riskLevel: 'destructive',
-		description: "Close an index (POST /{index}/_close).",
+		description: 'Close an index (POST /{index}/_close).',
 	},
 	'indices.create': {
 		riskLevel: 'write',
-		description: "Create an index (PUT /{index}).",
+		description: 'Create an index (PUT /{index}).',
 	},
 	'indices.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Delete indices (DELETE /{index}).",
+		description: 'Delete indices (DELETE /{index}).',
 	},
 	'indices.flush': {
 		riskLevel: 'write',
-		description: "Flush data streams or indices.",
+		description: 'Flush data streams or indices.',
 	},
 	'indices.get': {
 		riskLevel: 'read',
-		description: "Get index information.",
+		description: 'Get index information.',
 	},
 	'indices.getMapping': {
 		riskLevel: 'read',
-		description: "Get mapping definitions.",
+		description: 'Get mapping definitions.',
 	},
 	'indices.getSettings': {
 		riskLevel: 'read',
-		description: "Get index settings (GET /{index}/_settings).",
+		description: 'Get index settings (GET /{index}/_settings).',
 	},
 	'indices.list': {
 		riskLevel: 'read',
-		description: "Get a compact list of indices.",
+		description: 'Get a compact list of indices.',
 	},
 	'indices.open': {
 		riskLevel: 'write',
-		description: "Open a closed index (POST /{index}/_open).",
+		description: 'Open a closed index (POST /{index}/_open).',
 	},
 	'indices.refresh': {
 		riskLevel: 'write',
-		description: "Refresh an index (POST /{index}/_refresh).",
+		description: 'Refresh an index (POST /{index}/_refresh).',
 	},
 	'indices.stats': {
 		riskLevel: 'read',
-		description: "Get index statistics.",
+		description: 'Get index statistics.',
 	},
 	'indices.updateMapping': {
 		riskLevel: 'write',
-		description: "Update field mappings.",
+		description: 'Update field mappings.',
 	},
 	'indices.updateSettings': {
 		riskLevel: 'write',
-		description: "Update index settings.",
+		description: 'Update index settings.',
 	},
 	'nodes.get': {
 		riskLevel: 'read',
-		description: "Get node information.",
+		description: 'Get node information.',
 	},
 	'nodes.list': {
 		riskLevel: 'read',
-		description: "Get node information.",
+		description: 'Get node information.',
 	},
 	'nodes.stats': {
 		riskLevel: 'read',
-		description: "Get node statistics (GET /_nodes/stats).",
+		description: 'Get node statistics (GET /_nodes/stats).',
 	},
 	'pipelines.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Delete pipelines (DELETE /_ingest/pipeline/{id}).",
+		description: 'Delete pipelines (DELETE /_ingest/pipeline/{id}).',
 	},
 	'pipelines.get': {
 		riskLevel: 'read',
-		description: "Get pipelines (GET /_ingest/pipeline/{id}).",
+		description: 'Get pipelines (GET /_ingest/pipeline/{id}).',
 	},
 	'pipelines.list': {
 		riskLevel: 'read',
-		description: "Get pipelines (GET /_ingest/pipeline).",
+		description: 'Get pipelines (GET /_ingest/pipeline).',
 	},
 	'pipelines.replace': {
 		riskLevel: 'write',
-		description: "Create or update a pipeline.",
+		description: 'Create or update a pipeline.',
 	},
 	'pipelines.simulate': {
 		riskLevel: 'read',
-		description: "Simulate a pipeline (POST /_ingest/pipeline/{id}/_simulate).",
+		description: 'Simulate a pipeline (POST /_ingest/pipeline/{id}/_simulate).',
 	},
 	'search.clearScroll': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Clear a scrolling search.",
+		description: 'Clear a scrolling search.',
 	},
 	'search.closePointInTime': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Close a point in time.",
+		description: 'Close a point in time.',
 	},
 	'search.count': {
 		riskLevel: 'read',
-		description: "Count search results.",
+		description: 'Count search results.',
 	},
 	'search.getScrollPage': {
 		riskLevel: 'read',
-		description: "Run a scrolling search.",
+		description: 'Run a scrolling search.',
 	},
 	'search.openPointInTime': {
 		riskLevel: 'read',
-		description: "Open a point in time.",
+		description: 'Open a point in time.',
 	},
 	'search.query': {
 		riskLevel: 'read',
-		description: "Run a search (POST /_search).",
+		description: 'Run a search (POST /_search).',
 	},
 	'search.queryIndex': {
 		riskLevel: 'read',
-		description: "Run a search (POST /{index}/_search).",
+		description: 'Run a search (POST /{index}/_search).',
 	},
 	'watches.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Delete a watch (DELETE /_watcher/watch/{id}).",
+		description: 'Delete a watch (DELETE /_watcher/watch/{id}).',
 	},
 	'watches.get': {
 		riskLevel: 'read',
-		description: "Get a watch (GET /_watcher/watch/{id}).",
+		description: 'Get a watch (GET /_watcher/watch/{id}).',
 	},
 	'watches.replace': {
 		riskLevel: 'write',
-		description: "Create or update a watch.",
+		description: 'Create or update a watch.',
 	},
-} as const satisfies RequiredPluginEndpointMeta<typeof elasticsearchEndpointsNested>;
+} as const satisfies RequiredPluginEndpointMeta<
+	typeof elasticsearchEndpointsNested
+>;

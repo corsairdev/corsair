@@ -141,6 +141,240 @@ function resolve(value: unknown): unknown {
 }
 
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
+const compactTypes = new Set<string>([
+	'_global.search._types.FieldCollapse',
+	'_global.search._types.Highlight',
+	'_global.search._types.HighlightBase',
+	'_global.search._types.HighlightField',
+	'_global.search._types.InnerHits',
+	'_global.search._types.Rescore',
+	'_global.search._types.RescoreQuery',
+	'_global.search._types.ScriptRescore',
+	'_global.search._types.SearchRequestBody',
+	'_types.DiversifyRetriever',
+	'_types.GeoDistanceSort',
+	'_types.InnerRetriever',
+	'_types.KnnQuery',
+	'_types.KnnRetriever',
+	'_types.KnnSearch',
+	'_types.LinearRetriever',
+	'_types.NestedSortValue',
+	'_types.PinnedRetriever',
+	'_types.RRFRetriever',
+	'_types.RRFRetrieverComponent',
+	'_types.RRFRetrieverEntry',
+	'_types.RescorerRetriever',
+	'_types.RetrieverBase',
+	'_types.RetrieverContainer',
+	'_types.RuleRetriever',
+	'_types.Script',
+	'_types.ScriptField',
+	'_types.ScriptSort',
+	'_types.ScriptSource',
+	'_types.Sort',
+	'_types.SortCombinations',
+	'_types.SortOptions',
+	'_types.StandardRetriever',
+	'_types.TextSimilarityReranker',
+	'_types.aggregations.AdjacencyMatrixAggregation',
+	'_types.aggregations.AggregationContainer',
+	'_types.aggregations.AutoDateHistogramAggregation',
+	'_types.aggregations.AverageAggregation',
+	'_types.aggregations.BoxplotAggregation',
+	'_types.aggregations.BucketScriptAggregation',
+	'_types.aggregations.BucketSelectorAggregation',
+	'_types.aggregations.BucketSortAggregation',
+	'_types.aggregations.BucketsQueryContainer',
+	'_types.aggregations.CardinalityAggregation',
+	'_types.aggregations.CartesianBoundsAggregation',
+	'_types.aggregations.CartesianCentroidAggregation',
+	'_types.aggregations.CompositeAggregation',
+	'_types.aggregations.CompositeAggregationBase',
+	'_types.aggregations.CompositeAggregationSource',
+	'_types.aggregations.CompositeDateHistogramAggregation',
+	'_types.aggregations.CompositeGeoTileGridAggregation',
+	'_types.aggregations.CompositeHistogramAggregation',
+	'_types.aggregations.CompositeTermsAggregation',
+	'_types.aggregations.DateHistogramAggregation',
+	'_types.aggregations.DiversifiedSamplerAggregation',
+	'_types.aggregations.ExtendedStatsAggregation',
+	'_types.aggregations.FiltersAggregation',
+	'_types.aggregations.FormatMetricAggregationBase',
+	'_types.aggregations.FormattableMetricAggregation',
+	'_types.aggregations.FrequentItemSetsAggregation',
+	'_types.aggregations.GeoBoundsAggregation',
+	'_types.aggregations.GeoCentroidAggregation',
+	'_types.aggregations.HistogramAggregation',
+	'_types.aggregations.MaxAggregation',
+	'_types.aggregations.MedianAbsoluteDeviationAggregation',
+	'_types.aggregations.MetricAggregationBase',
+	'_types.aggregations.MinAggregation',
+	'_types.aggregations.MultiTermLookup',
+	'_types.aggregations.MultiTermsAggregation',
+	'_types.aggregations.PercentileRanksAggregation',
+	'_types.aggregations.PercentilesAggregation',
+	'_types.aggregations.RangeAggregation',
+	'_types.aggregations.RateAggregation',
+	'_types.aggregations.ScriptedHeuristic',
+	'_types.aggregations.ScriptedMetricAggregation',
+	'_types.aggregations.SignificantTermsAggregation',
+	'_types.aggregations.SignificantTextAggregation',
+	'_types.aggregations.StatsAggregation',
+	'_types.aggregations.StringStatsAggregation',
+	'_types.aggregations.SumAggregation',
+	'_types.aggregations.TTestAggregation',
+	'_types.aggregations.TermsAggregation',
+	'_types.aggregations.TestPopulation',
+	'_types.aggregations.TopHitsAggregation',
+	'_types.aggregations.TopMetricsAggregation',
+	'_types.aggregations.ValueCountAggregation',
+	'_types.aggregations.VariableWidthHistogramAggregation',
+	'_types.aggregations.WeightedAverageAggregation',
+	'_types.aggregations.WeightedAverageValue',
+	'_types.mapping.AggregateMetricDoubleProperty',
+	'_types.mapping.BinaryProperty',
+	'_types.mapping.BooleanProperty',
+	'_types.mapping.ByteNumberProperty',
+	'_types.mapping.CompletionProperty',
+	'_types.mapping.ConstantKeywordProperty',
+	'_types.mapping.CorePropertyBase',
+	'_types.mapping.CountedKeywordProperty',
+	'_types.mapping.DateNanosProperty',
+	'_types.mapping.DateProperty',
+	'_types.mapping.DateRangeProperty',
+	'_types.mapping.DenseVectorProperty',
+	'_types.mapping.DocValuesPropertyBase',
+	'_types.mapping.DoubleNumberProperty',
+	'_types.mapping.DoubleRangeProperty',
+	'_types.mapping.DynamicProperty',
+	'_types.mapping.ExponentialHistogramProperty',
+	'_types.mapping.FieldAliasProperty',
+	'_types.mapping.FlattenedProperty',
+	'_types.mapping.FloatNumberProperty',
+	'_types.mapping.FloatRangeProperty',
+	'_types.mapping.GeoPointProperty',
+	'_types.mapping.GeoShapeProperty',
+	'_types.mapping.HalfFloatNumberProperty',
+	'_types.mapping.HistogramProperty',
+	'_types.mapping.IcuCollationProperty',
+	'_types.mapping.IntegerNumberProperty',
+	'_types.mapping.IntegerRangeProperty',
+	'_types.mapping.IpProperty',
+	'_types.mapping.IpRangeProperty',
+	'_types.mapping.JoinProperty',
+	'_types.mapping.KeywordProperty',
+	'_types.mapping.LongNumberProperty',
+	'_types.mapping.LongRangeProperty',
+	'_types.mapping.MatchOnlyTextProperty',
+	'_types.mapping.Murmur3HashProperty',
+	'_types.mapping.NestedProperty',
+	'_types.mapping.NumberPropertyBase',
+	'_types.mapping.ObjectProperty',
+	'_types.mapping.PassthroughObjectProperty',
+	'_types.mapping.PercolatorProperty',
+	'_types.mapping.PointProperty',
+	'_types.mapping.Property',
+	'_types.mapping.PropertyBase',
+	'_types.mapping.RangePropertyBase',
+	'_types.mapping.RankFeatureProperty',
+	'_types.mapping.RankFeaturesProperty',
+	'_types.mapping.RankVectorProperty',
+	'_types.mapping.RuntimeField',
+	'_types.mapping.RuntimeFields',
+	'_types.mapping.ScaledFloatNumberProperty',
+	'_types.mapping.SearchAsYouTypeProperty',
+	'_types.mapping.SemanticTextProperty',
+	'_types.mapping.ShapeProperty',
+	'_types.mapping.ShortNumberProperty',
+	'_types.mapping.SparseVectorProperty',
+	'_types.mapping.TextProperty',
+	'_types.mapping.TokenCountProperty',
+	'_types.mapping.UnsignedLongNumberProperty',
+	'_types.mapping.VersionProperty',
+	'_types.mapping.WildcardProperty',
+	'_types.query_dsl.BoolQuery',
+	'_types.query_dsl.BoostingQuery',
+	'_types.query_dsl.ConstantScoreQuery',
+	'_types.query_dsl.DisMaxQuery',
+	'_types.query_dsl.FunctionScoreContainer',
+	'_types.query_dsl.FunctionScoreQuery',
+	'_types.query_dsl.HasChildQuery',
+	'_types.query_dsl.HasParentQuery',
+	'_types.query_dsl.IntervalsAllOf',
+	'_types.query_dsl.IntervalsAnyOf',
+	'_types.query_dsl.IntervalsContainer',
+	'_types.query_dsl.IntervalsFilter',
+	'_types.query_dsl.IntervalsMatch',
+	'_types.query_dsl.IntervalsQuery',
+	'_types.query_dsl.NestedQuery',
+	'_types.query_dsl.PinnedQuery',
+	'_types.query_dsl.QueryContainer',
+	'_types.query_dsl.RuleQuery',
+	'_types.query_dsl.ScriptQuery',
+	'_types.query_dsl.ScriptScoreFunction',
+	'_types.query_dsl.ScriptScoreQuery',
+	'_types.query_dsl.SpanContainingQuery',
+	'_types.query_dsl.SpanFieldMaskingQuery',
+	'_types.query_dsl.SpanFirstQuery',
+	'_types.query_dsl.SpanMultiTermQuery',
+	'_types.query_dsl.SpanNearQuery',
+	'_types.query_dsl.SpanNotQuery',
+	'_types.query_dsl.SpanOrQuery',
+	'_types.query_dsl.SpanQuery',
+	'_types.query_dsl.SpanWithinQuery',
+	'_types.query_dsl.TermsSetQuery',
+	'ingest._types.AppendProcessor',
+	'ingest._types.AttachmentProcessor',
+	'ingest._types.BytesProcessor',
+	'ingest._types.CefProcessor',
+	'ingest._types.CircleProcessor',
+	'ingest._types.CommunityIDProcessor',
+	'ingest._types.ConvertProcessor',
+	'ingest._types.CsvProcessor',
+	'ingest._types.DateIndexNameProcessor',
+	'ingest._types.DateProcessor',
+	'ingest._types.DissectProcessor',
+	'ingest._types.DotExpanderProcessor',
+	'ingest._types.DropProcessor',
+	'ingest._types.EnrichProcessor',
+	'ingest._types.FailProcessor',
+	'ingest._types.FingerprintProcessor',
+	'ingest._types.ForeachProcessor',
+	'ingest._types.GeoGridProcessor',
+	'ingest._types.GeoIpProcessor',
+	'ingest._types.GrokProcessor',
+	'ingest._types.GsubProcessor',
+	'ingest._types.HtmlStripProcessor',
+	'ingest._types.InferenceProcessor',
+	'ingest._types.IpLocationProcessor',
+	'ingest._types.JoinProcessor',
+	'ingest._types.JsonProcessor',
+	'ingest._types.KeyValueProcessor',
+	'ingest._types.LowercaseProcessor',
+	'ingest._types.NetworkDirectionProcessor',
+	'ingest._types.NormalizeForStreamProcessor',
+	'ingest._types.PipelineProcessor',
+	'ingest._types.ProcessorBase',
+	'ingest._types.ProcessorContainer',
+	'ingest._types.RecoverFailureDocumentProcessor',
+	'ingest._types.RedactProcessor',
+	'ingest._types.RegisteredDomainProcessor',
+	'ingest._types.RemoveProcessor',
+	'ingest._types.RenameProcessor',
+	'ingest._types.RerouteProcessor',
+	'ingest._types.ScriptProcessor',
+	'ingest._types.SetProcessor',
+	'ingest._types.SetSecurityUserProcessor',
+	'ingest._types.SortProcessor',
+	'ingest._types.SplitProcessor',
+	'ingest._types.TerminateProcessor',
+	'ingest._types.TrimProcessor',
+	'ingest._types.UppercaseProcessor',
+	'ingest._types.UriPartsProcessor',
+	'ingest._types.UrlDecodeProcessor',
+	'ingest._types.UserAgentProcessor',
+]);
+
 function schemaFromOpenApi(
 	value: unknown,
 	mode: SchemaMode,
@@ -158,8 +392,23 @@ function schemaFromOpenApi(
 		let schema = cache.get(cacheKey);
 		if (!schema) {
 			let target: z.ZodType | undefined;
-			const resolveTarget = () => target ??= schemaFromOpenApi(elasticsearchDefinitions[reference], mode, cache);
-			schema = z.lazy(resolveTarget);
+			const resolveTarget = () =>
+				(target ??= schemaFromOpenApi(
+					elasticsearchDefinitions[reference],
+					mode,
+					cache,
+				));
+			// These clusters each contain dozens of mutually recursive types. Keep
+			// full validation while giving the docs renderer a bounded schema.
+			schema = compactTypes.has(reference)
+				? z.unknown().superRefine((value, context) => {
+						const parsed = resolveTarget().safeParse(value);
+						if (!parsed.success) {
+							for (const issue of parsed.error.issues)
+								context.addIssue({ ...issue });
+						}
+					})
+				: z.lazy(resolveTarget);
 			cache.set(cacheKey, schema);
 		}
 		return value.nullable === true ? schema.nullable() : schema;
@@ -201,13 +450,21 @@ function schemaFromOpenApi(
 	}
 
 	if (Array.isArray(value.allOf) && value.allOf.length > 0) {
-		const parts = value.allOf.map((member) => schemaFromOpenApi(member, mode, cache));
+		const parts = value.allOf.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
+		);
 		if (isRecord(value.properties)) {
-			parts.push(schemaFromOpenApi({
-				type: 'object',
-				properties: value.properties,
-				required: value.required,
-			}, mode, cache));
+			parts.push(
+				schemaFromOpenApi(
+					{
+						type: 'object',
+						properties: value.properties,
+						required: value.required,
+					},
+					mode,
+					cache,
+				),
+			);
 		}
 		const schema = parts.reduce((left, right) => z.intersection(left, right));
 		return withDescription(nullable ? schema.nullable() : schema, value);
@@ -230,14 +487,20 @@ function schemaFromOpenApi(
 		const minLength = value.minLength;
 		const maxLength = value.maxLength;
 		if (strict && typeof minLength === 'number') {
-			stringSchema = stringSchema.refine((text) => [...text].length >= minLength, {
-				message: `Too short: expected at least ${minLength} characters`,
-			});
+			stringSchema = stringSchema.refine(
+				(text) => [...text].length >= minLength,
+				{
+					message: `Too short: expected at least ${minLength} characters`,
+				},
+			);
 		}
 		if (strict && typeof maxLength === 'number') {
-			stringSchema = stringSchema.refine((text) => [...text].length <= maxLength, {
-				message: `Too long: expected at most ${maxLength} characters`,
-			});
+			stringSchema = stringSchema.refine(
+				(text) => [...text].length <= maxLength,
+				{
+					message: `Too long: expected at most ${maxLength} characters`,
+				},
+			);
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
@@ -397,7 +660,9 @@ export function elasticsearchOperationFor(
 	return operation;
 }
 
-function buildInputSchema(operation: ElasticsearchOperationDefinition): z.ZodType {
+function buildInputSchema(
+	operation: ElasticsearchOperationDefinition,
+): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
@@ -421,7 +686,9 @@ export function getElasticsearchInputSchema(
 	return schema;
 }
 
-function buildOutputSchema(operation: ElasticsearchOperationDefinition): z.ZodType {
+function buildOutputSchema(
+	operation: ElasticsearchOperationDefinition,
+): z.ZodType {
 	if (operation.response === 'empty') return ElasticsearchEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed,
@@ -434,16 +701,15 @@ function buildOutputSchema(operation: ElasticsearchOperationDefinition): z.ZodTy
 	);
 	const paging = operation.headerCursor;
 	if (paging) {
-		return z
-			.object({
-				[paging.items]: schema.describe('This page of results.'),
-				nextCursor: z
-					.string()
-					.nullable()
-					.describe(
-						`Pass as ${paging.input} to read the next page; null on the last page.`,
-					),
-			});
+		return z.object({
+			[paging.items]: schema.describe('This page of results.'),
+			nextCursor: z
+				.string()
+				.nullable()
+				.describe(
+					`Pass as ${paging.input} to read the next page; null on the last page.`,
+				),
+		});
 	}
 	return operation.emptyOk
 		? z.union([schema, ElasticsearchEmptyResponseSchema])
@@ -488,15 +754,24 @@ function lazyRecord(
 }
 
 /** Every operation's schemas by id. Reading a key builds that schema (then cached). */
-export const elasticsearchInputSchemas = lazyRecord(getElasticsearchInputSchema);
-export const elasticsearchOutputSchemas = lazyRecord(getElasticsearchOutputSchema);
+export const elasticsearchInputSchemas = lazyRecord(
+	getElasticsearchInputSchema,
+);
+export const elasticsearchOutputSchemas = lazyRecord(
+	getElasticsearchOutputSchema,
+);
 
 /**
  * - `path`, `query`, `header`: the named parameter.
  * - `body`: one field of the JSON body (the default).
  * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type ElasticsearchFieldLocation = 'path' | 'query' | 'header' | 'body' | 'rawBody';
+export type ElasticsearchFieldLocation =
+	| 'path'
+	| 'query'
+	| 'header'
+	| 'body'
+	| 'rawBody';
 
 export type ElasticsearchInputField = {
 	name: string;
@@ -561,7 +836,11 @@ export function elasticsearchInputFields(
  * collected.
  */
 // `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(schema: unknown, value: unknown, depth = 0): string[] {
+export function customerMapKeys(
+	schema: unknown,
+	value: unknown,
+	depth = 0,
+): string[] {
 	if (depth > 10 || value === null || typeof value !== 'object') return [];
 	const options = alternatives(schema);
 	if (Array.isArray(value)) {

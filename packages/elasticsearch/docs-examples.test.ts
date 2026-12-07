@@ -28,7 +28,10 @@ describe('plugin-docs.yaml', () => {
 			}
 		}
 		for (const example of Object.values(docs.examples)) {
-			if (!getElasticsearchInputSchema(example.path).safeParse(example.args).success) {
+			if (
+				!getElasticsearchInputSchema(example.path).safeParse(example.args)
+					.success
+			) {
 				failed.push(example.path);
 			}
 		}

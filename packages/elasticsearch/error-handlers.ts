@@ -19,8 +19,9 @@ const READ_ROUTES = new Set(
 	elasticsearchOperations
 		.filter(
 			(operation) =>
-				elasticsearchEndpointMeta[operation.id as keyof typeof elasticsearchEndpointMeta]
-					?.riskLevel === 'read',
+				elasticsearchEndpointMeta[
+					operation.id as keyof typeof elasticsearchEndpointMeta
+				]?.riskLevel === 'read',
 		)
 		.map((operation) => `${operation.method} ${operation.path}`),
 );

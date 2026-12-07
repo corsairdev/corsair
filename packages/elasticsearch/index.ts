@@ -13,15 +13,15 @@ import type {
 import { AuthMissingError } from 'corsair/core';
 import type { ElasticsearchAuthOptions } from './auth';
 import {
-	elasticsearchAccountFields,
 	checkElasticsearchStoredPairing,
+	elasticsearchAccountFields,
 	resolveElasticsearchTarget,
 } from './auth';
 import { tryGetStoredKey } from './client';
 import {
-	elasticsearchEndpointMeta as generatedEndpointMeta,
 	elasticsearchEndpointSchemas,
 	elasticsearchEndpointsNested,
+	elasticsearchEndpointMeta as generatedEndpointMeta,
 } from './endpoints/catalog';
 import type {
 	ElasticsearchEndpointInputs,
@@ -30,9 +30,9 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { ElasticsearchSchema } from './schema';
 import {
-	matchElasticsearchWebhook,
 	elasticsearchWebhookSchemas,
 	elasticsearchWebhooks,
+	matchElasticsearchWebhook,
 } from './webhooks';
 
 export type ElasticsearchPluginOptions = ElasticsearchAuthOptions & {
@@ -99,7 +99,7 @@ export type BaseElasticsearchPlugin<T extends ElasticsearchPluginOptions> =
 		'elasticsearch',
 		typeof ElasticsearchSchema,
 		typeof elasticsearchEndpointsNested,
-	typeof elasticsearchWebhooks,
+		typeof elasticsearchWebhooks,
 		T,
 		typeof defaultAuthType,
 		typeof elasticsearchAuthConfig
@@ -113,8 +113,8 @@ export type ExternalElasticsearchPlugin<T extends ElasticsearchPluginOptions> =
 
 export function elasticsearch<const T extends ElasticsearchPluginOptions>(
 	// Safe: every ElasticsearchPluginOptions field is optional, so an empty object satisfies it.
-	incomingOptions: ElasticsearchPluginOptions & T = {} as ElasticsearchPluginOptions &
-		T,
+	incomingOptions: ElasticsearchPluginOptions &
+		T = {} as ElasticsearchPluginOptions & T,
 ): ExternalElasticsearchPlugin<T> {
 	const options = {
 		...incomingOptions,
@@ -159,7 +159,11 @@ export function elasticsearch<const T extends ElasticsearchPluginOptions>(
 			}
 			if (options.key) {
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
-				await resolveElasticsearchTarget({ key: options.key, options, keys: ctx.keys });
+				await resolveElasticsearchTarget({
+					key: options.key,
+					options,
+					keys: ctx.keys,
+				});
 				return options.key;
 			}
 
@@ -169,7 +173,11 @@ export function elasticsearch<const T extends ElasticsearchPluginOptions>(
 			// A stored key belongs to the stored site: a site option pointing
 			// elsewhere would hand it to another host, so that needs its own key.
 			await checkElasticsearchStoredPairing(options, ctx.keys);
-			await resolveElasticsearchTarget({ key: storedKey, options, keys: ctx.keys });
+			await resolveElasticsearchTarget({
+				key: storedKey,
+				options,
+				keys: ctx.keys,
+			});
 			return storedKey;
 		},
 	} satisfies InternalElasticsearchPlugin;
@@ -177,9 +185,9 @@ export function elasticsearch<const T extends ElasticsearchPluginOptions>(
 
 export {
 	createElasticsearchOperation,
+	ELASTICSEARCH_OPERATION_IDS,
 	getElasticsearchInputSchema,
 	getElasticsearchOutputSchema,
-	ELASTICSEARCH_OPERATION_IDS,
 } from './endpoints';
 export type {
 	ElasticsearchEndpointInputs,

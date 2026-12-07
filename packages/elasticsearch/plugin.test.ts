@@ -19,7 +19,13 @@ function keyBuilderOf(plugin: ReturnType<typeof elasticsearch>): KeyBuilder {
 function apiError(status: number, method = 'GET', url = '/x'): ApiError {
 	return new ApiError(
 		{ method: method as 'GET', url },
-		{ url: `https://example.com${url}`, ok: false, status, statusText: 'x', body: {} },
+		{
+			url: `https://example.com${url}`,
+			ok: false,
+			status,
+			statusText: 'x',
+			body: {},
+		},
 		`Elasticsearch ${status}`,
 	);
 }
@@ -38,7 +44,10 @@ describe('elasticsearch plugin', () => {
 	});
 
 	it('prefers the key from options', async () => {
-		const plugin = elasticsearch({ ...{ instanceUrl: 'https://search.example.com' }, key: 'from-options' });
+		const plugin = elasticsearch({
+			...{ instanceUrl: 'https://search.example.com' },
+			key: 'from-options',
+		});
 		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
 			'from-options',
 		);
@@ -48,7 +57,13 @@ describe('elasticsearch plugin', () => {
 		const plugin = elasticsearch({ instanceUrl: 'https://search.example.com' });
 		await expect(
 			keyBuilderOf(plugin)(
-				{ keys: { get_api_key: () => Promise.resolve('stored'), get_instance_url: () => Promise.resolve('https://search.example.com') } },
+				{
+					keys: {
+						get_api_key: () => Promise.resolve('stored'),
+						get_instance_url: () =>
+							Promise.resolve('https://search.example.com'),
+					},
+				},
 				'endpoint',
 			),
 		).resolves.toBe('stored');
@@ -89,9 +104,9 @@ describe('elasticsearch plugin', () => {
 describe('error handlers', () => {
 	it('does not retry a 429 again (core already did)', async () => {
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(apiError(429))).toBe(true);
-		await expect(
-			errorHandlers.RATE_LIMIT_ERROR.handler(),
-		).resolves.toEqual({ maxRetries: 0 });
+		await expect(errorHandlers.RATE_LIMIT_ERROR.handler()).resolves.toEqual({
+			maxRetries: 0,
+		});
 	});
 
 	it('matches auth, not found and validation statuses', () => {

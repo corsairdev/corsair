@@ -17,7 +17,8 @@ const OPERATION_COUNT = 57;
 describe('elasticsearch-manifest.json', () => {
 	it('matches the manifest schema', () => {
 		expect(
-			ElasticsearchManifestSchema.safeParse(elasticsearchManifest).error?.issues ?? [],
+			ElasticsearchManifestSchema.safeParse(elasticsearchManifest).error
+				?.issues ?? [],
 		).toEqual([]);
 	});
 
@@ -171,8 +172,9 @@ describe('risk levels (R8)', () => {
 			.filter((o) => o.method === 'DELETE')
 			.filter(
 				(o) =>
-					elasticsearchEndpointMeta[o.id as keyof typeof elasticsearchEndpointMeta]
-						.riskLevel !== 'destructive',
+					elasticsearchEndpointMeta[
+						o.id as keyof typeof elasticsearchEndpointMeta
+					].riskLevel !== 'destructive',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
@@ -183,8 +185,9 @@ describe('risk levels (R8)', () => {
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
-					elasticsearchEndpointMeta[o.id as keyof typeof elasticsearchEndpointMeta]
-						.riskLevel !== 'read',
+					elasticsearchEndpointMeta[
+						o.id as keyof typeof elasticsearchEndpointMeta
+					].riskLevel !== 'read',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
@@ -194,8 +197,9 @@ describe('risk levels (R8)', () => {
 		const missing = ids.filter(
 			(id) =>
 				(
-					elasticsearchEndpointMeta[id as keyof typeof elasticsearchEndpointMeta]
-						.description ?? ''
+					elasticsearchEndpointMeta[
+						id as keyof typeof elasticsearchEndpointMeta
+					].description ?? ''
 				).length < 20,
 		);
 		expect(missing).toEqual([]);

@@ -100,5 +100,7 @@ export const elasticsearchManifest =
 export const elasticsearchOperations: readonly ElasticsearchOperationDefinition[] =
 	elasticsearchManifest.operations;
 
-export const elasticsearchDefinitions: Record<string, ElasticsearchOpenApiSchema> =
-	elasticsearchManifest.definitions;
+export const elasticsearchDefinitions: Record<
+	string,
+	ElasticsearchOpenApiSchema
+> = elasticsearchManifest.definitions;
