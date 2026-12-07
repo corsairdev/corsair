@@ -32,10 +32,17 @@ function toFormData(input: ContextIngestInput): HydraDbRequest {
 	if (input.upsert !== undefined) form.upsert = asFormValue(input.upsert);
 	if (input.instructions !== undefined) form.instructions = input.instructions;
 	if (input.context?.length) form.context = JSON.stringify(input.context);
+	// Same field as the JSON body path: a graph keyed by source ID.
+	if (input.graph_payload !== undefined) {
+		form.graph_payload = JSON.stringify(input.graph_payload);
+	}
+	// File (not Blob) so the uploaded part carries its filename; FormData
+	// preserves File.name.
 	form.documents = (input.documents ?? []).map(
 		(document) =>
-			new Blob(
+			new File(
 				[Uint8Array.from(Buffer.from(document.contentBase64, 'base64'))],
+				document.filename,
 				{
 					type: document.contentType ?? 'application/octet-stream',
 				},

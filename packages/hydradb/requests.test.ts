@@ -266,11 +266,42 @@ describe('context', () => {
 			enrich: 'true',
 			upsert: 'true',
 		});
-		const documents = options.formData?.documents as Blob[];
+		const documents = options.formData?.documents as File[];
 		expect(documents).toHaveLength(1);
 		const file = documents[0];
 		expect(file).toBeInstanceOf(Blob);
+		// The part carries its name, so HydraDB stores the original filename.
+		expect(file).toBeInstanceOf(File);
+		expect(file?.name).toBe('policy.pdf');
 		expect(file?.type).toBe('application/pdf');
+		// No graph_payload was sent, so the form omits it.
+		expect(options.formData?.graph_payload).toBeUndefined();
+	});
+
+	it('ingest serializes graph_payload into the multipart form when provided', async () => {
+		mockRequest.mockResolvedValueOnce(
+			envelope({ success_count: 1, failed_count: 0, results: [] }),
+		);
+		const graph_payload = {
+			ctx_1: {
+				entities: { acme: { name: 'Acme', type: 'ORG' } },
+				relations: [{ source: 'acme', predicate: 'partner_of', target: 'acme' }],
+			},
+		};
+
+		await Context.ingest(ctx, {
+			database: 'acme_corp',
+			documents: [
+				{
+					filename: 'notes.txt',
+					contentBase64: Buffer.from('hello').toString('base64'),
+				},
+			],
+			graph_payload,
+		});
+
+		const [, options] = lastCall();
+		expect(options.formData?.graph_payload).toBe(JSON.stringify(graph_payload));
 	});
 
 	it('list POSTs the page request and marks the read replay-safe', async () => {
