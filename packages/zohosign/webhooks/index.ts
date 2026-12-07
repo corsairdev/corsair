@@ -6,7 +6,7 @@ import type {
 	WebhookRequest,
 	WebhookTenantMatch,
 } from 'corsair/core';
-import { asRecord, getHeader, readBodyRecord } from 'corsair/core';
+import { asRecord, getHeader } from 'corsair/core';
 import { z } from 'zod';
 import type { ZohoSignContext } from '../index';
 
@@ -23,7 +23,7 @@ function parseBody(body: unknown): unknown {
 
 export function verifyZohoSignSignature(
 	request: Pick<WebhookRequest, 'headers' | 'rawBody'>,
-	secret: string,
+	secret: string | undefined,
 ): boolean {
 	const signature = getHeader(request.headers, signatureHeader);
 	if (
@@ -31,7 +31,7 @@ export function verifyZohoSignSignature(
 		getHeader(request.headers, 'X-ZS-WEBHOOK-TIMESTAMP') !== undefined ||
 		!/^[A-Za-z0-9+/]{43}=$/.test(signature) ||
 		request.rawBody === undefined ||
-		!secret.trim()
+		!secret?.trim()
 	)
 		return false;
 	const computed = createHmac('sha256', secret)
@@ -63,18 +63,18 @@ function event<const Kind extends string>(kind: Kind, description: string) {
 	const schema = () => (cached ??= eventSchema(kind));
 	type Event = z.infer<ReturnType<typeof schema>>;
 	const webhook: CorsairWebhook<ZohoSignContext, Event, Event> = {
-		match: (request) =>
-			matchZohoSignWebhook(request) &&
-			schema().safeParse(parseBody(request.body)).success,
+		match: (request) => schema().safeParse(parseBody(request.body)).success,
 		handler: async (ctx, request) => {
-			if (!verifyZohoSignSignature(request, ctx.key)) {
+			if (!request.hubVerified && !verifyZohoSignSignature(request, ctx.key)) {
 				return {
 					success: false,
 					statusCode: 401,
 					error: 'Invalid Zoho Sign webhook signature',
 				};
 			}
-			const parsed = schema().safeParse(parseBody(request.rawBody));
+			const parsed = schema().safeParse(
+				parseBody(request.rawBody ?? request.payload),
+			);
 			if (!parsed.success) {
 				return {
 					success: false,
@@ -107,7 +107,7 @@ export function matchZohoSignTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
 	if (!matchZohoSignWebhook(request)) return null;
-	const orgId = asRecord(readBodyRecord(request)?.requests)?.org_id;
+	const orgId = asRecord(asRecord(parseBody(request.body))?.requests)?.org_id;
 	if (typeof orgId !== 'string' || !/^[0-9]+$/.test(orgId)) return null;
 	return { linkType: 'org_id', externalId: orgId };
 }

@@ -1,4 +1,5 @@
 const REGION_DOMAIN = {
+	ae: 'ae',
 	us: 'com',
 	eu: 'eu',
 	in: 'in',
@@ -12,6 +13,7 @@ const REGION_DOMAIN = {
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoSignRegion, string> = {
 	us: 'accounts.zoho.com',
+	ae: 'accounts.zoho.ae',
 	eu: 'accounts.zoho.eu',
 	in: 'accounts.zoho.in',
 	au: 'accounts.zoho.com.au',

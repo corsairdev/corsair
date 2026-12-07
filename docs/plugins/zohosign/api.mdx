@@ -479,7 +479,7 @@ await corsair.zohosign.api.documents.get({ request_id: '123456789' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `code` | `number \| null` | No | — |
-| `requests` | `object[] \| null` | No | — |
+| `requests` | `object \| null` | No | — |
 | `message` | `string \| null` | No | — |
 | `status` | `string \| null` | No | — |
 
@@ -531,7 +531,7 @@ await corsair.zohosign.api.documents.get({ request_id: '123456789' });
     action_status?: string | null
   }[] | null,
   attachemnt_size?: number | null
-}[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -872,7 +872,28 @@ await corsair.zohosign.api.documents.send({
       action_type?: string,
       private_notes?: string,
       signing_order?: number,
-      fields?: {
+      fields?: Record<string, {
+        field_type_name?: string,
+        text_property?: {
+          font?: string,
+          font_size?: number,
+          font_color?: string,
+          max_field_length?: number,
+          is_bold?: boolean,
+          is_italic?: boolean
+        },
+        field_category?: string,
+        field_label?: string,
+        is_mandatory?: boolean,
+        page_no?: number,
+        document_id?: string,
+        field_name?: string,
+        action_id?: string,
+        x_coord?: number,
+        y_coord?: number,
+        abs_height?: number,
+        abs_width?: number
+      }[]> | {
         field_type_name?: string,
         text_property?: {
           font?: string,
@@ -1204,7 +1225,7 @@ await corsair.zohosign.api.documentTypes.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `code` | `number \| null` | No | — |
-| `request_types` | `object \| null` | No | — |
+| `request_types` | `object[] \| null` | No | — |
 | `message` | `string \| null` | No | — |
 | `status` | `string \| null` | No | — |
 
@@ -1216,7 +1237,7 @@ await corsair.zohosign.api.documentTypes.create({
   request_type_description?: string | null,
   request_type_name?: string | null,
   request__type_id?: number | string | null
-} | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1311,7 +1332,7 @@ await corsair.zohosign.api.documentTypes.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `code` | `number \| null` | No | — |
-| `request_types` | `object \| null` | No | — |
+| `request_types` | `object[] \| null` | No | — |
 | `message` | `string \| null` | No | — |
 | `status` | `string \| null` | No | — |
 
@@ -1323,7 +1344,7 @@ await corsair.zohosign.api.documentTypes.update({
   request_type_description?: string | null,
   request_type_name?: string | null,
   request__type_id?: number | string | null
-} | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2255,9 +2276,15 @@ await corsair.zohosign.api.templates.send({
 	template_id: '123456789',
 	data: {
 		templates: {
-			actions: [{}],
+			actions: [{
+				recipient_name: 'Example signer',
+				recipient_email: 'signer@example.com',
+				action_type: 'SIGN',
+				verify_recipient: false,
+			}],
 		},
 	},
+	is_quicksend: false,
 });
 ```
 
@@ -2267,6 +2294,7 @@ await corsair.zohosign.api.templates.send({
 |------|------|----------|-------------|
 | `template_id` | `string` | Yes | Template ID which is to be delated. |
 | `data` | `object` | Yes | — |
+| `is_quicksend` | `boolean` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">

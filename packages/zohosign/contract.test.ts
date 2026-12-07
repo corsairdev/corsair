@@ -259,3 +259,197 @@ it('retains the reason in a provider error sent with HTTP 200', async () => {
 		message: expect.stringContaining(body.message),
 	});
 });
+
+it('parses the document details object and a fractional signing percentage', async () => {
+	const body = {
+		code: 0,
+		status: 'success',
+		requests: { request_id: '2000000492177', sign_percentage: 33.34 },
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(body))
+		.mockResolvedValueOnce(
+			Response.json({
+				...body,
+				requests: { ...body.requests, sign_percentage: 100 },
+			}),
+		);
+	await expect(
+		endpoints.documents.get(ctx, { request_id: '2000000492177' }),
+	).resolves.toEqual(body);
+	await expect(
+		endpoints.documents.get(ctx, { request_id: '2000000492177' }),
+	).resolves.toMatchObject({ requests: { sign_percentage: 100 } });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://sign.zoho.com/api/v1/requests/2000000492177',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
+it('accepts the document-type update collection', async () => {
+	const body = {
+		code: 0,
+		message: 'Document type updated successfully',
+		request_types: [
+			{ request_type_id: '2000000000135', request_type_name: 'NDA' },
+		],
+		status: 'success',
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(body));
+	await expect(
+		endpoints.documentTypes.update(ctx, {
+			request_type_id: '2000000000135',
+			data: { request_types: { request_type_name: 'NDA' } },
+		}),
+	).resolves.toEqual(body);
+});
+
+it('sends the iframe host as an optional query value', async () => {
+	const body = {
+		code: 0,
+		status: 'success',
+		sign_url: 'https://sign.zoho.com/mock/embed',
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(body));
+	await expect(
+		endpoints.documents.createSigningLink(ctx, {
+			request_id: '2000000492177',
+			action_id: '2000000492180',
+			host: 'https://example.test',
+		}),
+	).resolves.toEqual(body);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://sign.zoho.com/api/v1/requests/2000000492177/actions/2000000492180/embedtoken?host=https%3A%2F%2Fexample.test',
+		expect.objectContaining({ method: 'POST', body: undefined }),
+	);
+});
+
+it('accepts grouped fields in a submit action and omits absent fields', async () => {
+	const one = {
+		recipient_name: 'First signer',
+		recipient_email: 'first@example.test',
+		action_type: 'SIGN',
+		fields: {
+			check_boxes: [{ field_type_name: 'Checkbox', field_name: 'Agreed' }],
+		},
+	};
+	const two = {
+		recipient_name: 'Second signer',
+		recipient_email: 'second@example.test',
+		action_type: 'SIGN',
+	};
+	const data = { requests: { actions: [one, two] } };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ code: 0, status: 'success' }));
+	await expect(
+		endpoints.documents.send(ctx, { request_id: '2000000492177', data }),
+	).resolves.toMatchObject({ code: 0 });
+	const [url, request] = fetch.mock.calls[0] ?? [];
+	expect(url).toBe(
+		'https://sign.zoho.com/api/v1/requests/2000000492177/submit',
+	);
+	expect(
+		JSON.parse(new URLSearchParams(String(request?.body)).get('data') ?? ''),
+	).toEqual(data);
+});
+
+it.each([true, false])(
+	'sends is_quicksend=%s alongside the template data',
+	async (is_quicksend) => {
+		const data = {
+			templates: {
+				actions: [
+					{
+						recipient_name: 'First signer',
+						recipient_email: 'first@example.test',
+						action_type: 'SIGN',
+					},
+				],
+			},
+		};
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ code: 0, status: 'success' }));
+		await expect(
+			endpoints.templates.send(ctx, {
+				template_id: '2000000492177',
+				data,
+				is_quicksend,
+			}),
+		).resolves.toMatchObject({ code: 0 });
+		const [url, request] = fetch.mock.calls[0] ?? [];
+		expect(url).toBe(
+			'https://sign.zoho.com/api/v1/templates/2000000492177/createdocument',
+		);
+		const form =
+			request?.body instanceof FormData
+				? request.body
+				: new URLSearchParams(String(request?.body));
+		expect(form.get('is_quicksend')).toBe(String(is_quicksend));
+		expect(JSON.parse(String(form.get('data')))).toEqual(data);
+	},
+);
+
+it('redacts an echoed document password before returning the error', async () => {
+	const password = 'mock-document-password';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ code: 1002, message: `Invalid password ${password}` }),
+		);
+	await expect(
+		endpoints.documents.download(ctx, {
+			request_id: '2000000492177',
+			password,
+		}),
+	).rejects.toMatchObject({ body: { message: 'Invalid password [REDACTED]' } });
+});
+
+it('redacts the recipient email inside a form request', async () => {
+	const recipient_email = 'private-recipient@example.test';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			code: 1002,
+			message: `Recipient ${recipient_email} was rejected`,
+		}),
+	);
+	const data = {
+		signing_group_name: 'Finance',
+		recipients: [{ recipient_name: 'Signer', recipient_email }],
+	};
+	await expect(
+		endpoints.signerGroups.create(ctx, { data }),
+	).rejects.toMatchObject({
+		body: { message: 'Recipient [REDACTED] was rejected' },
+	});
+});
+
+it('uses the UAE OAuth endpoints and Sign host', async () => {
+	const plugin = zohosign({ region: 'ae' });
+	expect(plugin.oauthConfig?.authUrl).toBe(
+		'https://accounts.zoho.ae/oauth/v2/auth',
+	);
+	expect(plugin.oauthConfig?.tokenUrl).toBe(
+		'https://accounts.zoho.ae/oauth/v2/token',
+	);
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ code: 0, requests: [] }));
+	await endpoints.documents.list(
+		{
+			...ctx,
+			keys: {
+				get_api_domain: async () => 'https://www.zohoapis.ae',
+			} as unknown as ZohoSignContext['keys'],
+		},
+		{},
+	);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://sign.zoho.ae/api/v1/requests',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});

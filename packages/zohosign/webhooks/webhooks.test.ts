@@ -110,3 +110,17 @@ it('matches the HMAC published in Zoho Sign webhook security docs', () => {
 		),
 	).toBe(false);
 });
+
+it('accepts a Hub-verified Sign payload without retrieving a provider secret', async () => {
+	const payload = {
+		notifications: { operation_type: 'RequestSigningSuccess' as const },
+		requests: { request_id: '1000000000000', org_id: '9876543210' },
+	};
+	await expect(
+		zohosignWebhooks.documents.signed.handler({} as ZohoSignContext, {
+			headers: {},
+			payload,
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
+});

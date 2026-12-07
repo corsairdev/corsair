@@ -202,28 +202,54 @@ export type ZohoSignOperationInputs = {
 					action_type?: string;
 					private_notes?: string;
 					signing_order?: number;
-					fields?: Array<{
-						field_type_name?: string;
-						text_property?: {
-							font?: string;
-							font_size?: number;
-							font_color?: string;
-							max_field_length?: number;
-							is_bold?: boolean;
-							is_italic?: boolean;
-						};
-						field_category?: string;
-						field_label?: string;
-						is_mandatory?: boolean;
-						page_no?: number;
-						document_id?: string;
-						field_name?: string;
-						action_id?: string;
-						x_coord?: number;
-						y_coord?: number;
-						abs_height?: number;
-						abs_width?: number;
-					}>;
+					fields?:
+						| Record<
+								string,
+								Array<{
+									field_type_name?: string;
+									text_property?: {
+										font?: string;
+										font_size?: number;
+										font_color?: string;
+										max_field_length?: number;
+										is_bold?: boolean;
+										is_italic?: boolean;
+									};
+									field_category?: string;
+									field_label?: string;
+									is_mandatory?: boolean;
+									page_no?: number;
+									document_id?: string;
+									field_name?: string;
+									action_id?: string;
+									x_coord?: number;
+									y_coord?: number;
+									abs_height?: number;
+									abs_width?: number;
+								}>
+						  >
+						| Array<{
+								field_type_name?: string;
+								text_property?: {
+									font?: string;
+									font_size?: number;
+									font_color?: string;
+									max_field_length?: number;
+									is_bold?: boolean;
+									is_italic?: boolean;
+								};
+								field_category?: string;
+								field_label?: string;
+								is_mandatory?: boolean;
+								page_no?: number;
+								document_id?: string;
+								field_name?: string;
+								action_id?: string;
+								x_coord?: number;
+								y_coord?: number;
+								abs_height?: number;
+								abs_width?: number;
+						  }>;
 					is_embedded?: boolean;
 					in_person_name?: string;
 					in_person_email?: string;
@@ -400,6 +426,7 @@ export type ZohoSignOperationInputs = {
 				notes?: string;
 			};
 		};
+		is_quicksend: boolean;
 	};
 	'templates.update': {
 		/** Template ID which is to be updated. */
@@ -487,11 +514,11 @@ export type ZohoSignOperationOutputs = {
 	};
 	'documentTypes.create': {
 		code?: number | null;
-		request_types?: {
+		request_types?: Array<{
 			request_type_description?: string | null;
 			request_type_name?: string | null;
 			request__type_id?: (number | string) | null;
-		} | null;
+		}> | null;
 		message?: string | null;
 		status?: string | null;
 	};
@@ -507,11 +534,11 @@ export type ZohoSignOperationOutputs = {
 	};
 	'documentTypes.update': {
 		code?: number | null;
-		request_types?: {
+		request_types?: Array<{
 			request_type_description?: string | null;
 			request_type_name?: string | null;
 			request__type_id?: (number | string) | null;
-		} | null;
+		}> | null;
 		message?: string | null;
 		status?: string | null;
 	};
@@ -598,7 +625,7 @@ export type ZohoSignOperationOutputs = {
 	};
 	'documents.get': {
 		code?: number | null;
-		requests?: Array<{
+		requests?: {
 			request_status?: string | null;
 			notes?: string | null;
 			reminder_period?: number | null;
@@ -642,7 +669,7 @@ export type ZohoSignOperationOutputs = {
 				action_status?: string | null;
 			}> | null;
 			attachemnt_size?: number | null;
-		}> | null;
+		} | null;
 		message?: string | null;
 		status?: string | null;
 	};
