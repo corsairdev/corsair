@@ -1,0 +1,161 @@
+---
+title: "Zoho Projects plugin"
+sidebarTitle: "Overview"
+description: "Manage projects, tasks, issues, and timesheets with the Zoho Projects V3 API."
+---
+
+Use **Zoho Projects** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Zoho Projects uses OAuth 2.0. For a custom OAuth client, enable Multi DC support if you serve multiple regions. Corsair resolves the Projects host from the account’s stored Zoho API domain or the plugin’s region option. List endpoints that return page_info expose page and per_page.
+
+In Zoho Projects, configure a POST webhook for a project, task, or issue workflow.
+Choose a user-defined JSON body, set `resource` to `project`, `task`, or `issue`,
+and map `id` to the corresponding record ID as a string. Enable HMAC security
+and set the same secret on the Corsair account as `webhook_signature` or via the
+plugin's `webhookSecret` option. Zoho signs the raw body with HMAC-SHA256.
+
+The V3 API reference includes V3.1 routes. Older routes marked deprecated
+are omitted. A data center applies to both the OAuth account and API requests.
+
+**What you get:**
+
+- 557 typed API operations
+- 3 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohoprojects better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohoprojects better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohoprojects better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohoprojects better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohoprojects } from '@corsair-dev/zohoprojects';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohoprojects(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Projects OAuth app.
+
+```ts
+zohoprojects()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Projects** — your tenants connect through Hub when they sign in.
+
+```ts
+zohoprojects({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohoprojects',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List projects**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohoprojects.api.projects.list({ portal_id: '123456789', page: 1, per_page: 25 });
+```
+
+
+**Create a project**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohoprojects.api.projects.create({ portal_id: '123456789', name: 'Website launch' });
+```
+
+
+See the full list on the [API](/plugins/zohoprojects/api) page.
+
+## Webhooks
+
+This plugin registers **3** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zohoprojects/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohoprojects/api">
+    Every `zohoprojects.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zohoprojects/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
