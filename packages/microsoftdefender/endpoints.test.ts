@@ -670,3 +670,18 @@ it('redacts provider email addresses that overlap with a request value', async (
 		message: 'MicrosoftDefender 400: Cannot use [REDACTED] for [REDACTED]',
 	});
 });
+
+it('removes a full echoed incident comment that contains an email address', async () => {
+	const comment = 'Confidential case notes: contact ada@example.test';
+	reply(400, { message: `Rejected ${comment}; notify analyst@example.test` });
+	await expect(
+		endpointFor('incidents.addComment')(ctx(), {
+			incidentId: 'incident-1',
+			'@odata.type': 'microsoft.graph.security.alertComment',
+			comment,
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: { message: 'Rejected [REDACTED]; notify [REDACTED]' },
+	});
+});
