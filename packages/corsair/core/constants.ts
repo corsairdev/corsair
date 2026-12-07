@@ -302,6 +302,7 @@ export const BaseProviders = [
 	'findymail',
 	'finerworks',
 	'finmei',
+	'finnhub',
 	'firebase',
 	'fireberry',
 	'firecrawl',
@@ -1182,6 +1183,7 @@ export const ProviderDisplayNames = {
 	findymail: 'Findymail',
 	finerworks: 'FinerWorks',
 	finmei: 'Finmei',
+	finnhub: 'Finnhub',
 	firebase: 'Firebase',
 	fireberry: 'Fireberry',
 	firecrawl: 'Firecrawl',
@@ -2069,6 +2071,7 @@ export type AllProviders =
 	| 'findymail'
 	| 'finerworks'
 	| 'finmei'
+	| 'finnhub'
 	| 'firebase'
 	| 'fireberry'
 	| 'firecrawl'
