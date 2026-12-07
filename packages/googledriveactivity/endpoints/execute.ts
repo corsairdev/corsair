@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import type { RequestContext } from '../client';
-import { sendRequest } from '../client';
+import { googleErrorReason, sendRequest } from '../client';
 import { discovery } from './discovery';
 import { schemasFor } from './schemas';
 import type {
@@ -18,6 +18,12 @@ const binarySchema = z.object({
 	bytes: z.instanceof(Uint8Array),
 	contentType: z.string().nullable(),
 });
+
+function invalidFields(error: z.ZodError) {
+	return error.issues
+		.map(({ path, code }) => `${path.join('.') || '<root>'} (${code})`)
+		.join(', ');
+}
 
 function expand(template: string, input: Record<string, unknown>) {
 	return template.replace(
@@ -49,7 +55,9 @@ export async function execute<Id extends OperationId>(
 	const schemas = schemasFor(id);
 	const parsed = schemas.input.safeParse(input ?? {});
 	if (!parsed.success)
-		throw new Error(`Invalid input for Google operation ${id}`);
+		throw new Error(
+			`Invalid input for Google operation ${id}: ${invalidFields(parsed.error)}`,
+		);
 	// Every generated operation input is an object.
 	const args = parsed.data as Record<string, unknown>;
 	const query = Object.fromEntries(
@@ -114,17 +122,20 @@ export async function execute<Id extends OperationId>(
 		: op.empty && response === undefined
 			? {}
 			: response;
-	if (
-		op.errorField &&
-		typeof payload === 'object' &&
-		payload !== null &&
-		(payload as Record<string, unknown>)[op.errorField] != null
-	) {
-		throw new Error(`Google operation ${id} reported a failure`);
+	if (op.errorField && typeof payload === 'object' && payload !== null) {
+		const failure = (payload as Record<string, unknown>)[op.errorField];
+		if (failure != null) {
+			const reason = googleErrorReason(failure);
+			throw new Error(
+				`Google operation ${id} reported a failure${reason ? `: ${reason}` : ''}`,
+			);
+		}
 	}
 	const result = schemas.output.safeParse(payload);
 	if (!result.success)
-		throw new Error(`Invalid response for Google operation ${id}`);
+		throw new Error(
+			`Invalid response for Google operation ${id}: ${invalidFields(result.error)}`,
+		);
 	// The same Discovery shapes generate the runtime schema and the indexed TypeScript type.
 	return result.data as GoogleDriveActivityEndpointOutputs[Id];
 }

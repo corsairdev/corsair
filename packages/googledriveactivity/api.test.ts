@@ -6,8 +6,8 @@ const token = process.env.GOOGLEDRIVEACTIVITY_ACCESS_TOKEN;
 const variables = {};
 const enabled = Boolean(token && Object.values(variables).every(Boolean));
 if (!enabled)
-	console.warn(
-		'Set GOOGLEDRIVEACTIVITY_ACCESS_TOKEN to run the live Google Drive Activity smoke test.',
+	process.stderr.write(
+		'Skipping the live Google Drive Activity smoke test. Set GOOGLEDRIVEACTIVITY_ACCESS_TOKEN.\n',
 	);
 const liveTest = enabled ? it : it.skip;
 
