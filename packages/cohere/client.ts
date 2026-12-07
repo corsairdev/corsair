@@ -12,7 +12,10 @@ export const COHERE_BASE = 'https://api.cohere.com';
 
 // A 429 that reports a spent allowance (a trial key's monthly call limit, an
 // exhausted balance) won't clear on retry.
-const QUOTA_PATTERN = /month|quota|trial key|billing|balance|credit/i;
+const ALLOWANCE_WINDOW =
+	/(?:\/\s*|\bper\s+)(?:day|month)\b|\b(?:daily|monthly) (?:\w+ )?(?:limit|quota|allowance)\b/i;
+const SPENT_BALANCE =
+	/\b(?:insufficient|not enough|exhausted|depleted) (?:credits?|balance)\b|\b(?:credits?|balance) (?:exhausted|depleted)\b/i;
 
 /**
  * The transport's own 429 loop is off. Core treats every 429 as retryable
@@ -31,11 +34,9 @@ const RATE_LIMIT_CONFIG: RateLimitConfig = {
 
 /** A 429 whose message reports a spent allowance, which retrying can't clear. */
 export function isSpentQuota(error: Error): boolean {
-	return (
-		error instanceof ApiError &&
-		error.status === 429 &&
-		QUOTA_PATTERN.test(providerMessage(error.body) ?? '')
-	);
+	if (!(error instanceof ApiError) || error.status !== 429) return false;
+	const message = providerMessage(error.body) ?? '';
+	return ALLOWANCE_WINDOW.test(message) || SPENT_BALANCE.test(message);
 }
 
 export async function cohereRequest<T>(

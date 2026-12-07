@@ -36,13 +36,11 @@ afterEach(() => {
 });
 
 describe('cohere 429 retries', () => {
-	it('sends a spent allowance once, with its reason', async () => {
-		const calls = mockProvider([
-			answer(429, {
-				message:
-					'You are using a Trial key, which is limited to 1000 API calls / month.',
-			}),
-		]);
+	it.each([
+		'You are using a Trial key, which is limited to 1000 API calls / month.',
+		'Insufficient credits',
+	])('sends a spent allowance once: %s', async (message) => {
+		const calls = mockProvider([answer(429, { message })]);
 		const corsair = createCorsair({ plugins: [cohere({ key: 'test-key' })] });
 		await expect(
 			corsair.cohere.api.embed.create({
@@ -54,9 +52,12 @@ describe('cohere 429 retries', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it('retries a plain 429 and returns the answer that follows', async () => {
+	it.each([
+		'Too many requests',
+		'You are using a Trial key, which is limited to 40 API calls / minute.',
+	])('retries a temporary 429: %s', async (message) => {
 		const calls = mockProvider([
-			answer(429, { message: 'Too many requests' }),
+			answer(429, { message }),
 			answer(200, {
 				id: 'e1',
 				embeddings: { float: [[0.1], [0.2]] },
