@@ -1,41 +1,292 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub, and one call
+# example per operation. Generated with the plugin from Kalshi's API references;
+# docs-examples.test.ts parses every example with its input schema.
 displayName: Kalshi
-description: A regulated prediction-market exchange. Read markets, events and your portfolio, and place, amend and cancel orders, with a demo environment for testing.
 domain: kalshi.com
+description: "A regulated prediction-market exchange. The whole Trade API v2: markets, events, series, order books, trades and candlesticks; orders, batches and order groups; balances per exchange shard, transfers between shards and target allocation; subaccounts, RFQs and quotes, live data and historical data, with a demo environment for testing (125 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Kalshi needs **two credentials**: an API key ID and the matching PEM
+  private key. Generate them together in your Kalshi account settings; the
+  private key is shown only once. Demo and production use separate accounts
+  and separate keys. Market data (`markets.*`, `events.*`, `series.*`,
+  `liveData.*`, `historical.markets.*`) runs without a key.
+
+  - **Exchange shards.** Kalshi runs several matching engines
+  (`exchange_index`: 0 default, 1 combos, 2 crypto and commodities, 3
+  tennis, baseball and basketball) and keeps a separate cash balance on each.
+  An API order is paid only from the balance on its market's shard, so an
+  order on a sports market fails with `insufficient_balance` while the cash
+  sits on shard 0. Move cash first with `portfolio.transfers.create` (amount
+  in centicents: $1 = 10000), or let Kalshi keep a split with
+  `portfolio.targetAllocation.set`. `portfolio.balance` lists each shard's
+  cash in `balance_breakdown`; `markets.get` gives a market's shard.
+  - **Risk.** Placing, amending and decreasing orders, accepting quotes and
+  block trades, and minting API keys are `destructive`, as is every cancel
+  and delete. Transfers between your own shards and subaccounts are `write`.
+  - Prices are dollar strings with up to 4 decimals (`"0.5600"`), counts are
+  strings with up to 2 decimals (`"10.00"`).
 factory:
   note: "`kalshi()` defaults to the **production** environment, where order writes spend real money. Start with `environment: 'demo'` and demo credentials, then switch to production deliberately."
   options:
     environment: demo
-overviewNote: "Kalshi needs **two credentials**: an API key ID and the matching PEM private key (RSA or Ed25519). Generate them together in your Kalshi account settings; the private key is shown only once. Demo and production use separate accounts and separate keys."
 examples:
   read:
     path: markets.get
     title: Get a market
-    args:
-      ticker: KXHIGHNY-26NOV12-T60
+    args: {"ticker": "KXNBAGAME-26DEC06LACMIN-MIN"}
   write:
-    path: orders.cancel
-    title: Cancel a resting order (demo environment)
-    args:
-      order_id: "<order-id>"
-      market_ticker: KXHIGHNY-26NOV12-T60
+    path: portfolio.transfers.create
+    title: Move $25 from shard 0 to shard 3 (sports)
+    args: {"source": "event_contract", "destination": "event_contract", "amount": 250000, "source_exchange_shard": 0, "destination_exchange_shard": 3, "client_transfer_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
 apiExamples:
+  account.apiUsageLevelProgress:
+    args: {}
+  account.endpointCosts:
+    args: {}
+  account.limits:
+    args: {}
+  account.upgradeApiUsageLevel:
+    args: {}
+  apiKeys.create:
+    args: {"name": "example", "public_key": "example"}
+  apiKeys.delete:
+    args: {"api_key": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  apiKeys.generate:
+    args: {"name": "example"}
+  apiKeys.list:
+    args: {}
+  communications.blockTrades.accept:
+    args: {"block_trade_proposal_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  communications.blockTrades.cancel:
+    args: {"block_trade_proposal_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  communications.blockTrades.list:
+    args: {}
+  communications.blockTrades.propose:
+    args: {"buyer_user_id": "example", "seller_user_id": "example", "market_ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "price_centi_cents": 1, "centicount": 1, "maker_side": "yes", "expiration_ts": "2026-04-09T10:00:00Z"}
+  communications.blockTrades.reject:
+    args: {"block_trade_proposal_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  communications.id:
+    args: {}
+  communications.quotes.create:
+    args: {"rfq_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "yes_bid": "0.5600", "no_bid": "0.5600", "rest_remainder": true}
+  communications.quotes.list:
+    args: {}
+  communications.rfqs.create:
+    args: {"market_ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "rest_remainder": true}
+  communications.rfqs.delete:
+    args: {"rfq_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  communications.rfqs.get:
+    args: {"rfq_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  communications.rfqs.list:
+    args: {}
+  communications.rfqs.quotes.accept:
+    args: {"rfq_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "quote_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "accepted_side": "yes"}
+  communications.rfqs.quotes.confirm:
+    args: {"rfq_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "quote_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  communications.rfqs.quotes.delete:
+    args: {"rfq_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "quote_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  communications.rfqs.quotes.get:
+    args: {"rfq_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "quote_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  customMarkets.concertCancellation.availability:
+    args: {}
+  customMarkets.concertCancellation.concerts:
+    args: {"metro_id": "example"}
+  customMarkets.concertCancellation.create:
+    args: {"jambase_event_id": "example", "scheduled_date": "2026-04-09", "cover": "postponed"}
+  customMarkets.concertCancellation.searchConcerts:
+    args: {"q": "example"}
+  customMarkets.weatherPoint.availability:
+    args: {}
+  customMarkets.weatherPoint.create:
+    args: {"latitude": 1, "longitude": 1, "variable": "precip_hours", "strike_type": "greater", "date": "example", "start_hour": 1, "end_hour": 1, "timezone": "example"}
+  events.candlesticks:
+    args: {"ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "series_ticker": "KXNBAGAME", "start_ts": 1764547200, "end_ts": 1764633600, "period_interval": 60}
+  events.feeChanges:
+    args: {}
+  events.forecastPercentileHistory:
+    args: {"ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "series_ticker": "KXNBAGAME", "percentiles": [1], "start_ts": 1764547200, "end_ts": 1764633600, "period_interval": 60}
   events.get:
-    call: "{ event_ticker: 'KXHIGHNY-26NOV12' }"
-  markets.get:
-    call: "{ ticker: 'KXHIGHNY-26NOV12-T60' }"
-  markets.orderbook:
-    call: "{ ticker: 'KXHIGHNY-26NOV12-T60', depth: 10 }"
+    args: {"event_ticker": "KXNBAGAME-26DEC06LACMIN"}
+  events.list:
+    args: {}
+  events.listMultivariate:
+    args: {}
+  events.metadata:
+    args: {"event_ticker": "KXNBAGAME-26DEC06LACMIN"}
+  exchange.schedule:
+    args: {}
+  exchange.status:
+    args: {}
+  exchange.userDataTimestamp:
+    args: {}
+  fcm.fills:
+    args: {}
+  fcm.orders:
+    args: {}
+  fcm.positions.list:
+    args: {}
+  fcm.positions.transfer:
+    args: {"source_subtrader_id": "example", "target_subtrader_id": "example", "market_ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "position_centicount": 1, "price_centicents": 1}
+  fcm.subtraders.blockedCategories.get:
+    args: {"subtrader_id": "example"}
+  fcm.subtraders.blockedCategories.update:
+    args: {"subtrader_id": "example", "category": "example", "blocked": true}
+  fcm.subtraders.create:
+    args: {"subtrader_suffix": "example"}
+  fcm.subtraders.dailyCap.delete:
+    args: {"subtrader_id": "example"}
+  fcm.subtraders.dailyCap.get:
+    args: {}
+  fcm.subtraders.dailyCap.update:
+    args: {"subtrader_id": "example", "limit": "10"}
+  fcm.subtraders.list:
+    args: {}
+  historical.cutoff:
+    args: {}
+  historical.fills:
+    args: {}
+  historical.markets.candlesticks:
+    args: {"ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "start_ts": 1764547200, "end_ts": 1764633600, "period_interval": 60}
+  historical.markets.get:
+    args: {"ticker": "KXNBAGAME-26DEC06LACMIN-MIN"}
+  historical.markets.list:
+    args: {}
+  historical.orders:
+    args: {}
+  historical.positions:
+    args: {}
+  historical.trades:
+    args: {}
+  incentives.dlpPrograms:
+    args: {}
+  incentives.programs:
+    args: {}
+  incentives.schedules:
+    args: {}
+  liveData.batch:
+    args: {"milestone_ids": ["3fa85f64-5717-4562-b3fc-2c963f66afa6"]}
+  liveData.event:
+    args: {"event_ticker": "KXNBAGAME-26DEC06LACMIN"}
+  liveData.gameStats:
+    args: {"milestone_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  liveData.get:
+    args: {"type": "basketball", "milestone_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  liveData.getByMilestone:
+    args: {"milestone_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  liveData.weather:
+    args: {"city": "NYC"}
+  liveData.weatherCalibrations:
+    args: {"city": "NYC"}
+  markets.batchCandlesticks:
+    args: {"market_tickers": "example", "start_ts": 1764547200, "end_ts": 1764633600, "period_interval": 60}
   markets.candlesticks:
-    call: "{ series_ticker: 'KXHIGHNY', ticker: 'KXHIGHNY-26NOV12-T60', start_ts: 1762848000, end_ts: 1762934400, period_interval: 60 }"
-  series.get:
-    call: "{ series_ticker: 'KXHIGHNY' }"
-  orders.get:
-    call: "{ order_id: '<order-id>' }"
-  orders.create:
-    call: "{ ticker: 'KXHIGHNY-26NOV12-T60', side: 'bid', count: '10.00', price: '0.5600', time_in_force: 'good_till_canceled' }"
+    args: {"series_ticker": "KXNBAGAME", "ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "start_ts": 1764547200, "end_ts": 1764633600, "period_interval": 60}
+  markets.get:
+    args: {"ticker": "KXNBAGAME-26DEC06LACMIN-MIN"}
+  markets.list:
+    args: {}
+  markets.orderbook:
+    args: {"ticker": "KXNBAGAME-26DEC06LACMIN-MIN"}
+  markets.orderbooks:
+    args: {"tickers": ["KXNBAGAME-26DEC06LACMIN-MIN"]}
+  markets.trades:
+    args: {}
+  milestones.get:
+    args: {"milestone_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  milestones.list:
+    args: {"limit": 10}
+  multivariateCollections.createMarket:
+    args: {"collection_ticker": "KXMVESPORTSMULTIGAMEEXTENDED", "selected_markets": [{"market_ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "event_ticker": "KXNBAGAME-26DEC06LACMIN", "side": "yes"}]}
+  multivariateCollections.get:
+    args: {"collection_ticker": "KXMVESPORTSMULTIGAMEEXTENDED"}
+  multivariateCollections.list:
+    args: {}
+  orderGroups.create:
+    args: {}
+  orderGroups.delete:
+    args: {"order_group_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  orderGroups.get:
+    args: {"order_group_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  orderGroups.list:
+    args: {}
+  orderGroups.reset:
+    args: {"order_group_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  orderGroups.trigger:
+    args: {"order_group_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  orderGroups.updateLimit:
+    args: {"order_group_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
   orders.amend:
-    call: "{ order_id: '<order-id>', ticker: 'KXHIGHNY-26NOV12-T60', side: 'bid', price: '0.5800', count: '10.00' }"
-  orders.cancel:
-    call: "{ order_id: '<order-id>', market_ticker: 'KXHIGHNY-26NOV12-T60' }"
+    args: {"order_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "side": "bid", "count": "10.00"}
+  orders.batchCancel:
+    args: {"orders": [{"order_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}]}
   orders.batchCreate:
-    call: "{ orders: [{ ticker: 'KXHIGHNY-26NOV12-T60', side: 'bid', count: '10.00', price: '0.5600', time_in_force: 'good_till_canceled' }] }"
+    args: {"orders": [{"ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "side": "bid", "count": "10.00", "price": "0.5600", "time_in_force": "good_till_canceled"}]}
+  orders.cancel:
+    args: {"order_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "market_ticker": "KXNBAGAME-26DEC06LACMIN-MIN"}
+  orders.cancelAll:
+    args: {}
+  orders.create:
+    args: {"ticker": "KXNBAGAME-26DEC06LACMIN-MIN", "side": "bid", "count": "10.00", "price": "0.5600", "time_in_force": "good_till_canceled", "exchange_index": 3}
+  orders.decrease:
+    args: {"order_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  orders.get:
+    args: {"order_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  orders.list:
+    args: {}
+  orders.queuePosition:
+    args: {"order_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  orders.queuePositions:
+    args: {}
+  portfolio.balance:
+    args: {"exchange_index": 3}
+  portfolio.creditHistory:
+    args: {}
+  portfolio.deposits:
+    args: {}
+  portfolio.fills:
+    args: {}
+  portfolio.positions:
+    args: {}
+  portfolio.restingOrderValue:
+    args: {}
+  portfolio.settlements:
+    args: {}
+  portfolio.subaccounts.balances:
+    args: {}
+  portfolio.subaccounts.create:
+    args: {}
+  portfolio.subaccounts.getNetting:
+    args: {}
+  portfolio.subaccounts.listTransfers:
+    args: {}
+  portfolio.subaccounts.transfer:
+    args: {"client_transfer_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "from_subaccount": 1, "to_subaccount": 1, "amount_cents": 1}
+  portfolio.subaccounts.updateNetting:
+    args: {"subaccount_number": 1, "enabled": true}
+  portfolio.targetAllocation.get:
+    args: {}
+  portfolio.targetAllocation.set:
+    args: {"allocations": [{"exchange_index": 0, "percent": 60}, {"exchange_index": 3, "percent": 40}]}
+  portfolio.transfers.create:
+    args: {"source": "event_contract", "destination": "event_contract", "amount": 250000, "source_exchange_shard": 0, "destination_exchange_shard": 3, "client_transfer_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  portfolio.transfers.get:
+    args: {"transfer_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  portfolio.transfers.list:
+    args: {}
+  portfolio.withdrawals:
+    args: {}
+  search.filtersBySport:
+    args: {}
+  search.tagsByCategories:
+    args: {}
+  series.feeChanges:
+    args: {}
+  series.get:
+    args: {"series_ticker": "KXNBAGAME"}
+  series.list:
+    args: {}
+  structuredTargets.get:
+    args: {"structured_target_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  structuredTargets.list:
+    args: {}

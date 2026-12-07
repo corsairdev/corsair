@@ -326,14 +326,19 @@ so that's the whole configuration.
 ## Your first call
 
 Install the client for your language and make one call. Every language takes the
-key and nothing else.
+key and nothing else. A project has one or more instances, each with its own
+plugins, tenants and connected accounts, so every call names one. There is no
+default instance, so adding a second one never reroutes existing code.
 
 ```ts TypeScript
 import { corsairCloud } from "corsair";
 
 const corsair = corsairCloud({ apiKey: process.env.CORSAIR_CLOUD_KEY! });
 
-const pages = await corsair.withTenant("acme").notion.api.pages.searchPage({});
+const pages = await corsair
+  .withInstance("prod")
+  .withTenant("acme")
+  .notion.api.pages.searchPage({});
 ```
 
 ```python Python
@@ -342,32 +347,36 @@ import os
 
 corsair = CorsairCloud(api_key=os.environ["CORSAIR_CLOUD_KEY"])
 
-pages = corsair.with_tenant("acme").call("notion", "pages.searchPage", {})
+pages = corsair.with_instance("prod").with_tenant("acme").call("notion", "pages.searchPage", {})
 ```
 
 ```go Go
 corsair := corsaircloud.New(os.Getenv("CORSAIR_CLOUD_KEY"))
 
-raw, err := corsair.Tenant("acme").Call(ctx, "notion", "pages.searchPage", map[string]any{})
+raw, err := corsair.Instance("prod").Tenant("acme").Call(ctx, "notion", "pages.searchPage", map[string]any{})
 ```
 
 ```swift Swift
 let corsair = CorsairCloud(apiKey: ProcessInfo.processInfo.environment["CORSAIR_CLOUD_KEY"]!)
 
-let pages = try await corsair.tenant("acme").call("notion", "pages.searchPage", args: [:])
+let pages = try await corsair.instance("prod").tenant("acme").call("notion", "pages.searchPage", args: [:])
 ```
 
 ```bash curl
-# The clients derive the URL from the key; for raw curl, build it from your key's
-# slug (the segment between ck_cloud_ and the first '.'): https://api.corsair.cloud/<slug>/api/corsair
-curl -X POST "https://api.corsair.cloud/<slug>/api/corsair/acme/notion/call/pages.searchPage" \
+# The clients find the instance URL for you. For raw curl, list your instances
+# with your key's slug (the segment between ck_cloud_ and the first '.'):
+curl "https://api.corsair.cloud/<slug>/instances" \
+  -H "authorization: Bearer $CORSAIR_CLOUD_KEY"
+# { "instances": [{ "instanceKey": "prod", "url": "<instance-url>" }] }
+
+curl -X POST "<instance-url>/acme/notion/call/pages.searchPage" \
   -H "authorization: Bearer $CORSAIR_CLOUD_KEY" \
   -H "content-type: application/json" \
   -d '{"args":{}}'
 ```
 
 That runs Notion's `pages.searchPage` as your user "acme" and returns the
-result. It's always one request, `POST /{tenant}/{plugin}/call/{op}` with a
+result. It's always one request to the instance, `POST /{tenant}/{plugin}/call/{op}` with a
 `{ "args": {...} }` body, so the language clients are thin wrappers over the
 same shape.
 
@@ -375,7 +384,7 @@ same shape.
 
 A tenant is one of your users. `withTenant("acme")` (or `with_tenant`, `Tenant`,
 `tenant`) picks which user a call acts as, so it uses that user's connected
-account. One runtime serves all your tenants at once. Building for a single
+account. Each instance serves all of its tenants at once. Building for a single
 user? Pick one tenant id and forget about it.
 
 The runtime rejects an empty tenant id rather than guessing, so a call is never
@@ -383,26 +392,31 @@ silently scoped to the wrong user.
 
 ## Map your tenants
 
-The runtime holds the tenants and which accounts each has connected. List them
-to line up against your own users:
+Each instance holds its own tenants and the accounts each has connected. List
+them to line up against your own users:
 
 ```ts TypeScript
-const tenants = await corsair.manage.tenants.list();
-// [{ id: "acme", connectedPlugins: ["notion"] }, …]
+const prod = corsair.withInstance("prod");
+const { data: tenants } = await prod.tenants.list();
 ```
 
 ```python Python
-tenants = corsair.manage.tenants()
+prod = corsair.with_instance("prod")
+tenants = prod.tenants()
 ```
 
 > [!NOTE]
 >
-> `tenants` gives you each tenant's id and connected plugins, `connectionStatus`
-> gives the per-plugin auth state, and `manage.permissions.get({ id })` reads a
-> permission grant (its scopes and approval status). All redact secrets: you see
-> *that* a tenant connected Notion, never their token. Reading a tenant's stored
-> *data* rows directly, or pointing the runtime at your own database, comes with
-> bring-your-own-DB (coming soon).
+> `tenants` lists the instance's tenants, connection status gives the per-plugin
+> auth state, and `withInstance(key).permissions.get({ id })` (`get_permission` in
+> Python) reads a permission grant (its scopes and approval status). All redact
+> secrets: you see *that* a tenant connected Notion, never their token. Reading a
+> tenant's stored *data* rows directly, or pointing the runtime at your own
+> database, comes with bring-your-own-DB (coming soon).
+
+`corsair.manage.tenants` and `corsair.manage.permissions` in TypeScript are
+deprecated. They answer only when the project has exactly one instance, and
+throw when it has none or several.
 
 ## Connect a user's account
 
@@ -410,15 +424,15 @@ Before a tenant can call Notion, they have to connect their Notion account.
 Corsair Cloud runs the OAuth. Create a connect link and send your user to it:
 
 ```ts TypeScript
-const link = await corsair.manage.connect.createLink({
-  plugin: "notion",
-  tenantId: "acme",
+const session = await prod.connect.createSession({
+  tenant: "acme",
+  integrations: ["notion"],
 });
-// send the user to link.connectUrl
+// send the user to session.url
 ```
 
 ```python Python
-link = corsair.manage.create_connect_link("notion", "acme")
+link = prod.create_connect_link("notion", "acme")
 # send the user to link["connectUrl"]
 ```
 
@@ -427,12 +441,12 @@ with a key Corsair holds. Raw provider tokens never sit in your store. Check who
 is connected any time:
 
 ```ts TypeScript
-const status = await corsair.manage.connectionStatus.get({ tenantId: "acme" });
-// { notion: "connected" }
+const { data } = await prod.connections.list({ tenant: "acme" });
+// [{ integration: "notion", status: "connected", … }]
 ```
 
 ```python Python
-status = corsair.manage.connection_status("acme")
+status = prod.connection_status("acme")
 # {"notion": "connected"}
 ```
 
@@ -476,7 +490,7 @@ time.
 ## Type hints for your calls (TypeScript)
 
 `corsairCloud` takes no plugin list, since the plugins live on the runtime, so
-by default `corsair.withTenant(t).notion.api…` is typed as `any`. For
+by default `corsair.withInstance(key).withTenant(t).notion.api…` is typed as `any`. For
 autocomplete, run the CLI once:
 
 ```bash
@@ -509,7 +523,7 @@ Source: https://docs.corsair.dev/cloud/mcp.md
 
 > One address, https://mcp.corsair.dev/mcp, that lets Claude, ChatGPT, Cursor and other agents use the apps you've connected to Corsair.
 
-Corsair MCP lets an AI agent use the apps you've connected to Corsair. It can read your inbox, post in Slack, open a GitHub issue, search data Corsair has synced, hand a file to one of your apps, or set up an automation that runs when something happens in one of your apps.
+Corsair MCP lets an AI agent use the apps you've connected to Corsair. It can read your inbox, post in Slack, open a GitHub issue, search data Corsair has synced, hand a file to one of your apps, remember what you tell it so your other agents know it too, or set up an automation that runs when something happens in one of your apps.
 
 Every client uses the same address:
 
@@ -564,14 +578,14 @@ On a Team or Enterprise plan, an owner adds connectors under Organization settin
 
 **ChatGPT**
 
-1. In ChatGPT, add a custom MCP server and paste `https://mcp.corsair.dev/mcp`.
-2. Choose OAuth, then sign in to Corsair.
+1. Open [Corsair in ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde) and install it.
+2. Connect it, then sign in to Corsair and pick a link.
 
-On personal plans, ChatGPT currently uses only the read tools from a custom server, so Corsair can look things up but not make changes. Write tools such as `run_script` need a Business or Enterprise/Edu workspace, where an admin adds the server or gives you permission to. OpenAI's [guide to custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) has the current rules.
+You can also add `https://mcp.corsair.dev/mcp` as a custom MCP server with OAuth. On personal plans ChatGPT uses only the read tools from a custom server, so Corsair could look things up but not connect apps or make changes; the plugin has no such limit. On a Business or Enterprise/Edu workspace an admin adds the server or gives you permission to. OpenAI's [guide to custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) has the current rules.
 
-**Cursor**
+**Cursor / Grok Build**
 
-[Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=corsair\&config=eyJ1cmwiOiJodHRwczovL21jcC5jb3JzYWlyLmRldi9tY3AifQ==), or add this to `~/.cursor/mcp.json`:
+[Add to Cursor / Grok Build](cursor://anysphere.cursor-deeplink/mcp/install?name=corsair\&config=eyJ1cmwiOiJodHRwczovL21jcC5jb3JzYWlyLmRldi9tY3AifQ==), or add this to `~/.cursor/mcp.json`:
 
 ```json
 {
@@ -581,7 +595,15 @@ On personal plans, ChatGPT currently uses only the read tools from a custom serv
 }
 ```
 
-Cursor opens Corsair to sign in the first time it connects.
+It opens Corsair to sign in the first time it connects.
+
+Cursor is now Grok Build. The app's install link and `~/.cursor/mcp.json` are unchanged. In its terminal, run:
+
+```bash
+grok mcp add --transport http corsair https://mcp.corsair.dev/mcp
+```
+
+Then run `/mcps` in Grok Build, pick corsair and press `i` to sign in.
 
 **VS Code**
 
@@ -600,10 +622,10 @@ VS Code signs you in when it first connects.
 **Claude Code**
 
 ```bash
-claude mcp add --transport http corsair https://mcp.corsair.dev/mcp
+claude mcp add --scope user --transport http corsair https://mcp.corsair.dev/mcp && claude mcp login corsair
 ```
 
-Then run `/mcp` in Claude Code to sign in. Add `--scope user` to have it in every project.
+Sign in when your browser opens, then start Claude Code. On an older version without `claude mcp login`, run `/mcp` inside Claude Code and pick corsair.
 
 **Codex**
 
@@ -613,13 +635,33 @@ codex mcp add corsair --url https://mcp.corsair.dev/mcp
 
 Codex usually opens Corsair to sign in as soon as you add it. If it says the server may or may not require login instead, or you need to sign in again later, run `codex mcp login corsair`.
 
+**Antigravity**
+
+```bash
+agy mcp add corsair https://mcp.corsair.dev/mcp
+```
+
+Then run `/mcp` in Antigravity CLI, pick corsair and **Authenticate**. Sign in when your browser opens, and paste the code the last page shows back into the CLI.
+
+The Antigravity app and IDE read the same file this writes, `~/.gemini/config/mcp_config.json`. Without the CLI, add it there yourself:
+
+```json
+{
+  "mcpServers": {
+    "corsair": { "serverUrl": "https://mcp.corsair.dev/mcp" }
+  }
+}
+```
+
+In the app or IDE, open Settings → Customizations and click **Refresh** under Installed MCP Servers. Select **Authenticate** next to corsair, sign in when your browser opens, then paste the code its last page shows and click **Submit**.
+
 **Gemini CLI**
 
 ```bash
 gemini mcp add --transport http corsair https://mcp.corsair.dev/mcp
 ```
 
-Then run `/mcp auth corsair` to sign in.
+Then run `/mcp auth corsair` to sign in. Gemini CLI still works with a Gemini Code Assist license or an API key. Google ended it for free, Pro and Ultra accounts, which use Antigravity.
 
 **Zed**
 
@@ -647,25 +689,32 @@ Any other client that supports remote MCP servers with OAuth sign-in works the s
 | `get_connect_link`  | Returns the sign-in link for an app, adding the app first if it isn't here. Apps that run on Corsair's own account come back ready, with no link. Shows a [connect card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                | Write           |
 | `list_operations`   | Shows what connected apps can do, with each action's risk and price. Searched by what you want to do, it returns the matching actions with the arguments they require                                                                                                                                                                                                           | Read            |
 | `get_schema`        | Shows the full arguments and return shape of one or more actions                                                                                                                                                                                                                                                                                                                | Read            |
-| `search`            | Answers a question about your data, usually in one call: Corsair's own PM, CRM, routines and files, and the email, chat, issues, docs and calendars of your connected apps. When an app's synced copy is behind, it reads that app live. When nothing matches, it says so instead of offering the closest records as an answer. It also opens results in full                   | Read            |
+| `search`            | Answers a question about your data, usually in one call: your Corsair files, and the email, chat, issues, docs and calendars of your connected apps. When an app's synced copy is behind, it reads that app live. When nothing matches, it says so instead of offering the closest records as an answer. It also opens results in full                                          | Read            |
 | `read_data`         | Reads your apps live with a short script, for what `search` doesn't have or what must be current. It stops before any action that would change something                                                                                                                                                                                                                        | Read            |
 | `run_script`        | Makes changes in your apps with a short script: send, create, update or delete                                                                                                                                                                                                                                                                                                  | Sensitive write |
+| `repo`              | Runs one shell command in [your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo): reads, edits, and `corsair commit` to save the change to GitHub. Only on links whose project has a repo connected                                                                                                                                                                       | Write           |
+| `file_access`       | Asks you whether agents may open a file an app returned, when you haven't allowed it yet: **Always allow**, **Allow once** or **Don't allow**. Shows a [file card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                      | Read            |
 | `get_job`           | Waits for a [long job](https://docs.corsair.dev/cloud/mcp.md#long-jobs) a script started, such as a crawl or a document parse, and returns its result. Shows a [job card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                               | Read            |
-| `upload_file`       | Adds a file to your [Files](https://docs.corsair.dev/cloud/mcp.md#files) so your apps can use it: a file you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. It only adds files and never replaces one. Shows an [upload card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it | Write           |
 | `view_routines`     | Lists the routines on this link and their recent runs, or shows one run step by step with its error                                                                                                                                                                                                                                                                             | Read            |
-| `update_routine`    | Creates, changes, pauses or removes a routine, an automation that runs on an app event or a schedule. Describe it in plain words and Corsair writes and tests it                                                                                                                                                                                                                | Sensitive write |
-| `use_skill`         | Loads one of your saved [skills](https://docs.corsair.dev/cloud/mcp.md#skills) by name: its `SKILL.md`, then any file that comes with it                                                                                                                                                                                                                                        | Read            |
-| `find_skill`        | Searches the public [skills.sh](https://skills.sh) directory for skills you haven't saved yet. Shows a [skills card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                    | Read            |
-| `save_skill`        | Saves a skill for every agent on your link, from text, a GitHub URL or a skills.sh id. For a folder on your computer, such as `~/.claude/skills`, it gives you one command that uploads it                                                                                                                                                                                      | Write           |
+| `update_routine`    | Creates, changes, pauses or removes a routine, an automation that runs on an app event or a schedule. A new one needs [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) connected. Shows a [routine card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                       | Sensitive write |
+| `upload_file`       | Adds a file to your [Files](https://docs.corsair.dev/cloud/mcp.md#files) so your apps can use it: a file you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. It only adds files and never replaces one. Shows an [upload card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it | Write           |
+| `memory_search`     | Finds what you've asked agents to remember: [memories](https://docs.corsair.dev/cloud/mcp.md#memories) and your `me.md`                                                                                                                                                                                                                                                         | Read            |
+| `memory_create`     | Saves a memory: a fact, preference or correction you state, or an outcome the agent settled from your data                                                                                                                                                                                                                                                                      | Write           |
+| `memory_update`     | Replaces a memory's text when you change or correct it                                                                                                                                                                                                                                                                                                                          | Write           |
+| `memory_delete`     | Deletes a memory you say is no longer true                                                                                                                                                                                                                                                                                                                                      | Write           |
+| `my_items`          | Lists your open [to-dos](https://docs.corsair.dev/cloud/mcp.md#to-dos), each with the records it links and any agent already working on it                                                                                                                                                                                                                                      | Read            |
+| `create_item`       | Adds a to-do, linked to the records it's about                                                                                                                                                                                                                                                                                                                                  | Write           |
+| `claim_item`        | Marks a to-do as taken by this agent, so no other agent picks it up                                                                                                                                                                                                                                                                                                             | Write           |
+| `report_result`     | Says how a claimed to-do went: done, blocked or needs input, with a pull request link and a short note                                                                                                                                                                                                                                                                          | Write           |
 | `submit_feedback`   | Sends the Corsair team a short note about Corsair itself. The agent sends one on its own when Corsair lacks an app or action you asked for, or when a reply says the fault is on Corsair's side, and tells you it did. For a wrong or confusing answer it asks you first. A note never includes your app data                                                                   | Write           |
 
-Read tools never change anything in your apps. A read can still use [credits](https://docs.corsair.dev/cloud/mcp.md#corsair-credits): `read_data` on an app that runs on Corsair's account is billed like any other call there. Write tools change only your Corsair setup and files, which you can undo, or send Corsair a note. Sensitive writes act in your apps, or set up a routine that will act later without asking, so a client should ask you before every call.
+Read tools never change anything in your apps. A read can still use [credits](https://docs.corsair.dev/cloud/mcp.md#corsair-credits): `read_data` on an app that runs on Corsair's account is billed like any other call there. Write tools change only what Corsair keeps for you, such as your setup, files, memories, to-dos and repo, or send Corsair a note. Sensitive writes act in your apps, or set up a routine that will act later without asking, so a client should ask you before every call.
 
 Scripts run in a sandbox that can only call your connected apps' actions. They have no network, filesystem or other system access, and the agent never sees your app credentials.
 
-Not every link shows every tool. A link that isn't allowed to add apps has no `get_connect_link`, and a link that can't change routines has no `update_routine`. The skill tools come on the links you make at [hub.corsair.dev/me](https://hub.corsair.dev/me), and a link in Read mode has no `save_skill`.
+Not every link shows every tool. A link that isn't allowed to add apps has no `get_connect_link`, and a link that can't change routines has no `update_routine`. `repo` comes only on a link whose project has [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) connected. A link in Read mode has no `run_script`, `repo`, `update_routine`, `upload_file` or memory tools.
 
-`list_integrations`, `list_operations`, `get_schema`, `search`, `read_data`, `get_job`, `view_routines`, `use_skill` and `find_skill` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
+`list_integrations`, `list_operations`, `get_schema`, `search`, `read_data`, `file_access`, `get_job`, `view_routines`, `memory_search` and `my_items` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
 
 ## Long jobs
 
@@ -687,19 +736,17 @@ How a file gets in depends on where you're chatting:
 
 `upload_file` only adds files, and sending the same file twice keeps one copy. A file is private to the link that added it until you share it with your workspace. In a script, the agent can read text files and the text of PDFs, change part of a text file, and save an app's output, such as a filled-in PDF, as a new file or a new version of one. Search finds files by name, and by what they say when they have text.
 
-See, share and delete your files on your link's **Files** page: open the link at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+An app can return a file, such as an attachment or an export. Until you say agents may open files, the reply holds it back and gives only its name, type and size. The agent then asks you, with a [file card](https://docs.corsair.dev/cloud/mcp.md#cards) or in words: **Always allow**, **Allow once** or **Don't allow**. You can change the answer any time: open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar and set **Agents open files**.
 
 ## Corsair's own apps
 
-Besides the apps you connect, the agent can use apps that Corsair runs itself. They need no other account.
+Besides the apps you connect, Corsair keeps a few things for you itself. They need no other account.
 
-- **PM**: issues and projects, with a status, priority, assignee, labels and a due date.
-- **CRM**: people, companies and deals, with notes and tasks.
-- **pg**: your own Postgres databases, queried by name. See [Postgres databases](https://docs.corsair.dev/cloud/mcp.md#postgres-databases).
 - **Files**: files your apps can use. See [Files](https://docs.corsair.dev/cloud/mcp.md#files).
-- **Mate**: the chat assistant in Corsair. The agent can find and read your Mate chats, including ones in Shared.
-
-Each one has a page on your link at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+- **Memories**: what you've asked agents to remember. See [Memories](https://docs.corsair.dev/cloud/mcp.md#memories).
+- **To-dos**: what needs doing, which your agents can list and work on. See [To-dos](https://docs.corsair.dev/cloud/mcp.md#to-dos).
+- **pg**: your own Postgres databases, queried by name. See [Postgres databases](https://docs.corsair.dev/cloud/mcp.md#postgres-databases).
+- **Your repo**: a GitHub repo of yours where agents keep notes, skills and automations as markdown. See [Your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo).
 
 ### Postgres databases
 
@@ -710,27 +757,39 @@ pg lets the agent run SQL on your own Postgres databases without ever seeing the
 - **Access.** The owner chooses which teammates can read or write each database on the link's **pg** page, and its **Audit** tab lists every query.
 - **Limits.** Per database: 10 queries per 10 seconds and 60 per minute for each person, and 120 per minute for everyone together.
 
-## Skills
+## Memories
 
-A skill is a set of instructions an agent loads when a task calls for it: a `SKILL.md`, sometimes with files it refers to. Save a skill to Corsair once and every agent on the same link can use it, in whichever client it runs. Corsair keeps your skills in your own Corsair instance.
+Tell an agent something worth keeping, such as how you like meetings run or who someone is, and it saves a memory in Corsair with `memory_create`. Every agent you connect checks your memories with `memory_search` before it answers something personal, so you only say it once, in whichever client you use.
 
-- **Use one.** Each agent sees the list of your skills when it connects, and loads one with `use_skill` when a task matches it. Clients that show MCP prompts also list each skill as a prompt.
-- **Find one.** Ask the agent for a skill, such as "find me a skill for writing PR descriptions". It searches skills.sh with `find_skill`, and you pick the one to add.
-- **Save one.** Ask the agent to save a skill you wrote together in the chat, or one from GitHub or skills.sh. Saving your own skill again under the same name adds a new version.
-- **Upload your own.** To add the skills you keep on your computer, such as `~/.claude/skills`, ask the agent to upload the folder. It gives you one command to run in your terminal, and an agent with a shell, such as Claude Code, can run it for you. The files go straight to Corsair without passing through the chat. The command works for 10 minutes.
+- **Outcomes.** When an agent settles something from your data, such as a decision or an approval, it saves that too, citing the messages it found it in, and tells you where it saved it. It doesn't save something still in review or waiting on someone.
+- **me.md.** Your `me.md` holds what every agent should know about you. Agents read it with your memories.
+- **Changing them.** Ask an agent to correct a memory or forget one. It uses `memory_update` or `memory_delete`.
 
-Corsair keeps only text files and removes any keys or tokens it finds when it saves a skill. A library holds up to 100 skills, and one skill up to 200 files and 8 MB.
+With [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) connected, each memory is a markdown file in it. Without one, Corsair keeps them in your Files.
 
-See, switch off or roll back your skills at [hub.corsair.dev/me/skills](https://hub.corsair.dev/me/skills).
+## To-dos
+
+An agent lists your to-dos with `my_items`, and adds one with `create_item` when you say "remind me to" or "add a to-do". With [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) connected, each to-do is a markdown file in an `inbox/` folder of the repo.
+
+To work on one, an agent takes it with `claim_item`, so no other agent picks it up. When it's done, blocked or needs your input, the agent says so with `report_result`, with a link to its pull request and a short note.
+
+## Your repo
+
+Connect a GitHub repo of yours and Corsair keeps your notes, documents, skills, memories and automations in it as markdown files. You can read and change them like any other repo, and so can your agents. To connect one, open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar, then **Connect GitHub**. You make a private repo if you need one, let Corsair see it, then pick it.
+
+- **How agents work in it.** `repo` runs one shell command per call, with the usual text tools (`ls`, `cat`, `grep`, `sed` and so on) but no network and no running code. Changes stay in the conversation until the agent runs `corsair commit`, which checks every change made in the conversation and commits them together to GitHub as Corsair. The agent should check `corsair status` first, which lists what a commit would send, and commit only when every change in it is ready. A link in Strict mode can't commit, and one in Cautious mode can't commit a delete, because this tool has no way to ask you. The repo's `AGENTS.md` says how it's laid out.
+- **Skills.** A skill is a `SKILL.md`, sometimes with files it refers to. Your skills are in the repo's `skills/` folder, so every agent with the repo can use them. **Skills** in the top bar of your link lists Corsair's skills and searches [skills.sh](https://skills.sh), and adds the one you pick to the folder.
+- **Files.** A file you upload goes in the repo, in its own folder under `downloads/`. The text of a PDF, image or Office file follows in a `file.json` next to it about a minute later. A file an app returns goes to [Files](https://docs.corsair.dev/cloud/mcp.md#files) instead.
 
 ## Cards
 
-In chats that show MCP Apps, such as Claude, four tools add a small card to the conversation:
+In chats that show MCP Apps, such as Claude, five tools add a small card to the conversation:
 
 - **Connect card** (`get_connect_link`): the app's logo, its name and one button. **Connect** opens the sign-in. The card shows when the sign-in has landed and offers **Continue** so the agent carries on. If the link runs out (after 10 minutes) it shows **New link** and gets a fresh one itself.
 - **Job card** (`get_job`): a job that is still running, which keeps checking until the job finishes, fails or is cancelled, then offers **Continue**.
-- **Skills card** (`find_skill`): the skills it found, each with an **Add** button that saves it to your library. It shows only on links that can save skills.
+- **Routine card** (`update_routine`): a routine the agent has drafted, with **Turn on** and **Not now**. Nothing is set up until you press **Turn on**.
 - **Upload card** (`upload_file`): a place to choose or drop files. It shows each file as it's saved, then offers **Continue**. When the agent is sending the file itself, the card says so and still lets you pick it if that doesn't work.
+- **File card** (`file_access`): a file an app returned that agents may not open yet, with **Always allow**, **Allow once** and **Don't allow**.
 
 Clients without cards get the same information as text, so nothing is lost.
 
@@ -803,7 +862,7 @@ Source: https://docs.corsair.dev/cloud/agent-signup.md
 
 > An agent can make a Corsair account for itself in one HTTP call, start working in it, and have its person claim it later.
 
-An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address and API key, and it can start with Corsair's built-in apps straight away. Its person claims the account later, from a link in an email or with a 6-digit code, and then connects their own apps.
+An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address and API key, which it adds to its MCP client straight away. Its person claims the account later, from a link in an email or with a 6-digit code, and then connects their own apps.
 
 Agents read the same steps, written for them, at [corsair.dev/auth.md](https://corsair.dev/auth.md). If you're there to sign in yourself, give your agent [corsair.dev/skill.md](https://corsair.dev/skill.md) instead: it adds Corsair to the client it runs in, and you sign in once in the browser.
 
@@ -827,9 +886,9 @@ One `POST` with no credentials returns an MCP address, an API key and a claim li
 
 **Step 2**
 
-### It starts working
+### It sets itself up
 
-Before anyone claims it, the account has Corsair's built-in apps: PM, CRM, skills and routines. The agent can't connect your Gmail or Slack yet.
+The agent adds the address to its MCP client and checks the key. Until you claim the account, the agent can't connect apps such as your Gmail or Slack.
 
 **Step 3**
 
@@ -847,7 +906,6 @@ Open the link and sign in, or read the code to your agent. After the claim, the 
 
 |                                                                                          | Unclaimed                  | Claimed                                                                |
 | ---------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------- |
-| Built-in apps: PM, CRM, skills, routines                                                 | Yes                        | Yes                                                                    |
 | Connect apps such as Gmail, Slack and GitHub                                             | No                         | Yes. The agent calls `get_connect_link` and gives you the sign-in link |
 | Apps that spend [Corsair credits](https://docs.corsair.dev/cloud/mcp.md#corsair-credits) | No                         | Yes                                                                    |
 | How long it lasts                                                                        | Stops working after 7 days | Until you remove it                                                    |
@@ -911,7 +969,7 @@ The response is `201`:
   "restrictions": {
     "can_connect_apps": false,
     "metered_apps": false,
-    "built_in_apps": ["pm", "crm", "skills", "loops"],
+    "built_in_apps": [],
     "expires_at": "2026-11-29T12:00:00.000Z"
   },
   "setup": {
@@ -1033,7 +1091,7 @@ Accept: application/json, text/event-stream
 >
 > The address can change once. If your person already has a handle and claims an account the agent made first, its link moves to their handle and the old address stops working. The key stays the same. Read the new `mcp_url` from `GET /status` and point your client at it: in Claude Code, run `claude mcp remove corsair` and add it again with the new address; in Codex, change `url` in `~/.codex/config.toml`; in OpenCode, change `url` in `~/.config/opencode/opencode.json`; in Cursor or VS Code, change `url` in `mcp.json`.
 
-The agent gets the same tools as any [Corsair MCP](https://docs.corsair.dev/cloud/mcp.md#what-the-agent-can-do) client. `list_integrations` shows the built-in apps from the first call.
+The agent gets the same tools as any [Corsair MCP](https://docs.corsair.dev/cloud/mcp.md#what-the-agent-can-do) client.
 
 ### After signup
 
@@ -5260,12 +5318,14 @@ Source: https://docs.corsair.dev/clients/python.md
 
 `corsair-cloud` is a small Python client for a hosted [Corsair Cloud](https://docs.corsair.dev/cloud/overview.md)
 project. It has no dependencies and works on Python 3.10+. Give it your API key,
-and every plugin your runtime has is callable over HTTP.
+and every plugin on your project's instances is callable over HTTP.
 
 ## 1. Install
 
+The package is not on PyPI yet. Install it from the `corsair` repo:
+
 ```bash
-pip install corsair-cloud
+pip install "corsair-cloud @ git+https://github.com/corsairdev/corsair.git#subdirectory=clients/python"
 ```
 
 ## 2. Add your API key
@@ -5281,44 +5341,75 @@ from corsair_cloud import CorsairCloud
 corsair = CorsairCloud(api_key=os.environ["CORSAIR_CLOUD_KEY"])
 ```
 
-## 3. Make a call
+## 3. Pick an instance
 
-Pick a user (a "tenant"), then call any operation on any plugin your runtime has:
+A project has one or more instances, each with its own plugins, tenants and
+connected accounts. Name the instance you want to work in:
 
 ```python
-pages = corsair.with_tenant("acme").call("notion", "pages.searchPage", {"query": "roadmap"})
+prod = corsair.with_instance("prod")
+```
+
+There is no default instance, so adding a second one never reroutes existing
+code. The client fetches the project's instance list once and reuses it. A key
+it doesn't know triggers one fresh fetch, then raises `UnknownInstanceError`,
+which lists the instances that do exist.
+
+## 4. Make a call
+
+Pick a user (a "tenant"), then call any operation on any plugin the instance has:
+
+```python
+pages = prod.with_tenant("acme").call("notion", "pages.searchPage", {"query": "roadmap"})
 ```
 
 `with_tenant("acme")` runs the call as your user "acme", using that user's
 connected account. `call(plugin, op, args)` returns the operation's result
 directly. The three arguments map onto one request:
-`POST /acme/notion/call/pages.searchPage` with body `{"args": {"query": "roadmap"}}`.
+`POST /acme/notion/call/pages.searchPage` on the instance's URL, with body
+`{"args": {"query": "roadmap"}}`.
 
-## 4. Connect a user's account
+When a tenant has connected more than one account for a plugin, pick one per
+plugin with `accounts`:
+
+```python
+work = prod.with_tenant("acme", accounts={"slack": "work"})
+work.call("slack", "messages.post", {"channel": "#general", "text": "hi"})
+```
+
+## 5. Connect a user's account
 
 A tenant can only call Notion after they have connected their Notion account.
 Create a connect link and send the user to it:
 
 ```python
-link = corsair.manage.create_connect_link("notion", "acme")
+link = prod.create_connect_link("notion", "acme")
 # redirect the user to link["connectUrl"]
 ```
+
+`create_connect_link` also takes `oauth_mode` (`"managed"` for Corsair's OAuth
+app, `"byo"` for your own) and `provider_name`.
 
 After they authorize, check who is connected:
 
 ```python
-status = corsair.manage.connection_status("acme")
+status = prod.connection_status("acme")
 # {"notion": "connected"}
 ```
 
 ## Manage tenants and connections
 
+Tenants, connections and permissions belong to an instance, so these live on the
+instance too:
+
 ```python
-corsair.manage.create_tenant("acme")          # add a tenant
-corsair.manage.tenants()                       # list tenants
-corsair.manage.connection_status("acme")       # {"notion": "connected"}
-corsair.manage.create_connect_link("notion", "acme")
-corsair.manage.disconnect("notion", "acme")    # revoke a connection
+prod.create_tenant("acme")                     # add a tenant
+prod.tenants()                                 # list tenants
+prod.connection_status("acme")                 # {"notion": "connected"}
+prod.create_connect_link("notion", "acme")
+prod.disconnect("notion", "acme")              # revoke every account for the plugin
+prod.disconnect("slack", "acme", account="work")  # or only one
+prod.get_permission("perm_123")                # read a permission record
 ```
 
 ## Handle errors
@@ -5329,7 +5420,7 @@ Any non-2xx response raises `CorsairError`:
 from corsair_cloud import CorsairError
 
 try:
-    corsair.with_tenant("acme").call("notion", "pages.searchPage", {})
+    prod.with_tenant("acme").call("notion", "pages.searchPage", {})
 except CorsairError as e:
     if e.code == "not_connected":
         # send the user through create_connect_link first
@@ -5340,12 +5431,14 @@ except CorsairError as e:
 
 The fields you will use most:
 
-| Field              | Example                              | Meaning                                                        |
-| ------------------ | ------------------------------------ | -------------------------------------------------------------- |
-| `.code`            | `not_connected`                      | Machine-readable reason. Branch on this.                       |
-| `.status`          | `409`                                | HTTP status.                                                   |
-| `.message`         | `"Notion is not connected for acme"` | Human-readable detail.                                         |
-| `.provider_status` | `429`                                | The upstream provider's status, when the error came from them. |
+| Field              | Example                              | Meaning                                                                                                  |
+| ------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `.code`            | `not_connected`                      | Machine-readable reason. Branch on this.                                                                 |
+| `.status`          | `409`                                | HTTP status.                                                                                             |
+| `.message`         | `"Notion is not connected for acme"` | Human-readable detail.                                                                                   |
+| `.provider_status` | `429`                                | The upstream provider's status, when the error came from them.                                           |
+| `.retryable`       | `True`                               | Whether the same request is safe to send again. Defaults to true for 429 and 5xx.                        |
+| `.request_id`      | `"…"`                                | The `Request-Id` header, or `X-Corsair-Trace-Id` when there is none. Quote it when you report a problem. |
 
 ---
 
@@ -5357,7 +5450,7 @@ Source: https://docs.corsair.dev/clients/go.md
 
 `corsaircloud` is a small Go client for a hosted [Corsair Cloud](https://docs.corsair.dev/cloud/overview.md)
 project. It uses only the standard library. Give it your API key, and every
-plugin your runtime has is callable over HTTP.
+plugin on your project's instances is callable over HTTP.
 
 ## 1. Install
 
@@ -5365,12 +5458,12 @@ plugin your runtime has is callable over HTTP.
 go get github.com/corsairdev/corsair/clients/go
 ```
 
-The module lives in a subdirectory of the `corsair` monorepo, so `go get`
-resolves it against subdirectory-scoped tags (`clients/go/vX.Y.Z`). To pin an
-exact version:
+The module lives in a subdirectory of the `corsair` monorepo, so Go resolves
+versions against subdirectory-scoped tags (`clients/go/vX.Y.Z`). None has been
+pushed yet, so for now track the branch:
 
 ```bash
-go get github.com/corsairdev/corsair/clients/go@v0.1.0
+go get github.com/corsairdev/corsair/clients/go@main
 ```
 
 ## 2. Add your API key
@@ -5389,13 +5482,27 @@ corsair := corsaircloud.New(os.Getenv("CORSAIR_CLOUD_KEY"))
 // dev/testing: point at a local runtime with corsaircloud.WithURL("http://localhost:…")
 ```
 
-## 3. Make a call
+## 3. Pick an instance
 
-Pick a user (a "tenant"), then call any operation on any plugin your runtime has.
+A project has one or more instances, each with its own plugins, tenants and
+connected accounts. Name the instance you want to work in:
+
+```go
+prod := corsair.Instance("prod")
+```
+
+There is no default instance, so adding a second one never reroutes existing
+code. The client fetches the project's instance list once and reuses it. A key
+it doesn't know triggers one fresh fetch, then returns
+`*corsaircloud.UnknownInstanceError`, which lists the instances that do exist.
+
+## 4. Make a call
+
+Pick a user (a "tenant"), then call any operation on any plugin the instance has.
 `Call` returns the raw JSON result, which you unmarshal into your own type:
 
 ```go
-raw, err := corsair.Tenant("acme").Call(ctx, "notion", "pages.searchPage", map[string]any{"query": "roadmap"})
+raw, err := prod.Tenant("acme").Call(ctx, "notion", "pages.searchPage", map[string]any{"query": "roadmap"})
 if err != nil {
     return err
 }
@@ -5407,16 +5514,24 @@ if err := json.Unmarshal(raw, &pages); err != nil {
 ```
 
 `Tenant("acme")` runs the call as your user "acme". The arguments map onto one
-request: `POST /acme/notion/call/pages.searchPage` with body
-`{"args": {"query": "roadmap"}}`.
+request: `POST /acme/notion/call/pages.searchPage` on the instance's URL, with
+body `{"args": {"query": "roadmap"}}`.
 
-## 4. Connect a user's account
+When a tenant has connected more than one account for a plugin, pick one per
+plugin with `WithAccounts`:
+
+```go
+work := prod.Tenant("acme", corsaircloud.WithAccounts(map[string]string{"slack": "work"}))
+_, err = work.Call(ctx, "slack", "messages.post", map[string]any{"channel": "#general", "text": "hi"})
+```
+
+## 5. Connect a user's account
 
 A tenant can only call Notion after they have connected their Notion account.
 Create a connect link and send the user to it:
 
 ```go
-link, err := corsair.CreateConnectLink(ctx, "notion", "acme", "") // last arg: optional redirectURI
+link, err := prod.CreateConnectLink(ctx, "notion", "acme", nil) // or &corsaircloud.ConnectLinkOptions{OAuthMode: "managed"}
 if err != nil {
     return err
 }
@@ -5426,11 +5541,27 @@ if err != nil {
 After they authorize, check who is connected:
 
 ```go
-status, err := corsair.ConnectionStatus(ctx, "acme")
+status, err := prod.ConnectionStatus(ctx, "acme")
 if err != nil {
     return err
 }
 // status is map[string]string{"notion": "connected"}
+```
+
+`ConnectLinkOptions` takes `OAuthMode` (`"managed"` for Corsair's OAuth app,
+`"byo"` for your own) and `ProviderName`.
+
+## Manage tenants and connections
+
+Tenants, connections and permissions belong to an instance, so these live on the
+instance too:
+
+```go
+tenant, err := prod.CreateTenant(ctx, "acme")     // add a tenant
+tenants, err := prod.Tenants(ctx)                 // list tenants
+err = prod.Disconnect(ctx, "notion", "acme", nil) // revoke every account for the plugin
+err = prod.Disconnect(ctx, "slack", "acme", &corsaircloud.DisconnectOptions{Account: "work"})
+perm, err := prod.GetPermission(ctx, "perm_123")  // read a permission record
 ```
 
 ## Handle errors
@@ -5438,15 +5569,18 @@ if err != nil {
 A non-2xx response comes back as `*corsaircloud.CorsairError`:
 
 ```go
-raw, err := corsair.Tenant("acme").Call(ctx, "notion", "pages.searchPage", nil)
+raw, err := prod.Tenant("acme").Call(ctx, "notion", "pages.searchPage", nil)
 var cerr *corsaircloud.CorsairError
 if errors.As(err, &cerr) && cerr.Code == "not_connected" {
     // send the user through CreateConnectLink first
 }
 ```
 
-Its fields: `Code` (machine reason, branch on this), `Message`, `Reason`, and
-`ProviderStatus` (the upstream provider's status, when the error came from them).
+Its fields: `Code` (machine reason, branch on this), `Status` (HTTP status),
+`Message`, `Reason`, `ProviderStatus` (the upstream provider's status, when the
+error came from them), `Retryable` (whether the same request is safe to send
+again), `RequestID` (quote it when you report a problem), and `Body` for anything
+else the server sent.
 
 ---
 
@@ -5458,7 +5592,7 @@ Source: https://docs.corsair.dev/clients/swift.md
 
 `CorsairCloud` is a small Swift client for a hosted [Corsair Cloud](https://docs.corsair.dev/cloud/overview.md)
 project. It uses `URLSession` and `async`/`await`. Give it your API key, and
-every plugin your runtime has is callable over HTTP.
+every plugin on your project's instances is callable over HTTP.
 
 ## 1. Install
 
@@ -5483,12 +5617,26 @@ import CorsairCloud
 let corsair = CorsairCloud(apiKey: ProcessInfo.processInfo.environment["CORSAIR_CLOUD_KEY"]!)
 ```
 
-## 3. Make a call
+## 3. Pick an instance
 
-Pick a user (a "tenant"), then call any operation on any plugin your runtime has:
+A project has one or more instances, each with its own plugins, tenants and
+connected accounts. Name the instance you want to work in:
 
 ```swift
-let result = try await corsair.tenant("acme").call("notion", "pages.searchPage", args: ["query": "roadmap"])
+let prod = corsair.instance("prod")
+```
+
+There is no default instance, so adding a second one never reroutes existing
+code. The client fetches the project's instance list once and reuses it. A key
+it doesn't know triggers one fresh fetch, then throws `UnknownInstanceError`,
+which lists the instances that do exist.
+
+## 4. Make a call
+
+Pick a user (a "tenant"), then call any operation on any plugin the instance has:
+
+```swift
+let result = try await prod.tenant("acme").call("notion", "pages.searchPage", args: ["query": "roadmap"])
 ```
 
 `tenant("acme")` runs the call as your user "acme". By default `result` is a
@@ -5499,27 +5647,49 @@ it for you:
 struct Page: Decodable { let id: String }
 struct SearchResult: Decodable { let results: [Page] }
 
-let typed = try await corsair.tenant("acme")
+let typed = try await prod.tenant("acme")
     .call("notion", "pages.searchPage", as: SearchResult.self)
 ```
 
-## 4. Connect a user's account
+When a tenant has connected more than one account for a plugin, pick one per
+plugin with `accounts`:
+
+```swift
+let work = prod.tenant("acme", accounts: ["slack": "work"])
+_ = try await work.call("slack", "messages.post", args: ["channel": "#general", "text": "hi"])
+```
+
+## 5. Connect a user's account
 
 A tenant can only call Notion after they have connected their Notion account.
 Create a connect link and send the user to it:
 
 ```swift
-let link = try await corsair.manage.createConnectLink(plugin: "notion", tenantId: "acme")
+let link = try await prod.createConnectLink(plugin: "notion", tenantId: "acme")
 // open link.connectUrl
 ```
+
+`createConnectLink` also takes `oauthMode` (`"managed"` for Corsair's OAuth app,
+`"byo"` for your own) and `providerName`.
 
 After they authorize, check who is connected:
 
 ```swift
-let status = try await corsair.manage.connectionStatus(tenantId: "acme")
+let status = try await prod.connectionStatus(tenantId: "acme")
 // ["notion": "connected"]
+```
 
-try await corsair.manage.disconnect(plugin: "notion", tenantId: "acme")
+## Manage tenants and connections
+
+Tenants, connections and permissions belong to an instance, so these live on the
+instance too:
+
+```swift
+let tenant = try await prod.createTenant(id: "acme")         // add a tenant
+let tenants = try await prod.tenants()                       // list tenants
+try await prod.disconnect(plugin: "notion", tenantId: "acme") // revoke every account for the plugin
+try await prod.disconnect(plugin: "slack", tenantId: "acme", account: "work") // or only one
+let permission = try await prod.permission(id: "perm_123")   // read a permission record
 ```
 
 ## Handle errors
@@ -5528,7 +5698,7 @@ Any non-2xx response throws `CorsairError`:
 
 ```swift
 do {
-    _ = try await corsair.tenant("acme").call("notion", "pages.searchPage", args: [:])
+    _ = try await prod.tenant("acme").call("notion", "pages.searchPage", args: [:])
 } catch let error as CorsairError {
     if error.code == "not_connected" {
         // send the user through createConnectLink first
@@ -5537,7 +5707,10 @@ do {
 ```
 
 Its fields: `code` (machine reason, branch on this), `status` (HTTP status),
-`message`, and the upstream provider's status when the error came from them.
+`message`, `providerStatus` (the upstream provider's status, when the error came
+from them), `retryable` (whether the same request is safe to send again),
+`requestId` (quote it when you report a problem), and `body` for anything else
+the server sent.
 
 ---
 
@@ -8650,10 +8823,18 @@ model CorsairPermission {
 }
 ```
 
-Then run the migration:
+These steps are for Prisma 7. Pin the version when you install it, because Prisma 8 has different commands:
+
+```bash
+npm install --save-dev prisma@7
+npm install @prisma/client@7 @prisma/adapter-pg@7
+```
+
+Then run the migration and regenerate the client. Prisma 7 no longer does that as part of `migrate dev`:
 
 ```bash
 npx prisma migrate dev
+npx prisma generate
 ```
 
 ## Example: Slack
@@ -8815,9 +8996,11 @@ export const corsair = createCorsair({
 
 **Drizzle / Prisma**
 
-Define the six Corsair tables in your ORM schema (see migration tabs above), run your normal migrations, and pass the **underlying connection** to Corsair, not the ORM client:
+Define the five Corsair tables in your ORM schema (see migration tabs above), run your normal migrations, and pass the **underlying connection** to Corsair, not the ORM client:
 
 ```ts
+import { PrismaPg } from '@prisma/adapter-pg'; // Prisma only
+
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 export const corsair = createCorsair({ database: pool, ... });
@@ -8826,8 +9009,10 @@ export const corsair = createCorsair({ database: pool, ... });
 export const db = drizzle(pool);
 
 // Prisma — your app tables (same pool, not PrismaClient)
-export const prisma = new PrismaClient();
+export const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 ```
+
+Prisma 7 needs a driver adapter to connect. `PrismaPg` from `@prisma/adapter-pg` takes the pool you gave Corsair, so both run on the same connections, and `prisma.$disconnect()` leaves the pool open. Both need the same copy of `pg`: use 8.16.3 or newer and check with `npm ls pg`. With two copies the adapter doesn't recognize your pool and queries can fail.
 
 Corsair also accepts **postgres.js** and a typed **Kysely** instance if you want to share a single query builder.
 
@@ -11737,11 +11922,12 @@ Every plugin shares the same endpoint. You never write routing logic.
 
 `processWebhook` returns `plugin` and `action` for the webhook that matched (`plugin` is `null` when none did), and a `response` to send back:
 
-| `response`                                       | Meaning                                                                      | Answer with                                                          |
-| ------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `{ success: true, ... }`                         | Handled. Some providers expect fields back, like Slack's `challenge`.        | 200                                                                  |
-| `{ success: false, error }` with no `statusCode` | The plugin refused the delivery: a failed signature check or a wrong secret. | 400, so the sender doesn't redeliver a forged or misdirected request |
-| `{ success: false, error, statusCode: 500 }`     | Your hook or the plugin's handler threw, or the tenant lookup failed.        | 500, so the sender retries it                                        |
+| `response`                                                                                        | Meaning                                                                      | Answer with                                                                 |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `{ success: true, ... }`                                                                          | Handled. Some providers expect fields back, like Slack's `challenge`.        | 200                                                                         |
+| `{ success: true, validationToken }`, with `result.returnToSender` holding only `validationToken` | A verification handshake (Microsoft Graph, Instagram, PassSlot).             | 200 with `result.returnToSender.validationToken` alone as a plain-text body |
+| `{ success: false, error }` with no `statusCode`                                                  | The plugin refused the delivery: a failed signature check or a wrong secret. | 400, so the sender doesn't redeliver a forged or misdirected request        |
+| `{ success: false, error, statusCode: 500 }`                                                      | Your hook or the plugin's handler threw, or the tenant lookup failed.        | 500, so the sender retries it                                               |
 
 Set `responseHeaders` on the HTTP response too: a few providers (Asana's `X-Hook-Secret` handshake) need them.
 
@@ -12749,6 +12935,26 @@ The handlers above cover errors from a *connected* integration. When a tenant ha
 - `ReconnectRequiredError`: Hub reports that a stored connection went stale. Same fix: reconnect.
 
 In a React app, [Corsair Connect](https://docs.corsair.dev/adapters/react.md#corsair-connect) turns both into a connect dialog automatically — you don't catch them by hand — and resumes the call when you wrap it in `call`. Anywhere else, read `error.connectUrl` and route the user there.
+
+### Background jobs
+
+A background job or sync has no one to show a connect link to. Pass `connectLinks: false` to `withTenant` and Corsair mints no link for that scope:
+
+```ts
+import { AuthMissingError } from "corsair";
+
+try {
+    await corsair.withTenant("acme", { connectLinks: false }).github.api.issues.list({ owner: "acme", repo: "app" });
+} catch (error) {
+    if (error instanceof AuthMissingError) {
+        // error.connectUrl is null; error.tenantId is "acme"
+    }
+}
+```
+
+The call still throws `AuthMissingError`, with `connectUrl` set to `null`. On Hub, this also keeps the job from using up your environment's hourly connect-link allowance. The default is `true`.
+
+`connectLinks` applies to local clients only. A `corsairCloud()` client throws if you pass `connectLinks: false`, because the cloud instance decides whether to mint a link from the caller's role.
 
 ---
 

@@ -57,10 +57,10 @@ function postListing(children: unknown[]): RedditListingRaw {
 	} as unknown as RedditListingRaw;
 }
 
-// Empty ctx cast is intentional: getComments only touches ctx.db?.posts,
-// and these cases omit it, so persistence is skipped via the optional
-// chaining guard in savePostsToDb (endpoints/utils.ts).
-const ctx = {} as never;
+// Minimal ctx cast is intentional: getComments reads ctx.options.authType
+// and ctx.db?.posts, and these cases omit db, so persistence is skipped via
+// the optional chaining guard in savePostsToDb (endpoints/utils.ts).
+const ctx = { options: {} } as never;
 
 describe('posts.getComments', () => {
 	beforeEach(() => {

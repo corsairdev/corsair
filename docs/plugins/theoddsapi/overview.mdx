@@ -1,0 +1,162 @@
+---
+title: "The Odds API plugin"
+sidebarTitle: "Overview"
+description: "Sports betting odds from The Odds API: live and upcoming games with each bookmaker's moneyline, spread, totals, outright and player-prop prices across US, UK, EU and AU books, live and recent scores, events, markets, teams and players, and historical odds snapshots since 2020 (12 read-only operations)."
+---
+
+Use **The Odds API** through Corsair: one client, typed API calls, local DB sync.
+
+Get a key at https://the-odds-api.com (the free Starter plan has 500
+credits a month; the key arrives by email).
+
+- **Credits**: `sports.list` and `events.list` are free. Odds cost 1
+credit per market per region (`markets: "h2h,spreads"` with `regions:
+"us,uk"` costs 4), scores cost 1 (2 with `daysFrom`), markets and
+participants cost 1, and an empty answer costs nothing. Historical odds
+cost 10 per market per region and need a paid plan; a free key gets a
+401 `HISTORICAL_UNAVAILABLE_ON_FREE_USAGE_PLAN`. Each description gives
+the cost.
+- **Sports and events**: take `sport` keys from `sports.list`
+(`basketball_nba`, `soccer_epl`; `upcoming` means the next games in any
+sport) and event ids from `events.list`.
+- **Bookmakers**: pass `regions` (`us`, `us2`, `uk`, `eu`, `au`...) or
+`bookmakers` (`draftkings,fanduel`); one of them is required for odds.
+- `events.odds` takes any market key (player props, alternate lines,
+periods); `odds.get` takes the featured ones (`h2h`, `spreads`, `totals`,
+`outrights`).
+- Errors carry The Odds API's reason, for example `The Odds API 401:
+Usage quota has been reached. OUT_OF_USAGE_CREDITS`.
+- Every operation only reads (`read`). With a database, sports and events
+(teams and start times, never prices) are kept locally.
+
+**What you get:**
+
+- 12 typed API operations
+- 2 synced entities (`events`, `sports`) for fast `.search()` / `.list()`
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/theoddsapi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/theoddsapi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/theoddsapi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/theoddsapi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { theoddsapi } from '@corsair-dev/theoddsapi';
+
+export const corsair = createCorsair({
+	plugins: [
+		theoddsapi(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the The Odds API API key before the first call: `pnpm corsair setup --plugin=theoddsapi --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+theoddsapi()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'theoddsapi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**NBA moneylines and spreads from US books**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.theoddsapi.api.odds.get({
+	sport: 'basketball_nba',
+	regions: 'us',
+	markets: 'h2h,spreads',
+	oddsFormat: 'american',
+});
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/theoddsapi/api) reference._
+
+
+See the full list on the [API](/plugins/theoddsapi/api) page.
+
+## Query synced data
+
+Synced entities support `tenant.theoddsapi.db.<entity>.search()` and `.list()`: `events`, `sports`.
+
+See [Database](/plugins/theoddsapi/database) for filters and operators.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/theoddsapi/api">
+    Every `theoddsapi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Database" href="/plugins/theoddsapi/database">
+    Synced entities, search filters, and operators.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

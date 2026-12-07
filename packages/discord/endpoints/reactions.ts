@@ -1,14 +1,13 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeDiscordRequest } from '../client';
+import { discordPath, makeDiscordRequest } from '../client';
 import type { DiscordEndpoints } from '../index';
 import type { DiscordEndpointOutputs } from './types';
 
 export const add: DiscordEndpoints['reactionsAdd'] = async (ctx, input) => {
 	const { channel_id, message_id, emoji } = input;
-	const encodedEmoji = encodeURIComponent(emoji);
 
 	await makeDiscordRequest<void>(
-		`channels/${channel_id}/messages/${message_id}/reactions/${encodedEmoji}/@me`,
+		discordPath`channels/${channel_id}/messages/${message_id}/reactions/${emoji}/@me`,
 		ctx.key,
 		{ method: 'PUT' },
 	);
@@ -27,10 +26,9 @@ export const remove: DiscordEndpoints['reactionsRemove'] = async (
 	input,
 ) => {
 	const { channel_id, message_id, emoji } = input;
-	const encodedEmoji = encodeURIComponent(emoji);
 
 	await makeDiscordRequest<void>(
-		`channels/${channel_id}/messages/${message_id}/reactions/${encodedEmoji}/@me`,
+		discordPath`channels/${channel_id}/messages/${message_id}/reactions/${emoji}/@me`,
 		ctx.key,
 		{ method: 'DELETE' },
 	);
@@ -46,12 +44,11 @@ export const remove: DiscordEndpoints['reactionsRemove'] = async (
 
 export const list: DiscordEndpoints['reactionsList'] = async (ctx, input) => {
 	const { channel_id, message_id, emoji, ...query } = input;
-	const encodedEmoji = encodeURIComponent(emoji);
 
 	const result = await makeDiscordRequest<
 		DiscordEndpointOutputs['reactionsList']
 	>(
-		`channels/${channel_id}/messages/${message_id}/reactions/${encodedEmoji}`,
+		discordPath`channels/${channel_id}/messages/${message_id}/reactions/${emoji}`,
 		ctx.key,
 		{ query },
 	);

@@ -1,0 +1,621 @@
+{
+  "id": "ipinfo",
+  "displayName": "IPinfo",
+  "description": "Look up IPv4 and IPv6 geolocation, ASN details, batch IP enrichment, hosted domains, company CIDR ranges, residential proxy signals, and token quota through IPinfo.",
+  "npmPackageName": "@corsair-dev/ipinfo",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "ipinfo.api.account.getQuota",
+      "shortPath": "account.getQuota",
+      "description": "Check daily and monthly API request counts, quota limits, remaining requests, and enabled plan features for the configured token",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ day?: number | null, month?: number | null, limit?: number | null, remaining?: number | null }"
+          },
+          {
+            "key": "features",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ipinfo.api.asn.get",
+      "shortPath": "asn.get",
+      "description": "Retrieve Autonomous System details including organization, RIR registry, IPv4 and IPv6 prefixes, peers, upstreams, and downstreams",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asn",
+            "optional": false,
+            "type": "number | string",
+            "description": "Autonomous System Number, with or without the AS prefix (for example, \"AS15169\" or 15169)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "asn",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "allocated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registry",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "num_ips",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "route",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prefixes",
+            "optional": true,
+            "type": "{ netblock: string, id?: string | null, name?: string | null, country?: string | null, size?: string | null, status?: string | null, domain?: string | null, rpki_status?: string | null }[] | null"
+          },
+          {
+            "key": "prefixes6",
+            "optional": true,
+            "type": "{ netblock: string, id?: string | null, name?: string | null, country?: string | null, size?: string | null, status?: string | null, domain?: string | null, rpki_status?: string | null }[] | null"
+          },
+          {
+            "key": "peers",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "upstreams",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "downstreams",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ipinfo.api.domains.getRanges",
+      "shortPath": "domains.getRanges",
+      "description": "List all IPv4 and IPv6 CIDR ranges assigned to or operated by a company domain",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Company domain name whose assigned IP CIDR ranges should be listed (for example, \"nytimes.com\")."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "redirects_to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "num_ranges",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ranges",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ipinfo.api.domains.listHosted",
+      "shortPath": "domains.listHosted",
+      "description": "List domain names hosted on an IP address (reverse IP lookup) with zero-based pagination",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string",
+            "description": "IPv4 or IPv6 address whose hosted domains should be listed."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based page index. Defaults to 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of domains per page (1 to 1000). Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "domains",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "next_page",
+            "optional": false,
+            "type": "number | null",
+            "description": "Next 0-based page index when more hosted domains can be retrieved, or null on the last page. IPinfo returns at most 1,000 domains per IP, so `total` can be larger than what paging reaches."
+          }
+        ]
+      }
+    },
+    {
+      "path": "ipinfo.api.ip.batch",
+      "shortPath": "ip.batch",
+      "description": "Enrich between 1 and 1,000 IP addresses or IPinfo URL patterns in a single batch request across lookup, lite, or legacy tiers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queries",
+            "optional": false,
+            "type": "string[]",
+            "description": "Between 1 and 1,000 IP addresses or IPinfo URL patterns (for example, \"8.8.8.8\", \"lite/1.1.1.1/country\", \"AS15169\")."
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "lookup | lite | legacy",
+            "description": "Batch endpoint tier. Defaults to \"lookup\" (api.ipinfo.io/batch, paid Core/Plus/Max). Use \"lite\" for free-tier tokens (api.ipinfo.io/batch/lite) or \"legacy\" for ipinfo.io/batch."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "Record<string, any>",
+            "description": "Map from each submitted query string to its lookup result."
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number",
+            "description": "Number of entries returned in `results`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "ipinfo.api.ip.getResidentialProxy",
+      "shortPath": "ip.getResidentialProxy",
+      "description": "Check whether an IP address is part of a residential, mobile, or datacenter proxy pool with service name and 7-day activity percentage",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string",
+            "description": "IPv4 or IPv6 address to check for residential proxy activity."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "percent_days_seen",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "service",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ipinfo.api.ip.lookup",
+      "shortPath": "ip.lookup",
+      "description": "Look up geolocation, hostname, ASN, and plan-enabled metadata for an IPv4/IPv6 address or the caller IP on ipinfo.io",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string",
+            "description": "IPv4 or IPv6 address to look up. Omit to look up the caller's own IP address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bogon",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "anycast",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "loc",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "org",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "postal",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "asn",
+            "optional": true,
+            "type": "{ asn?: string | null, name?: string | null, domain?: string | null, route?: string | null, type?: string | null } | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ name?: string | null, domain?: string | null, type?: string | null } | null"
+          },
+          {
+            "key": "carrier",
+            "optional": true,
+            "type": "{ name?: string | null, mcc?: string | null, mnc?: string | null } | null"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "{ vpn?: boolean | null, proxy?: boolean | null, tor?: boolean | null, relay?: boolean | null, hosting?: boolean | null, service?: string | null, confidence?: number | null, coverage?: number | null, census?: boolean | null, census_ports?: string | null, device_activity?: boolean | null, inferred?: boolean | null, vpn_config?: boolean | null, whois?: boolean | null, first_seen?: string | null, last_seen?: string | null } | null"
+          },
+          {
+            "key": "abuse",
+            "optional": true,
+            "type": "{ address?: string | null, country?: string | null, email?: string | null, name?: string | null, network?: string | null, phone?: string | null } | null"
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "{ ip?: string | null, page?: number | null, total?: number | null, domains?: string[] | null } | null"
+          },
+          {
+            "key": "resproxy",
+            "optional": true,
+            "type": "{ ip?: string | null, last_seen?: string | null, percent_days_seen?: number | null, service?: string | null } | null"
+          },
+          {
+            "key": "is_anycast",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_mobile",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_anonymous",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_satellite",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_hosting",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ipinfo.api.ip.lookupCore",
+      "shortPath": "ip.lookupCore",
+      "description": "Look up enriched geolocation, ASN, mobile carrier, anonymity, and place data on api.ipinfo.io (Core, Plus, or Max plans)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string",
+            "description": "IPv4 or IPv6 address to look up on IPinfo Core, Plus, or Max. Omit to look up the caller's own IP."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bogon",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "geo",
+            "optional": true,
+            "type": "{ city?: string | null, region?: string | null, region_code?: string | null, country?: string | null, country_code?: string | null, continent?: string | null, continent_code?: string | null, latitude?: number | null, longitude?: number | null, timezone?: string | null, postal_code?: string | null, dma_code?: string | null, geoname_id?: string | number | null, radius?: number | null, last_changed?: string | null } | null"
+          },
+          {
+            "key": "as",
+            "optional": true,
+            "type": "{ asn?: string | null, name?: string | null, domain?: string | null, type?: string | null, last_changed?: string | null } | null"
+          },
+          {
+            "key": "mobile",
+            "optional": true,
+            "type": "{ name?: string | null, mcc?: string | null, mnc?: string | null } | null"
+          },
+          {
+            "key": "anonymous",
+            "optional": true,
+            "type": "{ name?: string | null, last_seen?: string | null, percent_days_seen?: number | null, is_proxy?: boolean | null, is_relay?: boolean | null, is_tor?: boolean | null, is_vpn?: boolean | null, is_res_proxy?: boolean | null } | null"
+          },
+          {
+            "key": "place",
+            "optional": true,
+            "type": "{ name?: string | null, category?: string | null, ssid?: string | null, latitude?: number | null, longitude?: number | null } | null"
+          },
+          {
+            "key": "is_place",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_anonymous",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_anycast",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_hosting",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_mobile",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_satellite",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ipinfo.api.ip.lookupLite",
+      "shortPath": "ip.lookupLite",
+      "description": "Look up country, continent, and ASN data for an IP address or the caller IP using the free unlimited IPinfo Lite API",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string",
+            "description": "IPv4 or IPv6 address to look up on IPinfo Lite. Omit to look up the caller's own IP."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bogon",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "asn",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "as_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "as_domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "continent_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "continent",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
