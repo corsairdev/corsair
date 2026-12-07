@@ -3,7 +3,7 @@ title: Corsair MCP
 description: One address, https://mcp.corsair.dev/mcp, that lets Claude, ChatGPT, Cursor and other agents use the apps you've connected to Corsair.
 ---
 
-Corsair MCP lets an AI agent use the apps you've connected to Corsair. It can read your inbox, post in Slack, open a GitHub issue, search data Corsair has synced, hand a file to one of your apps, or set up an automation that runs when something happens in one of your apps.
+Corsair MCP lets an AI agent use the apps you've connected to Corsair. It can read your inbox, post in Slack, open a GitHub issue, search data Corsair has synced, hand a file to one of your apps, remember what you tell it so your other agents know it too, or set up an automation that runs when something happens in one of your apps.
 
 Every client uses the same address:
 
@@ -48,13 +48,13 @@ One connection uses one link. To switch links, remove Corsair from the client, a
     On a Team or Enterprise plan, an owner adds connectors under Organization settings.
   </Tab>
   <Tab title="ChatGPT">
-    1. In ChatGPT, add a custom MCP server and paste `https://mcp.corsair.dev/mcp`.
-    2. Choose OAuth, then sign in to Corsair.
+    1. Open [Corsair in ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde) and install it.
+    2. Connect it, then sign in to Corsair and pick a link.
 
-    On personal plans, ChatGPT currently uses only the read tools from a custom server, so Corsair can look things up but not make changes. Write tools such as `run_script` need a Business or Enterprise/Edu workspace, where an admin adds the server or gives you permission to. OpenAI's [guide to custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) has the current rules.
+    You can also add `https://mcp.corsair.dev/mcp` as a custom MCP server with OAuth. On personal plans ChatGPT uses only the read tools from a custom server, so Corsair could look things up but not connect apps or make changes; the plugin has no such limit. On a Business or Enterprise/Edu workspace an admin adds the server or gives you permission to. OpenAI's [guide to custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) has the current rules.
   </Tab>
-  <Tab title="Cursor">
-    [Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=corsair&config=eyJ1cmwiOiJodHRwczovL21jcC5jb3JzYWlyLmRldi9tY3AifQ==), or add this to `~/.cursor/mcp.json`:
+  <Tab title="Cursor / Grok Build">
+    [Add to Cursor / Grok Build](cursor://anysphere.cursor-deeplink/mcp/install?name=corsair&config=eyJ1cmwiOiJodHRwczovL21jcC5jb3JzYWlyLmRldi9tY3AifQ==), or add this to `~/.cursor/mcp.json`:
 
     ```json
     {
@@ -64,7 +64,15 @@ One connection uses one link. To switch links, remove Corsair from the client, a
     }
     ```
 
-    Cursor opens Corsair to sign in the first time it connects.
+    It opens Corsair to sign in the first time it connects.
+
+    Cursor is now Grok Build. The app's install link and `~/.cursor/mcp.json` are unchanged. In its terminal, run:
+
+    ```bash
+    grok mcp add --transport http corsair https://mcp.corsair.dev/mcp
+    ```
+
+    Then run `/mcps` in Grok Build, pick corsair and press `i` to sign in.
   </Tab>
   <Tab title="VS Code">
     Add this to `.vscode/mcp.json`, or run **MCP: Add Server → HTTP** and paste the address:
@@ -81,10 +89,10 @@ One connection uses one link. To switch links, remove Corsair from the client, a
   </Tab>
   <Tab title="Claude Code">
     ```bash
-    claude mcp add --transport http corsair https://mcp.corsair.dev/mcp
+    claude mcp add --scope user --transport http corsair https://mcp.corsair.dev/mcp && claude mcp login corsair
     ```
 
-    Then run `/mcp` in Claude Code to sign in. Add `--scope user` to have it in every project.
+    Sign in when your browser opens, then start Claude Code. On an older version without `claude mcp login`, run `/mcp` inside Claude Code and pick corsair.
   </Tab>
   <Tab title="Codex">
     ```bash
@@ -93,12 +101,31 @@ One connection uses one link. To switch links, remove Corsair from the client, a
 
     Codex usually opens Corsair to sign in as soon as you add it. If it says the server may or may not require login instead, or you need to sign in again later, run `codex mcp login corsair`.
   </Tab>
+  <Tab title="Antigravity">
+    ```bash
+    agy mcp add corsair https://mcp.corsair.dev/mcp
+    ```
+
+    Then run `/mcp` in Antigravity CLI, pick corsair and **Authenticate**. Sign in when your browser opens, and paste the code the last page shows back into the CLI.
+
+    The Antigravity app and IDE read the same file this writes, `~/.gemini/config/mcp_config.json`. Without the CLI, add it there yourself:
+
+    ```json
+    {
+      "mcpServers": {
+        "corsair": { "serverUrl": "https://mcp.corsair.dev/mcp" }
+      }
+    }
+    ```
+
+    In the app or IDE, open Settings → Customizations and click **Refresh** under Installed MCP Servers. Select **Authenticate** next to corsair, sign in when your browser opens, then paste the code its last page shows and click **Submit**.
+  </Tab>
   <Tab title="Gemini CLI">
     ```bash
     gemini mcp add --transport http corsair https://mcp.corsair.dev/mcp
     ```
 
-    Then run `/mcp auth corsair` to sign in.
+    Then run `/mcp auth corsair` to sign in. Gemini CLI still works with a Gemini Code Assist license or an API key. Google ended it for free, Pro and Ultra accounts, which use Antigravity.
   </Tab>
   <Tab title="Zed">
     Add this to your Zed settings. Zed signs you in when it first connects.
@@ -127,25 +154,32 @@ Some clients can't sign in to an MCP server, such as GitHub Copilot's coding age
 | `get_connect_link` | Returns the sign-in link for an app, adding the app first if it isn't here. Apps that run on Corsair's own account come back ready, with no link. Shows a [connect card](#cards) where the chat supports it | Write |
 | `list_operations` | Shows what connected apps can do, with each action's risk and price. Searched by what you want to do, it returns the matching actions with the arguments they require | Read |
 | `get_schema` | Shows the full arguments and return shape of one or more actions | Read |
-| `search` | Answers a question about your data, usually in one call: Corsair's own PM, CRM, routines and files, and the email, chat, issues, docs and calendars of your connected apps. When an app's synced copy is behind, it reads that app live. When nothing matches, it says so instead of offering the closest records as an answer. It also opens results in full | Read |
+| `search` | Answers a question about your data, usually in one call: your Corsair files, and the email, chat, issues, docs and calendars of your connected apps. When an app's synced copy is behind, it reads that app live. When nothing matches, it says so instead of offering the closest records as an answer. It also opens results in full | Read |
 | `read_data` | Reads your apps live with a short script, for what `search` doesn't have or what must be current. It stops before any action that would change something | Read |
 | `run_script` | Makes changes in your apps with a short script: send, create, update or delete | Sensitive write |
+| `repo` | Runs one shell command in [your repo](#your-repo): reads, edits, and `corsair commit` to save the change to GitHub. Only on links whose project has a repo connected | Write |
+| `file_access` | Asks you whether agents may open a file an app returned, when you haven't allowed it yet: **Always allow**, **Allow once** or **Don't allow**. Shows a [file card](#cards) where the chat supports it | Read |
 | `get_job` | Waits for a [long job](#long-jobs) a script started, such as a crawl or a document parse, and returns its result. Shows a [job card](#cards) where the chat supports it | Read |
-| `upload_file` | Adds a file to your [Files](#files) so your apps can use it: a file you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. It only adds files and never replaces one. Shows an [upload card](#cards) where the chat supports it | Write |
 | `view_routines` | Lists the routines on this link and their recent runs, or shows one run step by step with its error | Read |
-| `update_routine` | Creates, changes, pauses or removes a routine, an automation that runs on an app event or a schedule. Describe it in plain words and Corsair writes and tests it | Sensitive write |
-| `use_skill` | Loads one of your saved [skills](#skills) by name: its `SKILL.md`, then any file that comes with it | Read |
-| `find_skill` | Searches the public [skills.sh](https://skills.sh) directory for skills you haven't saved yet. Shows a [skills card](#cards) where the chat supports it | Read |
-| `save_skill` | Saves a skill for every agent on your link, from text, a GitHub URL or a skills.sh id. For a folder on your computer, such as `~/.claude/skills`, it gives you one command that uploads it | Write |
+| `update_routine` | Creates, changes, pauses or removes a routine, an automation that runs on an app event or a schedule. A new one needs [a repo](#your-repo) connected. Shows a [routine card](#cards) where the chat supports it | Sensitive write |
+| `upload_file` | Adds a file to your [Files](#files) so your apps can use it: a file you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. It only adds files and never replaces one. Shows an [upload card](#cards) where the chat supports it | Write |
+| `memory_search` | Finds what you've asked agents to remember: [memories](#memories) and your `me.md` | Read |
+| `memory_create` | Saves a memory: a fact, preference or correction you state, or an outcome the agent settled from your data | Write |
+| `memory_update` | Replaces a memory's text when you change or correct it | Write |
+| `memory_delete` | Deletes a memory you say is no longer true | Write |
+| `my_items` | Lists your open [to-dos](#to-dos), each with the records it links and any agent already working on it | Read |
+| `create_item` | Adds a to-do, linked to the records it's about | Write |
+| `claim_item` | Marks a to-do as taken by this agent, so no other agent picks it up | Write |
+| `report_result` | Says how a claimed to-do went: done, blocked or needs input, with a pull request link and a short note | Write |
 | `submit_feedback` | Sends the Corsair team a short note about Corsair itself. The agent sends one on its own when Corsair lacks an app or action you asked for, or when a reply says the fault is on Corsair's side, and tells you it did. For a wrong or confusing answer it asks you first. A note never includes your app data | Write |
 
-Read tools never change anything in your apps. A read can still use [credits](#corsair-credits): `read_data` on an app that runs on Corsair's account is billed like any other call there. Write tools change only your Corsair setup and files, which you can undo, or send Corsair a note. Sensitive writes act in your apps, or set up a routine that will act later without asking, so a client should ask you before every call.
+Read tools never change anything in your apps. A read can still use [credits](#corsair-credits): `read_data` on an app that runs on Corsair's account is billed like any other call there. Write tools change only what Corsair keeps for you, such as your setup, files, memories, to-dos and repo, or send Corsair a note. Sensitive writes act in your apps, or set up a routine that will act later without asking, so a client should ask you before every call.
 
 Scripts run in a sandbox that can only call your connected apps' actions. They have no network, filesystem or other system access, and the agent never sees your app credentials.
 
-Not every link shows every tool. A link that isn't allowed to add apps has no `get_connect_link`, and a link that can't change routines has no `update_routine`. The skill tools come on the links you make at [hub.corsair.dev/me](https://hub.corsair.dev/me), and a link in Read mode has no `save_skill`.
+Not every link shows every tool. A link that isn't allowed to add apps has no `get_connect_link`, and a link that can't change routines has no `update_routine`. `repo` comes only on a link whose project has [a repo](#your-repo) connected. A link in Read mode has no `run_script`, `repo`, `update_routine`, `upload_file` or memory tools.
 
-`list_integrations`, `list_operations`, `get_schema`, `search`, `read_data`, `get_job`, `view_routines`, `use_skill` and `find_skill` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
+`list_integrations`, `list_operations`, `get_schema`, `search`, `read_data`, `file_access`, `get_job`, `view_routines`, `memory_search` and `my_items` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
 
 ## Long jobs
 
@@ -167,19 +201,17 @@ How a file gets in depends on where you're chatting:
 
 `upload_file` only adds files, and sending the same file twice keeps one copy. A file is private to the link that added it until you share it with your workspace. In a script, the agent can read text files and the text of PDFs, change part of a text file, and save an app's output, such as a filled-in PDF, as a new file or a new version of one. Search finds files by name, and by what they say when they have text.
 
-See, share and delete your files on your link's **Files** page: open the link at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+An app can return a file, such as an attachment or an export. Until you say agents may open files, the reply holds it back and gives only its name, type and size. The agent then asks you, with a [file card](#cards) or in words: **Always allow**, **Allow once** or **Don't allow**. You can change the answer any time: open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar and set **Agents open files**.
 
 ## Corsair's own apps
 
-Besides the apps you connect, the agent can use apps that Corsair runs itself. They need no other account.
+Besides the apps you connect, Corsair keeps a few things for you itself. They need no other account.
 
-- **PM**: issues and projects, with a status, priority, assignee, labels and a due date.
-- **CRM**: people, companies and deals, with notes and tasks.
-- **pg**: your own Postgres databases, queried by name. See [Postgres databases](#postgres-databases).
 - **Files**: files your apps can use. See [Files](#files).
-- **Mate**: the chat assistant in Corsair. The agent can find and read your Mate chats, including ones in Shared.
-
-Each one has a page on your link at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+- **Memories**: what you've asked agents to remember. See [Memories](#memories).
+- **To-dos**: what needs doing, which your agents can list and work on. See [To-dos](#to-dos).
+- **pg**: your own Postgres databases, queried by name. See [Postgres databases](#postgres-databases).
+- **Your repo**: a GitHub repo of yours where agents keep notes, skills and automations as markdown. See [Your repo](#your-repo).
 
 ### Postgres databases
 
@@ -190,27 +222,39 @@ pg lets the agent run SQL on your own Postgres databases without ever seeing the
 - **Access.** The owner chooses which teammates can read or write each database on the link's **pg** page, and its **Audit** tab lists every query.
 - **Limits.** Per database: 10 queries per 10 seconds and 60 per minute for each person, and 120 per minute for everyone together.
 
-## Skills
+## Memories
 
-A skill is a set of instructions an agent loads when a task calls for it: a `SKILL.md`, sometimes with files it refers to. Save a skill to Corsair once and every agent on the same link can use it, in whichever client it runs. Corsair keeps your skills in your own Corsair instance.
+Tell an agent something worth keeping, such as how you like meetings run or who someone is, and it saves a memory in Corsair with `memory_create`. Every agent you connect checks your memories with `memory_search` before it answers something personal, so you only say it once, in whichever client you use.
 
-- **Use one.** Each agent sees the list of your skills when it connects, and loads one with `use_skill` when a task matches it. Clients that show MCP prompts also list each skill as a prompt.
-- **Find one.** Ask the agent for a skill, such as "find me a skill for writing PR descriptions". It searches skills.sh with `find_skill`, and you pick the one to add.
-- **Save one.** Ask the agent to save a skill you wrote together in the chat, or one from GitHub or skills.sh. Saving your own skill again under the same name adds a new version.
-- **Upload your own.** To add the skills you keep on your computer, such as `~/.claude/skills`, ask the agent to upload the folder. It gives you one command to run in your terminal, and an agent with a shell, such as Claude Code, can run it for you. The files go straight to Corsair without passing through the chat. The command works for 10 minutes.
+- **Outcomes.** When an agent settles something from your data, such as a decision or an approval, it saves that too, citing the messages it found it in, and tells you where it saved it. It doesn't save something still in review or waiting on someone.
+- **me.md.** Your `me.md` holds what every agent should know about you. Agents read it with your memories.
+- **Changing them.** Ask an agent to correct a memory or forget one. It uses `memory_update` or `memory_delete`.
 
-Corsair keeps only text files and removes any keys or tokens it finds when it saves a skill. A library holds up to 100 skills, and one skill up to 200 files and 8 MB.
+With [a repo](#your-repo) connected, each memory is a markdown file in it. Without one, Corsair keeps them in your Files.
 
-See, switch off or roll back your skills at [hub.corsair.dev/me/skills](https://hub.corsair.dev/me/skills).
+## To-dos
+
+An agent lists your to-dos with `my_items`, and adds one with `create_item` when you say "remind me to" or "add a to-do". With [a repo](#your-repo) connected, each to-do is a markdown file in an `inbox/` folder of the repo.
+
+To work on one, an agent takes it with `claim_item`, so no other agent picks it up. When it's done, blocked or needs your input, the agent says so with `report_result`, with a link to its pull request and a short note.
+
+## Your repo
+
+Connect a GitHub repo of yours and Corsair keeps your notes, documents, skills, memories and automations in it as markdown files. You can read and change them like any other repo, and so can your agents. To connect one, open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar, then **Connect GitHub**. You make a private repo if you need one, let Corsair see it, then pick it.
+
+- **How agents work in it.** `repo` runs one shell command per call, with the usual text tools (`ls`, `cat`, `grep`, `sed` and so on) but no network and no running code. Changes stay in the conversation until the agent runs `corsair commit`, which checks every change made in the conversation and commits them together to GitHub as Corsair. The agent should check `corsair status` first, which lists what a commit would send, and commit only when every change in it is ready. A link in Strict mode can't commit, and one in Cautious mode can't commit a delete, because this tool has no way to ask you. The repo's `AGENTS.md` says how it's laid out.
+- **Skills.** A skill is a `SKILL.md`, sometimes with files it refers to. Your skills are in the repo's `skills/` folder, so every agent with the repo can use them. **Skills** in the top bar of your link lists Corsair's skills and searches [skills.sh](https://skills.sh), and adds the one you pick to the folder.
+- **Files.** A file you upload goes in the repo, in its own folder under `downloads/`. The text of a PDF, image or Office file follows in a `file.json` next to it about a minute later. A file an app returns goes to [Files](#files) instead.
 
 ## Cards
 
-In chats that show MCP Apps, such as Claude, four tools add a small card to the conversation:
+In chats that show MCP Apps, such as Claude, five tools add a small card to the conversation:
 
 - **Connect card** (`get_connect_link`): the app's logo, its name and one button. **Connect** opens the sign-in. The card shows when the sign-in has landed and offers **Continue** so the agent carries on. If the link runs out (after 10 minutes) it shows **New link** and gets a fresh one itself.
 - **Job card** (`get_job`): a job that is still running, which keeps checking until the job finishes, fails or is cancelled, then offers **Continue**.
-- **Skills card** (`find_skill`): the skills it found, each with an **Add** button that saves it to your library. It shows only on links that can save skills.
+- **Routine card** (`update_routine`): a routine the agent has drafted, with **Turn on** and **Not now**. Nothing is set up until you press **Turn on**.
 - **Upload card** (`upload_file`): a place to choose or drop files. It shows each file as it's saved, then offers **Continue**. When the agent is sending the file itself, the card says so and still lets you pick it if that doesn't work.
+- **File card** (`file_access`): a file an app returned that agents may not open yet, with **Always allow**, **Allow once** and **Don't allow**.
 
 Clients without cards get the same information as text, so nothing is lost.
 

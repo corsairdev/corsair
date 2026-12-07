@@ -83,6 +83,58 @@ export async function makeSlackRequest<T>(
 	return response;
 }
 
+/**
+ * A Web API call with form-encoded arguments, the encoding every Slack method
+ * takes (JSON bodies only work for write methods). Arrays and objects go as
+ * JSON strings, as Slack's own SDK sends them.
+ */
+export async function makeSlackFormRequest<T>(
+	method: string,
+	token: string,
+	fields: Record<string, unknown>,
+): Promise<T> {
+	const form = new URLSearchParams();
+	for (const [name, value] of Object.entries(fields)) {
+		if (value === undefined || value === null) continue;
+		form.append(
+			name,
+			typeof value === 'object' ? JSON.stringify(value) : String(value),
+		);
+	}
+	const config: OpenAPIConfig = {
+		BASE: SLACK_API_BASE,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TOKEN: token,
+	};
+	const response = await request<T>(
+		config,
+		{
+			method: 'POST',
+			url: method,
+			// A string body passes through as-is with the form media type.
+			body: form.toString(),
+			mediaType: 'application/x-www-form-urlencoded',
+		},
+		{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
+	);
+	if (
+		response &&
+		typeof response === 'object' &&
+		'ok' in response &&
+		!response.ok
+	) {
+		const error = (response as { error?: string }).error || 'Unknown error';
+		const needed = (response as { needed?: string }).needed;
+		throw new SlackAPIError(
+			needed ? `${error} (needs ${needed})` : error,
+			error,
+		);
+	}
+	return response;
+}
+
 export type SlackEventHandler<T extends SlackEventName> = (
 	event: SlackEventMap[T],
 ) => void | Promise<void>;

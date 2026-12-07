@@ -1,0 +1,135 @@
+---
+title: "Baseten plugin"
+sidebarTitle: "Overview"
+description: "Deploy and run models on Baseten: models, deployments, environments and promotions, autoscaling, replicas, chains, Model APIs inference, deployed model calls, secrets, API keys, teams, access control, training, Loops, sandboxes, volumes, Grid and Frontier Gateway (324 operations)."
+---
+
+Use **Baseten** through Corsair: one client, typed API calls.
+
+Create an API key in Baseten under **Settings &gt; API keys** and connect it. A workspace key reaches every team; a team key only its own team. Things to know before you write:
+
+- **Models and deployments.** `models.list` gives model IDs; `deployments.list` the deployments of one model. `deployments.production.*` and `deployments.development.*` act on a model's production or development deployment without its ID. Environments (`environments.*`) hold a deployment each; `environments.promote` rolls a deployment into one.
+- **What bills.** Activating, promoting, retrying or creating a deployment starts replicas that bill while they run, so those are `destructive`, like every delete and deactivation. `deployments.updateAutoscaling` with `min_replica` above 0 keeps replicas warm.
+- **Inference.** `inference.chatCompletions`, `inference.responses` and `inference.messages` call Model APIs on `inference.baseten.co` (OpenAI and Anthropic compatible) and are billed per token. `inference.predict`, `inference.asyncPredict`, `inference.runRemote` and the other deployed-model operations call your own model or chain at `model-<id>.api.baseten.co`; pick the production environment (default), another environment, the development deployment or one deployment by ID. The plugin returns one JSON reply: streaming is not supported.
+- **Secrets and keys.** `secrets.list` and `apiKeys.list` return names and metadata only. `apiKeys.create` returns the new key once.
+- **Paging.** List routes that page return a `cursor` or `next_cursor`; pass it back to get the next page.
+
+**What you get:**
+
+- 324 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/baseten better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/baseten better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/baseten better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/baseten better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { baseten } from '@corsair-dev/baseten';
+
+export const corsair = createCorsair({
+	plugins: [
+		baseten(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Baseten API key before the first call: `pnpm corsair setup --plugin=baseten --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+baseten()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'baseten',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List models**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.baseten.api.models.list({});
+```
+
+
+**Create or update a secret**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.baseten.api.secrets.upsert({ name: 'corsair_example_secret', value: 'example-value' });
+```
+
+
+See the full list on the [API](/plugins/baseten/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/baseten/api">
+    Every `baseten.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
