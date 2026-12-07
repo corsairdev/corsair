@@ -55,10 +55,11 @@ it('reports Google Cloud access denial for an unapproved project', async () => {
 
 it('sets the Pub/Sub topic using the Notifications host and field mask', async () => {
 	const body = {
+		name: 'accounts/123/notificationSetting',
 		pubsubTopic: 'projects/project-1/topics/business-events',
 		notificationTypes: ['NEW_REVIEW' as const],
 	};
-	const response = { name: 'accounts/123/notificationSetting', ...body };
+	const response = body;
 	const http = mockHttp().mockResolvedValueOnce(Response.json(response));
 	expect(
 		await execute('notificationSettings.update', ctx, {
