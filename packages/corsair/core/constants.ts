@@ -185,6 +185,7 @@ export const BaseProviders = [
 	'codereadr',
 	'cody',
 	'coinbase',
+	'coingecko',
 	'coinmarketcal',
 	'coinmarketcap',
 	'collegefootballdata',
@@ -1055,6 +1056,7 @@ export const ProviderDisplayNames = {
 	codereadr: 'CodeREADr',
 	cody: 'Cody',
 	coinbase: 'Coinbase',
+	coingecko: 'CoinGecko',
 	coinmarketcal: 'Coinmarketcal',
 	coinmarketcap: 'CoinMarketCap',
 	collegefootballdata: 'College Football Data',
@@ -1932,6 +1934,7 @@ export type AllProviders =
 	| 'codereadr'
 	| 'cody'
 	| 'coinbase'
+	| 'coingecko'
 	| 'coinmarketcal'
 	| 'coinmarketcap'
 	| 'collegefootballdata'
