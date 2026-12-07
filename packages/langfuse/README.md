@@ -45,7 +45,7 @@ pnpm add @corsair-dev/langfuse
 | `evaluators.versions.list` | `langfuse.api.evaluators.versions.list` | `read` | List an evaluator's version history in newest-first order. |
 | `experimentItems.list` | `langfuse.api.experimentItems.list` | `read` | List experiment items with cursor-based pagination. |
 | `experiments.list` | `langfuse.api.experiments.list` | `read` | List experiments with cursor-based pagination. |
-| `feedback.create` | `langfuse.api.feedback.create` | `write` | Submit explicit user-approved feedback about Langfuse skills, MCP tools, CLI, docs, or public API. |
+| `feedback.create` | `langfuse.api.feedback.create` | `destructive` | Submit explicit user-approved feedback about Langfuse skills, MCP tools, CLI, docs, or public API. |
 | `health.list` | `langfuse.api.health.list` | `read` | Check health of API and database. |
 | `integrations.blobStorage.delete` | `langfuse.api.integrations.blobStorage.delete` | `destructive` | Delete a blob storage integration by ID (requires organization-scoped API key). |
 | `integrations.blobStorage.get` | `langfuse.api.integrations.blobStorage.get` | `read` | Get the sync status of a blob storage integration by integration ID (requires organization-scoped API key). |
@@ -76,7 +76,7 @@ pnpm add @corsair-dev/langfuse
 | `organizations.models.list` | `langfuse.api.organizations.models.list` | `read` | List the model definitions of the organization. |
 | `organizations.models.replace` | `langfuse.api.organizations.models.replace` | `write` | Create the organization's model with this `modelName`, or fully replace it. |
 | `organizations.projects.list` | `langfuse.api.organizations.projects.list` | `read` | Get all projects for the organization associated with the API key (requires organization-scoped API key). |
-| `otel.traces.create` | `langfuse.api.otel.traces.create` | `write` | **OpenTelemetry Traces Ingestion Endpoint**. |
+| `otel.traces.create` | `langfuse.api.otel.traces.create` | `destructive` | **OpenTelemetry Traces Ingestion Endpoint**. |
 | `projects.apiKeys.create` | `langfuse.api.projects.apiKeys.create` | `write` | Create a new API key for a project (requires organization-scoped API key). |
 | `projects.apiKeys.delete` | `langfuse.api.projects.apiKeys.delete` | `destructive` | Delete an API key for a project (requires organization-scoped API key). |
 | `projects.apiKeys.list` | `langfuse.api.projects.apiKeys.list` | `read` | Get all API keys for a project (requires organization-scoped API key). |

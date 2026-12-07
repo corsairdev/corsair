@@ -515,7 +515,7 @@ export const langfuseEndpointMeta = {
 		description: 'List experiments with cursor-based pagination.',
 	},
 	'feedback.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Submit explicit user-approved feedback about Langfuse skills, MCP tools, CLI, docs, or public API.',
 	},
@@ -658,7 +658,7 @@ export const langfuseEndpointMeta = {
 			'Get all projects for the organization associated with the API key (requires organization-scoped API key).',
 	},
 	'otel.traces.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: '**OpenTelemetry Traces Ingestion Endpoint**.',
 	},
 	'projects.apiKeys.create': {

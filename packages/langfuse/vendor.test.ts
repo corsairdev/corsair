@@ -154,3 +154,40 @@ it('keeps a plugin option key on the default Cloud origin when the connected acc
 		expect.objectContaining({ method: 'GET' }),
 	);
 });
+
+it('recognizes empty 204 responses from both SCIM delete endpoints', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response(null, { status: 204 }));
+	await expect(
+		createLangfuseOperation('scim.groups.delete')(ctx, { groupId: 'group-42' }),
+	).resolves.toEqual({ success: true });
+	await expect(
+		createLangfuseOperation('scim.users.delete')(ctx, { userId: 'user-42' }),
+	).resolves.toEqual({ success: true });
+	expect(fetch).toHaveBeenNthCalledWith(
+		1,
+		'https://cloud.langfuse.com/api/public/scim/Groups/group-42',
+		expect.objectContaining({ method: 'DELETE' }),
+	);
+	expect(fetch).toHaveBeenNthCalledWith(
+		2,
+		'https://cloud.langfuse.com/api/public/scim/Users/user-42',
+		expect.objectContaining({ method: 'DELETE' }),
+	);
+});
+
+it('returns a daily trace-deletion 429 without retrying', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json(
+				{ message: 'Daily trace deletion quota reached' },
+				{ status: 429, headers: { 'Retry-After': '86400' } },
+			),
+		);
+	await expect(
+		createLangfuseOperation('traces.delete')(ctx, { traceId: 'trace-42' }),
+	).rejects.toMatchObject({ status: 429, retryAfter: 86_400_000 });
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

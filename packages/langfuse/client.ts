@@ -160,7 +160,7 @@ export async function makeLangfuseRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('langfuse', 'api_key');
 	}
-	const target = await resolveLangfuseTarget(ctx, options.host);
+	const target = await resolveLangfuseTarget(ctx, options.path);
 	const base = target.base;
 	const config = configFor(
 		base,
@@ -425,7 +425,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		let text = value.replace(
+			/\b[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b/g,
+			REDACTED,
+		);
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -621,7 +624,7 @@ export async function makeLangfuseHeaderRequest(
 	) {
 		throw new Error('Langfuse header calls send JSON bodies only');
 	}
-	const target = await resolveLangfuseTarget(ctx, options.host);
+	const target = await resolveLangfuseTarget(ctx, options.path);
 	const base = target.base;
 	const config = configFor(
 		base,

@@ -36,7 +36,7 @@ async function storedUrl(keys?: LangfuseStoredKeys) {
 
 export async function resolveLangfuseTarget(
 	ctx: { key: string; options: LangfuseAuthOptions; keys?: LangfuseStoredKeys },
-	_host?: string,
+	path?: string,
 ) {
 	const divider = ctx.key.indexOf(':');
 	if (divider < 1 || divider === ctx.key.length - 1) {
@@ -51,7 +51,12 @@ export async function resolveLangfuseTarget(
 		base: baseUrl(
 			ctx.options.instanceUrl ?? (await storedUrl(ctx.keys)) ?? cloudDefault,
 		),
-		headers: { Authorization: `Basic ${encoded}` },
+		headers: {
+			Authorization: `Basic ${encoded}`,
+			...(path === '/api/public/otel/v1/traces'
+				? { 'X-Langfuse-Ingestion-Version': '4' }
+				: {}),
+		},
 		query: {},
 		secrets: [
 			ctx.key,

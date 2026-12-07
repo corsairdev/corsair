@@ -633,8 +633,7 @@ export type LangfuseOtelAttributeInput = {
 export type LangfuseOtelAttributeValueInput = {
 	/** String value */
 	stringValue?: string | null;
-	/** Integer value */
-	intValue?: number | null;
+	intValue?: number | null | string;
 	/** Double value */
 	doubleValue?: number | null;
 	/** Boolean value */
@@ -3508,7 +3507,11 @@ export type LangfuseOperationOutputs = {
 	'prompts.list': LangfusePromptMetaListV3Response;
 	'prompts.versions.update': LangfusePrompt;
 	'scim.groups.create': LangfuseScimGroup;
-	'scim.groups.delete': LangfuseEmptyResponse;
+	'scim.groups.delete':
+		| LangfuseEmptyResponse
+		| {
+				/** Langfuse accepted the call; it answered with no body. */ success: true;
+		  };
 	'scim.groups.get': LangfuseScimGroup;
 	'scim.groups.list': LangfuseScimGroupsListResponse;
 	'scim.groups.replace': LangfuseScimGroup;
@@ -3517,7 +3520,11 @@ export type LangfuseOperationOutputs = {
 	'scim.schemas.get': LangfuseSchemasResponse;
 	'scim.serviceProviderConfig.get': LangfuseServiceProviderConfig;
 	'scim.users.create': LangfuseScimUser;
-	'scim.users.delete': LangfuseEmptyResponse;
+	'scim.users.delete':
+		| LangfuseEmptyResponse
+		| {
+				/** Langfuse accepted the call; it answered with no body. */ success: true;
+		  };
 	'scim.users.get': LangfuseScimUser;
 	'scim.users.list': LangfuseScimUsersListResponse;
 	'scim.users.replace': LangfuseScimUser;
