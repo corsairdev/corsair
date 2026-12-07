@@ -50,16 +50,22 @@ export type ZohoCampaignsApiDomainKeys = {
 /**
  * The data center for a call: the one named by the `api_domain` stored with
  * the account (the token's own data center), else the `region` option, else
- * US. A stored value that is blank or not a Zoho API host is ignored; a read
+ * US. Custom OAuth uses its configured region for consent, refresh and calls.
+ * A stored value that is blank or not a Zoho API host is ignored; a read
  * that fails throws.
  */
 export async function resolveZohoCampaignsRegion(ctx: {
-	options: { region?: ZohoCampaignsRegion };
+	options: { region?: ZohoCampaignsRegion; authType?: 'oauth_2' | 'managed' };
 	keys?: ZohoCampaignsApiDomainKeys;
 }): Promise<ZohoCampaignsRegion | undefined> {
 	// A read that fails throws: falling back would send this call to another
 	// data center than a read that worked elsewhere in the same operation.
-	const stored = await ctx.keys?.get_api_domain?.();
+	if (ctx.options.authType === 'oauth_2') return ctx.options.region;
+	const stored = await ctx.keys?.get_api_domain?.().catch((error: unknown) => {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	});
 	const fromStored =
 		typeof stored === 'string'
 			? zohocampaignsRegionFromApiDomain(stored)

@@ -275,3 +275,20 @@ it('creates a campaign for a segment without requiring an account-wide topic ID'
 	expect(body.has('list_details')).toBe(false);
 	expect(body.has('topicId')).toBe(false);
 });
+
+it('uses the configured data center for custom OAuth with stale provider data', async () => {
+	const { resolveZohoCampaignsRegion } = await import('./auth');
+	const keys = { get_api_domain: async () => 'https://www.zohoapis.com' };
+	await expect(
+		resolveZohoCampaignsRegion({
+			options: { authType: 'oauth_2', region: 'eu' },
+			keys,
+		}),
+	).resolves.toBe('eu');
+	await expect(
+		resolveZohoCampaignsRegion({
+			options: { authType: 'managed', region: 'eu' },
+			keys,
+		}),
+	).resolves.toBe('us');
+});

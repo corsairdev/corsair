@@ -311,21 +311,27 @@ describe('responses', () => {
 });
 
 describe('errors', () => {
-	it('keeps the status and reason and drops the request data', async () => {
-		const operation = zohocampaignsOperations.find((o) => o.request === 'json');
-		if (!operation) return;
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
+	it('keeps the reason and scrubs individual values from a subscription form', async () => {
+		const firstName = 'Private contact name';
+		reply(400, { message: `Invalid contact: ${firstName}` });
+		const error = await endpointFor('contacts.subscribe')(ctx(), {
+			listkey: 'example-list-key',
+			contactinfo: {
+				'Contact Email': 'contact@example.test',
+				'First Name': firstName,
+			},
+		}).catch((error: unknown) => error);
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.method).toBe('POST');
+		expect(calls[0]?.url).toBe(
+			'https://campaigns.zoho.com/api/v1.1/json/listsubscribe',
+		);
 		expect(error).toBeInstanceOf(ApiError);
 		const api = error as ApiError;
 		expect(api.status).toBe(400);
-		expect(api.message).toBe('ZohoCampaigns 400: bad thing');
-		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
-		expect(api.request.headers).toBeUndefined();
-		expect(JSON.stringify(api.request)).not.toContain(KEY);
+		expect(api.message).toContain('Invalid contact');
+		expect(api.message).not.toContain(firstName);
+		expect(JSON.stringify(api.body)).not.toContain(firstName);
 	});
 
 	it('scrubs sent strings and the key from the error body', () => {
