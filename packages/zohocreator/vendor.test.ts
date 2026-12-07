@@ -213,3 +213,15 @@ test('omits undefined record members while rejecting non-finite numbers', async 
 	).rejects.toThrow('data.<key>');
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+test('rejects non-finite nested record values before calling Zoho', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api().records.update({
+			...report,
+			recordId: '3888833000000114027',
+			data: { Score: [Number.NaN] },
+		}),
+	).rejects.toThrow(/invalid input/i);
+	expect(fetch).not.toHaveBeenCalled();
+});
