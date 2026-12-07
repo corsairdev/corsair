@@ -26,8 +26,8 @@ export const eodhdEndpointsNested = {
 	corporateActions: {
 		getHistoricalDividends: op('corporateActions.getHistoricalDividends'),
 		getHistoricalSplits: op('corporateActions.getHistoricalSplits'),
-		getInsiderTransactionsV2: op('corporateActions.getInsiderTransactionsV2'),
 		getSymbolChangeHistory: op('corporateActions.getSymbolChangeHistory'),
+		listInsiderTransactions: op('corporateActions.listInsiderTransactions'),
 	},
 	creditRisk: {
 		getCdsMarketAggregates: op('creditRisk.getCdsMarketAggregates'),
@@ -44,18 +44,18 @@ export const eodhdEndpointsNested = {
 		getMacroIndicatorData: op('economics.getMacroIndicatorData'),
 	},
 	exchanges: {
-		getExchangeDetails: op('exchanges.getExchangeDetails'),
-		getExchangeDetailsV2: op('exchanges.getExchangeDetailsV2'),
+		getDetails: op('exchanges.getDetails'),
 		getIdMapping: op('exchanges.getIdMapping'),
+		getMarketDetails: op('exchanges.getMarketDetails'),
 		list: op('exchanges.list'),
-		listExchangeDetailsV2: op('exchanges.listExchangeDetailsV2'),
+		listMarketDetails: op('exchanges.listMarketDetails'),
 		listSymbols: op('exchanges.listSymbols'),
 	},
 	fundamentals: {
 		getBulkFundamentals: op('fundamentals.getBulkFundamentals'),
-		getBulkFundamentalsV11: op('fundamentals.getBulkFundamentalsV11'),
+		getExtended: op('fundamentals.getExtended'),
 		getFundamentalData: op('fundamentals.getFundamentalData'),
-		getFundamentalDataV11: op('fundamentals.getFundamentalDataV11'),
+		listBulkExtended: op('fundamentals.listBulkExtended'),
 	},
 	logos: {
 		getTickerLogo: op('logos.getTickerLogo'),
@@ -133,11 +133,11 @@ export const eodhdEndpointSchemas = {
 	'corporateActions.getHistoricalSplits': eodhdSchemaEntry(
 		'corporateActions.getHistoricalSplits',
 	),
-	'corporateActions.getInsiderTransactionsV2': eodhdSchemaEntry(
-		'corporateActions.getInsiderTransactionsV2',
-	),
 	'corporateActions.getSymbolChangeHistory': eodhdSchemaEntry(
 		'corporateActions.getSymbolChangeHistory',
+	),
+	'corporateActions.listInsiderTransactions': eodhdSchemaEntry(
+		'corporateActions.listInsiderTransactions',
 	),
 	'creditRisk.getCdsMarketAggregates': eodhdSchemaEntry(
 		'creditRisk.getCdsMarketAggregates',
@@ -169,29 +169,23 @@ export const eodhdEndpointSchemas = {
 	'economics.getMacroIndicatorData': eodhdSchemaEntry(
 		'economics.getMacroIndicatorData',
 	),
-	'exchanges.getExchangeDetails': eodhdSchemaEntry(
-		'exchanges.getExchangeDetails',
-	),
-	'exchanges.getExchangeDetailsV2': eodhdSchemaEntry(
-		'exchanges.getExchangeDetailsV2',
-	),
+	'exchanges.getDetails': eodhdSchemaEntry('exchanges.getDetails'),
 	'exchanges.getIdMapping': eodhdSchemaEntry('exchanges.getIdMapping'),
+	'exchanges.getMarketDetails': eodhdSchemaEntry('exchanges.getMarketDetails'),
 	'exchanges.list': eodhdSchemaEntry('exchanges.list'),
-	'exchanges.listExchangeDetailsV2': eodhdSchemaEntry(
-		'exchanges.listExchangeDetailsV2',
+	'exchanges.listMarketDetails': eodhdSchemaEntry(
+		'exchanges.listMarketDetails',
 	),
 	'exchanges.listSymbols': eodhdSchemaEntry('exchanges.listSymbols'),
 	'fundamentals.getBulkFundamentals': eodhdSchemaEntry(
 		'fundamentals.getBulkFundamentals',
 	),
-	'fundamentals.getBulkFundamentalsV11': eodhdSchemaEntry(
-		'fundamentals.getBulkFundamentalsV11',
-	),
+	'fundamentals.getExtended': eodhdSchemaEntry('fundamentals.getExtended'),
 	'fundamentals.getFundamentalData': eodhdSchemaEntry(
 		'fundamentals.getFundamentalData',
 	),
-	'fundamentals.getFundamentalDataV11': eodhdSchemaEntry(
-		'fundamentals.getFundamentalDataV11',
+	'fundamentals.listBulkExtended': eodhdSchemaEntry(
+		'fundamentals.listBulkExtended',
 	),
 	'logos.getTickerLogo': eodhdSchemaEntry('logos.getTickerLogo'),
 	'logos.getTickerLogoSvg': eodhdSchemaEntry('logos.getTickerLogoSvg'),
@@ -295,13 +289,13 @@ export const eodhdEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve historical split data.',
 	},
-	'corporateActions.getInsiderTransactionsV2': {
-		riskLevel: 'read',
-		description: 'Insider Transactions v2 (SEC Form 4).',
-	},
 	'corporateActions.getSymbolChangeHistory': {
 		riskLevel: 'read',
 		description: 'Retrieve symbol change history.',
+	},
+	'corporateActions.listInsiderTransactions': {
+		riskLevel: 'read',
+		description: 'Insider Transactions v2 (SEC Form 4).',
 	},
 	'creditRisk.getCdsMarketAggregates': {
 		riskLevel: 'read',
@@ -343,23 +337,23 @@ export const eodhdEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve macroeconomic indicators for a specific country.',
 	},
-	'exchanges.getExchangeDetails': {
+	'exchanges.getDetails': {
 		riskLevel: 'read',
 		description: 'Retrieve details for a specific exchange.',
-	},
-	'exchanges.getExchangeDetailsV2': {
-		riskLevel: 'read',
-		description: 'Get exchange details and trading hours (v2).',
 	},
 	'exchanges.getIdMapping': {
 		riskLevel: 'read',
 		description: 'Map between financial identifiers.',
 	},
+	'exchanges.getMarketDetails': {
+		riskLevel: 'read',
+		description: 'Get exchange details and trading hours (v2).',
+	},
 	'exchanges.list': {
 		riskLevel: 'read',
 		description: 'List supported exchanges.',
 	},
-	'exchanges.listExchangeDetailsV2': {
+	'exchanges.listMarketDetails': {
 		riskLevel: 'read',
 		description: 'List available exchanges (v2).',
 	},
@@ -371,18 +365,18 @@ export const eodhdEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieve bulk fundamental data for an exchange.',
 	},
-	'fundamentals.getBulkFundamentalsV11': {
+	'fundamentals.getExtended': {
 		riskLevel: 'read',
-		description: 'Retrieve bulk fundamental data for an exchange (v1.1).',
+		description:
+			'Retrieve filtered fundamental data for a specific symbol (v1.1).',
 	},
 	'fundamentals.getFundamentalData': {
 		riskLevel: 'read',
 		description: 'Retrieve filtered fundamental data for a specific symbol.',
 	},
-	'fundamentals.getFundamentalDataV11': {
+	'fundamentals.listBulkExtended': {
 		riskLevel: 'read',
-		description:
-			'Retrieve filtered fundamental data for a specific symbol (v1.1).',
+		description: 'Retrieve bulk fundamental data for an exchange (v1.1).',
 	},
 	'logos.getTickerLogo': {
 		riskLevel: 'read',

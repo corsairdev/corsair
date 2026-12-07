@@ -25,8 +25,8 @@ export const EODHD_OPERATION_IDS = [
 	'cboe.listIndices',
 	'corporateActions.getHistoricalDividends',
 	'corporateActions.getHistoricalSplits',
-	'corporateActions.getInsiderTransactionsV2',
 	'corporateActions.getSymbolChangeHistory',
+	'corporateActions.listInsiderTransactions',
 	'creditRisk.getCdsMarketAggregates',
 	'creditRisk.getCorporateCmdi',
 	'creditRisk.getCorporateHqmYields',
@@ -37,16 +37,16 @@ export const EODHD_OPERATION_IDS = [
 	'economics.getCommodityHistoricalData',
 	'economics.getEconomicEventsData',
 	'economics.getMacroIndicatorData',
-	'exchanges.getExchangeDetails',
-	'exchanges.getExchangeDetailsV2',
+	'exchanges.getDetails',
 	'exchanges.getIdMapping',
+	'exchanges.getMarketDetails',
 	'exchanges.list',
-	'exchanges.listExchangeDetailsV2',
+	'exchanges.listMarketDetails',
 	'exchanges.listSymbols',
 	'fundamentals.getBulkFundamentals',
-	'fundamentals.getBulkFundamentalsV11',
+	'fundamentals.getExtended',
 	'fundamentals.getFundamentalData',
-	'fundamentals.getFundamentalDataV11',
+	'fundamentals.listBulkExtended',
 	'logos.getTickerLogo',
 	'logos.getTickerLogoSvg',
 	'news.getFinancialNews',
@@ -720,7 +720,10 @@ export type EodhdOperationInputs = {
 		/** Include review data. */
 		filterIncludeReview?: string;
 	};
-	'cboe.listIndices': Record<string, never>;
+	'cboe.listIndices': {
+		/** Optional links.next URL returned by the previous Cboe indices response. */
+		nextPageUrl?: string;
+	};
 	'corporateActions.getHistoricalDividends': {
 		/** Ticker symbol of the stock in the format {SYMBOL_NAME}.{EXCHANGE_ID} (e.g., 'AAPL.US' for NASDAQ or 'AAPL.MX' for the Mexican Stock Exchange). */
 		ticker: string;
@@ -737,14 +740,6 @@ export type EodhdOperationInputs = {
 		/** End date for data retrieval in 'YYYY-MM-DD' format. Defaults to latest available data if not provided. */
 		to?: string;
 	};
-	'corporateActions.getInsiderTransactionsV2': {
-		/** US ticker symbol (e.g., "AAPL" or "AAPL.US"). Case-insensitive; the ".US" suffix is optional. */
-		symbol: string;
-		/** Pagination offset (zero-based). */
-		pageOffset?: number;
-		/** Page size, between 1 and 100. */
-		pageLimit?: number;
-	};
 	'corporateActions.getSymbolChangeHistory': {
 		/** Start date for symbol change history in 'YYYY-MM-DD' format. */
 		from: string;
@@ -752,6 +747,14 @@ export type EodhdOperationInputs = {
 		to: string;
 		/** Exchange code filter (e.g., 'US'). */
 		ex?: string;
+	};
+	'corporateActions.listInsiderTransactions': {
+		/** US ticker symbol (e.g., "AAPL" or "AAPL.US"). Case-insensitive; the ".US" suffix is optional. */
+		symbol: string;
+		/** Pagination offset (zero-based). */
+		pageOffset?: number;
+		/** Page size, between 1 and 100. */
+		pageLimit?: number;
 	};
 	'creditRisk.getCdsMarketAggregates': {
 		/** Aggregate metric to return. */
@@ -841,11 +844,9 @@ export type EodhdOperationInputs = {
 		/** Commodity code (e.g., 'WTI', 'BRENT', 'NATURAL_GAS', 'GOLD', 'SILVER', 'COPPER', 'PLATINUM', 'PALLADIUM', 'WHEAT', 'CORN', 'SOYBEANS', 'RICE', 'SUGAR', 'COFFEE', 'COTTON', 'COCOA', 'OATS', 'LUMBER', 'RUBBER', 'ETHANOL', 'PROPANE', 'URANIUM', 'COAL'). */
 		code: string;
 		/** Data interval — 'daily' (default), 'weekly', or 'monthly'. */
-		interval?: 'daily' | 'weekly' | 'monthly';
-		/** Start date in 'YYYY-MM-DD' format. */
-		from?: string;
-		/** End date in 'YYYY-MM-DD' format. */
-		to?: string;
+		interval?: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annual';
+		pageLimit?: number;
+		pageOffset?: number;
 	};
 	'economics.getEconomicEventsData': {
 		/** Start date for data retrieval in 'YYYY-MM-DD' format. */
@@ -906,7 +907,7 @@ export type EodhdOperationInputs = {
 			| 'total_debt_service_percent_gni'
 			| 'unemployment_total_percent';
 	};
-	'exchanges.getExchangeDetails': {
+	'exchanges.getDetails': {
 		/** Exchange code for which details are to be retrieved (e.g., 'US' for the USA exchange). */
 		EXCHANGE_CODE: string;
 		/** Start date for holiday data (YYYY-MM-DD). Defaults to 6 months before the current date. */
@@ -915,10 +916,6 @@ export type EodhdOperationInputs = {
 		to?: string;
 		/** Response format version. */
 		format_version?: number;
-	};
-	'exchanges.getExchangeDetailsV2': {
-		/** Exchange code (case-insensitive). Use /v2/exchange-details to get the list of supported codes. */
-		code: string;
 	};
 	'exchanges.getIdMapping': {
 		/** Filter by ticker symbol (e.g., 'AAPL'). */
@@ -940,8 +937,12 @@ export type EodhdOperationInputs = {
 		/** Pagination offset. */
 		pageOffset?: number;
 	};
+	'exchanges.getMarketDetails': {
+		/** Exchange code (case-insensitive). Use /v2/exchange-details to get the list of supported codes. */
+		code: string;
+	};
 	'exchanges.list': Record<string, never>;
-	'exchanges.listExchangeDetailsV2': Record<string, never>;
+	'exchanges.listMarketDetails': Record<string, never>;
 	'exchanges.listSymbols': {
 		/** Exchange code, e.g., 'PSE' for the Philippines Stock Exchange or 'US' for combined US exchanges. */
 		exchangeCode: string;
@@ -962,17 +963,21 @@ export type EodhdOperationInputs = {
 		/** API version for response format. */
 		version?: number;
 	};
-	'fundamentals.getBulkFundamentalsV11': {
-		/** Exchange code (e.g., 'US', 'LSE', 'TO'). */
-		EXCHANGE: string;
-		/** Comma-separated list of symbols to filter (e.g., 'AAPL,MSFT,GOOGL'). */
-		symbols?: string;
-		/** Offset for pagination (number of records to skip). */
-		offset?: number;
-		/** Maximum number of records to return (max 500). */
-		limit?: number;
+	'fundamentals.getExtended': {
+		/** The ticker symbol in the format SYMBOL.EXCHANGE, e.g., 'AAPL.US' for Apple Inc. on NASDAQ. */
+		ticker: string;
+		/** Filter parameter to specify data section and optional sub-sections, e.g., `Financials::Balance_Sheet::quarterly::2024-06-30`. Supported sections include General, Highlights, Valuation, SharesStats, Technicals, SplitsDividends, AnalystRatings, Holders, InsiderTransactions, ESGScores,… */
+		filter?: string;
+		/** Set to 1 to return historical data for certain sections (e.g., outstandingShares). */
+		historical?: 0 | 1;
+		/** Start date for historical data in 'YYYY-MM-DD' format. */
+		from?: string;
+		/** End date for historical data in 'YYYY-MM-DD' format. */
+		to?: string;
 		/** API version for response format. */
 		version?: number;
+		/** Set to 1 to bypass cache and get fresh data. */
+		no_cache?: 0 | 1;
 	};
 	'fundamentals.getFundamentalData': {
 		/** The ticker symbol in the format SYMBOL.EXCHANGE, e.g., 'AAPL.US' for Apple Inc. on NASDAQ. */
@@ -990,21 +995,17 @@ export type EodhdOperationInputs = {
 		/** Set to 1 to bypass cache and get fresh data. */
 		no_cache?: 0 | 1;
 	};
-	'fundamentals.getFundamentalDataV11': {
-		/** The ticker symbol in the format SYMBOL.EXCHANGE, e.g., 'AAPL.US' for Apple Inc. on NASDAQ. */
-		ticker: string;
-		/** Filter parameter to specify data section and optional sub-sections, e.g., `Financials::Balance_Sheet::quarterly::2024-06-30`. Supported sections include General, Highlights, Valuation, SharesStats, Technicals, SplitsDividends, AnalystRatings, Holders, InsiderTransactions, ESGScores,… */
-		filter?: string;
-		/** Set to 1 to return historical data for certain sections (e.g., outstandingShares). */
-		historical?: 0 | 1;
-		/** Start date for historical data in 'YYYY-MM-DD' format. */
-		from?: string;
-		/** End date for historical data in 'YYYY-MM-DD' format. */
-		to?: string;
+	'fundamentals.listBulkExtended': {
+		/** Exchange code (e.g., 'US', 'LSE', 'TO'). */
+		EXCHANGE: string;
+		/** Comma-separated list of symbols to filter (e.g., 'AAPL,MSFT,GOOGL'). */
+		symbols?: string;
+		/** Offset for pagination (number of records to skip). */
+		offset?: number;
+		/** Maximum number of records to return (max 500). */
+		limit?: number;
 		/** API version for response format. */
 		version?: number;
-		/** Set to 1 to bypass cache and get fresh data. */
-		no_cache?: 0 | 1;
 	};
 	'logos.getTickerLogo': {
 		/** Ticker with exchange, e.g., AAPL.US */
@@ -1547,34 +1548,68 @@ export type EodhdOperationOutputs = {
 			new_shares?: number | null;
 		}> | null;
 	};
-	'cboe.getIndex': Array<{
-		/** Trading date. */
-		date?: string | null;
-		/** Opening value. */
-		open?: number | null;
-		/** High value. */
-		high?: number | null;
-		/** Low value. */
-		low?: number | null;
-		/** Closing value. */
-		close?: number | null;
-		/** Trading volume (if applicable). */
-		volume?: number | null;
-	}>;
-	'cboe.listIndices': Array<{
-		/** Index symbol code. */
-		code?: string | null;
-		/** Index name. */
-		name?: string | null;
-		/** Latest index value. */
-		last_value?: number | null;
-		/** Change from previous close. */
-		change?: number | null;
-		/** Percentage change. */
-		change_p?: number | null;
-		/** Date of last update. */
-		last_update?: string | null;
-	}>;
+	'cboe.getIndex': {
+		meta?: {
+			total?: number | null;
+		} | null;
+		data?: Array<{
+			id?: string | null;
+			type?: string | null;
+			attributes?: {
+				region?: string | null;
+				index_code?: string | null;
+				feed_type?: string | null;
+				date?: string | null;
+				index_close?: number | null;
+				index_divisor?: number | null;
+				effective_date?: string | null;
+				review_date?: string | null;
+			} | null;
+			components?: Array<{
+				id?: string | null;
+				type?: string | null;
+				attributes?: {
+					symbol?: string | null;
+					name?: string | null;
+					isin?: string | null;
+					equity?: string | null;
+					sedol?: string | null;
+					cusip?: string | null;
+					country?: string | null;
+					currency?: string | null;
+					closing_price?: number | null;
+					total_shares?: number | null;
+					market_cap?: number | null;
+					index_weighting?: number | null;
+				} | null;
+			}> | null;
+		}> | null;
+		links?: {
+			next?: string | null;
+		} | null;
+	};
+	'cboe.listIndices': {
+		meta?: {
+			total?: number | null;
+		} | null;
+		data?: Array<{
+			id?: string | null;
+			type?: string | null;
+			attributes?: {
+				region?: string | null;
+				index_code?: string | null;
+				feed_type?: string | null;
+				date?: string | null;
+				index_close?: number | null;
+				index_divisor?: number | null;
+				effective_date?: string | null;
+				review_date?: string | null;
+			} | null;
+		}> | null;
+		links?: {
+			next?: string | null;
+		} | null;
+	};
 	'corporateActions.getHistoricalDividends': Array<{
 		/** Ex-dividend date. */
 		date?: string | null;
@@ -1599,7 +1634,6 @@ export type EodhdOperationOutputs = {
 		/** Split ratio represented as '{new shares}/{old shares}' (e.g., '2.000000/1.000000'). */
 		split?: string | null;
 	}>;
-	'corporateActions.getInsiderTransactionsV2': EodhdRespGetInsiderTransactionsV2200ApplicationJson;
 	'corporateActions.getSymbolChangeHistory': Array<{
 		exchange?: string | null;
 		old_symbol?: string | null;
@@ -1607,6 +1641,7 @@ export type EodhdOperationOutputs = {
 		company_name?: string | null;
 		effective?: string | null;
 	}>;
+	'corporateActions.listInsiderTransactions': EodhdRespGetInsiderTransactionsV2200ApplicationJson;
 	'creditRisk.getCdsMarketAggregates': EodhdRespGetCdsMarketAggregates200ApplicationJson;
 	'creditRisk.getCorporateCmdi': EodhdRespGetCorporateCmdi200ApplicationJson;
 	'creditRisk.getCorporateHqmYields': EodhdRespGetCorporateHqmYields200ApplicationJson;
@@ -1614,22 +1649,23 @@ export type EodhdOperationOutputs = {
 	'creditRisk.getSovereignCreditRatings': EodhdRespGetSovereignCreditRatings200ApplicationJson;
 	'creditRisk.getSovereignDefaultSpreads': EodhdRespGetSovereignDefaultSpreads200ApplicationJson;
 	'creditRisk.getSovereignRiskPremium': EodhdRespGetSovereignRiskPremium200ApplicationJson;
-	'economics.getCommodityHistoricalData': Array<{
-		/** Data date. */
-		date?: string | null;
-		/** Opening price. */
-		open?: number | null;
-		/** High price. */
-		high?: number | null;
-		/** Low price. */
-		low?: number | null;
-		/** Closing price. */
-		close?: number | null;
-		/** Adjusted closing price. */
-		adjusted_close?: number | null;
-		/** Trading volume. */
-		volume?: number | null;
-	}>;
+	'economics.getCommodityHistoricalData': {
+		meta?: {
+			name?: string | null;
+			interval?: string | null;
+			unit?: string | null;
+			offset?: number | null;
+			limit?: number | null;
+			total?: number | null;
+		} | null;
+		data?: Array<{
+			date?: string | null;
+			value?: number | null;
+		}> | null;
+		links?: {
+			next?: string | null;
+		} | null;
+	};
 	'economics.getEconomicEventsData': Array<{
 		/** Type of economic event, e.g., 'Nonfarm Payrolls'. */
 		type?: string | null;
@@ -1666,7 +1702,7 @@ export type EodhdOperationOutputs = {
 		/** Recorded value of the indicator. */
 		Value?: number | null;
 	}>;
-	'exchanges.getExchangeDetails': {
+	'exchanges.getDetails': {
 		Name?: string | null;
 		Code?: string | null;
 		OperatingMIC?: string | null;
@@ -1694,7 +1730,25 @@ export type EodhdOperationOutputs = {
 		PreviousDayUpdatedTickers?: number | null;
 		UpdatedTickers?: number | null;
 	};
-	'exchanges.getExchangeDetailsV2': {
+	'exchanges.getIdMapping': Array<{
+		/** Ticker symbol. */
+		Code?: string | null;
+		/** Exchange code. */
+		Exchange?: string | null;
+		/** Company name. */
+		Name?: string | null;
+		/** ISIN code. */
+		ISIN?: string | null;
+		/** FIGI identifier. */
+		FIGI?: string | null;
+		/** LEI code. */
+		LEI?: string | null;
+		/** CUSIP identifier. */
+		CUSIP?: string | null;
+		/** CIK number. */
+		CIK?: string | null;
+	}>;
+	'exchanges.getMarketDetails': {
 		data?: {
 			/** Full exchange name. */
 			Name?: string | null;
@@ -1740,24 +1794,6 @@ export type EodhdOperationOutputs = {
 		/** Reserved for future use. */
 		links?: Array<EodhdJsonValue> | null;
 	};
-	'exchanges.getIdMapping': Array<{
-		/** Ticker symbol. */
-		Code?: string | null;
-		/** Exchange code. */
-		Exchange?: string | null;
-		/** Company name. */
-		Name?: string | null;
-		/** ISIN code. */
-		ISIN?: string | null;
-		/** FIGI identifier. */
-		FIGI?: string | null;
-		/** LEI code. */
-		LEI?: string | null;
-		/** CUSIP identifier. */
-		CUSIP?: string | null;
-		/** CIK number. */
-		CIK?: string | null;
-	}>;
 	'exchanges.list': Array<{
 		Name?: string | null;
 		Code?: string | null;
@@ -1767,7 +1803,7 @@ export type EodhdOperationOutputs = {
 		CountryISO2?: string | null;
 		CountryISO3?: string | null;
 	}>;
-	'exchanges.listExchangeDetailsV2': {
+	'exchanges.listMarketDetails': {
 		/** Array of supported exchange codes. */
 		data?: Array<string> | null;
 	};
@@ -1805,134 +1841,7 @@ export type EodhdOperationOutputs = {
 			ForwardPE?: number | null;
 		} | null;
 	}>;
-	'fundamentals.getBulkFundamentalsV11': Array<{
-		General?: {
-			Code?: string | null;
-			Name?: string | null;
-			Exchange?: string | null;
-			Sector?: string | null;
-			Industry?: string | null;
-		} | null;
-		Highlights?: {
-			MarketCapitalization?: number | null;
-			EBITDA?: number | null;
-			PERatio?: number | null;
-		} | null;
-		Valuation?: {
-			TrailingPE?: number | null;
-			ForwardPE?: number | null;
-		} | null;
-	}>;
-	'fundamentals.getFundamentalData': {
-		/** General company information */
-		General?: {
-			Code?: string | null;
-			Name?: string | null;
-			Exchange?: string | null;
-			Sector?: string | null;
-		} | null;
-		/** Key financial highlights */
-		Highlights?: {
-			MarketCapitalization?: number | null;
-			EBITDA?: number | null;
-			PERatio?: number | null;
-		} | null;
-		/** Company valuation metrics */
-		Valuation?: {
-			TrailingPE?: number | null;
-			ForwardPE?: number | null;
-			EnterpriseValue?: number | null;
-		} | null;
-		/** Shares statistics */
-		SharesStats?: {
-			SharesOutstanding?: number | null;
-			SharesFloat?: number | null;
-			PercentInstitutions?: number | null;
-		} | null;
-		/** Technical indicators */
-		Technicals?: {
-			Beta?: number | null;
-			'52WeekHigh'?: number | null;
-			'52WeekLow'?: number | null;
-		} | null;
-		/** Dividend and split information */
-		SplitsDividends?: {
-			DividendYield?: number | null;
-			DividendDate?: string | null;
-			LastSplitFactor?: string | null;
-		} | null;
-		/** Analyst ratings */
-		AnalystRatings?: {
-			Rating?: number | null;
-			StrongBuy?: number | null;
-			Sell?: number | null;
-		} | null;
-		/** Institutional and fund holders */
-		Holders?: {
-			Institutions?: Array<{
-				name?: string | null;
-				totalShares?: number | null;
-			}> | null;
-			Funds?: Array<{
-				name?: string | null;
-				totalShares?: number | null;
-			}> | null;
-		} | null;
-		/** Insider transactions */
-		InsiderTransactions?: Array<{
-			date?: string | null;
-			ownerName?: string | null;
-			transactionCode?: string | null;
-			transactionAmount?: number | null;
-		}> | null;
-		/** Environmental, social, and governance scores */
-		ESGScores?: {
-			environmentScore?: number | null;
-			socialScore?: number | null;
-			governanceScore?: number | null;
-		} | null;
-		/** Outstanding shares data */
-		outstandingShares?: {
-			annual?: Array<{
-				date?: string | null;
-				shares?: number | null;
-			}> | null;
-			quarterly?: Array<{
-				date?: string | null;
-				shares?: number | null;
-			}> | null;
-		} | null;
-		/** Earnings data */
-		Earnings?: {
-			History?: Array<{
-				date?: string | null;
-				epsActual?: number | null;
-			}> | null;
-			Trend?: Array<{
-				period?: string | null;
-				epsEstimateAvg?: number | null;
-			}> | null;
-		} | null;
-		/** Financial statements */
-		Financials?: {
-			/** Balance sheet data */
-			Balance_Sheet?: {
-				annual?: Array<EodhdJsonValue> | null;
-				quarterly?: Array<EodhdJsonValue> | null;
-			} | null;
-			/** Income statement data */
-			Income_Statement?: {
-				annual?: Array<EodhdJsonValue> | null;
-				quarterly?: Array<EodhdJsonValue> | null;
-			} | null;
-			/** Cash flow data */
-			Cash_Flow?: {
-				annual?: Array<EodhdJsonValue> | null;
-				quarterly?: Array<EodhdJsonValue> | null;
-			} | null;
-		} | null;
-	};
-	'fundamentals.getFundamentalDataV11': {
+	'fundamentals.getExtended': {
 		/** General company information */
 		General?: {
 			Code?: string | null;
@@ -2052,6 +1961,133 @@ export type EodhdOperationOutputs = {
 			} | null;
 		} | null;
 	};
+	'fundamentals.getFundamentalData': {
+		/** General company information */
+		General?: {
+			Code?: string | null;
+			Name?: string | null;
+			Exchange?: string | null;
+			Sector?: string | null;
+		} | null;
+		/** Key financial highlights */
+		Highlights?: {
+			MarketCapitalization?: number | null;
+			EBITDA?: number | null;
+			PERatio?: number | null;
+		} | null;
+		/** Company valuation metrics */
+		Valuation?: {
+			TrailingPE?: number | null;
+			ForwardPE?: number | null;
+			EnterpriseValue?: number | null;
+		} | null;
+		/** Shares statistics */
+		SharesStats?: {
+			SharesOutstanding?: number | null;
+			SharesFloat?: number | null;
+			PercentInstitutions?: number | null;
+		} | null;
+		/** Technical indicators */
+		Technicals?: {
+			Beta?: number | null;
+			'52WeekHigh'?: number | null;
+			'52WeekLow'?: number | null;
+		} | null;
+		/** Dividend and split information */
+		SplitsDividends?: {
+			DividendYield?: number | null;
+			DividendDate?: string | null;
+			LastSplitFactor?: string | null;
+		} | null;
+		/** Analyst ratings */
+		AnalystRatings?: {
+			Rating?: number | null;
+			StrongBuy?: number | null;
+			Sell?: number | null;
+		} | null;
+		/** Institutional and fund holders */
+		Holders?: {
+			Institutions?: Array<{
+				name?: string | null;
+				totalShares?: number | null;
+			}> | null;
+			Funds?: Array<{
+				name?: string | null;
+				totalShares?: number | null;
+			}> | null;
+		} | null;
+		/** Insider transactions */
+		InsiderTransactions?: Array<{
+			date?: string | null;
+			ownerName?: string | null;
+			transactionCode?: string | null;
+			transactionAmount?: number | null;
+		}> | null;
+		/** Environmental, social, and governance scores */
+		ESGScores?: {
+			environmentScore?: number | null;
+			socialScore?: number | null;
+			governanceScore?: number | null;
+		} | null;
+		/** Outstanding shares data */
+		outstandingShares?: {
+			annual?: Array<{
+				date?: string | null;
+				shares?: number | null;
+			}> | null;
+			quarterly?: Array<{
+				date?: string | null;
+				shares?: number | null;
+			}> | null;
+		} | null;
+		/** Earnings data */
+		Earnings?: {
+			History?: Array<{
+				date?: string | null;
+				epsActual?: number | null;
+			}> | null;
+			Trend?: Array<{
+				period?: string | null;
+				epsEstimateAvg?: number | null;
+			}> | null;
+		} | null;
+		/** Financial statements */
+		Financials?: {
+			/** Balance sheet data */
+			Balance_Sheet?: {
+				annual?: Array<EodhdJsonValue> | null;
+				quarterly?: Array<EodhdJsonValue> | null;
+			} | null;
+			/** Income statement data */
+			Income_Statement?: {
+				annual?: Array<EodhdJsonValue> | null;
+				quarterly?: Array<EodhdJsonValue> | null;
+			} | null;
+			/** Cash flow data */
+			Cash_Flow?: {
+				annual?: Array<EodhdJsonValue> | null;
+				quarterly?: Array<EodhdJsonValue> | null;
+			} | null;
+		} | null;
+	};
+	'fundamentals.listBulkExtended': Array<{
+		General?: {
+			Code?: string | null;
+			Name?: string | null;
+			Exchange?: string | null;
+			Sector?: string | null;
+			Industry?: string | null;
+		} | null;
+		Highlights?: {
+			MarketCapitalization?: number | null;
+			EBITDA?: number | null;
+			PERatio?: number | null;
+		} | null;
+		Valuation?: {
+			TrailingPE?: number | null;
+			ForwardPE?: number | null;
+		} | null;
+	}>;
 	'logos.getTickerLogo': FileOutput;
 	'logos.getTickerLogoSvg': FileOutput;
 	'news.getFinancialNews': Array<{
@@ -2218,30 +2254,61 @@ export type EodhdOperationOutputs = {
 		/** Timestamp of each transaction in milliseconds since epoch. */
 		ts?: Array<number> | null;
 	};
-	'prices.getUSQuoteDelayed': Array<{
-		/** Ticker symbol. */
-		code?: string | null;
-		/** UNIX timestamp of the quote. */
-		timestamp?: number | null;
-		/** GMT offset in seconds. */
-		gmtoffset?: number | null;
-		/** Opening price. */
-		open?: number | null;
-		/** High price. */
-		high?: number | null;
-		/** Low price. */
-		low?: number | null;
-		/** Last traded price. */
-		close?: number | null;
-		/** Trading volume. */
-		volume?: number | null;
-		/** Previous day closing price. */
-		previousClose?: number | null;
-		/** Price change. */
-		change?: number | null;
-		/** Percentage price change. */
-		change_p?: number | null;
-	}>;
+	'prices.getUSQuoteDelayed': {
+		meta?: {
+			count?: number | null;
+		} | null;
+		data?:
+			| (
+					| Record<
+							string,
+							{
+								symbol?: string | null;
+								exchange?: string | null;
+								type?: string | null;
+								name?: string | null;
+								currency?: string | null;
+								lastTradePrice?: number | null;
+								lastTradeTime?: number | null;
+								open?: number | null;
+								high?: number | null;
+								low?: number | null;
+								volume?: number | null;
+								bidPrice?: number | null;
+								askPrice?: number | null;
+								bidSize?: number | null;
+								askSize?: number | null;
+								change?: number | null;
+								changePercent?: number | null;
+								previousClosePrice?: number | null;
+							}
+					  >
+					| Array<{
+							symbol?: string | null;
+							exchange?: string | null;
+							type?: string | null;
+							name?: string | null;
+							currency?: string | null;
+							lastTradePrice?: number | null;
+							lastTradeTime?: number | null;
+							open?: number | null;
+							high?: number | null;
+							low?: number | null;
+							volume?: number | null;
+							bidPrice?: number | null;
+							askPrice?: number | null;
+							bidSize?: number | null;
+							askSize?: number | null;
+							change?: number | null;
+							changePercent?: number | null;
+							previousClosePrice?: number | null;
+					  }>
+			  )
+			| null;
+		links?: {
+			next?: string | null;
+		} | null;
+	};
 	'rates.getFundingStressSpreads': EodhdRespGetFundingStressSpreads200ApplicationJson;
 	'rates.getPolicyRates': EodhdRespGetPolicyRates200ApplicationJson;
 	'rates.getReferenceRates': EodhdRespGetReferenceRates200ApplicationJson;

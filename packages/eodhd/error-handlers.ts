@@ -63,13 +63,16 @@ export const errorHandlers = {
 		// A record that was deleted: retrying won't bring it back.
 		handler: async () => ({ maxRetries: 0 }),
 	},
+	DAILY_QUOTA_ERROR: {
+		match: (error: Error) => status(error) === 402,
+		handler: async () => ({ maxRetries: 0 }),
+	},
 	BAD_REQUEST_ERROR: {
 		match: (error: Error) => {
 			const code = status(error);
 			if (code !== undefined)
 				return (
 					code === 400 ||
-					code === 402 ||
 					code === 405 ||
 					code === 406 ||
 					code === 409 ||

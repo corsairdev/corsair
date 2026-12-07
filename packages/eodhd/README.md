@@ -22,8 +22,8 @@ pnpm add @corsair-dev/eodhd
 | `cboe.listIndices` | `eodhd.api.cboe.listIndices` | `read` | List the Cboe indices available through EODHD. |
 | `corporateActions.getHistoricalDividends` | `eodhd.api.corporateActions.getHistoricalDividends` | `read` | Retrieve historical dividend data. |
 | `corporateActions.getHistoricalSplits` | `eodhd.api.corporateActions.getHistoricalSplits` | `read` | Retrieve historical split data. |
-| `corporateActions.getInsiderTransactionsV2` | `eodhd.api.corporateActions.getInsiderTransactionsV2` | `read` | Insider Transactions v2 (SEC Form 4). |
 | `corporateActions.getSymbolChangeHistory` | `eodhd.api.corporateActions.getSymbolChangeHistory` | `read` | Retrieve symbol change history. |
+| `corporateActions.listInsiderTransactions` | `eodhd.api.corporateActions.listInsiderTransactions` | `read` | Insider Transactions v2 (SEC Form 4). |
 | `creditRisk.getCdsMarketAggregates` | `eodhd.api.creditRisk.getCdsMarketAggregates` | `read` | Get CDS market aggregate statistics. |
 | `creditRisk.getCorporateCmdi` | `eodhd.api.creditRisk.getCorporateCmdi` | `read` | Get corporate market debt indices (CMDI). |
 | `creditRisk.getCorporateHqmYields` | `eodhd.api.creditRisk.getCorporateHqmYields` | `read` | Get high quality market (HQM) corporate bond yields. |
@@ -34,16 +34,16 @@ pnpm add @corsair-dev/eodhd
 | `economics.getCommodityHistoricalData` | `eodhd.api.economics.getCommodityHistoricalData` | `read` | Get historical commodity prices. |
 | `economics.getEconomicEventsData` | `eodhd.api.economics.getEconomicEventsData` | `read` | Retrieve economic events data. |
 | `economics.getMacroIndicatorData` | `eodhd.api.economics.getMacroIndicatorData` | `read` | Retrieve macroeconomic indicators for a specific country. |
-| `exchanges.getExchangeDetails` | `eodhd.api.exchanges.getExchangeDetails` | `read` | Retrieve details for a specific exchange. |
-| `exchanges.getExchangeDetailsV2` | `eodhd.api.exchanges.getExchangeDetailsV2` | `read` | Get exchange details and trading hours (v2). |
+| `exchanges.getDetails` | `eodhd.api.exchanges.getDetails` | `read` | Retrieve details for a specific exchange. |
 | `exchanges.getIdMapping` | `eodhd.api.exchanges.getIdMapping` | `read` | Map between financial identifiers. |
+| `exchanges.getMarketDetails` | `eodhd.api.exchanges.getMarketDetails` | `read` | Get exchange details and trading hours (v2). |
 | `exchanges.list` | `eodhd.api.exchanges.list` | `read` | List supported exchanges. |
-| `exchanges.listExchangeDetailsV2` | `eodhd.api.exchanges.listExchangeDetailsV2` | `read` | List available exchanges (v2). |
+| `exchanges.listMarketDetails` | `eodhd.api.exchanges.listMarketDetails` | `read` | List available exchanges (v2). |
 | `exchanges.listSymbols` | `eodhd.api.exchanges.listSymbols` | `read` | Retrieve the list of tickers for a specific exchange. |
 | `fundamentals.getBulkFundamentals` | `eodhd.api.fundamentals.getBulkFundamentals` | `read` | Retrieve bulk fundamental data for an exchange. |
-| `fundamentals.getBulkFundamentalsV11` | `eodhd.api.fundamentals.getBulkFundamentalsV11` | `read` | Retrieve bulk fundamental data for an exchange (v1.1). |
+| `fundamentals.getExtended` | `eodhd.api.fundamentals.getExtended` | `read` | Retrieve filtered fundamental data for a specific symbol (v1.1). |
 | `fundamentals.getFundamentalData` | `eodhd.api.fundamentals.getFundamentalData` | `read` | Retrieve filtered fundamental data for a specific symbol. |
-| `fundamentals.getFundamentalDataV11` | `eodhd.api.fundamentals.getFundamentalDataV11` | `read` | Retrieve filtered fundamental data for a specific symbol (v1.1). |
+| `fundamentals.listBulkExtended` | `eodhd.api.fundamentals.listBulkExtended` | `read` | Retrieve bulk fundamental data for an exchange (v1.1). |
 | `logos.getTickerLogo` | `eodhd.api.logos.getTickerLogo` | `read` | Get ticker logo (PNG). |
 | `logos.getTickerLogoSvg` | `eodhd.api.logos.getTickerLogoSvg` | `read` | Get ticker logo (SVG). |
 | `news.getFinancialNews` | `eodhd.api.news.getFinancialNews` | `read` | Retrieve financial news articles. |

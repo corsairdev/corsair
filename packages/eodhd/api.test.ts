@@ -4,7 +4,9 @@ import { eodhd } from './index';
 const key = process.env.EODHD_API_KEY;
 
 if (!key)
-	console.warn('Skipping EODHD live tests. Set EODHD_API_KEY to enable them.');
+	process.stderr.write(
+		'Skipping EODHD live tests. Set EODHD_API_KEY to enable them.\n',
+	);
 
 (key ? describe : describe.skip)('EODHD live API', () => {
 	it('returns documented data', async () => {

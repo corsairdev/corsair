@@ -52,7 +52,7 @@ Retrieve earnings trends data.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.calendars.getEarningsTrends({ symbols: 'example' });
+await corsair.eodhd.api.calendars.getEarningsTrends({ symbols: 'AAPL.US,MSFT.US' });
 ```
 
 **Input**
@@ -349,7 +349,7 @@ Get CBOE index historical data.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.cboe.getIndex({ filterIndexCode: 'example', filterFeedType: 'example', filterDate: 'example' });
+await corsair.eodhd.api.cboe.getIndex({ filterIndexCode: 'BDE30P', filterFeedType: 'snapshot_official_closing', filterDate: '2017-02-01' });
 ```
 
 **Input**
@@ -363,23 +363,72 @@ await corsair.eodhd.api.cboe.getIndex({ filterIndexCode: 'example', filterFeedTy
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="meta full type">
 
 ```ts
 {
-  date?: string | null,
-  open?: number | null,
-  high?: number | null,
-  low?: number | null,
-  close?: number | null,
-  volume?: number | null
-}[]
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    region?: string | null,
+    index_code?: string | null,
+    feed_type?: string | null,
+    date?: string | null,
+    index_close?: number | null,
+    index_divisor?: number | null,
+    effective_date?: string | null,
+    review_date?: string | null
+  } | null,
+  components?: {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      symbol?: string | null,
+      name?: string | null,
+      isin?: string | null,
+      equity?: string | null,
+      sedol?: string | null,
+      cusip?: string | null,
+      country?: string | null,
+      currency?: string | null,
+      closing_price?: number | null,
+      total_shares?: number | null,
+      market_cap?: number | null,
+      index_weighting?: number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  next?: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -396,26 +445,62 @@ List the Cboe indices available through EODHD.
 await corsair.eodhd.api.cboe.listIndices({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageUrl` | `string` | No | Optional links.next URL returned by the previous Cboe indices response. |
 
 
-**Output:** `object[]`
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="meta full type">
 
 ```ts
 {
-  code?: string | null,
-  name?: string | null,
-  last_value?: number | null,
-  change?: number | null,
-  change_p?: number | null,
-  last_update?: string | null
-}[]
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    region?: string | null,
+    index_code?: string | null,
+    feed_type?: string | null,
+    date?: string | null,
+    index_close?: number | null,
+    index_divisor?: number | null,
+    effective_date?: string | null,
+    review_date?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  next?: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -506,16 +591,58 @@ await corsair.eodhd.api.corporateActions.getHistoricalSplits({ ticker: 'AAPL.US'
 
 ---
 
-### getInsiderTransactionsV2
+### getSymbolChangeHistory
 
-`corporateActions.getInsiderTransactionsV2`
+`corporateActions.getSymbolChangeHistory`
+
+Retrieve symbol change history.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.corporateActions.getSymbolChangeHistory({ from: '2026-08-03', to: '2026-08-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Start date for symbol change history in 'YYYY-MM-DD' format. |
+| `to` | `string` | Yes | End date for symbol change history in 'YYYY-MM-DD' format. |
+| `ex` | `string` | No | Exchange code filter (e.g., 'US'). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  exchange?: string | null,
+  old_symbol?: string | null,
+  new_symbol?: string | null,
+  company_name?: string | null,
+  effective?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listInsiderTransactions
+
+`corporateActions.listInsiderTransactions`
 
 Insider Transactions v2 (SEC Form 4).
 
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.corporateActions.getInsiderTransactionsV2({ symbol: 'AAPL.US' });
+await corsair.eodhd.api.corporateActions.listInsiderTransactions({ symbol: 'AAPL.US' });
 ```
 
 **Input**
@@ -613,48 +740,6 @@ await corsair.eodhd.api.corporateActions.getInsiderTransactionsV2({ symbol: 'AAP
 </Accordion>
 </AccordionGroup>
 
-
-
----
-
-### getSymbolChangeHistory
-
-`corporateActions.getSymbolChangeHistory`
-
-Retrieve symbol change history.
-
-**Risk:** `read`
-
-```ts
-await corsair.eodhd.api.corporateActions.getSymbolChangeHistory({ from: '2026-08-03', to: '2026-08-10' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `from` | `string` | Yes | Start date for symbol change history in 'YYYY-MM-DD' format. |
-| `to` | `string` | Yes | End date for symbol change history in 'YYYY-MM-DD' format. |
-| `ex` | `string` | No | Exchange code filter (e.g., 'US'). |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  exchange?: string | null,
-  old_symbol?: string | null,
-  new_symbol?: string | null,
-  company_name?: string | null,
-  effective?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
@@ -1195,7 +1280,7 @@ Get historical commodity prices.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.economics.getCommodityHistoricalData({ code: 'example' });
+await corsair.eodhd.api.economics.getCommodityHistoricalData({ code: 'WTI', interval: 'monthly', pageLimit: 100 });
 ```
 
 **Input**
@@ -1203,30 +1288,55 @@ await corsair.eodhd.api.economics.getCommodityHistoricalData({ code: 'example' }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `code` | `string` | Yes | Commodity code (e.g., 'WTI', 'BRENT', 'NATURAL_GAS', 'GOLD', 'SILVER', 'COPPER', 'PLATINUM', 'PALLADIUM', 'WHEAT', 'CORN', 'SOYBEANS', 'RICE', 'SUGAR', 'COFFEE', 'COTTON', 'COCOA', 'OATS', 'LUMBER', 'RUBBER', 'ETHANOL', 'PROPANE', 'URANIUM', 'COAL'). |
-| `interval` | `daily \| weekly \| monthly` | No | Data interval — 'daily' (default), 'weekly', or 'monthly'. |
-| `from` | `string` | No | Start date in 'YYYY-MM-DD' format. |
-| `to` | `string` | No | End date in 'YYYY-MM-DD' format. |
+| `interval` | `daily \| weekly \| monthly \| quarterly \| annual` | No | Data interval — 'daily' (default), 'weekly', or 'monthly'. |
+| `pageLimit` | `number` | No | — |
+| `pageOffset` | `number` | No | — |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="meta full type">
+
+```ts
+{
+  name?: string | null,
+  interval?: string | null,
+  unit?: string | null,
+  offset?: number | null,
+  limit?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
 
 ```ts
 {
   date?: string | null,
-  open?: number | null,
-  high?: number | null,
-  low?: number | null,
-  close?: number | null,
-  adjusted_close?: number | null,
-  volume?: number | null
-}[]
+  value?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  next?: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -1290,7 +1400,7 @@ Retrieve macroeconomic indicators for a specific country.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.economics.getMacroIndicatorData({ country: 'example' });
+await corsair.eodhd.api.economics.getMacroIndicatorData({ country: 'USA', indicator: 'gdp_current_usd' });
 ```
 
 **Input**
@@ -1325,16 +1435,16 @@ await corsair.eodhd.api.economics.getMacroIndicatorData({ country: 'example' });
 
 ## Exchanges
 
-### getExchangeDetails
+### getDetails
 
-`exchanges.getExchangeDetails`
+`exchanges.getDetails`
 
 Retrieve details for a specific exchange.
 
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.exchanges.getExchangeDetails({ EXCHANGE_CODE: 'US' });
+await corsair.eodhd.api.exchanges.getDetails({ EXCHANGE_CODE: 'US' });
 ```
 
 **Input**
@@ -1406,67 +1516,6 @@ await corsair.eodhd.api.exchanges.getExchangeDetails({ EXCHANGE_CODE: 'US' });
 
 ---
 
-### getExchangeDetailsV2
-
-`exchanges.getExchangeDetailsV2`
-
-Get exchange details and trading hours (v2).
-
-**Risk:** `read`
-
-```ts
-await corsair.eodhd.api.exchanges.getExchangeDetailsV2({ code: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `code` | `string` | Yes | Exchange code (case-insensitive). Use /v2/exchange-details to get the list of supported codes. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | No | — |
-| `meta` | `any[] \| null` | No | Reserved for future use. |
-| `links` | `any[] \| null` | No | Reserved for future use. |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  Name?: string | null,
-  Code?: string | null,
-  Timezone?: string | null,
-  TradingHours?: {
-    Open?: string | null,
-    Close?: string | null,
-    WorkingDays?: string | null,
-    PreMarketOpen?: string | null,
-    PreMarketClose?: string | null,
-    AfterHoursOpen?: string | null,
-    AfterHoursClose?: string | null,
-    LunchBreakStart?: string | null,
-    LunchBreakEnd?: string | null
-  } | null,
-  ExchangeHolidays?: Record<string, {
-    Holiday?: string | null,
-    Type?: string | null,
-    EarlyClose?: string | null
-  }> | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### getIdMapping
 
 `exchanges.getIdMapping`
@@ -1518,6 +1567,67 @@ await corsair.eodhd.api.exchanges.getIdMapping({ filterSymbol: 'AAPL', pageLimit
 
 ---
 
+### getMarketDetails
+
+`exchanges.getMarketDetails`
+
+Get exchange details and trading hours (v2).
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.exchanges.getMarketDetails({ code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Exchange code (case-insensitive). Use /v2/exchange-details to get the list of supported codes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `any[] \| null` | No | Reserved for future use. |
+| `links` | `any[] \| null` | No | Reserved for future use. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  Name?: string | null,
+  Code?: string | null,
+  Timezone?: string | null,
+  TradingHours?: {
+    Open?: string | null,
+    Close?: string | null,
+    WorkingDays?: string | null,
+    PreMarketOpen?: string | null,
+    PreMarketClose?: string | null,
+    AfterHoursOpen?: string | null,
+    AfterHoursClose?: string | null,
+    LunchBreakStart?: string | null,
+    LunchBreakEnd?: string | null
+  } | null,
+  ExchangeHolidays?: Record<string, {
+    Holiday?: string | null,
+    Type?: string | null,
+    EarlyClose?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### list
 
 `exchanges.list`
@@ -1555,16 +1665,16 @@ await corsair.eodhd.api.exchanges.list({});
 
 ---
 
-### listExchangeDetailsV2
+### listMarketDetails
 
-`exchanges.listExchangeDetailsV2`
+`exchanges.listMarketDetails`
 
 List available exchanges (v2).
 
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.exchanges.listExchangeDetailsV2({});
+await corsair.eodhd.api.exchanges.listMarketDetails({});
 ```
 
 **Input:** _empty object_
@@ -1681,57 +1791,228 @@ await corsair.eodhd.api.fundamentals.getBulkFundamentals({ EXCHANGE: 'US' });
 
 ---
 
-### getBulkFundamentalsV11
+### getExtended
 
-`fundamentals.getBulkFundamentalsV11`
+`fundamentals.getExtended`
 
-Retrieve bulk fundamental data for an exchange (v1.1).
+Retrieve filtered fundamental data for a specific symbol (v1.1).
 
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.fundamentals.getBulkFundamentalsV11({ EXCHANGE: 'US' });
+await corsair.eodhd.api.fundamentals.getExtended({ ticker: 'AAPL.US' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `EXCHANGE` | `string` | Yes | Exchange code (e.g., 'US', 'LSE', 'TO'). |
-| `symbols` | `string` | No | Comma-separated list of symbols to filter (e.g., 'AAPL,MSFT,GOOGL'). |
-| `offset` | `number` | No | Offset for pagination (number of records to skip). |
-| `limit` | `number` | No | Maximum number of records to return (max 500). |
+| `ticker` | `string` | Yes | The ticker symbol in the format SYMBOL.EXCHANGE, e.g., 'AAPL.US' for Apple Inc. on NASDAQ. |
+| `filter` | `string` | No | Filter parameter to specify data section and optional sub-sections, e.g., `Financials::Balance_Sheet::quarterly::2024-06-30`. Supported sections include General, Highlights, Valuation, SharesStats, Technicals, SplitsDividends, AnalystRatings, Holders, InsiderTransactions, ESGScores, outstandingShares, Earnings, and Financials. When omitted, returns all sections. |
+| `historical` | `0 \| 1` | No | Set to 1 to return historical data for certain sections (e.g., outstandingShares). |
+| `from` | `string` | No | Start date for historical data in 'YYYY-MM-DD' format. |
+| `to` | `string` | No | End date for historical data in 'YYYY-MM-DD' format. |
 | `version` | `number` | No | API version for response format. |
+| `no_cache` | `0 \| 1` | No | Set to 1 to bypass cache and get fresh data. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `General` | `object \| null` | No | General company information |
+| `Highlights` | `object \| null` | No | Key financial highlights |
+| `Valuation` | `object \| null` | No | Company valuation metrics |
+| `SharesStats` | `object \| null` | No | Shares statistics |
+| `Technicals` | `object \| null` | No | Technical indicators |
+| `SplitsDividends` | `object \| null` | No | Dividend and split information |
+| `AnalystRatings` | `object \| null` | No | Analyst ratings |
+| `Holders` | `object \| null` | No | Institutional and fund holders |
+| `InsiderTransactions` | `object[] \| null` | No | Insider transactions |
+| `ESGScores` | `object \| null` | No | Environmental, social, and governance scores |
+| `outstandingShares` | `object \| null` | No | Outstanding shares data |
+| `Earnings` | `object \| null` | No | Earnings data. In v1.1, Trend is split into Quarterly and Annual sub-objects. Quarterly items include a "quarter" field (Q1-Q4). |
+| `Financials` | `object \| null` | No | Financial statements |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="General full type">
 
 ```ts
 {
-  General?: {
-    Code?: string | null,
-    Name?: string | null,
-    Exchange?: string | null,
-    Sector?: string | null,
-    Industry?: string | null
-  } | null,
-  Highlights?: {
-    MarketCapitalization?: number | null,
-    EBITDA?: number | null,
-    PERatio?: number | null
-  } | null,
-  Valuation?: {
-    TrailingPE?: number | null,
-    ForwardPE?: number | null
+  Code?: string | null,
+  Name?: string | null,
+  Exchange?: string | null,
+  Sector?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Highlights full type">
+
+```ts
+{
+  MarketCapitalization?: number | null,
+  EBITDA?: number | null,
+  PERatio?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Valuation full type">
+
+```ts
+{
+  TrailingPE?: number | null,
+  ForwardPE?: number | null,
+  EnterpriseValue?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SharesStats full type">
+
+```ts
+{
+  SharesOutstanding?: number | null,
+  SharesFloat?: number | null,
+  PercentInstitutions?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Technicals full type">
+
+```ts
+{
+  Beta?: number | null,
+  52WeekHigh?: number | null,
+  52WeekLow?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SplitsDividends full type">
+
+```ts
+{
+  DividendYield?: number | null,
+  DividendDate?: string | null,
+  LastSplitFactor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AnalystRatings full type">
+
+```ts
+{
+  Rating?: number | null,
+  StrongBuy?: number | null,
+  Sell?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Holders full type">
+
+```ts
+{
+  Institutions?: {
+    name?: string | null,
+    totalShares?: number | null
+  }[] | null,
+  Funds?: {
+    name?: string | null,
+    totalShares?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="InsiderTransactions full type">
+
+```ts
+{
+  date?: string | null,
+  ownerName?: string | null,
+  transactionCode?: string | null,
+  transactionAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ESGScores full type">
+
+```ts
+{
+  environmentScore?: number | null,
+  socialScore?: number | null,
+  governanceScore?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outstandingShares full type">
+
+```ts
+{
+  annual?: {
+    date?: string | null,
+    shares?: number | null
+  }[] | null,
+  quarterly?: {
+    date?: string | null,
+    shares?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Earnings full type">
+
+```ts
+{
+  History?: {
+    date?: string | null,
+    epsActual?: number | null
+  }[] | null,
+  Trend?: {
+    Quarterly?: {
+      period?: string | null,
+      quarter?: string | null,
+      epsEstimateAvg?: number | null
+    }[] | null,
+    Annual?: {
+      period?: string | null,
+      epsEstimateAvg?: number | null
+    }[] | null
   } | null
-}[]
+} | null
+```
+</Accordion>
+
+<Accordion title="Financials full type">
+
+```ts
+{
+  Balance_Sheet?: {
+    annual?: any[] | null,
+    quarterly?: any[] | null
+  } | null,
+  Income_Statement?: {
+    annual?: any[] | null,
+    quarterly?: any[] | null
+  } | null,
+  Cash_Flow?: {
+    annual?: any[] | null,
+    quarterly?: any[] | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -1955,228 +2236,57 @@ await corsair.eodhd.api.fundamentals.getFundamentalData({ ticker: 'AAPL.US' });
 
 ---
 
-### getFundamentalDataV11
+### listBulkExtended
 
-`fundamentals.getFundamentalDataV11`
+`fundamentals.listBulkExtended`
 
-Retrieve filtered fundamental data for a specific symbol (v1.1).
+Retrieve bulk fundamental data for an exchange (v1.1).
 
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.fundamentals.getFundamentalDataV11({ ticker: 'AAPL.US' });
+await corsair.eodhd.api.fundamentals.listBulkExtended({ EXCHANGE: 'US' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ticker` | `string` | Yes | The ticker symbol in the format SYMBOL.EXCHANGE, e.g., 'AAPL.US' for Apple Inc. on NASDAQ. |
-| `filter` | `string` | No | Filter parameter to specify data section and optional sub-sections, e.g., `Financials::Balance_Sheet::quarterly::2024-06-30`. Supported sections include General, Highlights, Valuation, SharesStats, Technicals, SplitsDividends, AnalystRatings, Holders, InsiderTransactions, ESGScores, outstandingShares, Earnings, and Financials. When omitted, returns all sections. |
-| `historical` | `0 \| 1` | No | Set to 1 to return historical data for certain sections (e.g., outstandingShares). |
-| `from` | `string` | No | Start date for historical data in 'YYYY-MM-DD' format. |
-| `to` | `string` | No | End date for historical data in 'YYYY-MM-DD' format. |
+| `EXCHANGE` | `string` | Yes | Exchange code (e.g., 'US', 'LSE', 'TO'). |
+| `symbols` | `string` | No | Comma-separated list of symbols to filter (e.g., 'AAPL,MSFT,GOOGL'). |
+| `offset` | `number` | No | Offset for pagination (number of records to skip). |
+| `limit` | `number` | No | Maximum number of records to return (max 500). |
 | `version` | `number` | No | API version for response format. |
-| `no_cache` | `0 \| 1` | No | Set to 1 to bypass cache and get fresh data. |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `General` | `object \| null` | No | General company information |
-| `Highlights` | `object \| null` | No | Key financial highlights |
-| `Valuation` | `object \| null` | No | Company valuation metrics |
-| `SharesStats` | `object \| null` | No | Shares statistics |
-| `Technicals` | `object \| null` | No | Technical indicators |
-| `SplitsDividends` | `object \| null` | No | Dividend and split information |
-| `AnalystRatings` | `object \| null` | No | Analyst ratings |
-| `Holders` | `object \| null` | No | Institutional and fund holders |
-| `InsiderTransactions` | `object[] \| null` | No | Insider transactions |
-| `ESGScores` | `object \| null` | No | Environmental, social, and governance scores |
-| `outstandingShares` | `object \| null` | No | Outstanding shares data |
-| `Earnings` | `object \| null` | No | Earnings data. In v1.1, Trend is split into Quarterly and Annual sub-objects. Quarterly items include a "quarter" field (Q1-Q4). |
-| `Financials` | `object \| null` | No | Financial statements |
+**Output:** `object[]`
 
 <AccordionGroup>
-<Accordion title="General full type">
+<Accordion title="Output full type">
 
 ```ts
 {
-  Code?: string | null,
-  Name?: string | null,
-  Exchange?: string | null,
-  Sector?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="Highlights full type">
-
-```ts
-{
-  MarketCapitalization?: number | null,
-  EBITDA?: number | null,
-  PERatio?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="Valuation full type">
-
-```ts
-{
-  TrailingPE?: number | null,
-  ForwardPE?: number | null,
-  EnterpriseValue?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="SharesStats full type">
-
-```ts
-{
-  SharesOutstanding?: number | null,
-  SharesFloat?: number | null,
-  PercentInstitutions?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="Technicals full type">
-
-```ts
-{
-  Beta?: number | null,
-  52WeekHigh?: number | null,
-  52WeekLow?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="SplitsDividends full type">
-
-```ts
-{
-  DividendYield?: number | null,
-  DividendDate?: string | null,
-  LastSplitFactor?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="AnalystRatings full type">
-
-```ts
-{
-  Rating?: number | null,
-  StrongBuy?: number | null,
-  Sell?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="Holders full type">
-
-```ts
-{
-  Institutions?: {
-    name?: string | null,
-    totalShares?: number | null
-  }[] | null,
-  Funds?: {
-    name?: string | null,
-    totalShares?: number | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="InsiderTransactions full type">
-
-```ts
-{
-  date?: string | null,
-  ownerName?: string | null,
-  transactionCode?: string | null,
-  transactionAmount?: number | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="ESGScores full type">
-
-```ts
-{
-  environmentScore?: number | null,
-  socialScore?: number | null,
-  governanceScore?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="outstandingShares full type">
-
-```ts
-{
-  annual?: {
-    date?: string | null,
-    shares?: number | null
-  }[] | null,
-  quarterly?: {
-    date?: string | null,
-    shares?: number | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="Earnings full type">
-
-```ts
-{
-  History?: {
-    date?: string | null,
-    epsActual?: number | null
-  }[] | null,
-  Trend?: {
-    Quarterly?: {
-      period?: string | null,
-      quarter?: string | null,
-      epsEstimateAvg?: number | null
-    }[] | null,
-    Annual?: {
-      period?: string | null,
-      epsEstimateAvg?: number | null
-    }[] | null
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="Financials full type">
-
-```ts
-{
-  Balance_Sheet?: {
-    annual?: any[] | null,
-    quarterly?: any[] | null
+  General?: {
+    Code?: string | null,
+    Name?: string | null,
+    Exchange?: string | null,
+    Sector?: string | null,
+    Industry?: string | null
   } | null,
-  Income_Statement?: {
-    annual?: any[] | null,
-    quarterly?: any[] | null
+  Highlights?: {
+    MarketCapitalization?: number | null,
+    EBITDA?: number | null,
+    PERatio?: number | null
   } | null,
-  Cash_Flow?: {
-    annual?: any[] | null,
-    quarterly?: any[] | null
+  Valuation?: {
+    TrailingPE?: number | null,
+    ForwardPE?: number | null
   } | null
-} | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -2318,7 +2428,7 @@ Top weighted news keywords for a ticker.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.news.getNewsWordWeights({ s: 'example' });
+await corsair.eodhd.api.news.getNewsWordWeights({ s: 'AAPL.US' });
 ```
 
 **Input**
@@ -2375,7 +2485,7 @@ Retrieve market news sentiment data.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.news.getSentimentData({ s: 'example' });
+await corsair.eodhd.api.news.getSentimentData({ s: 'AAPL.US' });
 ```
 
 **Input**
@@ -2682,7 +2792,7 @@ Retrieve historical tick data.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.prices.getTickData({ s: 'example' });
+await corsair.eodhd.api.prices.getTickData({ s: 'AAPL' });
 ```
 
 **Input**
@@ -2722,7 +2832,7 @@ Get US delayed stock quotes.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.prices.getUSQuoteDelayed({ s: 'example' });
+await corsair.eodhd.api.prices.getUSQuoteDelayed({ s: 'AAPL.US,MSFT.US', fields: 'lastTradePrice,bidPrice' });
 ```
 
 **Input**
@@ -2734,28 +2844,79 @@ await corsair.eodhd.api.prices.getUSQuoteDelayed({ s: 'example' });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="meta full type">
 
 ```ts
 {
-  code?: string | null,
-  timestamp?: number | null,
-  gmtoffset?: number | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```ts
+Record<string, {
+  symbol?: string | null,
+  exchange?: string | null,
+  type?: string | null,
+  name?: string | null,
+  currency?: string | null,
+  lastTradePrice?: number | null,
+  lastTradeTime?: number | null,
   open?: number | null,
   high?: number | null,
   low?: number | null,
-  close?: number | null,
   volume?: number | null,
-  previousClose?: number | null,
+  bidPrice?: number | null,
+  askPrice?: number | null,
+  bidSize?: number | null,
+  askSize?: number | null,
   change?: number | null,
-  change_p?: number | null
-}[]
+  changePercent?: number | null,
+  previousClosePrice?: number | null
+}> | {
+  symbol?: string | null,
+  exchange?: string | null,
+  type?: string | null,
+  name?: string | null,
+  currency?: string | null,
+  lastTradePrice?: number | null,
+  lastTradeTime?: number | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  volume?: number | null,
+  bidPrice?: number | null,
+  askPrice?: number | null,
+  bidSize?: number | null,
+  askSize?: number | null,
+  change?: number | null,
+  changePercent?: number | null,
+  previousClosePrice?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+  next?: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -3068,7 +3229,7 @@ Get detailed real estate property prices.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.realEstate.getRealEstateDetailedPrices({ code: 'example' });
+await corsair.eodhd.api.realEstate.getRealEstateDetailedPrices({ code: 'US' });
 ```
 
 **Input**
@@ -3155,7 +3316,7 @@ List available detailed real estate series.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.realEstate.getRealEstateDetailedSeries({ code: 'example' });
+await corsair.eodhd.api.realEstate.getRealEstateDetailedSeries({ code: 'US' });
 ```
 
 **Input**
@@ -3218,7 +3379,7 @@ Get selected real estate property prices.
 **Risk:** `read`
 
 ```ts
-await corsair.eodhd.api.realEstate.getRealEstateSelectedPrices({ code: 'example' });
+await corsair.eodhd.api.realEstate.getRealEstateSelectedPrices({ code: 'US' });
 ```
 
 **Input**

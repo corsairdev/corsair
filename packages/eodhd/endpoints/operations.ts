@@ -4,6 +4,7 @@ import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { EodhdRequest } from '../client';
 import {
+	baseUrlOf,
 	EODHD_UPLOAD_MAX_BYTES,
 	makeEodhdHeaderPagedRequest,
 	makeEodhdRequest,
@@ -24,45 +25,6 @@ import type {
 	EodhdOperationInputs,
 	EodhdOperationOutputs,
 } from './operation-types';
-
-/**
- * A server-sent event stream can answer 200 and still end in an `error`
- * event (Zep's graph query does: `{ type: 'error', status, error }`). Such a
- * stream is a failure, not a completed call. Returns what is safe to show
- * (the event's status only: its message can quote the query back), or
- * undefined when no event says error.
- */
-export function streamError(text: string): string | undefined {
-	let event = '';
-	for (const line of text.split(/\r?\n/)) {
-		if (line.startsWith('event:')) {
-			event = line.slice(6).trim();
-			continue;
-		}
-		if (!line.startsWith('data:')) {
-			if (line.trim() === '') event = '';
-			continue;
-		}
-		// `unknown` because each event's data is the vendor's own JSON.
-		let parsed: unknown;
-		try {
-			parsed = JSON.parse(line.slice(5).trim());
-		} catch {
-			parsed = undefined;
-		}
-		const record =
-			parsed && typeof parsed === 'object'
-				? (parsed as Record<string, unknown>)
-				: undefined;
-		if (event === 'error' || record?.type === 'error') {
-			const status = record?.status;
-			return typeof status === 'number' || typeof status === 'string'
-				? `status ${String(status).slice(0, 12)}`
-				: 'no status';
-		}
-	}
-	return undefined;
-}
 
 export type EodhdOperationEndpoint<Id extends EodhdOperationId> =
 	CorsairEndpoint<
@@ -207,8 +169,6 @@ const EXTENSIONS: Record<string, string> = {
 	'image/jpeg': 'jpg',
 	'image/webp': 'webp',
 	'video/mp4': 'mp4',
-	'application/vnd.apple.mpegurl': 'm3u8',
-	'application/x-mpegurl': 'm3u8',
 };
 
 /**
@@ -361,7 +321,6 @@ const jsonFormatPaths = new Set<string>([
 	'/eod-bulk-last-day/{exchange}',
 	'/exchange-details/{EXCHANGE_CODE}',
 	'/exchange-symbol-list/{exchangeCode}',
-	'/exchanges-list',
 	'/fundamentals/{ticker}',
 	'/id-mapping',
 	'/historical-market-cap/{ticker}',
@@ -395,6 +354,25 @@ const jsonFormatPaths = new Set<string>([
 	'/v1.1/bulk-fundamentals/{EXCHANGE}',
 	'/v1.1/fundamentals/{ticker}',
 ]);
+
+function cboePageUrl(ctx: EodhdContext, value: string): URL {
+	const collection = new URL(`${baseUrlOf(ctx)}/cboe/indices`);
+	const next = URL.canParse(value, collection.href)
+		? new URL(value, collection)
+		: null;
+	if (
+		!next ||
+		next.origin !== collection.origin ||
+		next.pathname !== collection.pathname ||
+		next.username ||
+		next.password ||
+		next.hash
+	) {
+		throw new Error('Cboe continuation must refer to the indices collection');
+	}
+	next.searchParams.delete('api_token');
+	return next;
+}
 
 export function createEodhdOperation<Id extends EodhdOperationId>(
 	id: Id,
@@ -440,6 +418,12 @@ export function createEodhdOperation<Id extends EodhdOperationId>(
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
+					if (field.wire === 'nextPageUrl' && typeof value === 'string') {
+						const next = cboePageUrl(ctx, value);
+						next.searchParams.delete('fmt');
+						Object.assign(query, Object.fromEntries(next.searchParams));
+						break;
+					}
 					query[field.wire] = queryValue(value, field.join);
 					break;
 			}
@@ -531,14 +515,6 @@ export function createEodhdOperation<Id extends EodhdOperationId>(
 				text: new TextDecoder().decode(binary.bytes),
 				contentType: binary.contentType ?? null,
 			};
-			if (type.startsWith('text/event-stream')) {
-				const failure = streamError((response as { text: string }).text);
-				if (failure) {
-					throw new Error(
-						`Eodhd ${id} stream ended with an error event (${failure})`,
-					);
-				}
-			}
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: JSON is fine, but bytes that aren't JSON point at
@@ -568,6 +544,19 @@ export function createEodhdOperation<Id extends EodhdOperationId>(
 				result = decodeMaybeEmpty(id, result);
 			}
 			response = result === EMPTY ? { success: true } : result;
+		}
+
+		if (
+			id === 'cboe.listIndices' &&
+			response &&
+			typeof response === 'object' &&
+			'links' in response &&
+			response.links &&
+			typeof response.links === 'object' &&
+			'next' in response.links &&
+			typeof response.links.next === 'string'
+		) {
+			response.links.next = cboePageUrl(ctx, response.links.next).href;
 		}
 
 		// The output schema is built from the documented response; a body that

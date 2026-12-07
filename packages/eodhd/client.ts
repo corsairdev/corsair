@@ -138,10 +138,9 @@ export const EODHD_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
-		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
+		retryAfter: 'Retry-After',
+		limit: 'X-RateLimit-Limit',
+		remaining: 'X-RateLimit-Remaining',
 	},
 };
 
