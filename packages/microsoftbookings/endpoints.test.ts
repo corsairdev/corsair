@@ -287,7 +287,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = microsoftbookingsOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.response === 'json',
 		);
 		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -610,6 +610,61 @@ describe('Microsoft Learn Bookings requests', () => {
 			method: 'GET',
 			url: 'https://graph.microsoft.com/v1.0/solutions/bookingBusinesses/Contosolunchdelivery%40contoso.com/calendarView?start=2018-04-30T00%3A00%3A00Z&end=2018-05-10T00%3A00%3A00Z',
 			headers: { authorization: 'Bearer microsoft-test-token' },
+		});
+	});
+});
+
+describe('Bookings appointment writes', () => {
+	it('uses the documented start and end properties when creating an appointment', async () => {
+		const start = {
+			dateTime: '2018-05-01T12:00:00.0000000+00:00',
+			timeZone: 'UTC',
+		};
+		const end = {
+			dateTime: '2018-05-01T13:00:00.0000000+00:00',
+			timeZone: 'UTC',
+		};
+		const output = {
+			id: 'AAMkADKpAAA=',
+			serviceName: 'Catered bento',
+			start,
+			end,
+		};
+		reply(201, output);
+		await expect(
+			endpointFor('appointments.create')(ctx(), {
+				bookingBusinessId: 'Contosolunchdelivery@contoso.com',
+				serviceId: '57da6774-a087-4d69-b0e6-6fb82c339976',
+				serviceName: 'Catered bento',
+				start,
+				end,
+			}),
+		).resolves.toEqual(output);
+		expect(calls[0]).toMatchObject({
+			method: 'POST',
+			url: 'https://graph.microsoft.com/v1.0/solutions/bookingBusinesses/Contosolunchdelivery%40contoso.com/appointments',
+		});
+		expect(JSON.parse(String(calls[0]?.body))).toEqual({
+			serviceId: '57da6774-a087-4d69-b0e6-6fb82c339976',
+			serviceName: 'Catered bento',
+			start,
+			end,
+		});
+	});
+
+	it('accepts the documented bodyless appointment update', async () => {
+		reply(204, undefined);
+		await expect(
+			endpointFor('appointments.update')(ctx(), {
+				bookingBusinessId: 'Contosolunchdelivery@contoso.com',
+				bookingAppointmentId: 'AAMkADKpAAA=',
+				serviceNotes: 'Use the side entrance.',
+			}),
+		).resolves.toEqual({ success: true });
+		expect(calls[0]).toMatchObject({
+			method: 'PATCH',
+			url: 'https://graph.microsoft.com/v1.0/solutions/bookingBusinesses/Contosolunchdelivery%40contoso.com/appointments/AAMkADKpAAA%3D',
+			body: '{"serviceNotes":"Use the side entrance."}',
 		});
 	});
 });

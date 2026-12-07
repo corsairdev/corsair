@@ -14,6 +14,6 @@ live('microsoftbookings live API', () => {
 		const result = await corsair.microsoftbookings.api.bookingBusinesses.list(
 			{},
 		);
-		expect(result).toEqual(expect.any(Object));
+		expect(result).toMatchObject({ value: expect.any(Array) });
 	});
 });

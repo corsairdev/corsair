@@ -109,10 +109,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingQuestionAnswerInput = {
 	/** The answer given by the user in case the answerInputType is text. */
 	answer?: string | null;
 	/** The expected answer type. The possible values are: text, radioButton, unknownFutureValue. */
-	answerInputType?:
-		| MicrosoftBookingsMicrosoftGraphAnswerInputTypeInput
-		| Record<string, MicrosoftBookingsJsonValue>
-		| null;
+	answerInputType?: MicrosoftBookingsMicrosoftGraphAnswerInputTypeInput | null;
 	/** In case the answerInputType is radioButton, this will consists of a list of possible answer values. */
 	answerOptions?: Array<string | null>;
 	/** Indicates whether it is mandatory to answer the custom question. */
@@ -157,10 +154,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicyInput = {
 	/** Custom availability of the service in a given time frame. */
 	customAvailabilities?: Array<MicrosoftBookingsMicrosoftGraphBookingsAvailabilityWindowInput>;
 	/** General availability of the service defined by the scheduling policy. */
-	generalAvailability?:
-		| MicrosoftBookingsMicrosoftGraphBookingsAvailabilityInput
-		| Record<string, MicrosoftBookingsJsonValue>
-		| null;
+	generalAvailability?: MicrosoftBookingsMicrosoftGraphBookingsAvailabilityInput | null;
 	/** Indicates whether the meeting invite is sent to the customers. The default value is false. */
 	isMeetingInviteToCustomersEnabled?: boolean | null;
 	/** Maximum number of days in advance that a booking can be made. It follows the ISO 8601 format. */
@@ -221,14 +215,6 @@ export type MicrosoftBookingsMicrosoftGraphBookingsServiceAvailabilityTypeInput 
 	| 'customWeeklyHours'
 	| 'unknownFutureValue';
 
-export type MicrosoftBookingsMicrosoftGraphDateTimeTimeZoneInput = {
-	/** A single point of time in a combined date and time representation ({date}T{time}; for example, 2017-08-29T04:00:00.0000000). */
-	dateTime?: string;
-	/** Represents a time zone, for example, 'Pacific Standard Time'. See below for more possible values. */
-	timeZone?: string | null;
-	'@odata.type'?: string;
-};
-
 export type MicrosoftBookingsMicrosoftGraphDayOfWeekInput =
 	| 'sunday'
 	| 'monday'
@@ -240,33 +226,21 @@ export type MicrosoftBookingsMicrosoftGraphDayOfWeekInput =
 
 export type MicrosoftBookingsMicrosoftGraphLocationInput = {
 	/** The street address of the location. */
-	address?:
-		| MicrosoftBookingsMicrosoftGraphPhysicalAddressInput
-		| Record<string, MicrosoftBookingsJsonValue>
-		| null;
+	address?: MicrosoftBookingsMicrosoftGraphPhysicalAddressInput | null;
 	/** The geographic coordinates and elevation of the location. */
-	coordinates?:
-		| MicrosoftBookingsMicrosoftGraphOutlookGeoCoordinatesInput
-		| Record<string, MicrosoftBookingsJsonValue>
-		| null;
+	coordinates?: MicrosoftBookingsMicrosoftGraphOutlookGeoCoordinatesInput | null;
 	/** The name associated with the location. */
 	displayName?: string | null;
 	/** Optional email address of the location. */
 	locationEmailAddress?: string | null;
 	/** The type of location. The possible values are: default, conferenceRoom, homeAddress, businessAddress,geoCoordinates, streetAddress, hotel, restaurant, localBusiness, postalAddress. Read-only. */
-	locationType?:
-		| MicrosoftBookingsMicrosoftGraphLocationTypeInput
-		| Record<string, MicrosoftBookingsJsonValue>
-		| null;
+	locationType?: MicrosoftBookingsMicrosoftGraphLocationTypeInput | null;
 	/** Optional URI representing the location. */
 	locationUri?: string | null;
 	/** For internal use only. */
 	uniqueId?: string | null;
 	/** For internal use only. */
-	uniqueIdType?:
-		| MicrosoftBookingsMicrosoftGraphLocationUniqueIdTypeInput
-		| Record<string, MicrosoftBookingsJsonValue>
-		| null;
+	uniqueIdType?: MicrosoftBookingsMicrosoftGraphLocationUniqueIdTypeInput | null;
 	'@odata.type'?: string;
 };
 
@@ -334,10 +308,7 @@ export type MicrosoftBookingsMicrosoftGraphPhoneInput = {
 	number?: string | null;
 	region?: string | null;
 	/** The type of phone number. The possible values are: home, business, mobile, other, assistant, homeFax, businessFax, otherFax, pager, radio. */
-	type?:
-		| MicrosoftBookingsMicrosoftGraphPhoneTypeInput
-		| Record<string, MicrosoftBookingsJsonValue>
-		| null;
+	type?: MicrosoftBookingsMicrosoftGraphPhoneTypeInput | null;
 	'@odata.type'?: string;
 };
 
@@ -431,13 +402,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingAppointment =
 		/** The ID of the bookingService associated with this appointment. */
 		serviceId?: string | null;
 		/** The location where the service is delivered. */
-		serviceLocation?:
-			| (
-					| MicrosoftBookingsMicrosoftGraphLocation
-					| Record<string, MicrosoftBookingsJsonValue>
-					| null
-			  )
-			| null;
+		serviceLocation?: MicrosoftBookingsMicrosoftGraphLocation | null;
 		/** The name of the bookingService associated with this appointment.This property is optional when creating a new appointment. If not specified, it's computed from the service associated with the appointment by the serviceId property. */
 		serviceName?: string | null;
 		/** Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID. */
@@ -448,6 +413,8 @@ export type MicrosoftBookingsMicrosoftGraphBookingAppointment =
 		staffMemberIds?: Array<string | null> | null;
 		startDateTime?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
 		'@odata.type'?: string | null;
+		start?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
+		end?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
 	};
 
 export type MicrosoftBookingsMicrosoftGraphBookingAppointmentCollectionResponse =
@@ -458,21 +425,9 @@ export type MicrosoftBookingsMicrosoftGraphBookingAppointmentCollectionResponse 
 export type MicrosoftBookingsMicrosoftGraphBookingBusiness =
 	MicrosoftBookingsMicrosoftGraphEntity & {
 		/** The street address of the business. The address property, together with phone and webSiteUrl, appear in the footer of a business scheduling page. The attribute type of physicalAddress is not supported in v1.0. Internally we map the addresses to the type others. */
-		address?:
-			| (
-					| MicrosoftBookingsMicrosoftGraphPhysicalAddress
-					| Record<string, MicrosoftBookingsJsonValue>
-					| null
-			  )
-			| null;
+		address?: MicrosoftBookingsMicrosoftGraphPhysicalAddress | null;
 		/** Settings for the published booking page. */
-		bookingPageSettings?:
-			| (
-					| MicrosoftBookingsMicrosoftGraphBookingPageSettings
-					| Record<string, MicrosoftBookingsJsonValue>
-					| null
-			  )
-			| null;
+		bookingPageSettings?: MicrosoftBookingsMicrosoftGraphBookingPageSettings | null;
 		/** The hours of operation for the business. */
 		businessHours?: Array<MicrosoftBookingsMicrosoftGraphBookingWorkHours> | null;
 		/** The type of business. */
@@ -496,13 +451,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingBusiness =
 		/** The URL for the scheduling page, which is set after you publish or unpublish the page. Read-only. */
 		publicUrl?: string | null;
 		/** Specifies how bookings can be created for this business. */
-		schedulingPolicy?:
-			| (
-					| MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicy
-					| Record<string, MicrosoftBookingsJsonValue>
-					| null
-			  )
-			| null;
+		schedulingPolicy?: MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicy | null;
 		/** The URL of the business web site. The webSiteUrl property, together with address, phone, appear in the footer of a business scheduling page. */
 		webSiteUrl?: string | null;
 		/** All the appointments of this business. Read-only. Nullable. */
@@ -528,13 +477,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingBusinessCollectionResponse =
 export type MicrosoftBookingsMicrosoftGraphBookingCustomQuestion =
 	MicrosoftBookingsMicrosoftGraphEntity & {
 		/** The expected answer type. The possible values are: text, radioButton, unknownFutureValue. */
-		answerInputType?:
-			| (
-					| MicrosoftBookingsMicrosoftGraphAnswerInputType
-					| Record<string, MicrosoftBookingsJsonValue>
-					| null
-			  )
-			| null;
+		answerInputType?: MicrosoftBookingsMicrosoftGraphAnswerInputType | null;
 		/** List of possible answer values. */
 		answerOptions?: Array<string | null> | null;
 		/** The date, time, and time zone when the custom question was created. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. */
@@ -551,6 +494,23 @@ export type MicrosoftBookingsMicrosoftGraphBookingCustomQuestionCollectionRespon
 		value?: Array<MicrosoftBookingsMicrosoftGraphBookingCustomQuestion> | null;
 	};
 
+export type MicrosoftBookingsMicrosoftGraphBookingCustomer =
+	MicrosoftBookingsMicrosoftGraphBookingCustomerBase & {
+		/** Addresses associated with the customer. The attribute type of physicalAddress isn't supported in v1.0. Internally we map the addresses to the type others. */
+		addresses?: Array<MicrosoftBookingsMicrosoftGraphPhysicalAddress> | null;
+		/** The date, time, and time zone when the customer was created. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. */
+		createdDateTime?: string | null;
+		/** The name of the customer. */
+		displayName?: string | null;
+		/** The SMTP address of the customer. */
+		emailAddress?: string | null;
+		/** The date, time, and time zone when the customer was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. */
+		lastUpdatedDateTime?: string | null;
+		/** Phone numbers associated with the customer, including home, business, and mobile numbers. */
+		phones?: Array<MicrosoftBookingsMicrosoftGraphPhone> | null;
+		'@odata.type'?: string | null;
+	};
+
 export type MicrosoftBookingsMicrosoftGraphBookingCustomerBase =
 	MicrosoftBookingsMicrosoftGraphEntity & {
 		'@odata.type'?: string | null;
@@ -558,7 +518,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingCustomerBase =
 
 export type MicrosoftBookingsMicrosoftGraphBookingCustomerBaseCollectionResponse =
 	MicrosoftBookingsBaseCollectionPaginationCountResponse & {
-		value?: Array<MicrosoftBookingsMicrosoftGraphBookingCustomerBase> | null;
+		value?: Array<MicrosoftBookingsMicrosoftGraphBookingCustomer> | null;
 	};
 
 export type MicrosoftBookingsMicrosoftGraphBookingCustomerInformationBase = {
@@ -622,13 +582,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicy = {
 	/** Custom availability of the service in a given time frame. */
 	customAvailabilities?: Array<MicrosoftBookingsMicrosoftGraphBookingsAvailabilityWindow> | null;
 	/** General availability of the service defined by the scheduling policy. */
-	generalAvailability?:
-		| (
-				| MicrosoftBookingsMicrosoftGraphBookingsAvailability
-				| Record<string, MicrosoftBookingsJsonValue>
-				| null
-		  )
-		| null;
+	generalAvailability?: MicrosoftBookingsMicrosoftGraphBookingsAvailability | null;
 	/** Indicates whether the meeting invite is sent to the customers. The default value is false. */
 	isMeetingInviteToCustomersEnabled?: boolean | null;
 	/** Maximum number of days in advance that a booking can be made. It follows the ISO 8601 format. */
@@ -653,13 +607,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingService =
 		/** The default length of the service, represented in numbers of days, hours, minutes, and seconds. For example, P11D23H59M59.999999999999S. */
 		defaultDuration?: string | null;
 		/** The default physical location for the service. */
-		defaultLocation?:
-			| (
-					| MicrosoftBookingsMicrosoftGraphLocation
-					| Record<string, MicrosoftBookingsJsonValue>
-					| null
-			  )
-			| null;
+		defaultLocation?: MicrosoftBookingsMicrosoftGraphLocation | null;
 		/** The default monetary price for the service. */
 		defaultPrice?:
 			| (number | null | string | null | MicrosoftBookingsReferenceNumeric)
@@ -692,13 +640,7 @@ export type MicrosoftBookingsMicrosoftGraphBookingService =
 		/** The time to buffer before an appointment for this service can start. */
 		preBuffer?: string | null;
 		/** The set of policies that determine how appointments for this type of service should be created and managed. */
-		schedulingPolicy?:
-			| (
-					| MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicy
-					| Record<string, MicrosoftBookingsJsonValue>
-					| null
-			  )
-			| null;
+		schedulingPolicy?: MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicy | null;
 		/** True indicates SMS notifications can be sent to the customers for the appointment of the service. Default value is false. */
 		smsNotificationsEnabled?: boolean | null;
 		/** Represents those staff members who provide this service. */
@@ -713,6 +655,31 @@ export type MicrosoftBookingsMicrosoftGraphBookingServiceCollectionResponse =
 		value?: Array<MicrosoftBookingsMicrosoftGraphBookingService> | null;
 	};
 
+export type MicrosoftBookingsMicrosoftGraphBookingStaffMember =
+	MicrosoftBookingsMicrosoftGraphBookingStaffMemberBase & {
+		/** True means that if the staff member is a Microsoft 365 user, the Bookings API would verify the staff member's availability in their personal calendar in Microsoft 365, before making a booking. */
+		availabilityIsAffectedByPersonalCalendar?: boolean | null;
+		/** The date, time, and time zone when the staff member was created. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. */
+		createdDateTime?: string | null;
+		/** The name of the staff member, as displayed to customers. Required. */
+		displayName?: string | null;
+		/** The email address of the staff member. This email address can be in the same Microsoft 365 tenant as the business, or in a different email domain. This email address can be used if the sendConfirmationsToOwner property is set to true in the scheduling policy of the business. Required. */
+		emailAddress?: string | null;
+		/** Indicates that a staff member is notified via email when a booking assigned to them is created or changed. The default value is true. */
+		isEmailNotificationEnabled?: boolean | null;
+		/** The date, time, and time zone when the staff member was last updated. The timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. */
+		lastUpdatedDateTime?: string | null;
+		membershipStatus?: MicrosoftBookingsMicrosoftGraphBookingStaffMembershipStatus | null;
+		role?: MicrosoftBookingsMicrosoftGraphBookingStaffRole | null;
+		/** The time zone of the staff member. For a list of possible values, see dateTimeTimeZone. */
+		timeZone?: string | null;
+		/** True means the staff member's availability is as specified in the businessHours property of the business. False means the availability is determined by the staff member's workingHours property setting. */
+		useBusinessHours?: boolean | null;
+		/** The range of hours each day of the week that the staff member is available for booking. By default, they're initialized to be the same as the businessHours property of the business. */
+		workingHours?: Array<MicrosoftBookingsMicrosoftGraphBookingWorkHours> | null;
+		'@odata.type'?: string | null;
+	};
+
 export type MicrosoftBookingsMicrosoftGraphBookingStaffMemberBase =
 	MicrosoftBookingsMicrosoftGraphEntity & {
 		'@odata.type'?: string | null;
@@ -720,8 +687,13 @@ export type MicrosoftBookingsMicrosoftGraphBookingStaffMemberBase =
 
 export type MicrosoftBookingsMicrosoftGraphBookingStaffMemberBaseCollectionResponse =
 	MicrosoftBookingsBaseCollectionPaginationCountResponse & {
-		value?: Array<MicrosoftBookingsMicrosoftGraphBookingStaffMemberBase> | null;
+		value?: Array<MicrosoftBookingsMicrosoftGraphBookingStaffMember> | null;
 	};
+
+export type MicrosoftBookingsMicrosoftGraphBookingStaffMembershipStatus =
+	string;
+
+export type MicrosoftBookingsMicrosoftGraphBookingStaffRole = string;
 
 /** This type represents the set of working hours in a single day of the week. */
 export type MicrosoftBookingsMicrosoftGraphBookingWorkHours = {
@@ -776,45 +748,21 @@ export type MicrosoftBookingsMicrosoftGraphEntity = {
 
 export type MicrosoftBookingsMicrosoftGraphLocation = {
 	/** The street address of the location. */
-	address?:
-		| (
-				| MicrosoftBookingsMicrosoftGraphPhysicalAddress
-				| Record<string, MicrosoftBookingsJsonValue>
-				| null
-		  )
-		| null;
+	address?: MicrosoftBookingsMicrosoftGraphPhysicalAddress | null;
 	/** The geographic coordinates and elevation of the location. */
-	coordinates?:
-		| (
-				| MicrosoftBookingsMicrosoftGraphOutlookGeoCoordinates
-				| Record<string, MicrosoftBookingsJsonValue>
-				| null
-		  )
-		| null;
+	coordinates?: MicrosoftBookingsMicrosoftGraphOutlookGeoCoordinates | null;
 	/** The name associated with the location. */
 	displayName?: string | null;
 	/** Optional email address of the location. */
 	locationEmailAddress?: string | null;
 	/** The type of location. The possible values are: default, conferenceRoom, homeAddress, businessAddress,geoCoordinates, streetAddress, hotel, restaurant, localBusiness, postalAddress. Read-only. */
-	locationType?:
-		| (
-				| MicrosoftBookingsMicrosoftGraphLocationType
-				| Record<string, MicrosoftBookingsJsonValue>
-				| null
-		  )
-		| null;
+	locationType?: MicrosoftBookingsMicrosoftGraphLocationType | null;
 	/** Optional URI representing the location. */
 	locationUri?: string | null;
 	/** For internal use only. */
 	uniqueId?: string | null;
 	/** For internal use only. */
-	uniqueIdType?:
-		| (
-				| MicrosoftBookingsMicrosoftGraphLocationUniqueIdType
-				| Record<string, MicrosoftBookingsJsonValue>
-				| null
-		  )
-		| null;
+	uniqueIdType?: MicrosoftBookingsMicrosoftGraphLocationUniqueIdType | null;
 	'@odata.type'?: string | null;
 };
 
@@ -845,6 +793,18 @@ export type MicrosoftBookingsMicrosoftGraphOutlookGeoCoordinates = {
 		| null;
 	'@odata.type'?: string | null;
 };
+
+export type MicrosoftBookingsMicrosoftGraphPhone = {
+	language?: string | null;
+	/** The phone number. */
+	number?: string | null;
+	region?: string | null;
+	/** The type of phone number. The possible values are: home, business, mobile, other, assistant, homeFax, businessFax, otherFax, pager, radio. */
+	type?: MicrosoftBookingsMicrosoftGraphPhoneType | null;
+	'@odata.type'?: string | null;
+};
+
+export type MicrosoftBookingsMicrosoftGraphPhoneType = string;
 
 export type MicrosoftBookingsMicrosoftGraphPhysicalAddress = {
 	/** The city. */
@@ -897,17 +857,13 @@ export type MicrosoftBookingsOperationInputs = {
 			/** Notes from the customer associated with this appointment. You can get the value only when reading this bookingAppointment by its ID. You can set this property only when initially creating an appointment with a new customer. After that point, the value is computed from the customer represented by… */
 			notes?: string | null;
 			/** Represents location information for the bookingCustomer who is booking the appointment. */
-			location?:
-				| MicrosoftBookingsMicrosoftGraphLocationInput
-				| Record<string, MicrosoftBookingsJsonValue>
-				| null;
+			location?: MicrosoftBookingsMicrosoftGraphLocationInput | null;
 			/** The time zone of the customer. For a list of possible values, see dateTimeTimeZone. */
 			timeZone?: string | null;
 			/** It consists of the list of custom questions and answers given by the customer as part of the appointment */
 			customQuestionAnswers?: Array<MicrosoftBookingsMicrosoftGraphBookingQuestionAnswerInput>;
 			'@odata.type'?: '#microsoft.graph.bookingCustomerInformation';
 		}>;
-		endDateTime: MicrosoftBookingsMicrosoftGraphDateTimeTimeZoneInput;
 		/** Indicates that the customer can manage bookings created by the staff. The default value is false. */
 		isCustomerAllowedToManageBooking?: boolean | null;
 		/** Indicates that the appointment is held online. The default value is false. */
@@ -933,17 +889,23 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The ID of the bookingService associated with this appointment. */
 		serviceId: string | null;
 		/** The location where the service is delivered. */
-		serviceLocation?:
-			| MicrosoftBookingsMicrosoftGraphLocationInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		serviceLocation?: MicrosoftBookingsMicrosoftGraphLocationInput | null;
+		/** The name of the bookingService associated with this appointment.This property is optional when creating a new appointment. If not specified, it's computed from the service associated with the appointment by the serviceId property. */
+		serviceName?: string;
 		/** Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID. */
 		serviceNotes?: string | null;
 		/** If true, indicates SMS notifications will be sent to the customers for the appointment. Default value is false. */
 		smsNotificationsEnabled?: boolean;
 		/** The ID of each bookingStaffMember who is scheduled in this appointment. */
 		staffMemberIds?: Array<string | null>;
-		startDateTime: MicrosoftBookingsMicrosoftGraphDateTimeTimeZoneInput;
+		start: {
+			dateTime: string;
+			timeZone: string;
+		};
+		end: {
+			dateTime: string;
+			timeZone: string;
+		};
 	};
 	'appointments.delete': {
 		/** The unique identifier of bookingBusiness */
@@ -1014,17 +976,13 @@ export type MicrosoftBookingsOperationInputs = {
 			/** Notes from the customer associated with this appointment. You can get the value only when reading this bookingAppointment by its ID. You can set this property only when initially creating an appointment with a new customer. After that point, the value is computed from the customer represented by… */
 			notes?: string | null;
 			/** Represents location information for the bookingCustomer who is booking the appointment. */
-			location?:
-				| MicrosoftBookingsMicrosoftGraphLocationInput
-				| Record<string, MicrosoftBookingsJsonValue>
-				| null;
+			location?: MicrosoftBookingsMicrosoftGraphLocationInput | null;
 			/** The time zone of the customer. For a list of possible values, see dateTimeTimeZone. */
 			timeZone?: string | null;
 			/** It consists of the list of custom questions and answers given by the customer as part of the appointment */
 			customQuestionAnswers?: Array<MicrosoftBookingsMicrosoftGraphBookingQuestionAnswerInput>;
 			'@odata.type'?: '#microsoft.graph.bookingCustomerInformation';
 		}>;
-		endDateTime?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZoneInput;
 		/** Indicates that the customer can manage bookings created by the staff. The default value is false. */
 		isCustomerAllowedToManageBooking?: boolean | null;
 		/** Indicates that the appointment is held online. The default value is false. */
@@ -1050,29 +1008,29 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The ID of the bookingService associated with this appointment. */
 		serviceId?: string | null;
 		/** The location where the service is delivered. */
-		serviceLocation?:
-			| MicrosoftBookingsMicrosoftGraphLocationInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		serviceLocation?: MicrosoftBookingsMicrosoftGraphLocationInput | null;
+		/** The name of the bookingService associated with this appointment.This property is optional when creating a new appointment. If not specified, it's computed from the service associated with the appointment by the serviceId property. */
+		serviceName?: string;
 		/** Notes from a bookingStaffMember. The value of this property is available only when reading this bookingAppointment by its ID. */
 		serviceNotes?: string | null;
 		/** If true, indicates SMS notifications will be sent to the customers for the appointment. Default value is false. */
 		smsNotificationsEnabled?: boolean;
 		/** The ID of each bookingStaffMember who is scheduled in this appointment. */
 		staffMemberIds?: Array<string | null>;
-		startDateTime?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZoneInput;
+		start?: {
+			dateTime: string;
+			timeZone: string;
+		};
+		end?: {
+			dateTime: string;
+			timeZone: string;
+		};
 	};
 	'bookingBusinesses.create': {
 		/** The street address of the business. The address property, together with phone and webSiteUrl, appear in the footer of a business scheduling page. The attribute type of physicalAddress is not supported in v1.0. Internally we map the addresses to the type others. */
-		address?:
-			| MicrosoftBookingsMicrosoftGraphPhysicalAddressInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		address?: MicrosoftBookingsMicrosoftGraphPhysicalAddressInput | null;
 		/** Settings for the published booking page. */
-		bookingPageSettings?:
-			| MicrosoftBookingsMicrosoftGraphBookingPageSettingsInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		bookingPageSettings?: MicrosoftBookingsMicrosoftGraphBookingPageSettingsInput | null;
 		/** The hours of operation for the business. */
 		businessHours?: Array<MicrosoftBookingsMicrosoftGraphBookingWorkHoursInput>;
 		/** The type of business. */
@@ -1088,10 +1046,7 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The telephone number for the business. The phone property, together with address and webSiteUrl, appear in the footer of a business scheduling page. */
 		phone?: string | null;
 		/** Specifies how bookings can be created for this business. */
-		schedulingPolicy?:
-			| MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicyInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		schedulingPolicy?: MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicyInput | null;
 		/** The URL of the business web site. The webSiteUrl property, together with address, phone, appear in the footer of a business scheduling page. */
 		webSiteUrl?: string | null;
 	};
@@ -1128,34 +1083,21 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The unique identifier of bookingBusiness */
 		bookingBusinessId: string;
 		/** The street address of the business. The address property, together with phone and webSiteUrl, appear in the footer of a business scheduling page. The attribute type of physicalAddress is not supported in v1.0. Internally we map the addresses to the type others. */
-		address?:
-			| MicrosoftBookingsMicrosoftGraphPhysicalAddressInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		address?: MicrosoftBookingsMicrosoftGraphPhysicalAddressInput | null;
 		/** Settings for the published booking page. */
-		bookingPageSettings?:
-			| MicrosoftBookingsMicrosoftGraphBookingPageSettingsInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		bookingPageSettings?: MicrosoftBookingsMicrosoftGraphBookingPageSettingsInput | null;
 		/** The hours of operation for the business. */
 		businessHours?: Array<MicrosoftBookingsMicrosoftGraphBookingWorkHoursInput>;
 		/** The type of business. */
 		businessType?: string | null;
 		/** The code for the currency that the business operates in on Microsoft Bookings. */
 		defaultCurrencyIso?: string | null;
-		/** The name of the business, which interfaces with customers. This name appears at the top of the business scheduling page. */
-		displayName?: string;
-		/** The email address for the business. */
-		email?: string | null;
 		/** The language of the self-service booking page. */
 		languageTag?: string | null;
 		/** The telephone number for the business. The phone property, together with address and webSiteUrl, appear in the footer of a business scheduling page. */
 		phone?: string | null;
 		/** Specifies how bookings can be created for this business. */
-		schedulingPolicy?:
-			| MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicyInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		schedulingPolicy?: MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicyInput | null;
 		/** The URL of the business web site. The webSiteUrl property, together with address, phone, appear in the footer of a business scheduling page. */
 		webSiteUrl?: string | null;
 	};
@@ -1163,10 +1105,7 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The unique identifier of bookingBusiness */
 		bookingBusinessId: string;
 		/** The expected answer type. The possible values are: text, radioButton, unknownFutureValue. */
-		answerInputType?:
-			| MicrosoftBookingsMicrosoftGraphAnswerInputTypeInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		answerInputType?: MicrosoftBookingsMicrosoftGraphAnswerInputTypeInput | null;
 		/** List of possible answer values. */
 		answerOptions?: Array<string | null>;
 		/** The question. */
@@ -1206,10 +1145,7 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The unique identifier of bookingCustomQuestion */
 		bookingCustomQuestionId: string;
 		/** The expected answer type. The possible values are: text, radioButton, unknownFutureValue. */
-		answerInputType?:
-			| MicrosoftBookingsMicrosoftGraphAnswerInputTypeInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		answerInputType?: MicrosoftBookingsMicrosoftGraphAnswerInputTypeInput | null;
 		/** List of possible answer values. */
 		answerOptions?: Array<string | null>;
 		/** The question. */
@@ -1281,10 +1217,7 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The default length of the service, represented in numbers of days, hours, minutes, and seconds. For example, P11D23H59M59.999999999999S. */
 		defaultDuration?: string;
 		/** The default physical location for the service. */
-		defaultLocation?:
-			| MicrosoftBookingsMicrosoftGraphLocationInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		defaultLocation?: MicrosoftBookingsMicrosoftGraphLocationInput | null;
 		/** The default monetary price for the service. */
 		defaultPrice?:
 			| number
@@ -1318,10 +1251,7 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The time to buffer before an appointment for this service can start. */
 		preBuffer?: string;
 		/** The set of policies that determine how appointments for this type of service should be created and managed. */
-		schedulingPolicy?:
-			| MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicyInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		schedulingPolicy?: MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicyInput | null;
 		/** True indicates SMS notifications can be sent to the customers for the appointment of the service. Default value is false. */
 		smsNotificationsEnabled?: boolean;
 		/** Represents those staff members who provide this service. */
@@ -1367,10 +1297,7 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The default length of the service, represented in numbers of days, hours, minutes, and seconds. For example, P11D23H59M59.999999999999S. */
 		defaultDuration?: string;
 		/** The default physical location for the service. */
-		defaultLocation?:
-			| MicrosoftBookingsMicrosoftGraphLocationInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		defaultLocation?: MicrosoftBookingsMicrosoftGraphLocationInput | null;
 		/** The default monetary price for the service. */
 		defaultPrice?:
 			| number
@@ -1404,10 +1331,7 @@ export type MicrosoftBookingsOperationInputs = {
 		/** The time to buffer before an appointment for this service can start. */
 		preBuffer?: string;
 		/** The set of policies that determine how appointments for this type of service should be created and managed. */
-		schedulingPolicy?:
-			| MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicyInput
-			| Record<string, MicrosoftBookingsJsonValue>
-			| null;
+		schedulingPolicy?: MicrosoftBookingsMicrosoftGraphBookingSchedulingPolicyInput | null;
 		/** True indicates SMS notifications can be sent to the customers for the appointment of the service. Default value is false. */
 		smsNotificationsEnabled?: boolean;
 		/** Represents those staff members who provide this service. */
@@ -1498,7 +1422,10 @@ export type MicrosoftBookingsOperationOutputs = {
 	'appointments.get': MicrosoftBookingsMicrosoftGraphBookingAppointment;
 	'appointments.list': MicrosoftBookingsMicrosoftGraphBookingAppointmentCollectionResponse;
 	'appointments.listCalendarView': MicrosoftBookingsMicrosoftGraphBookingAppointmentCollectionResponse;
-	'appointments.update': MicrosoftBookingsMicrosoftGraphBookingAppointment;
+	'appointments.update': {
+		/** MicrosoftBookings accepted the call; it answered with no body. */
+		success: true;
+	};
 	'bookingBusinesses.create': MicrosoftBookingsMicrosoftGraphBookingBusiness;
 	'bookingBusinesses.delete': {
 		/** MicrosoftBookings accepted the call; it answered with no body. */
@@ -1514,7 +1441,10 @@ export type MicrosoftBookingsOperationOutputs = {
 		/** MicrosoftBookings accepted the call; it answered with no body. */
 		success: true;
 	};
-	'bookingBusinesses.update': MicrosoftBookingsMicrosoftGraphBookingBusiness;
+	'bookingBusinesses.update': {
+		/** MicrosoftBookings accepted the call; it answered with no body. */
+		success: true;
+	};
 	'customQuestions.create': MicrosoftBookingsMicrosoftGraphBookingCustomQuestion;
 	'customQuestions.delete': {
 		/** MicrosoftBookings accepted the call; it answered with no body. */
@@ -1523,14 +1453,14 @@ export type MicrosoftBookingsOperationOutputs = {
 	'customQuestions.get': MicrosoftBookingsMicrosoftGraphBookingCustomQuestion;
 	'customQuestions.list': MicrosoftBookingsMicrosoftGraphBookingCustomQuestionCollectionResponse;
 	'customQuestions.update': MicrosoftBookingsMicrosoftGraphBookingCustomQuestion;
-	'customers.create': MicrosoftBookingsMicrosoftGraphBookingCustomerBase;
+	'customers.create': MicrosoftBookingsMicrosoftGraphBookingCustomer;
 	'customers.delete': {
 		/** MicrosoftBookings accepted the call; it answered with no body. */
 		success: true;
 	};
-	'customers.get': MicrosoftBookingsMicrosoftGraphBookingCustomerBase;
+	'customers.get': MicrosoftBookingsMicrosoftGraphBookingCustomer;
 	'customers.list': MicrosoftBookingsMicrosoftGraphBookingCustomerBaseCollectionResponse;
-	'customers.update': MicrosoftBookingsMicrosoftGraphBookingCustomerBase;
+	'customers.update': MicrosoftBookingsMicrosoftGraphBookingCustomer;
 	'services.create': MicrosoftBookingsMicrosoftGraphBookingService;
 	'services.delete': {
 		/** MicrosoftBookings accepted the call; it answered with no body. */
@@ -1538,13 +1468,19 @@ export type MicrosoftBookingsOperationOutputs = {
 	};
 	'services.get': MicrosoftBookingsMicrosoftGraphBookingService;
 	'services.list': MicrosoftBookingsMicrosoftGraphBookingServiceCollectionResponse;
-	'services.update': MicrosoftBookingsMicrosoftGraphBookingService;
-	'staffMembers.create': MicrosoftBookingsMicrosoftGraphBookingStaffMemberBase;
+	'services.update': {
+		/** MicrosoftBookings accepted the call; it answered with no body. */
+		success: true;
+	};
+	'staffMembers.create': MicrosoftBookingsMicrosoftGraphBookingStaffMember;
 	'staffMembers.delete': {
 		/** MicrosoftBookings accepted the call; it answered with no body. */
 		success: true;
 	};
-	'staffMembers.get': MicrosoftBookingsMicrosoftGraphBookingStaffMemberBase;
+	'staffMembers.get': MicrosoftBookingsMicrosoftGraphBookingStaffMember;
 	'staffMembers.list': MicrosoftBookingsMicrosoftGraphBookingStaffMemberBaseCollectionResponse;
-	'staffMembers.update': MicrosoftBookingsMicrosoftGraphBookingStaffMemberBase;
+	'staffMembers.update': {
+		/** MicrosoftBookings accepted the call; it answered with no body. */
+		success: true;
+	};
 };
