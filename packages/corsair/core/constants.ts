@@ -764,6 +764,7 @@ export const BaseProviders = [
 	'svix',
 	'sympla',
 	'synthflowai',
+	'tableau',
 	'taggun',
 	'tailscale',
 	'talenthr',
@@ -1644,6 +1645,7 @@ export const ProviderDisplayNames = {
 	svix: 'Svix',
 	sympla: 'Sympla',
 	synthflowai: 'Synthflow AI',
+	tableau: 'Tableau',
 	taggun: 'Taggun',
 	tailscale: 'Tailscale',
 	talenthr: 'TalentHR',
@@ -2531,6 +2533,7 @@ export type AllProviders =
 	| 'svix'
 	| 'sympla'
 	| 'synthflowai'
+	| 'tableau'
 	| 'taggun'
 	| 'tailscale'
 	| 'talenthr'
