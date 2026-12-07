@@ -2755,95 +2755,86 @@ Only `query` and `database` are required; the other 23 fields of the request nar
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `chunks` | `object[]` | Yes | — |
-| `llm_prompt` | `string \| null` | No | — |
-| `graph` | `object \| null` | No | — |
-| `tabular_data` | `object \| null` | No | — |
+| `result` | `object \| string` | Yes | — |
+| `requestId` | `string \| null` | No | Echoed from meta; pass it to feedback.create. |
+| `latencyMs` | `number \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="chunks full type">
+<Accordion title="result full type">
 
 ```ts
 {
-  chunk_uuid?: string | null,
-  chunk_content?: string | null,
-  relevancy_score?: number | null,
-  source_title?: string | null,
-  source_type?: string | null,
-  collection?: string | null,
-  id?: string | null,
-  metadata?: Record<string, any> | null,
-  additional_metadata?: Record<string, any> | null,
-  chunk_metadata?: any | null,
-  extra_context_ids?: string[] | null,
-  layout?: string | null,
-  source_upload_time?: string | null,
-  source_last_updated_time?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="graph full type">
-
-```ts
-{
-  paths?: {
-    chunk_ids?: string[] | null,
-    combined_context?: string | null,
+  chunks: {
+    chunk_uuid?: string | null,
+    chunk_content?: string | null,
     relevancy_score?: number | null,
-    triplets?: {
-      source?: {
-        entity_id?: string | null,
-        name?: string | null,
-        type?: string | null,
-        identifier?: string | null,
-        namespace?: string | null,
-        provider?: string | null
-      } | null,
-      relation?: {
-        canonical_predicate?: string | null,
-        raw_predicate?: string | null,
-        context?: string | null,
-        source_entity_id?: string | null,
-        target_entity_id?: string | null,
-        chunk_id?: string | null,
-        relationship_id?: string | null,
-        temporal_details?: string | null,
-        timestamp?: string | number | null
-      } | null,
-      target?: {
-        entity_id?: string | null,
-        name?: string | null,
-        type?: string | null,
-        identifier?: string | null,
-        namespace?: string | null,
-        provider?: string | null
-      } | null
+    source_title?: string | null,
+    source_type?: string | null,
+    collection?: string | null,
+    id?: string | null,
+    metadata?: Record<string, any> | null,
+    additional_metadata?: Record<string, any> | null,
+    chunk_metadata?: any | null,
+    extra_context_ids?: string[] | null,
+    layout?: string | null,
+    source_upload_time?: string | null,
+    source_last_updated_time?: string | null
+  }[],
+  llm_prompt?: string | null,
+  graph?: {
+    paths?: {
+      chunk_ids?: string[] | null,
+      combined_context?: string | null,
+      relevancy_score?: number | null,
+      triplets?: {
+        source?: {
+          entity_id?: string | null,
+          name?: string | null,
+          type?: string | null,
+          identifier?: string | null,
+          namespace?: string | null,
+          provider?: string | null
+        } | null,
+        relation?: {
+          canonical_predicate?: string | null,
+          raw_predicate?: string | null,
+          context?: string | null,
+          source_entity_id?: string | null,
+          target_entity_id?: string | null,
+          chunk_id?: string | null,
+          relationship_id?: string | null,
+          temporal_details?: string | null,
+          timestamp?: string | number | null
+        } | null,
+        target?: {
+          entity_id?: string | null,
+          name?: string | null,
+          type?: string | null,
+          identifier?: string | null,
+          namespace?: string | null,
+          provider?: string | null
+        } | null
+      }[] | null
     }[] | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="tabular_data full type">
-
-```ts
-{
-  status?: string | null,
-  answer_type?: string | null,
-  reason?: string | null,
-  sql?: string | null,
-  truncated?: boolean | null,
-  columns?: {
-    name?: string | null,
-    type?: string | null,
-    kind?: string | null
-  }[] | null,
-  records?: Record<string, string | number | boolean | null>[] | null,
-  error?: any | null,
-  citations?: any | null,
-  sources?: any | null
-} | null
+  } | null,
+  tabular_data?: {
+    status?: string | null,
+    answer_type?: string | null,
+    reason?: string | null,
+    sql?: string | null,
+    truncated?: boolean | null,
+    columns?: {
+      name?: string | null,
+      type?: string | null,
+      kind?: string | null
+    }[] | null,
+    records?: Record<string, string | number | boolean | null>[] | null,
+    error?: any | null,
+    citations?: any | null,
+    sources?: any | null
+  } | null
+} | string
 ```
 </Accordion>
 </AccordionGroup>
@@ -3129,7 +3120,7 @@ await corsair.hydradb.api.webhooks.setSigningSecret({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `signing_secret` | `string` | No | Omit it, or send null, to have a secret generated for you. |
+| `signing_secret` | `string` | No | The new signing secret, at least 16 characters. To have HydraDB generate one, set generate_signing_secret on webhooks.register. |
 
 
 
