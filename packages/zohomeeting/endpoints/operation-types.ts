@@ -975,6 +975,7 @@ export type ZohoMeetingOperationOutputs = {
 			duration?: number | null;
 			joinLink?: string | null;
 			startLink?: string | null;
+			sys_id?: string | null;
 		} | null;
 		count?: number | null;
 	};

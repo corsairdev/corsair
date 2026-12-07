@@ -180,6 +180,9 @@ test('redacts the organization header and addresses that appear only in provider
 		status: 400,
 		message: expect.stringContaining('Cannot access'),
 	});
+	expect((rejection as Error).message).not.toMatch(
+		/Private Tenant|visitor@example\.invalid/,
+	);
 	expect(JSON.stringify(rejection)).not.toMatch(
 		/Private Tenant|visitor@example\.invalid/,
 	);
@@ -201,4 +204,31 @@ test('rejects a provider error inside a successful HTTP reply on a bodyless dele
 		status: 400,
 		message: expect.stringContaining('The meeting key is invalid.'),
 	});
+});
+
+test('rejects a JSON error returned by the recording download route', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ error: 'Recording unavailable' }));
+	await expect(
+		api().recordings.download({
+			organizationName: account.organizationName,
+			recordingId: 'rec-sample',
+			service: 'meeting',
+		}),
+	).rejects.toThrow(/without a file/);
+});
+
+test('exposes the snake-case instant SDK session ID', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json({ session: { sys_id: '10007', topic: 'Instant session' } }),
+		);
+	const started = await api().sdkSessions.start({
+		organizationName: account.organizationName,
+		orgId: account.zsoid,
+		session: { conferenceType: 'audio' },
+	});
+	expect(started.session?.sys_id).toBe('10007');
 });

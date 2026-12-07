@@ -269,36 +269,14 @@ describe('every operation', () => {
 
 describe('requests', () => {
 	it('encodes path values so they stay one segment', async () => {
-		// A GET whose path field takes free text (no pattern or format).
-		let found: [string, string] | undefined;
-		for (const o of zohomeetingOperations) {
-			if (o.method !== 'GET') continue;
-			const free = Object.entries(
-				(o.input.properties ?? {}) as Record<
-					string,
-					// `unknown` because property schemas are raw JSON Schema documents.
-					Record<string, unknown>
-				>,
-			).find(
-				([, schema]) =>
-					schema['x-corsair-in'] === 'path' &&
-					schema.type === 'string' &&
-					!schema.pattern &&
-					!schema.format &&
-					!schema.enum,
-			);
-			if (free) {
-				found = [o.id, free[0]];
-				break;
-			}
-		}
-		if (!found) return;
-		const [id, field] = found;
 		reply(200, {});
-		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
-		args[field] = 'a/../b c';
-		await endpointFor(id)(ctx(), args).catch(() => undefined);
-		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
+		await makeZohoMeetingRequest(ctx(), {
+			method: 'GET',
+			path: '/things/{id}',
+			pathParameters: { id: 'a/../b c' },
+		});
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.url).toBe(`${ZOHOMEETING_API_BASE}/things/a%2F..%2Fb%20c`);
 	});
 
 	it('picks the data center hosts from the region option', () => {
@@ -403,7 +381,7 @@ describe('errors', () => {
 				method: 'POST',
 				url: '/things/{id}',
 				path: { id: 'thing-42' },
-				body: { content: 'my private memory about Ada' },
+				body: { content: 'my private memory about Ada <ada@example.test>' },
 			},
 			{
 				url: `${ZOHOMEETING_API_BASE}/things/thing-42`,
@@ -411,7 +389,7 @@ describe('errors', () => {
 				status: 422,
 				statusText: 'Unprocessable',
 				body: {
-					detail: `bad content my private memory about Ada for thing-42 with ${KEY}`,
+					detail: `bad content my private memory about Ada <ada@example.test> for thing-42 with ${KEY}`,
 				},
 			},
 			'x',
@@ -419,6 +397,7 @@ describe('errors', () => {
 		const clean = withoutRequestData(error, KEY);
 		const text = JSON.stringify(clean.body);
 		expect(text).not.toContain('my private memory');
+		expect(clean.message).not.toContain('my private memory');
 		expect(text).not.toContain('thing-42');
 		expect(text).not.toContain(KEY);
 		expect(clean.url).toBe(`${ZOHOMEETING_API_BASE}/things/{id}`);
@@ -469,6 +448,19 @@ describe('errors', () => {
 			}),
 		).toEqual(['carol@example.test']);
 	});
+
+	if (true) {
+		it('returns an exhausted quota error without retrying', async () => {
+			reply(429, { message: 'Daily API quota exhausted' });
+			await expect(
+				makeZohoMeetingRequest(ctx(), { method: 'GET', path: '/quota' }),
+			).rejects.toMatchObject({
+				status: 429,
+				message: expect.stringContaining('Daily API quota exhausted'),
+			});
+			expect(calls).toHaveLength(1);
+		});
+	}
 
 	it('sends a single-attempt request once, even on a 429', async () => {
 		reply(429, { message: 'daily limit reached' });

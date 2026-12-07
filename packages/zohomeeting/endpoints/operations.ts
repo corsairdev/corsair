@@ -221,6 +221,15 @@ export function isUsableFile(
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
 	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
 	if (type.includes('html')) return false;
+	if (
+		true &&
+		/^(application\/json|application\/problem\+json)$/.test(type) &&
+		!(operation.fileTypes ?? []).some(
+			(item) => item.toLowerCase() === type || item === '*/*',
+		)
+	) {
+		return false;
+	}
 	// A documented file type is the file, whatever its bytes look like (an
 	// HTML report downloaded as application/octet-stream). Only a body
 	// without a documented type is sniffed for a proxy or login page.
