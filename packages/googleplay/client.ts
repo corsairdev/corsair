@@ -1,4 +1,8 @@
-import { AuthMissingError, ReconnectRequiredError } from 'corsair/core';
+import {
+	AuthMissingError,
+	OAuthRefreshError,
+	ReconnectRequiredError,
+} from 'corsair/core';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
@@ -9,6 +13,19 @@ const rateLimitConfig = {
 	backoffMultiplier: 1,
 	headerNames: { retryAfter: 'retry-after' },
 } as const;
+
+// Standard OAuth codes are safe to keep. Some providers echo arbitrary values in the error field.
+const oauthErrorCodes = new Set([
+	'invalid_client',
+	'unauthorized_client',
+	'incorrect_client_credentials',
+	'invalid_request',
+	'unsupported_grant_type',
+	'invalid_scope',
+	'invalid_grant',
+	'server_error',
+	'temporarily_unavailable',
+]);
 
 export type RequestContext = {
 	key?: string;
@@ -103,7 +120,7 @@ export function isGoogleQuotaError(error: ApiError) {
 	return (
 		error.status === 429 ||
 		(error.status === 403 &&
-			/(?:^|: )(?:dailyLimitExceeded(?:Unreg)?|userRateLimitExceeded|rateLimitExceeded|quotaExceeded|RESOURCE_EXHAUSTED)(?:$|: )/i.test(
+			/(?:^|: )(?:dailyLimitExceeded(?:Unreg)?|userRateLimitExceeded|rateLimitExceeded|quotaExceeded|RESOURCE_EXHAUSTED)(?=$|: | \()/i.test(
 				error.message.replace(/^Google API request failed with HTTP 403: /, ''),
 			))
 	);
@@ -160,6 +177,13 @@ export async function sendRequest(
 				refreshError instanceof ReconnectRequiredError
 			)
 				throw refreshError;
+			if (refreshError instanceof OAuthRefreshError) {
+				const code = refreshError.errorCode;
+				throw new OAuthRefreshError(
+					refreshError.status,
+					code && oauthErrorCodes.has(code) ? code : undefined,
+				);
+			}
 			throw new Error('Google OAuth token refresh failed');
 		}
 		try {
