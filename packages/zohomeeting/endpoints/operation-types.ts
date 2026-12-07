@@ -418,6 +418,7 @@ export type ZohoMeetingOperationInputs = {
 			email: string;
 			firstName: string;
 			lastName: string;
+			[field: string]: ZohoMeetingJsonValue | undefined;
 		}>;
 	};
 	'webinars.update': {
@@ -677,7 +678,7 @@ export type ZohoMeetingOperationOutputs = {
 				minLabel?: string | null;
 				totalStars?: number | null;
 				pollId?: string | null;
-				id?: number | null;
+				id?: (string | number) | null;
 				maxLabel?: string | null;
 			}> | null;
 			type?: string | null;
@@ -904,10 +905,26 @@ export type ZohoMeetingOperationOutputs = {
 		resourceType?: string | null;
 	};
 	'sdkSessions.get': {
-		session?: ZohoMeetingJsonValue | null;
+		session?: Array<{
+			sysId?: (string | number) | null;
+			meetingKey?: (string | number) | null;
+			topic?: string | null;
+			duration?: number | null;
+			joinLink?: string | null;
+			startLink?: string | null;
+		}> | null;
+		count?: number | null;
 	};
 	'sdkSessions.list': {
-		session?: ZohoMeetingJsonValue | null;
+		session?: Array<{
+			sysId?: (string | number) | null;
+			meetingKey?: (string | number) | null;
+			topic?: string | null;
+			duration?: number | null;
+			joinLink?: string | null;
+			startLink?: string | null;
+		}> | null;
+		count?: number | null;
 	};
 	'sdkSessions.schedule': {
 		session?: {
@@ -951,7 +968,15 @@ export type ZohoMeetingOperationOutputs = {
 		} | null;
 	};
 	'sdkSessions.start': {
-		session?: ZohoMeetingJsonValue | null;
+		session?: {
+			sysId?: (string | number) | null;
+			meetingKey?: (string | number) | null;
+			topic?: string | null;
+			duration?: number | null;
+			joinLink?: string | null;
+			startLink?: string | null;
+		} | null;
+		count?: number | null;
 	};
 	'timeZones.list': {
 		representation?: Array<{

@@ -162,3 +162,43 @@ test('uses the EU token endpoint and Meeting API host', async () => {
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
 	).toBe('Zoho-oauthtoken fixture-access-token');
 });
+
+test('redacts the organization header and addresses that appear only in provider errors', async () => {
+	const reason = 'Cannot access Private Tenant for visitor@example.invalid';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json(
+				{ error: { errorCode: 4000, message: reason } },
+				{ status: 400 },
+			),
+		);
+	const rejection = await api()
+		.users.me({ organizationName: 'Private Tenant' })
+		.catch((error: Error) => error);
+	expect(rejection).toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Cannot access'),
+	});
+	expect(JSON.stringify(rejection)).not.toMatch(
+		/Private Tenant|visitor@example\.invalid/,
+	);
+});
+
+test('rejects a provider error inside a successful HTTP reply on a bodyless delete', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json({
+			error: {
+				errorCode: 4000,
+				message: 'The meeting key is invalid.',
+				key: 'INVALID_MEETING_KEY',
+			},
+		}),
+	);
+	await expect(
+		api().meetings.delete({ ...account, meetingKey: '123456789' }),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('The meeting key is invalid.'),
+	});
+});

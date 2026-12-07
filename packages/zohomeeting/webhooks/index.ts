@@ -63,20 +63,28 @@ export const workflowEvent: CorsairWebhook<
 	handler: async (ctx, request) => {
 		const signature = getHeader(request.headers, signatureHeader)?.trim();
 		const raw = request.rawBody;
-		if (!ctx.key || !raw || !signature || !/^[0-9a-f]{64}$/i.test(signature)) {
+		if (!raw)
 			return {
 				success: false,
-				statusCode: 401,
-				error: 'Webhook signature required',
+				statusCode: 400,
+				error: 'Webhook body required',
 			};
-		}
-		const expected = createHmac('sha256', ctx.key).update(raw).digest();
-		if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) {
-			return {
-				success: false,
-				statusCode: 401,
-				error: 'Invalid webhook signature',
-			};
+		if (!request.hubVerified) {
+			if (!ctx.key || !signature || !/^[0-9a-f]{64}$/i.test(signature)) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Webhook signature required',
+				};
+			}
+			const expected = createHmac('sha256', ctx.key).update(raw).digest();
+			if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) {
+				return {
+					success: false,
+					statusCode: 401,
+					error: 'Invalid webhook signature',
+				};
+			}
 		}
 
 		const parsed = workflowPayloadSchema.safeParse(

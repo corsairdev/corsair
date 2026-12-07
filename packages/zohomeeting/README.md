@@ -38,7 +38,7 @@ pnpm add @corsair-dev/zohomeeting
 | `reports.listAttendees` | `zohomeeting.api.reports.listAttendees` | `read` | Attendee Report. |
 | `reports.listPollResults` | `zohomeeting.api.reports.listPollResults` | `read` | Poll Report. |
 | `reports.listQuestions` | `zohomeeting.api.reports.listQuestions` | `read` | Question Report. |
-| `sdkSessions.convert` | `zohomeeting.api.sdkSessions.convert` | `destructive` | Convert into. |
+| `sdkSessions.convert` | `zohomeeting.api.sdkSessions.convert` | `destructive` | Convert an existing Zoho Meeting into an AV SDK session. |
 | `sdkSessions.get` | `zohomeeting.api.sdkSessions.get` | `read` | Get SDK Session. |
 | `sdkSessions.list` | `zohomeeting.api.sdkSessions.list` | `read` | Get List of SDK Sessions. |
 | `sdkSessions.schedule` | `zohomeeting.api.sdkSessions.schedule` | `destructive` | Schedule a SDK session. |

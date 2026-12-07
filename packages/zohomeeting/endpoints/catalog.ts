@@ -239,7 +239,7 @@ export const zohomeetingEndpointMeta = {
 	},
 	'sdkSessions.convert': {
 		riskLevel: 'destructive',
-		description: 'Convert into.',
+		description: 'Convert an existing Zoho Meeting into an AV SDK session.',
 	},
 	'sdkSessions.get': {
 		riskLevel: 'read',
