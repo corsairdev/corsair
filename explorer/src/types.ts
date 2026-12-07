@@ -100,6 +100,14 @@ export type PluginSummary = {
 	counts: PluginCounts;
 	/** The vendor's developer docs (plugin-docs.yaml `docsUrl`, else scripts/plugin-docs-urls.ts). */
 	docsUrl?: string;
+	/**
+	 * Set when plugin-docs.yaml says `deprecated: true`. The package stays
+	 * published and existing connections keep working, but lists and search
+	 * should offer `replacedBy` instead.
+	 */
+	deprecated?: true;
+	/** The plugin id to use instead of a deprecated one. */
+	replacedBy?: string;
 };
 
 export type PluginEntry = PluginSummary & {

@@ -23,6 +23,14 @@ describe('verifyHubSpotWebhookSignature', () => {
 	const sign = (key: string, body: string = rawBody) =>
 		crypto.createHmac('sha256', key).update(body).digest('hex');
 
+	it('trusts a Hub-verified request without a secret', () => {
+		const result = verifyHubSpotWebhookSignature(
+			{ payload, headers: {}, hubVerified: true },
+			undefined,
+		);
+		expect(result).toEqual({ valid: true });
+	});
+
 	it('returns error when webhook secret is undefined', () => {
 		const request: WebhookRequest<unknown> = {
 			payload,

@@ -1,5 +1,39 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { slackGeneratedEndpointMeta } from './endpoints/generated/catalog';
+
+/**
+ * Operations safe to send again after a dropped connection. A write may have
+ * reached Slack before the connection dropped, and core reruns the whole call,
+ * so a write (a scheduled message, a post) would happen twice. Reads are the
+ * hand-written ones below plus every generated `read`.
+ */
+const READS = new Set<string>([
+	'channels.get',
+	'channels.list',
+	'channels.listMine',
+	'channels.getHistory',
+	'channels.getMembers',
+	'channels.getReplies',
+	'users.get',
+	'users.list',
+	'users.getProfile',
+	'users.getPresence',
+	'userGroups.list',
+	'files.download',
+	'files.get',
+	'files.list',
+	'messages.getPermalink',
+	'messages.search',
+	'reactions.get',
+	'stars.list',
+	'admin.listTeams',
+	'admin.conversationsSearch',
+	'admin.conversationsGetTeams',
+	...Object.entries(slackGeneratedEndpointMeta)
+		.filter(([, meta]) => meta.riskLevel === 'read')
+		.map(([id]) => id),
+]);
 
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
@@ -85,12 +119,13 @@ export const errorHandlers = {
 			);
 		},
 		handler: async (error, context) => {
+			const read = READS.has(context.operation);
 			console.warn(
-				`[SLACK:${context.operation}] Network error: ${error.message}`,
+				`[SLACK:${context.operation}] Network error${read ? '' : ' on a write, not retried'}: ${error.message}`,
 			);
 
 			return {
-				maxRetries: 3,
+				maxRetries: read ? 3 : 0,
 			};
 		},
 	},

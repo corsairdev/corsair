@@ -114,8 +114,15 @@ describe('zohodesk plugin definition', () => {
 		expect(plugin.pluginTenantWebhookMatcher).toBeUndefined();
 	});
 
-	it('stores the org ID on the account', () => {
-		expect(zohoDeskAuthConfig.oauth_2.account).toEqual(['tenant_external_id']);
+	it('stores the org ID and the data center on the account', () => {
+		expect(zohoDeskAuthConfig.oauth_2.account).toEqual([
+			'tenant_external_id',
+			'api_domain',
+		]);
+		expect(zohoDeskAuthConfig.managed.account).toEqual([
+			'tenant_external_id',
+			'api_domain',
+		]);
 	});
 
 	it('keeps the rate limit handler, and lets options add to the handlers', () => {
