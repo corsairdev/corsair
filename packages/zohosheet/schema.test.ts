@@ -26,7 +26,10 @@ describe('zohosheet-manifest.json', () => {
 		expect(new Set(ids).size).toBe(OPERATION_COUNT);
 		expect([...ZOHOSHEET_OPERATION_IDS].sort()).toEqual([...ids].sort());
 		const routes = new Set(
-			zohosheetOperations.map((o) => `${o.method} ${o.path}:${o.request}`),
+			zohosheetOperations.map(
+				(o) =>
+					`${o.method} ${o.path}:${o.request}:${o.fixedQuery?.method ?? o.fixedBody?.method ?? ''}`,
+			),
 		);
 		expect(routes.size).toBe(OPERATION_COUNT);
 	});
