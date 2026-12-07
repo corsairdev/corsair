@@ -149,3 +149,23 @@ The handlers above cover errors from a *connected* integration. When a tenant ha
 
 In a React app, [Corsair Connect](/adapters/react#corsair-connect) turns both into a connect dialog automatically — you don't catch them by hand — and resumes the call when you wrap it in `call`. Anywhere else, read `error.connectUrl` and route the user there.
 
+
+### Background jobs
+
+A background job or sync has no one to show a connect link to. Pass `connectLinks: false` to `withTenant` and Corsair mints no link for that scope:
+
+```ts
+import { AuthMissingError } from "corsair";
+
+try {
+    await corsair.withTenant("acme", { connectLinks: false }).github.api.issues.list({ owner: "acme", repo: "app" });
+} catch (error) {
+    if (error instanceof AuthMissingError) {
+        // error.connectUrl is null; error.tenantId is "acme"
+    }
+}
+```
+
+The call still throws `AuthMissingError`, with `connectUrl` set to `null`. On Hub, this also keeps the job from using up your environment's hourly connect-link allowance. The default is `true`.
+
+`connectLinks` applies to local clients only. A `corsairCloud()` client throws if you pass `connectLinks: false`, because the cloud instance decides whether to mint a link from the caller's role.

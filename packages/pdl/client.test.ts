@@ -170,7 +170,7 @@ describe('makePDLRequest', () => {
 		});
 		await expect(
 			makePDLRequest('/v5/person/enrich', 'pdl_key_bad', {}),
-		).rejects.toThrow(/authentication_error: Invalid API key/);
+		).rejects.toThrow(/^Unauthorized: Invalid API key$/);
 	});
 
 	it.each([

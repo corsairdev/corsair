@@ -2,11 +2,16 @@ import { logEventFromContext } from 'corsair/core';
 import { makeYoutubeRequest } from '../client';
 import type { YoutubeEndpoints } from '../index';
 import type { YoutubeEndpointOutputs } from './types';
+import { AUDIT_DETAILS_REFUSED, requestsAuditDetails } from './types';
 
 export const getStatistics: YoutubeEndpoints['channelsGetStatistics'] = async (
 	ctx,
 	input,
 ) => {
+	// Also checked here: a direct SDK call doesn't go through the input schema.
+	if (requestsAuditDetails(input.part)) {
+		throw new Error(AUDIT_DETAILS_REFUSED);
+	}
 	const response = await makeYoutubeRequest<
 		YoutubeEndpointOutputs['channelsGetStatistics']
 	>('/channels', ctx.key, {

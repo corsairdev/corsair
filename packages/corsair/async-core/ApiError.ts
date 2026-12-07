@@ -18,7 +18,7 @@ const SENSITIVE_QUERY_PARAMS = new Set([
 	'password',
 ]);
 
-function isSensitiveQueryParam(key: string): boolean {
+export function isSensitiveQueryParam(key: string): boolean {
 	let normalized = key;
 	try {
 		normalized = decodeURIComponent(key);

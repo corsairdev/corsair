@@ -261,7 +261,47 @@ describe('analysis.get', () => {
 
 		const competitors = asRecord(result)?.competitors;
 		const first = asRecord(Array.isArray(competitors) ? competitors[0] : null);
-		expect(first?.content_score).toBe('');
+		expect(first?.content_score).toBeNull();
+	});
+
+	it('reads numbers sent as strings', async () => {
+		// Live top10 analyses send a competitor's rank as a string.
+		const stringy = {
+			...analysisReady,
+			metrics: { word_count: { median: '1450', target: '1600' } },
+			terms: {
+				...analysisReady.terms,
+				h1: [{ t: 'trail shoes', usage_pc: '40', sugg_usage: ['1', '2'] }],
+			},
+			competitors: [
+				{ rank: '1', url: 'https://example.com/a', content_score: '72.5' },
+				{ rank: '2', url: 'https://example.com/b', content_score: 64 },
+				{ rank: 'n/a', url: 'https://example.com/c' },
+			],
+		};
+		const { result } = await capture(
+			endpoints.analysis.get,
+			{ query: 'q' },
+			stringy,
+		);
+
+		const record = asRecord(result);
+		const competitors = record?.competitors;
+		expect(Array.isArray(competitors) ? competitors : []).toEqual([
+			{ rank: 1, url: 'https://example.com/a', content_score: 72.5 },
+			{ rank: 2, url: 'https://example.com/b', content_score: 64 },
+			{ rank: 'n/a', url: 'https://example.com/c' },
+		]);
+		expect(asRecord(asRecord(record?.metrics))?.word_count).toEqual({
+			median: 1450,
+			target: 1600,
+		});
+		const h1 = asRecord(record?.terms)?.h1;
+		expect(Array.isArray(h1) ? h1[0] : null).toEqual({
+			t: 'trail shoes',
+			usage_pc: 40,
+			sugg_usage: [1, 2],
+		});
 	});
 
 	it('keeps the entity links as pairs', async () => {
@@ -351,20 +391,20 @@ describe('content.get', () => {
 });
 
 describe('content.import and evaluate', () => {
-	it('returns the content score as a number and rejects any other type', async () => {
-		const { result } = await capture(
-			endpoints.content.evaluate,
-			{ query: 'q', html: '<p>x</p>' },
-			{ status: 'ok', content_score: 63 },
-		);
-		expect(asRecord(result)?.content_score).toBe(63);
-		await expect(
-			capture(
+	it('returns the content score as a number, from a numeric string too', async () => {
+		const score = async (content_score: unknown) => {
+			const { result } = await capture(
 				endpoints.content.evaluate,
 				{ query: 'q', html: '<p>x</p>' },
-				{ status: 'ok', content_score: 'high' },
-			),
-		).rejects.toThrow();
+				{ status: 'ok', content_score },
+			);
+			return asRecord(result)?.content_score;
+		};
+		expect(await score(63)).toBe(63);
+		expect(await score('63')).toBe(63);
+		// Any other string is passed on rather than failing a finished import.
+		expect(await score('high')).toBe('high');
+		await expect(score({ value: 63 })).rejects.toThrow();
 	});
 
 	it('posts HTML and reports the status', async () => {

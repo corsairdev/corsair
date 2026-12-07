@@ -165,6 +165,23 @@ const TeamsDeleteInputSchema = z.object({
 // ── Input Schema Map ─────────────────────────────────────────────────────────
 
 export const SentryEndpointInputSchemas = {
+	deploysList: ReleasesGetInputSchema.extend({ cursor: z.string().optional() }),
+	ownershipGet: ProjectsGetInputSchema,
+	alertWorkflowsList: z.object({
+		organizationSlug: z.string(),
+		query: z.string().optional(),
+		cursor: z.string().optional(),
+		sortBy: z.string().optional(),
+		perPage: z.number().int().positive().optional(),
+		id: z.array(z.number().int()).optional(),
+		detector: z.array(z.number().int()).optional(),
+		type: z.array(z.literal('alert')).optional(),
+		project: z.array(z.union([z.string(), z.number().int()])).optional(),
+	}),
+	alertWorkflowsGet: z.object({
+		organizationSlug: z.string(),
+		workflowId: z.string().regex(/^\d+$/),
+	}),
 	eventsGet: EventsGetInputSchema,
 	eventsList: EventsListInputSchema,
 	issuesGet: IssuesGetInputSchema,
@@ -345,7 +362,57 @@ const SentryTeamOutputSchema = z.object({
 
 // ── Output Schema Map ────────────────────────────────────────────────────────
 
+const DeploySchema = z.object({
+	id: z.string(),
+	environment: z.string(),
+	dateStarted: z.string().nullable(),
+	dateFinished: z.string(),
+	name: z.string().nullable(),
+	url: z.string().nullable(),
+});
+// Sentry defines these as open JSON objects. Ownership rules and alert actions
+// carry different fields depending on the configured integration and trigger.
+const sentrySettings = z.record(z.string(), z.unknown());
+const OwnershipSchema = z.object({
+	schema: sentrySettings.nullable().optional(),
+	raw: z.string().nullable(),
+	fallthrough: z.boolean(),
+	dateCreated: z.string().nullable(),
+	lastUpdated: z.string().nullable(),
+	isActive: z.boolean(),
+	autoAssignment: z.string(),
+	codeownersAutoSync: z.boolean().nullable(),
+});
+const AlertWorkflowSchema = z.object({
+	id: z.string(),
+	name: z.string(),
+	type: z.string(),
+	organizationId: z.string(),
+	createdBy: z.string().nullable(),
+	dateCreated: z.string(),
+	dateUpdated: z.string(),
+	triggers: sentrySettings.nullable(),
+	actionFilters: z.array(sentrySettings).nullable(),
+	environment: z.string().nullable(),
+	config: sentrySettings,
+	detectorIds: z.array(z.string()).nullable(),
+	enabled: z.boolean(),
+	lastTriggered: z.string().nullable(),
+	owner: z.string().nullable(),
+});
+
+function sentryPage<T extends z.ZodType>(item: T) {
+	return z.object({
+		items: z.array(item),
+		nextCursor: z.string().nullable(),
+		hasMore: z.boolean(),
+	});
+}
 export const SentryEndpointOutputSchemas = {
+	deploysList: sentryPage(DeploySchema),
+	ownershipGet: OwnershipSchema,
+	alertWorkflowsList: sentryPage(AlertWorkflowSchema),
+	alertWorkflowsGet: AlertWorkflowSchema,
 	eventsGet: SentryEventOutputSchema,
 	eventsList: z.array(SentryEventOutputSchema),
 	issuesGet: SentryIssueOutputSchema,

@@ -8,7 +8,561 @@ description: "API reference for the 1Password plugin in Corsair: every `onepassw
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Environments
+
+### getVariables
+
+`environments.getVariables`
+
+Read the variables (with values) of a 1Password Environment (beta in 1Password). Service account only
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.environments.getVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```ts
+{
+  name: string,
+  value: string,
+  masked: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### attach
+
+`files.attach`
+
+Attach a file to an item. Service account only
+
+**Risk:** `write`
+
+```ts
+await corsair.onepassword.api.files.attach({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | The file: a public URL, &#123;url, filename?&#125;, or &#123;base64, filename?&#125;. On Corsair, a Files id from upload_file works wherever a URL does. |
+| `name` | `string` | No | — |
+| `sectionId` | `string` | No | — |
+| `sectionTitle` | `string` | No | — |
+| `fieldId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  title: string,
+  vault: {
+    id: string
+  },
+  category: string,
+  urls?: {
+    primary?: boolean,
+    href: string
+  }[],
+  fields?: {
+    id?: string,
+    label?: string,
+    type: string,
+    value?: string,
+    section?: {
+      id: string
+    }
+  }[],
+  state?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  size: number,
+  section?: {
+    id: string
+  },
+  fieldId?: string,
+  document?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createDocument
+
+`files.createDocument`
+
+Create a DOCUMENT item holding one file. Service account only
+
+**Risk:** `write`
+
+```ts
+await corsair.onepassword.api.files.createDocument({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | The file: a public URL, &#123;url, filename?&#125;, or &#123;base64, filename?&#125;. On Corsair, a Files id from upload_file works wherever a URL does. |
+| `name` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  title: string,
+  vault: {
+    id: string
+  },
+  category: string,
+  urls?: {
+    primary?: boolean,
+    href: string
+  }[],
+  fields?: {
+    id?: string,
+    label?: string,
+    type: string,
+    value?: string,
+    section?: {
+      id: string
+    }
+  }[],
+  state?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  size: number,
+  section?: {
+    id: string
+  },
+  fieldId?: string,
+  document?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`files.delete`
+
+Remove a file attached to an item. Service account only
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onepassword.api.files.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List the files attached to an item, and a DOCUMENT item's file
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  size: number,
+  section?: {
+    id: string
+  },
+  fieldId?: string,
+  document?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### read
+
+`files.read`
+
+Read a file attached to an item, or a DOCUMENT item's file, as base64 or text
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.files.read({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+| `fileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
+| `section` | `object` | No | — |
+| `fieldId` | `string` | No | — |
+| `document` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```ts
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceDocument
+
+`files.replaceDocument`
+
+Replace the file of a DOCUMENT item. Service account only
+
+**Risk:** `write`
+
+```ts
+await corsair.onepassword.api.files.replaceDocument({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | The file: a public URL, &#123;url, filename?&#125;, or &#123;base64, filename?&#125;. On Corsair, a Files id from upload_file works wherever a URL does. |
+| `name` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  id: string,
+  title: string,
+  vault: {
+    id: string
+  },
+  category: string,
+  urls?: {
+    primary?: boolean,
+    href: string
+  }[],
+  fields?: {
+    id?: string,
+    label?: string,
+    type: string,
+    value?: string,
+    section?: {
+      id: string
+    }
+  }[],
+  state?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```ts
+{
+  id: string,
+  name: string,
+  size: number,
+  section?: {
+    id: string
+  },
+  fieldId?: string,
+  document?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Groups
+
+### get
+
+`groups.get`
+
+Get a group by ID, optionally with the vaults it can access. Service account only
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.groups.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includeVaultAccess` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `type` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `vaultAccess` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="vaultAccess full type">
+
+```ts
+{
+  vaultId: string,
+  permissions: number,
+  permissionNames: (READ_ITEMS | REVEAL_ITEM_PASSWORD | UPDATE_ITEMS | CREATE_ITEMS | ARCHIVE_ITEMS | DELETE_ITEMS | UPDATE_ITEM_HISTORY | IMPORT_ITEMS | EXPORT_ITEMS | SEND_ITEMS | PRINT_ITEMS | MANAGE_VAULT | RECOVER_VAULT)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Items
+
+### archive
+
+`items.archive`
+
+Archive an item (moves it out of the vault's active items; it stays restorable in 1Password). Service account only
+
+**Risk:** `write`
+
+```ts
+await corsair.onepassword.api.items.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
 
 ### create
 
@@ -28,7 +582,7 @@ await corsair.onepassword.api.items.create({});
 |------|------|----------|-------------|
 | `vaultId` | `string` | Yes | — |
 | `title` | `string` | Yes | — |
-| `category` | `LOGIN \| PASSWORD \| SECURE_NOTE \| DATABASE \| CREDIT_CARD \| MEMBERSHIP \| PASSPORT \| SOFTWARE_LICENSE \| OUTDOOR_LICENSE \| API_CREDENTIAL` | Yes | — |
+| `category` | `LOGIN \| PASSWORD \| SECURE_NOTE \| DATABASE \| CREDIT_CARD \| MEMBERSHIP \| PASSPORT \| SOFTWARE_LICENSE \| OUTDOOR_LICENSE \| API_CREDENTIAL \| IDENTITY \| SERVER \| WIRELESS_ROUTER \| BANK_ACCOUNT \| DRIVER_LICENSE \| REWARD_PROGRAM \| EMAIL_ACCOUNT \| SOCIAL_SECURITY_NUMBER \| MEDICAL_RECORD \| SSH_KEY` | Yes | — |
 | `urls` | `object[]` | No | — |
 | `fields` | `object[]` | No | — |
 
@@ -71,6 +625,7 @@ await corsair.onepassword.api.items.create({});
 | `category` | `string` | Yes | — |
 | `urls` | `object[]` | No | — |
 | `fields` | `object[]` | No | — |
+| `state` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="vault full type">
@@ -108,6 +663,94 @@ await corsair.onepassword.api.items.create({});
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+### createAll
+
+`items.createAll`
+
+Create several items in one vault in a single call; reports each item's result
+
+**Risk:** `write`
+
+```ts
+await corsair.onepassword.api.items.createAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  title: string,
+  category: LOGIN | PASSWORD | SECURE_NOTE | DATABASE | CREDIT_CARD | MEMBERSHIP | PASSPORT | SOFTWARE_LICENSE | OUTDOOR_LICENSE | API_CREDENTIAL | IDENTITY | SERVER | WIRELESS_ROUTER | BANK_ACCOUNT | DRIVER_LICENSE | REWARD_PROGRAM | EMAIL_ACCOUNT | SOCIAL_SECURITY_NUMBER | MEDICAL_RECORD | SSH_KEY,
+  urls?: {
+    primary?: boolean,
+    href: string
+  }[],
+  fields?: {
+    id?: string,
+    label?: string,
+    type: string,
+    value?: string,
+    section?: {
+      id: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  item?: {
+    id: string,
+    title: string,
+    vault: {
+      id: string
+    },
+    category: string,
+    urls?: {
+      primary?: boolean,
+      href: string
+    }[],
+    fields?: {
+      id?: string,
+      label?: string,
+      type: string,
+      value?: string,
+      section?: {
+        id: string
+      }
+    }[],
+    state?: string
+  },
+  error?: {
+    type: string,
+    message?: string,
+    status?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -143,6 +786,49 @@ await corsair.onepassword.api.items.delete({});
 
 ---
 
+### deleteAll
+
+`items.deleteAll`
+
+Delete several items from one vault in a single call; reports each item's result
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onepassword.api.items.deleteAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  success: boolean,
+  error?: {
+    type: string,
+    message?: string,
+    status?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### get
 
 `items.get`
@@ -174,6 +860,7 @@ await corsair.onepassword.api.items.get({});
 | `category` | `string` | Yes | — |
 | `urls` | `object[]` | No | — |
 | `fields` | `object[]` | No | — |
+| `state` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="vault full type">
@@ -215,11 +902,75 @@ await corsair.onepassword.api.items.get({});
 
 ---
 
+### getAll
+
+`items.getAll`
+
+Get several items from one vault in a single call, with field values; reports each item found or not
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.items.getAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string,
+  item?: {
+    id: string,
+    title: string,
+    vault: {
+      id: string
+    },
+    category: string,
+    urls?: {
+      primary?: boolean,
+      href: string
+    }[],
+    fields?: {
+      id?: string,
+      label?: string,
+      type: string,
+      value?: string,
+      section?: {
+        id: string
+      }
+    }[],
+    state?: string
+  },
+  error?: {
+    type: string,
+    message?: string,
+    status?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### list
 
 `items.list`
 
-List all items inside a specific vault
+List items inside a specific vault (active items by default; archived or all with a service account)
 
 **Risk:** `read`
 
@@ -234,6 +985,7 @@ await corsair.onepassword.api.items.list({});
 | `vaultId` | `string` | Yes | — |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
+| `state` | `active \| archived \| all` | No | — |
 
 
 
@@ -262,7 +1014,8 @@ await corsair.onepassword.api.items.list({});
     section?: {
       id: string
     }
-  }[]
+  }[],
+  state?: string
 }[]
 ```
 </Accordion>
@@ -290,7 +1043,7 @@ await corsair.onepassword.api.items.update({});
 | `vaultId` | `string` | Yes | — |
 | `id` | `string` | Yes | — |
 | `title` | `string` | Yes | — |
-| `category` | `LOGIN \| PASSWORD \| SECURE_NOTE \| DATABASE \| CREDIT_CARD \| MEMBERSHIP \| PASSPORT \| SOFTWARE_LICENSE \| OUTDOOR_LICENSE \| API_CREDENTIAL` | Yes | — |
+| `category` | `LOGIN \| PASSWORD \| SECURE_NOTE \| DATABASE \| CREDIT_CARD \| MEMBERSHIP \| PASSPORT \| SOFTWARE_LICENSE \| OUTDOOR_LICENSE \| API_CREDENTIAL \| IDENTITY \| SERVER \| WIRELESS_ROUTER \| BANK_ACCOUNT \| DRIVER_LICENSE \| REWARD_PROGRAM \| EMAIL_ACCOUNT \| SOCIAL_SECURITY_NUMBER \| MEDICAL_RECORD \| SSH_KEY` | Yes | — |
 | `urls` | `object[]` | No | — |
 | `fields` | `object[]` | No | — |
 
@@ -333,6 +1086,7 @@ await corsair.onepassword.api.items.update({});
 | `category` | `string` | Yes | — |
 | `urls` | `object[]` | No | — |
 | `fields` | `object[]` | No | — |
+| `state` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="vault full type">
@@ -374,7 +1128,381 @@ await corsair.onepassword.api.items.update({});
 
 ---
 
+## Passwords
+
+### generate
+
+`passwords.generate`
+
+Generate a random, PIN or memorable password locally; nothing is saved to 1Password
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.passwords.generate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `random \| pin \| memorable` | No | — |
+| `length` | `number` | No | — |
+| `includeDigits` | `boolean` | No | — |
+| `includeSymbols` | `boolean` | No | — |
+| `wordCount` | `number` | No | — |
+| `separator` | `digits \| digitsAndSymbols \| spaces \| hyphens \| underscores \| periods \| commas` | No | — |
+| `capitalize` | `boolean` | No | — |
+| `wordList` | `fullWords \| syllables \| threeLetters` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `password` | `string` | Yes | — |
+
+
+
+---
+
+## Secrets
+
+### resolve
+
+`secrets.resolve`
+
+Read one secret value by its secret reference (op://vault/item[/section]/field). Service account only
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.secrets.resolve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | A secret reference: op://&lt;vault&gt;/&lt;item&gt;[/&lt;section&gt;]/&lt;field&gt;, by name or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+
+
+
+---
+
+### resolveAll
+
+`secrets.resolveAll`
+
+Read several secret values by secret reference in one call; reports each reference's value or error. Service account only
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.secrets.resolveAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  reference: string,
+  value?: string,
+  itemId?: string,
+  vaultId?: string,
+  error?: {
+    type: string,
+    message?: string,
+    status?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### validateReference
+
+`secrets.validateReference`
+
+Check a secret reference's syntax (op://vault/item[/section]/field) without contacting 1Password
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.secrets.validateReference({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+
+
+
+---
+
+## Shares
+
+### create
+
+`shares.create`
+
+Create a share link that lets people outside the account open an item, with an expiry and optional one-time view. Service account only
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepassword.api.shares.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+| `recipients` | `string[]` | No | — |
+| `expireAfter` | `OneHour \| OneDay \| SevenDays \| FourteenDays \| ThirtyDays` | No | — |
+| `oneTimeOnly` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `expireAfter` | `string` | Yes | — |
+| `oneTimeOnly` | `boolean` | Yes | — |
+| `recipients` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```ts
+(
+  {
+    type: Email,
+    parameters: {
+      email: string
+    }
+  } | {
+    type: Domain,
+    parameters: {
+      domain: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAccountPolicy
+
+`shares.getAccountPolicy`
+
+Get the account's item sharing policy (allowed expiries, view limits, recipient types). Service account only
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.shares.getAccountPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxExpiry` | `string` | Yes | — |
+| `defaultExpiry` | `string` | Yes | — |
+| `maxViews` | `number` | No | — |
+| `allowedTypes` | `string[]` | Yes | — |
+| `allowedRecipientTypes` | `string[]` | Yes | — |
+| `files` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  allowed: boolean,
+  maxSize: number,
+  allowedTypes?: string[],
+  allowedRecipientTypes?: string[],
+  maxExpiry?: string,
+  defaultExpiry?: string,
+  maxViews?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### validateRecipients
+
+`shares.validateRecipients`
+
+Check which email addresses or domains an item share link may be sent to. Service account only
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.shares.validateRecipients({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+| `recipients` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+(
+  {
+    type: Email,
+    parameters: {
+      email: string
+    }
+  } | {
+    type: Domain,
+    parameters: {
+      domain: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## Vaults
+
+### create
+
+`vaults.create`
+
+Create a vault. The service account needs permission to create vaults. Service account only
+
+**Risk:** `write`
+
+```ts
+await corsair.onepassword.api.vaults.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `allowAdminsAccess` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `attributeVersion` | `number` | No | — |
+| `contentVersion` | `number` | No | — |
+| `type` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`vaults.delete`
+
+Delete a vault. Service account only
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onepassword.api.vaults.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
 
 ### get
 
@@ -406,6 +1534,100 @@ await corsair.onepassword.api.vaults.get({});
 | `attributeVersion` | `number` | No | — |
 | `contentVersion` | `number` | No | — |
 | `type` | `string` | No | — |
+
+
+
+---
+
+### getAccess
+
+`vaults.getAccess`
+
+Get a vault with the users and groups that can access it and their permissions. Service account only
+
+**Risk:** `read`
+
+```ts
+await corsair.onepassword.api.vaults.getAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `attributeVersion` | `number` | No | — |
+| `contentVersion` | `number` | No | — |
+| `type` | `string` | No | — |
+| `activeItemCount` | `number` | No | — |
+| `access` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```ts
+{
+  accessorType: string,
+  accessorId: string,
+  permissions: number,
+  permissionNames: (READ_ITEMS | REVEAL_ITEM_PASSWORD | UPDATE_ITEMS | CREATE_ITEMS | ARCHIVE_ITEMS | DELETE_ITEMS | UPDATE_ITEM_HISTORY | IMPORT_ITEMS | EXPORT_ITEMS | SEND_ITEMS | PRINT_ITEMS | MANAGE_VAULT | RECOVER_VAULT)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### grantGroupAccess
+
+`vaults.grantGroupAccess`
+
+Give groups access to a vault with the listed permissions. Service account only
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepassword.api.vaults.grantGroupAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```ts
+{
+  groupId: string,
+  permissions: (READ_ITEMS | REVEAL_ITEM_PASSWORD | UPDATE_ITEMS | CREATE_ITEMS | ARCHIVE_ITEMS | DELETE_ITEMS | UPDATE_ITEM_HISTORY | IMPORT_ITEMS | EXPORT_ITEMS | SEND_ITEMS | PRINT_ITEMS | MANAGE_VAULT)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
 
 
 
@@ -443,6 +1665,117 @@ await corsair.onepassword.api.vaults.list({});
 ```
 </Accordion>
 </AccordionGroup>
+
+
+---
+
+### revokeGroupAccess
+
+`vaults.revokeGroupAccess`
+
+Remove a group's access to a vault. Service account only
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepassword.api.vaults.revokeGroupAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vaultId` | `string` | Yes | — |
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### update
+
+`vaults.update`
+
+Rename a vault or change its description. Service account only
+
+**Risk:** `write`
+
+```ts
+await corsair.onepassword.api.vaults.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `attributeVersion` | `number` | No | — |
+| `contentVersion` | `number` | No | — |
+| `type` | `string` | No | — |
+
+
+
+---
+
+### updateGroupAccess
+
+`vaults.updateGroupAccess`
+
+Change the permissions groups have on vaults. Service account only
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepassword.api.vaults.updateGroupAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```ts
+{
+  vaultId: string,
+  groupId: string,
+  permissions: (READ_ITEMS | REVEAL_ITEM_PASSWORD | UPDATE_ITEMS | CREATE_ITEMS | ARCHIVE_ITEMS | DELETE_ITEMS | UPDATE_ITEM_HISTORY | IMPORT_ITEMS | EXPORT_ITEMS | SEND_ITEMS | PRINT_ITEMS | MANAGE_VAULT)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
 
 
 ---

@@ -1,0 +1,28 @@
+displayName: Mireye
+domain: mireye.com
+description: Fetch cited facts about any US location, enrich and search parcels, search building permits, run batch jobs and ask Mireye Agent.
+overviewNote: |
+  Create an API key in your Mireye dashboard (it starts with mry_). Fetch, Geocode, Batch Fetch, runs, field requests, straight-line proximity and permit counts are free. Enrich ($0.02 per matched parcel on Free), Search ($0.20 per page), permit rows ($0.012 each) and driving proximity are charged to your Mireye dollar balance; pass max_cost_usd to cap a call and an idempotencyKey so a retry is not charged twice. operations.get recovers a paid result by its operation_id. Spending stops at your balance.
+  Use fields.list (Fetch), fields.listEnrich and fields.listSearch for field names. Check partial_failures and each field status on Fetch, and parcel_match.status on Enrich. Parcel search needs one state2 filter and returns next_cursor. agent.ask runs paid calls for you with no cap unless you set maxCostUsd; over the cap the turn waits for agent.confirmTurn or agent.cancelTurn.
+examples:
+  read:
+    path: locations.fetch
+    title: Get a FEMA flood-zone field
+    args: {lat: 37.6342, lng: -122.4216, fields: [nfhl_flood_zone]}
+apiExamples:
+  fields.list:
+    args: {}
+  locations.geocode:
+    args: {address: "1 Market St, San Francisco, CA"}
+  locations.fetch:
+    args: {lat: 37.6342, lng: -122.4216, fields: [nfhl_flood_zone]}
+  locations.fetchBatch:
+    args: {"body": {"locations": [{"lat": 29.3, "lng": -94.8}], "fields": ["elevation"]}}
+  parcels.search:
+    args: {"body": {"filters": [{"field": "state2", "op": "eq", "value": "TX"}], "limit": 10, "max_cost_usd": "0.20"}}
+  runs.get:
+    args: {"runId": "run_example"}
+  agent.ask:
+    args: {"message": "Vacant parcels over 20 acres in Travis County, TX, and their owners", "maxCostUsd": "1.00"}
+  wallet.get:
+    args: {}
