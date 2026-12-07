@@ -1,0 +1,1250 @@
+---
+title: "Zoho Bookings API reference"
+sidebarTitle: "API"
+description: "API reference for Zoho Bookings: every `zohobookings.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Appointments
+
+### book
+
+`appointments.book`
+
+Book Appointment in Zoho Bookings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobookings.api.appointments.book({
+	service_id: '3848021000000027004',
+	staff_id: '3848021000000027004',
+	from_time: '14-Dec-2026 10:00:00',
+	customer_details: { name: 'Peter John', email: 'customer@example.test', phone_number: '+12025550100' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string` | Yes | The unique id of the service for which the appointment is booked. |
+| `staff_id` | `string` | No | — |
+| `resource_id` | `string` | No | — |
+| `group_id` | `string` | No | — |
+| `from_time` | `string` | Yes | The starting time from which the appointment needs to be booked. (24-hour time format) format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00) |
+| `to_time` | `string` | No | End time till which the resource has to be booked. Applicable only for resource booking service.(24-hour time) format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00) |
+| `timezone` | `string` | No | The timezone under which the appointment needs to be booked. |
+| `customer_details` | `Record<string, any>` | Yes | The details of the customer which needs to be recorded for booking the appointment. They are the customer's name, email address and contact number. They must be represented as a JSON like below. e.g. &#123;"name":"John", "email":"john@email.com", "phone_number":"9876543201"&#125; |
+| `notes` | `string` | No | Additional information about the appointment. |
+| `additional_fields` | `Record<string, any>` | No | Additional details of the customer to be captured through custom fields can be recorded while booking the appointment. Assume the 7 fields for the different types of custom fields - Participant2 ( Single Line ); Description ( Multi Line ); Email ( Email ); Interests ( Checkbox ); Gender ( Radio button ); Location ( Drop down ); DOB ( Date ) and Address ( Address ). These fields are represented as key-value pairs. They must be represented as a JSON like below. e.g. &#123;"Participant2":"Peter", "Email":"peter@email.com", "Description":"I am a guest user", "Location":"Adelaide", "Gender":"Male", "DOB":"30-Jul-1997", "Interests":["Football","Tennis"],"Address":&#123;"addr_1":"125 Brighton Road","addr_2":"Suite 12000","city":"San Francisco","state":"California","postal":"94105","country":"United States"&#125;&#125; |
+| `payment_info` | `string` | No | The amount a user has paid for the booking. e.g.&#123;"cost_paid":"100.00"&#125; |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`appointments.get`
+
+Get Appointment in Zoho Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobookings.api.appointments.get({ booking_id: '#AN-00014' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | The unique id of the previously booked appointment |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`appointments.list`
+
+Fetch Appointment in Zoho Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobookings.api.appointments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string` | No | The unique ID of the service for which the appointments need to be fetched. |
+| `staff_id` | `string` | No | — |
+| `resource_id` | `string` | No | — |
+| `from_time` | `string` | No | Start date and time from when the appointments have to be fetched format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00) |
+| `to_time` | `string` | No | End date and time until when the appointments have to be fetched format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00) |
+| `status` | `UPCOMING \| CANCEL \| ONGOING \| PENDING \| COMPLETED \| NO_SHOW \| PENDING_PAYMENT \| PAYMENT_FAILURE` | No | Status of the appointment. It can have any one of the following values: UPCOMING, CANCEL, ONGOING, PENDING, COMPLETED, NO_SHOW, PENDING_PAYMENT, PAYMENT_FAILURE. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Indicates how many appointments are returned on each page. Learn more in the Notes section. |
+| `need_customer_more_info` | `string` | No | If true, fetches custom fields. values: true, false |
+| `customer_name` | `string` | No | Denotes name of the customer. Fetches appointments that contains this particular customer's name. |
+| `customer_email` | `string` | No | Denotes email address of the customer. Fetches appointments that contains this particular customer's email address. |
+| `customer_phone_number` | `string` | No | Denotes contact number of the customer. Fetches appointments that contains this particular customer's phone number. Note: All the above customer parameters are fetched based on 'contains' logic and not 'equal to' logic. That is, they are searched if the passed value is present, rather than requiring an exact match. |
+| `appointment_created_from` | `string` | No | Start date and time from when the appointments booked should be fetched. Format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00) |
+| `appointment_created_till` | `string` | No | End date and time until when the appointments booked should be fetched. Format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### reschedule
+
+`appointments.reschedule`
+
+Reschedule Appointment in Zoho Bookings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobookings.api.appointments.reschedule({ booking_id: '#AN-00014', start_time: '14-Dec-2026 11:00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | The unique id of the previously booked appointment. |
+| `staff_id` | `string` | No | — |
+| `group_id` | `string` | No | — |
+| `start_time` | `string` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### update
+
+`appointments.update`
+
+Update Appointment in Zoho Bookings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobookings.api.appointments.update({ booking_id: '#AN-00014', action: 'cancel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | The unique id of the previously booked appointment |
+| `action` | `string` | Yes | The action to perform. Possible values: completed , cancel , noshow , edit_appointment_info . |
+| `data` | `Record<string, any>` | No | Use the notes key to update appointment notes and the custom_fields key to update custom booking fields. Pass the booking field labels as keys and their corresponding values as key-value pairs inside the data object. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Availability
+
+### list
+
+`availability.list`
+
+Fetch Availability in Zoho Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobookings.api.availability.list({ service_id: '3848021000000027004', staff_id: '3848021000000027004', selected_date: '14-Dec-2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string` | Yes | The unique id of the service for which availability is to be fetched. |
+| `staff_id` | `string` | No | — |
+| `group_id` | `string` | No | — |
+| `resource_id` | `string` | No | — |
+| `selected_date` | `string` | No | Date for which availability is to be fetched. Format: dd-MMM-yyyy . Mandatory if date_list is not specified. |
+| `date_list` | `string[]` | No | A JSON array of dates for which availability is to be fetched. A maximum of 31 dates can be specified in a single request. Dates must be in dd-MMM-yyyy format, and the array must be URL-encoded. Applicable only to group services. |
+| `additional_fields` | `Record<string, any>` | No | A JSON object returns available slots if time zone is specified. If not specified, the business time zone is used. Example: &#123;"timezone":"Asia/Kolkata"&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    reponse?: boolean | null,
+    data?: string[] | null,
+    time_zone?: string | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Customers
+
+### create
+
+`customers.create`
+
+Create Customer in Zoho Bookings.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobookings.api.customers.create({
+	customerMap: { name: 'Peter John', email: 'customer@example.test', contact_number: '+12025550100' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerMap` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customerMap full type">
+
+```ts
+{
+  ID?: string,
+  name?: string,
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  contact_number?: string,
+  phone_number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    response?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      contact_number?: string | null,
+      type?: string | null,
+      status?: string | null
+    }[] | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`customers.delete`
+
+Delete Customer in Zoho Bookings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobookings.api.customers.delete({
+	customerMap: { ID: '150220000000558268' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerMap` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customerMap full type">
+
+```ts
+{
+  ID: string,
+  name?: string,
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  contact_number?: string,
+  phone_number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    message?: string | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`customers.update`
+
+Update Customer in Zoho Bookings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobookings.api.customers.update({
+	customerMap: { ID: '150220000000558268', name: 'Peter John' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerMap` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customerMap full type">
+
+```ts
+{
+  ID: string,
+  name?: string,
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  contact_number?: string,
+  phone_number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    contact_number?: string | null,
+    type?: string | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Date Overrides
+
+### create
+
+`dateOverrides.create`
+
+Create Date Override in Zoho Bookings.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobookings.api.dateOverrides.create({
+	availability_for: 'business',
+	availability_for_id: '3848021000000027004',
+	overrides: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability_for` | `business \| staff \| resource` | Yes | Specifies for which the override is created. Allowed values: business, staff, resource. |
+| `availability_for_id` | `string` | Yes | ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business. |
+| `overrides` | `Record<string, any>[]` | Yes | List of date overrides to be created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    availability_for?: string | null,
+    availability_for_id?: string | null,
+    overrides?: {
+      id?: string | null,
+      type?: string | null,
+      mode?: string | null,
+      dates?: string[] | null,
+      all_day?: boolean | null,
+      available_times?: {
+        from_time?: string | null,
+        to_time?: string | null
+      }[] | null,
+      reason?: string | null
+    }[] | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteMany
+
+`dateOverrides.deleteMany`
+
+Delete Date Override in Zoho Bookings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobookings.api.dateOverrides.deleteMany({
+	ids: ['82045000000210001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    ids?: string[] | null,
+    message?: string | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`dateOverrides.list`
+
+Fetch Date Override in Zoho Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobookings.api.dateOverrides.list({ availability_for: 'business', availability_for_id: '3848021000000027004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability_for` | `business \| staff \| resource` | Yes | Specifies for which the override is created. Allowed values: business, staff, resource. |
+| `availability_for_id` | `string` | Yes | ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business. |
+| `type` | `string` | No | Specifies whether the override marks as unavailable or adds extra availability. Allowed values: unavailability, additional_availability. |
+| `from_time` | `string` | No | Start time of the period for which date overrides are to be retrieved. |
+| `to_time` | `string` | No | End time of the period for which date overrides are to be retrieved. |
+| `page` | `number` | No | Specifies the page number used to retrieve date overrides. Each page returns up to 50 overrides. |
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    availability_for?: string | null,
+    availability_for_id?: string | null,
+    overrides?: {
+      id?: string | null,
+      type?: string | null,
+      mode?: string | null,
+      dates?: string[] | null,
+      all_day?: boolean | null,
+      available_times?: {
+        from_time?: string | null,
+        to_time?: string | null
+      }[] | null,
+      reason?: string | null
+    }[] | null,
+    next_page_available?: boolean | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`dateOverrides.update`
+
+Update Date Override in Zoho Bookings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobookings.api.dateOverrides.update({
+	overrides: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overrides` | `Record<string, any>[]` | Yes | ist of date overrides to be updated. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Resources
+
+### create
+
+`resources.create`
+
+Create Resource in Zoho Bookings.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobookings.api.resources.create({
+	resourceMap: {
+		name: 'Meeting room',
+		assigned_workspaces: ['3848021000000027004'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceMap` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resourceMap full type">
+
+```ts
+{
+  id?: string,
+  name: string,
+  description?: string,
+  assigned_workspaces: string[],
+  assigned_services?: string[],
+  ignorePastAppointments?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    message?: string | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`resources.delete`
+
+Delete Resource in Zoho Bookings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobookings.api.resources.delete({
+	resourceMap: { id: '3848021000000027004' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceMap` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resourceMap full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  description?: string,
+  assigned_workspaces?: string[],
+  assigned_services?: string[],
+  ignorePastAppointments?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    message?: string | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`resources.list`
+
+Fetch Resources in Zoho Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobookings.api.resources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | No | The unique id of the resource which needs to be fetched. |
+| `service_id` | `string` | No | The unique id of the service under which resources needs to be fetched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    data?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`resources.update`
+
+Update Resource in Zoho Bookings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobookings.api.resources.update({
+	resourceMap: { id: '3848021000000027004' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceMap` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resourceMap full type">
+
+```ts
+{
+  id: string,
+  name?: string,
+  description?: string,
+  assigned_workspaces?: string[],
+  assigned_services?: string[],
+  ignorePastAppointments?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    message?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null,
+      assigned_workspaces?: number[] | null,
+      assigned_services?: number[] | null,
+      user_in_charge?: string | null,
+      status?: string | null
+    } | null,
+    result_message?: string | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Services
+
+### create
+
+`services.create`
+
+Create Service in Zoho Bookings.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobookings.api.services.create({ name: 'California', workspace_id: '3848021000000027004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the service. |
+| `workspace_id` | `string` | Yes | Unique ID of the workspace where the service is created. |
+| `duration` | `number` | No | Duration of the service in minutes. The default value is 30. |
+| `service_type` | `string` | No | Type of service to create. Possible values: one_on_one , resource , class , or collective . The values are not case-sensitive. If no value is provided, a one_on_one service will be created by default. |
+| `cost` | `number` | No | Cost of the service. The default value is 0. |
+| `pre_buffer` | `number` | No | Buffer time before the service (in minutes). |
+| `post_buffer` | `number` | No | Buffer time after the service (in minutes). |
+| `description` | `string` | No | Description of the service. |
+| `assigned_staffs` | `string` | No | Unique IDs of the staff members assigned to the service. For group service, exactly one staff ID must be specified. |
+| `assigned_resources` | `string` | No | The resources assigned to the service. |
+| `meeting_mode` | `string` | No | The mode in which the appointment is conducted. Possible values: online , offline |
+| `meeting_type` | `string` | No | Optional--&gt; when meeting_mode is offline Possible values:"" (empty string) , In-person location value belonging to the same workspace Mandatory--&gt; when meeting_mode is online Possible values: zohomeeting, zoom,teams,gmeet |
+| `visibility` | `string` | No | Visibility of the service. Possible values: public or private . |
+| `group_booking` | `string` | No | Contains the configuration details of a group service. Mandatory when service_type is set to class . Refer to group booking parameters below. |
+| `staff_groups` | `Record<string, any>[]` | No | Contains the list of staff groups assigned to a collective service. Mandatory when service_type is set to collective . Refer to staff group parameters below. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    status?: string | null,
+    message?: string | null,
+    data?: {
+      id?: string | null
+    } | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`services.delete`
+
+Delete Service in Zoho Bookings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobookings.api.services.delete({ id: '3848021000000027004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique ID of the service to be deleted. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`services.list`
+
+Fetch Services in Zoho Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobookings.api.services.list({ workspace_id: '3848021000000027004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | The unique id of the workspace whose services need to be fetched. |
+| `service_id` | `string` | No | The unique id of the service under a specified workspace which needs to be fetched. |
+| `staff_id` | `string` | No | The unique id of the staff under a specified service which needs to be fetched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```ts
+{
+  returnvalue?: {
+    data?: {
+      duration?: string | null,
+      buffertime?: string | null,
+      embed_url?: string | null,
+      service_type?: string | null,
+      price?: number | null,
+      assigned_staffs?: string[] | null,
+      name?: string | null,
+      let_customer_select_staff?: boolean | null,
+      description?: string | null,
+      currency?: string | null,
+      id?: string | null,
+      assigned_workspace?: string | null
+    }[] | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`services.update`
+
+Update Service in Zoho Bookings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobookings.api.services.update({ id: '3848021000000027004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique ID of the service. |
+| `name` | `string` | No | Updated name of the service. |
+| `duration` | `number` | No | Updated duration in minutes. |
+| `cost` | `number` | No | Updated cost. |
+| `pre_buffer` | `number` | No | Updated buffer time before the service. |
+| `post_buffer` | `number` | No | Updated buffer time after the service. |
+| `description` | `string` | No | Description of the service. |
+| `assigned_staffs` | `string` | No | The staffs assigned to the service. |
+| `status` | `string` | No | The status of the service. Allowed values are "active" and "in_active". |
+| `meeting_mode` | `string` | No | The mode in which the appointment is conducted. Possible values: online,offline |
+| `meeting_type` | `string` | No | Optional--&gt; when meeting_mode is offline Possible values:"" (empty string) , In-person location value belonging to the same workspace Mandatory--&gt; when meeting_mode is online Possible values: zohomeeting, zoom,teams,gmeet |
+| `visibility` | `string` | No | Specifies the visibility of the service. Allowed values: public, private. |
+| `mail_notifications` | `string` | No | Contains the email notification settings for the service. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Staff
+
+### create
+
+`staff.create`
+
+Add Staff in Zoho Bookings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobookings.api.staff.create({ name: 'California', email: 'customer@example.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the staff |
+| `email` | `string` | Yes | The email id of the staff |
+| `gender` | `string` | No | The gender of the staff |
+| `role` | `string` | No | The role of the staff. It can take any of the these values - Admin, Manager, Staff. |
+| `dob` | `string` | No | The date of birth of the staff format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00) (or) dd-MMM-yyyy hh:mm:ss (e.g. 30-Apr-2019 10:00:00 PM) |
+| `phone` | `string` | No | The phone number of the staff |
+| `designation` | `string` | No | The designation of the staff |
+| `assigned_services` | `string[]` | No | The services that the staff has been assigned to. You can send a single service or a list of services in the below format. ["service_id"] (OR) ["service_id_1", service_id_2"] |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`staff.list`
+
+Fetch Staff in Zoho Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobookings.api.staff.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `staff_id` | `string` | No | The unique id of the staff which must be fetched. |
+| `service_id` | `string` | No | The unique id if the service which must be fetched. |
+| `staff_email` | `string` | No | Unique email address of the staff whose details must be fetched. Note: This parameter is fetched based on 'contains' logic and not 'equal to' logic. That is, staff emails are searched if the passed value is present rather than requiring an exact match. |
+| `workspace_id` | `string` | No | The unique id of the workspace . |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Workspaces
+
+### create
+
+`workspaces.create`
+
+Create Workspace in Zoho Bookings.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobookings.api.workspaces.create({ name: 'California' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the workspace to be created |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### delete
+
+`workspaces.delete`
+
+Delete Workspace in Zoho Bookings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobookings.api.workspaces.delete({ workspaceId: '3848021000000027004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The unique id of the workspace to be deleted |
+| `ignorePastAppointment` | `boolean` | No | Allowed values: true, false If true, workspace will be deleted even if past appointments are present. If false, workspace will not be deleted if past appointments are present. (when no value is passed, false will be the default) Refer to the Points to Consider section to learn more. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`workspaces.list`
+
+Fetch Workspaces in Zoho Bookings.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobookings.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | No | The unique id of the workspace which needs to be fetched. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### update
+
+`workspaces.update`
+
+Update Workspace in Zoho Bookings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobookings.api.workspaces.update({
+	workspaceId: '3848021000000027004',
+	dataMap: { name: 'California' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `dataMap` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataMap full type">
+
+```ts
+{
+  name?: string,
+  status?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
