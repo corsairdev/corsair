@@ -213,7 +213,12 @@ export function zohosalesiq<const T extends ZohoSalesIQPluginOptions>(
 		hooks: options.hooks,
 		endpoints: zohosalesiqEndpointsNested,
 		webhooks: { workflows: { event: workflowEvent } },
-		webhookSchemas: { workflows: { event: workflowPayloadSchema } },
+		webhookSchemas: {
+			'workflows.event': {
+				description: 'Signed Zoho workflow event.',
+				payload: workflowPayloadSchema,
+			},
+		},
 		authConfig: zohosalesiqAuthConfig,
 		oauthConfig: {
 			providerName: 'Zoho SalesIQ',

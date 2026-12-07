@@ -165,13 +165,13 @@ test('verifies RSA-SHA256 for the documented department deletion payload', async
 		externalId: '55778119',
 	});
 	await expect(
-		workflowEvent.handler(ctx, { rawBody, headers, payload: {} }),
+		workflowEvent.handler(ctx, { rawBody, headers, payload: data }),
 	).resolves.toEqual({ success: true, data });
 	await expect(
 		workflowEvent.handler(ctx, {
 			rawBody: rawBody + ' ',
 			headers,
-			payload: {},
+			payload: data,
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });

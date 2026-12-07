@@ -14,7 +14,7 @@ export const workflowPayloadSchema = z.looseObject({
 });
 type WorkflowPayload = z.infer<typeof workflowPayloadSchema>;
 
-function parseBody(body: unknown): z.SafeParseResult<WorkflowPayload> {
+function parseBody(body: unknown): z.ZodSafeParseResult<WorkflowPayload> {
 	try {
 		return workflowPayloadSchema.safeParse(
 			typeof body === 'string' ? JSON.parse(body) : body,
