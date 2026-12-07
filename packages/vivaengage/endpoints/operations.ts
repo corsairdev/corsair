@@ -342,7 +342,15 @@ export function createVivaEngageOperation<Id extends VivaEngageOperationId>(
 					pathParameters[field.wire] = String(value);
 					break;
 				case 'header':
-					headers[field.header ?? field.wire] = String(value);
+					const headerValue = String(value);
+					if (
+						headerValue.includes('\r') ||
+						headerValue.includes('\n') ||
+						headerValue.includes('\0')
+					) {
+						throw new Error(`Invalid header value for ${field.name}`);
+					}
+					headers[field.header ?? field.wire] = headerValue;
 					break;
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
@@ -406,6 +414,10 @@ export function createVivaEngageOperation<Id extends VivaEngageOperationId>(
 		} else if (operation.request === 'form') {
 			const form = new URLSearchParams();
 			for (const [name, value] of Object.entries(body)) {
+				if (name === 'attached_objects[]' && Array.isArray(value)) {
+					for (const entry of value) form.append(name, String(entry));
+					continue;
+				}
 				if (value === null) continue;
 				form.append(
 					name,

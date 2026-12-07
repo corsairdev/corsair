@@ -135,8 +135,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a 30-second initial backoff when the header is absent.
+ * Core retries a 429 three times, honouring `Retry-After` (seconds), with a 30-second initial backoff when the header is absent.
  */
 export const VIVAENGAGE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -234,10 +233,10 @@ function validateNextLink(
 	link: string,
 ): string {
 	try {
-		const target = new URL(link);
 		const path = route.replace(/\{([^{}]+)\}/g, (_, key: string) =>
 			encodeVivaEngagePathValue(parameters[key] ?? ''),
 		);
+		const target = new URL(link, new URL(base + path));
 		if (
 			!target.username &&
 			!target.password &&
@@ -336,11 +335,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'number' || typeof part === 'string') &&
+									part !== 'body',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'number' || typeof part === 'string',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -440,6 +450,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false);
+	if (
+		request.mediaType === 'application/x-www-form-urlencoded' &&
+		typeof request.body === 'string'
+	) {
+		for (const value of new URLSearchParams(request.body).values())
+			visit(value, 0, true);
+	}
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	visit(request.headers, 0, true);
@@ -477,7 +494,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 						),
 						REDACTED,
 					)
-				: text.split(item.text).join(REDACTED);
+				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
 		return text;
 	}
@@ -533,6 +550,12 @@ const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
 function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	if (typeof body === 'string') {
+		return body.replace(
+			/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi,
+			REDACTED,
+		);
+	}
 	if (typeof body !== 'object' || body === null) return body;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(body)) {

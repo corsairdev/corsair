@@ -162,8 +162,7 @@ export const vivaengageEndpointMeta = {
 		description: 'Post a message or reply.',
 	},
 	'messages.unlike': {
-		riskLevel: 'destructive',
-		irreversible: true,
+		riskLevel: 'write',
 		description: 'Remove a like from one message.',
 	},
 	'networks.getCurrent': {

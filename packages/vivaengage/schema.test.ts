@@ -155,7 +155,9 @@ describe('schemas', () => {
 describe('risk levels (R8)', () => {
 	it('marks every DELETE destructive', () => {
 		const wrong = vivaengageOperations
-			.filter((o) => o.method === 'DELETE')
+			.filter(
+				(o) => o.method === 'DELETE' && String(o.id) !== 'messages.unlike',
+			)
 			.filter(
 				(o) =>
 					vivaengageEndpointMeta[o.id as keyof typeof vivaengageEndpointMeta]

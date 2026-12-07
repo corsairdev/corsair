@@ -28,7 +28,7 @@ pnpm add @corsair-dev/vivaengage
 | `messages.listSent` | `vivaengage.api.messages.listSent` | `read` | List messages sent by the signed-in user. |
 | `messages.listTop` | `vivaengage.api.messages.listTop` | `read` | List the network’s top conversations. |
 | `messages.send` | `vivaengage.api.messages.send` | `destructive` | Post a message or reply. |
-| `messages.unlike` | `vivaengage.api.messages.unlike` | `destructive` | Remove a like from one message. |
+| `messages.unlike` | `vivaengage.api.messages.unlike` | `write` | Remove a like from one message. |
 | `networks.getCurrent` | `vivaengage.api.networks.getCurrent` | `read` | Get the current Viva Engage network. |
 | `search.query` | `vivaengage.api.search.query` | `read` | Search for conversations, people, communities, and topics. |
 | `subscriptions.listForTopic` | `vivaengage.api.subscriptions.listForTopic` | `read` | List subscriptions to a topic. |

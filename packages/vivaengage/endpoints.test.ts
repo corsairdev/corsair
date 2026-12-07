@@ -569,3 +569,30 @@ describe('Microsoft Learn Viva Engage requests', () => {
 		});
 	});
 });
+
+describe('Viva Engage attachments and pagination', () => {
+	it('sends one form field for each attached file', async () => {
+		reply(201, { messages: [{ id: 3516 }] });
+		await endpointFor('messages.send')(ctx(), {
+			body: 'Two attachments',
+			group_id: 25,
+			'attached_objects[]': ['uploaded_file:123456', 'uploaded_file:234567'],
+		});
+		const form = new URLSearchParams(String(calls[0]?.body));
+		expect(form.getAll('attached_objects[]')).toEqual([
+			'uploaded_file:123456',
+			'uploaded_file:234567',
+		]);
+	});
+
+	it('paginates users who reacted to a message', async () => {
+		reply(200, [{ id: 805 }]);
+		await expect(
+			endpointFor('users.listReactions')(ctx(), { message_id: 2912, page: 2 }),
+		).resolves.toEqual([{ id: 805 }]);
+		expect(calls[0]).toMatchObject({
+			method: 'GET',
+			url: 'https://www.yammer.com/api/v1/users/liked_message/2912.json?page=2',
+		});
+	});
+});

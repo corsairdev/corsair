@@ -161,7 +161,10 @@ export type VivaEngageOperationInputs = {
 	'messages.unlike': {
 		message_id: number | string;
 	};
-	'networks.getCurrent': Record<string, never>;
+	'networks.getCurrent': {
+		include_suspended?: boolean;
+		exclude_own_messages_from_unseen?: boolean;
+	};
 	'search.query': {
 		search: string;
 		page?: number;
@@ -204,6 +207,7 @@ export type VivaEngageOperationInputs = {
 	};
 	'users.listReactions': {
 		message_id: number | string;
+		page?: number;
 	};
 };
 
@@ -234,6 +238,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -254,6 +259,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -274,6 +280,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -294,6 +301,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -314,6 +322,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -334,6 +343,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -354,6 +364,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -374,6 +385,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -394,6 +406,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -414,6 +427,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -434,6 +448,7 @@ export type VivaEngageOperationOutputs = {
 			thread_id?: (number | string) | null;
 			created_at?: string | null;
 			privacy?: string | null;
+			notified_user_ids?: Array<number | string> | null;
 			body?: {
 				plain?: string | null;
 				parsed?: string | null;
@@ -449,7 +464,7 @@ export type VivaEngageOperationOutputs = {
 		/** VivaEngage accepted the call; it answered with no body. */
 		success: true;
 	};
-	'networks.getCurrent': Record<string, VivaEngageJsonValue>;
+	'networks.getCurrent': Array<Record<string, VivaEngageJsonValue>>;
 	'search.query': Record<string, VivaEngageJsonValue>;
 	'subscriptions.listForTopic': Array<Record<string, VivaEngageJsonValue>>;
 	'threads.get': Record<string, VivaEngageJsonValue>;
