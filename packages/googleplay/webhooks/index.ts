@@ -123,7 +123,12 @@ function webhook<const Kind extends EventKey>(kind: Kind) {
 		match: (request) => readDelivery(request.body)?.kind === kind,
 		handler: async (ctx, request) => {
 			const delivery = readDelivery(request.payload);
-			const expected = await ctx.options.pubsub?.(ctx.tenantId);
+			const expected =
+				delivery &&
+				(await ctx.options.pubsub?.(
+					ctx.tenantId,
+					delivery.delivery.subscription,
+				));
 			if (
 				!delivery ||
 				delivery.kind !== kind ||

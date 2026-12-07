@@ -159,7 +159,7 @@ export type In_androidpublisher_DeferralContext = {
 	deferDuration: string;
 	etag: string;
 };
-export type In_androidpublisher_DefiniteTransition = {};
+export type In_androidpublisher_DefiniteTransition = Record<string, never>;
 export type In_androidpublisher_DeleteOneTimeProductOfferRequest = {
 	offerId: string;
 	purchaseOptionId: string;
@@ -260,7 +260,7 @@ export type In_androidpublisher_ExternalTransactionAddress = {
 	administrativeArea?: string;
 	regionCode: string;
 };
-export type In_androidpublisher_FullRefund = {};
+export type In_androidpublisher_FullRefund = Record<string, never>;
 export type In_androidpublisher_GetOneTimeProductOfferRequest = {
 	productId: string;
 	offerId: string;
@@ -403,7 +403,8 @@ export type In_androidpublisher_OneTimeProductOffer = {
 	discountedOffer?: In_androidpublisher_OneTimeProductDiscountedOffer;
 	preOrderOffer?: In_androidpublisher_OneTimeProductPreOrderOffer;
 };
-export type In_androidpublisher_OneTimeProductOfferNoPriceOverrideOptions = {};
+export type In_androidpublisher_OneTimeProductOfferNoPriceOverrideOptions =
+	Record<string, never>;
 export type In_androidpublisher_OneTimeProductOfferRegionalPricingAndAvailabilityConfig =
 	{
 		relativeDiscount?: number;
@@ -462,7 +463,7 @@ export type In_androidpublisher_OneTimeProductTaxAndComplianceSettings = {
 	isTokenizedDigitalAsset?: boolean;
 	regionalTaxConfigs?: Array<In_androidpublisher_RegionalTaxConfig>;
 };
-export type In_androidpublisher_OtherRecurringProduct = {};
+export type In_androidpublisher_OtherRecurringProduct = Record<string, never>;
 export type In_androidpublisher_OtherRegionsBasePlanConfig = {
 	usdPrice: In_androidpublisher_Money;
 	eurPrice: In_androidpublisher_Money;
@@ -478,7 +479,7 @@ export type In_androidpublisher_OtherRegionsSubscriptionOfferPhaseConfig = {
 	relativeDiscount?: number;
 };
 export type In_androidpublisher_OtherRegionsSubscriptionOfferPhaseFreePriceOverride =
-	{};
+	Record<string, never>;
 export type In_androidpublisher_OtherRegionsSubscriptionOfferPhasePrices = {
 	usdPrice: In_androidpublisher_Money;
 	eurPrice: In_androidpublisher_Money;
@@ -548,7 +549,7 @@ export type In_androidpublisher_RegionalSubscriptionOfferPhaseConfig = {
 	regionCode: string;
 };
 export type In_androidpublisher_RegionalSubscriptionOfferPhaseFreePriceOverride =
-	{};
+	Record<string, never>;
 export type In_androidpublisher_RegionalTaxConfig = {
 	regionCode: string;
 	streamingTaxType?:
@@ -594,7 +595,10 @@ export type In_androidpublisher_RemoteInAppUpdate = {
 export type In_androidpublisher_RestrictedPaymentCountries = {
 	regionCodes: Array<string>;
 };
-export type In_androidpublisher_RetentionPerUserTargetingRule = {};
+export type In_androidpublisher_RetentionPerUserTargetingRule = Record<
+	string,
+	never
+>;
 export type In_androidpublisher_RetentionTargetingRule = {
 	scope?: In_androidpublisher_TargetingRuleScope;
 	minDuration?: string;
@@ -607,11 +611,17 @@ export type In_androidpublisher_RevocationContext = {
 	etag?: string;
 	itemBasedRefund?: In_androidpublisher_RevocationContextItemBasedRefund;
 };
-export type In_androidpublisher_RevocationContextFullRefund = {};
+export type In_androidpublisher_RevocationContextFullRefund = Record<
+	string,
+	never
+>;
 export type In_androidpublisher_RevocationContextItemBasedRefund = {
 	productId: string;
 };
-export type In_androidpublisher_RevocationContextProratedRefund = {};
+export type In_androidpublisher_RevocationContextProratedRefund = Record<
+	string,
+	never
+>;
 export type In_androidpublisher_RotatedCloudKmsKey = {
 	cloudKmsKeyAndCert: In_androidpublisher_CloudKmsKeyAndCert;
 	signingCertificateLineage: string;
@@ -689,14 +699,20 @@ export type In_androidpublisher_TargetingRuleScope = {
 	specificSubscriptionInApp?: string;
 	anySubscriptionInApp?: In_androidpublisher_TargetingRuleScopeAnySubscriptionInApp;
 };
-export type In_androidpublisher_TargetingRuleScopeAnySubscriptionInApp = {};
-export type In_androidpublisher_TargetingRuleScopeThisSubscription = {};
+export type In_androidpublisher_TargetingRuleScopeAnySubscriptionInApp = Record<
+	string,
+	never
+>;
+export type In_androidpublisher_TargetingRuleScopeThisSubscription = Record<
+	string,
+	never
+>;
 export type In_androidpublisher_TargetingUpdate = {
 	androidSdks?: In_androidpublisher_AndroidSdks;
 	regions?: In_androidpublisher_Regions;
 	allUsers?: In_androidpublisher_AllUsers;
 };
-export type In_androidpublisher_TentativeTransition = {};
+export type In_androidpublisher_TentativeTransition = Record<string, never>;
 export type In_androidpublisher_TrackRelease = {
 	releaseNotes?: Array<In_androidpublisher_LocalizedText>;
 	inAppUpdatePriority?: number;
@@ -791,7 +807,7 @@ export type GooglePlayEndpointInputs = {
 	'appRecovery.cancel': {
 		appRecoveryId: string;
 		packageName: string;
-		body?: {};
+		body?: Record<string, never>;
 	};
 	'appRecovery.create': {
 		packageName: string;
@@ -803,7 +819,7 @@ export type GooglePlayEndpointInputs = {
 	'appRecovery.deploy': {
 		appRecoveryId: string;
 		packageName: string;
-		body?: {};
+		body?: Record<string, never>;
 	};
 	'appRecovery.list': { packageName: string; versionCode: string };
 	'appSigning.enroll': {
@@ -1122,7 +1138,7 @@ export type GooglePlayEndpointInputs = {
 		language: string;
 		file: { base64: string; contentType?: string };
 	};
-	'edits.insert': { packageName: string; body?: {} };
+	'edits.insert': { packageName: string; body?: Record<string, never> };
 	'edits.listings.delete': {
 		editId: string;
 		packageName: string;
@@ -1297,7 +1313,7 @@ export type GooglePlayEndpointInputs = {
 	};
 	'inAppProducts.deleteMany': {
 		packageName: string;
-		body: { requests?: Array<In_androidpublisher_InappproductsDeleteRequest> };
+		body: { requests: Array<In_androidpublisher_InappproductsDeleteRequest> };
 	};
 	'inAppProducts.get': { sku: string; packageName: string };
 	'inAppProducts.insert': {
@@ -3397,14 +3413,14 @@ export type Out_androidpublisher_VoidedPurchasesListResponse = {
 };
 
 export type GooglePlayEndpointOutputs = {
-	'appRecovery.addTargeting': Out_androidpublisher_AddTargetingResponse | null;
-	'appRecovery.cancel': Out_androidpublisher_CancelAppRecoveryResponse | null;
+	'appRecovery.addTargeting': Out_androidpublisher_AddTargetingResponse;
+	'appRecovery.cancel': Out_androidpublisher_CancelAppRecoveryResponse;
 	'appRecovery.create': Out_androidpublisher_AppRecoveryAction | null;
-	'appRecovery.deploy': Out_androidpublisher_DeployAppRecoveryResponse | null;
+	'appRecovery.deploy': Out_androidpublisher_DeployAppRecoveryResponse;
 	'appRecovery.list': Out_androidpublisher_ListAppRecoveriesResponse | null;
 	'appSigning.enroll': Out_androidpublisher_EnrollAppResponse | null;
 	'appSigning.rotateKey': Out_androidpublisher_RotateAppSigningKeyResponse | null;
-	'applications.dataSafety': Out_androidpublisher_SafetyLabelsUpdateResponse | null;
+	'applications.dataSafety': Out_androidpublisher_SafetyLabelsUpdateResponse;
 	'applications.deviceTierConfigs.create': Out_androidpublisher_DeviceTierConfig | null;
 	'applications.deviceTierConfigs.get': Out_androidpublisher_DeviceTierConfig | null;
 	'applications.deviceTierConfigs.list': Out_androidpublisher_ListDeviceTierConfigsResponse | null;
@@ -3457,11 +3473,7 @@ export type GooglePlayEndpointOutputs = {
 	'externalTransactions.create': Out_androidpublisher_ExternalTransaction | null;
 	'externalTransactions.get': Out_androidpublisher_ExternalTransaction | null;
 	'externalTransactions.refund': Out_androidpublisher_ExternalTransaction | null;
-	'generatedApks.download': {
-		base64: string | null;
-		contentType: string | null;
-		[key: string]: unknown;
-	} | null;
+	'generatedApks.download': { base64: string; contentType: string | null };
 	'generatedApks.list': Out_androidpublisher_GeneratedApksListResponse | null;
 	'grants.create': Out_androidpublisher_Grant | null;
 	'grants.delete': { [key: string]: unknown };
@@ -3511,12 +3523,12 @@ export type GooglePlayEndpointOutputs = {
 	'purchases.products.consume': { [key: string]: unknown };
 	'purchases.products.get': Out_androidpublisher_ProductPurchase | null;
 	'purchases.subscriptionPurchases.activateOfferTargeting': Out_androidpublisher_ActivateOfferTargetingResponse | null;
-	'purchases.subscriptionPurchases.cancel': Out_androidpublisher_CancelSubscriptionPurchaseResponse | null;
+	'purchases.subscriptionPurchases.cancel': Out_androidpublisher_CancelSubscriptionPurchaseResponse;
 	'purchases.subscriptionPurchases.cancelPlanTransition': Out_androidpublisher_CancelPlanTransitionResponse | null;
 	'purchases.subscriptionPurchases.deactivateOfferTargeting': Out_androidpublisher_DeactivateOfferTargetingResponse | null;
 	'purchases.subscriptionPurchases.defer': Out_androidpublisher_DeferSubscriptionPurchaseResponse | null;
 	'purchases.subscriptionPurchases.get': Out_androidpublisher_SubscriptionPurchaseV2 | null;
-	'purchases.subscriptionPurchases.revoke': Out_androidpublisher_RevokeSubscriptionPurchaseResponse | null;
+	'purchases.subscriptionPurchases.revoke': Out_androidpublisher_RevokeSubscriptionPurchaseResponse;
 	'purchases.subscriptionPurchases.schedulePlanTransition': Out_androidpublisher_SchedulePlanTransitionResponse | null;
 	'purchases.subscriptions.acknowledge': { [key: string]: unknown };
 	'purchases.voidedPurchases.list': Out_androidpublisher_VoidedPurchasesListResponse | null;
@@ -3531,10 +3543,9 @@ export type GooglePlayEndpointOutputs = {
 	'subscriptions.basePlans.migratePrices': Out_androidpublisher_MigrateBasePlanPricesResponse | null;
 	'systemApks.variants.create': Out_androidpublisher_Variant | null;
 	'systemApks.variants.download': {
-		base64: string | null;
+		base64: string;
 		contentType: string | null;
-		[key: string]: unknown;
-	} | null;
+	};
 	'systemApks.variants.get': Out_androidpublisher_Variant | null;
 	'systemApks.variants.list': Out_androidpublisher_SystemApksListResponse | null;
 	'tracks.releases.list': Out_androidpublisher_ListReleaseSummariesResponse | null;

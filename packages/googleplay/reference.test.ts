@@ -46,6 +46,7 @@ it('keeps the Play API permission denial reason', async () => {
 			{
 				error: {
 					code: 403,
+					message: 'private customer value',
 					errors: [{ domain: 'androidpublisher', reason: 'permissionDenied' }],
 				},
 			},
@@ -57,7 +58,9 @@ it('keeps the Play API permission denial reason', async () => {
 	).rejects.toMatchObject({
 		name: 'ApiError',
 		status: 403,
-		message: expect.stringContaining('permissionDenied'),
+		body: undefined,
+		request: { method: 'GET', url: '/' },
+		message: 'Google API request failed with HTTP 403: permissionDenied',
 	});
 	expectRequest(
 		http,
@@ -132,4 +135,56 @@ it('uses the Android Publisher scope and a refreshed OAuth bearer token', async 
 	expect(googleplay().oauthConfig?.scopes).toEqual([
 		'https://www.googleapis.com/auth/androidpublisher',
 	]);
+});
+
+it('returns empty success for subscription revocation and rejects ambiguous refund modes', async () => {
+	const http = mockHttp().mockResolvedValueOnce(
+		new Response(null, { status: 204 }),
+	);
+	const args = { packageName: 'com.example.app', token: 'purchase-fixture' };
+	await expect(
+		execute('purchases.subscriptionPurchases.revoke', ctx, {
+			...args,
+			body: { revocationContext: { fullRefund: {}, proratedRefund: {} } },
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		execute('purchases.subscriptionPurchases.revoke', ctx, {
+			...args,
+			body: { revocationContext: { fullRefund: {} } },
+		}),
+	).resolves.toEqual({});
+	expectRequest(
+		http,
+		0,
+		'POST',
+		'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.app/purchases/subscriptionsv2/tokens/purchase-fixture:revoke',
+		{
+			revocationContext: { fullRefund: {} },
+		},
+	);
+});
+
+it('rejects malformed base64 and sends a Blob when a MIME parameter includes /json', async () => {
+	const http = mockHttp().mockResolvedValueOnce(
+		Response.json({ versionCode: 1 }),
+	);
+	const args = { packageName: 'com.example.app', editId: 'edit-1' };
+	await expect(
+		execute('edits.bundles.upload', ctx, { ...args, file: { base64: 'A' } }),
+	).rejects.toThrow('Invalid input');
+	await execute('edits.bundles.upload', ctx, {
+		...args,
+		file: {
+			base64: 'dGVzdA==',
+			contentType: 'application/octet-stream; name="build/json.aab"',
+		},
+	});
+	expect(http).toHaveBeenCalledTimes(1);
+	const [url, request] = http.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/com.example.app/edits/edit-1/bundles?uploadType=media',
+	);
+	expect(request?.method).toBe('POST');
+	expect(await (request?.body as Blob).text()).toBe('test');
 });

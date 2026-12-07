@@ -25,8 +25,8 @@ import {
 } from './webhooks';
 
 const authConfig = {
-	oauth_2: { account: ['tenant_external_id', 'pubsub_subscription'] },
-	managed: { account: ['tenant_external_id', 'pubsub_subscription'] },
+	oauth_2: { account: ['pubsub_subscription'] },
+	managed: { account: ['pubsub_subscription'] },
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://oauth2.googleapis.com/token';
 const defaultAuthType = 'oauth_2' as const;
@@ -39,6 +39,7 @@ export type GooglePlayPluginOptions = {
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 	pubsub?: import('./webhooks').PubSubResolver;
+	webhookHooks?: GooglePlayPlugin<GooglePlayPluginOptions>['webhookHooks'];
 };
 
 export type GooglePlayContext = CorsairPluginContext<
@@ -91,6 +92,7 @@ export function googleplay<const T extends GooglePlayPluginOptions>(
 		webhookSchemas,
 		pluginWebhookMatcher,
 		pluginTenantWebhookMatcher,
+		webhookHooks: options.webhookHooks,
 		hooks: options.hooks,
 		errorHandlers: {
 			...builtIn,

@@ -49,7 +49,8 @@
       },
       "risk": "write",
       "description": "Incrementally update targeting for a recovery action. Note that only the criteria selected during the creation of recovery action can be expanded.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
     },
     "appRecovery.cancel": {
       "specId": "androidpublisher.apprecovery.cancel",
@@ -88,7 +89,8 @@
       },
       "risk": "destructive",
       "description": "Cancel an already executing app recovery action. Note that this action changes status of the recovery action to CANCELED.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
     },
     "appRecovery.create": {
       "specId": "androidpublisher.apprecovery.create",
@@ -166,7 +168,8 @@
       },
       "risk": "destructive",
       "description": "Deploy an already created app recovery action with recovery status DRAFT. Note that this action activates the recovery action for all targeted users and changes its status to ACTIVE.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
     },
     "appRecovery.list": {
       "specId": "androidpublisher.apprecovery.list",
@@ -327,7 +330,8 @@
       },
       "risk": "destructive",
       "description": "Writes the Safety Labels declaration of an app.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
     },
     "applications.deviceTierConfigs.create": {
       "specId": "androidpublisher.applications.deviceTierConfigs.create",
@@ -3092,7 +3096,8 @@
                 "description": "Required. The time that the transaction was refunded."
               }
             },
-            "required": ["refundTime"]
+            "required": ["refundTime"],
+            "oneOf": [["fullRefund", "partialRefund"]]
           }
         },
         "required": ["name", "body"]
@@ -3496,10 +3501,11 @@
                 "description": "Individual delete requests. At least one request is required. Can contain up to 100 requests. All requests must correspond to different in-app products.",
                 "items": {
                   "ref": "androidpublisher.InappproductsDeleteRequest"
-                }
+                },
+                "minItems": 1
               }
             },
-            "required": []
+            "required": ["requests"]
           }
         },
         "required": ["packageName", "body"]
@@ -4856,7 +4862,10 @@
               "type": "string",
               "description": "Required. The list of order IDs to retrieve order details for. There must be between 1 and 1000 (inclusive) order IDs per request. If any order ID is not found or does not match the provided package, the entire request will fail with an error. The order IDs must be distinct."
             },
-            "description": "Required. The list of order IDs to retrieve order details for. There must be between 1 and 1000 (inclusive) order IDs per request. If any order ID is not found or does not match the provided package, the entire request will fail with an error. The order IDs must be distinct."
+            "description": "Required. The list of order IDs to retrieve order details for. There must be between 1 and 1000 (inclusive) order IDs per request. If any order ID is not found or does not match the provided package, the entire request will fail with an error. The order IDs must be distinct.",
+            "minItems": 1,
+            "maxItems": 1000,
+            "uniqueItems": true
           },
           "packageName": {
             "type": "string",
@@ -5778,7 +5787,8 @@
       },
       "risk": "destructive",
       "description": "Cancel a subscription purchase for the user.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
     },
     "purchases.subscriptionPurchases.cancelPlanTransition": {
       "specId": "androidpublisher.purchases.subscriptionsv2.cancelplantransition",
@@ -5984,7 +5994,8 @@
       },
       "risk": "destructive",
       "description": "Revoke a subscription purchase for the user.",
-      "scopes": ["https://www.googleapis.com/auth/androidpublisher"]
+      "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
+      "empty": true
     },
     "purchases.subscriptionPurchases.schedulePlanTransition": {
       "specId": "androidpublisher.purchases.subscriptionsv2.scheduleplantransition",
@@ -9184,7 +9195,8 @@
           "ref": "androidpublisher.RevocationContextItemBasedRefund"
         }
       },
-      "required": []
+      "required": [],
+      "oneOf": [["fullRefund", "proratedRefund", "itemBasedRefund"]]
     },
     "androidpublisher.RevocationContextFullRefund": {
       "type": "object",
@@ -9575,7 +9587,10 @@
         "userFraction": {
           "type": "number",
           "format": "double",
-          "description": "Fraction of users who are eligible for a staged release. 0 < fraction < 1. Can only be set when status is \"inProgress\" or \"halted\"."
+          "description": "Fraction of users who are eligible for a staged release. 0 < fraction < 1. Can only be set when status is \"inProgress\" or \"halted\".",
+          "minimum": 0,
+          "maximum": 1,
+          "exclusiveBounds": true
         },
         "name": {
           "type": "string",

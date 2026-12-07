@@ -89,7 +89,7 @@ describe('Google Play real-time developer notifications', () => {
 					pubsub: (tenant: string | undefined) =>
 						tenant === 'play' ? pubsub : undefined,
 				},
-			} as Parameters<typeof handler.handler>[0];
+			} as unknown as Parameters<typeof handler.handler>[0];
 			const packageName = 'com.example.app';
 			const messageId = '123';
 			const eventTimeMillis = '1503349566168';
