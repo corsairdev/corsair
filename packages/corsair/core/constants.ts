@@ -404,6 +404,7 @@ export const BaseProviders = [
 	'hunterio',
 	'hypeauditor',
 	'hyperbrowser',
+	'idealpostcodes',
 	'identitycheck',
 	'ignisign',
 	'imagekit',
@@ -1284,6 +1285,7 @@ export const ProviderDisplayNames = {
 	hunterio: 'Hunter.io',
 	hypeauditor: 'HypeAuditor',
 	hyperbrowser: 'Hyperbrowser',
+	idealpostcodes: 'Ideal Postcodes',
 	identitycheck: 'IdentityCheck',
 	ignisign: 'Ignisign',
 	imagekit: 'ImageKit',
@@ -2171,6 +2173,7 @@ export type AllProviders =
 	| 'hunterio'
 	| 'hypeauditor'
 	| 'hyperbrowser'
+	| 'idealpostcodes'
 	| 'identitycheck'
 	| 'ignisign'
 	| 'imagekit'
