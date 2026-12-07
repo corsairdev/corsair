@@ -3,11 +3,21 @@
 	"description": "Create and update forms, read responses, and receive form change notifications.",
 	"domain": "forms.google.com",
 	"recommendedAuth": "oauth_2",
-	"overviewNote": "Google Forms sends SCHEMA and RESPONSES notifications to a Cloud Pub/Sub topic. Grant the Forms publisher service account access to the topic, create an authenticated push subscription with wrapped messages, and pass its audience, service account email and full subscription name through the plugin's pubsub option. Create the watch with watches.create and renew it before the seven-day expiration. Notifications contain form and watch IDs. Use forms.get or responses.list to fetch the updated data.",
+	"overviewNote": "Grant the Forms publisher service account access to a Cloud Pub/Sub topic and use an authenticated push subscription with wrapped messages. Configure the pubsub callback with the expected audience and push service account for each tenant. Use a separate subscription for each tenant and store its full subscription name in the account pubsub_subscription field. Create watches with watches.create and renew them before they expire after seven days. Use forms.get or responses.list to fetch the changed data.",
 	"apiExamples": {
+		"forms.create": {
+			"args": {
+				"body": {
+					"info": {
+						"title": "Event registration",
+						"documentTitle": "Registration form"
+					}
+				},
+				"unpublished": true
+			}
+		},
 		"forms.batchUpdate": {
 			"args": {
-				"formId": "formId",
 				"body": {
 					"requests": [
 						{
@@ -22,25 +32,8 @@
 				}
 			}
 		},
-		"forms.create": {
-			"args": {
-				"body": {
-					"info": {
-						"title": "Event registration",
-						"documentTitle": "Registration form"
-					}
-				},
-				"unpublished": true
-			}
-		},
-		"forms.get": {
-			"args": {
-				"formId": "formId"
-			}
-		},
 		"forms.setPublishSettings": {
 			"args": {
-				"formId": "formId",
 				"body": {
 					"publishSettings": {
 						"publishState": {
@@ -52,15 +45,8 @@
 				}
 			}
 		},
-		"responses.get": {
-			"args": {
-				"responseId": "responseId",
-				"formId": "formId"
-			}
-		},
 		"responses.list": {
 			"args": {
-				"formId": "formId",
 				"pageSize": 10,
 				"pageToken": "next-page",
 				"filter": "timestamp > 2026-12-01T00:00:00Z"
@@ -68,7 +54,6 @@
 		},
 		"watches.create": {
 			"args": {
-				"formId": "formId",
 				"body": {
 					"watchId": "sample-watch",
 					"watch": {
@@ -80,23 +65,6 @@
 						}
 					}
 				}
-			}
-		},
-		"watches.delete": {
-			"args": {
-				"formId": "formId",
-				"watchId": "watchId"
-			}
-		},
-		"watches.list": {
-			"args": {
-				"formId": "formId"
-			}
-		},
-		"watches.renew": {
-			"args": {
-				"formId": "formId",
-				"watchId": "watchId"
 			}
 		}
 	}

@@ -97,7 +97,27 @@ export function schemasFor(id: OperationId) {
 	const existing = schemas.get(id);
 	if (existing) return existing;
 	const operation = discovery.operations[id];
-	const input = build(operation.input, 'input');
+	const shape = build(operation.input, 'input');
+	const exclusive = operation.exclusiveInput;
+	const input = exclusive
+		? shape.refine(
+				(args) =>
+					exclusive.every(
+						(group) =>
+							group.filter((key) => {
+								let value = args;
+								for (const field of key.split('.')) {
+									value =
+										typeof value === 'object' && value !== null
+											? (value as Record<string, unknown>)[field]
+											: undefined;
+								}
+								return value !== undefined;
+							}).length <= 1,
+					),
+				{ message: 'Choose at most one field in each exclusive input group.' },
+			)
+		: shape;
 	const outputShape = build(operation.output, 'output');
 	const output = operation.empty ? outputShape : outputShape.nullable();
 	const entry = { input, output };

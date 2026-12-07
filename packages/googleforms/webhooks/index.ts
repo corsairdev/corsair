@@ -7,7 +7,7 @@ import { z } from 'zod';
 import type { GoogleFormsContext } from '../index';
 import { verifyPubSub } from './pubsub-auth';
 
-export type { PubSubOptions } from './pubsub-auth';
+export type { PubSubResolver } from './pubsub-auth';
 
 function readPayload(request: RawWebhookRequest): unknown {
 	if (typeof request.body !== 'string') return request.body;
@@ -19,15 +19,15 @@ function readPayload(request: RawWebhookRequest): unknown {
 }
 
 function payloadSchema<const Type extends 'SCHEMA' | 'RESPONSES'>(type: Type) {
-	return z.object({
-		message: z.object({
-			attributes: z.object({
+	return z.looseObject({
+		message: z.looseObject({
+			attributes: z.looseObject({
 				eventType: z.literal(type),
 				formId: z.string().min(1),
 				watchId: z.string().min(1),
 			}),
 			messageId: z.string().min(1),
-			publishTime: z.string(),
+			publishTime: z.string().nullish(),
 		}),
 		subscription: z.string().min(1),
 	});
@@ -36,26 +36,16 @@ function payloadSchema<const Type extends 'SCHEMA' | 'RESPONSES'>(type: Type) {
 const schemaPush = payloadSchema('SCHEMA');
 const responsesPush = payloadSchema('RESPONSES');
 
-const outputSchema = z.object({
-	eventType: z.enum(['SCHEMA', 'RESPONSES']),
-	formId: z.string(),
-	watchId: z.string(),
-	messageId: z.string(),
-	publishTime: z.string(),
-});
+const push = z.union([schemaPush, responsesPush]);
 
 function createWebhook<T extends typeof schemaPush | typeof responsesPush>(
 	schema: T,
-): CorsairWebhook<
-	GoogleFormsContext,
-	z.infer<T>,
-	z.infer<typeof outputSchema>
-> {
+): CorsairWebhook<GoogleFormsContext, z.infer<T>, z.infer<T>> {
 	return {
 		match: (request) => schema.safeParse(readPayload(request)).success,
 		handler: async (ctx, request) => {
 			const event = schema.safeParse(request.payload);
-			const expected = ctx.options.pubsub;
+			const expected = await ctx.options.pubsub?.(ctx.tenantId);
 			if (
 				!event.success ||
 				!expected ||
@@ -74,8 +64,7 @@ function createWebhook<T extends typeof schemaPush | typeof responsesPush>(
 					error: 'Invalid Pub/Sub identity',
 				};
 			}
-			const { attributes, messageId, publishTime } = event.data.message;
-			return { success: true, data: { ...attributes, messageId, publishTime } };
+			return { success: true, data: event.data };
 		},
 	};
 }
@@ -88,8 +77,8 @@ export const webhooks = {
 } as const;
 
 export const webhookSchemas = {
-	'forms.schemaChanged': { payload: schemaPush, response: outputSchema },
-	'forms.responsesChanged': { payload: responsesPush, response: outputSchema },
+	'forms.schemaChanged': { payload: schemaPush, response: schemaPush },
+	'forms.responsesChanged': { payload: responsesPush, response: responsesPush },
 } satisfies RequiredPluginWebhookSchemas<typeof webhooks>;
 
 export function pluginWebhookMatcher(request: RawWebhookRequest) {
@@ -100,10 +89,8 @@ export function pluginWebhookMatcher(request: RawWebhookRequest) {
 }
 
 export function pluginTenantWebhookMatcher(request: RawWebhookRequest) {
-	const payload = z
-		.union([schemaPush, responsesPush])
-		.safeParse(readPayload(request));
+	const payload = push.safeParse(readPayload(request));
 	return payload.success
-		? { linkType: 'tenant_external_id', externalId: payload.data.subscription }
+		? { linkType: 'pubsub_subscription', externalId: payload.data.subscription }
 		: null;
 }

@@ -1,5 +1,5 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { webhooks } from './index';
+import { pluginTenantWebhookMatcher, webhooks } from './index';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
 	modulusLength: 2048,
@@ -7,12 +7,20 @@ const { privateKey, publicKey } = generateKeyPairSync('rsa', {
 const pubsub = {
 	audience: 'https://example.test/forms-webhook',
 	serviceAccountEmail: 'push@example.test',
-	subscription: 'projects/example-project/subscriptions/forms',
+	subscription: 'projects/fixture-project/subscriptions/forms',
+};
+const other = {
+	audience: 'https://example.test/other-forms-webhook',
+	serviceAccountEmail: 'other-push@example.test',
+	subscription: 'projects/other-project/subscriptions/forms',
 };
 const encode = (value: unknown) =>
 	Buffer.from(JSON.stringify(value)).toString('base64url');
 
-function token(claimOverrides: Record<string, unknown> = {}) {
+function token(
+	kid = 'sample-key',
+	claimOverrides: Record<string, unknown> = {},
+) {
 	const now = Math.floor(Date.now() / 1000);
 	const claims = encode({
 		iss: 'https://accounts.google.com',
@@ -23,84 +31,109 @@ function token(claimOverrides: Record<string, unknown> = {}) {
 		exp: now + 600,
 		...claimOverrides,
 	});
-	const text = `${encode({ alg: 'RS256', kid: 'sample-key' })}.${claims}`;
+	const text = `${encode({ alg: 'RS256', kid })}.${claims}`;
 	return `${text}.${sign('RSA-SHA256', Buffer.from(text), privateKey).toString('base64url')}`;
 }
 
-describe('Google Forms authenticated Pub/Sub delivery', () => {
-	beforeEach(() => {
-		jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
-			Response.json({
-				keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'sample-key' }],
-			}),
-		);
-	});
-	afterEach(() => jest.restoreAllMocks());
-
-	it.each([
-		['SCHEMA', 'schemaChanged'],
-		['RESPONSES', 'responsesChanged'],
-	] as const)(
-		'verifies and parses %s notifications',
-		async (eventType, endpoint) => {
-			const handler = webhooks.forms[endpoint];
-			const invoke = handler.handler as (
-				ctx: Parameters<typeof handler.handler>[0],
-				request: { headers: Record<string, string>; payload: unknown },
-			) => ReturnType<typeof handler.handler>;
-			const ctx = { options: { pubsub } } as Parameters<
-				typeof handler.handler
-			>[0];
-			const attributes = { eventType, formId: 'form-1', watchId: 'watch-1' };
-			const payload = {
-				message: {
-					attributes,
-					messageId: '123',
-					publishTime: '2026-12-01T00:00:00Z',
-				},
-				subscription: pubsub.subscription,
-			};
-			const valid = token();
-			expect(
-				handler.match({ body: JSON.stringify(payload), headers: {} }),
-			).toBe(true);
-			const response = await invoke(ctx, {
-				headers: { Authorization: `Bearer ${valid}` },
-				payload,
-			});
-			expect(response).toEqual({
-				success: true,
-				data: {
-					...attributes,
-					messageId: '123',
-					publishTime: payload.message.publishTime,
-				},
-			});
-			const corrupted = valid.replace(/\.[^.]+$/, '.invalid');
-			expect(
-				await invoke(ctx, {
-					headers: { authorization: `Bearer ${corrupted}` },
-					payload,
-				}),
-			).toMatchObject({ success: false, statusCode: 401 });
-			expect(
-				await invoke(ctx, {
-					headers: {
-						authorization: `Bearer ${token({ aud: 'wrong-audience' })}`,
-					},
-					payload,
-				}),
-			).toMatchObject({ success: false, statusCode: 401 });
-			expect(await invoke(ctx, { headers: {}, payload })).toMatchObject({
-				success: false,
-				statusCode: 401,
-			});
-			expect(
-				await invoke(ctx, {
-					headers: { authorization: `Bearer ${valid}` },
-					payload: { ...payload, subscription: 'wrong-subscription' },
-				}),
-			).toMatchObject({ success: false, statusCode: 400 });
+function keys(kid: string) {
+	return Response.json(
+		{ keys: [{ ...publicKey.export({ format: 'jwk' }), kid }] },
+		{
+			headers: { 'cache-control': 'public, max-age=300' },
 		},
 	);
+}
+
+const message = {
+	attributes: {
+		eventType: 'SCHEMA',
+		formId: '18Xgmr4XQb-l0ypfCNGQoHAw2o82foMr8J0HPHdagS6g',
+		watchId: '892515d1-a902-444f-a2fe-42b718fe8159',
+	},
+	messageId: '767437830649',
+	publishTime: '2021-03-31T01:34:08.053Z',
+} as const;
+
+describe('Google Forms authenticated Pub/Sub delivery', () => {
+	afterEach(() => jest.restoreAllMocks());
+	const ctx = {
+		tenantId: 'forms-tenant',
+		options: {
+			pubsub: (tenant: string | undefined) =>
+				tenant === 'forms-tenant' ? pubsub : other,
+		},
+	} as Parameters<typeof webhooks.forms.schemaChanged.handler>[0];
+
+	it('routes two subscriptions to separate account links and validates each tenant independently', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => keys('sample-key'));
+		const handler = webhooks.forms.schemaChanged;
+		const payload = {
+			message,
+			subscription: pubsub.subscription,
+			deliveryAttempt: 2,
+		};
+		const headers = { Authorization: `Bearer ${token()}` };
+		expect(handler.match({ body: JSON.stringify(payload), headers })).toBe(
+			true,
+		);
+		expect(pluginTenantWebhookMatcher({ body: payload, headers })).toEqual({
+			linkType: 'pubsub_subscription',
+			externalId: pubsub.subscription,
+		});
+		const otherPayload = { ...payload, subscription: other.subscription };
+		expect(pluginTenantWebhookMatcher({ body: otherPayload, headers })).toEqual(
+			{
+				linkType: 'pubsub_subscription',
+				externalId: other.subscription,
+			},
+		);
+		expect(await handler.handler(ctx, { headers, payload })).toEqual({
+			success: true,
+			data: payload,
+		});
+		expect(
+			await handler.handler(
+				{ ...ctx, tenantId: 'other' },
+				{ headers, payload },
+			),
+		).toMatchObject({ success: false, statusCode: 400 });
+		expect(
+			await handler.handler(
+				{ ...ctx, tenantId: 'other' },
+				{ headers, payload: otherPayload },
+			),
+		).toMatchObject({ success: false, statusCode: 401 });
+	});
+
+	it('refetches cached signing keys after rotation and rejects a bad signature', async () => {
+		const fetchKeys = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(keys('rotated-key'));
+		const handler = webhooks.forms.responsesChanged;
+		const payload = {
+			message: {
+				...message,
+				attributes: { ...message.attributes, eventType: 'RESPONSES' },
+			} as const,
+			subscription: pubsub.subscription,
+		};
+		const rotated = token('rotated-key');
+		expect(
+			await handler.handler(ctx, {
+				headers: { authorization: `Bearer ${rotated}` },
+				payload,
+			}),
+		).toEqual({ success: true, data: payload });
+		expect(fetchKeys).toHaveBeenCalledTimes(1);
+		const invalid = rotated.replace(/\.[^.]+$/, '.invalid');
+		expect(
+			await handler.handler(ctx, {
+				headers: { authorization: `Bearer ${invalid}` },
+				payload,
+			}),
+		).toMatchObject({ success: false, statusCode: 401 });
+		expect(fetchKeys).toHaveBeenCalledTimes(1);
+	});
 });

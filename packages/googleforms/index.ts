@@ -25,8 +25,8 @@ import {
 } from './webhooks';
 
 const authConfig = {
-	oauth_2: { account: ['tenant_external_id'] },
-	managed: { account: ['tenant_external_id'] },
+	oauth_2: { account: ['tenant_external_id', 'pubsub_subscription'] },
+	managed: { account: ['tenant_external_id', 'pubsub_subscription'] },
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://oauth2.googleapis.com/token';
 const defaultAuthType = 'oauth_2' as const;
@@ -38,7 +38,7 @@ export type GoogleFormsPluginOptions = {
 	hooks?: GoogleFormsPlugin<GoogleFormsPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
-	pubsub?: import('./webhooks').PubSubOptions;
+	pubsub?: import('./webhooks').PubSubResolver;
 };
 
 export type GoogleFormsContext = CorsairPluginContext<
