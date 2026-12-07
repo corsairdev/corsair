@@ -1,0 +1,72 @@
+displayName: GTmetrix
+domain: gtmetrix.com
+description: "GTmetrix page speed testing: start Lighthouse or metrics-only tests from 20+ locations and browsers, read reports (grade, Core Web Vitals, timings, page size), download screenshots, HAR files, videos and PDFs, and manage pages, monitoring, alert conditions and page tags (34 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Get a key at https://gtmetrix.com/dashboard/account (API Usage > Generate
+  API Key). The key is the HTTP Basic username; the password is empty.
+
+  - **Credits**: tests spend API credits. A Lighthouse report costs 1, a
+  legacy PageSpeed/YSlow report 0.7, both 1.1 and a metrics-only report
+  (`report: "none"`) 0.6; video adds 0.9 and longer retention up to 1.8.
+  `reports.retest` and `pages.retest` cost the same as `tests.start`, and
+  `reports.resource` with `report.pdf` costs 0.2 (0.3 full). A free Basic
+  account gets a few one-off credits; `status.get` shows the balance.
+  - **Running a test**: `tests.start` answers at once with a queued test.
+  Poll `tests.get` every few seconds; when the test is done GTmetrix
+  redirects to the report and `tests.get` returns the report itself
+  (`data.type` is `report`).
+  - **Files**: `reports.resource` returns the file as `text` (JSON, HAR) or
+  `contentBase64` (images, video, PDF, tar). The documented
+  `resource-summary` is served as `resource-summary.json`; both names work.
+  `analysis-options` includes the cookies and HTTP auth the test used.
+  - **Lists** take `page`, `pageSize` (up to 500), `sort` (`-created`) and
+  `filter` (`{ "state": "completed" }`, `{ "created:gt": 1764600000 }`).
+  Each answer carries `next_page`, null on the last page.
+  - **Risk levels**: reads are `read`; starting tests, retests, monitoring,
+  alert conditions and tag changes are `write`; deleting reports, pages,
+  tags and alert conditions is `destructive`.
+  - `status.get` drops `data.id`, which GTmetrix fills with the API key.
+  With a database, tests, reports, pages and tags are kept in their own
+  tables; report files never are.
+examples:
+  read:
+    path: reports.get
+    title: Read a report (grade, scores, Core Web Vitals)
+    args: {"reportId": "<report id>"}
+  write:
+    path: tests.start
+    title: Test a page (metrics only, 0.6 credits)
+    args: {"url": "https://example.com/", "report": "none"}
+apiNotes:
+  tests.get: |
+    While the test runs this returns `{ data: { type: "test", attributes: { state } } }`.
+    Once complete GTmetrix answers 303 to the report and the report is returned.
+  reports.resource: |
+    report.pdf spends credits. filmstrip-frame.jpg needs `frameId` from
+    filmstrip.json. optimized-images.tar and pagespeed-files.tar expire 24
+    hours after the report.
+  pages.updateAlertConditions: |
+    Replaces the whole list (up to 10). `send_to` is required for Team
+    organizations and refused for everyone else.
+apiExamples:
+  status.get:
+    args: {}
+  browsers.get:
+    args: {"browserId": "3"}
+  locations.get:
+    args: {"locationId": "24"}
+  simulatedDevices.get:
+    args: {"deviceId": "iphone_15"}
+  tests.list:
+    args: {"pageSize": 10, "filter": {"state": "completed"}}
+  tests.start:
+    args: {"url": "https://example.com/", "report": "lighthouse", "location": "24", "browser": "3"}
+  reports.resource:
+    args: {"reportId": "<report id>", "resource": "net.har"}
+  pages.performanceMonitor:
+    args: {"pageId": "<page id>", "frequency": "weekly"}
+  pages.updateAlertConditions:
+    args: {"pageId": "<page id>", "conditions": [{"metric": "largest_contentful_paint", "operator": ">", "value": 2500}]}
+  pageTags.create:
+    args: {"name": "production", "color": "FF8800"}

@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { REDIRECTED_INTEGRATIONS } from './src/lib/redirected-integrations';
 
 const nextConfig: NextConfig = {
 	// The icon route reads these by a computed path, which the build can't trace.
@@ -7,6 +8,14 @@ const nextConfig: NextConfig = {
 			'../explorer/icons/**/*',
 			'../explorer/data/icon-manifest.json',
 		],
+		// The vendor links in each page's header: the icon manifest's domains and
+		// the catalog's docsUrl.
+		'/integrations/[slug]': [
+			'../explorer/data/icon-manifest.json',
+			'../explorer/data/catalog.json',
+		],
+		// /start's app list when there's no database (previews, local runs).
+		'/start': ['../explorer/data/catalog.json'],
 	},
 	images: {
 		remotePatterns: [
@@ -22,8 +31,36 @@ const nextConfig: NextConfig = {
 			},
 		],
 	},
+	// Discovery files that registries (integrations.sh, agents) fetch: JSON, cacheable for an hour.
+	async headers() {
+		return [
+			'/.well-known/integrations.json',
+			'/.well-known/mcp/server-card.json',
+		].map((source) => ({
+			source,
+			headers: [
+				{ key: 'Content-Type', value: 'application/json; charset=utf-8' },
+				{ key: 'Cache-Control', value: 'public, max-age=3600' },
+				{ key: 'Access-Control-Allow-Origin', value: '*' },
+			],
+		}));
+	},
 	async redirects() {
 		return [
+			// Deprecated plugins whose page now points at the replacement
+			// (src/lib/redirected-integrations.ts).
+			...Object.entries(REDIRECTED_INTEGRATIONS).flatMap(([from, to]) => [
+				{
+					source: `/integrations/${from}`,
+					destination: `/integrations/${to}`,
+					permanent: true,
+				},
+				{
+					source: `/integrations/${from}/:path*`,
+					destination: `/integrations/${to}`,
+					permanent: true,
+				},
+			]),
 			{
 				source: '/oss/waitlist',
 				destination: '/oss',
@@ -48,6 +85,19 @@ const nextConfig: NextConfig = {
 				destination: 'https://docs.corsair.dev/:path*',
 				permanent: true,
 			},
+			// Lug, the MCP gateway, is one of Corsair's products (Products menu).
+			// /mcp-gateway stays its page, so search keeps one address for it.
+			{
+				source: '/lug',
+				destination: '/mcp-gateway',
+				permanent: true,
+			},
+			// Agents look for auth.md on the company's domain too; hub serves it.
+			{
+				source: '/auth.md',
+				destination: 'https://hub.corsair.dev/auth.md',
+				permanent: false,
+			},
 			// Old slug of this post, still linked from other pages.
 			{
 				source:
@@ -62,6 +112,22 @@ const nextConfig: NextConfig = {
 	// catch-all — first match wins.
 	async rewrites() {
 		return [
+			// Agents are told to read SKILL.md as often as skill.md.
+			{
+				source: '/SKILL.md',
+				destination: '/skill.md',
+			},
+			// The agent skills index (`npx skills add https://corsair.dev`) is served by
+			// the gateway app on lug.dev, so there is one copy of it. lug.dev keeps
+			// serving /.well-known after its pages move here.
+			{
+				source: '/.well-known/skills/:path*',
+				destination: 'https://lug.dev/.well-known/skills/:path*',
+			},
+			{
+				source: '/.well-known/agent-skills/:path*',
+				destination: 'https://lug.dev/.well-known/agent-skills/:path*',
+			},
 			{
 				source: '/ingest/static/:path*',
 				destination: 'https://us-assets.i.posthog.com/static/:path*',

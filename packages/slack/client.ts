@@ -1,5 +1,6 @@
 import type {
 	ApiRequestOptions,
+	BinaryResponse,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
@@ -79,6 +80,58 @@ export async function makeSlackRequest<T>(
 		throw new SlackAPIError(error, error);
 	}
 
+	return response;
+}
+
+/**
+ * A Web API call with form-encoded arguments, the encoding every Slack method
+ * takes (JSON bodies only work for write methods). Arrays and objects go as
+ * JSON strings, as Slack's own SDK sends them.
+ */
+export async function makeSlackFormRequest<T>(
+	method: string,
+	token: string,
+	fields: Record<string, unknown>,
+): Promise<T> {
+	const form = new URLSearchParams();
+	for (const [name, value] of Object.entries(fields)) {
+		if (value === undefined || value === null) continue;
+		form.append(
+			name,
+			typeof value === 'object' ? JSON.stringify(value) : String(value),
+		);
+	}
+	const config: OpenAPIConfig = {
+		BASE: SLACK_API_BASE,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TOKEN: token,
+	};
+	const response = await request<T>(
+		config,
+		{
+			method: 'POST',
+			url: method,
+			// A string body passes through as-is with the form media type.
+			body: form.toString(),
+			mediaType: 'application/x-www-form-urlencoded',
+		},
+		{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
+	);
+	if (
+		response &&
+		typeof response === 'object' &&
+		'ok' in response &&
+		!response.ok
+	) {
+		const error = (response as { error?: string }).error || 'Unknown error';
+		const needed = (response as { needed?: string }).needed;
+		throw new SlackAPIError(
+			needed ? `${error} (needs ${needed})` : error,
+			error,
+		);
+	}
 	return response;
 }
 
@@ -229,4 +282,36 @@ export function createWebhookHandler(
 	options?: SlackWebhookHandlerOptions,
 ): SlackWebhookHandler {
 	return new SlackWebhookHandler(options);
+}
+
+// A private file URL answers only to a token that can see the file; for any
+// other it serves a sign-in HTML page with a 200, which is refused here.
+export async function downloadSlackFile(
+	fileUrl: string,
+	token: string,
+	file: { id: string; mimetype?: string },
+): Promise<BinaryResponse> {
+	const { origin, pathname, search } = new URL(fileUrl);
+	const config: OpenAPIConfig = {
+		BASE: origin,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TOKEN: token,
+	};
+	const response = await request<BinaryResponse>(
+		config,
+		{ method: 'GET', url: pathname + search, responseType: 'binary' },
+		{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
+	);
+	if (
+		response.contentType?.toLowerCase().startsWith('text/html') &&
+		!file.mimetype?.toLowerCase().startsWith('text/html')
+	) {
+		throw new SlackAPIError(
+			`Slack served a sign-in page instead of file ${file.id}: this token cannot see it. Files in private channels and DMs need the user token with files:read.`,
+			'file_not_accessible',
+		);
+	}
+	return response;
 }

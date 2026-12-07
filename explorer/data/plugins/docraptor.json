@@ -1,0 +1,777 @@
+{
+  "id": "docraptor",
+  "displayName": "DocRaptor",
+  "description": "Convert HTML into PDF and XML into Excel with DocRaptor - create a document and get the file back, queue asynchronous conversions and download them when done, host finished documents at paid public URLs and expire them again.",
+  "npmPackageName": "@corsair-dev/docraptor",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://docraptor.com/documentation",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "docraptor.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Convert HTML or a URL to a PDF or Excel file and return the file itself (synchronous, up to 60 seconds); billed unless test is true",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "pdf | xls | xlsx",
+            "description": "The document type. Excel types expect XML content and validate it strictly."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "A name for identifying the document."
+          },
+          {
+            "key": "document_content",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML or XML content to transform."
+          },
+          {
+            "key": "document_url",
+            "optional": true,
+            "type": "string",
+            "description": "A URL whose content is fetched and transformed."
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean",
+            "description": "Test mode: not charged, watermarked (PDF) or cut to 20 rows (Excel). Defaults to true; set false to make a billed document."
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "none | html",
+            "description": "Force strict HTML validation."
+          },
+          {
+            "key": "javascript",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable DocRaptor JavaScript parsing."
+          },
+          {
+            "key": "ignore_resource_errors",
+            "optional": true,
+            "type": "boolean",
+            "description": "Failed loading of images, stylesheets and scripts does not stop rendering. Defaults to true."
+          },
+          {
+            "key": "ignore_console_messages",
+            "optional": true,
+            "type": "boolean",
+            "description": "Prevent console.log from stopping rendering during JavaScript execution. Defaults to true on Pipeline 7 and later, false on older pipelines."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "A small amount of metadata stored with the document."
+          },
+          {
+            "key": "help",
+            "optional": true,
+            "type": "boolean",
+            "description": "Request support help with this request if it succeeds."
+          },
+          {
+            "key": "pipeline",
+            "optional": true,
+            "type": "string",
+            "description": "A specific DocRaptor Pipeline version to use."
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string",
+            "description": "The HTTP referrer set while generating."
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string",
+            "description": "Receives a POST with download_url and download_id after an asynchronous document succeeds; never called on failure."
+          },
+          {
+            "key": "prince_options",
+            "optional": true,
+            "type": "{ baseurl?: string, no_xinclude?: boolean, no_network?: boolean, no_parallel_downloads?: boolean, http_user?: string, http_password?: string, http_proxy?: string, http_timeout?: number, insecure?: boolean, media?: string, no_author_style?: boolean, no_default_style?: boolean, no_embed_fonts?: boolean, no_subset_fonts?: boolean, no_compress?: boolean, encrypt?: boolean, key_bits?: 40 | 128, user_password?: string, owner_password?: string, disallow_print?: boolean, disallow_copy?: boolean, disallow_annotate?: boolean, disallow_modify?: boolean, debug?: boolean, input?: html | xml | auto, javascript?: boolean, css_dpi?: number, profile?: string, pdf_title?: string, iframes?: boolean | null, page_margin?: string, pdf_forms?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "docraptor.api.documents.createAsync",
+      "shortPath": "documents.createAsync",
+      "description": "Queue an HTML-to-PDF or XML-to-Excel conversion and return its status_id; poll documents.status for the download_url",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "status_id",
+        "status": {
+          "op": "documents.status",
+          "idArg": "statusId",
+          "statusPath": "status",
+          "done": ["completed"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "pdf | xls | xlsx",
+            "description": "The document type. Excel types expect XML content and validate it strictly."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "A name for identifying the document."
+          },
+          {
+            "key": "document_content",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML or XML content to transform."
+          },
+          {
+            "key": "document_url",
+            "optional": true,
+            "type": "string",
+            "description": "A URL whose content is fetched and transformed."
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean",
+            "description": "Test mode: not charged, watermarked (PDF) or cut to 20 rows (Excel). Defaults to true; set false to make a billed document."
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "none | html",
+            "description": "Force strict HTML validation."
+          },
+          {
+            "key": "javascript",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable DocRaptor JavaScript parsing."
+          },
+          {
+            "key": "ignore_resource_errors",
+            "optional": true,
+            "type": "boolean",
+            "description": "Failed loading of images, stylesheets and scripts does not stop rendering. Defaults to true."
+          },
+          {
+            "key": "ignore_console_messages",
+            "optional": true,
+            "type": "boolean",
+            "description": "Prevent console.log from stopping rendering during JavaScript execution. Defaults to true on Pipeline 7 and later, false on older pipelines."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "A small amount of metadata stored with the document."
+          },
+          {
+            "key": "help",
+            "optional": true,
+            "type": "boolean",
+            "description": "Request support help with this request if it succeeds."
+          },
+          {
+            "key": "pipeline",
+            "optional": true,
+            "type": "string",
+            "description": "A specific DocRaptor Pipeline version to use."
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string",
+            "description": "The HTTP referrer set while generating."
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string",
+            "description": "Receives a POST with download_url and download_id after an asynchronous document succeeds; never called on failure."
+          },
+          {
+            "key": "prince_options",
+            "optional": true,
+            "type": "{ baseurl?: string, no_xinclude?: boolean, no_network?: boolean, no_parallel_downloads?: boolean, http_user?: string, http_password?: string, http_proxy?: string, http_timeout?: number, insecure?: boolean, media?: string, no_author_style?: boolean, no_default_style?: boolean, no_embed_fonts?: boolean, no_subset_fonts?: boolean, no_compress?: boolean, encrypt?: boolean, key_bits?: 40 | 128, user_password?: string, owner_password?: string, disallow_print?: boolean, disallow_copy?: boolean, disallow_annotate?: boolean, disallow_modify?: boolean, debug?: boolean, input?: html | xml | auto, javascript?: boolean, css_dpi?: number, profile?: string, pdf_title?: string, iframes?: boolean | null, page_margin?: string, pdf_forms?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status_id",
+            "optional": false,
+            "type": "string",
+            "description": "The id to poll with `documents.status`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "docraptor.api.documents.createHosted",
+      "shortPath": "documents.createHosted",
+      "description": "Generate a document and host it at a public DocRaptor URL, a paid add-on; the URL is billed per download",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "pdf | xls | xlsx",
+            "description": "The document type. Excel types expect XML content and validate it strictly."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "A name for identifying the document."
+          },
+          {
+            "key": "document_content",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML or XML content to transform."
+          },
+          {
+            "key": "document_url",
+            "optional": true,
+            "type": "string",
+            "description": "A URL whose content is fetched and transformed."
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean",
+            "description": "Test mode: not charged, watermarked (PDF) or cut to 20 rows (Excel). Defaults to true; set false to make a billed document."
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "none | html",
+            "description": "Force strict HTML validation."
+          },
+          {
+            "key": "javascript",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable DocRaptor JavaScript parsing."
+          },
+          {
+            "key": "ignore_resource_errors",
+            "optional": true,
+            "type": "boolean",
+            "description": "Failed loading of images, stylesheets and scripts does not stop rendering. Defaults to true."
+          },
+          {
+            "key": "ignore_console_messages",
+            "optional": true,
+            "type": "boolean",
+            "description": "Prevent console.log from stopping rendering during JavaScript execution. Defaults to true on Pipeline 7 and later, false on older pipelines."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "A small amount of metadata stored with the document."
+          },
+          {
+            "key": "help",
+            "optional": true,
+            "type": "boolean",
+            "description": "Request support help with this request if it succeeds."
+          },
+          {
+            "key": "pipeline",
+            "optional": true,
+            "type": "string",
+            "description": "A specific DocRaptor Pipeline version to use."
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string",
+            "description": "The HTTP referrer set while generating."
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string",
+            "description": "Receives a POST with download_url and download_id after an asynchronous document succeeds; never called on failure."
+          },
+          {
+            "key": "prince_options",
+            "optional": true,
+            "type": "{ baseurl?: string, no_xinclude?: boolean, no_network?: boolean, no_parallel_downloads?: boolean, http_user?: string, http_password?: string, http_proxy?: string, http_timeout?: number, insecure?: boolean, media?: string, no_author_style?: boolean, no_default_style?: boolean, no_embed_fonts?: boolean, no_subset_fonts?: boolean, no_compress?: boolean, encrypt?: boolean, key_bits?: 40 | 128, user_password?: string, owner_password?: string, disallow_print?: boolean, disallow_copy?: boolean, disallow_annotate?: boolean, disallow_modify?: boolean, debug?: boolean, input?: html | xml | auto, javascript?: boolean, css_dpi?: number, profile?: string, pdf_title?: string, iframes?: boolean | null, page_margin?: string, pdf_forms?: boolean }"
+          },
+          {
+            "key": "hosted_download_limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many times the hosted document can be downloaded. Unlimited when omitted."
+          },
+          {
+            "key": "hosted_expires_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the hosted document is removed, as an ISO 8601 datetime, like 1981-01-23T08:02:30-05:00; without an offset DocRaptor reads it as UTC."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "download_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "download_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "number_of_pages",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docraptor.api.documents.createHostedAsync",
+      "shortPath": "documents.createHostedAsync",
+      "description": "Queue a hosted document (paid add-on) and return its status_id; poll documents.status for the public download_url",
+      "riskLevel": "destructive",
+      "job": {
+        "idPath": "status_id",
+        "status": {
+          "op": "documents.status",
+          "idArg": "statusId",
+          "statusPath": "status",
+          "done": ["completed"],
+          "failed": ["failed"]
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "pdf | xls | xlsx",
+            "description": "The document type. Excel types expect XML content and validate it strictly."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "A name for identifying the document."
+          },
+          {
+            "key": "document_content",
+            "optional": true,
+            "type": "string",
+            "description": "The HTML or XML content to transform."
+          },
+          {
+            "key": "document_url",
+            "optional": true,
+            "type": "string",
+            "description": "A URL whose content is fetched and transformed."
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean",
+            "description": "Test mode: not charged, watermarked (PDF) or cut to 20 rows (Excel). Defaults to true; set false to make a billed document."
+          },
+          {
+            "key": "strict",
+            "optional": true,
+            "type": "none | html",
+            "description": "Force strict HTML validation."
+          },
+          {
+            "key": "javascript",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable DocRaptor JavaScript parsing."
+          },
+          {
+            "key": "ignore_resource_errors",
+            "optional": true,
+            "type": "boolean",
+            "description": "Failed loading of images, stylesheets and scripts does not stop rendering. Defaults to true."
+          },
+          {
+            "key": "ignore_console_messages",
+            "optional": true,
+            "type": "boolean",
+            "description": "Prevent console.log from stopping rendering during JavaScript execution. Defaults to true on Pipeline 7 and later, false on older pipelines."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "A small amount of metadata stored with the document."
+          },
+          {
+            "key": "help",
+            "optional": true,
+            "type": "boolean",
+            "description": "Request support help with this request if it succeeds."
+          },
+          {
+            "key": "pipeline",
+            "optional": true,
+            "type": "string",
+            "description": "A specific DocRaptor Pipeline version to use."
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string",
+            "description": "The HTTP referrer set while generating."
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string",
+            "description": "Receives a POST with download_url and download_id after an asynchronous document succeeds; never called on failure."
+          },
+          {
+            "key": "prince_options",
+            "optional": true,
+            "type": "{ baseurl?: string, no_xinclude?: boolean, no_network?: boolean, no_parallel_downloads?: boolean, http_user?: string, http_password?: string, http_proxy?: string, http_timeout?: number, insecure?: boolean, media?: string, no_author_style?: boolean, no_default_style?: boolean, no_embed_fonts?: boolean, no_subset_fonts?: boolean, no_compress?: boolean, encrypt?: boolean, key_bits?: 40 | 128, user_password?: string, owner_password?: string, disallow_print?: boolean, disallow_copy?: boolean, disallow_annotate?: boolean, disallow_modify?: boolean, debug?: boolean, input?: html | xml | auto, javascript?: boolean, css_dpi?: number, profile?: string, pdf_title?: string, iframes?: boolean | null, page_margin?: string, pdf_forms?: boolean }"
+          },
+          {
+            "key": "hosted_download_limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many times the hosted document can be downloaded. Unlimited when omitted."
+          },
+          {
+            "key": "hosted_expires_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the hosted document is removed, as an ISO 8601 datetime, like 1981-01-23T08:02:30-05:00; without an offset DocRaptor reads it as UTC."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status_id",
+            "optional": false,
+            "type": "string",
+            "description": "The id to poll with `documents.status`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "docraptor.api.documents.download",
+      "shortPath": "documents.download",
+      "description": "Download a finished asynchronous document by its download_id and return the file (each download_url allows only a few fetches)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "downloadId",
+            "optional": false,
+            "type": "string",
+            "description": "The `download_id` from documents.status once an async document has completed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "docraptor.api.documents.expire",
+      "shortPath": "documents.expire",
+      "description": "Permanently remove a hosted document so its public URL stops working; this cannot be undone",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "downloadId",
+            "optional": false,
+            "type": "string",
+            "description": "The hosted document's `download_id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docraptor.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "List generated documents with paging; test-mode keys are denied this listing",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "1-based page."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next_page",
+            "optional": false,
+            "type": "number | null",
+            "description": "The next page while this one is full; null once a page comes back short. A full last page leads to one empty page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "docraptor.api.documents.status",
+      "shortPath": "documents.status",
+      "description": "Read where an asynchronous document stands: queued or working, completed with its download_url, or failed with validation errors",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "statusId",
+            "optional": false,
+            "type": "string",
+            "description": "The `status_id` returned by an async create."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "One of queued, working, completed or failed."
+          },
+          {
+            "key": "download_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The id for downloading, present when completed."
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where the document can be fetched, present when completed. Limited fetches; do not cache."
+          },
+          {
+            "key": "number_of_pages",
+            "optional": true,
+            "type": "number | null",
+            "description": "PDF pages, present when completed."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Additional information."
+          },
+          {
+            "key": "validation_errors",
+            "optional": true,
+            "type": "string | null",
+            "description": "Error information, present when failed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "docraptor.api.ips.list",
+      "shortPath": "ips.list",
+      "description": "List the IP addresses DocRaptor downloads document assets from (document_url, images, stylesheets), for allowlisting on your servers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ips",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

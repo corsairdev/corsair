@@ -1,0 +1,100 @@
+---
+title: "Voyage API reference"
+sidebarTitle: "API"
+description: "API reference for the Voyage plugin in Corsair: every `voyage.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Embed
+
+### create
+
+`embed.create`
+
+Embed text and return the vector
+
+**Risk:** `read`
+
+```ts
+await corsair.voyage.api.embed.create({ model: 'voyage-4', input: 'hello', input_type: 'document' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Embedding model id |
+| `input` | `string` | Yes | Text to embed |
+| `input_type` | `query \| document` | No | — |
+| `output_dimension` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | — |
+| `tokens` | `number` | No | Tokens this call used |
+| `embeddings` | `number[][]` | Yes | — |
+
+
+
+---
+
+## Rerank
+
+### create
+
+`rerank.create`
+
+Score documents against a query and return the order
+
+**Risk:** `read`
+
+```ts
+await corsair.voyage.api.rerank.create({
+	model: 'rerank-2.5',
+	query: 'capital of france',
+	documents: ['Paris is the capital of France.', 'Lyon is a city in France.'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Rerank model id |
+| `query` | `string` | Yes | — |
+| `documents` | `string[]` | Yes | — |
+| `top_k` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | — |
+| `tokens` | `number` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  index: number,
+  score: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

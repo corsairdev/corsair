@@ -154,19 +154,57 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	googlesearchconsole:
 		'https://www.gstatic.com/images/branding/product/2x/search_console_96dp.png',
 	googleads: 'https://www.gstatic.com/images/branding/product/2x/ads_96dp.png',
+	// Google's current Admin console mark (the domain lookup gave the generic G).
+	googleadmin:
+		'https://www.gstatic.com/images/branding/product/2x/admin_2020q4_96dp.png',
+	// The domain lookup gave the eye with a ".COM" caption (mocoapp.com's
+	// apple-touch icon); MOCO's own 192px eye mark has no caption.
+	moco: 'https://www.mocoapp.com/assets/moco_eye_192px-70c0735d10957991ce7df9a26ba9aca752d504d497ea3ee78e0a2558b6d4ad81.png',
+	// moceanapi.com has no root favicon (twenty-icons and Google both miss);
+	// the site's own 128px favicon.
+	mocean: 'https://moceanapi.com/images/favicon.png',
+	// moretrees.eco serves only a 32px favicon; the platform's 180px
+	// apple-touch icon is the same m:t mark.
+	moretrees: 'https://platform.moretrees.eco/images/apple-touch-icon.png',
+	// The domain lookup gave publora.com's 32px favicon; its 180px apple-touch
+	// icon is the same origami bird on a transparent background.
+	publora: 'https://publora.com/apple-touch-icon.png',
+	// The domain lookup gave a different company's grey S on yellow; steel.dev's
+	// own 180px apple-touch icon is the blue browser-tab mark.
+	steel: 'https://steel.dev/favicons/website-180.png',
+	// The domain lookup gave Baseten's old green striped B at 128px; the site's
+	// own 320px favicon is the current mark.
+	baseten: 'https://www.datocms-assets.com/104802/1792619555-favicon.png',
+	// The domain lookup gave a blurry 128px copy of the P; heypocket.com's
+	// favicon file is the same mark at 300px.
+	heypocket:
+		'https://heypocket.com/cdn/shop/files/pocket_favicon.png?height=512&width=512',
 	// interzoid.com serves no favicon (twenty-icons and Google both miss);
 	// its GitHub organisation logo is square.
 	interzoid: 'https://github.com/interzoid.png?size=256',
+	// passcreator.com only serves a 32 px favicon; its GitHub organisation
+	// logo is the same orange mark at a usable size.
+	passcreator: 'https://github.com/passcreator.png?size=256',
 	// plugin-docs.yaml names zoho.com, whose icon is the generic Zoho mark;
 	// App Store icon is Zoho Invoice's own.
 	zohoinvoice:
 		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6b/9d/8a/6b9d8a63-d208-8234-859f-1e4799464bd2/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/256x256bb.png',
 	googledocs:
 		'https://www.gstatic.com/images/branding/product/2x/docs_2020q4_96dp.png',
+	// slides.google.com's favicon is the generic Google G; Google's own Slides
+	// product mark (the 192px branding PNG).
+	googleslides:
+		'https://www.gstatic.com/images/branding/product/2x/slides_2020q4_96dp.png',
 	filevine:
 		'https://media.licdn.com/dms/image/v2/D560BAQGBEC5giXvomQ/company-logo_200_200/B56ZlidRJjIsAM-/0/1758293463972/filevine_logo?e=2147483647&v=beta&t=oruRrK3tPc5_e8haya4o-oxpBMhFDjjgoa_1xePKBYI',
 	currentsapi:
 		'https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://currentsapi.services&size=128',
+	// gtmetrix.com refuses scripted requests and twenty-icons only has a blurry 32px
+	// "GT"; the GitHub org avatar is the brand's own wordmark at 256px.
+	gtmetrix: 'https://github.com/gtmetrix.png?size=256',
+	// ScheduleOnce is OnceHub's product; scheduleonce.com has no favicon. This is
+	// the 512px icon oncehub.com links as its favicon.
+	scheduleonce: 'https://www.oncehub.com/hubfs/oh-browser-favicon-512.png',
 	// starton.io answers 402 and starton.com has no favicon; the GitHub org mark is the public logo.
 	starton: 'https://github.com/starton-io.png?size=200',
 	// twenty-icons only has a 32px blur; the site apple touch icon is 180px.

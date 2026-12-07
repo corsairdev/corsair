@@ -800,7 +800,7 @@ describe('Fly requests', () => {
 			.catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(403);
-		expect((error as ApiError).message).toBe('Forbidden');
+		expect((error as ApiError).message).toBe('Forbidden: unauthorized');
 		expect((error as ApiError).request.body).toBe('[REDACTED]');
 		expect(JSON.stringify(error)).not.toContain('do-not-leak');
 		// The value still went to Fly; only the error copy is redacted.
