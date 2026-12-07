@@ -1,4 +1,6 @@
+import { OAuthRefreshError } from 'corsair/core';
 import { sendRequest } from './client';
+import { errorHandlers } from './error-handlers';
 import { googleFailure, mockHttp } from './test-http';
 
 const base = 'https://example.googleapis.com';
@@ -69,4 +71,58 @@ it('rejects malformed credentials and suppresses unexpected refresh errors', asy
 			options,
 		),
 	).rejects.toThrow(/^Google OAuth token refresh failed$/);
+});
+
+it('classifies a 403 with a daily quota reason as rate-limited after redaction', async () => {
+	const http = mockHttp().mockResolvedValueOnce(
+		googleFailure(403, 'PERMISSION_DENIED', 'dailyLimitExceeded'),
+	);
+	let error: unknown;
+	try {
+		await sendRequest(base, { key: 'test-access' }, options);
+	} catch (failure) {
+		error = failure;
+	}
+	expect(error).toBeInstanceOf(Error);
+	if (!(error instanceof Error)) throw new Error('Expected a quota error');
+	expect(error.message).toBe(
+		'Google API request failed with HTTP 403: PERMISSION_DENIED: dailyLimitExceeded (daily or monthly quota exhausted)',
+	);
+	expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+	expect(errorHandlers.AUTH_ERROR.match(error)).toBe(false);
+	expect(http).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the typed OAuth client failure and discards unknown provider codes', async () => {
+	const http = mockHttp()
+		.mockResolvedValueOnce(
+			googleFailure(401, 'UNAUTHENTICATED', 'ACCESS_TOKEN_EXPIRED'),
+		)
+		.mockResolvedValueOnce(
+			googleFailure(401, 'UNAUTHENTICATED', 'ACCESS_TOKEN_EXPIRED'),
+		);
+	const rejectRefresh = (code: string) => ({
+		key: 'test-access',
+		_refreshAuth: async () => {
+			throw new OAuthRefreshError(401, code);
+		},
+	});
+	await expect(
+		sendRequest(base, rejectRefresh('invalid_client'), options),
+	).rejects.toMatchObject({
+		name: 'OAuthRefreshError',
+		status: 401,
+		kind: 'client',
+		errorCode: 'invalid_client',
+	});
+	await expect(
+		sendRequest(base, rejectRefresh('private echoed data'), options),
+	).rejects.toMatchObject({
+		name: 'OAuthRefreshError',
+		status: 401,
+		kind: 'revoked',
+		errorCode: undefined,
+		message: 'OAuth token refresh failed (401)',
+	});
+	expect(http).toHaveBeenCalledTimes(2);
 });
