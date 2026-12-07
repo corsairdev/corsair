@@ -191,9 +191,9 @@ describe('every operation', () => {
 				const rawText =
 					operation.bodyMediaType?.startsWith('text/') ||
 					operation.bodyMediaType === 'application/x-ndjson';
-				const body = rawText
-					? calls[0]?.body
-					: JSON.parse(String(calls[0]?.body ?? 'null'));
+				const sent = calls[0]?.body;
+				const body =
+					rawText || sent === undefined ? sent : JSON.parse(String(sent));
 				expect(body).toEqual(args[operation.bodyField]);
 			}
 			if (operation.request === 'multipart') {

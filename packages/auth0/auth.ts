@@ -213,6 +213,13 @@ export function createAuth0TokenResolver() {
 		const explicit = Boolean(
 			options.clientId?.trim() || options.clientSecret?.trim(),
 		);
+		if ((explicit || options.key) && !options.instanceUrl?.trim()) {
+			throw new AuthMissingError(
+				'auth0',
+				'api_key',
+				'Set instanceUrl with explicit Auth0 credentials.',
+			);
+		}
 		if (!explicit && options.key) {
 			await resolveTenant(options, keys);
 			return options.key;

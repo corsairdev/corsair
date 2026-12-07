@@ -230,3 +230,26 @@ it('preserves status and Retry-After when Auth0 rate limits the token exchange',
 		}),
 	).rejects.toMatchObject({ status: 429, retryAfter: 5000 });
 });
+
+it('requires a fixed tenant origin for app-provided credentials', async () => {
+	const fetch = fetchMock();
+	const stored = {
+		get_instance_url: async () => 'https://connected-tenant.example.com',
+	};
+	const resolve = createAuth0TokenResolver();
+	await expect(
+		resolve(
+			'one',
+			{ clientId: 'app-client', clientSecret: 'app-fixture-secret' },
+			stored,
+		),
+	).rejects.toMatchObject({
+		message: expect.stringContaining('Set instanceUrl'),
+	});
+	await expect(
+		resolve('one', { key: 'operator-token' }, stored),
+	).rejects.toMatchObject({
+		message: expect.stringContaining('Set instanceUrl'),
+	});
+	expect(fetch).not.toHaveBeenCalled();
+});
