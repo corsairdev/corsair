@@ -1,5 +1,8 @@
 // Run pnpm generate:types in this package after editing the provider manifest.
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const prefix = 'CompaniesHouse';
 const name = prefix.toLowerCase();
@@ -122,7 +125,25 @@ for (const input of [true, false]) {
 		`export type ${prefix}Operation${direction} = {\n${fields.join('\n')}\n};`,
 	);
 }
-writeFileSync(
-	new URL('endpoints/operation-types.ts', root),
-	sections.join('\n\n') + '\n',
+const destination = new URL('endpoints/operation-types.ts', root);
+const biome = createRequire(import.meta.url).resolve(
+	'@biomejs/biome/bin/biome',
 );
+const formatted = execFileSync(
+	process.execPath,
+	[biome, 'format', '--stdin-file-path', fileURLToPath(destination)],
+	{
+		cwd: root,
+		input: sections.join('\n\n') + '\n',
+		encoding: 'utf8',
+	},
+);
+if (process.argv.includes('--check')) {
+	if (readFileSync(destination, 'utf8') !== formatted) {
+		throw new Error(
+			'Generated endpoint types are stale. Run pnpm generate:types.',
+		);
+	}
+} else {
+	writeFileSync(destination, formatted);
+}

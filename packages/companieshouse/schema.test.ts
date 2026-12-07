@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { companieshouseEndpointMeta } from './endpoints/catalog';
 import {
 	CompaniesHouseManifestSchema,
@@ -15,6 +17,12 @@ const ids = companieshouseOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 34;
 
 describe('companieshouse-manifest.json', () => {
+	it('matches the committed TypeScript declarations', () => {
+		execFileSync(process.execPath, [
+			resolve(__dirname, 'scripts/generate-types.mjs'),
+			'--check',
+		]);
+	});
 	it('matches the manifest schema', () => {
 		expect(
 			CompaniesHouseManifestSchema.safeParse(companieshouseManifest).error
@@ -194,4 +202,69 @@ it('validates nested company profile fields and keeps new address keys', () => {
 	expect(
 		schema.safeParse({ registered_office_address: { locality: 42 } }).success,
 	).toBe(false);
+});
+
+it('validates branch details, registers, exemptions and officer birth dates', () => {
+	const profile = getCompaniesHouseOutputSchema('companies.get');
+	const branch = {
+		branch_company_details: {
+			parent_company_number: 'FC012345',
+			parent_company_name: 'Parent',
+			business_activity: 'Retail',
+		},
+	};
+	expect(profile.parse(branch)).toEqual(branch);
+	expect(
+		profile.safeParse({ branch_company_details: { parent_company_number: 42 } })
+			.success,
+	).toBe(false);
+	for (const [id, data] of [
+		['companies.registers', { registers: { directors: 'invalid' } }],
+		[
+			'companies.exemptions',
+			{
+				exemptions: { psc_exempt_as_trading_on_uk_regulated_market: 'invalid' },
+			},
+		],
+		['search.officers', { items: [{ date_of_birth: { month: 'June' } }] }],
+	] as const)
+		expect(getCompaniesHouseOutputSchema(id).safeParse(data).success).toBe(
+			false,
+		);
+});
+
+it('accepts documented array forms for charge details and insolvency practitioner addresses', () => {
+	const charge = {
+		classification: [{ type: 'charge-description' }],
+		particulars: [{ description: 'Property' }],
+		links: [{ self: '/charge' }],
+	};
+	const insolvency = {
+		cases: [{ practitioners: [{ address: [{ locality: 'Cardiff' }] }] }],
+	};
+	expect(getCompaniesHouseOutputSchema('charges.get').parse(charge)).toEqual(
+		charge,
+	);
+	expect(
+		getCompaniesHouseOutputSchema('charges.list').parse({ items: [charge] }),
+	).toEqual({ items: [charge] });
+	expect(
+		getCompaniesHouseOutputSchema('companies.insolvency').parse(insolvency),
+	).toEqual(insolvency);
+});
+
+it('checks links on a populated controller statement page', () => {
+	const schema = getCompaniesHouseOutputSchema('controllers.statements');
+	const page = {
+		items: [
+			{
+				statement: 'no-individual-or-entity-with-signficant-control',
+				links: { self: '/statement/1' },
+			},
+		],
+	};
+	expect(schema.parse(page)).toEqual(page);
+	expect(schema.safeParse({ items: [{ links: { self: 42 } }] }).success).toBe(
+		false,
+	);
 });

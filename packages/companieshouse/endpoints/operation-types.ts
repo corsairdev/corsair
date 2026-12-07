@@ -675,7 +675,68 @@ export type CompaniesHouseOperationOutputs = {
 		/** The ETag of the resource. */
 		etag?: string | null;
 		/** Company exemptions information. */
-		exemptions?: CompaniesHouseJsonValue | null;
+		exemptions?: {
+			/** If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on a regulated market other than the UK. */
+			psc_exempt_as_trading_on_regulated_market?: {
+				/** List of dates */
+				items?: Array<{
+					/** Exemption valid from. */
+					exempt_from?: string | null;
+					/** Exemption valid to. */
+					exempt_to?: string | null;
+				}> | null;
+				/** The exemption type. */
+				exemption_type?: string | null;
+			} | null;
+			/** If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on a market listed in the Register of People with Significant Control Regulations 2016. */
+			psc_exempt_as_shares_admitted_on_market?: {
+				/** List of dates */
+				items?: Array<{
+					/** Exemption valid from. */
+					exempt_from?: string | null;
+					/** Exemption valid to. */
+					exempt_to?: string | null;
+				}> | null;
+				/** The exemption type. */
+				exemption_type?: string | null;
+			} | null;
+			/** If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on a UK regulated market. */
+			psc_exempt_as_trading_on_uk_regulated_market?: {
+				/** List of dates */
+				items?: Array<{
+					/** Exemption valid from. */
+					exempt_from?: string | null;
+					/** Exemption valid to. */
+					exempt_to?: string | null;
+				}> | null;
+				/** The exemption type. */
+				exemption_type?: string | null;
+			} | null;
+			/** If present the company has been or is exempt from keeping a PSC register, as it has voting shares admitted to trading on an EU regulated market. */
+			psc_exempt_as_trading_on_eu_regulated_market?: {
+				/** List of dates */
+				items?: Array<{
+					/** Exemption valid from. */
+					exempt_from?: string | null;
+					/** Exemption valid to. */
+					exempt_to?: string | null;
+				}> | null;
+				/** The exemption type. */
+				exemption_type?: string | null;
+			} | null;
+			/** If present the company has been or is exempt from keeping a PSC register, because it is a DTR issuer and the shares are admitted to trading on a regulated market. */
+			disclosure_transparency_rules_chapter_five_applies?: {
+				/** List of exemption periods. */
+				items?: Array<{
+					/** Exemption valid from. */
+					exempt_from?: string | null;
+					/** Exemption valid to. */
+					exempt_to?: string | null;
+				}> | null;
+				/** The exemption type. */
+				exemption_type?: string | null;
+			} | null;
+		} | null;
 	};
 	'companies.get': {
 		/** Company accounts information. */
@@ -890,7 +951,14 @@ export type CompaniesHouseOperationOutputs = {
 		/** Flag indicating registered office address as been replaced. */
 		registered_office_is_in_dispute?: boolean | null;
 		/** UK branch of a foreign company. */
-		branch_company_details?: CompaniesHouseJsonValue | null;
+		branch_company_details?: {
+			/** Type of business undertaken by the UK establishment. */
+			business_activity?: string | null;
+			/** Parent company number. */
+			parent_company_number?: string | null;
+			/** Parent company name. */
+			parent_company_name?: string | null;
+		} | null;
 		/** A set of URLs related to the resource, including self. */
 		links?: {
 			/** The URL of the resource. */
@@ -1024,7 +1092,155 @@ export type CompaniesHouseOperationOutputs = {
 		company_number?: string | null;
 		kind?: string | null;
 		/** company registers information. */
-		registers?: CompaniesHouseJsonValue | null;
+		registers?: {
+			/** List of registered company directors. */
+			directors?: {
+				/** The register type. */
+				register_type?: string | null;
+				items?: Array<{
+					/** The date registered on */
+					moved_on?: string | null;
+					/** Location of registration */
+					register_moved_to?: string | null;
+					/** A set of URLs related to the resource. */
+					links?: {
+						/** The URL of the transaction for the resource. */
+						filing?: string | null;
+					} | null;
+				}> | null;
+				/** A set of URLs related to the resource. */
+				links?: {
+					/** The URL for the resource. */
+					directors_register?: string | null;
+				} | null;
+			} | null;
+			/** List of registered company secretaries. */
+			secretaries?: {
+				/** The register type. */
+				register_type?: string | null;
+				items?: Array<{
+					/** The date registered on */
+					moved_on?: string | null;
+					/** Location of registration */
+					register_moved_to?: string | null;
+					/** A set of URLs related to the resource. */
+					links?: {
+						/** The URL of the transaction for the resource. */
+						filing?: string | null;
+					} | null;
+				}> | null;
+				/** A set of URLs related to the resource. */
+				links?: {
+					/** The URL for the resource. */
+					secretaries_register?: string | null;
+				} | null;
+			} | null;
+			/** List of registered company persons with significant control. */
+			persons_with_significant_control?: {
+				/** The register type. */
+				register_type?: string | null;
+				items?: Array<{
+					/** The date registered on */
+					moved_on?: string | null;
+					/** Location of registration */
+					register_moved_to?: string | null;
+					/** A set of URLs related to the resource. */
+					links?: {
+						/** The URL of the transaction for the resource. */
+						filing?: string | null;
+					} | null;
+				}> | null;
+				/** A set of URLs related to the resource. */
+				links?: {
+					/** The URL for the resource. */
+					persons_with_significant_control_register?: string | null;
+				} | null;
+			} | null;
+			/** List of register addresses. */
+			usual_residential_address?: {
+				/** The register type. */
+				register_type?: string | null;
+				items?: Array<{
+					/** The date registered on */
+					moved_on?: string | null;
+					/** Location of registration */
+					register_moved_to?: string | null;
+					/** A set of URLs related to the resource. */
+					links?: {
+						/** The URL of the transaction for the resource. */
+						filing?: string | null;
+					} | null;
+				}> | null;
+				/** A set of URLs related to the resource. */
+				links?: {
+					/** The URL for the resource. */
+					usual_residential_address?: string | null;
+				} | null;
+			} | null;
+			/** List of register addresses. */
+			llp_usual_residential_address?: {
+				/** The register type. */
+				register_type?: string | null;
+				items?: Array<{
+					/** The date registered on */
+					moved_on?: string | null;
+					/** Location of registration */
+					register_moved_to?: string | null;
+					/** A set of URLs related to the resource. */
+					links?: {
+						/** The URL of the transaction for the resource. */
+						filing?: string | null;
+					} | null;
+				}> | null;
+				/** A set of URLs related to the resource. */
+				links?: {
+					/** The URL for the resource. */
+					llp_usual_residential_address?: string | null;
+				} | null;
+			} | null;
+			/** List of registered company members.. */
+			members?: {
+				/** The register type. */
+				register_type?: string | null;
+				items?: Array<{
+					/** The date registered on */
+					moved_on?: string | null;
+					/** Location of registration */
+					register_moved_to?: string | null;
+					/** A set of URLs related to the resource. */
+					links?: {
+						/** The URL of the transaction for the resource. */
+						filing?: string | null;
+					} | null;
+				}> | null;
+				/** A set of URLs related to the resource. */
+				links?: {
+					/** The URL for the resource. */
+					members?: string | null;
+				} | null;
+			} | null;
+			/** List of registered llp members. */
+			llp_members?: {
+				/** The register type. */
+				register_type?: string | null;
+				items?: Array<{
+					/** The date registered on */
+					moved_on?: string | null;
+					/** Location of registration */
+					register_moved_to?: string | null;
+					/** A set of URLs related to the resource. */
+					links?: {
+						/** The URL of the transaction for the resource. */
+						filing?: string | null;
+					} | null;
+				}> | null;
+				/** A set of URLs related to the resource. */
+				links?: {
+					/** The URL for the resource. */
+					llp_members?: string | null;
+				} | null;
+			} | null;
+		} | null;
 		/** The ETag of the resource. */
 		etag?: string | null;
 	};
@@ -3097,7 +3313,12 @@ export type CompaniesHouseOperationOutputs = {
 				/** Describes the type of result returned. */
 				kind?: string | null;
 				/** The officer date of birth details. */
-				date_of_birth?: CompaniesHouseJsonValue | null;
+				date_of_birth?: {
+					/** The month the officer was born in. */
+					month?: number | null;
+					/** The year the officer was born in. */
+					year?: number | null;
+				} | null;
 				/** The total number of appointments the officer has. */
 				appointment_count?: number | null;
 				/** An array of enumeration types that make up the search description. See search_descriptions_raw.yaml in api-enumerations. */
