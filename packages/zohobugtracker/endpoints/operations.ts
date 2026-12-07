@@ -224,6 +224,15 @@ export function isUsableFile(
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
 	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
 	if (type.includes('html')) return false;
+	if (
+		false &&
+		/^(application\/json|application\/problem\+json)$/.test(type) &&
+		!(operation.fileTypes ?? []).some(
+			(item) => item.toLowerCase() === type || item === '*/*',
+		)
+	) {
+		return false;
+	}
 	// A documented file type is the file, whatever its bytes look like (an
 	// HTML report downloaded as application/octet-stream). Only a body
 	// without a documented type is sniffed for a proxy or login page.
@@ -410,8 +419,15 @@ export function createZohoBugTrackerOperation<
 			request.body = await buildForm(operation, valid, wire);
 		} else if (operation.request === 'form') {
 			const form = new URLSearchParams();
+			if (
+				operation.id === 'projects.create' ||
+				operation.id === 'projects.update'
+			) {
+				Object.assign(body, body.customFields);
+				body.customFields = undefined;
+			}
 			for (const [name, value] of Object.entries(body)) {
-				if (value === null) continue;
+				if (value === null || value === undefined) continue;
 				form.append(
 					name,
 					typeof value === 'object' ? JSON.stringify(value) : String(value),

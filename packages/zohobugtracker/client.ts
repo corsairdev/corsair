@@ -261,7 +261,7 @@ export function baseUrlOf(
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return zohobugtrackerApiBase(ctx.options.region);
 	const url = new URL(configured);
-	if (url.search || url.hash || url.username || url.password) {
+	if (/[?#]/.test(configured) || url.username || url.password) {
 		throw new Error(
 			'ZohoBugTracker baseUrl must not include credentials, a query or a fragment',
 		);
@@ -349,7 +349,8 @@ export async function makeZohoBugTrackerRequest(
 		options.rawPathValues,
 		options.noAuth,
 	);
-	const readRawIds = Boolean(true) && !options.responseType;
+	const readRawIds =
+		Boolean(true) && !options.responseType && options.path.startsWith('');
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -364,7 +365,7 @@ export async function makeZohoBugTrackerRequest(
 	};
 	const rateLimitConfig = ZOHOBUGTRACKER_RATE_LIMIT_CONFIG;
 	const temporaryRateCodes: readonly string[] = [];
-	const inspectQuotaCode = temporaryRateCodes.length > 0 || Boolean(false);
+	const inspectQuotaCode = temporaryRateCodes.length > 0 || Boolean(true);
 	const transportConfig =
 		options.singleAttempt || inspectQuotaCode
 			? { ...rateLimitConfig, maxRetries: 0 }
@@ -465,7 +466,7 @@ function checkProviderResult(
 	);
 }
 
-const idField = /(^id$|_id$|Id$)/i;
+const idField = new RegExp('(^id$|_id$|Id$)', 'i');
 
 function decodeExactIds(value: unknown): unknown {
 	if (
@@ -576,11 +577,8 @@ export function withoutRequestData(
 		...sentStrings(originalRequest),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(decodeJsonText(error.body)), sent);
-	const message = zohobugtrackerErrorMessage(
-		error.status,
-		error.statusText,
-		body,
-	);
+	const statusText = String(scrubSent(error.statusText, sent));
+	const message = zohobugtrackerErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -594,7 +592,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -800,7 +798,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		request.mediaType?.startsWith('application/x-www-form-urlencoded')
 	) {
 		new URLSearchParams(request.body).forEach((value, key) =>
-			visit(value, 0, SECRET_KEY.test(key)),
+			visit(value, 0, key === 'name' || SECRET_KEY.test(key)),
 		);
 	}
 	visit(request.query, 0, false);
@@ -827,11 +825,13 @@ function escapeRegExp(text: string): string {
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (
+		typeof value === 'number' &&
+		sent.some((item) => item.text === String(value))
+	)
+		return REDACTED;
 	if (typeof value === 'string') {
-		let text = value.replace(
-			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
-			REDACTED,
-		);
+		let text = value;
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -843,7 +843,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return text.replace(
+			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
+			REDACTED,
+		);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));

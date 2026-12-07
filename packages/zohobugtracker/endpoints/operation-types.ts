@@ -361,17 +361,19 @@ export type ZohoBugTrackerOperationInputs = {
 		end_date?: string;
 		/** The value for strict projects must be either 1 or 2 . (1 = Not strict, 2 = Strict) */
 		strict_project?: string;
+		/** Map field_id values from projects.customFields.list to their form values. */
+		customFields?: Record<string, string>;
 	};
 	'projects.customFields.list': {
 		portalId: string;
 	};
 	'projects.delete': {
 		portalId: string;
-		projectId: string;
+		projectId: string | number;
 	};
 	'projects.get': {
 		portalId: string;
-		projectId: string;
+		projectId: string | number;
 	};
 	'projects.list': {
 		portalId: string;
@@ -388,7 +390,7 @@ export type ZohoBugTrackerOperationInputs = {
 	};
 	'projects.update': {
 		portalId: string;
-		projectId: string;
+		projectId: string | number;
 		/** Name of the project. */
 		name?: string;
 		/** User ID. */
@@ -403,6 +405,8 @@ export type ZohoBugTrackerOperationInputs = {
 		end_date?: string;
 		/** The value for strict projects must be either 1 or 2 . (1 = Not strict, 2 = Strict) */
 		strict_project?: string;
+		/** Map field_id values from projects.customFields.list to their form values. */
+		customFields?: Record<string, string>;
 	};
 };
 
@@ -429,17 +433,44 @@ export type ZohoBugTrackerOperationOutputs = {
 		response?: string | null;
 	};
 	'bugs.comments.list': {
-		bugs?: Array<Record<string, ZohoBugTrackerJsonValue>> | null;
+		comments?: Array<{
+			comment_id?: string | null;
+			comment?: string | null;
+			created_time_long?: number | null;
+			created_time?: string | null;
+			created_time_format?: string | null;
+			added_by?: string | null;
+			added_person?: string | null;
+			updated_time_long?: number | null;
+			updated_by?: string | null;
+			updated_time?: string | null;
+			updated_time_format?: string | null;
+			updated_person?: string | null;
+		}> | null;
 	};
 	'bugs.comments.listMany': {
 		index?: string | null;
 		range?: string | null;
 		bugscomments?: Record<
 			string,
-			{
-				comments?: Array<Record<string, ZohoBugTrackerJsonValue>> | null;
-				totalcommentscount?: string | null;
-			}
+			| {
+					comments?: Array<{
+						comment_id?: string | null;
+						comment?: string | null;
+						created_time_long?: number | null;
+						created_time?: string | null;
+						created_time_format?: string | null;
+						added_by?: string | null;
+						added_person?: string | null;
+						updated_time_long?: number | null;
+						updated_by?: string | null;
+						updated_time?: string | null;
+						updated_time_format?: string | null;
+						updated_person?: string | null;
+					}> | null;
+					totalcommentscount?: string | null;
+			  }
+			| undefined
 		> | null;
 	};
 	'bugs.create': {

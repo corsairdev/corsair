@@ -152,3 +152,24 @@ test('authenticates the configured portal webhook and returns the JSON', async (
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
+
+test('sends project custom fields as named form parameters', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(
+			Response.json({ projects: [{ id: 123, name: 'QA project' }] }),
+		);
+	const result = await api().projects.create({
+		portalId: '2063927',
+		name: 'QA project',
+		customFields: { UDF_CHAR1: 'Firefox' },
+	});
+	expect(result.projects?.[0]?.id).toBe(123);
+	const [url, request] = fetch.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		'https://bugtracker.zoho.com/restapi/portal/2063927/projects/',
+	);
+	const params = new URLSearchParams(String(request?.body));
+	expect(params.get('UDF_CHAR1')).toBe('Firefox');
+	expect(params.has('customFields')).toBe(false);
+});
