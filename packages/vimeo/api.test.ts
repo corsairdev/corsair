@@ -11,7 +11,7 @@ if (!key)
 	it('reads a public video', async () => {
 		const api = createCorsair({ plugins: [vimeo({ key })] }).vimeo.api;
 		await expect(
-			api.videos.getVideo({ video_id: 258684937 }),
+			api.videos.get({ video_id: 258684937 }),
 		).resolves.toMatchObject({
 			uri: '/videos/258684937',
 		});

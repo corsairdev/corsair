@@ -124,26 +124,21 @@ function configFor(
 			rawPathValues?.has(value) ? value : encodeVimeoPathValue(value),
 		TIMEOUT: Math.ceil(timeoutMs ?? VIMEO_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
-			Accept: 'application/json',
+			Accept: 'application/vnd.vimeo.*+json;version=3.4',
 			Authorization: `Bearer ${key}`,
 		},
 	} satisfies OpenAPIConfig;
 }
 
-/**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
- */
 export const VIMEO_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
+	maxRetries: 0,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
 		retryAfter: 'retry-after',
 		remaining: 'x-ratelimit-remaining',
 		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
 	},
 };
 
@@ -163,10 +158,6 @@ function mediaTypeFor(options: VimeoRequest): string | undefined {
 	return 'application/json';
 }
 
-/**
- * Sends one Vimeo call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
- */
 export async function makeVimeoRequest(
 	ctx: VimeoCallContext,
 	options: VimeoRequest,

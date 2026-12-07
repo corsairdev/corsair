@@ -6,14 +6,14 @@ domain: vimeo.com
 description: "Manage Vimeo videos, folders, showcases, users, and app webhooks across 323 API operations."
 recommendedAuth: api_key
 overviewNote: |
-  Generate a personal access token in Vimeo My Apps. For private videos, enable the private scope. Upload creation can use Vimeo pull uploads by URL or return an upload link for a client to complete through tus. Vimeo must enable upload access on the app. Set a signing secret when you create app webhooks. Give the app token the webhooks scope to manage subscriptions.
+  Generate a personal access token in Vimeo My Apps. For private videos, enable the private scope. Upload creation can use Vimeo pull uploads by URL or return an upload link for a client to complete through tus. Vimeo must enable upload access on the app. Set a signing secret when you create app webhooks. Give the app token the webhooks scope to manage subscriptions. Use a tenant-specific callback URL so each subscription resolves to its own signing secret.
 examples:
   read:
-    path: videos.getVideo
+    path: videos.get
     title: Get video details
     args: {"video_id": 258684937}
   write:
-    path: videos.editVideo
+    path: videos.update
     title: Change a video title
     args: {"video_id": 258684937, "name": "Studio update"}
 apiExamples:
@@ -23,395 +23,395 @@ apiExamples:
     args: {"app_id": 1, "webhook_id": 1}
   apiApps.getWebhook:
     args: {"app_id": 1, "webhook_id": 1}
-  apiApps.getWebhooks:
+  apiApps.listWebhooks:
     args: {"app_id": 1}
   apiApps.updateWebhook:
     args: {"app_id": 1, "webhook_id": 1}
-  categories.checkCategoryForVideo:
+  categories.checkForVideo:
     args: {"category": "example", "video_id": 258684937}
-  categories.checkIfUserSubscribedToCategory:
+  categories.checkIfUserSubscribed:
     args: {"category": "example", "user_id": 1}
-  categories.getCategories:
-    args: {}
-  categories.getCategory:
+  categories.get:
     args: {"category": "example"}
-  categories.getCategoryChannels:
-    args: {"category": "example"}
-  categories.getCategoryGroups:
-    args: {"category": "example"}
-  categories.getCategorySubscriptions:
-    args: {"user_id": 1}
-  categories.getCategoryVideos:
-    args: {"category": "example"}
-  categories.getVideoCategories:
+  categories.getVideo:
     args: {"video_id": 258684937}
-  categories.subscribeToCategory:
+  categories.list:
+    args: {}
+  categories.listChannels:
+    args: {"category": "example"}
+  categories.listGroups:
+    args: {"category": "example"}
+  categories.listSubscriptions:
+    args: {"user_id": 1}
+  categories.listVideos:
+    args: {"category": "example"}
+  categories.subscribe:
     args: {"category": "example", "user_id": 1}
-  categories.suggestVideoCategory:
+  categories.suggestVideo:
     args: {"video_id": 258684937, "category": ["example"]}
-  categories.unsubscribeFromCategory:
+  categories.unsubscribe:
     args: {"category": "example", "user_id": 1}
-  channels.addChannelCategories:
+  channels.addCategories:
     args: {"channel_id": 1, "channels": ["example"]}
-  channels.addChannelModerator:
+  channels.addModerator:
     args: {"channel_id": 1, "user_id": 1}
-  channels.addChannelModerators:
+  channels.addModerators:
     args: {"channel_id": 1}
-  channels.addChannelTag:
+  channels.addTag:
     args: {"channel_id": 1, "word": "example"}
-  channels.addTagsToChannel:
+  channels.addTags:
     args: {"channel_id": 1, "name": "example"}
-  channels.addVideoToChannel:
+  channels.addVideo:
     args: {"channel_id": 1, "video_id": 258684937}
-  channels.addVideosToChannel:
+  channels.addVideos:
     args: {"channel_id": 1, "video_uri": "https://example.com/callback"}
-  channels.categorizeChannel:
+  channels.categorize:
     args: {"category": "example", "channel_id": 1}
   channels.checkIfChannelHasTag:
     args: {"channel_id": 1, "word": "example"}
-  channels.checkIfUserSubscribedToChannel:
+  channels.checkIfUserSubscribed:
     args: {"channel_id": 1, "user_id": 1}
-  channels.createChannel:
+  channels.create:
     args: {"name": "example", "privacy": "anybody"}
-  channels.deleteChannel:
+  channels.delete:
     args: {"channel_id": 1}
-  channels.deleteChannelCategory:
+  channels.deleteCategory:
     args: {"category": "example", "channel_id": 1}
-  channels.deleteChannelPrivacyUser:
+  channels.deletePrivacyUser:
     args: {"channel_id": 1, "user_id": 1}
-  channels.deleteTagFromChannel:
+  channels.deleteTag:
     args: {"channel_id": 1, "word": "example"}
-  channels.deleteVideoFromChannel:
+  channels.deleteVideo:
     args: {"channel_id": 1, "video_id": 258684937}
-  channels.editChannel:
+  channels.get:
     args: {"channel_id": 1}
-  channels.getAvailableVideoChannels:
+  channels.getAvailableVideo:
     args: {"video_id": 258684937}
-  channels.getChannel:
-    args: {"channel_id": 1}
-  channels.getChannelCategories:
-    args: {"channel_id": 1}
-  channels.getChannelModerator:
+  channels.getModerator:
     args: {"channel_id": 1, "user_id": 1}
-  channels.getChannelModerators:
-    args: {"channel_id": 1}
-  channels.getChannelPrivacyUsers:
-    args: {"channel_id": 1}
-  channels.getChannelSubscribers:
-    args: {"channel_id": 1, "filter": "moderators"}
-  channels.getChannelSubscriptions:
-    args: {"user_id": 1}
-  channels.getChannelTags:
-    args: {"channel_id": 1}
-  channels.getChannelVideo:
+  channels.getVideo:
     args: {"channel_id": 1, "video_id": 258684937}
-  channels.getChannelVideos:
-    args: {"channel_id": 1}
-  channels.getChannels:
+  channels.list:
     args: {}
-  channels.removeChannelModerator:
-    args: {"channel_id": 1, "user_id": 1}
-  channels.removeChannelModerators:
-    args: {"channel_id": 1, "user_uri": "https://example.com/callback"}
-  channels.removeVideosFromChannel:
-    args: {"channel_id": 1, "video_uri": "https://example.com/callback"}
-  channels.replaceChannelModerators:
-    args: {"channel_id": 1, "user_uri": "https://example.com/callback"}
-  channels.setChannelPrivacyUser:
-    args: {"channel_id": 1, "user_id": 1}
-  channels.setChannelPrivacyUsers:
-    args: {"channel_id": 1, "users": ["example"]}
-  channels.subscribeToChannel:
-    args: {"channel_id": 1, "user_id": 1}
-  channels.unsubscribeFromChannel:
-    args: {"channel_id": 1, "user_id": 1}
-  embedPresets.addVideoEmbedPreset:
-    args: {"preset_id": 1, "video_id": 258684937}
-  embedPresets.createCustomLogo:
+  channels.listCategories:
+    args: {"channel_id": 1}
+  channels.listModerators:
+    args: {"channel_id": 1}
+  channels.listPrivacyUsers:
+    args: {"channel_id": 1}
+  channels.listSubscribers:
+    args: {"channel_id": 1, "filter": "moderators"}
+  channels.listSubscriptions:
     args: {"user_id": 1}
-  embedPresets.createEmbedPresets:
+  channels.listTags:
+    args: {"channel_id": 1}
+  channels.listVideos:
+    args: {"channel_id": 1}
+  channels.removeModerator:
+    args: {"channel_id": 1, "user_id": 1}
+  channels.removeModerators:
+    args: {"channel_id": 1, "user_uri": "https://example.com/callback"}
+  channels.removeVideos:
+    args: {"channel_id": 1, "video_uri": "https://example.com/callback"}
+  channels.replaceModerators:
+    args: {"channel_id": 1, "user_uri": "https://example.com/callback"}
+  channels.setPrivacyUser:
+    args: {"channel_id": 1, "user_id": 1}
+  channels.setPrivacyUsers:
+    args: {"channel_id": 1, "users": ["example"]}
+  channels.subscribe:
+    args: {"channel_id": 1, "user_id": 1}
+  channels.unsubscribe:
+    args: {"channel_id": 1, "user_id": 1}
+  channels.update:
+    args: {"channel_id": 1}
+  embedPresets.addVideo:
+    args: {"preset_id": 1, "video_id": 258684937}
+  embedPresets.create:
+    args: {"user_id": 1}
+  embedPresets.createCustomLogo:
     args: {"user_id": 1}
   embedPresets.createVideoCustomLogo:
     args: {"video_id": 258684937}
+  embedPresets.delete:
+    args: {"preset_id": 1, "user_id": 1}
   embedPresets.deleteCustomLogo:
     args: {"logo_id": 1, "user_id": 1}
-  embedPresets.deleteEmbedPreset:
-    args: {"preset_id": 1, "user_id": 1}
-  embedPresets.deleteFolderEmbedPreset:
+  embedPresets.deleteFolder:
     args: {"preset_id": 1, "project_id": 1, "user_id": 1}
-  embedPresets.deleteVideoEmbedPreset:
+  embedPresets.deleteVideo:
     args: {"preset_id": 1, "video_id": 258684937}
-  embedPresets.editEmbedPreset:
+  embedPresets.get:
     args: {"preset_id": 1, "user_id": 1}
   embedPresets.getCustomLogo:
     args: {"logo_id": 1, "user_id": 1}
-  embedPresets.getCustomLogos:
-    args: {"user_id": 1}
-  embedPresets.getEmbedPreset:
-    args: {"preset_id": 1, "user_id": 1}
-  embedPresets.getEmbedPresetVideos:
-    args: {"preset_id": 1, "user_id": 1}
-  embedPresets.getEmbedPresets:
-    args: {"user_id": 1}
+  embedPresets.getVideo:
+    args: {"preset_id": 1, "video_id": 258684937}
   embedPresets.getVideoCustomLogo:
     args: {"thumbnail_id": 1, "video_id": 258684937}
-  embedPresets.getVideoEmbedPreset:
-    args: {"preset_id": 1, "video_id": 258684937}
-  files.getPublicFile:
+  embedPresets.list:
+    args: {"user_id": 1}
+  embedPresets.listCustomLogos:
+    args: {"user_id": 1}
+  embedPresets.listVideos:
+    args: {"preset_id": 1, "user_id": 1}
+  embedPresets.update:
+    args: {"preset_id": 1, "user_id": 1}
+  files.getPublic:
     args: {"file_id": "example"}
-  files.getPublicFilePages:
+  files.listPublicFilePages:
     args: {"file_id": "example"}
-  folders.addVideoToProject:
+  folders.addVideo:
     args: {"project_id": 1, "user_id": 1, "video_id": 258684937}
-  folders.addVideosToProject:
+  folders.addVideos:
     args: {"project_id": 1, "user_id": 1, "uris": "example"}
-  folders.createProject:
+  folders.create:
     args: {"user_id": 1, "name": "example"}
-  folders.deleteProject:
+  folders.delete:
     args: {"project_id": 1, "user_id": 1}
-  folders.editProject:
+  folders.get:
     args: {"project_id": 1, "user_id": 1}
-  folders.getFolderItems:
-    args: {"project_id": 1}
-  folders.getFolderItemsForUsersByUserIdProjectsByProjectIdItems:
-    args: {"project_id": 1, "user_id": 1}
-  folders.getPrivateToMeFolder:
+  folders.getPrivateToMe:
     args: {"owner_id": 1}
-  folders.getProject:
-    args: {"project_id": 1, "user_id": 1}
-  folders.getProjectVideos:
-    args: {"project_id": 1, "user_id": 1}
-  folders.getProjects:
+  folders.list:
     args: {"user_id": 1}
-  folders.removeVideoFromProject:
+  folders.listItems:
+    args: {"project_id": 1, "user_id": 1}
+  folders.listOwnItems:
+    args: {"project_id": 1}
+  folders.listVideos:
+    args: {"project_id": 1, "user_id": 1}
+  folders.removeVideo:
     args: {"project_id": 1, "user_id": 1, "video_id": 258684937}
-  folders.removeVideosFromProject:
+  folders.removeVideos:
     args: {"project_id": 1, "user_id": 1, "uris": "example"}
-  groups.addVideoToGroup:
+  folders.update:
+    args: {"project_id": 1, "user_id": 1}
+  groups.addVideo:
     args: {"group_id": 1, "video_id": 258684937}
-  groups.checkIfUserJoinedGroup:
+  groups.checkIfUserJoined:
     args: {"group_id": 1, "user_id": 1}
-  groups.createGroup:
+  groups.create:
     args: {"name": "example"}
-  groups.deleteGroup:
+  groups.delete:
     args: {"group_id": 1}
-  groups.deleteVideoFromGroup:
+  groups.deleteVideo:
     args: {"group_id": 1, "video_id": 258684937}
-  groups.getAvailableVideoGroups:
+  groups.get:
+    args: {"group_id": 1}
+  groups.getAvailableVideo:
     args: {"video_id": 258684937}
-  groups.getGroup:
-    args: {"group_id": 1}
-  groups.getGroupMembers:
-    args: {"group_id": 1}
-  groups.getGroupVideo:
-    args: {"group_id": 1, "video_id": 258684937}
-  groups.getGroupVideos:
-    args: {"group_id": 1}
-  groups.getGroups:
-    args: {}
-  groups.getUserGroups:
+  groups.getUser:
     args: {"user_id": 1}
-  groups.joinGroup:
+  groups.getVideo:
+    args: {"group_id": 1, "video_id": 258684937}
+  groups.join:
     args: {"group_id": 1, "user_id": 1}
-  groups.leaveGroup:
+  groups.leave:
     args: {"group_id": 1, "user_id": 1}
+  groups.list:
+    args: {}
+  groups.listMembers:
+    args: {"group_id": 1}
+  groups.listVideos:
+    args: {"group_id": 1}
   likes.checkIfUserLikedVideo:
     args: {"user_id": 1, "video_id": 258684937}
-  likes.getLikes:
-    args: {"user_id": 1}
-  likes.getVideoLikes:
+  likes.getVideo:
     args: {"video_id": 258684937}
-  likes.getVodLikes:
+  likes.getVod:
     args: {"ondemand_id": 1}
   likes.likeVideo:
     args: {"user_id": 1, "video_id": 258684937}
+  likes.list:
+    args: {"user_id": 1}
   likes.unlikeVideo:
     args: {"user_id": 1, "video_id": 258684937}
-  onDemand.addVideoToVod:
+  onDemand.addGenre:
+    args: {"genre_id": "example", "ondemand_id": 1}
+  onDemand.addPoster:
+    args: {"ondemand_id": 1}
+  onDemand.addRegion:
+    args: {"country": "example", "ondemand_id": 1}
+  onDemand.addVideo:
     args: {"ondemand_id": 1, "video_id": 258684937, "type": "extra"}
-  onDemand.addVodGenre:
-    args: {"genre_id": "example", "ondemand_id": 1}
-  onDemand.addVodPoster:
-    args: {"ondemand_id": 1}
-  onDemand.addVodRegion:
-    args: {"country": "example", "ondemand_id": 1}
-  onDemand.createVod:
+  onDemand.create:
     args: {"user_id": 1, "content_rating": "drugs", "description": "example", "name": "example", "type": "film"}
-  onDemand.createVodBackground:
+  onDemand.createBackground:
     args: {"ondemand_id": 1}
-  onDemand.createVodPromotion:
+  onDemand.createPromotion:
     args: {"ondemand_id": 1, "download": true, "stream_period": "1_week", "total": 1, "type": "batch"}
-  onDemand.deleteVideoFromVod:
-    args: {"ondemand_id": 1, "video_id": 258684937}
-  onDemand.deleteVodBackground:
+  onDemand.deleteBackground:
     args: {"background_id": 1, "ondemand_id": 1}
-  onDemand.deleteVodDraft:
+  onDemand.deleteDraft:
     args: {"ondemand_id": 1}
-  onDemand.deleteVodGenre:
+  onDemand.deleteGenre:
     args: {"genre_id": "example", "ondemand_id": 1}
-  onDemand.deleteVodPromotion:
+  onDemand.deleteManyRegions:
+    args: {"ondemand_id": 1}
+  onDemand.deletePromotion:
     args: {"ondemand_id": 1, "promotion_id": 1}
-  onDemand.deleteVodRegion:
+  onDemand.deleteRegion:
     args: {"country": "example", "ondemand_id": 1}
-  onDemand.deleteVodRegions:
+  onDemand.deleteVideo:
+    args: {"ondemand_id": 1, "video_id": 258684937}
+  onDemand.get:
     args: {"ondemand_id": 1}
-  onDemand.editVod:
-    args: {"ondemand_id": 1}
-  onDemand.editVodBackground:
+  onDemand.getBackground:
     args: {"background_id": 1, "ondemand_id": 1}
-  onDemand.editVodPoster:
-    args: {"ondemand_id": 1, "poster_id": 1}
-  onDemand.getGenreVod:
-    args: {"genre_id": "example", "ondemand_id": 1}
-  onDemand.getGenreVods:
+  onDemand.getGenre:
     args: {"genre_id": "example"}
+  onDemand.getGenreByOndemandId:
+    args: {"genre_id": "example", "ondemand_id": 1}
+  onDemand.getGenresByOndemandId:
+    args: {"ondemand_id": 1}
+  onDemand.getPageByGenre:
+    args: {"genre_id": "example", "ondemand_id": 1}
+  onDemand.getPageRegion:
+    args: {"country": "example", "ondemand_id": 1}
+  onDemand.getPoster:
+    args: {"ondemand_id": 1, "poster_id": 1}
+  onDemand.getPromotion:
+    args: {"ondemand_id": 1, "promotion_id": 1}
   onDemand.getRegion:
     args: {"country": "example"}
-  onDemand.getRegions:
-    args: {}
-  onDemand.getUserVods:
-    args: {"user_id": 1}
-  onDemand.getVod:
-    args: {"ondemand_id": 1}
-  onDemand.getVodBackground:
-    args: {"background_id": 1, "ondemand_id": 1}
-  onDemand.getVodBackgrounds:
-    args: {"ondemand_id": 1}
-  onDemand.getVodGenre:
-    args: {"genre_id": "example"}
-  onDemand.getVodGenreByOndemandId:
-    args: {"genre_id": "example", "ondemand_id": 1}
-  onDemand.getVodGenres:
-    args: {}
-  onDemand.getVodGenresByOndemandId:
-    args: {"ondemand_id": 1}
-  onDemand.getVodPoster:
-    args: {"ondemand_id": 1, "poster_id": 1}
-  onDemand.getVodPosters:
-    args: {"ondemand_id": 1}
-  onDemand.getVodPromotion:
-    args: {"ondemand_id": 1, "promotion_id": 1}
-  onDemand.getVodPromotionCodes:
-    args: {"ondemand_id": 1, "promotion_id": 1}
-  onDemand.getVodPromotions:
-    args: {"filter": "batch", "ondemand_id": 1}
-  onDemand.getVodPurchases:
-    args: {"user_id": 1}
-  onDemand.getVodRegion:
-    args: {"country": "example", "ondemand_id": 1}
-  onDemand.getVodRegions:
-    args: {"ondemand_id": 1}
-  onDemand.getVodSeason:
+  onDemand.getSeason:
     args: {"ondemand_id": 1, "season_id": 1}
-  onDemand.getVodSeasonVideos:
-    args: {"ondemand_id": 1, "season_id": 1}
-  onDemand.getVodSeasons:
-    args: {"ondemand_id": 1}
-  onDemand.getVodVideo:
+  onDemand.getUser:
+    args: {"user_id": 1}
+  onDemand.getVideo:
     args: {"ondemand_id": 1, "video_id": 258684937}
-  onDemand.getVodVideos:
+  onDemand.listBackgrounds:
     args: {"ondemand_id": 1}
-  onDemand.setVodRegions:
-    args: {"ondemand_id": 1, "countries": ["example"]}
-  personProfiles.activatePersonProfilePicture:
-    args: {"person_profile_id": 1, "picture_id": "example"}
-  personProfiles.createPersonProfile:
-    args: {"name": "example"}
-  personProfiles.createPersonProfilePicture:
-    args: {"person_profile_id": 1}
-  personProfiles.deletePersonProfile:
-    args: {"person_profile_id": 1}
-  personProfiles.editPersonProfile:
-    args: {"person_profile_id": 1}
-  personProfiles.getPersonProfile:
-    args: {"person_profile_id": 1}
-  personProfiles.getPersonProfilePictures:
-    args: {"person_profile_id": 1}
-  personProfiles.getPersonProfiles:
+  onDemand.listGenres:
     args: {}
-  personProfiles.translatePersonProfileLocalizations:
+  onDemand.listPageRegions:
+    args: {"ondemand_id": 1}
+  onDemand.listPagesByGenre:
+    args: {"genre_id": "example"}
+  onDemand.listPosters:
+    args: {"ondemand_id": 1}
+  onDemand.listPromotionCodes:
+    args: {"ondemand_id": 1, "promotion_id": 1}
+  onDemand.listPromotions:
+    args: {"filter": "batch", "ondemand_id": 1}
+  onDemand.listPurchases:
+    args: {"user_id": 1}
+  onDemand.listRegions:
+    args: {}
+  onDemand.listSeasonVideos:
+    args: {"ondemand_id": 1, "season_id": 1}
+  onDemand.listSeasons:
+    args: {"ondemand_id": 1}
+  onDemand.listVideos:
+    args: {"ondemand_id": 1}
+  onDemand.setRegions:
+    args: {"ondemand_id": 1, "countries": ["example"]}
+  onDemand.update:
+    args: {"ondemand_id": 1}
+  onDemand.updateBackground:
+    args: {"background_id": 1, "ondemand_id": 1}
+  onDemand.updatePoster:
+    args: {"ondemand_id": 1, "poster_id": 1}
+  personProfiles.activatePicture:
+    args: {"person_profile_id": 1, "picture_id": "example"}
+  personProfiles.create:
+    args: {"name": "example"}
+  personProfiles.createPicture:
     args: {"person_profile_id": 1}
-  portfolios.addVideoToPortfolio:
+  personProfiles.delete:
+    args: {"person_profile_id": 1}
+  personProfiles.get:
+    args: {"person_profile_id": 1}
+  personProfiles.list:
+    args: {}
+  personProfiles.listPictures:
+    args: {"person_profile_id": 1}
+  personProfiles.translateLocalizations:
+    args: {"person_profile_id": 1}
+  personProfiles.update:
+    args: {"person_profile_id": 1}
+  portfolios.addVideo:
     args: {"portfolio_id": 1, "user_id": 1, "video_id": 258684937}
-  portfolios.deleteVideoFromPortfolio:
+  portfolios.deleteVideo:
     args: {"portfolio_id": 1, "user_id": 1, "video_id": 258684937}
-  portfolios.getPortfolio:
+  portfolios.get:
     args: {"portfolio_id": 1, "user_id": 1}
-  portfolios.getPortfolioVideo:
+  portfolios.getVideo:
     args: {"portfolio_id": 1, "user_id": 1, "video_id": 258684937}
-  portfolios.getPortfolioVideos:
+  portfolios.list:
+    args: {"user_id": 1}
+  portfolios.listVideos:
     args: {"portfolio_id": 1, "user_id": 1}
-  portfolios.getPortfolios:
+  search.federatedUserItems:
     args: {"user_id": 1}
-  search.federatedSearchUserItems:
-    args: {"user_id": 1}
-  showcases.addFolderToShowcases:
+  showcases.addFolder:
     args: {"album_uris": "example", "folder_id": 1, "user_id": 1}
-  showcases.addVideoToShowcase:
+  showcases.addVideo:
     args: {"album_id": 1, "user_id": 1, "video_id": 258684937}
-  showcases.copyShowcase:
+  showcases.addVideosAndEvents:
+    args: {"album_item_uris": "example", "album_uris": "example", "user_id": 1}
+  showcases.copy:
     args: {"album_id": 1, "user_id": 1}
-  showcases.createShowcase:
+  showcases.create:
     args: {"user_id": 1, "name": "example"}
-  showcases.createShowcaseCustomThumb:
+  showcases.createCustomThumb:
     args: {"album_id": 1, "user_id": 1}
-  showcases.createShowcaseLogo:
+  showcases.createLogo:
     args: {"album_id": 1, "user_id": 1}
-  showcases.deleteShowcase:
+  showcases.delete:
     args: {"album_id": 1, "user_id": 1}
-  showcases.deleteShowcaseCustomThumbnail:
+  showcases.deleteCustomThumbnail:
     args: {"album_id": 1, "thumbnail_id": 1, "user_id": 1}
-  showcases.deleteShowcaseLogo:
+  showcases.deleteLogo:
     args: {"album_id": 1, "logo_id": 1, "user_id": 1}
-  showcases.editShowcase:
+  showcases.get:
     args: {"album_id": 1, "user_id": 1}
-  showcases.getAvailableShowcaseVideos:
-    args: {"album_id": 1}
-  showcases.getAvailableVideoShowcases:
+  showcases.getAvailableVideo:
     args: {"video_id": 258684937}
-  showcases.getShowcase:
-    args: {"album_id": 1, "user_id": 1}
-  showcases.getShowcaseCustomThumbnail:
+  showcases.getCustomThumbnail:
     args: {"album_id": 1, "thumbnail_id": 1, "user_id": 1}
-  showcases.getShowcaseCustomThumbs:
-    args: {"album_id": 1, "user_id": 1}
-  showcases.getShowcaseLogo:
+  showcases.getLogo:
     args: {"album_id": 1, "logo_id": 1, "user_id": 1}
-  showcases.getShowcaseLogos:
-    args: {"album_id": 1, "user_id": 1}
-  showcases.getShowcaseVideo:
+  showcases.getVideo:
     args: {"album_id": 1, "user_id": 1, "video_id": 258684937}
-  showcases.getShowcaseVideos:
-    args: {"album_id": 1, "user_id": 1}
-  showcases.getShowcases:
+  showcases.list:
     args: {"user_id": 1}
-  showcases.removeVideoFromShowcase:
+  showcases.listAvailableShowcaseVideos:
+    args: {"album_id": 1}
+  showcases.listCustomThumbs:
+    args: {"album_id": 1, "user_id": 1}
+  showcases.listLogos:
+    args: {"album_id": 1, "user_id": 1}
+  showcases.listVideos:
+    args: {"album_id": 1, "user_id": 1}
+  showcases.removeVideo:
     args: {"album_id": 1, "user_id": 1, "video_id": 258684937}
-  showcases.replaceShowcaseCustomThumb:
+  showcases.replaceCustomThumb:
     args: {"album_id": 1, "thumbnail_id": 1, "user_id": 1}
-  showcases.replaceShowcaseLogo:
+  showcases.replaceLogo:
     args: {"album_id": 1, "logo_id": 1, "user_id": 1}
-  showcases.replaceVideosInShowcase:
+  showcases.replaceVideos:
     args: {"album_id": 1, "user_id": 1, "videos": "example"}
   showcases.setVideoAsShowcaseFeatured:
     args: {"album_id": 1, "user_id": 1, "video_id": 258684937}
   showcases.setVideoAsShowcaseThumbnail:
     args: {"album_id": 1, "user_id": 1, "video_id": 258684937}
-  showcases.updateShowcases:
-    args: {"album_item_uris": "example", "album_uris": "example", "user_id": 1}
-  tags.getTag:
+  showcases.update:
+    args: {"album_id": 1, "user_id": 1}
+  tags.get:
     args: {"word": "example"}
-  teams.backfillTeamCustomMetadata:
+  teams.backfillCustomMetadata:
     args: {"user_id": 1, "field_id": 1, "field_value": "example"}
-  teams.getTeamCustomMetadataIncompleteVideos:
-    args: {"user_id": 1}
-  teams.getTeamCustomMetadataSettings:
-    args: {"user_id": 1}
-  teams.getTeamInformation:
+  teams.getByInvitationCode:
     args: {"code": "example"}
-  teams.getTeamInformationForUsersByUserIdTeamUsersByTeamUserId:
+  teams.getMember:
     args: {"team_user_id": 1, "user_id": 1}
-  teams.getTeamRoleInformation:
+  teams.getRoleInformation:
+    args: {"user_id": 1}
+  teams.listCustomMetadataIncompleteVideos:
+    args: {"user_id": 1}
+  teams.listCustomMetadataSettings:
     args: {"user_id": 1}
   teams.updateCustomMetadataFieldOptions:
     args: {"user_id": 1, "field_id": 1, "options": [{}]}
@@ -427,57 +427,57 @@ apiExamples:
     args: {"portraitset_id": 1, "user_id": 1}
   users.deleteWatchHistory:
     args: {}
-  users.editPicture:
-    args: {"portraitset_id": 1, "user_id": 1}
-  users.editUser:
-    args: {"user_id": 1}
-  users.followUser:
+  users.follow:
     args: {"follow_user_id": 1, "user_id": 1}
-  users.followUsers:
+  users.followMany:
     args: {"user_id": 1, "users": ["example"]}
+  users.get:
+    args: {"user_id": 1}
   users.getFeed:
     args: {"user_id": 1}
-  users.getFollowers:
+  users.getFollowing:
     args: {"user_id": 1}
   users.getPicture:
     args: {"portraitset_id": 1, "user_id": 1}
-  users.getPictures:
-    args: {"user_id": 1}
-  users.getUser:
-    args: {"user_id": 1}
-  users.getUserFollowing:
-    args: {"user_id": 1}
   users.getWatchHistory:
     args: {}
-  users.searchUsers:
+  users.listFollowers:
+    args: {"user_id": 1}
+  users.listPictures:
+    args: {"user_id": 1}
+  users.search:
     args: {}
-  users.unfollowUser:
+  users.unfollow:
     args: {"follow_user_id": 1, "user_id": 1}
+  users.update:
+    args: {"user_id": 1}
+  users.updatePicture:
+    args: {"portraitset_id": 1, "user_id": 1}
+  videos.addCredit:
+    args: {"video_id": 258684937, "email": "ada@example.com", "name": "example", "role": "example", "user_uri": "https://example.com/callback"}
   videos.addOrRemoveMultipleAlbums:
     args: {"video_id": 258684937}
-  videos.addVideoCredit:
-    args: {"video_id": 258684937, "email": "ada@example.com", "name": "example", "role": "example", "user_uri": "https://example.com/callback"}
-  videos.addVideoPrivacyDomain:
+  videos.addPrivacyDomain:
     args: {"domain": "example", "video_id": 258684937}
-  videos.addVideoPrivacyUser:
+  videos.addPrivacyUser:
     args: {"user_id": 1, "video_id": 258684937}
-  videos.addVideoPrivacyUsers:
+  videos.addPrivacyUsers:
     args: {"video_id": 258684937}
-  videos.addVideoTag:
+  videos.addTag:
     args: {"video_id": 258684937, "word": "example"}
-  videos.addVideoTags:
+  videos.addTags:
     args: {"video_id": 258684937}
   videos.askAiQuestion:
     args: {"video_id": 258684937}
   videos.availableUsers:
     args: {"video_id": 258684937}
-  videos.checkIfUserOwnsVideo:
-    args: {"user_id": 1, "video_id": 258684937}
-  videos.checkVideoForTag:
+  videos.checkForTag:
     args: {"video_id": 258684937, "word": "example"}
+  videos.checkIfUserOwns:
+    args: {"user_id": 1, "video_id": 258684937}
   videos.clipTrim:
     args: {"video_id": 258684937}
-  videos.copyVideo:
+  videos.copy:
     args: {"user_id": 1, "video_id": 258684937}
   videos.createAnimatedThumbset:
     args: {"video_id": 258684937, "duration": 1}
@@ -493,12 +493,14 @@ apiExamples:
     args: {"comment_id": 1, "video_id": 258684937, "text": "example"}
   videos.createTextTrack:
     args: {"video_id": 258684937, "language": "example", "name": "example", "type": "captions"}
+  videos.createThumbnail:
+    args: {"video_id": 258684937}
   videos.createUnsavedChapterThumbnailOrUploadLink:
     args: {"video_id": 258684937}
-  videos.createVideoThumbnail:
-    args: {"video_id": 258684937}
-  videos.createVideoVersion:
+  videos.createVersion:
     args: {"video_id": 258684937, "file_name": "example"}
+  videos.delete:
+    args: {"video_id": 258684937}
   videos.deleteAnimatedThumbset:
     args: {"picture_id": "example", "video_id": 258684937}
   videos.deleteAudioTrack:
@@ -509,49 +511,27 @@ apiExamples:
     args: {"chapter_id": 1, "uid": "example", "video_id": 258684937}
   videos.deleteComment:
     args: {"comment_id": 1, "video_id": 258684937}
-  videos.deleteFragments:
+  videos.deleteCredit:
+    args: {"credit_id": 1, "video_id": 258684937}
+  videos.deleteMany:
+    args: {"uris": "example", "user_id": 1}
+  videos.deleteManyFragments:
     args: {"video_id": 258684937}
+  videos.deletePrivacyDomain:
+    args: {"domain": "example", "video_id": 258684937}
+  videos.deletePrivacyUser:
+    args: {"user_id": 1, "video_id": 258684937}
+  videos.deleteTag:
+    args: {"video_id": 258684937, "word": "example"}
   videos.deleteTextTrack:
     args: {"texttrack_id": 1, "video_id": 258684937}
-  videos.deleteVideo:
+  videos.deleteThumbnail:
+    args: {"picture_id": 1, "video_id": 258684937}
+  videos.deleteVersion:
+    args: {"version_id": 1, "video_id": 258684937}
+  videos.get:
     args: {"video_id": 258684937}
-  videos.deleteVideoCredit:
-    args: {"credit_id": 1, "video_id": 258684937}
-  videos.deleteVideoPrivacyDomain:
-    args: {"domain": "example", "video_id": 258684937}
-  videos.deleteVideoPrivacyUser:
-    args: {"user_id": 1, "video_id": 258684937}
-  videos.deleteVideoTag:
-    args: {"video_id": 258684937, "word": "example"}
-  videos.deleteVideoThumbnail:
-    args: {"picture_id": 1, "video_id": 258684937}
-  videos.deleteVideoVersion:
-    args: {"version_id": 1, "video_id": 258684937}
-  videos.deleteVideos:
-    args: {"uris": "example", "user_id": 1}
-  videos.editAiTexttrack:
-    args: {"texttrack_id": 1, "video_id": 258684937}
-  videos.editAudioTrack:
-    args: {"audiotrack_id": "example", "version_id": 1, "video_id": 258684937}
-  videos.editChapter:
-    args: {"chapter_id": 1, "video_id": 258684937}
-  videos.editComment:
-    args: {"comment_id": 1, "video_id": 258684937}
-  videos.editTextTrack:
-    args: {"texttrack_id": 1, "video_id": 258684937}
-  videos.editVideo:
-    args: {"video_id": 258684937, "name": "Studio update"}
-  videos.editVideoCredit:
-    args: {"credit_id": 1, "video_id": 258684937}
-  videos.editVideoThumbnail:
-    args: {"picture_id": 1, "video_id": 258684937}
-  videos.editVideoVersion:
-    args: {"version_id": 1, "video_id": 258684937}
-  videos.getAiLanguages:
-    args: {}
   videos.getAiMetadata:
-    args: {"video_id": 258684937}
-  videos.getAiQuestions:
     args: {"video_id": 258684937}
   videos.getAiTranscribeStatus:
     args: {"video_id": 258684937}
@@ -565,83 +545,85 @@ apiExamples:
     args: {"picture_id": "example", "video_id": 258684937}
   videos.getAnimatedThumbsetStatus:
     args: {"picture_id": "example", "video_id": 258684937}
-  videos.getAppearances:
-    args: {"user_id": 1}
   videos.getAudioTrack:
     args: {"audiotrack_id": "example", "version_id": 1, "video_id": 258684937}
-  videos.getAudioTracks:
-    args: {"version_id": 1, "video_id": 258684937}
-  videos.getAudiotrackDownloads:
-    args: {"version_id": 1, "video_id": 258684937}
-  videos.getCcLicenses:
-    args: {}
   videos.getChapter:
     args: {"chapter_id": 1, "video_id": 258684937}
   videos.getChapterThumbnail:
     args: {"chapter_id": 1, "video_id": 258684937, "uid": "example"}
-  videos.getChapterThumbnails:
-    args: {"chapter_id": 1, "video_id": 258684937}
-  videos.getChapters:
-    args: {"video_id": 258684937}
   videos.getComment:
     args: {"comment_id": 1, "video_id": 258684937}
-  videos.getCommentReplies:
-    args: {"comment_id": 1, "video_id": 258684937}
-  videos.getComments:
+  videos.getCredit:
+    args: {"credit_id": 1, "video_id": 258684937}
+  videos.getRelated:
     args: {"video_id": 258684937}
-  videos.getContentRatings:
-    args: {}
-  videos.getFragments:
-    args: {"video_id": 258684937}
-  videos.getLanguages:
-    args: {}
-  videos.getRelatedVideos:
-    args: {"video_id": 258684937}
-  videos.getReportReasons:
-    args: {"content_type": "comment"}
   videos.getTextTrack:
     args: {"texttrack_id": 1, "video_id": 258684937}
-  videos.getTextTracks:
-    args: {"video_id": 258684937}
+  videos.getThumbnail:
+    args: {"picture_id": 1, "video_id": 258684937}
   videos.getTranscript:
     args: {"texttrack_id": 1, "video_id": 258684937}
   videos.getTranscriptMetadata:
     args: {"container_uuid": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "texttrack_id": 1}
   videos.getUnsavedChapterThumbnail:
     args: {"video_id": 258684937, "uid": "example"}
+  videos.getVersion:
+    args: {"version_id": 1, "video_id": 258684937}
   videos.getVersionThumbnail:
     args: {"version_id": 1, "video_id": 258684937}
-  videos.getVideo:
-    args: {"video_id": 258684937}
-  videos.getVideoAlbums:
-    args: {"video_id": 258684937}
-  videos.getVideoCredit:
-    args: {"credit_id": 1, "video_id": 258684937}
-  videos.getVideoCredits:
-    args: {"video_id": 258684937}
-  videos.getVideoPrivacyDomains:
-    args: {"video_id": 258684937}
-  videos.getVideoPrivacyUsers:
-    args: {"video_id": 258684937}
-  videos.getVideoReportingReasons:
-    args: {}
-  videos.getVideoTags:
-    args: {"video_id": 258684937}
-  videos.getVideoThumbnail:
-    args: {"picture_id": 1, "video_id": 258684937}
-  videos.getVideoThumbnails:
-    args: {"video_id": 258684937}
-  videos.getVideoVersion:
-    args: {"version_id": 1, "video_id": 258684937}
-  videos.getVideoVersions:
-    args: {"video_id": 258684937}
-  videos.getVideos:
-    args: {"user_id": 1, "page": 1, "per_page": 25}
-  videos.getVideosWithTag:
+  videos.getWithTag:
     args: {"word": "example"}
+  videos.listAiLanguages:
+    args: {}
+  videos.listAiQuestions:
+    args: {"video_id": 258684937}
+  videos.listAlbums:
+    args: {"video_id": 258684937}
+  videos.listAppearances:
+    args: {"user_id": 1}
+  videos.listAudioTracks:
+    args: {"version_id": 1, "video_id": 258684937}
+  videos.listAudiotrackDownloads:
+    args: {"version_id": 1, "video_id": 258684937}
+  videos.listCcLicenses:
+    args: {}
+  videos.listChapterThumbnails:
+    args: {"chapter_id": 1, "video_id": 258684937}
+  videos.listChapters:
+    args: {"video_id": 258684937}
+  videos.listCommentReplies:
+    args: {"comment_id": 1, "video_id": 258684937}
+  videos.listComments:
+    args: {"video_id": 258684937}
+  videos.listContentRatings:
+    args: {}
+  videos.listCredits:
+    args: {"video_id": 258684937}
+  videos.listForUser:
+    args: {"user_id": 1, "page": 1, "per_page": 25}
+  videos.listFragments:
+    args: {"video_id": 258684937}
+  videos.listLanguages:
+    args: {}
+  videos.listPrivacyDomains:
+    args: {"video_id": 258684937}
+  videos.listPrivacyUsers:
+    args: {"video_id": 258684937}
+  videos.listReportReasons:
+    args: {"content_type": "comment"}
+  videos.listReportingReasons:
+    args: {}
+  videos.listTags:
+    args: {"video_id": 258684937}
+  videos.listTextTracks:
+    args: {"video_id": 258684937}
+  videos.listThumbnails:
+    args: {"video_id": 258684937}
+  videos.listVersions:
+    args: {"video_id": 258684937}
   videos.putFragments:
     args: {"video_id": 258684937}
-  videos.searchVideos:
+  videos.search:
     args: {}
   videos.setChapterThumbnailActive:
     args: {"chapter_id": 1, "video_id": 258684937, "uid": "example"}
@@ -651,15 +633,33 @@ apiExamples:
     args: {"video_id": 258684937}
   videos.startAiTranslateSubtitles:
     args: {"video_id": 258684937}
-  videos.updateVideoCustomMetadata:
+  videos.update:
+    args: {"video_id": 258684937, "name": "Studio update"}
+  videos.updateAiTexttrack:
+    args: {"texttrack_id": 1, "video_id": 258684937}
+  videos.updateAudioTrack:
+    args: {"audiotrack_id": "example", "version_id": 1, "video_id": 258684937}
+  videos.updateChapter:
+    args: {"chapter_id": 1, "video_id": 258684937}
+  videos.updateComment:
+    args: {"comment_id": 1, "video_id": 258684937}
+  videos.updateCredit:
+    args: {"credit_id": 1, "video_id": 258684937}
+  videos.updateCustomMetadata:
     args: {"video_id": 258684937}
-  videos.uploadVideo:
+  videos.updateTextTrack:
+    args: {"texttrack_id": 1, "video_id": 258684937}
+  videos.updateThumbnail:
+    args: {"picture_id": 1, "video_id": 258684937}
+  videos.updateVersion:
+    args: {"version_id": 1, "video_id": 258684937}
+  videos.upload:
     args: {"user_id": 1}
   watchLaterQueue.addVideoToWatchLater:
     args: {"user_id": 1, "video_id": 258684937}
-  watchLaterQueue.checkWatchLaterQueue:
+  watchLaterQueue.check:
     args: {"user_id": 1, "video_id": 258684937}
   watchLaterQueue.deleteVideoFromWatchLater:
     args: {"user_id": 1, "video_id": 258684937}
-  watchLaterQueue.getWatchLaterQueue:
+  watchLaterQueue.get:
     args: {"user_id": 1}

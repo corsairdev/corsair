@@ -13,245 +13,231 @@ export const vimeoEndpointsNested = {
 		addWebhook: op('apiApps.addWebhook'),
 		deleteWebhook: op('apiApps.deleteWebhook'),
 		getWebhook: op('apiApps.getWebhook'),
-		getWebhooks: op('apiApps.getWebhooks'),
+		listWebhooks: op('apiApps.listWebhooks'),
 		updateWebhook: op('apiApps.updateWebhook'),
 	},
 	categories: {
-		checkCategoryForVideo: op('categories.checkCategoryForVideo'),
-		checkIfUserSubscribedToCategory: op(
-			'categories.checkIfUserSubscribedToCategory',
-		),
-		getCategories: op('categories.getCategories'),
-		getCategory: op('categories.getCategory'),
-		getCategoryChannels: op('categories.getCategoryChannels'),
-		getCategoryGroups: op('categories.getCategoryGroups'),
-		getCategorySubscriptions: op('categories.getCategorySubscriptions'),
-		getCategoryVideos: op('categories.getCategoryVideos'),
-		getVideoCategories: op('categories.getVideoCategories'),
-		subscribeToCategory: op('categories.subscribeToCategory'),
-		suggestVideoCategory: op('categories.suggestVideoCategory'),
-		unsubscribeFromCategory: op('categories.unsubscribeFromCategory'),
+		checkForVideo: op('categories.checkForVideo'),
+		checkIfUserSubscribed: op('categories.checkIfUserSubscribed'),
+		get: op('categories.get'),
+		getVideo: op('categories.getVideo'),
+		list: op('categories.list'),
+		listChannels: op('categories.listChannels'),
+		listGroups: op('categories.listGroups'),
+		listSubscriptions: op('categories.listSubscriptions'),
+		listVideos: op('categories.listVideos'),
+		subscribe: op('categories.subscribe'),
+		suggestVideo: op('categories.suggestVideo'),
+		unsubscribe: op('categories.unsubscribe'),
 	},
 	channels: {
-		addChannelCategories: op('channels.addChannelCategories'),
-		addChannelModerator: op('channels.addChannelModerator'),
-		addChannelModerators: op('channels.addChannelModerators'),
-		addChannelTag: op('channels.addChannelTag'),
-		addTagsToChannel: op('channels.addTagsToChannel'),
-		addVideoToChannel: op('channels.addVideoToChannel'),
-		addVideosToChannel: op('channels.addVideosToChannel'),
-		categorizeChannel: op('channels.categorizeChannel'),
+		addCategories: op('channels.addCategories'),
+		addModerator: op('channels.addModerator'),
+		addModerators: op('channels.addModerators'),
+		addTag: op('channels.addTag'),
+		addTags: op('channels.addTags'),
+		addVideo: op('channels.addVideo'),
+		addVideos: op('channels.addVideos'),
+		categorize: op('channels.categorize'),
 		checkIfChannelHasTag: op('channels.checkIfChannelHasTag'),
-		checkIfUserSubscribedToChannel: op(
-			'channels.checkIfUserSubscribedToChannel',
-		),
-		createChannel: op('channels.createChannel'),
-		deleteChannel: op('channels.deleteChannel'),
-		deleteChannelCategory: op('channels.deleteChannelCategory'),
-		deleteChannelPrivacyUser: op('channels.deleteChannelPrivacyUser'),
-		deleteTagFromChannel: op('channels.deleteTagFromChannel'),
-		deleteVideoFromChannel: op('channels.deleteVideoFromChannel'),
-		editChannel: op('channels.editChannel'),
-		getAvailableVideoChannels: op('channels.getAvailableVideoChannels'),
-		getChannel: op('channels.getChannel'),
-		getChannelCategories: op('channels.getChannelCategories'),
-		getChannelModerator: op('channels.getChannelModerator'),
-		getChannelModerators: op('channels.getChannelModerators'),
-		getChannelPrivacyUsers: op('channels.getChannelPrivacyUsers'),
-		getChannelSubscribers: op('channels.getChannelSubscribers'),
-		getChannelSubscriptions: op('channels.getChannelSubscriptions'),
-		getChannelTags: op('channels.getChannelTags'),
-		getChannelVideo: op('channels.getChannelVideo'),
-		getChannelVideos: op('channels.getChannelVideos'),
-		getChannels: op('channels.getChannels'),
-		removeChannelModerator: op('channels.removeChannelModerator'),
-		removeChannelModerators: op('channels.removeChannelModerators'),
-		removeVideosFromChannel: op('channels.removeVideosFromChannel'),
-		replaceChannelModerators: op('channels.replaceChannelModerators'),
-		setChannelPrivacyUser: op('channels.setChannelPrivacyUser'),
-		setChannelPrivacyUsers: op('channels.setChannelPrivacyUsers'),
-		subscribeToChannel: op('channels.subscribeToChannel'),
-		unsubscribeFromChannel: op('channels.unsubscribeFromChannel'),
+		checkIfUserSubscribed: op('channels.checkIfUserSubscribed'),
+		create: op('channels.create'),
+		delete: op('channels.delete'),
+		deleteCategory: op('channels.deleteCategory'),
+		deletePrivacyUser: op('channels.deletePrivacyUser'),
+		deleteTag: op('channels.deleteTag'),
+		deleteVideo: op('channels.deleteVideo'),
+		get: op('channels.get'),
+		getAvailableVideo: op('channels.getAvailableVideo'),
+		getModerator: op('channels.getModerator'),
+		getVideo: op('channels.getVideo'),
+		list: op('channels.list'),
+		listCategories: op('channels.listCategories'),
+		listModerators: op('channels.listModerators'),
+		listPrivacyUsers: op('channels.listPrivacyUsers'),
+		listSubscribers: op('channels.listSubscribers'),
+		listSubscriptions: op('channels.listSubscriptions'),
+		listTags: op('channels.listTags'),
+		listVideos: op('channels.listVideos'),
+		removeModerator: op('channels.removeModerator'),
+		removeModerators: op('channels.removeModerators'),
+		removeVideos: op('channels.removeVideos'),
+		replaceModerators: op('channels.replaceModerators'),
+		setPrivacyUser: op('channels.setPrivacyUser'),
+		setPrivacyUsers: op('channels.setPrivacyUsers'),
+		subscribe: op('channels.subscribe'),
+		unsubscribe: op('channels.unsubscribe'),
+		update: op('channels.update'),
 	},
 	embedPresets: {
-		addVideoEmbedPreset: op('embedPresets.addVideoEmbedPreset'),
+		addVideo: op('embedPresets.addVideo'),
+		create: op('embedPresets.create'),
 		createCustomLogo: op('embedPresets.createCustomLogo'),
-		createEmbedPresets: op('embedPresets.createEmbedPresets'),
 		createVideoCustomLogo: op('embedPresets.createVideoCustomLogo'),
+		delete: op('embedPresets.delete'),
 		deleteCustomLogo: op('embedPresets.deleteCustomLogo'),
-		deleteEmbedPreset: op('embedPresets.deleteEmbedPreset'),
-		deleteFolderEmbedPreset: op('embedPresets.deleteFolderEmbedPreset'),
-		deleteVideoEmbedPreset: op('embedPresets.deleteVideoEmbedPreset'),
-		editEmbedPreset: op('embedPresets.editEmbedPreset'),
+		deleteFolder: op('embedPresets.deleteFolder'),
+		deleteVideo: op('embedPresets.deleteVideo'),
+		get: op('embedPresets.get'),
 		getCustomLogo: op('embedPresets.getCustomLogo'),
-		getCustomLogos: op('embedPresets.getCustomLogos'),
-		getEmbedPreset: op('embedPresets.getEmbedPreset'),
-		getEmbedPresetVideos: op('embedPresets.getEmbedPresetVideos'),
-		getEmbedPresets: op('embedPresets.getEmbedPresets'),
+		getVideo: op('embedPresets.getVideo'),
 		getVideoCustomLogo: op('embedPresets.getVideoCustomLogo'),
-		getVideoEmbedPreset: op('embedPresets.getVideoEmbedPreset'),
+		list: op('embedPresets.list'),
+		listCustomLogos: op('embedPresets.listCustomLogos'),
+		listVideos: op('embedPresets.listVideos'),
+		update: op('embedPresets.update'),
 	},
 	files: {
-		getPublicFile: op('files.getPublicFile'),
-		getPublicFilePages: op('files.getPublicFilePages'),
+		getPublic: op('files.getPublic'),
+		listPublicFilePages: op('files.listPublicFilePages'),
 	},
 	folders: {
-		addVideoToProject: op('folders.addVideoToProject'),
-		addVideosToProject: op('folders.addVideosToProject'),
-		createProject: op('folders.createProject'),
-		deleteProject: op('folders.deleteProject'),
-		editProject: op('folders.editProject'),
-		getFolderItems: op('folders.getFolderItems'),
-		getFolderItemsForUsersByUserIdProjectsByProjectIdItems: op(
-			'folders.getFolderItemsForUsersByUserIdProjectsByProjectIdItems',
-		),
-		getPrivateToMeFolder: op('folders.getPrivateToMeFolder'),
-		getProject: op('folders.getProject'),
-		getProjectVideos: op('folders.getProjectVideos'),
-		getProjects: op('folders.getProjects'),
-		removeVideoFromProject: op('folders.removeVideoFromProject'),
-		removeVideosFromProject: op('folders.removeVideosFromProject'),
+		addVideo: op('folders.addVideo'),
+		addVideos: op('folders.addVideos'),
+		create: op('folders.create'),
+		delete: op('folders.delete'),
+		get: op('folders.get'),
+		getPrivateToMe: op('folders.getPrivateToMe'),
+		list: op('folders.list'),
+		listItems: op('folders.listItems'),
+		listOwnItems: op('folders.listOwnItems'),
+		listVideos: op('folders.listVideos'),
+		removeVideo: op('folders.removeVideo'),
+		removeVideos: op('folders.removeVideos'),
+		update: op('folders.update'),
 	},
 	groups: {
-		addVideoToGroup: op('groups.addVideoToGroup'),
-		checkIfUserJoinedGroup: op('groups.checkIfUserJoinedGroup'),
-		createGroup: op('groups.createGroup'),
-		deleteGroup: op('groups.deleteGroup'),
-		deleteVideoFromGroup: op('groups.deleteVideoFromGroup'),
-		getAvailableVideoGroups: op('groups.getAvailableVideoGroups'),
-		getGroup: op('groups.getGroup'),
-		getGroupMembers: op('groups.getGroupMembers'),
-		getGroupVideo: op('groups.getGroupVideo'),
-		getGroupVideos: op('groups.getGroupVideos'),
-		getGroups: op('groups.getGroups'),
-		getUserGroups: op('groups.getUserGroups'),
-		joinGroup: op('groups.joinGroup'),
-		leaveGroup: op('groups.leaveGroup'),
+		addVideo: op('groups.addVideo'),
+		checkIfUserJoined: op('groups.checkIfUserJoined'),
+		create: op('groups.create'),
+		delete: op('groups.delete'),
+		deleteVideo: op('groups.deleteVideo'),
+		get: op('groups.get'),
+		getAvailableVideo: op('groups.getAvailableVideo'),
+		getUser: op('groups.getUser'),
+		getVideo: op('groups.getVideo'),
+		join: op('groups.join'),
+		leave: op('groups.leave'),
+		list: op('groups.list'),
+		listMembers: op('groups.listMembers'),
+		listVideos: op('groups.listVideos'),
 	},
 	likes: {
 		checkIfUserLikedVideo: op('likes.checkIfUserLikedVideo'),
-		getLikes: op('likes.getLikes'),
-		getVideoLikes: op('likes.getVideoLikes'),
-		getVodLikes: op('likes.getVodLikes'),
+		getVideo: op('likes.getVideo'),
+		getVod: op('likes.getVod'),
 		likeVideo: op('likes.likeVideo'),
+		list: op('likes.list'),
 		unlikeVideo: op('likes.unlikeVideo'),
 	},
 	onDemand: {
-		addVideoToVod: op('onDemand.addVideoToVod'),
-		addVodGenre: op('onDemand.addVodGenre'),
-		addVodPoster: op('onDemand.addVodPoster'),
-		addVodRegion: op('onDemand.addVodRegion'),
-		createVod: op('onDemand.createVod'),
-		createVodBackground: op('onDemand.createVodBackground'),
-		createVodPromotion: op('onDemand.createVodPromotion'),
-		deleteVideoFromVod: op('onDemand.deleteVideoFromVod'),
-		deleteVodBackground: op('onDemand.deleteVodBackground'),
-		deleteVodDraft: op('onDemand.deleteVodDraft'),
-		deleteVodGenre: op('onDemand.deleteVodGenre'),
-		deleteVodPromotion: op('onDemand.deleteVodPromotion'),
-		deleteVodRegion: op('onDemand.deleteVodRegion'),
-		deleteVodRegions: op('onDemand.deleteVodRegions'),
-		editVod: op('onDemand.editVod'),
-		editVodBackground: op('onDemand.editVodBackground'),
-		editVodPoster: op('onDemand.editVodPoster'),
-		getGenreVod: op('onDemand.getGenreVod'),
-		getGenreVods: op('onDemand.getGenreVods'),
+		addGenre: op('onDemand.addGenre'),
+		addPoster: op('onDemand.addPoster'),
+		addRegion: op('onDemand.addRegion'),
+		addVideo: op('onDemand.addVideo'),
+		create: op('onDemand.create'),
+		createBackground: op('onDemand.createBackground'),
+		createPromotion: op('onDemand.createPromotion'),
+		deleteBackground: op('onDemand.deleteBackground'),
+		deleteDraft: op('onDemand.deleteDraft'),
+		deleteGenre: op('onDemand.deleteGenre'),
+		deleteManyRegions: op('onDemand.deleteManyRegions'),
+		deletePromotion: op('onDemand.deletePromotion'),
+		deleteRegion: op('onDemand.deleteRegion'),
+		deleteVideo: op('onDemand.deleteVideo'),
+		get: op('onDemand.get'),
+		getBackground: op('onDemand.getBackground'),
+		getGenre: op('onDemand.getGenre'),
+		getGenreByOndemandId: op('onDemand.getGenreByOndemandId'),
+		getGenresByOndemandId: op('onDemand.getGenresByOndemandId'),
+		getPageByGenre: op('onDemand.getPageByGenre'),
+		getPageRegion: op('onDemand.getPageRegion'),
+		getPoster: op('onDemand.getPoster'),
+		getPromotion: op('onDemand.getPromotion'),
 		getRegion: op('onDemand.getRegion'),
-		getRegions: op('onDemand.getRegions'),
-		getUserVods: op('onDemand.getUserVods'),
-		getVod: op('onDemand.getVod'),
-		getVodBackground: op('onDemand.getVodBackground'),
-		getVodBackgrounds: op('onDemand.getVodBackgrounds'),
-		getVodGenre: op('onDemand.getVodGenre'),
-		getVodGenreByOndemandId: op('onDemand.getVodGenreByOndemandId'),
-		getVodGenres: op('onDemand.getVodGenres'),
-		getVodGenresByOndemandId: op('onDemand.getVodGenresByOndemandId'),
-		getVodPoster: op('onDemand.getVodPoster'),
-		getVodPosters: op('onDemand.getVodPosters'),
-		getVodPromotion: op('onDemand.getVodPromotion'),
-		getVodPromotionCodes: op('onDemand.getVodPromotionCodes'),
-		getVodPromotions: op('onDemand.getVodPromotions'),
-		getVodPurchases: op('onDemand.getVodPurchases'),
-		getVodRegion: op('onDemand.getVodRegion'),
-		getVodRegions: op('onDemand.getVodRegions'),
-		getVodSeason: op('onDemand.getVodSeason'),
-		getVodSeasonVideos: op('onDemand.getVodSeasonVideos'),
-		getVodSeasons: op('onDemand.getVodSeasons'),
-		getVodVideo: op('onDemand.getVodVideo'),
-		getVodVideos: op('onDemand.getVodVideos'),
-		setVodRegions: op('onDemand.setVodRegions'),
+		getSeason: op('onDemand.getSeason'),
+		getUser: op('onDemand.getUser'),
+		getVideo: op('onDemand.getVideo'),
+		listBackgrounds: op('onDemand.listBackgrounds'),
+		listGenres: op('onDemand.listGenres'),
+		listPageRegions: op('onDemand.listPageRegions'),
+		listPagesByGenre: op('onDemand.listPagesByGenre'),
+		listPosters: op('onDemand.listPosters'),
+		listPromotionCodes: op('onDemand.listPromotionCodes'),
+		listPromotions: op('onDemand.listPromotions'),
+		listPurchases: op('onDemand.listPurchases'),
+		listRegions: op('onDemand.listRegions'),
+		listSeasonVideos: op('onDemand.listSeasonVideos'),
+		listSeasons: op('onDemand.listSeasons'),
+		listVideos: op('onDemand.listVideos'),
+		setRegions: op('onDemand.setRegions'),
+		update: op('onDemand.update'),
+		updateBackground: op('onDemand.updateBackground'),
+		updatePoster: op('onDemand.updatePoster'),
 	},
 	personProfiles: {
-		activatePersonProfilePicture: op(
-			'personProfiles.activatePersonProfilePicture',
-		),
-		createPersonProfile: op('personProfiles.createPersonProfile'),
-		createPersonProfilePicture: op('personProfiles.createPersonProfilePicture'),
-		deletePersonProfile: op('personProfiles.deletePersonProfile'),
-		editPersonProfile: op('personProfiles.editPersonProfile'),
-		getPersonProfile: op('personProfiles.getPersonProfile'),
-		getPersonProfilePictures: op('personProfiles.getPersonProfilePictures'),
-		getPersonProfiles: op('personProfiles.getPersonProfiles'),
-		translatePersonProfileLocalizations: op(
-			'personProfiles.translatePersonProfileLocalizations',
-		),
+		activatePicture: op('personProfiles.activatePicture'),
+		create: op('personProfiles.create'),
+		createPicture: op('personProfiles.createPicture'),
+		delete: op('personProfiles.delete'),
+		get: op('personProfiles.get'),
+		list: op('personProfiles.list'),
+		listPictures: op('personProfiles.listPictures'),
+		translateLocalizations: op('personProfiles.translateLocalizations'),
+		update: op('personProfiles.update'),
 	},
 	portfolios: {
-		addVideoToPortfolio: op('portfolios.addVideoToPortfolio'),
-		deleteVideoFromPortfolio: op('portfolios.deleteVideoFromPortfolio'),
-		getPortfolio: op('portfolios.getPortfolio'),
-		getPortfolioVideo: op('portfolios.getPortfolioVideo'),
-		getPortfolioVideos: op('portfolios.getPortfolioVideos'),
-		getPortfolios: op('portfolios.getPortfolios'),
+		addVideo: op('portfolios.addVideo'),
+		deleteVideo: op('portfolios.deleteVideo'),
+		get: op('portfolios.get'),
+		getVideo: op('portfolios.getVideo'),
+		list: op('portfolios.list'),
+		listVideos: op('portfolios.listVideos'),
 	},
 	search: {
-		federatedSearchUserItems: op('search.federatedSearchUserItems'),
+		federatedUserItems: op('search.federatedUserItems'),
 	},
 	showcases: {
-		addFolderToShowcases: op('showcases.addFolderToShowcases'),
-		addVideoToShowcase: op('showcases.addVideoToShowcase'),
-		copyShowcase: op('showcases.copyShowcase'),
-		createShowcase: op('showcases.createShowcase'),
-		createShowcaseCustomThumb: op('showcases.createShowcaseCustomThumb'),
-		createShowcaseLogo: op('showcases.createShowcaseLogo'),
-		deleteShowcase: op('showcases.deleteShowcase'),
-		deleteShowcaseCustomThumbnail: op(
-			'showcases.deleteShowcaseCustomThumbnail',
-		),
-		deleteShowcaseLogo: op('showcases.deleteShowcaseLogo'),
-		editShowcase: op('showcases.editShowcase'),
-		getAvailableShowcaseVideos: op('showcases.getAvailableShowcaseVideos'),
-		getAvailableVideoShowcases: op('showcases.getAvailableVideoShowcases'),
-		getShowcase: op('showcases.getShowcase'),
-		getShowcaseCustomThumbnail: op('showcases.getShowcaseCustomThumbnail'),
-		getShowcaseCustomThumbs: op('showcases.getShowcaseCustomThumbs'),
-		getShowcaseLogo: op('showcases.getShowcaseLogo'),
-		getShowcaseLogos: op('showcases.getShowcaseLogos'),
-		getShowcaseVideo: op('showcases.getShowcaseVideo'),
-		getShowcaseVideos: op('showcases.getShowcaseVideos'),
-		getShowcases: op('showcases.getShowcases'),
-		removeVideoFromShowcase: op('showcases.removeVideoFromShowcase'),
-		replaceShowcaseCustomThumb: op('showcases.replaceShowcaseCustomThumb'),
-		replaceShowcaseLogo: op('showcases.replaceShowcaseLogo'),
-		replaceVideosInShowcase: op('showcases.replaceVideosInShowcase'),
+		addFolder: op('showcases.addFolder'),
+		addVideo: op('showcases.addVideo'),
+		addVideosAndEvents: op('showcases.addVideosAndEvents'),
+		copy: op('showcases.copy'),
+		create: op('showcases.create'),
+		createCustomThumb: op('showcases.createCustomThumb'),
+		createLogo: op('showcases.createLogo'),
+		delete: op('showcases.delete'),
+		deleteCustomThumbnail: op('showcases.deleteCustomThumbnail'),
+		deleteLogo: op('showcases.deleteLogo'),
+		get: op('showcases.get'),
+		getAvailableVideo: op('showcases.getAvailableVideo'),
+		getCustomThumbnail: op('showcases.getCustomThumbnail'),
+		getLogo: op('showcases.getLogo'),
+		getVideo: op('showcases.getVideo'),
+		list: op('showcases.list'),
+		listAvailableShowcaseVideos: op('showcases.listAvailableShowcaseVideos'),
+		listCustomThumbs: op('showcases.listCustomThumbs'),
+		listLogos: op('showcases.listLogos'),
+		listVideos: op('showcases.listVideos'),
+		removeVideo: op('showcases.removeVideo'),
+		replaceCustomThumb: op('showcases.replaceCustomThumb'),
+		replaceLogo: op('showcases.replaceLogo'),
+		replaceVideos: op('showcases.replaceVideos'),
 		setVideoAsShowcaseFeatured: op('showcases.setVideoAsShowcaseFeatured'),
 		setVideoAsShowcaseThumbnail: op('showcases.setVideoAsShowcaseThumbnail'),
-		updateShowcases: op('showcases.updateShowcases'),
+		update: op('showcases.update'),
 	},
 	tags: {
-		getTag: op('tags.getTag'),
+		get: op('tags.get'),
 	},
 	teams: {
-		backfillTeamCustomMetadata: op('teams.backfillTeamCustomMetadata'),
-		getTeamCustomMetadataIncompleteVideos: op(
-			'teams.getTeamCustomMetadataIncompleteVideos',
+		backfillCustomMetadata: op('teams.backfillCustomMetadata'),
+		getByInvitationCode: op('teams.getByInvitationCode'),
+		getMember: op('teams.getMember'),
+		getRoleInformation: op('teams.getRoleInformation'),
+		listCustomMetadataIncompleteVideos: op(
+			'teams.listCustomMetadataIncompleteVideos',
 		),
-		getTeamCustomMetadataSettings: op('teams.getTeamCustomMetadataSettings'),
-		getTeamInformation: op('teams.getTeamInformation'),
-		getTeamInformationForUsersByUserIdTeamUsersByTeamUserId: op(
-			'teams.getTeamInformationForUsersByUserIdTeamUsersByTeamUserId',
-		),
-		getTeamRoleInformation: op('teams.getTeamRoleInformation'),
+		listCustomMetadataSettings: op('teams.listCustomMetadataSettings'),
 		updateCustomMetadataFieldOptions: op(
 			'teams.updateCustomMetadataFieldOptions',
 		),
@@ -263,34 +249,34 @@ export const vimeoEndpointsNested = {
 		deleteFromWatchHistory: op('users.deleteFromWatchHistory'),
 		deletePicture: op('users.deletePicture'),
 		deleteWatchHistory: op('users.deleteWatchHistory'),
-		editPicture: op('users.editPicture'),
-		editUser: op('users.editUser'),
-		followUser: op('users.followUser'),
-		followUsers: op('users.followUsers'),
+		follow: op('users.follow'),
+		followMany: op('users.followMany'),
+		get: op('users.get'),
 		getFeed: op('users.getFeed'),
-		getFollowers: op('users.getFollowers'),
+		getFollowing: op('users.getFollowing'),
 		getPicture: op('users.getPicture'),
-		getPictures: op('users.getPictures'),
-		getUser: op('users.getUser'),
-		getUserFollowing: op('users.getUserFollowing'),
 		getWatchHistory: op('users.getWatchHistory'),
-		searchUsers: op('users.searchUsers'),
-		unfollowUser: op('users.unfollowUser'),
+		listFollowers: op('users.listFollowers'),
+		listPictures: op('users.listPictures'),
+		search: op('users.search'),
+		unfollow: op('users.unfollow'),
+		update: op('users.update'),
+		updatePicture: op('users.updatePicture'),
 	},
 	videos: {
+		addCredit: op('videos.addCredit'),
 		addOrRemoveMultipleAlbums: op('videos.addOrRemoveMultipleAlbums'),
-		addVideoCredit: op('videos.addVideoCredit'),
-		addVideoPrivacyDomain: op('videos.addVideoPrivacyDomain'),
-		addVideoPrivacyUser: op('videos.addVideoPrivacyUser'),
-		addVideoPrivacyUsers: op('videos.addVideoPrivacyUsers'),
-		addVideoTag: op('videos.addVideoTag'),
-		addVideoTags: op('videos.addVideoTags'),
+		addPrivacyDomain: op('videos.addPrivacyDomain'),
+		addPrivacyUser: op('videos.addPrivacyUser'),
+		addPrivacyUsers: op('videos.addPrivacyUsers'),
+		addTag: op('videos.addTag'),
+		addTags: op('videos.addTags'),
 		askAiQuestion: op('videos.askAiQuestion'),
 		availableUsers: op('videos.availableUsers'),
-		checkIfUserOwnsVideo: op('videos.checkIfUserOwnsVideo'),
-		checkVideoForTag: op('videos.checkVideoForTag'),
+		checkForTag: op('videos.checkForTag'),
+		checkIfUserOwns: op('videos.checkIfUserOwns'),
 		clipTrim: op('videos.clipTrim'),
-		copyVideo: op('videos.copyVideo'),
+		copy: op('videos.copy'),
 		createAnimatedThumbset: op('videos.createAnimatedThumbset'),
 		createAudioTrack: op('videos.createAudioTrack'),
 		createChapter: op('videos.createChapter'),
@@ -300,95 +286,95 @@ export const vimeoEndpointsNested = {
 		createComment: op('videos.createComment'),
 		createCommentReply: op('videos.createCommentReply'),
 		createTextTrack: op('videos.createTextTrack'),
+		createThumbnail: op('videos.createThumbnail'),
 		createUnsavedChapterThumbnailOrUploadLink: op(
 			'videos.createUnsavedChapterThumbnailOrUploadLink',
 		),
-		createVideoThumbnail: op('videos.createVideoThumbnail'),
-		createVideoVersion: op('videos.createVideoVersion'),
+		createVersion: op('videos.createVersion'),
+		delete: op('videos.delete'),
 		deleteAnimatedThumbset: op('videos.deleteAnimatedThumbset'),
 		deleteAudioTrack: op('videos.deleteAudioTrack'),
 		deleteChapter: op('videos.deleteChapter'),
 		deleteChapterThumbnail: op('videos.deleteChapterThumbnail'),
 		deleteComment: op('videos.deleteComment'),
-		deleteFragments: op('videos.deleteFragments'),
+		deleteCredit: op('videos.deleteCredit'),
+		deleteMany: op('videos.deleteMany'),
+		deleteManyFragments: op('videos.deleteManyFragments'),
+		deletePrivacyDomain: op('videos.deletePrivacyDomain'),
+		deletePrivacyUser: op('videos.deletePrivacyUser'),
+		deleteTag: op('videos.deleteTag'),
 		deleteTextTrack: op('videos.deleteTextTrack'),
-		deleteVideo: op('videos.deleteVideo'),
-		deleteVideoCredit: op('videos.deleteVideoCredit'),
-		deleteVideoPrivacyDomain: op('videos.deleteVideoPrivacyDomain'),
-		deleteVideoPrivacyUser: op('videos.deleteVideoPrivacyUser'),
-		deleteVideoTag: op('videos.deleteVideoTag'),
-		deleteVideoThumbnail: op('videos.deleteVideoThumbnail'),
-		deleteVideoVersion: op('videos.deleteVideoVersion'),
-		deleteVideos: op('videos.deleteVideos'),
-		editAiTexttrack: op('videos.editAiTexttrack'),
-		editAudioTrack: op('videos.editAudioTrack'),
-		editChapter: op('videos.editChapter'),
-		editComment: op('videos.editComment'),
-		editTextTrack: op('videos.editTextTrack'),
-		editVideo: op('videos.editVideo'),
-		editVideoCredit: op('videos.editVideoCredit'),
-		editVideoThumbnail: op('videos.editVideoThumbnail'),
-		editVideoVersion: op('videos.editVideoVersion'),
-		getAiLanguages: op('videos.getAiLanguages'),
+		deleteThumbnail: op('videos.deleteThumbnail'),
+		deleteVersion: op('videos.deleteVersion'),
+		get: op('videos.get'),
 		getAiMetadata: op('videos.getAiMetadata'),
-		getAiQuestions: op('videos.getAiQuestions'),
 		getAiTranscribeStatus: op('videos.getAiTranscribeStatus'),
 		getAiTranslateDubbingStatus: op('videos.getAiTranslateDubbingStatus'),
 		getAiTranslateSubtitlesStatus: op('videos.getAiTranslateSubtitlesStatus'),
 		getAllAnimatedThumbset: op('videos.getAllAnimatedThumbset'),
 		getAnimatedThumbset: op('videos.getAnimatedThumbset'),
 		getAnimatedThumbsetStatus: op('videos.getAnimatedThumbsetStatus'),
-		getAppearances: op('videos.getAppearances'),
 		getAudioTrack: op('videos.getAudioTrack'),
-		getAudioTracks: op('videos.getAudioTracks'),
-		getAudiotrackDownloads: op('videos.getAudiotrackDownloads'),
-		getCcLicenses: op('videos.getCcLicenses'),
 		getChapter: op('videos.getChapter'),
 		getChapterThumbnail: op('videos.getChapterThumbnail'),
-		getChapterThumbnails: op('videos.getChapterThumbnails'),
-		getChapters: op('videos.getChapters'),
 		getComment: op('videos.getComment'),
-		getCommentReplies: op('videos.getCommentReplies'),
-		getComments: op('videos.getComments'),
-		getContentRatings: op('videos.getContentRatings'),
-		getFragments: op('videos.getFragments'),
-		getLanguages: op('videos.getLanguages'),
-		getRelatedVideos: op('videos.getRelatedVideos'),
-		getReportReasons: op('videos.getReportReasons'),
+		getCredit: op('videos.getCredit'),
+		getRelated: op('videos.getRelated'),
 		getTextTrack: op('videos.getTextTrack'),
-		getTextTracks: op('videos.getTextTracks'),
+		getThumbnail: op('videos.getThumbnail'),
 		getTranscript: op('videos.getTranscript'),
 		getTranscriptMetadata: op('videos.getTranscriptMetadata'),
 		getUnsavedChapterThumbnail: op('videos.getUnsavedChapterThumbnail'),
+		getVersion: op('videos.getVersion'),
 		getVersionThumbnail: op('videos.getVersionThumbnail'),
-		getVideo: op('videos.getVideo'),
-		getVideoAlbums: op('videos.getVideoAlbums'),
-		getVideoCredit: op('videos.getVideoCredit'),
-		getVideoCredits: op('videos.getVideoCredits'),
-		getVideoPrivacyDomains: op('videos.getVideoPrivacyDomains'),
-		getVideoPrivacyUsers: op('videos.getVideoPrivacyUsers'),
-		getVideoReportingReasons: op('videos.getVideoReportingReasons'),
-		getVideoTags: op('videos.getVideoTags'),
-		getVideoThumbnail: op('videos.getVideoThumbnail'),
-		getVideoThumbnails: op('videos.getVideoThumbnails'),
-		getVideoVersion: op('videos.getVideoVersion'),
-		getVideoVersions: op('videos.getVideoVersions'),
-		getVideos: op('videos.getVideos'),
-		getVideosWithTag: op('videos.getVideosWithTag'),
+		getWithTag: op('videos.getWithTag'),
+		listAiLanguages: op('videos.listAiLanguages'),
+		listAiQuestions: op('videos.listAiQuestions'),
+		listAlbums: op('videos.listAlbums'),
+		listAppearances: op('videos.listAppearances'),
+		listAudioTracks: op('videos.listAudioTracks'),
+		listAudiotrackDownloads: op('videos.listAudiotrackDownloads'),
+		listCcLicenses: op('videos.listCcLicenses'),
+		listChapterThumbnails: op('videos.listChapterThumbnails'),
+		listChapters: op('videos.listChapters'),
+		listCommentReplies: op('videos.listCommentReplies'),
+		listComments: op('videos.listComments'),
+		listContentRatings: op('videos.listContentRatings'),
+		listCredits: op('videos.listCredits'),
+		listForUser: op('videos.listForUser'),
+		listFragments: op('videos.listFragments'),
+		listLanguages: op('videos.listLanguages'),
+		listPrivacyDomains: op('videos.listPrivacyDomains'),
+		listPrivacyUsers: op('videos.listPrivacyUsers'),
+		listReportReasons: op('videos.listReportReasons'),
+		listReportingReasons: op('videos.listReportingReasons'),
+		listTags: op('videos.listTags'),
+		listTextTracks: op('videos.listTextTracks'),
+		listThumbnails: op('videos.listThumbnails'),
+		listVersions: op('videos.listVersions'),
 		putFragments: op('videos.putFragments'),
-		searchVideos: op('videos.searchVideos'),
+		search: op('videos.search'),
 		setChapterThumbnailActive: op('videos.setChapterThumbnailActive'),
 		startAiTranscribe: op('videos.startAiTranscribe'),
 		startAiTranslateDubbing: op('videos.startAiTranslateDubbing'),
 		startAiTranslateSubtitles: op('videos.startAiTranslateSubtitles'),
-		updateVideoCustomMetadata: op('videos.updateVideoCustomMetadata'),
-		uploadVideo: op('videos.uploadVideo'),
+		update: op('videos.update'),
+		updateAiTexttrack: op('videos.updateAiTexttrack'),
+		updateAudioTrack: op('videos.updateAudioTrack'),
+		updateChapter: op('videos.updateChapter'),
+		updateComment: op('videos.updateComment'),
+		updateCredit: op('videos.updateCredit'),
+		updateCustomMetadata: op('videos.updateCustomMetadata'),
+		updateTextTrack: op('videos.updateTextTrack'),
+		updateThumbnail: op('videos.updateThumbnail'),
+		updateVersion: op('videos.updateVersion'),
+		upload: op('videos.upload'),
 	},
 	watchLaterQueue: {
 		addVideoToWatchLater: op('watchLaterQueue.addVideoToWatchLater'),
-		checkWatchLaterQueue: op('watchLaterQueue.checkWatchLaterQueue'),
+		check: op('watchLaterQueue.check'),
 		deleteVideoFromWatchLater: op('watchLaterQueue.deleteVideoFromWatchLater'),
-		getWatchLaterQueue: op('watchLaterQueue.getWatchLaterQueue'),
+		get: op('watchLaterQueue.get'),
 	},
 } as const;
 
@@ -396,408 +382,258 @@ export const vimeoEndpointSchemas = {
 	'apiApps.addWebhook': vimeoSchemaEntry('apiApps.addWebhook'),
 	'apiApps.deleteWebhook': vimeoSchemaEntry('apiApps.deleteWebhook'),
 	'apiApps.getWebhook': vimeoSchemaEntry('apiApps.getWebhook'),
-	'apiApps.getWebhooks': vimeoSchemaEntry('apiApps.getWebhooks'),
+	'apiApps.listWebhooks': vimeoSchemaEntry('apiApps.listWebhooks'),
 	'apiApps.updateWebhook': vimeoSchemaEntry('apiApps.updateWebhook'),
-	'categories.checkCategoryForVideo': vimeoSchemaEntry(
-		'categories.checkCategoryForVideo',
+	'categories.checkForVideo': vimeoSchemaEntry('categories.checkForVideo'),
+	'categories.checkIfUserSubscribed': vimeoSchemaEntry(
+		'categories.checkIfUserSubscribed',
 	),
-	'categories.checkIfUserSubscribedToCategory': vimeoSchemaEntry(
-		'categories.checkIfUserSubscribedToCategory',
+	'categories.get': vimeoSchemaEntry('categories.get'),
+	'categories.getVideo': vimeoSchemaEntry('categories.getVideo'),
+	'categories.list': vimeoSchemaEntry('categories.list'),
+	'categories.listChannels': vimeoSchemaEntry('categories.listChannels'),
+	'categories.listGroups': vimeoSchemaEntry('categories.listGroups'),
+	'categories.listSubscriptions': vimeoSchemaEntry(
+		'categories.listSubscriptions',
 	),
-	'categories.getCategories': vimeoSchemaEntry('categories.getCategories'),
-	'categories.getCategory': vimeoSchemaEntry('categories.getCategory'),
-	'categories.getCategoryChannels': vimeoSchemaEntry(
-		'categories.getCategoryChannels',
-	),
-	'categories.getCategoryGroups': vimeoSchemaEntry(
-		'categories.getCategoryGroups',
-	),
-	'categories.getCategorySubscriptions': vimeoSchemaEntry(
-		'categories.getCategorySubscriptions',
-	),
-	'categories.getCategoryVideos': vimeoSchemaEntry(
-		'categories.getCategoryVideos',
-	),
-	'categories.getVideoCategories': vimeoSchemaEntry(
-		'categories.getVideoCategories',
-	),
-	'categories.subscribeToCategory': vimeoSchemaEntry(
-		'categories.subscribeToCategory',
-	),
-	'categories.suggestVideoCategory': vimeoSchemaEntry(
-		'categories.suggestVideoCategory',
-	),
-	'categories.unsubscribeFromCategory': vimeoSchemaEntry(
-		'categories.unsubscribeFromCategory',
-	),
-	'channels.addChannelCategories': vimeoSchemaEntry(
-		'channels.addChannelCategories',
-	),
-	'channels.addChannelModerator': vimeoSchemaEntry(
-		'channels.addChannelModerator',
-	),
-	'channels.addChannelModerators': vimeoSchemaEntry(
-		'channels.addChannelModerators',
-	),
-	'channels.addChannelTag': vimeoSchemaEntry('channels.addChannelTag'),
-	'channels.addTagsToChannel': vimeoSchemaEntry('channels.addTagsToChannel'),
-	'channels.addVideoToChannel': vimeoSchemaEntry('channels.addVideoToChannel'),
-	'channels.addVideosToChannel': vimeoSchemaEntry(
-		'channels.addVideosToChannel',
-	),
-	'channels.categorizeChannel': vimeoSchemaEntry('channels.categorizeChannel'),
+	'categories.listVideos': vimeoSchemaEntry('categories.listVideos'),
+	'categories.subscribe': vimeoSchemaEntry('categories.subscribe'),
+	'categories.suggestVideo': vimeoSchemaEntry('categories.suggestVideo'),
+	'categories.unsubscribe': vimeoSchemaEntry('categories.unsubscribe'),
+	'channels.addCategories': vimeoSchemaEntry('channels.addCategories'),
+	'channels.addModerator': vimeoSchemaEntry('channels.addModerator'),
+	'channels.addModerators': vimeoSchemaEntry('channels.addModerators'),
+	'channels.addTag': vimeoSchemaEntry('channels.addTag'),
+	'channels.addTags': vimeoSchemaEntry('channels.addTags'),
+	'channels.addVideo': vimeoSchemaEntry('channels.addVideo'),
+	'channels.addVideos': vimeoSchemaEntry('channels.addVideos'),
+	'channels.categorize': vimeoSchemaEntry('channels.categorize'),
 	'channels.checkIfChannelHasTag': vimeoSchemaEntry(
 		'channels.checkIfChannelHasTag',
 	),
-	'channels.checkIfUserSubscribedToChannel': vimeoSchemaEntry(
-		'channels.checkIfUserSubscribedToChannel',
+	'channels.checkIfUserSubscribed': vimeoSchemaEntry(
+		'channels.checkIfUserSubscribed',
 	),
-	'channels.createChannel': vimeoSchemaEntry('channels.createChannel'),
-	'channels.deleteChannel': vimeoSchemaEntry('channels.deleteChannel'),
-	'channels.deleteChannelCategory': vimeoSchemaEntry(
-		'channels.deleteChannelCategory',
-	),
-	'channels.deleteChannelPrivacyUser': vimeoSchemaEntry(
-		'channels.deleteChannelPrivacyUser',
-	),
-	'channels.deleteTagFromChannel': vimeoSchemaEntry(
-		'channels.deleteTagFromChannel',
-	),
-	'channels.deleteVideoFromChannel': vimeoSchemaEntry(
-		'channels.deleteVideoFromChannel',
-	),
-	'channels.editChannel': vimeoSchemaEntry('channels.editChannel'),
-	'channels.getAvailableVideoChannels': vimeoSchemaEntry(
-		'channels.getAvailableVideoChannels',
-	),
-	'channels.getChannel': vimeoSchemaEntry('channels.getChannel'),
-	'channels.getChannelCategories': vimeoSchemaEntry(
-		'channels.getChannelCategories',
-	),
-	'channels.getChannelModerator': vimeoSchemaEntry(
-		'channels.getChannelModerator',
-	),
-	'channels.getChannelModerators': vimeoSchemaEntry(
-		'channels.getChannelModerators',
-	),
-	'channels.getChannelPrivacyUsers': vimeoSchemaEntry(
-		'channels.getChannelPrivacyUsers',
-	),
-	'channels.getChannelSubscribers': vimeoSchemaEntry(
-		'channels.getChannelSubscribers',
-	),
-	'channels.getChannelSubscriptions': vimeoSchemaEntry(
-		'channels.getChannelSubscriptions',
-	),
-	'channels.getChannelTags': vimeoSchemaEntry('channels.getChannelTags'),
-	'channels.getChannelVideo': vimeoSchemaEntry('channels.getChannelVideo'),
-	'channels.getChannelVideos': vimeoSchemaEntry('channels.getChannelVideos'),
-	'channels.getChannels': vimeoSchemaEntry('channels.getChannels'),
-	'channels.removeChannelModerator': vimeoSchemaEntry(
-		'channels.removeChannelModerator',
-	),
-	'channels.removeChannelModerators': vimeoSchemaEntry(
-		'channels.removeChannelModerators',
-	),
-	'channels.removeVideosFromChannel': vimeoSchemaEntry(
-		'channels.removeVideosFromChannel',
-	),
-	'channels.replaceChannelModerators': vimeoSchemaEntry(
-		'channels.replaceChannelModerators',
-	),
-	'channels.setChannelPrivacyUser': vimeoSchemaEntry(
-		'channels.setChannelPrivacyUser',
-	),
-	'channels.setChannelPrivacyUsers': vimeoSchemaEntry(
-		'channels.setChannelPrivacyUsers',
-	),
-	'channels.subscribeToChannel': vimeoSchemaEntry(
-		'channels.subscribeToChannel',
-	),
-	'channels.unsubscribeFromChannel': vimeoSchemaEntry(
-		'channels.unsubscribeFromChannel',
-	),
-	'embedPresets.addVideoEmbedPreset': vimeoSchemaEntry(
-		'embedPresets.addVideoEmbedPreset',
-	),
+	'channels.create': vimeoSchemaEntry('channels.create'),
+	'channels.delete': vimeoSchemaEntry('channels.delete'),
+	'channels.deleteCategory': vimeoSchemaEntry('channels.deleteCategory'),
+	'channels.deletePrivacyUser': vimeoSchemaEntry('channels.deletePrivacyUser'),
+	'channels.deleteTag': vimeoSchemaEntry('channels.deleteTag'),
+	'channels.deleteVideo': vimeoSchemaEntry('channels.deleteVideo'),
+	'channels.get': vimeoSchemaEntry('channels.get'),
+	'channels.getAvailableVideo': vimeoSchemaEntry('channels.getAvailableVideo'),
+	'channels.getModerator': vimeoSchemaEntry('channels.getModerator'),
+	'channels.getVideo': vimeoSchemaEntry('channels.getVideo'),
+	'channels.list': vimeoSchemaEntry('channels.list'),
+	'channels.listCategories': vimeoSchemaEntry('channels.listCategories'),
+	'channels.listModerators': vimeoSchemaEntry('channels.listModerators'),
+	'channels.listPrivacyUsers': vimeoSchemaEntry('channels.listPrivacyUsers'),
+	'channels.listSubscribers': vimeoSchemaEntry('channels.listSubscribers'),
+	'channels.listSubscriptions': vimeoSchemaEntry('channels.listSubscriptions'),
+	'channels.listTags': vimeoSchemaEntry('channels.listTags'),
+	'channels.listVideos': vimeoSchemaEntry('channels.listVideos'),
+	'channels.removeModerator': vimeoSchemaEntry('channels.removeModerator'),
+	'channels.removeModerators': vimeoSchemaEntry('channels.removeModerators'),
+	'channels.removeVideos': vimeoSchemaEntry('channels.removeVideos'),
+	'channels.replaceModerators': vimeoSchemaEntry('channels.replaceModerators'),
+	'channels.setPrivacyUser': vimeoSchemaEntry('channels.setPrivacyUser'),
+	'channels.setPrivacyUsers': vimeoSchemaEntry('channels.setPrivacyUsers'),
+	'channels.subscribe': vimeoSchemaEntry('channels.subscribe'),
+	'channels.unsubscribe': vimeoSchemaEntry('channels.unsubscribe'),
+	'channels.update': vimeoSchemaEntry('channels.update'),
+	'embedPresets.addVideo': vimeoSchemaEntry('embedPresets.addVideo'),
+	'embedPresets.create': vimeoSchemaEntry('embedPresets.create'),
 	'embedPresets.createCustomLogo': vimeoSchemaEntry(
 		'embedPresets.createCustomLogo',
-	),
-	'embedPresets.createEmbedPresets': vimeoSchemaEntry(
-		'embedPresets.createEmbedPresets',
 	),
 	'embedPresets.createVideoCustomLogo': vimeoSchemaEntry(
 		'embedPresets.createVideoCustomLogo',
 	),
+	'embedPresets.delete': vimeoSchemaEntry('embedPresets.delete'),
 	'embedPresets.deleteCustomLogo': vimeoSchemaEntry(
 		'embedPresets.deleteCustomLogo',
 	),
-	'embedPresets.deleteEmbedPreset': vimeoSchemaEntry(
-		'embedPresets.deleteEmbedPreset',
-	),
-	'embedPresets.deleteFolderEmbedPreset': vimeoSchemaEntry(
-		'embedPresets.deleteFolderEmbedPreset',
-	),
-	'embedPresets.deleteVideoEmbedPreset': vimeoSchemaEntry(
-		'embedPresets.deleteVideoEmbedPreset',
-	),
-	'embedPresets.editEmbedPreset': vimeoSchemaEntry(
-		'embedPresets.editEmbedPreset',
-	),
+	'embedPresets.deleteFolder': vimeoSchemaEntry('embedPresets.deleteFolder'),
+	'embedPresets.deleteVideo': vimeoSchemaEntry('embedPresets.deleteVideo'),
+	'embedPresets.get': vimeoSchemaEntry('embedPresets.get'),
 	'embedPresets.getCustomLogo': vimeoSchemaEntry('embedPresets.getCustomLogo'),
-	'embedPresets.getCustomLogos': vimeoSchemaEntry(
-		'embedPresets.getCustomLogos',
-	),
-	'embedPresets.getEmbedPreset': vimeoSchemaEntry(
-		'embedPresets.getEmbedPreset',
-	),
-	'embedPresets.getEmbedPresetVideos': vimeoSchemaEntry(
-		'embedPresets.getEmbedPresetVideos',
-	),
-	'embedPresets.getEmbedPresets': vimeoSchemaEntry(
-		'embedPresets.getEmbedPresets',
-	),
+	'embedPresets.getVideo': vimeoSchemaEntry('embedPresets.getVideo'),
 	'embedPresets.getVideoCustomLogo': vimeoSchemaEntry(
 		'embedPresets.getVideoCustomLogo',
 	),
-	'embedPresets.getVideoEmbedPreset': vimeoSchemaEntry(
-		'embedPresets.getVideoEmbedPreset',
+	'embedPresets.list': vimeoSchemaEntry('embedPresets.list'),
+	'embedPresets.listCustomLogos': vimeoSchemaEntry(
+		'embedPresets.listCustomLogos',
 	),
-	'files.getPublicFile': vimeoSchemaEntry('files.getPublicFile'),
-	'files.getPublicFilePages': vimeoSchemaEntry('files.getPublicFilePages'),
-	'folders.addVideoToProject': vimeoSchemaEntry('folders.addVideoToProject'),
-	'folders.addVideosToProject': vimeoSchemaEntry('folders.addVideosToProject'),
-	'folders.createProject': vimeoSchemaEntry('folders.createProject'),
-	'folders.deleteProject': vimeoSchemaEntry('folders.deleteProject'),
-	'folders.editProject': vimeoSchemaEntry('folders.editProject'),
-	'folders.getFolderItems': vimeoSchemaEntry('folders.getFolderItems'),
-	'folders.getFolderItemsForUsersByUserIdProjectsByProjectIdItems':
-		vimeoSchemaEntry(
-			'folders.getFolderItemsForUsersByUserIdProjectsByProjectIdItems',
-		),
-	'folders.getPrivateToMeFolder': vimeoSchemaEntry(
-		'folders.getPrivateToMeFolder',
-	),
-	'folders.getProject': vimeoSchemaEntry('folders.getProject'),
-	'folders.getProjectVideos': vimeoSchemaEntry('folders.getProjectVideos'),
-	'folders.getProjects': vimeoSchemaEntry('folders.getProjects'),
-	'folders.removeVideoFromProject': vimeoSchemaEntry(
-		'folders.removeVideoFromProject',
-	),
-	'folders.removeVideosFromProject': vimeoSchemaEntry(
-		'folders.removeVideosFromProject',
-	),
-	'groups.addVideoToGroup': vimeoSchemaEntry('groups.addVideoToGroup'),
-	'groups.checkIfUserJoinedGroup': vimeoSchemaEntry(
-		'groups.checkIfUserJoinedGroup',
-	),
-	'groups.createGroup': vimeoSchemaEntry('groups.createGroup'),
-	'groups.deleteGroup': vimeoSchemaEntry('groups.deleteGroup'),
-	'groups.deleteVideoFromGroup': vimeoSchemaEntry(
-		'groups.deleteVideoFromGroup',
-	),
-	'groups.getAvailableVideoGroups': vimeoSchemaEntry(
-		'groups.getAvailableVideoGroups',
-	),
-	'groups.getGroup': vimeoSchemaEntry('groups.getGroup'),
-	'groups.getGroupMembers': vimeoSchemaEntry('groups.getGroupMembers'),
-	'groups.getGroupVideo': vimeoSchemaEntry('groups.getGroupVideo'),
-	'groups.getGroupVideos': vimeoSchemaEntry('groups.getGroupVideos'),
-	'groups.getGroups': vimeoSchemaEntry('groups.getGroups'),
-	'groups.getUserGroups': vimeoSchemaEntry('groups.getUserGroups'),
-	'groups.joinGroup': vimeoSchemaEntry('groups.joinGroup'),
-	'groups.leaveGroup': vimeoSchemaEntry('groups.leaveGroup'),
+	'embedPresets.listVideos': vimeoSchemaEntry('embedPresets.listVideos'),
+	'embedPresets.update': vimeoSchemaEntry('embedPresets.update'),
+	'files.getPublic': vimeoSchemaEntry('files.getPublic'),
+	'files.listPublicFilePages': vimeoSchemaEntry('files.listPublicFilePages'),
+	'folders.addVideo': vimeoSchemaEntry('folders.addVideo'),
+	'folders.addVideos': vimeoSchemaEntry('folders.addVideos'),
+	'folders.create': vimeoSchemaEntry('folders.create'),
+	'folders.delete': vimeoSchemaEntry('folders.delete'),
+	'folders.get': vimeoSchemaEntry('folders.get'),
+	'folders.getPrivateToMe': vimeoSchemaEntry('folders.getPrivateToMe'),
+	'folders.list': vimeoSchemaEntry('folders.list'),
+	'folders.listItems': vimeoSchemaEntry('folders.listItems'),
+	'folders.listOwnItems': vimeoSchemaEntry('folders.listOwnItems'),
+	'folders.listVideos': vimeoSchemaEntry('folders.listVideos'),
+	'folders.removeVideo': vimeoSchemaEntry('folders.removeVideo'),
+	'folders.removeVideos': vimeoSchemaEntry('folders.removeVideos'),
+	'folders.update': vimeoSchemaEntry('folders.update'),
+	'groups.addVideo': vimeoSchemaEntry('groups.addVideo'),
+	'groups.checkIfUserJoined': vimeoSchemaEntry('groups.checkIfUserJoined'),
+	'groups.create': vimeoSchemaEntry('groups.create'),
+	'groups.delete': vimeoSchemaEntry('groups.delete'),
+	'groups.deleteVideo': vimeoSchemaEntry('groups.deleteVideo'),
+	'groups.get': vimeoSchemaEntry('groups.get'),
+	'groups.getAvailableVideo': vimeoSchemaEntry('groups.getAvailableVideo'),
+	'groups.getUser': vimeoSchemaEntry('groups.getUser'),
+	'groups.getVideo': vimeoSchemaEntry('groups.getVideo'),
+	'groups.join': vimeoSchemaEntry('groups.join'),
+	'groups.leave': vimeoSchemaEntry('groups.leave'),
+	'groups.list': vimeoSchemaEntry('groups.list'),
+	'groups.listMembers': vimeoSchemaEntry('groups.listMembers'),
+	'groups.listVideos': vimeoSchemaEntry('groups.listVideos'),
 	'likes.checkIfUserLikedVideo': vimeoSchemaEntry(
 		'likes.checkIfUserLikedVideo',
 	),
-	'likes.getLikes': vimeoSchemaEntry('likes.getLikes'),
-	'likes.getVideoLikes': vimeoSchemaEntry('likes.getVideoLikes'),
-	'likes.getVodLikes': vimeoSchemaEntry('likes.getVodLikes'),
+	'likes.getVideo': vimeoSchemaEntry('likes.getVideo'),
+	'likes.getVod': vimeoSchemaEntry('likes.getVod'),
 	'likes.likeVideo': vimeoSchemaEntry('likes.likeVideo'),
+	'likes.list': vimeoSchemaEntry('likes.list'),
 	'likes.unlikeVideo': vimeoSchemaEntry('likes.unlikeVideo'),
-	'onDemand.addVideoToVod': vimeoSchemaEntry('onDemand.addVideoToVod'),
-	'onDemand.addVodGenre': vimeoSchemaEntry('onDemand.addVodGenre'),
-	'onDemand.addVodPoster': vimeoSchemaEntry('onDemand.addVodPoster'),
-	'onDemand.addVodRegion': vimeoSchemaEntry('onDemand.addVodRegion'),
-	'onDemand.createVod': vimeoSchemaEntry('onDemand.createVod'),
-	'onDemand.createVodBackground': vimeoSchemaEntry(
-		'onDemand.createVodBackground',
+	'onDemand.addGenre': vimeoSchemaEntry('onDemand.addGenre'),
+	'onDemand.addPoster': vimeoSchemaEntry('onDemand.addPoster'),
+	'onDemand.addRegion': vimeoSchemaEntry('onDemand.addRegion'),
+	'onDemand.addVideo': vimeoSchemaEntry('onDemand.addVideo'),
+	'onDemand.create': vimeoSchemaEntry('onDemand.create'),
+	'onDemand.createBackground': vimeoSchemaEntry('onDemand.createBackground'),
+	'onDemand.createPromotion': vimeoSchemaEntry('onDemand.createPromotion'),
+	'onDemand.deleteBackground': vimeoSchemaEntry('onDemand.deleteBackground'),
+	'onDemand.deleteDraft': vimeoSchemaEntry('onDemand.deleteDraft'),
+	'onDemand.deleteGenre': vimeoSchemaEntry('onDemand.deleteGenre'),
+	'onDemand.deleteManyRegions': vimeoSchemaEntry('onDemand.deleteManyRegions'),
+	'onDemand.deletePromotion': vimeoSchemaEntry('onDemand.deletePromotion'),
+	'onDemand.deleteRegion': vimeoSchemaEntry('onDemand.deleteRegion'),
+	'onDemand.deleteVideo': vimeoSchemaEntry('onDemand.deleteVideo'),
+	'onDemand.get': vimeoSchemaEntry('onDemand.get'),
+	'onDemand.getBackground': vimeoSchemaEntry('onDemand.getBackground'),
+	'onDemand.getGenre': vimeoSchemaEntry('onDemand.getGenre'),
+	'onDemand.getGenreByOndemandId': vimeoSchemaEntry(
+		'onDemand.getGenreByOndemandId',
 	),
-	'onDemand.createVodPromotion': vimeoSchemaEntry(
-		'onDemand.createVodPromotion',
+	'onDemand.getGenresByOndemandId': vimeoSchemaEntry(
+		'onDemand.getGenresByOndemandId',
 	),
-	'onDemand.deleteVideoFromVod': vimeoSchemaEntry(
-		'onDemand.deleteVideoFromVod',
-	),
-	'onDemand.deleteVodBackground': vimeoSchemaEntry(
-		'onDemand.deleteVodBackground',
-	),
-	'onDemand.deleteVodDraft': vimeoSchemaEntry('onDemand.deleteVodDraft'),
-	'onDemand.deleteVodGenre': vimeoSchemaEntry('onDemand.deleteVodGenre'),
-	'onDemand.deleteVodPromotion': vimeoSchemaEntry(
-		'onDemand.deleteVodPromotion',
-	),
-	'onDemand.deleteVodRegion': vimeoSchemaEntry('onDemand.deleteVodRegion'),
-	'onDemand.deleteVodRegions': vimeoSchemaEntry('onDemand.deleteVodRegions'),
-	'onDemand.editVod': vimeoSchemaEntry('onDemand.editVod'),
-	'onDemand.editVodBackground': vimeoSchemaEntry('onDemand.editVodBackground'),
-	'onDemand.editVodPoster': vimeoSchemaEntry('onDemand.editVodPoster'),
-	'onDemand.getGenreVod': vimeoSchemaEntry('onDemand.getGenreVod'),
-	'onDemand.getGenreVods': vimeoSchemaEntry('onDemand.getGenreVods'),
+	'onDemand.getPageByGenre': vimeoSchemaEntry('onDemand.getPageByGenre'),
+	'onDemand.getPageRegion': vimeoSchemaEntry('onDemand.getPageRegion'),
+	'onDemand.getPoster': vimeoSchemaEntry('onDemand.getPoster'),
+	'onDemand.getPromotion': vimeoSchemaEntry('onDemand.getPromotion'),
 	'onDemand.getRegion': vimeoSchemaEntry('onDemand.getRegion'),
-	'onDemand.getRegions': vimeoSchemaEntry('onDemand.getRegions'),
-	'onDemand.getUserVods': vimeoSchemaEntry('onDemand.getUserVods'),
-	'onDemand.getVod': vimeoSchemaEntry('onDemand.getVod'),
-	'onDemand.getVodBackground': vimeoSchemaEntry('onDemand.getVodBackground'),
-	'onDemand.getVodBackgrounds': vimeoSchemaEntry('onDemand.getVodBackgrounds'),
-	'onDemand.getVodGenre': vimeoSchemaEntry('onDemand.getVodGenre'),
-	'onDemand.getVodGenreByOndemandId': vimeoSchemaEntry(
-		'onDemand.getVodGenreByOndemandId',
+	'onDemand.getSeason': vimeoSchemaEntry('onDemand.getSeason'),
+	'onDemand.getUser': vimeoSchemaEntry('onDemand.getUser'),
+	'onDemand.getVideo': vimeoSchemaEntry('onDemand.getVideo'),
+	'onDemand.listBackgrounds': vimeoSchemaEntry('onDemand.listBackgrounds'),
+	'onDemand.listGenres': vimeoSchemaEntry('onDemand.listGenres'),
+	'onDemand.listPageRegions': vimeoSchemaEntry('onDemand.listPageRegions'),
+	'onDemand.listPagesByGenre': vimeoSchemaEntry('onDemand.listPagesByGenre'),
+	'onDemand.listPosters': vimeoSchemaEntry('onDemand.listPosters'),
+	'onDemand.listPromotionCodes': vimeoSchemaEntry(
+		'onDemand.listPromotionCodes',
 	),
-	'onDemand.getVodGenres': vimeoSchemaEntry('onDemand.getVodGenres'),
-	'onDemand.getVodGenresByOndemandId': vimeoSchemaEntry(
-		'onDemand.getVodGenresByOndemandId',
+	'onDemand.listPromotions': vimeoSchemaEntry('onDemand.listPromotions'),
+	'onDemand.listPurchases': vimeoSchemaEntry('onDemand.listPurchases'),
+	'onDemand.listRegions': vimeoSchemaEntry('onDemand.listRegions'),
+	'onDemand.listSeasonVideos': vimeoSchemaEntry('onDemand.listSeasonVideos'),
+	'onDemand.listSeasons': vimeoSchemaEntry('onDemand.listSeasons'),
+	'onDemand.listVideos': vimeoSchemaEntry('onDemand.listVideos'),
+	'onDemand.setRegions': vimeoSchemaEntry('onDemand.setRegions'),
+	'onDemand.update': vimeoSchemaEntry('onDemand.update'),
+	'onDemand.updateBackground': vimeoSchemaEntry('onDemand.updateBackground'),
+	'onDemand.updatePoster': vimeoSchemaEntry('onDemand.updatePoster'),
+	'personProfiles.activatePicture': vimeoSchemaEntry(
+		'personProfiles.activatePicture',
 	),
-	'onDemand.getVodPoster': vimeoSchemaEntry('onDemand.getVodPoster'),
-	'onDemand.getVodPosters': vimeoSchemaEntry('onDemand.getVodPosters'),
-	'onDemand.getVodPromotion': vimeoSchemaEntry('onDemand.getVodPromotion'),
-	'onDemand.getVodPromotionCodes': vimeoSchemaEntry(
-		'onDemand.getVodPromotionCodes',
+	'personProfiles.create': vimeoSchemaEntry('personProfiles.create'),
+	'personProfiles.createPicture': vimeoSchemaEntry(
+		'personProfiles.createPicture',
 	),
-	'onDemand.getVodPromotions': vimeoSchemaEntry('onDemand.getVodPromotions'),
-	'onDemand.getVodPurchases': vimeoSchemaEntry('onDemand.getVodPurchases'),
-	'onDemand.getVodRegion': vimeoSchemaEntry('onDemand.getVodRegion'),
-	'onDemand.getVodRegions': vimeoSchemaEntry('onDemand.getVodRegions'),
-	'onDemand.getVodSeason': vimeoSchemaEntry('onDemand.getVodSeason'),
-	'onDemand.getVodSeasonVideos': vimeoSchemaEntry(
-		'onDemand.getVodSeasonVideos',
+	'personProfiles.delete': vimeoSchemaEntry('personProfiles.delete'),
+	'personProfiles.get': vimeoSchemaEntry('personProfiles.get'),
+	'personProfiles.list': vimeoSchemaEntry('personProfiles.list'),
+	'personProfiles.listPictures': vimeoSchemaEntry(
+		'personProfiles.listPictures',
 	),
-	'onDemand.getVodSeasons': vimeoSchemaEntry('onDemand.getVodSeasons'),
-	'onDemand.getVodVideo': vimeoSchemaEntry('onDemand.getVodVideo'),
-	'onDemand.getVodVideos': vimeoSchemaEntry('onDemand.getVodVideos'),
-	'onDemand.setVodRegions': vimeoSchemaEntry('onDemand.setVodRegions'),
-	'personProfiles.activatePersonProfilePicture': vimeoSchemaEntry(
-		'personProfiles.activatePersonProfilePicture',
+	'personProfiles.translateLocalizations': vimeoSchemaEntry(
+		'personProfiles.translateLocalizations',
 	),
-	'personProfiles.createPersonProfile': vimeoSchemaEntry(
-		'personProfiles.createPersonProfile',
+	'personProfiles.update': vimeoSchemaEntry('personProfiles.update'),
+	'portfolios.addVideo': vimeoSchemaEntry('portfolios.addVideo'),
+	'portfolios.deleteVideo': vimeoSchemaEntry('portfolios.deleteVideo'),
+	'portfolios.get': vimeoSchemaEntry('portfolios.get'),
+	'portfolios.getVideo': vimeoSchemaEntry('portfolios.getVideo'),
+	'portfolios.list': vimeoSchemaEntry('portfolios.list'),
+	'portfolios.listVideos': vimeoSchemaEntry('portfolios.listVideos'),
+	'search.federatedUserItems': vimeoSchemaEntry('search.federatedUserItems'),
+	'showcases.addFolder': vimeoSchemaEntry('showcases.addFolder'),
+	'showcases.addVideo': vimeoSchemaEntry('showcases.addVideo'),
+	'showcases.addVideosAndEvents': vimeoSchemaEntry(
+		'showcases.addVideosAndEvents',
 	),
-	'personProfiles.createPersonProfilePicture': vimeoSchemaEntry(
-		'personProfiles.createPersonProfilePicture',
+	'showcases.copy': vimeoSchemaEntry('showcases.copy'),
+	'showcases.create': vimeoSchemaEntry('showcases.create'),
+	'showcases.createCustomThumb': vimeoSchemaEntry(
+		'showcases.createCustomThumb',
 	),
-	'personProfiles.deletePersonProfile': vimeoSchemaEntry(
-		'personProfiles.deletePersonProfile',
+	'showcases.createLogo': vimeoSchemaEntry('showcases.createLogo'),
+	'showcases.delete': vimeoSchemaEntry('showcases.delete'),
+	'showcases.deleteCustomThumbnail': vimeoSchemaEntry(
+		'showcases.deleteCustomThumbnail',
 	),
-	'personProfiles.editPersonProfile': vimeoSchemaEntry(
-		'personProfiles.editPersonProfile',
+	'showcases.deleteLogo': vimeoSchemaEntry('showcases.deleteLogo'),
+	'showcases.get': vimeoSchemaEntry('showcases.get'),
+	'showcases.getAvailableVideo': vimeoSchemaEntry(
+		'showcases.getAvailableVideo',
 	),
-	'personProfiles.getPersonProfile': vimeoSchemaEntry(
-		'personProfiles.getPersonProfile',
+	'showcases.getCustomThumbnail': vimeoSchemaEntry(
+		'showcases.getCustomThumbnail',
 	),
-	'personProfiles.getPersonProfilePictures': vimeoSchemaEntry(
-		'personProfiles.getPersonProfilePictures',
+	'showcases.getLogo': vimeoSchemaEntry('showcases.getLogo'),
+	'showcases.getVideo': vimeoSchemaEntry('showcases.getVideo'),
+	'showcases.list': vimeoSchemaEntry('showcases.list'),
+	'showcases.listAvailableShowcaseVideos': vimeoSchemaEntry(
+		'showcases.listAvailableShowcaseVideos',
 	),
-	'personProfiles.getPersonProfiles': vimeoSchemaEntry(
-		'personProfiles.getPersonProfiles',
+	'showcases.listCustomThumbs': vimeoSchemaEntry('showcases.listCustomThumbs'),
+	'showcases.listLogos': vimeoSchemaEntry('showcases.listLogos'),
+	'showcases.listVideos': vimeoSchemaEntry('showcases.listVideos'),
+	'showcases.removeVideo': vimeoSchemaEntry('showcases.removeVideo'),
+	'showcases.replaceCustomThumb': vimeoSchemaEntry(
+		'showcases.replaceCustomThumb',
 	),
-	'personProfiles.translatePersonProfileLocalizations': vimeoSchemaEntry(
-		'personProfiles.translatePersonProfileLocalizations',
-	),
-	'portfolios.addVideoToPortfolio': vimeoSchemaEntry(
-		'portfolios.addVideoToPortfolio',
-	),
-	'portfolios.deleteVideoFromPortfolio': vimeoSchemaEntry(
-		'portfolios.deleteVideoFromPortfolio',
-	),
-	'portfolios.getPortfolio': vimeoSchemaEntry('portfolios.getPortfolio'),
-	'portfolios.getPortfolioVideo': vimeoSchemaEntry(
-		'portfolios.getPortfolioVideo',
-	),
-	'portfolios.getPortfolioVideos': vimeoSchemaEntry(
-		'portfolios.getPortfolioVideos',
-	),
-	'portfolios.getPortfolios': vimeoSchemaEntry('portfolios.getPortfolios'),
-	'search.federatedSearchUserItems': vimeoSchemaEntry(
-		'search.federatedSearchUserItems',
-	),
-	'showcases.addFolderToShowcases': vimeoSchemaEntry(
-		'showcases.addFolderToShowcases',
-	),
-	'showcases.addVideoToShowcase': vimeoSchemaEntry(
-		'showcases.addVideoToShowcase',
-	),
-	'showcases.copyShowcase': vimeoSchemaEntry('showcases.copyShowcase'),
-	'showcases.createShowcase': vimeoSchemaEntry('showcases.createShowcase'),
-	'showcases.createShowcaseCustomThumb': vimeoSchemaEntry(
-		'showcases.createShowcaseCustomThumb',
-	),
-	'showcases.createShowcaseLogo': vimeoSchemaEntry(
-		'showcases.createShowcaseLogo',
-	),
-	'showcases.deleteShowcase': vimeoSchemaEntry('showcases.deleteShowcase'),
-	'showcases.deleteShowcaseCustomThumbnail': vimeoSchemaEntry(
-		'showcases.deleteShowcaseCustomThumbnail',
-	),
-	'showcases.deleteShowcaseLogo': vimeoSchemaEntry(
-		'showcases.deleteShowcaseLogo',
-	),
-	'showcases.editShowcase': vimeoSchemaEntry('showcases.editShowcase'),
-	'showcases.getAvailableShowcaseVideos': vimeoSchemaEntry(
-		'showcases.getAvailableShowcaseVideos',
-	),
-	'showcases.getAvailableVideoShowcases': vimeoSchemaEntry(
-		'showcases.getAvailableVideoShowcases',
-	),
-	'showcases.getShowcase': vimeoSchemaEntry('showcases.getShowcase'),
-	'showcases.getShowcaseCustomThumbnail': vimeoSchemaEntry(
-		'showcases.getShowcaseCustomThumbnail',
-	),
-	'showcases.getShowcaseCustomThumbs': vimeoSchemaEntry(
-		'showcases.getShowcaseCustomThumbs',
-	),
-	'showcases.getShowcaseLogo': vimeoSchemaEntry('showcases.getShowcaseLogo'),
-	'showcases.getShowcaseLogos': vimeoSchemaEntry('showcases.getShowcaseLogos'),
-	'showcases.getShowcaseVideo': vimeoSchemaEntry('showcases.getShowcaseVideo'),
-	'showcases.getShowcaseVideos': vimeoSchemaEntry(
-		'showcases.getShowcaseVideos',
-	),
-	'showcases.getShowcases': vimeoSchemaEntry('showcases.getShowcases'),
-	'showcases.removeVideoFromShowcase': vimeoSchemaEntry(
-		'showcases.removeVideoFromShowcase',
-	),
-	'showcases.replaceShowcaseCustomThumb': vimeoSchemaEntry(
-		'showcases.replaceShowcaseCustomThumb',
-	),
-	'showcases.replaceShowcaseLogo': vimeoSchemaEntry(
-		'showcases.replaceShowcaseLogo',
-	),
-	'showcases.replaceVideosInShowcase': vimeoSchemaEntry(
-		'showcases.replaceVideosInShowcase',
-	),
+	'showcases.replaceLogo': vimeoSchemaEntry('showcases.replaceLogo'),
+	'showcases.replaceVideos': vimeoSchemaEntry('showcases.replaceVideos'),
 	'showcases.setVideoAsShowcaseFeatured': vimeoSchemaEntry(
 		'showcases.setVideoAsShowcaseFeatured',
 	),
 	'showcases.setVideoAsShowcaseThumbnail': vimeoSchemaEntry(
 		'showcases.setVideoAsShowcaseThumbnail',
 	),
-	'showcases.updateShowcases': vimeoSchemaEntry('showcases.updateShowcases'),
-	'tags.getTag': vimeoSchemaEntry('tags.getTag'),
-	'teams.backfillTeamCustomMetadata': vimeoSchemaEntry(
-		'teams.backfillTeamCustomMetadata',
+	'showcases.update': vimeoSchemaEntry('showcases.update'),
+	'tags.get': vimeoSchemaEntry('tags.get'),
+	'teams.backfillCustomMetadata': vimeoSchemaEntry(
+		'teams.backfillCustomMetadata',
 	),
-	'teams.getTeamCustomMetadataIncompleteVideos': vimeoSchemaEntry(
-		'teams.getTeamCustomMetadataIncompleteVideos',
+	'teams.getByInvitationCode': vimeoSchemaEntry('teams.getByInvitationCode'),
+	'teams.getMember': vimeoSchemaEntry('teams.getMember'),
+	'teams.getRoleInformation': vimeoSchemaEntry('teams.getRoleInformation'),
+	'teams.listCustomMetadataIncompleteVideos': vimeoSchemaEntry(
+		'teams.listCustomMetadataIncompleteVideos',
 	),
-	'teams.getTeamCustomMetadataSettings': vimeoSchemaEntry(
-		'teams.getTeamCustomMetadataSettings',
-	),
-	'teams.getTeamInformation': vimeoSchemaEntry('teams.getTeamInformation'),
-	'teams.getTeamInformationForUsersByUserIdTeamUsersByTeamUserId':
-		vimeoSchemaEntry(
-			'teams.getTeamInformationForUsersByUserIdTeamUsersByTeamUserId',
-		),
-	'teams.getTeamRoleInformation': vimeoSchemaEntry(
-		'teams.getTeamRoleInformation',
+	'teams.listCustomMetadataSettings': vimeoSchemaEntry(
+		'teams.listCustomMetadataSettings',
 	),
 	'teams.updateCustomMetadataFieldOptions': vimeoSchemaEntry(
 		'teams.updateCustomMetadataFieldOptions',
@@ -814,40 +650,34 @@ export const vimeoEndpointSchemas = {
 	),
 	'users.deletePicture': vimeoSchemaEntry('users.deletePicture'),
 	'users.deleteWatchHistory': vimeoSchemaEntry('users.deleteWatchHistory'),
-	'users.editPicture': vimeoSchemaEntry('users.editPicture'),
-	'users.editUser': vimeoSchemaEntry('users.editUser'),
-	'users.followUser': vimeoSchemaEntry('users.followUser'),
-	'users.followUsers': vimeoSchemaEntry('users.followUsers'),
+	'users.follow': vimeoSchemaEntry('users.follow'),
+	'users.followMany': vimeoSchemaEntry('users.followMany'),
+	'users.get': vimeoSchemaEntry('users.get'),
 	'users.getFeed': vimeoSchemaEntry('users.getFeed'),
-	'users.getFollowers': vimeoSchemaEntry('users.getFollowers'),
+	'users.getFollowing': vimeoSchemaEntry('users.getFollowing'),
 	'users.getPicture': vimeoSchemaEntry('users.getPicture'),
-	'users.getPictures': vimeoSchemaEntry('users.getPictures'),
-	'users.getUser': vimeoSchemaEntry('users.getUser'),
-	'users.getUserFollowing': vimeoSchemaEntry('users.getUserFollowing'),
 	'users.getWatchHistory': vimeoSchemaEntry('users.getWatchHistory'),
-	'users.searchUsers': vimeoSchemaEntry('users.searchUsers'),
-	'users.unfollowUser': vimeoSchemaEntry('users.unfollowUser'),
+	'users.listFollowers': vimeoSchemaEntry('users.listFollowers'),
+	'users.listPictures': vimeoSchemaEntry('users.listPictures'),
+	'users.search': vimeoSchemaEntry('users.search'),
+	'users.unfollow': vimeoSchemaEntry('users.unfollow'),
+	'users.update': vimeoSchemaEntry('users.update'),
+	'users.updatePicture': vimeoSchemaEntry('users.updatePicture'),
+	'videos.addCredit': vimeoSchemaEntry('videos.addCredit'),
 	'videos.addOrRemoveMultipleAlbums': vimeoSchemaEntry(
 		'videos.addOrRemoveMultipleAlbums',
 	),
-	'videos.addVideoCredit': vimeoSchemaEntry('videos.addVideoCredit'),
-	'videos.addVideoPrivacyDomain': vimeoSchemaEntry(
-		'videos.addVideoPrivacyDomain',
-	),
-	'videos.addVideoPrivacyUser': vimeoSchemaEntry('videos.addVideoPrivacyUser'),
-	'videos.addVideoPrivacyUsers': vimeoSchemaEntry(
-		'videos.addVideoPrivacyUsers',
-	),
-	'videos.addVideoTag': vimeoSchemaEntry('videos.addVideoTag'),
-	'videos.addVideoTags': vimeoSchemaEntry('videos.addVideoTags'),
+	'videos.addPrivacyDomain': vimeoSchemaEntry('videos.addPrivacyDomain'),
+	'videos.addPrivacyUser': vimeoSchemaEntry('videos.addPrivacyUser'),
+	'videos.addPrivacyUsers': vimeoSchemaEntry('videos.addPrivacyUsers'),
+	'videos.addTag': vimeoSchemaEntry('videos.addTag'),
+	'videos.addTags': vimeoSchemaEntry('videos.addTags'),
 	'videos.askAiQuestion': vimeoSchemaEntry('videos.askAiQuestion'),
 	'videos.availableUsers': vimeoSchemaEntry('videos.availableUsers'),
-	'videos.checkIfUserOwnsVideo': vimeoSchemaEntry(
-		'videos.checkIfUserOwnsVideo',
-	),
-	'videos.checkVideoForTag': vimeoSchemaEntry('videos.checkVideoForTag'),
+	'videos.checkForTag': vimeoSchemaEntry('videos.checkForTag'),
+	'videos.checkIfUserOwns': vimeoSchemaEntry('videos.checkIfUserOwns'),
 	'videos.clipTrim': vimeoSchemaEntry('videos.clipTrim'),
-	'videos.copyVideo': vimeoSchemaEntry('videos.copyVideo'),
+	'videos.copy': vimeoSchemaEntry('videos.copy'),
 	'videos.createAnimatedThumbset': vimeoSchemaEntry(
 		'videos.createAnimatedThumbset',
 	),
@@ -859,13 +689,12 @@ export const vimeoEndpointSchemas = {
 	'videos.createComment': vimeoSchemaEntry('videos.createComment'),
 	'videos.createCommentReply': vimeoSchemaEntry('videos.createCommentReply'),
 	'videos.createTextTrack': vimeoSchemaEntry('videos.createTextTrack'),
+	'videos.createThumbnail': vimeoSchemaEntry('videos.createThumbnail'),
 	'videos.createUnsavedChapterThumbnailOrUploadLink': vimeoSchemaEntry(
 		'videos.createUnsavedChapterThumbnailOrUploadLink',
 	),
-	'videos.createVideoThumbnail': vimeoSchemaEntry(
-		'videos.createVideoThumbnail',
-	),
-	'videos.createVideoVersion': vimeoSchemaEntry('videos.createVideoVersion'),
+	'videos.createVersion': vimeoSchemaEntry('videos.createVersion'),
+	'videos.delete': vimeoSchemaEntry('videos.delete'),
 	'videos.deleteAnimatedThumbset': vimeoSchemaEntry(
 		'videos.deleteAnimatedThumbset',
 	),
@@ -875,34 +704,17 @@ export const vimeoEndpointSchemas = {
 		'videos.deleteChapterThumbnail',
 	),
 	'videos.deleteComment': vimeoSchemaEntry('videos.deleteComment'),
-	'videos.deleteFragments': vimeoSchemaEntry('videos.deleteFragments'),
+	'videos.deleteCredit': vimeoSchemaEntry('videos.deleteCredit'),
+	'videos.deleteMany': vimeoSchemaEntry('videos.deleteMany'),
+	'videos.deleteManyFragments': vimeoSchemaEntry('videos.deleteManyFragments'),
+	'videos.deletePrivacyDomain': vimeoSchemaEntry('videos.deletePrivacyDomain'),
+	'videos.deletePrivacyUser': vimeoSchemaEntry('videos.deletePrivacyUser'),
+	'videos.deleteTag': vimeoSchemaEntry('videos.deleteTag'),
 	'videos.deleteTextTrack': vimeoSchemaEntry('videos.deleteTextTrack'),
-	'videos.deleteVideo': vimeoSchemaEntry('videos.deleteVideo'),
-	'videos.deleteVideoCredit': vimeoSchemaEntry('videos.deleteVideoCredit'),
-	'videos.deleteVideoPrivacyDomain': vimeoSchemaEntry(
-		'videos.deleteVideoPrivacyDomain',
-	),
-	'videos.deleteVideoPrivacyUser': vimeoSchemaEntry(
-		'videos.deleteVideoPrivacyUser',
-	),
-	'videos.deleteVideoTag': vimeoSchemaEntry('videos.deleteVideoTag'),
-	'videos.deleteVideoThumbnail': vimeoSchemaEntry(
-		'videos.deleteVideoThumbnail',
-	),
-	'videos.deleteVideoVersion': vimeoSchemaEntry('videos.deleteVideoVersion'),
-	'videos.deleteVideos': vimeoSchemaEntry('videos.deleteVideos'),
-	'videos.editAiTexttrack': vimeoSchemaEntry('videos.editAiTexttrack'),
-	'videos.editAudioTrack': vimeoSchemaEntry('videos.editAudioTrack'),
-	'videos.editChapter': vimeoSchemaEntry('videos.editChapter'),
-	'videos.editComment': vimeoSchemaEntry('videos.editComment'),
-	'videos.editTextTrack': vimeoSchemaEntry('videos.editTextTrack'),
-	'videos.editVideo': vimeoSchemaEntry('videos.editVideo'),
-	'videos.editVideoCredit': vimeoSchemaEntry('videos.editVideoCredit'),
-	'videos.editVideoThumbnail': vimeoSchemaEntry('videos.editVideoThumbnail'),
-	'videos.editVideoVersion': vimeoSchemaEntry('videos.editVideoVersion'),
-	'videos.getAiLanguages': vimeoSchemaEntry('videos.getAiLanguages'),
+	'videos.deleteThumbnail': vimeoSchemaEntry('videos.deleteThumbnail'),
+	'videos.deleteVersion': vimeoSchemaEntry('videos.deleteVersion'),
+	'videos.get': vimeoSchemaEntry('videos.get'),
 	'videos.getAiMetadata': vimeoSchemaEntry('videos.getAiMetadata'),
-	'videos.getAiQuestions': vimeoSchemaEntry('videos.getAiQuestions'),
 	'videos.getAiTranscribeStatus': vimeoSchemaEntry(
 		'videos.getAiTranscribeStatus',
 	),
@@ -919,29 +731,14 @@ export const vimeoEndpointSchemas = {
 	'videos.getAnimatedThumbsetStatus': vimeoSchemaEntry(
 		'videos.getAnimatedThumbsetStatus',
 	),
-	'videos.getAppearances': vimeoSchemaEntry('videos.getAppearances'),
 	'videos.getAudioTrack': vimeoSchemaEntry('videos.getAudioTrack'),
-	'videos.getAudioTracks': vimeoSchemaEntry('videos.getAudioTracks'),
-	'videos.getAudiotrackDownloads': vimeoSchemaEntry(
-		'videos.getAudiotrackDownloads',
-	),
-	'videos.getCcLicenses': vimeoSchemaEntry('videos.getCcLicenses'),
 	'videos.getChapter': vimeoSchemaEntry('videos.getChapter'),
 	'videos.getChapterThumbnail': vimeoSchemaEntry('videos.getChapterThumbnail'),
-	'videos.getChapterThumbnails': vimeoSchemaEntry(
-		'videos.getChapterThumbnails',
-	),
-	'videos.getChapters': vimeoSchemaEntry('videos.getChapters'),
 	'videos.getComment': vimeoSchemaEntry('videos.getComment'),
-	'videos.getCommentReplies': vimeoSchemaEntry('videos.getCommentReplies'),
-	'videos.getComments': vimeoSchemaEntry('videos.getComments'),
-	'videos.getContentRatings': vimeoSchemaEntry('videos.getContentRatings'),
-	'videos.getFragments': vimeoSchemaEntry('videos.getFragments'),
-	'videos.getLanguages': vimeoSchemaEntry('videos.getLanguages'),
-	'videos.getRelatedVideos': vimeoSchemaEntry('videos.getRelatedVideos'),
-	'videos.getReportReasons': vimeoSchemaEntry('videos.getReportReasons'),
+	'videos.getCredit': vimeoSchemaEntry('videos.getCredit'),
+	'videos.getRelated': vimeoSchemaEntry('videos.getRelated'),
 	'videos.getTextTrack': vimeoSchemaEntry('videos.getTextTrack'),
-	'videos.getTextTracks': vimeoSchemaEntry('videos.getTextTracks'),
+	'videos.getThumbnail': vimeoSchemaEntry('videos.getThumbnail'),
 	'videos.getTranscript': vimeoSchemaEntry('videos.getTranscript'),
 	'videos.getTranscriptMetadata': vimeoSchemaEntry(
 		'videos.getTranscriptMetadata',
@@ -949,29 +746,41 @@ export const vimeoEndpointSchemas = {
 	'videos.getUnsavedChapterThumbnail': vimeoSchemaEntry(
 		'videos.getUnsavedChapterThumbnail',
 	),
+	'videos.getVersion': vimeoSchemaEntry('videos.getVersion'),
 	'videos.getVersionThumbnail': vimeoSchemaEntry('videos.getVersionThumbnail'),
-	'videos.getVideo': vimeoSchemaEntry('videos.getVideo'),
-	'videos.getVideoAlbums': vimeoSchemaEntry('videos.getVideoAlbums'),
-	'videos.getVideoCredit': vimeoSchemaEntry('videos.getVideoCredit'),
-	'videos.getVideoCredits': vimeoSchemaEntry('videos.getVideoCredits'),
-	'videos.getVideoPrivacyDomains': vimeoSchemaEntry(
-		'videos.getVideoPrivacyDomains',
+	'videos.getWithTag': vimeoSchemaEntry('videos.getWithTag'),
+	'videos.listAiLanguages': vimeoSchemaEntry('videos.listAiLanguages'),
+	'videos.listAiQuestions': vimeoSchemaEntry('videos.listAiQuestions'),
+	'videos.listAlbums': vimeoSchemaEntry('videos.listAlbums'),
+	'videos.listAppearances': vimeoSchemaEntry('videos.listAppearances'),
+	'videos.listAudioTracks': vimeoSchemaEntry('videos.listAudioTracks'),
+	'videos.listAudiotrackDownloads': vimeoSchemaEntry(
+		'videos.listAudiotrackDownloads',
 	),
-	'videos.getVideoPrivacyUsers': vimeoSchemaEntry(
-		'videos.getVideoPrivacyUsers',
+	'videos.listCcLicenses': vimeoSchemaEntry('videos.listCcLicenses'),
+	'videos.listChapterThumbnails': vimeoSchemaEntry(
+		'videos.listChapterThumbnails',
 	),
-	'videos.getVideoReportingReasons': vimeoSchemaEntry(
-		'videos.getVideoReportingReasons',
+	'videos.listChapters': vimeoSchemaEntry('videos.listChapters'),
+	'videos.listCommentReplies': vimeoSchemaEntry('videos.listCommentReplies'),
+	'videos.listComments': vimeoSchemaEntry('videos.listComments'),
+	'videos.listContentRatings': vimeoSchemaEntry('videos.listContentRatings'),
+	'videos.listCredits': vimeoSchemaEntry('videos.listCredits'),
+	'videos.listForUser': vimeoSchemaEntry('videos.listForUser'),
+	'videos.listFragments': vimeoSchemaEntry('videos.listFragments'),
+	'videos.listLanguages': vimeoSchemaEntry('videos.listLanguages'),
+	'videos.listPrivacyDomains': vimeoSchemaEntry('videos.listPrivacyDomains'),
+	'videos.listPrivacyUsers': vimeoSchemaEntry('videos.listPrivacyUsers'),
+	'videos.listReportReasons': vimeoSchemaEntry('videos.listReportReasons'),
+	'videos.listReportingReasons': vimeoSchemaEntry(
+		'videos.listReportingReasons',
 	),
-	'videos.getVideoTags': vimeoSchemaEntry('videos.getVideoTags'),
-	'videos.getVideoThumbnail': vimeoSchemaEntry('videos.getVideoThumbnail'),
-	'videos.getVideoThumbnails': vimeoSchemaEntry('videos.getVideoThumbnails'),
-	'videos.getVideoVersion': vimeoSchemaEntry('videos.getVideoVersion'),
-	'videos.getVideoVersions': vimeoSchemaEntry('videos.getVideoVersions'),
-	'videos.getVideos': vimeoSchemaEntry('videos.getVideos'),
-	'videos.getVideosWithTag': vimeoSchemaEntry('videos.getVideosWithTag'),
+	'videos.listTags': vimeoSchemaEntry('videos.listTags'),
+	'videos.listTextTracks': vimeoSchemaEntry('videos.listTextTracks'),
+	'videos.listThumbnails': vimeoSchemaEntry('videos.listThumbnails'),
+	'videos.listVersions': vimeoSchemaEntry('videos.listVersions'),
 	'videos.putFragments': vimeoSchemaEntry('videos.putFragments'),
-	'videos.searchVideos': vimeoSchemaEntry('videos.searchVideos'),
+	'videos.search': vimeoSchemaEntry('videos.search'),
 	'videos.setChapterThumbnailActive': vimeoSchemaEntry(
 		'videos.setChapterThumbnailActive',
 	),
@@ -982,22 +791,27 @@ export const vimeoEndpointSchemas = {
 	'videos.startAiTranslateSubtitles': vimeoSchemaEntry(
 		'videos.startAiTranslateSubtitles',
 	),
-	'videos.updateVideoCustomMetadata': vimeoSchemaEntry(
-		'videos.updateVideoCustomMetadata',
+	'videos.update': vimeoSchemaEntry('videos.update'),
+	'videos.updateAiTexttrack': vimeoSchemaEntry('videos.updateAiTexttrack'),
+	'videos.updateAudioTrack': vimeoSchemaEntry('videos.updateAudioTrack'),
+	'videos.updateChapter': vimeoSchemaEntry('videos.updateChapter'),
+	'videos.updateComment': vimeoSchemaEntry('videos.updateComment'),
+	'videos.updateCredit': vimeoSchemaEntry('videos.updateCredit'),
+	'videos.updateCustomMetadata': vimeoSchemaEntry(
+		'videos.updateCustomMetadata',
 	),
-	'videos.uploadVideo': vimeoSchemaEntry('videos.uploadVideo'),
+	'videos.updateTextTrack': vimeoSchemaEntry('videos.updateTextTrack'),
+	'videos.updateThumbnail': vimeoSchemaEntry('videos.updateThumbnail'),
+	'videos.updateVersion': vimeoSchemaEntry('videos.updateVersion'),
+	'videos.upload': vimeoSchemaEntry('videos.upload'),
 	'watchLaterQueue.addVideoToWatchLater': vimeoSchemaEntry(
 		'watchLaterQueue.addVideoToWatchLater',
 	),
-	'watchLaterQueue.checkWatchLaterQueue': vimeoSchemaEntry(
-		'watchLaterQueue.checkWatchLaterQueue',
-	),
+	'watchLaterQueue.check': vimeoSchemaEntry('watchLaterQueue.check'),
 	'watchLaterQueue.deleteVideoFromWatchLater': vimeoSchemaEntry(
 		'watchLaterQueue.deleteVideoFromWatchLater',
 	),
-	'watchLaterQueue.getWatchLaterQueue': vimeoSchemaEntry(
-		'watchLaterQueue.getWatchLaterQueue',
-	),
+	'watchLaterQueue.get': vimeoSchemaEntry('watchLaterQueue.get'),
 } satisfies RequiredPluginEndpointSchemas<typeof vimeoEndpointsNested>;
 
 export const vimeoEndpointMeta = {
@@ -1014,7 +828,7 @@ export const vimeoEndpointMeta = {
 		riskLevel: 'read',
 		description: 'This method returns the specified webhook.',
 	},
-	'apiApps.getWebhooks': {
+	'apiApps.listWebhooks': {
 		riskLevel: 'read',
 		description: 'Get all webhooks for an app.',
 	},
@@ -1022,84 +836,84 @@ export const vimeoEndpointMeta = {
 		riskLevel: 'write',
 		description: 'This method updates the specified webhook.',
 	},
-	'categories.checkCategoryForVideo': {
+	'categories.checkForVideo': {
 		riskLevel: 'read',
 		description: 'Get a specific video in a category.',
 	},
-	'categories.checkIfUserSubscribedToCategory': {
+	'categories.checkIfUserSubscribed': {
 		riskLevel: 'read',
 		description: 'Check if the user follows a category.',
 	},
-	'categories.getCategories': {
-		riskLevel: 'read',
-		description: 'This method returns every available category.',
-	},
-	'categories.getCategory': {
+	'categories.get': {
 		riskLevel: 'read',
 		description: 'Get a specific category.',
 	},
-	'categories.getCategoryChannels': {
-		riskLevel: 'read',
-		description: 'Get all the channels in a category.',
-	},
-	'categories.getCategoryGroups': {
-		riskLevel: 'read',
-		description: 'Get all the groups in a category.',
-	},
-	'categories.getCategorySubscriptions': {
-		riskLevel: 'read',
-		description: 'Get all the categories that the user follows.',
-	},
-	'categories.getCategoryVideos': {
-		riskLevel: 'read',
-		description: 'Get all the videos in a category.',
-	},
-	'categories.getVideoCategories': {
+	'categories.getVideo': {
 		riskLevel: 'read',
 		description: 'Get all the categories to which a video belongs.',
 	},
-	'categories.subscribeToCategory': {
+	'categories.list': {
+		riskLevel: 'read',
+		description: 'This method returns every available category.',
+	},
+	'categories.listChannels': {
+		riskLevel: 'read',
+		description: 'Get all the channels in a category.',
+	},
+	'categories.listGroups': {
+		riskLevel: 'read',
+		description: 'Get all the groups in a category.',
+	},
+	'categories.listSubscriptions': {
+		riskLevel: 'read',
+		description: 'Get all the categories that the user follows.',
+	},
+	'categories.listVideos': {
+		riskLevel: 'read',
+		description: 'Get all the videos in a category.',
+	},
+	'categories.subscribe': {
 		riskLevel: 'write',
 		description: 'Cause the user to follow a specific category.',
 	},
-	'categories.suggestVideoCategory': {
+	'categories.suggestVideo': {
 		riskLevel: 'write',
 		description: 'Set categories for a video.',
 	},
-	'categories.unsubscribeFromCategory': {
+	'categories.unsubscribe': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Cause the user to stop following a category.',
 	},
-	'channels.addChannelCategories': {
+	'channels.addCategories': {
 		riskLevel: 'write',
 		description: 'Add a channel to a list of categories.',
 	},
-	'channels.addChannelModerator': {
+	'channels.addModerator': {
 		riskLevel: 'write',
 		description: 'Add a specific moderator to a channel.',
 	},
-	'channels.addChannelModerators': {
+	'channels.addModerators': {
 		riskLevel: 'write',
 		description: 'Add a list of moderators to a channel.',
 	},
-	'channels.addChannelTag': {
+	'channels.addTag': {
 		riskLevel: 'write',
 		description: 'Add a specific tag to a channel.',
 	},
-	'channels.addTagsToChannel': {
+	'channels.addTags': {
 		riskLevel: 'write',
 		description: 'Add a list of tags to a channel.',
 	},
-	'channels.addVideoToChannel': {
+	'channels.addVideo': {
 		riskLevel: 'write',
 		description: 'Add a specific video to a channel.',
 	},
-	'channels.addVideosToChannel': {
+	'channels.addVideos': {
 		riskLevel: 'write',
 		description: 'Add a list of videos to a channel.',
 	},
-	'channels.categorizeChannel': {
+	'channels.categorize': {
 		riskLevel: 'write',
 		description: 'Add a channel to a specific category.',
 	},
@@ -1107,334 +921,330 @@ export const vimeoEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Check if a tag has been added to a channel.',
 	},
-	'channels.checkIfUserSubscribedToChannel': {
+	'channels.checkIfUserSubscribed': {
 		riskLevel: 'read',
 		description: 'Check if a user follows a channel.',
 	},
-	'channels.createChannel': {
+	'channels.create': {
 		riskLevel: 'write',
 		description: 'This method creates a new channel.',
 	},
-	'channels.deleteChannel': {
+	'channels.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'This method deletes the specified channel.',
 	},
-	'channels.deleteChannelCategory': {
+	'channels.deleteCategory': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a channel from a category.',
 	},
-	'channels.deleteChannelPrivacyUser': {
+	'channels.deletePrivacyUser': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Restrict a user from accessing a private channel.',
 	},
-	'channels.deleteTagFromChannel': {
+	'channels.deleteTag': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a tag from a channel.',
 	},
-	'channels.deleteVideoFromChannel': {
+	'channels.deleteVideo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a specific video from a channel.',
 	},
-	'channels.editChannel': {
-		riskLevel: 'write',
-		description: 'This method edits the specified channel.',
+	'channels.get': {
+		riskLevel: 'read',
+		description: 'Get a specific channel.',
 	},
-	'channels.getAvailableVideoChannels': {
+	'channels.getAvailableVideo': {
 		riskLevel: 'read',
 		description:
 			'Get all the channels to which the user can add or remove a specific video.',
 	},
-	'channels.getChannel': {
-		riskLevel: 'read',
-		description: 'Get a specific channel.',
-	},
-	'channels.getChannelCategories': {
-		riskLevel: 'read',
-		description: 'Get all the categories to which a channel belongs.',
-	},
-	'channels.getChannelModerator': {
+	'channels.getModerator': {
 		riskLevel: 'read',
 		description: 'Get a specific moderator of a channel.',
 	},
-	'channels.getChannelModerators': {
-		riskLevel: 'read',
-		description: 'Get all the moderators of a channel.',
-	},
-	'channels.getChannelPrivacyUsers': {
-		riskLevel: 'read',
-		description: 'Get all the users who can access a private channel.',
-	},
-	'channels.getChannelSubscribers': {
-		riskLevel: 'read',
-		description: 'Get all the followers of a channel.',
-	},
-	'channels.getChannelSubscriptions': {
-		riskLevel: 'read',
-		description: 'Get all the channels to which a user subscribes.',
-	},
-	'channels.getChannelTags': {
-		riskLevel: 'read',
-		description: 'Get all the tags that have been added to a channel.',
-	},
-	'channels.getChannelVideo': {
+	'channels.getVideo': {
 		riskLevel: 'read',
 		description: 'Get a specific video in a channel.',
 	},
-	'channels.getChannelVideos': {
-		riskLevel: 'read',
-		description: 'Get all the videos in a channel.',
-	},
-	'channels.getChannels': {
+	'channels.list': {
 		riskLevel: 'read',
 		description: 'This method returns all available channels.',
 	},
-	'channels.removeChannelModerator': {
+	'channels.listCategories': {
+		riskLevel: 'read',
+		description: 'Get all the categories to which a channel belongs.',
+	},
+	'channels.listModerators': {
+		riskLevel: 'read',
+		description: 'Get all the moderators of a channel.',
+	},
+	'channels.listPrivacyUsers': {
+		riskLevel: 'read',
+		description: 'Get all the users who can access a private channel.',
+	},
+	'channels.listSubscribers': {
+		riskLevel: 'read',
+		description: 'Get all the followers of a channel.',
+	},
+	'channels.listSubscriptions': {
+		riskLevel: 'read',
+		description: 'Get all the channels to which a user subscribes.',
+	},
+	'channels.listTags': {
+		riskLevel: 'read',
+		description: 'Get all the tags that have been added to a channel.',
+	},
+	'channels.listVideos': {
+		riskLevel: 'read',
+		description: 'Get all the videos in a channel.',
+	},
+	'channels.removeModerator': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a specific moderator from a channel.',
 	},
-	'channels.removeChannelModerators': {
+	'channels.removeModerators': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a list of moderators from a channel.',
 	},
-	'channels.removeVideosFromChannel': {
+	'channels.removeVideos': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a list of videos from a channel.',
 	},
-	'channels.replaceChannelModerators': {
+	'channels.replaceModerators': {
 		riskLevel: 'write',
 		description: 'Replace the moderators of a channel.',
 	},
-	'channels.setChannelPrivacyUser': {
+	'channels.setPrivacyUser': {
 		riskLevel: 'write',
 		description: 'Permit a specific user to access a private channel.',
 	},
-	'channels.setChannelPrivacyUsers': {
+	'channels.setPrivacyUsers': {
 		riskLevel: 'write',
 		description: 'Permit a list of users to access a private channel.',
 	},
-	'channels.subscribeToChannel': {
+	'channels.subscribe': {
 		riskLevel: 'write',
 		description: 'Subscribe the user to a specific channel.',
 	},
-	'channels.unsubscribeFromChannel': {
+	'channels.unsubscribe': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Unsubscribe the user from a specific channel.',
 	},
-	'embedPresets.addVideoEmbedPreset': {
+	'channels.update': {
+		riskLevel: 'write',
+		description: 'This method edits the specified channel.',
+	},
+	'embedPresets.addVideo': {
 		riskLevel: 'write',
 		description: 'Add an embed preset to a video.',
+	},
+	'embedPresets.create': {
+		riskLevel: 'write',
+		description: 'Create an embed preset.',
 	},
 	'embedPresets.createCustomLogo': {
 		riskLevel: 'write',
 		description: 'Add a custom user logo.',
 	},
-	'embedPresets.createEmbedPresets': {
-		riskLevel: 'write',
-		description: 'Create an embed preset.',
-	},
 	'embedPresets.createVideoCustomLogo': {
 		riskLevel: 'write',
 		description: 'Add a timeline event thumbnail to a video.',
+	},
+	'embedPresets.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an embed preset.',
 	},
 	'embedPresets.deleteCustomLogo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a custom user logo.',
 	},
-	'embedPresets.deleteEmbedPreset': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an embed preset.',
-	},
-	'embedPresets.deleteFolderEmbedPreset': {
+	'embedPresets.deleteFolder': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove an embed preset from a folder.',
 	},
-	'embedPresets.deleteVideoEmbedPreset': {
+	'embedPresets.deleteVideo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove an embed preset from a video.',
 	},
-	'embedPresets.editEmbedPreset': {
-		riskLevel: 'write',
-		description: 'Edit an embed preset.',
+	'embedPresets.get': {
+		riskLevel: 'read',
+		description: 'Get a specific embed preset.',
 	},
 	'embedPresets.getCustomLogo': {
 		riskLevel: 'read',
 		description: 'Get a specific custom user logo.',
 	},
-	'embedPresets.getCustomLogos': {
+	'embedPresets.getVideo': {
 		riskLevel: 'read',
-		description: 'Get all the custom logos that belong to the user.',
-	},
-	'embedPresets.getEmbedPreset': {
-		riskLevel: 'read',
-		description: 'Get a specific embed preset.',
-	},
-	'embedPresets.getEmbedPresetVideos': {
-		riskLevel: 'read',
-		description: 'Get all the videos that have a specific embed preset.',
-	},
-	'embedPresets.getEmbedPresets': {
-		riskLevel: 'read',
-		description: 'Get all the embed presets that a user has created.',
+		description: 'Check if an embed preset has been added to a video.',
 	},
 	'embedPresets.getVideoCustomLogo': {
 		riskLevel: 'read',
 		description: 'Get a timeline event thumbnail.',
 	},
-	'embedPresets.getVideoEmbedPreset': {
+	'embedPresets.list': {
 		riskLevel: 'read',
-		description: 'Check if an embed preset has been added to a video.',
+		description: 'Get all the embed presets that a user has created.',
 	},
-	'files.getPublicFile': {
+	'embedPresets.listCustomLogos': {
+		riskLevel: 'read',
+		description: 'Get all the custom logos that belong to the user.',
+	},
+	'embedPresets.listVideos': {
+		riskLevel: 'read',
+		description: 'Get all the videos that have a specific embed preset.',
+	},
+	'embedPresets.update': {
+		riskLevel: 'write',
+		description: 'Edit an embed preset.',
+	},
+	'files.getPublic': {
 		riskLevel: 'read',
 		description: 'This method returns a single hosted file by its public ID.',
 	},
-	'files.getPublicFilePages': {
+	'files.listPublicFilePages': {
 		riskLevel: 'read',
 		description:
 			"This method returns a page of a hosted PDF's rendered pages, with their dimensions.",
 	},
-	'folders.addVideoToProject': {
+	'folders.addVideo': {
 		riskLevel: 'write',
 		description: 'Add a video to a folder.',
 	},
-	'folders.addVideosToProject': {
+	'folders.addVideos': {
 		riskLevel: 'write',
 		description: 'Add a list of videos to a folder.',
 	},
-	'folders.createProject': {
+	'folders.create': {
 		riskLevel: 'write',
 		description: 'This method creates a new folder for the authenticated user.',
 	},
-	'folders.deleteProject': {
+	'folders.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'This method deletes the specified folder and optionally also the videos that it contains.',
 	},
-	'folders.editProject': {
-		riskLevel: 'write',
-		description: 'This method edits the specified folder.',
-	},
-	'folders.getFolderItems': {
-		riskLevel: 'read',
-		description: 'Get all the items in a folder.',
-	},
-	'folders.getFolderItemsForUsersByUserIdProjectsByProjectIdItems': {
-		riskLevel: 'read',
-		description: 'Get all the items in a folder.',
-	},
-	'folders.getPrivateToMeFolder': {
-		riskLevel: 'read',
-		description: "Get a user's private-to-me folder.",
-	},
-	'folders.getProject': {
+	'folders.get': {
 		riskLevel: 'read',
 		description: 'Get a specific folder.',
 	},
-	'folders.getProjectVideos': {
+	'folders.getPrivateToMe': {
 		riskLevel: 'read',
-		description: 'Get all the videos in a folder.',
+		description: "Get a user's private-to-me folder.",
 	},
-	'folders.getProjects': {
+	'folders.list': {
 		riskLevel: 'read',
 		description: 'Get all the folders that belong to the user.',
 	},
-	'folders.removeVideoFromProject': {
+	'folders.listItems': {
+		riskLevel: 'read',
+		description: 'Get all the items in a folder.',
+	},
+	'folders.listOwnItems': {
+		riskLevel: 'read',
+		description: 'Get all the items in a folder.',
+	},
+	'folders.listVideos': {
+		riskLevel: 'read',
+		description: 'Get all the videos in a folder.',
+	},
+	'folders.removeVideo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a video from a folder.',
 	},
-	'folders.removeVideosFromProject': {
+	'folders.removeVideos': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a list of videos from a folder.',
 	},
-	'groups.addVideoToGroup': {
+	'folders.update': {
+		riskLevel: 'write',
+		description: 'This method edits the specified folder.',
+	},
+	'groups.addVideo': {
 		riskLevel: 'write',
 		description: 'Add a video to a group.',
 	},
-	'groups.checkIfUserJoinedGroup': {
+	'groups.checkIfUserJoined': {
 		riskLevel: 'read',
 		description: 'Check if a user has joined a group.',
 	},
-	'groups.createGroup': {
+	'groups.create': {
 		riskLevel: 'write',
 		description: 'This method creates a new group.',
 	},
-	'groups.deleteGroup': {
+	'groups.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'This method deletes the specified group.',
 	},
-	'groups.deleteVideoFromGroup': {
+	'groups.deleteVideo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a video from a group.',
 	},
-	'groups.getAvailableVideoGroups': {
+	'groups.get': {
+		riskLevel: 'read',
+		description: 'Get a specific group.',
+	},
+	'groups.getAvailableVideo': {
 		riskLevel: 'read',
 		description:
 			'Get all the groups to which the user can add or remove a specific video.',
 	},
-	'groups.getGroup': {
-		riskLevel: 'read',
-		description: 'Get a specific group.',
-	},
-	'groups.getGroupMembers': {
-		riskLevel: 'read',
-		description: 'Get all the members of a group.',
-	},
-	'groups.getGroupVideo': {
-		riskLevel: 'read',
-		description: 'Get a specific video in a group.',
-	},
-	'groups.getGroupVideos': {
-		riskLevel: 'read',
-		description: 'Get all the videos in a group.',
-	},
-	'groups.getGroups': {
-		riskLevel: 'read',
-		description: 'This method returns every available group.',
-	},
-	'groups.getUserGroups': {
+	'groups.getUser': {
 		riskLevel: 'read',
 		description: 'Get all the groups that the user has joined.',
 	},
-	'groups.joinGroup': {
+	'groups.getVideo': {
+		riskLevel: 'read',
+		description: 'Get a specific video in a group.',
+	},
+	'groups.join': {
 		riskLevel: 'write',
 		description: 'Add the user to a group.',
 	},
-	'groups.leaveGroup': {
+	'groups.leave': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove the user from a group.',
+	},
+	'groups.list': {
+		riskLevel: 'read',
+		description: 'This method returns every available group.',
+	},
+	'groups.listMembers': {
+		riskLevel: 'read',
+		description: 'Get all the members of a group.',
+	},
+	'groups.listVideos': {
+		riskLevel: 'read',
+		description: 'Get all the videos in a group.',
 	},
 	'likes.checkIfUserLikedVideo': {
 		riskLevel: 'read',
 		description: 'Check if the user has liked a video.',
 	},
-	'likes.getLikes': {
-		riskLevel: 'read',
-		description: 'Get all the videos that the user has liked.',
-	},
-	'likes.getVideoLikes': {
+	'likes.getVideo': {
 		riskLevel: 'read',
 		description: 'Get all the users who have liked a video.',
 	},
-	'likes.getVodLikes': {
+	'likes.getVod': {
 		riskLevel: 'read',
 		description:
 			'Get all the users who have liked a video on an On Demand page.',
@@ -1443,356 +1253,361 @@ export const vimeoEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Cause the user to like a video.',
 	},
+	'likes.list': {
+		riskLevel: 'read',
+		description: 'Get all the videos that the user has liked.',
+	},
 	'likes.unlikeVideo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Cause the user to unlike a video.',
 	},
-	'onDemand.addVideoToVod': {
-		riskLevel: 'write',
-		description: 'Add a video to an On Demand page.',
-	},
-	'onDemand.addVodGenre': {
+	'onDemand.addGenre': {
 		riskLevel: 'write',
 		description: 'Add a genre to an On Demand page.',
 	},
-	'onDemand.addVodPoster': {
+	'onDemand.addPoster': {
 		riskLevel: 'write',
 		description: 'Add a poster to an On Demand page.',
 	},
-	'onDemand.addVodRegion': {
+	'onDemand.addRegion': {
 		riskLevel: 'write',
 		description: 'Add a specific region to an On Demand page.',
 	},
-	'onDemand.createVod': {
+	'onDemand.addVideo': {
+		riskLevel: 'write',
+		description: 'Add a video to an On Demand page.',
+	},
+	'onDemand.create': {
 		riskLevel: 'write',
 		description: 'Create an On Demand page.',
 	},
-	'onDemand.createVodBackground': {
+	'onDemand.createBackground': {
 		riskLevel: 'write',
 		description: 'Add a background to an On Demand page.',
 	},
-	'onDemand.createVodPromotion': {
+	'onDemand.createPromotion': {
 		riskLevel: 'write',
 		description: 'Add a promotion to an On Demand page.',
 	},
-	'onDemand.deleteVideoFromVod': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Remove a video from an On Demand page.',
-	},
-	'onDemand.deleteVodBackground': {
+	'onDemand.deleteBackground': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a background on an On Demand page.',
 	},
-	'onDemand.deleteVodDraft': {
+	'onDemand.deleteDraft': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an On Demand page.',
 	},
-	'onDemand.deleteVodGenre': {
+	'onDemand.deleteGenre': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a genre from an On Demand page.',
 	},
-	'onDemand.deleteVodPromotion': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a promotion on an On Demand page.',
-	},
-	'onDemand.deleteVodRegion': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Remove a specific region from an On Demand page.',
-	},
-	'onDemand.deleteVodRegions': {
+	'onDemand.deleteManyRegions': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a list of regions from an On Demand page.',
 	},
-	'onDemand.editVod': {
-		riskLevel: 'write',
-		description: 'Edit an On Demand page.',
+	'onDemand.deletePromotion': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a promotion on an On Demand page.',
 	},
-	'onDemand.editVodBackground': {
-		riskLevel: 'write',
-		description: 'Edit a background on an On Demand page.',
+	'onDemand.deleteRegion': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove a specific region from an On Demand page.',
 	},
-	'onDemand.editVodPoster': {
-		riskLevel: 'write',
-		description: 'Edit a poster on an On Demand page.',
+	'onDemand.deleteVideo': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove a video from an On Demand page.',
 	},
-	'onDemand.getGenreVod': {
+	'onDemand.get': {
+		riskLevel: 'read',
+		description: 'Get a specific On Demand page.',
+	},
+	'onDemand.getBackground': {
+		riskLevel: 'read',
+		description: 'Get a specific background on an On Demand page.',
+	},
+	'onDemand.getGenre': {
+		riskLevel: 'read',
+		description: 'Get a specific On Demand genre.',
+	},
+	'onDemand.getGenreByOndemandId': {
+		riskLevel: 'read',
+		description: 'Check whether an On Demand page belongs to a specific genre.',
+	},
+	'onDemand.getGenresByOndemandId': {
+		riskLevel: 'read',
+		description: 'Get all the genres of an On Demand page.',
+	},
+	'onDemand.getPageByGenre': {
 		riskLevel: 'read',
 		description: 'Get a specific On Demand page in a genre.',
 	},
-	'onDemand.getGenreVods': {
+	'onDemand.getPageRegion': {
 		riskLevel: 'read',
-		description: 'Get all the On Demand pages in a genre.',
+		description: 'Get a specific region on an On Demand page.',
+	},
+	'onDemand.getPoster': {
+		riskLevel: 'read',
+		description: 'Get a specific poster on an On Demand page.',
+	},
+	'onDemand.getPromotion': {
+		riskLevel: 'read',
+		description: 'Get a specific promotion on an On Demand page.',
 	},
 	'onDemand.getRegion': {
 		riskLevel: 'read',
 		description: 'Get a specific On Demand region.',
 	},
-	'onDemand.getRegions': {
-		riskLevel: 'read',
-		description: 'Get all the On Demand regions.',
-	},
-	'onDemand.getUserVods': {
-		riskLevel: 'read',
-		description: 'Get all the On Demand pages of the user.',
-	},
-	'onDemand.getVod': {
-		riskLevel: 'read',
-		description: 'Get a specific On Demand page.',
-	},
-	'onDemand.getVodBackground': {
-		riskLevel: 'read',
-		description: 'Get a specific background on an On Demand page.',
-	},
-	'onDemand.getVodBackgrounds': {
-		riskLevel: 'read',
-		description: 'Get all the backgrounds on an On Demand page.',
-	},
-	'onDemand.getVodGenre': {
-		riskLevel: 'read',
-		description: 'Get a specific On Demand genre.',
-	},
-	'onDemand.getVodGenreByOndemandId': {
-		riskLevel: 'read',
-		description: 'Check whether an On Demand page belongs to a specific genre.',
-	},
-	'onDemand.getVodGenres': {
-		riskLevel: 'read',
-		description: 'Get all On Demand genres.',
-	},
-	'onDemand.getVodGenresByOndemandId': {
-		riskLevel: 'read',
-		description: 'Get all the genres of an On Demand page.',
-	},
-	'onDemand.getVodPoster': {
-		riskLevel: 'read',
-		description: 'Get a specific poster on an On Demand page.',
-	},
-	'onDemand.getVodPosters': {
-		riskLevel: 'read',
-		description: 'Get all the posters on an On Demand page.',
-	},
-	'onDemand.getVodPromotion': {
-		riskLevel: 'read',
-		description: 'Get a specific promotion on an On Demand page.',
-	},
-	'onDemand.getVodPromotionCodes': {
-		riskLevel: 'read',
-		description: 'Get all the codes of a promotion on an On Demand page.',
-	},
-	'onDemand.getVodPromotions': {
-		riskLevel: 'read',
-		description: 'Get all the promotions on an On Demand page.',
-	},
-	'onDemand.getVodPurchases': {
-		riskLevel: 'read',
-		description: "Get all of the user's On Demand purchases and rentals.",
-	},
-	'onDemand.getVodRegion': {
-		riskLevel: 'read',
-		description: 'Get a specific region on an On Demand page.',
-	},
-	'onDemand.getVodRegions': {
-		riskLevel: 'read',
-		description: 'Get all the regions on an On Demand page.',
-	},
-	'onDemand.getVodSeason': {
+	'onDemand.getSeason': {
 		riskLevel: 'read',
 		description: 'Get a specific season on an On Demand page.',
 	},
-	'onDemand.getVodSeasonVideos': {
+	'onDemand.getUser': {
 		riskLevel: 'read',
-		description: 'Get all the videos in a season on an On Demand page.',
+		description: 'Get all the On Demand pages of the user.',
 	},
-	'onDemand.getVodSeasons': {
-		riskLevel: 'read',
-		description: 'Get all the seasons on an On Demand page.',
-	},
-	'onDemand.getVodVideo': {
+	'onDemand.getVideo': {
 		riskLevel: 'read',
 		description: 'Get a specific video on an On Demand page.',
 	},
-	'onDemand.getVodVideos': {
+	'onDemand.listBackgrounds': {
+		riskLevel: 'read',
+		description: 'Get all the backgrounds on an On Demand page.',
+	},
+	'onDemand.listGenres': {
+		riskLevel: 'read',
+		description: 'Get all On Demand genres.',
+	},
+	'onDemand.listPageRegions': {
+		riskLevel: 'read',
+		description: 'Get all the regions on an On Demand page.',
+	},
+	'onDemand.listPagesByGenre': {
+		riskLevel: 'read',
+		description: 'Get all the On Demand pages in a genre.',
+	},
+	'onDemand.listPosters': {
+		riskLevel: 'read',
+		description: 'Get all the posters on an On Demand page.',
+	},
+	'onDemand.listPromotionCodes': {
+		riskLevel: 'read',
+		description: 'Get all the codes of a promotion on an On Demand page.',
+	},
+	'onDemand.listPromotions': {
+		riskLevel: 'read',
+		description: 'Get all the promotions on an On Demand page.',
+	},
+	'onDemand.listPurchases': {
+		riskLevel: 'read',
+		description: "Get all of the user's On Demand purchases and rentals.",
+	},
+	'onDemand.listRegions': {
+		riskLevel: 'read',
+		description: 'Get all the On Demand regions.',
+	},
+	'onDemand.listSeasonVideos': {
+		riskLevel: 'read',
+		description: 'Get all the videos in a season on an On Demand page.',
+	},
+	'onDemand.listSeasons': {
+		riskLevel: 'read',
+		description: 'Get all the seasons on an On Demand page.',
+	},
+	'onDemand.listVideos': {
 		riskLevel: 'read',
 		description: 'Get all the videos on an On Demand page.',
 	},
-	'onDemand.setVodRegions': {
+	'onDemand.setRegions': {
 		riskLevel: 'write',
 		description: 'Add a list of regions to an On Demand page.',
 	},
-	'personProfiles.activatePersonProfilePicture': {
+	'onDemand.update': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Edit an On Demand page.',
+	},
+	'onDemand.updateBackground': {
+		riskLevel: 'write',
+		description: 'Edit a background on an On Demand page.',
+	},
+	'onDemand.updatePoster': {
+		riskLevel: 'write',
+		description: 'Edit a poster on an On Demand page.',
+	},
+	'personProfiles.activatePicture': {
 		riskLevel: 'write',
 		description: 'Activate a person profile thumbnail.',
 	},
-	'personProfiles.createPersonProfile': {
+	'personProfiles.create': {
 		riskLevel: 'write',
 		description: 'Create a person profile.',
 	},
-	'personProfiles.createPersonProfilePicture': {
+	'personProfiles.createPicture': {
 		riskLevel: 'write',
 		description: 'Add a thumbnail upload slot for a person profile.',
 	},
-	'personProfiles.deletePersonProfile': {
+	'personProfiles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a person profile.',
 	},
-	'personProfiles.editPersonProfile': {
-		riskLevel: 'write',
-		description: 'Edit a person profile.',
-	},
-	'personProfiles.getPersonProfile': {
+	'personProfiles.get': {
 		riskLevel: 'read',
 		description: 'Get a person profile.',
 	},
-	'personProfiles.getPersonProfilePictures': {
-		riskLevel: 'read',
-		description: 'Get all the thumbnails of a person profile.',
-	},
-	'personProfiles.getPersonProfiles': {
+	'personProfiles.list': {
 		riskLevel: 'read',
 		description: 'Get all the person profiles of an account.',
 	},
-	'personProfiles.translatePersonProfileLocalizations': {
+	'personProfiles.listPictures': {
+		riskLevel: 'read',
+		description: 'Get all the thumbnails of a person profile.',
+	},
+	'personProfiles.translateLocalizations': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Translate a person profile into its live events.',
 	},
-	'portfolios.addVideoToPortfolio': {
+	'personProfiles.update': {
+		riskLevel: 'write',
+		description: 'Edit a person profile.',
+	},
+	'portfolios.addVideo': {
 		riskLevel: 'write',
 		description: 'Add a video to a portfolio.',
 	},
-	'portfolios.deleteVideoFromPortfolio': {
+	'portfolios.deleteVideo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a video from a portfolio.',
 	},
-	'portfolios.getPortfolio': {
+	'portfolios.get': {
 		riskLevel: 'read',
 		description: 'Get a specific portfolio.',
 	},
-	'portfolios.getPortfolioVideo': {
+	'portfolios.getVideo': {
 		riskLevel: 'read',
 		description: 'Get a specific video in a portfolio.',
 	},
-	'portfolios.getPortfolioVideos': {
-		riskLevel: 'read',
-		description: 'Get all the videos in a portfolio.',
-	},
-	'portfolios.getPortfolios': {
+	'portfolios.list': {
 		riskLevel: 'read',
 		description: 'Get all the portfolios that belong to the user.',
 	},
-	'search.federatedSearchUserItems': {
+	'portfolios.listVideos': {
+		riskLevel: 'read',
+		description: 'Get all the videos in a portfolio.',
+	},
+	'search.federatedUserItems': {
 		riskLevel: 'read',
 		description: "Get the federated search results of the user's items.",
 	},
-	'showcases.addFolderToShowcases': {
+	'showcases.addFolder': {
 		riskLevel: 'write',
 		description: 'Add folder contents to showcases.',
 	},
-	'showcases.addVideoToShowcase': {
+	'showcases.addVideo': {
 		riskLevel: 'write',
 		description: 'Add a specific video to a showcase.',
 	},
-	'showcases.copyShowcase': {
+	'showcases.addVideosAndEvents': {
+		riskLevel: 'write',
+		description: 'Add videos and events to showcases.',
+	},
+	'showcases.copy': {
 		riskLevel: 'write',
 		description: 'This method creates a copy of the specified showcase.',
 	},
-	'showcases.createShowcase': {
+	'showcases.create': {
 		riskLevel: 'write',
 		description: 'This method creates a new showcase for the specified user.',
 	},
-	'showcases.createShowcaseCustomThumb': {
+	'showcases.createCustomThumb': {
 		riskLevel: 'write',
 		description: 'Add a custom thumbnail to a showcase.',
 	},
-	'showcases.createShowcaseLogo': {
+	'showcases.createLogo': {
 		riskLevel: 'write',
 		description: 'Add a custom logo to a showcase.',
 	},
-	'showcases.deleteShowcase': {
+	'showcases.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'This method deletes the specified showcase.',
 	},
-	'showcases.deleteShowcaseCustomThumbnail': {
+	'showcases.deleteCustomThumbnail': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a custom showcase thumbnail.',
 	},
-	'showcases.deleteShowcaseLogo': {
+	'showcases.deleteLogo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a custom showcase logo.',
 	},
-	'showcases.editShowcase': {
-		riskLevel: 'write',
-		description: 'This method edits the specified showcase.',
-	},
-	'showcases.getAvailableShowcaseVideos': {
+	'showcases.get': {
 		riskLevel: 'read',
-		description:
-			"Get all the user's videos that can be added to or removed from a showcase.",
+		description: 'Get a specific showcase.',
 	},
-	'showcases.getAvailableVideoShowcases': {
+	'showcases.getAvailableVideo': {
 		riskLevel: 'read',
 		description:
 			'Get all the showcases to which the user can add or remove a specific video.',
 	},
-	'showcases.getShowcase': {
-		riskLevel: 'read',
-		description: 'Get a specific showcase.',
-	},
-	'showcases.getShowcaseCustomThumbnail': {
+	'showcases.getCustomThumbnail': {
 		riskLevel: 'read',
 		description: 'Get a specific custom showcase thumbnail.',
 	},
-	'showcases.getShowcaseCustomThumbs': {
-		riskLevel: 'read',
-		description: 'Get all the custom thumbnails of a showcase.',
-	},
-	'showcases.getShowcaseLogo': {
+	'showcases.getLogo': {
 		riskLevel: 'read',
 		description: 'Get a specific custom showcase logo.',
 	},
-	'showcases.getShowcaseLogos': {
-		riskLevel: 'read',
-		description: 'Get all the custom logos of a showcase.',
-	},
-	'showcases.getShowcaseVideo': {
+	'showcases.getVideo': {
 		riskLevel: 'read',
 		description: 'Get a specific video in a showcase.',
 	},
-	'showcases.getShowcaseVideos': {
-		riskLevel: 'read',
-		description: 'Get all the videos in a showcase.',
-	},
-	'showcases.getShowcases': {
+	'showcases.list': {
 		riskLevel: 'read',
 		description: 'Get all the showcases that belong to the user.',
 	},
-	'showcases.removeVideoFromShowcase': {
+	'showcases.listAvailableShowcaseVideos': {
+		riskLevel: 'read',
+		description:
+			"Get all the user's videos that can be added to or removed from a showcase.",
+	},
+	'showcases.listCustomThumbs': {
+		riskLevel: 'read',
+		description: 'Get all the custom thumbnails of a showcase.',
+	},
+	'showcases.listLogos': {
+		riskLevel: 'read',
+		description: 'Get all the custom logos of a showcase.',
+	},
+	'showcases.listVideos': {
+		riskLevel: 'read',
+		description: 'Get all the videos in a showcase.',
+	},
+	'showcases.removeVideo': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Remove a video from a showcase.',
 	},
-	'showcases.replaceShowcaseCustomThumb': {
+	'showcases.replaceCustomThumb': {
 		riskLevel: 'write',
 		description: 'Replace a custom showcase thumbnail.',
 	},
-	'showcases.replaceShowcaseLogo': {
+	'showcases.replaceLogo': {
 		riskLevel: 'write',
 		description: 'Replace a custom showcase logo.',
 	},
-	'showcases.replaceVideosInShowcase': {
+	'showcases.replaceVideos': {
 		riskLevel: 'write',
 		description: 'Replace all the videos in a showcase.',
 	},
@@ -1804,37 +1619,37 @@ export const vimeoEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create a thumbnail for a showcase from a showcase video.',
 	},
-	'showcases.updateShowcases': {
+	'showcases.update': {
 		riskLevel: 'write',
-		description: 'Add videos and events to showcases.',
+		description: 'This method edits the specified showcase.',
 	},
-	'tags.getTag': {
+	'tags.get': {
 		riskLevel: 'read',
 		description: 'This method returns the specified tag.',
 	},
-	'teams.backfillTeamCustomMetadata': {
+	'teams.backfillCustomMetadata': {
 		riskLevel: 'write',
 		description: "Backfill a custom metadata value across a team's videos.",
 	},
-	'teams.getTeamCustomMetadataIncompleteVideos': {
+	'teams.getByInvitationCode': {
+		riskLevel: 'read',
+		description: 'Get membership information about a team.',
+	},
+	'teams.getMember': {
+		riskLevel: 'read',
+		description: 'Get membership information about a team.',
+	},
+	'teams.getRoleInformation': {
+		riskLevel: 'read',
+		description: "Get information about the user's role on a team.",
+	},
+	'teams.listCustomMetadataIncompleteVideos': {
 		riskLevel: 'read',
 		description: 'List videos missing mandatory custom metadata.',
 	},
-	'teams.getTeamCustomMetadataSettings': {
+	'teams.listCustomMetadataSettings': {
 		riskLevel: 'read',
 		description: "Get a team's custom metadata fields.",
-	},
-	'teams.getTeamInformation': {
-		riskLevel: 'read',
-		description: 'Get membership information about a team.',
-	},
-	'teams.getTeamInformationForUsersByUserIdTeamUsersByTeamUserId': {
-		riskLevel: 'read',
-		description: 'Get membership information about a team.',
-	},
-	'teams.getTeamRoleInformation': {
-		riskLevel: 'read',
-		description: "Get information about the user's role on a team.",
 	},
 	'teams.updateCustomMetadataFieldOptions': {
 		riskLevel: 'write',
@@ -1868,85 +1683,86 @@ export const vimeoEndpointMeta = {
 		irreversible: true,
 		description: "Delete the user's watch history.",
 	},
-	'users.editPicture': {
-		riskLevel: 'write',
-		description: "Edit a picture in the user's account.",
-	},
-	'users.editUser': {
-		riskLevel: 'write',
-		description: "Edit the user's account.",
-	},
-	'users.followUser': {
+	'users.follow': {
 		riskLevel: 'write',
 		description: 'Follow a specific user.',
 	},
-	'users.followUsers': {
+	'users.followMany': {
 		riskLevel: 'write',
 		description: 'Follow a list of users.',
+	},
+	'users.get': {
+		riskLevel: 'read',
+		description: 'This method returns the authenticated user.',
 	},
 	'users.getFeed': {
 		riskLevel: 'read',
 		description: "Get all the videos in the user's feed.",
 	},
-	'users.getFollowers': {
+	'users.getFollowing': {
 		riskLevel: 'read',
-		description: 'Get all the followers of the user.',
+		description: 'Get all the users who are followed by the user.',
 	},
 	'users.getPicture': {
 		riskLevel: 'read',
 		description: 'Get a specific picture that belongs to the user.',
 	},
-	'users.getPictures': {
-		riskLevel: 'read',
-		description: 'Get all the pictures that belong to the user.',
-	},
-	'users.getUser': {
-		riskLevel: 'read',
-		description: 'This method returns the authenticated user.',
-	},
-	'users.getUserFollowing': {
-		riskLevel: 'read',
-		description: 'Get all the users who are followed by the user.',
-	},
 	'users.getWatchHistory': {
 		riskLevel: 'read',
 		description: 'Get all the videos that a user has watched.',
 	},
-	'users.searchUsers': {
+	'users.listFollowers': {
+		riskLevel: 'read',
+		description: 'Get all the followers of the user.',
+	},
+	'users.listPictures': {
+		riskLevel: 'read',
+		description: 'Get all the pictures that belong to the user.',
+	},
+	'users.search': {
 		riskLevel: 'read',
 		description: 'This method returns user search results.',
 	},
-	'users.unfollowUser': {
+	'users.unfollow': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'This method causes the authenticated user to stop following another user.',
 	},
+	'users.update': {
+		riskLevel: 'write',
+		description: "Edit the user's account.",
+	},
+	'users.updatePicture': {
+		riskLevel: 'write',
+		description: "Edit a picture in the user's account.",
+	},
+	'videos.addCredit': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Credit a user in a video.',
+	},
 	'videos.addOrRemoveMultipleAlbums': {
 		riskLevel: 'write',
 		description: 'Add or remove a video from a list of showcases.',
 	},
-	'videos.addVideoCredit': {
-		riskLevel: 'write',
-		description: 'Credit a user in a video.',
-	},
-	'videos.addVideoPrivacyDomain': {
+	'videos.addPrivacyDomain': {
 		riskLevel: 'write',
 		description: "Add a domain to a video's allowlist.",
 	},
-	'videos.addVideoPrivacyUser': {
+	'videos.addPrivacyUser': {
 		riskLevel: 'write',
 		description: 'Permit a single user to access an unlisted video.',
 	},
-	'videos.addVideoPrivacyUsers': {
+	'videos.addPrivacyUsers': {
 		riskLevel: 'write',
 		description: 'Permit a list of users to access an unlisted video.',
 	},
-	'videos.addVideoTag': {
+	'videos.addTag': {
 		riskLevel: 'write',
 		description: 'Add a specific tag to a video.',
 	},
-	'videos.addVideoTags': {
+	'videos.addTags': {
 		riskLevel: 'write',
 		description: 'Add a list of tags to a video.',
 	},
@@ -1959,19 +1775,19 @@ export const vimeoEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get users who can be credited on a video.',
 	},
-	'videos.checkIfUserOwnsVideo': {
-		riskLevel: 'read',
-		description: 'Check if the user owns a video.',
-	},
-	'videos.checkVideoForTag': {
+	'videos.checkForTag': {
 		riskLevel: 'read',
 		description: 'Check if a tag has been added to a video.',
+	},
+	'videos.checkIfUserOwns': {
+		riskLevel: 'read',
+		description: 'Check if the user owns a video.',
 	},
 	'videos.clipTrim': {
 		riskLevel: 'write',
 		description: 'Start a trim operation for a video.',
 	},
-	'videos.copyVideo': {
+	'videos.copy': {
 		riskLevel: 'write',
 		description: 'This method creates a copy of the specified video.',
 	},
@@ -1980,7 +1796,8 @@ export const vimeoEndpointMeta = {
 		description: 'Create a set of animated thumbnails for a video.',
 	},
 	'videos.createAudioTrack': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Create an audio track for a video version.',
 	},
 	'videos.createChapter': {
@@ -1993,29 +1810,37 @@ export const vimeoEndpointMeta = {
 			'Generate an upload link or timecode-based thumbnail for a saved video chapter.',
 	},
 	'videos.createComment': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Add a video comment to a video.',
 	},
 	'videos.createCommentReply': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Add a reply to a video comment.',
 	},
 	'videos.createTextTrack': {
 		riskLevel: 'write',
 		description: 'Add a text track to a video.',
 	},
+	'videos.createThumbnail': {
+		riskLevel: 'write',
+		description: 'Add a video thumbnail.',
+	},
 	'videos.createUnsavedChapterThumbnailOrUploadLink': {
 		riskLevel: 'write',
 		description:
 			'Generate an upload link or timecode-based thumbnail for an unsaved video chapter.',
 	},
-	'videos.createVideoThumbnail': {
-		riskLevel: 'write',
-		description: 'Add a video thumbnail.',
-	},
-	'videos.createVideoVersion': {
-		riskLevel: 'write',
+	'videos.createVersion': {
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Add a version to a video.',
+	},
+	'videos.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'This method deletes the specified video.',
 	},
 	'videos.deleteAnimatedThumbset': {
 		riskLevel: 'destructive',
@@ -2042,104 +1867,58 @@ export const vimeoEndpointMeta = {
 		irreversible: true,
 		description: 'Delete a video comment.',
 	},
-	'videos.deleteFragments': {
+	'videos.deleteCredit': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete the credit for a user in a video.',
+	},
+	'videos.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: "Delete a user's videos.",
+	},
+	'videos.deleteManyFragments': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: "Delete a video's fragments.",
+	},
+	'videos.deletePrivacyDomain': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: "Remove a domain from a video's allowlist.",
+	},
+	'videos.deletePrivacyUser': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Restrict a user from viewing an unlisted video.',
+	},
+	'videos.deleteTag': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove a tag from a video.',
 	},
 	'videos.deleteTextTrack': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'This method deletes the specified text track from a video.',
 	},
-	'videos.deleteVideo': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'This method deletes the specified video.',
-	},
-	'videos.deleteVideoCredit': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete the credit for a user in a video.',
-	},
-	'videos.deleteVideoPrivacyDomain': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: "Remove a domain from a video's allowlist.",
-	},
-	'videos.deleteVideoPrivacyUser': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Restrict a user from viewing an unlisted video.',
-	},
-	'videos.deleteVideoTag': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Remove a tag from a video.',
-	},
-	'videos.deleteVideoThumbnail': {
+	'videos.deleteThumbnail': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a video thumbnail.',
 	},
-	'videos.deleteVideoVersion': {
+	'videos.deleteVersion': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a video version.',
 	},
-	'videos.deleteVideos': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: "Delete a user's videos.",
-	},
-	'videos.editAiTexttrack': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Edit text track segments.',
-	},
-	'videos.editAudioTrack': {
-		riskLevel: 'write',
-		description: 'Edit an audio track for a video version.',
-	},
-	'videos.editChapter': {
-		riskLevel: 'write',
-		description: 'This method edits the specified chapter of a video.',
-	},
-	'videos.editComment': {
-		riskLevel: 'write',
-		description: 'Edit a video comment.',
-	},
-	'videos.editTextTrack': {
-		riskLevel: 'write',
-		description: 'This method edits the specified text track of a video.',
-	},
-	'videos.editVideo': {
-		riskLevel: 'write',
-		description: 'This method edits the specified video.',
-	},
-	'videos.editVideoCredit': {
-		riskLevel: 'write',
-		description: 'Edit the credit for a user in a video.',
-	},
-	'videos.editVideoThumbnail': {
-		riskLevel: 'write',
-		description: 'Edit a video thumbnail.',
-	},
-	'videos.editVideoVersion': {
-		riskLevel: 'write',
-		description: 'Edit a video version.',
-	},
-	'videos.getAiLanguages': {
+	'videos.get': {
 		riskLevel: 'read',
-		description: 'Get supported languages for AI features.',
+		description: 'Get a specific video.',
 	},
 	'videos.getAiMetadata': {
 		riskLevel: 'read',
 		description: 'Get AI-generated video metadata.',
-	},
-	'videos.getAiQuestions': {
-		riskLevel: 'read',
-		description: 'Get suggested questions for a video.',
 	},
 	'videos.getAiTranscribeStatus': {
 		riskLevel: 'read',
@@ -2165,26 +1944,9 @@ export const vimeoEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get the status of a set of animated thumbnails.',
 	},
-	'videos.getAppearances': {
-		riskLevel: 'read',
-		description: 'Get all the videos in which the user appears.',
-	},
 	'videos.getAudioTrack': {
 		riskLevel: 'read',
 		description: 'Get an audio track for a video version.',
-	},
-	'videos.getAudioTracks': {
-		riskLevel: 'read',
-		description: 'Get all audio tracks for a video version.',
-	},
-	'videos.getAudiotrackDownloads': {
-		riskLevel: 'read',
-		description:
-			'Get a list of downloadable file links for a video with an alternate audio track.',
-	},
-	'videos.getCcLicenses': {
-		riskLevel: 'read',
-		description: 'Get all Creative Commons licenses.',
 	},
 	'videos.getChapter': {
 		riskLevel: 'read',
@@ -2195,54 +1957,25 @@ export const vimeoEndpointMeta = {
 		description:
 			'Get a single chapter thumbnail associated with a saved video chapter.',
 	},
-	'videos.getChapterThumbnails': {
-		riskLevel: 'read',
-		description:
-			'Get all the thumbnails associated with a saved video chapter.',
-	},
-	'videos.getChapters': {
-		riskLevel: 'read',
-		description: 'Get all the chapters of a video.',
-	},
 	'videos.getComment': {
 		riskLevel: 'read',
 		description: 'Get a specific video comment.',
 	},
-	'videos.getCommentReplies': {
+	'videos.getCredit': {
 		riskLevel: 'read',
-		description: 'Get all the replies to a video comment.',
+		description: 'Get a specific credited user in a video.',
 	},
-	'videos.getComments': {
-		riskLevel: 'read',
-		description: 'Get all the video comments on a video.',
-	},
-	'videos.getContentRatings': {
-		riskLevel: 'read',
-		description: 'Get all content ratings.',
-	},
-	'videos.getFragments': {
-		riskLevel: 'read',
-		description: 'Get all the fragments for a video.',
-	},
-	'videos.getLanguages': {
-		riskLevel: 'read',
-		description: 'This method returns all available video languages.',
-	},
-	'videos.getRelatedVideos': {
+	'videos.getRelated': {
 		riskLevel: 'read',
 		description: 'Get all the related videos of a video.',
-	},
-	'videos.getReportReasons': {
-		riskLevel: 'read',
-		description: 'Get the reasons that content can be reported.',
 	},
 	'videos.getTextTrack': {
 		riskLevel: 'read',
 		description: 'Get a specific text track.',
 	},
-	'videos.getTextTracks': {
+	'videos.getThumbnail': {
 		riskLevel: 'read',
-		description: 'Get all the text tracks of a video.',
+		description: 'Get a specific video thumbnail.',
 	},
 	'videos.getTranscript': {
 		riskLevel: 'read',
@@ -2257,71 +1990,121 @@ export const vimeoEndpointMeta = {
 		description:
 			'Get a single chapter thumbnail associated with an unsaved video chapter.',
 	},
+	'videos.getVersion': {
+		riskLevel: 'read',
+		description: 'Get a specific video version.',
+	},
 	'videos.getVersionThumbnail': {
 		riskLevel: 'read',
 		description: 'Get the thumbnail for a video version.',
 	},
-	'videos.getVideo': {
+	'videos.getWithTag': {
 		riskLevel: 'read',
-		description: 'Get a specific video.',
+		description: 'Get all the videos with a specific tag.',
 	},
-	'videos.getVideoAlbums': {
+	'videos.listAiLanguages': {
+		riskLevel: 'read',
+		description: 'Get supported languages for AI features.',
+	},
+	'videos.listAiQuestions': {
+		riskLevel: 'read',
+		description: 'Get suggested questions for a video.',
+	},
+	'videos.listAlbums': {
 		riskLevel: 'read',
 		description: 'Get all the showcases that contain a video.',
 	},
-	'videos.getVideoCredit': {
+	'videos.listAppearances': {
 		riskLevel: 'read',
-		description: 'Get a specific credited user in a video.',
+		description: 'Get all the videos in which the user appears.',
 	},
-	'videos.getVideoCredits': {
+	'videos.listAudioTracks': {
+		riskLevel: 'read',
+		description: 'Get all audio tracks for a video version.',
+	},
+	'videos.listAudiotrackDownloads': {
+		riskLevel: 'read',
+		description:
+			'Get a list of downloadable file links for a video with an alternate audio track.',
+	},
+	'videos.listCcLicenses': {
+		riskLevel: 'read',
+		description: 'Get all Creative Commons licenses.',
+	},
+	'videos.listChapterThumbnails': {
+		riskLevel: 'read',
+		description:
+			'Get all the thumbnails associated with a saved video chapter.',
+	},
+	'videos.listChapters': {
+		riskLevel: 'read',
+		description: 'Get all the chapters of a video.',
+	},
+	'videos.listCommentReplies': {
+		riskLevel: 'read',
+		description: 'Get all the replies to a video comment.',
+	},
+	'videos.listComments': {
+		riskLevel: 'read',
+		description: 'Get all the video comments on a video.',
+	},
+	'videos.listContentRatings': {
+		riskLevel: 'read',
+		description: 'Get all content ratings.',
+	},
+	'videos.listCredits': {
 		riskLevel: 'read',
 		description: 'Get all the credited users in a video.',
 	},
-	'videos.getVideoPrivacyDomains': {
-		riskLevel: 'read',
-		description: "Get all the domains on a video's allowlist.",
-	},
-	'videos.getVideoPrivacyUsers': {
-		riskLevel: 'read',
-		description: 'Get the users who can access an unlisted video.',
-	},
-	'videos.getVideoReportingReasons': {
-		riskLevel: 'read',
-		description: 'Get the reasons that videos can be reported.',
-	},
-	'videos.getVideoTags': {
-		riskLevel: 'read',
-		description: 'Get all the tags of a video.',
-	},
-	'videos.getVideoThumbnail': {
-		riskLevel: 'read',
-		description: 'Get a specific video thumbnail.',
-	},
-	'videos.getVideoThumbnails': {
-		riskLevel: 'read',
-		description: 'Get all the thumbnails of a video.',
-	},
-	'videos.getVideoVersion': {
-		riskLevel: 'read',
-		description: 'Get a specific video version.',
-	},
-	'videos.getVideoVersions': {
-		riskLevel: 'read',
-		description: 'Get all the versions of a video.',
-	},
-	'videos.getVideos': {
+	'videos.listForUser': {
 		riskLevel: 'read',
 		description: 'Get all the videos that the user has uploaded.',
 	},
-	'videos.getVideosWithTag': {
+	'videos.listFragments': {
 		riskLevel: 'read',
-		description: 'Get all the videos with a specific tag.',
+		description: 'Get all the fragments for a video.',
+	},
+	'videos.listLanguages': {
+		riskLevel: 'read',
+		description: 'This method returns all available video languages.',
+	},
+	'videos.listPrivacyDomains': {
+		riskLevel: 'read',
+		description: "Get all the domains on a video's allowlist.",
+	},
+	'videos.listPrivacyUsers': {
+		riskLevel: 'read',
+		description: 'Get the users who can access an unlisted video.',
+	},
+	'videos.listReportReasons': {
+		riskLevel: 'read',
+		description: 'Get the reasons that content can be reported.',
+	},
+	'videos.listReportingReasons': {
+		riskLevel: 'read',
+		description: 'Get the reasons that videos can be reported.',
+	},
+	'videos.listTags': {
+		riskLevel: 'read',
+		description: 'Get all the tags of a video.',
+	},
+	'videos.listTextTracks': {
+		riskLevel: 'read',
+		description: 'Get all the text tracks of a video.',
+	},
+	'videos.listThumbnails': {
+		riskLevel: 'read',
+		description: 'Get all the thumbnails of a video.',
+	},
+	'videos.listVersions': {
+		riskLevel: 'read',
+		description: 'Get all the versions of a video.',
 	},
 	'videos.putFragments': {
 		riskLevel: 'write',
 		description: "Update a video's fragments.",
 	},
-	'videos.searchVideos': {
+	'videos.search': {
 		riskLevel: 'read',
 		description:
 			'This method returns all the videos that match custom search criteria.',
@@ -2345,12 +2128,50 @@ export const vimeoEndpointMeta = {
 		irreversible: true,
 		description: 'Start AI subtitle translation for a video.',
 	},
-	'videos.updateVideoCustomMetadata': {
+	'videos.update': {
+		riskLevel: 'write',
+		description: 'This method edits the specified video.',
+	},
+	'videos.updateAiTexttrack': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Edit text track segments.',
+	},
+	'videos.updateAudioTrack': {
+		riskLevel: 'write',
+		description: 'Edit an audio track for a video version.',
+	},
+	'videos.updateChapter': {
+		riskLevel: 'write',
+		description: 'This method edits the specified chapter of a video.',
+	},
+	'videos.updateComment': {
+		riskLevel: 'write',
+		description: 'Edit a video comment.',
+	},
+	'videos.updateCredit': {
+		riskLevel: 'write',
+		description: 'Edit the credit for a user in a video.',
+	},
+	'videos.updateCustomMetadata': {
 		riskLevel: 'write',
 		description: 'Set custom metadata values for a video.',
 	},
-	'videos.uploadVideo': {
+	'videos.updateTextTrack': {
 		riskLevel: 'write',
+		description: 'This method edits the specified text track of a video.',
+	},
+	'videos.updateThumbnail': {
+		riskLevel: 'write',
+		description: 'Edit a video thumbnail.',
+	},
+	'videos.updateVersion': {
+		riskLevel: 'write',
+		description: 'Edit a video version.',
+	},
+	'videos.upload': {
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'This method begins the video upload process for the authenticated user.',
 	},
@@ -2358,7 +2179,7 @@ export const vimeoEndpointMeta = {
 		riskLevel: 'write',
 		description: "Add a video to the user's Watch Later queue.",
 	},
-	'watchLaterQueue.checkWatchLaterQueue': {
+	'watchLaterQueue.check': {
 		riskLevel: 'read',
 		description:
 			'Check if the user has added a video to their Watch Later queue.',
@@ -2368,7 +2189,7 @@ export const vimeoEndpointMeta = {
 		irreversible: true,
 		description: "Remove a video from the user's Watch Later queue.",
 	},
-	'watchLaterQueue.getWatchLaterQueue': {
+	'watchLaterQueue.get': {
 		riskLevel: 'read',
 		description: "Get all the videos in the user's Watch Later queue.",
 	},

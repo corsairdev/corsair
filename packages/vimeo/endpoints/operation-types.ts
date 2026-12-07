@@ -18,201 +18,201 @@ export const VIMEO_OPERATION_IDS = [
 	'apiApps.addWebhook',
 	'apiApps.deleteWebhook',
 	'apiApps.getWebhook',
-	'apiApps.getWebhooks',
+	'apiApps.listWebhooks',
 	'apiApps.updateWebhook',
-	'categories.checkCategoryForVideo',
-	'categories.checkIfUserSubscribedToCategory',
-	'categories.getCategories',
-	'categories.getCategory',
-	'categories.getCategoryChannels',
-	'categories.getCategoryGroups',
-	'categories.getCategorySubscriptions',
-	'categories.getCategoryVideos',
-	'categories.getVideoCategories',
-	'categories.subscribeToCategory',
-	'categories.suggestVideoCategory',
-	'categories.unsubscribeFromCategory',
-	'channels.addChannelCategories',
-	'channels.addChannelModerator',
-	'channels.addChannelModerators',
-	'channels.addChannelTag',
-	'channels.addTagsToChannel',
-	'channels.addVideoToChannel',
-	'channels.addVideosToChannel',
-	'channels.categorizeChannel',
+	'categories.checkForVideo',
+	'categories.checkIfUserSubscribed',
+	'categories.get',
+	'categories.getVideo',
+	'categories.list',
+	'categories.listChannels',
+	'categories.listGroups',
+	'categories.listSubscriptions',
+	'categories.listVideos',
+	'categories.subscribe',
+	'categories.suggestVideo',
+	'categories.unsubscribe',
+	'channels.addCategories',
+	'channels.addModerator',
+	'channels.addModerators',
+	'channels.addTag',
+	'channels.addTags',
+	'channels.addVideo',
+	'channels.addVideos',
+	'channels.categorize',
 	'channels.checkIfChannelHasTag',
-	'channels.checkIfUserSubscribedToChannel',
-	'channels.createChannel',
-	'channels.deleteChannel',
-	'channels.deleteChannelCategory',
-	'channels.deleteChannelPrivacyUser',
-	'channels.deleteTagFromChannel',
-	'channels.deleteVideoFromChannel',
-	'channels.editChannel',
-	'channels.getAvailableVideoChannels',
-	'channels.getChannel',
-	'channels.getChannelCategories',
-	'channels.getChannelModerator',
-	'channels.getChannelModerators',
-	'channels.getChannelPrivacyUsers',
-	'channels.getChannelSubscribers',
-	'channels.getChannelSubscriptions',
-	'channels.getChannelTags',
-	'channels.getChannelVideo',
-	'channels.getChannelVideos',
-	'channels.getChannels',
-	'channels.removeChannelModerator',
-	'channels.removeChannelModerators',
-	'channels.removeVideosFromChannel',
-	'channels.replaceChannelModerators',
-	'channels.setChannelPrivacyUser',
-	'channels.setChannelPrivacyUsers',
-	'channels.subscribeToChannel',
-	'channels.unsubscribeFromChannel',
-	'embedPresets.addVideoEmbedPreset',
+	'channels.checkIfUserSubscribed',
+	'channels.create',
+	'channels.delete',
+	'channels.deleteCategory',
+	'channels.deletePrivacyUser',
+	'channels.deleteTag',
+	'channels.deleteVideo',
+	'channels.get',
+	'channels.getAvailableVideo',
+	'channels.getModerator',
+	'channels.getVideo',
+	'channels.list',
+	'channels.listCategories',
+	'channels.listModerators',
+	'channels.listPrivacyUsers',
+	'channels.listSubscribers',
+	'channels.listSubscriptions',
+	'channels.listTags',
+	'channels.listVideos',
+	'channels.removeModerator',
+	'channels.removeModerators',
+	'channels.removeVideos',
+	'channels.replaceModerators',
+	'channels.setPrivacyUser',
+	'channels.setPrivacyUsers',
+	'channels.subscribe',
+	'channels.unsubscribe',
+	'channels.update',
+	'embedPresets.addVideo',
+	'embedPresets.create',
 	'embedPresets.createCustomLogo',
-	'embedPresets.createEmbedPresets',
 	'embedPresets.createVideoCustomLogo',
+	'embedPresets.delete',
 	'embedPresets.deleteCustomLogo',
-	'embedPresets.deleteEmbedPreset',
-	'embedPresets.deleteFolderEmbedPreset',
-	'embedPresets.deleteVideoEmbedPreset',
-	'embedPresets.editEmbedPreset',
+	'embedPresets.deleteFolder',
+	'embedPresets.deleteVideo',
+	'embedPresets.get',
 	'embedPresets.getCustomLogo',
-	'embedPresets.getCustomLogos',
-	'embedPresets.getEmbedPreset',
-	'embedPresets.getEmbedPresetVideos',
-	'embedPresets.getEmbedPresets',
+	'embedPresets.getVideo',
 	'embedPresets.getVideoCustomLogo',
-	'embedPresets.getVideoEmbedPreset',
-	'files.getPublicFile',
-	'files.getPublicFilePages',
-	'folders.addVideoToProject',
-	'folders.addVideosToProject',
-	'folders.createProject',
-	'folders.deleteProject',
-	'folders.editProject',
-	'folders.getFolderItems',
-	'folders.getFolderItemsForUsersByUserIdProjectsByProjectIdItems',
-	'folders.getPrivateToMeFolder',
-	'folders.getProject',
-	'folders.getProjectVideos',
-	'folders.getProjects',
-	'folders.removeVideoFromProject',
-	'folders.removeVideosFromProject',
-	'groups.addVideoToGroup',
-	'groups.checkIfUserJoinedGroup',
-	'groups.createGroup',
-	'groups.deleteGroup',
-	'groups.deleteVideoFromGroup',
-	'groups.getAvailableVideoGroups',
-	'groups.getGroup',
-	'groups.getGroupMembers',
-	'groups.getGroupVideo',
-	'groups.getGroupVideos',
-	'groups.getGroups',
-	'groups.getUserGroups',
-	'groups.joinGroup',
-	'groups.leaveGroup',
+	'embedPresets.list',
+	'embedPresets.listCustomLogos',
+	'embedPresets.listVideos',
+	'embedPresets.update',
+	'files.getPublic',
+	'files.listPublicFilePages',
+	'folders.addVideo',
+	'folders.addVideos',
+	'folders.create',
+	'folders.delete',
+	'folders.get',
+	'folders.getPrivateToMe',
+	'folders.list',
+	'folders.listItems',
+	'folders.listOwnItems',
+	'folders.listVideos',
+	'folders.removeVideo',
+	'folders.removeVideos',
+	'folders.update',
+	'groups.addVideo',
+	'groups.checkIfUserJoined',
+	'groups.create',
+	'groups.delete',
+	'groups.deleteVideo',
+	'groups.get',
+	'groups.getAvailableVideo',
+	'groups.getUser',
+	'groups.getVideo',
+	'groups.join',
+	'groups.leave',
+	'groups.list',
+	'groups.listMembers',
+	'groups.listVideos',
 	'likes.checkIfUserLikedVideo',
-	'likes.getLikes',
-	'likes.getVideoLikes',
-	'likes.getVodLikes',
+	'likes.getVideo',
+	'likes.getVod',
 	'likes.likeVideo',
+	'likes.list',
 	'likes.unlikeVideo',
-	'onDemand.addVideoToVod',
-	'onDemand.addVodGenre',
-	'onDemand.addVodPoster',
-	'onDemand.addVodRegion',
-	'onDemand.createVod',
-	'onDemand.createVodBackground',
-	'onDemand.createVodPromotion',
-	'onDemand.deleteVideoFromVod',
-	'onDemand.deleteVodBackground',
-	'onDemand.deleteVodDraft',
-	'onDemand.deleteVodGenre',
-	'onDemand.deleteVodPromotion',
-	'onDemand.deleteVodRegion',
-	'onDemand.deleteVodRegions',
-	'onDemand.editVod',
-	'onDemand.editVodBackground',
-	'onDemand.editVodPoster',
-	'onDemand.getGenreVod',
-	'onDemand.getGenreVods',
+	'onDemand.addGenre',
+	'onDemand.addPoster',
+	'onDemand.addRegion',
+	'onDemand.addVideo',
+	'onDemand.create',
+	'onDemand.createBackground',
+	'onDemand.createPromotion',
+	'onDemand.deleteBackground',
+	'onDemand.deleteDraft',
+	'onDemand.deleteGenre',
+	'onDemand.deleteManyRegions',
+	'onDemand.deletePromotion',
+	'onDemand.deleteRegion',
+	'onDemand.deleteVideo',
+	'onDemand.get',
+	'onDemand.getBackground',
+	'onDemand.getGenre',
+	'onDemand.getGenreByOndemandId',
+	'onDemand.getGenresByOndemandId',
+	'onDemand.getPageByGenre',
+	'onDemand.getPageRegion',
+	'onDemand.getPoster',
+	'onDemand.getPromotion',
 	'onDemand.getRegion',
-	'onDemand.getRegions',
-	'onDemand.getUserVods',
-	'onDemand.getVod',
-	'onDemand.getVodBackground',
-	'onDemand.getVodBackgrounds',
-	'onDemand.getVodGenre',
-	'onDemand.getVodGenreByOndemandId',
-	'onDemand.getVodGenres',
-	'onDemand.getVodGenresByOndemandId',
-	'onDemand.getVodPoster',
-	'onDemand.getVodPosters',
-	'onDemand.getVodPromotion',
-	'onDemand.getVodPromotionCodes',
-	'onDemand.getVodPromotions',
-	'onDemand.getVodPurchases',
-	'onDemand.getVodRegion',
-	'onDemand.getVodRegions',
-	'onDemand.getVodSeason',
-	'onDemand.getVodSeasonVideos',
-	'onDemand.getVodSeasons',
-	'onDemand.getVodVideo',
-	'onDemand.getVodVideos',
-	'onDemand.setVodRegions',
-	'personProfiles.activatePersonProfilePicture',
-	'personProfiles.createPersonProfile',
-	'personProfiles.createPersonProfilePicture',
-	'personProfiles.deletePersonProfile',
-	'personProfiles.editPersonProfile',
-	'personProfiles.getPersonProfile',
-	'personProfiles.getPersonProfilePictures',
-	'personProfiles.getPersonProfiles',
-	'personProfiles.translatePersonProfileLocalizations',
-	'portfolios.addVideoToPortfolio',
-	'portfolios.deleteVideoFromPortfolio',
-	'portfolios.getPortfolio',
-	'portfolios.getPortfolioVideo',
-	'portfolios.getPortfolioVideos',
-	'portfolios.getPortfolios',
-	'search.federatedSearchUserItems',
-	'showcases.addFolderToShowcases',
-	'showcases.addVideoToShowcase',
-	'showcases.copyShowcase',
-	'showcases.createShowcase',
-	'showcases.createShowcaseCustomThumb',
-	'showcases.createShowcaseLogo',
-	'showcases.deleteShowcase',
-	'showcases.deleteShowcaseCustomThumbnail',
-	'showcases.deleteShowcaseLogo',
-	'showcases.editShowcase',
-	'showcases.getAvailableShowcaseVideos',
-	'showcases.getAvailableVideoShowcases',
-	'showcases.getShowcase',
-	'showcases.getShowcaseCustomThumbnail',
-	'showcases.getShowcaseCustomThumbs',
-	'showcases.getShowcaseLogo',
-	'showcases.getShowcaseLogos',
-	'showcases.getShowcaseVideo',
-	'showcases.getShowcaseVideos',
-	'showcases.getShowcases',
-	'showcases.removeVideoFromShowcase',
-	'showcases.replaceShowcaseCustomThumb',
-	'showcases.replaceShowcaseLogo',
-	'showcases.replaceVideosInShowcase',
+	'onDemand.getSeason',
+	'onDemand.getUser',
+	'onDemand.getVideo',
+	'onDemand.listBackgrounds',
+	'onDemand.listGenres',
+	'onDemand.listPageRegions',
+	'onDemand.listPagesByGenre',
+	'onDemand.listPosters',
+	'onDemand.listPromotionCodes',
+	'onDemand.listPromotions',
+	'onDemand.listPurchases',
+	'onDemand.listRegions',
+	'onDemand.listSeasonVideos',
+	'onDemand.listSeasons',
+	'onDemand.listVideos',
+	'onDemand.setRegions',
+	'onDemand.update',
+	'onDemand.updateBackground',
+	'onDemand.updatePoster',
+	'personProfiles.activatePicture',
+	'personProfiles.create',
+	'personProfiles.createPicture',
+	'personProfiles.delete',
+	'personProfiles.get',
+	'personProfiles.list',
+	'personProfiles.listPictures',
+	'personProfiles.translateLocalizations',
+	'personProfiles.update',
+	'portfolios.addVideo',
+	'portfolios.deleteVideo',
+	'portfolios.get',
+	'portfolios.getVideo',
+	'portfolios.list',
+	'portfolios.listVideos',
+	'search.federatedUserItems',
+	'showcases.addFolder',
+	'showcases.addVideo',
+	'showcases.addVideosAndEvents',
+	'showcases.copy',
+	'showcases.create',
+	'showcases.createCustomThumb',
+	'showcases.createLogo',
+	'showcases.delete',
+	'showcases.deleteCustomThumbnail',
+	'showcases.deleteLogo',
+	'showcases.get',
+	'showcases.getAvailableVideo',
+	'showcases.getCustomThumbnail',
+	'showcases.getLogo',
+	'showcases.getVideo',
+	'showcases.list',
+	'showcases.listAvailableShowcaseVideos',
+	'showcases.listCustomThumbs',
+	'showcases.listLogos',
+	'showcases.listVideos',
+	'showcases.removeVideo',
+	'showcases.replaceCustomThumb',
+	'showcases.replaceLogo',
+	'showcases.replaceVideos',
 	'showcases.setVideoAsShowcaseFeatured',
 	'showcases.setVideoAsShowcaseThumbnail',
-	'showcases.updateShowcases',
-	'tags.getTag',
-	'teams.backfillTeamCustomMetadata',
-	'teams.getTeamCustomMetadataIncompleteVideos',
-	'teams.getTeamCustomMetadataSettings',
-	'teams.getTeamInformation',
-	'teams.getTeamInformationForUsersByUserIdTeamUsersByTeamUserId',
-	'teams.getTeamRoleInformation',
+	'showcases.update',
+	'tags.get',
+	'teams.backfillCustomMetadata',
+	'teams.getByInvitationCode',
+	'teams.getMember',
+	'teams.getRoleInformation',
+	'teams.listCustomMetadataIncompleteVideos',
+	'teams.listCustomMetadataSettings',
 	'teams.updateCustomMetadataFieldOptions',
 	'teams.upsertCustomMetadataSettings',
 	'users.checkIfUserIsFollowing',
@@ -220,32 +220,32 @@ export const VIMEO_OPERATION_IDS = [
 	'users.deleteFromWatchHistory',
 	'users.deletePicture',
 	'users.deleteWatchHistory',
-	'users.editPicture',
-	'users.editUser',
-	'users.followUser',
-	'users.followUsers',
+	'users.follow',
+	'users.followMany',
+	'users.get',
 	'users.getFeed',
-	'users.getFollowers',
+	'users.getFollowing',
 	'users.getPicture',
-	'users.getPictures',
-	'users.getUser',
-	'users.getUserFollowing',
 	'users.getWatchHistory',
-	'users.searchUsers',
-	'users.unfollowUser',
+	'users.listFollowers',
+	'users.listPictures',
+	'users.search',
+	'users.unfollow',
+	'users.update',
+	'users.updatePicture',
+	'videos.addCredit',
 	'videos.addOrRemoveMultipleAlbums',
-	'videos.addVideoCredit',
-	'videos.addVideoPrivacyDomain',
-	'videos.addVideoPrivacyUser',
-	'videos.addVideoPrivacyUsers',
-	'videos.addVideoTag',
-	'videos.addVideoTags',
+	'videos.addPrivacyDomain',
+	'videos.addPrivacyUser',
+	'videos.addPrivacyUsers',
+	'videos.addTag',
+	'videos.addTags',
 	'videos.askAiQuestion',
 	'videos.availableUsers',
-	'videos.checkIfUserOwnsVideo',
-	'videos.checkVideoForTag',
+	'videos.checkForTag',
+	'videos.checkIfUserOwns',
 	'videos.clipTrim',
-	'videos.copyVideo',
+	'videos.copy',
 	'videos.createAnimatedThumbset',
 	'videos.createAudioTrack',
 	'videos.createChapter',
@@ -253,91 +253,91 @@ export const VIMEO_OPERATION_IDS = [
 	'videos.createComment',
 	'videos.createCommentReply',
 	'videos.createTextTrack',
+	'videos.createThumbnail',
 	'videos.createUnsavedChapterThumbnailOrUploadLink',
-	'videos.createVideoThumbnail',
-	'videos.createVideoVersion',
+	'videos.createVersion',
+	'videos.delete',
 	'videos.deleteAnimatedThumbset',
 	'videos.deleteAudioTrack',
 	'videos.deleteChapter',
 	'videos.deleteChapterThumbnail',
 	'videos.deleteComment',
-	'videos.deleteFragments',
+	'videos.deleteCredit',
+	'videos.deleteMany',
+	'videos.deleteManyFragments',
+	'videos.deletePrivacyDomain',
+	'videos.deletePrivacyUser',
+	'videos.deleteTag',
 	'videos.deleteTextTrack',
-	'videos.deleteVideo',
-	'videos.deleteVideoCredit',
-	'videos.deleteVideoPrivacyDomain',
-	'videos.deleteVideoPrivacyUser',
-	'videos.deleteVideoTag',
-	'videos.deleteVideoThumbnail',
-	'videos.deleteVideoVersion',
-	'videos.deleteVideos',
-	'videos.editAiTexttrack',
-	'videos.editAudioTrack',
-	'videos.editChapter',
-	'videos.editComment',
-	'videos.editTextTrack',
-	'videos.editVideo',
-	'videos.editVideoCredit',
-	'videos.editVideoThumbnail',
-	'videos.editVideoVersion',
-	'videos.getAiLanguages',
+	'videos.deleteThumbnail',
+	'videos.deleteVersion',
+	'videos.get',
 	'videos.getAiMetadata',
-	'videos.getAiQuestions',
 	'videos.getAiTranscribeStatus',
 	'videos.getAiTranslateDubbingStatus',
 	'videos.getAiTranslateSubtitlesStatus',
 	'videos.getAllAnimatedThumbset',
 	'videos.getAnimatedThumbset',
 	'videos.getAnimatedThumbsetStatus',
-	'videos.getAppearances',
 	'videos.getAudioTrack',
-	'videos.getAudioTracks',
-	'videos.getAudiotrackDownloads',
-	'videos.getCcLicenses',
 	'videos.getChapter',
 	'videos.getChapterThumbnail',
-	'videos.getChapterThumbnails',
-	'videos.getChapters',
 	'videos.getComment',
-	'videos.getCommentReplies',
-	'videos.getComments',
-	'videos.getContentRatings',
-	'videos.getFragments',
-	'videos.getLanguages',
-	'videos.getRelatedVideos',
-	'videos.getReportReasons',
+	'videos.getCredit',
+	'videos.getRelated',
 	'videos.getTextTrack',
-	'videos.getTextTracks',
+	'videos.getThumbnail',
 	'videos.getTranscript',
 	'videos.getTranscriptMetadata',
 	'videos.getUnsavedChapterThumbnail',
+	'videos.getVersion',
 	'videos.getVersionThumbnail',
-	'videos.getVideo',
-	'videos.getVideoAlbums',
-	'videos.getVideoCredit',
-	'videos.getVideoCredits',
-	'videos.getVideoPrivacyDomains',
-	'videos.getVideoPrivacyUsers',
-	'videos.getVideoReportingReasons',
-	'videos.getVideoTags',
-	'videos.getVideoThumbnail',
-	'videos.getVideoThumbnails',
-	'videos.getVideoVersion',
-	'videos.getVideoVersions',
-	'videos.getVideos',
-	'videos.getVideosWithTag',
+	'videos.getWithTag',
+	'videos.listAiLanguages',
+	'videos.listAiQuestions',
+	'videos.listAlbums',
+	'videos.listAppearances',
+	'videos.listAudioTracks',
+	'videos.listAudiotrackDownloads',
+	'videos.listCcLicenses',
+	'videos.listChapterThumbnails',
+	'videos.listChapters',
+	'videos.listCommentReplies',
+	'videos.listComments',
+	'videos.listContentRatings',
+	'videos.listCredits',
+	'videos.listForUser',
+	'videos.listFragments',
+	'videos.listLanguages',
+	'videos.listPrivacyDomains',
+	'videos.listPrivacyUsers',
+	'videos.listReportReasons',
+	'videos.listReportingReasons',
+	'videos.listTags',
+	'videos.listTextTracks',
+	'videos.listThumbnails',
+	'videos.listVersions',
 	'videos.putFragments',
-	'videos.searchVideos',
+	'videos.search',
 	'videos.setChapterThumbnailActive',
 	'videos.startAiTranscribe',
 	'videos.startAiTranslateDubbing',
 	'videos.startAiTranslateSubtitles',
-	'videos.updateVideoCustomMetadata',
-	'videos.uploadVideo',
+	'videos.update',
+	'videos.updateAiTexttrack',
+	'videos.updateAudioTrack',
+	'videos.updateChapter',
+	'videos.updateComment',
+	'videos.updateCredit',
+	'videos.updateCustomMetadata',
+	'videos.updateTextTrack',
+	'videos.updateThumbnail',
+	'videos.updateVersion',
+	'videos.upload',
 	'watchLaterQueue.addVideoToWatchLater',
-	'watchLaterQueue.checkWatchLaterQueue',
+	'watchLaterQueue.check',
 	'watchLaterQueue.deleteVideoFromWatchLater',
-	'watchLaterQueue.getWatchLaterQueue',
+	'watchLaterQueue.get',
 ] as const;
 
 export type VimeoOperationId = (typeof VIMEO_OPERATION_IDS)[number];
@@ -3974,7 +3974,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the webhook. */
 		webhook_id: number;
 	};
-	'apiApps.getWebhooks': {
+	'apiApps.listWebhooks': {
 		/** The ID of the app that the webhook is associated with. */
 		app_id: number;
 		/** The page number of the results to show. */
@@ -4015,19 +4015,31 @@ export type VimeoOperationInputs = {
 		/** The URL to which data is sent. */
 		webhook_url?: string;
 	};
-	'categories.checkCategoryForVideo': {
+	'categories.checkForVideo': {
 		/** The name of the category. */
 		category: string;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'categories.checkIfUserSubscribedToCategory': {
+	'categories.checkIfUserSubscribed': {
 		/** The name of the category. */
 		category: string;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'categories.getCategories': {
+	'categories.get': {
+		/** The name of the category. */
+		category: string;
+	};
+	'categories.getVideo': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'categories.list': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The page number of the results to show. */
@@ -4037,11 +4049,7 @@ export type VimeoOperationInputs = {
 		/** The way to sort the results. Option descriptions: * `last_video_featured_time` - Sort the results by most recently featured. * `name` - Sort the results by name. */
 		sort?: 'last_video_featured_time' | 'name';
 	};
-	'categories.getCategory': {
-		/** The name of the category. */
-		category: string;
-	};
-	'categories.getCategoryChannels': {
+	'categories.listChannels': {
 		/** The name of the category. */
 		category: string;
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
@@ -4054,7 +4062,7 @@ export type VimeoOperationInputs = {
 		query?: string;
 		sort?: 'alphabetical' | 'date' | 'followers' | 'videos';
 	};
-	'categories.getCategoryGroups': {
+	'categories.listGroups': {
 		/** The name of the category. */
 		category: string;
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
@@ -4067,7 +4075,7 @@ export type VimeoOperationInputs = {
 		query?: string;
 		sort?: 'alphabetical' | 'date' | 'members' | 'videos';
 	};
-	'categories.getCategorySubscriptions': {
+	'categories.listSubscriptions': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The page number of the results to show. */
@@ -4079,7 +4087,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'categories.getCategoryVideos': {
+	'categories.listVideos': {
 		/** The name of the category. */
 		category: string;
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
@@ -4104,72 +4112,64 @@ export type VimeoOperationInputs = {
 			| 'plays'
 			| 'relevant';
 	};
-	'categories.getVideoCategories': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'categories.subscribeToCategory': {
+	'categories.subscribe': {
 		/** The name of the category. */
 		category: string;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'categories.suggestVideoCategory': {
+	'categories.suggestVideo': {
 		/** The ID of the video. */
 		video_id: number;
 		/** An array of the names of the desired categories. */
 		category: Array<VimeoJsonValue>;
 	};
-	'categories.unsubscribeFromCategory': {
+	'categories.unsubscribe': {
 		/** The name of the category. */
 		category: string;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'channels.addChannelCategories': {
+	'channels.addCategories': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The array of category URIs to add. */
 		channels: Array<VimeoJsonValue>;
 	};
-	'channels.addChannelModerator': {
+	'channels.addModerator': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'channels.addChannelModerators': {
+	'channels.addModerators': {
 		/** The ID of the channel. */
 		channel_id: number;
 	};
-	'channels.addChannelTag': {
+	'channels.addTag': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The word to use as the tag. */
 		word: string;
 	};
-	'channels.addTagsToChannel': {
+	'channels.addTags': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The name of the tag to assign. */
 		name: string;
 	};
-	'channels.addVideoToChannel': {
+	'channels.addVideo': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'channels.addVideosToChannel': {
+	'channels.addVideos': {
 		/** The ID of the channel. */
 		channel_id: number;
 		video_uri: string;
 	};
-	'channels.categorizeChannel': {
+	'channels.categorize': {
 		/** The name of the category. */
 		category: string;
 		/** The ID of the channel. */
@@ -4181,13 +4181,13 @@ export type VimeoOperationInputs = {
 		/** The word to use as the tag. */
 		word: string;
 	};
-	'channels.checkIfUserSubscribedToChannel': {
+	'channels.checkIfUserSubscribed': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'channels.createChannel': {
+	'channels.create': {
 		/** The description of the channel. */
 		description?: string;
 		/** The link to access the channel. You can use a custom name in the URL in place of a numeric channel ID, as in `/channels/{url_custom}`. */
@@ -4196,66 +4196,80 @@ export type VimeoOperationInputs = {
 		name: string;
 		privacy: 'anybody' | 'moderators' | 'user';
 	};
-	'channels.deleteChannel': {
+	'channels.delete': {
 		/** The ID of the channel. */
 		channel_id: number;
 	};
-	'channels.deleteChannelCategory': {
+	'channels.deleteCategory': {
 		/** The name of the category. */
 		category: string;
 		/** The ID of the channel. */
 		channel_id: number;
 	};
-	'channels.deleteChannelPrivacyUser': {
+	'channels.deletePrivacyUser': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'channels.deleteTagFromChannel': {
+	'channels.deleteTag': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The word to use as the tag. */
 		word: string;
 	};
-	'channels.deleteVideoFromChannel': {
+	'channels.deleteVideo': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'channels.editChannel': {
-		/** The ID of the channel. */
-		channel_id: number;
-		/** The description of the channel. */
-		description?: string;
-		/** The link to access the channel. You can use a custom name in the URL in place of a numeric channel ID, as in `/channels/{url_custom}`. Submitting `""` for this field removes the link alias. */
-		link?: string;
-		/** The name of the channel. */
-		name?: string;
-		privacy?: 'anybody' | 'moderators' | 'users';
-	};
-	'channels.getAvailableVideoChannels': {
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'channels.getChannel': {
+	'channels.get': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The pixel dimensions of the image in `{width}x{height}` format. For more information, see our [Using Common Formats and Parameters](https://developer.vimeo.com/api/common-formats#using-the-sizes-parameter) guide. */
 		sizes?: string;
 	};
-	'channels.getChannelCategories': {
-		/** The ID of the channel. */
-		channel_id: number;
+	'channels.getAvailableVideo': {
+		/** The ID of the video. */
+		video_id: number;
 	};
-	'channels.getChannelModerator': {
+	'channels.getModerator': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'channels.getChannelModerators': {
+	'channels.getVideo': {
+		/** The ID of the channel. */
+		channel_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'channels.list': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The attribute by which to filter the results. Option descriptions: * `featured` - Return featured channels. */
+		filter?: 'featured';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?:
+			| 'alphabetical'
+			| 'date'
+			| 'default'
+			| 'followers'
+			| 'relevant'
+			| 'videos';
+	};
+	'channels.listCategories': {
+		/** The ID of the channel. */
+		channel_id: number;
+	};
+	'channels.listModerators': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
@@ -4269,7 +4283,7 @@ export type VimeoOperationInputs = {
 		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by date added. */
 		sort?: 'alphabetical' | 'date';
 	};
-	'channels.getChannelPrivacyUsers': {
+	'channels.listPrivacyUsers': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
@@ -4279,7 +4293,7 @@ export type VimeoOperationInputs = {
 		/** The number of items to show on each page of results, up to a maximum of 100. */
 		per_page?: number;
 	};
-	'channels.getChannelSubscribers': {
+	'channels.listSubscribers': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
@@ -4295,7 +4309,7 @@ export type VimeoOperationInputs = {
 		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by follow date. */
 		sort?: 'alphabetical' | 'date';
 	};
-	'channels.getChannelSubscriptions': {
+	'channels.listSubscriptions': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The attribute by which to filter the results. Option descriptions: * `moderated` - Return moderated channels. */
@@ -4310,17 +4324,11 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'channels.getChannelTags': {
+	'channels.listTags': {
 		/** The ID of the channel. */
 		channel_id: number;
 	};
-	'channels.getChannelVideo': {
-		/** The ID of the channel. */
-		channel_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'channels.getChannelVideos': {
+	'channels.listVideos': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The page that contains the video URI. */
@@ -4351,84 +4359,72 @@ export type VimeoOperationInputs = {
 			| 'modified_time'
 			| 'plays';
 	};
-	'channels.getChannels': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The attribute by which to filter the results. Option descriptions: * `featured` - Return featured channels. */
-		filter?: 'featured';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?:
-			| 'alphabetical'
-			| 'date'
-			| 'default'
-			| 'followers'
-			| 'relevant'
-			| 'videos';
-	};
-	'channels.removeChannelModerator': {
+	'channels.removeModerator': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'channels.removeChannelModerators': {
+	'channels.removeModerators': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The URI of a user to remove as a moderator. */
 		user_uri: string;
 	};
-	'channels.removeVideosFromChannel': {
+	'channels.removeVideos': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The URI of a video to remove. */
 		video_uri: string;
 	};
-	'channels.replaceChannelModerators': {
+	'channels.replaceModerators': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The URI of the user to add as a moderator. */
 		user_uri: string;
 	};
-	'channels.setChannelPrivacyUser': {
+	'channels.setPrivacyUser': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'channels.setChannelPrivacyUsers': {
+	'channels.setPrivacyUsers': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The array of either the user URIs or the user IDs to permit to access the private channel. */
 		users: Array<VimeoJsonValue>;
 	};
-	'channels.subscribeToChannel': {
+	'channels.subscribe': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'channels.unsubscribeFromChannel': {
+	'channels.unsubscribe': {
 		/** The ID of the channel. */
 		channel_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'embedPresets.addVideoEmbedPreset': {
+	'channels.update': {
+		/** The ID of the channel. */
+		channel_id: number;
+		/** The description of the channel. */
+		description?: string;
+		/** The link to access the channel. You can use a custom name in the URL in place of a numeric channel ID, as in `/channels/{url_custom}`. Submitting `""` for this field removes the link alias. */
+		link?: string;
+		/** The name of the channel. */
+		name?: string;
+		privacy?: 'anybody' | 'moderators' | 'users';
+	};
+	'embedPresets.addVideo': {
 		/** The ID of the embed preset. */
 		preset_id: number;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'embedPresets.createCustomLogo': {
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'embedPresets.createEmbedPresets': {
+	'embedPresets.create': {
 		/** The ID of the user. */
 		user_id: number;
 		/** Whether to apply the preset to all of the user's videos. */
@@ -4530,9 +4526,19 @@ export type VimeoOperationInputs = {
 			};
 		};
 	};
+	'embedPresets.createCustomLogo': {
+		/** The ID of the user. */
+		user_id: number;
+	};
 	'embedPresets.createVideoCustomLogo': {
 		/** The ID of the video. */
 		video_id: number;
+	};
+	'embedPresets.delete': {
+		/** The ID of the embed preset. */
+		preset_id: number;
+		/** The ID of the user. */
+		user_id: number;
 	};
 	'embedPresets.deleteCustomLogo': {
 		/** The ID of the custom logo. */
@@ -4540,13 +4546,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'embedPresets.deleteEmbedPreset': {
-		/** The ID of the embed preset. */
-		preset_id: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'embedPresets.deleteFolderEmbedPreset': {
+	'embedPresets.deleteFolder': {
 		/** The ID of the embed preset. */
 		preset_id: number;
 		/** The ID of the folder. */
@@ -4554,13 +4554,65 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'embedPresets.deleteVideoEmbedPreset': {
+	'embedPresets.deleteVideo': {
 		/** The ID of the embed preset. */
 		preset_id: number;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'embedPresets.editEmbedPreset': {
+	'embedPresets.get': {
+		/** The ID of the preset. */
+		preset_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'embedPresets.getCustomLogo': {
+		/** The ID of the custom logo. */
+		logo_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'embedPresets.getVideo': {
+		/** The ID of the embed preset. */
+		preset_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'embedPresets.getVideoCustomLogo': {
+		/** The ID of the timeline event thumbnail. */
+		thumbnail_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'embedPresets.list': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'embedPresets.listCustomLogos': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The pixel dimensions of the image in `{width}x{height}` format. For more information, see our [Using Common Formats and Parameters](https://developer.vimeo.com/api/common-formats#using-the-sizes-parameter) guide. */
+		sizes?: string;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'embedPresets.listVideos': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the embed preset. */
+		preset_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'embedPresets.update': {
 		/** The ID of the preset. */
 		preset_id: number;
 		/** The ID of the user. */
@@ -4666,65 +4718,13 @@ export type VimeoOperationInputs = {
 			};
 		};
 	};
-	'embedPresets.getCustomLogo': {
-		/** The ID of the custom logo. */
-		logo_id: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'embedPresets.getCustomLogos': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The pixel dimensions of the image in `{width}x{height}` format. For more information, see our [Using Common Formats and Parameters](https://developer.vimeo.com/api/common-formats#using-the-sizes-parameter) guide. */
-		sizes?: string;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'embedPresets.getEmbedPreset': {
-		/** The ID of the preset. */
-		preset_id: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'embedPresets.getEmbedPresetVideos': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the embed preset. */
-		preset_id: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'embedPresets.getEmbedPresets': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'embedPresets.getVideoCustomLogo': {
-		/** The ID of the timeline event thumbnail. */
-		thumbnail_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'embedPresets.getVideoEmbedPreset': {
-		/** The ID of the embed preset. */
-		preset_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'files.getPublicFile': {
+	'files.getPublic': {
 		/** The public ID of the file. */
 		file_id: string;
 		/** The password required to view the file when its privacy is `password`. The value stored in the visitor's unlock cookie may be sent in place of the plaintext password. */
 		password?: string;
 	};
-	'files.getPublicFilePages': {
+	'files.listPublicFilePages': {
 		/** The public ID of the file. */
 		file_id: string;
 		/** The number of pages to return, from 1 to 50. Defaults to 10. */
@@ -4734,7 +4734,7 @@ export type VimeoOperationInputs = {
 		/** The password required to view the file when its privacy is `password`. The value stored in the visitor's unlock cookie may be sent in place of the plaintext password. */
 		password?: string;
 	};
-	'folders.addVideoToProject': {
+	'folders.addVideo': {
 		/** The ID of the folder. */
 		project_id: number;
 		/** The ID of the user. */
@@ -4742,7 +4742,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'folders.addVideosToProject': {
+	'folders.addVideos': {
 		/** The ID of the folder. */
 		project_id: number;
 		/** The ID of the user. */
@@ -4750,7 +4750,7 @@ export type VimeoOperationInputs = {
 		/** A comma-separated list of video URIs to add. */
 		uris: string;
 	};
-	'folders.createProject': {
+	'folders.create': {
 		/** The ID of the user. */
 		user_id: number;
 		/** The name of the folder. */
@@ -4758,7 +4758,7 @@ export type VimeoOperationInputs = {
 		/** The URI of the parent folder. */
 		parent_folder_uri?: string;
 	};
-	'folders.deleteProject': {
+	'folders.delete': {
 		/** The ID of the folder. */
 		project_id: number;
 		/** The ID of the user. */
@@ -4768,63 +4768,68 @@ export type VimeoOperationInputs = {
 		/** Whether to delete all the videos in the folder along with the folder itself. */
 		should_delete_clips?: boolean;
 	};
-	'folders.editProject': {
+	'folders.get': {
 		/** The ID of the folder. */
 		project_id: number;
 		/** The ID of the user. */
 		user_id: number;
-		/** The name of the folder. */
-		name?: string;
 	};
-	'folders.getFolderItems': {
-		clip_privacy_filters?: string;
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		filter?: 'file' | 'folder' | 'live_event' | 'video';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the folder. */
-		project_id: number;
-		sort?:
-			| 'alphabetical'
-			| 'date'
-			| 'default'
-			| 'duration'
-			| 'last_user_action_event_date';
-	};
-	'folders.getFolderItemsForUsersByUserIdProjectsByProjectIdItems': {
-		clip_privacy_filters?: string;
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		filter?: 'file' | 'folder' | 'live_event' | 'video';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the folder. */
-		project_id: number;
-		sort?:
-			| 'alphabetical'
-			| 'date'
-			| 'default'
-			| 'duration'
-			| 'last_user_action_event_date';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'folders.getPrivateToMeFolder': {
+	'folders.getPrivateToMe': {
 		/** The ID of the owner. */
 		owner_id: number;
 	};
-	'folders.getProject': {
-		/** The ID of the folder. */
-		project_id: number;
+	'folders.list': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?: 'date' | 'default' | 'modified_time' | 'name' | 'pinned_on';
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'folders.getProjectVideos': {
+	'folders.listItems': {
+		clip_privacy_filters?: string;
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		filter?: 'file' | 'folder' | 'live_event' | 'video';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the folder. */
+		project_id: number;
+		sort?:
+			| 'alphabetical'
+			| 'date'
+			| 'default'
+			| 'duration'
+			| 'last_user_action_event_date';
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'folders.listOwnItems': {
+		clip_privacy_filters?: string;
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		filter?: 'file' | 'folder' | 'live_event' | 'video';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the folder. */
+		project_id: number;
+		sort?:
+			| 'alphabetical'
+			| 'date'
+			| 'default'
+			| 'duration'
+			| 'last_user_action_event_date';
+	};
+	'folders.listVideos': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** A comma-separated list of tags to filter on. All results must include at least one of these tags. The use of this parameter triggers a search. */
@@ -4854,20 +4859,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'folders.getProjects': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?: 'date' | 'default' | 'modified_time' | 'name' | 'pinned_on';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'folders.removeVideoFromProject': {
+	'folders.removeVideo': {
 		/** The ID of the folder. */
 		project_id: number;
 		/** The ID of the user. */
@@ -4875,7 +4867,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'folders.removeVideosFromProject': {
+	'folders.removeVideos': {
 		/** The ID of the folder. */
 		project_id: number;
 		/** The ID of the user. */
@@ -4887,43 +4879,97 @@ export type VimeoOperationInputs = {
 		/** A comma-separated list of the video URIs to remove. */
 		uris: string;
 	};
-	'groups.addVideoToGroup': {
+	'folders.update': {
+		/** The ID of the folder. */
+		project_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** The name of the folder. */
+		name?: string;
+	};
+	'groups.addVideo': {
 		/** The ID of the group. */
 		group_id: number;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'groups.checkIfUserJoinedGroup': {
+	'groups.checkIfUserJoined': {
 		/** The ID of the group. */
 		group_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'groups.createGroup': {
+	'groups.create': {
 		/** The description of the group. */
 		description?: string;
 		/** The name of the group. */
 		name: string;
 	};
-	'groups.deleteGroup': {
+	'groups.delete': {
 		/** The ID of the group. */
 		group_id: number;
 	};
-	'groups.deleteVideoFromGroup': {
+	'groups.deleteVideo': {
 		/** The ID of the group. */
 		group_id: number;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'groups.getAvailableVideoGroups': {
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'groups.getGroup': {
+	'groups.get': {
 		/** The ID of the group. */
 		group_id: number;
 	};
-	'groups.getGroupMembers': {
+	'groups.getAvailableVideo': {
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'groups.getUser': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The attribute by which to filter the results. Option descriptions: * `moderated` - Return moderated groups. */
+		filter?: 'moderated';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?: 'alphabetical' | 'date' | 'members' | 'videos';
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'groups.getVideo': {
+		/** The ID of the group. */
+		group_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'groups.join': {
+		/** The ID of the group. */
+		group_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'groups.leave': {
+		/** The ID of the group. */
+		group_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'groups.list': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The attribute by which to filter the results. Option descriptions: * `featured` - Return featured groups. */
+		filter?: 'featured';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?: 'alphabetical' | 'date' | 'followers' | 'relevant' | 'videos';
+	};
+	'groups.listMembers': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The attribute by which to filter the results. Option descriptions: * `moderators` - Return group moderators. */
@@ -4939,13 +4985,7 @@ export type VimeoOperationInputs = {
 		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by creation date. */
 		sort?: 'alphabetical' | 'date';
 	};
-	'groups.getGroupVideo': {
-		/** The ID of the group. */
-		group_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'groups.getGroupVideos': {
+	'groups.listVideos': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The attribute by which to filter the results. Option descriptions: * `embeddable` - Return embeddable videos. */
@@ -4967,46 +5007,6 @@ export type VimeoOperationInputs = {
 			| 'duration'
 			| 'likes'
 			| 'plays';
-	};
-	'groups.getGroups': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The attribute by which to filter the results. Option descriptions: * `featured` - Return featured groups. */
-		filter?: 'featured';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?: 'alphabetical' | 'date' | 'followers' | 'relevant' | 'videos';
-	};
-	'groups.getUserGroups': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The attribute by which to filter the results. Option descriptions: * `moderated` - Return moderated groups. */
-		filter?: 'moderated';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?: 'alphabetical' | 'date' | 'members' | 'videos';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'groups.joinGroup': {
-		/** The ID of the group. */
-		group_id: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'groups.leaveGroup': {
-		/** The ID of the group. */
-		group_id: number;
-		/** The ID of the user. */
-		user_id: number;
 	};
 	'likes.checkIfUserLikedVideo': {
 		/** The ID of the user. */
@@ -5014,28 +5014,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'likes.getLikes': {
-		/** The attribute by which to filter the results. Option descriptions: * `embeddable` - Return embeddable videos. */
-		filter?: 'embeddable';
-		/** Whether to filter the results by embeddable videos (`true`) or non-embeddable videos (`false`). This parameter is required only when **filter** is `embeddable`. */
-		filter_embeddable?: boolean;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?:
-			| 'alphabetical'
-			| 'comments'
-			| 'date'
-			| 'duration'
-			| 'likes'
-			| 'plays';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'likes.getVideoLikes': {
+	'likes.getVideo': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The page number of the results to show. */
@@ -5047,7 +5026,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'likes.getVodLikes': {
+	'likes.getVod': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The attribute by which to filter the results. Option descriptions: * `extra` - Consider extra content only. * `main` - Consider main content only. * `trailer` - Consider trailer content only. */
@@ -5067,13 +5046,50 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
+	'likes.list': {
+		/** The attribute by which to filter the results. Option descriptions: * `embeddable` - Return embeddable videos. */
+		filter?: 'embeddable';
+		/** Whether to filter the results by embeddable videos (`true`) or non-embeddable videos (`false`). This parameter is required only when **filter** is `embeddable`. */
+		filter_embeddable?: boolean;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?:
+			| 'alphabetical'
+			| 'comments'
+			| 'date'
+			| 'duration'
+			| 'likes'
+			| 'plays';
+		/** The ID of the user. */
+		user_id: number;
+	};
 	'likes.unlikeVideo': {
 		/** The ID of the user. */
 		user_id: number;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'onDemand.addVideoToVod': {
+	'onDemand.addGenre': {
+		/** The ID of the genre. */
+		genre_id: string;
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.addPoster': {
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.addRegion': {
+		/** The country code of the region to add. */
+		country: string;
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.addVideo': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 		/** The ID of the video. */
@@ -5141,23 +5157,7 @@ export type VimeoOperationInputs = {
 			};
 		};
 	};
-	'onDemand.addVodGenre': {
-		/** The ID of the genre. */
-		genre_id: string;
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-	};
-	'onDemand.addVodPoster': {
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-	};
-	'onDemand.addVodRegion': {
-		/** The country code of the region to add. */
-		country: string;
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-	};
-	'onDemand.createVod': {
+	'onDemand.create': {
 		/** The ID of the user. */
 		user_id: number;
 		accepted_currencies?:
@@ -5301,11 +5301,11 @@ export type VimeoOperationInputs = {
 			};
 		};
 	};
-	'onDemand.createVodBackground': {
+	'onDemand.createBackground': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 	};
-	'onDemand.createVodPromotion': {
+	'onDemand.createPromotion': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 		access_type?: 'default' | 'vip';
@@ -5341,107 +5341,105 @@ export type VimeoOperationInputs = {
 		total: number;
 		type: 'batch' | 'single';
 	};
-	'onDemand.deleteVideoFromVod': {
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'onDemand.deleteVodBackground': {
+	'onDemand.deleteBackground': {
 		/** The ID of the background image. */
 		background_id: number;
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 	};
-	'onDemand.deleteVodDraft': {
+	'onDemand.deleteDraft': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 	};
-	'onDemand.deleteVodGenre': {
+	'onDemand.deleteGenre': {
 		/** The ID of the genre. */
 		genre_id: string;
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 	};
-	'onDemand.deleteVodPromotion': {
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-		/** The ID of the promotion. */
-		promotion_id: number;
-	};
-	'onDemand.deleteVodRegion': {
-		/** The country code of the region to remove. */
-		country: string;
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-	};
-	'onDemand.deleteVodRegions': {
+	'onDemand.deleteManyRegions': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 		/** An array of country codes for the regions to remove. */
 		countries?: Array<VimeoJsonValue>;
 	};
-	'onDemand.editVod': {
+	'onDemand.deletePromotion': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
-		/** The custom string to use in the Vimeo URL of the On Demand page. */
-		link?: string;
-		/** Whether to publish the On Demand page automatically after all videos have finished transcoding. */
-		publish_when_ready?: boolean;
-		preorder?: {
-			/** Whether to enable preorders on the On Demand page. */
-			active?: boolean;
-			/** The time in ISO 8601 format when the On Demand page will be published. This parameter is required when **preorder.active** is `true`. */
-			publish_time?: string;
-		};
-		publish?: {
-			/** Whether to publish the On Demand page. */
-			active?: boolean;
-		};
+		/** The ID of the promotion. */
+		promotion_id: number;
 	};
-	'onDemand.editVodBackground': {
+	'onDemand.deleteRegion': {
+		/** The country code of the region to remove. */
+		country: string;
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.deleteVideo': {
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'onDemand.get': {
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.getBackground': {
 		/** The ID of the background image. */
 		background_id: number;
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
-		/** Whether this background image is the one that appears on the On Demand page. */
-		active?: boolean;
 	};
-	'onDemand.editVodPoster': {
+	'onDemand.getGenre': {
+		/** The ID of the genre. */
+		genre_id: string;
+	};
+	'onDemand.getGenreByOndemandId': {
+		/** The ID of the genre. */
+		genre_id: string;
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.getGenresByOndemandId': {
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.getPageByGenre': {
+		/** The ID of the genre. */
+		genre_id: string;
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.getPageRegion': {
+		/** The country code of the region to return. */
+		country: string;
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.getPoster': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 		/** The ID of the poster. */
 		poster_id: number;
-		/** Whether this poster is the one that appears on the On Demand page. */
-		active?: boolean;
 	};
-	'onDemand.getGenreVod': {
-		/** The ID of the genre. */
-		genre_id: string;
+	'onDemand.getPromotion': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
-	};
-	'onDemand.getGenreVods': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The attribute by which to filter the results. Option descriptions: * `country` - Sort the results by country. * `my_region` - Sort the results by user's region. */
-		filter?: 'country' | 'my_region';
-		/** The ID of the genre. */
-		genre_id: string;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?: 'alphabetical' | 'date' | 'name' | 'publish.time' | 'videos';
+		/** The ID of the promotion. */
+		promotion_id: number;
 	};
 	'onDemand.getRegion': {
 		/** The country code of the region to return. */
 		country: string;
 	};
-	'onDemand.getRegions': Record<string, never>;
-	'onDemand.getUserVods': {
+	'onDemand.getSeason': {
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+		/** The ID of the season. */
+		season_id: number;
+	};
+	'onDemand.getUser': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The type of the page to return. Option descriptions: * `film` - The page type is a film. * `series` - The page type is a series. */
@@ -5461,17 +5459,13 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'onDemand.getVod': {
+	'onDemand.getVideo': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
+		/** The ID of the video. */
+		video_id: number;
 	};
-	'onDemand.getVodBackground': {
-		/** The ID of the background image. */
-		background_id: number;
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-	};
-	'onDemand.getVodBackgrounds': {
+	'onDemand.listBackgrounds': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 		/** The page number of the results to show. */
@@ -5479,28 +5473,27 @@ export type VimeoOperationInputs = {
 		/** The number of items to show on each page of results, up to a maximum of 100. */
 		per_page?: number;
 	};
-	'onDemand.getVodGenre': {
+	'onDemand.listGenres': Record<string, never>;
+	'onDemand.listPageRegions': {
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+	};
+	'onDemand.listPagesByGenre': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The attribute by which to filter the results. Option descriptions: * `country` - Sort the results by country. * `my_region` - Sort the results by user's region. */
+		filter?: 'country' | 'my_region';
 		/** The ID of the genre. */
 		genre_id: string;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?: 'alphabetical' | 'date' | 'name' | 'publish.time' | 'videos';
 	};
-	'onDemand.getVodGenreByOndemandId': {
-		/** The ID of the genre. */
-		genre_id: string;
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-	};
-	'onDemand.getVodGenres': Record<string, never>;
-	'onDemand.getVodGenresByOndemandId': {
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-	};
-	'onDemand.getVodPoster': {
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-		/** The ID of the poster. */
-		poster_id: number;
-	};
-	'onDemand.getVodPosters': {
+	'onDemand.listPosters': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 		/** The page number of the results to show. */
@@ -5508,13 +5501,7 @@ export type VimeoOperationInputs = {
 		/** The number of items to show on each page of results, up to a maximum of 100. */
 		per_page?: number;
 	};
-	'onDemand.getVodPromotion': {
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-		/** The ID of the promotion. */
-		promotion_id: number;
-	};
-	'onDemand.getVodPromotionCodes': {
+	'onDemand.listPromotionCodes': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 		/** The page number of the results to show. */
@@ -5524,7 +5511,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the promotion. */
 		promotion_id: number;
 	};
-	'onDemand.getVodPromotions': {
+	'onDemand.listPromotions': {
 		filter: 'batch' | 'default' | 'single' | 'vip';
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
@@ -5533,7 +5520,7 @@ export type VimeoOperationInputs = {
 		/** The number of items to show on each page of results, up to a maximum of 100. */
 		per_page?: number;
 	};
-	'onDemand.getVodPurchases': {
+	'onDemand.listPurchases': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		filter?:
@@ -5562,23 +5549,8 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'onDemand.getVodRegion': {
-		/** The country code of the region to return. */
-		country: string;
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-	};
-	'onDemand.getVodRegions': {
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-	};
-	'onDemand.getVodSeason': {
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-		/** The ID of the season. */
-		season_id: number;
-	};
-	'onDemand.getVodSeasonVideos': {
+	'onDemand.listRegions': Record<string, never>;
+	'onDemand.listSeasonVideos': {
 		/** The attribute by which to filter the results. Option descriptions: * `viewable` - Filter by viewable videos. */
 		filter?: 'viewable';
 		/** The ID of the On Demand page. */
@@ -5597,7 +5569,7 @@ export type VimeoOperationInputs = {
 			| 'purchase_time'
 			| 'release_date';
 	};
-	'onDemand.getVodSeasons': {
+	'onDemand.listSeasons': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The attribute by which to filter the results. Option descriptions: * `viewable` - Filter by viewable seasons. */
@@ -5611,13 +5583,7 @@ export type VimeoOperationInputs = {
 		/** The way to sort the results. Option descriptions: * `date` - Sort the results by date. * `manual` - Sort the results manually. */
 		sort?: 'date' | 'manual';
 	};
-	'onDemand.getVodVideo': {
-		/** The ID of the On Demand page. */
-		ondemand_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'onDemand.getVodVideos': {
+	'onDemand.listVideos': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		filter?:
@@ -5647,13 +5613,47 @@ export type VimeoOperationInputs = {
 			| 'purchase_time'
 			| 'release_date';
 	};
-	'onDemand.setVodRegions': {
+	'onDemand.setRegions': {
 		/** The ID of the On Demand page. */
 		ondemand_id: number;
 		/** An array of country codes for the regions to add. */
 		countries: Array<VimeoJsonValue>;
 	};
-	'personProfiles.activatePersonProfilePicture': {
+	'onDemand.update': {
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+		/** The custom string to use in the Vimeo URL of the On Demand page. */
+		link?: string;
+		/** Whether to publish the On Demand page automatically after all videos have finished transcoding. */
+		publish_when_ready?: boolean;
+		preorder?: {
+			/** Whether to enable preorders on the On Demand page. */
+			active?: boolean;
+			/** The time in ISO 8601 format when the On Demand page will be published. This parameter is required when **preorder.active** is `true`. */
+			publish_time?: string;
+		};
+		publish?: {
+			/** Whether to publish the On Demand page. */
+			active?: boolean;
+		};
+	};
+	'onDemand.updateBackground': {
+		/** The ID of the background image. */
+		background_id: number;
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+		/** Whether this background image is the one that appears on the On Demand page. */
+		active?: boolean;
+	};
+	'onDemand.updatePoster': {
+		/** The ID of the On Demand page. */
+		ondemand_id: number;
+		/** The ID of the poster. */
+		poster_id: number;
+		/** Whether this poster is the one that appears on the On Demand page. */
+		active?: boolean;
+	};
+	'personProfiles.activatePicture': {
 		/** The ID of the person profile. */
 		person_profile_id: number;
 		/** The UID of the picture. */
@@ -5661,7 +5661,7 @@ export type VimeoOperationInputs = {
 		/** Whether this upload becomes the active thumbnail. */
 		active?: boolean;
 	};
-	'personProfiles.createPersonProfile': {
+	'personProfiles.create': {
 		/** The crop rectangle for the avatar, in original-image pixels. */
 		avatar_crop?: {
 			/** The height of the crop rectangle. */
@@ -5680,15 +5680,39 @@ export type VimeoOperationInputs = {
 		/** The role or title of the person. Limited to 255 characters. */
 		role?: string | null;
 	};
-	'personProfiles.createPersonProfilePicture': {
+	'personProfiles.createPicture': {
 		/** The ID of the person profile. */
 		person_profile_id: number;
 	};
-	'personProfiles.deletePersonProfile': {
+	'personProfiles.delete': {
 		/** The ID of the person profile. */
 		person_profile_id: number;
 	};
-	'personProfiles.editPersonProfile': {
+	'personProfiles.get': {
+		/** The ID of the person profile. */
+		person_profile_id: number;
+	};
+	'personProfiles.list': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+	};
+	'personProfiles.listPictures': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the person profile. */
+		person_profile_id: number;
+	};
+	'personProfiles.translateLocalizations': {
+		/** The ID of the person profile. */
+		person_profile_id: number;
+		/** The live event the request comes from. It is translated first, so the cap on events per request never leaves it out. */
+		live_event_id?: number;
+	};
+	'personProfiles.update': {
 		/** The ID of the person profile. */
 		person_profile_id: number;
 		/** The crop rectangle for the avatar, in original-image pixels. Send `null` to clear it. */
@@ -5709,61 +5733,51 @@ export type VimeoOperationInputs = {
 		/** The role or title of the person. Limited to 255 characters. */
 		role?: string | null;
 	};
-	'personProfiles.getPersonProfile': {
-		/** The ID of the person profile. */
-		person_profile_id: number;
+	'portfolios.addVideo': {
+		/** The ID of the portfolio. */
+		portfolio_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** The ID of the video. */
+		video_id: number;
 	};
-	'personProfiles.getPersonProfilePictures': {
+	'portfolios.deleteVideo': {
+		/** The ID of the portfolio. */
+		portfolio_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'portfolios.get': {
+		/** The ID of the portfolio. */
+		portfolio_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'portfolios.getVideo': {
+		/** The ID of the portfolio. */
+		portfolio_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'portfolios.list': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
 		/** The page number of the results to show. */
 		page?: number;
 		/** The number of items to show on each page of results, up to a maximum of 100. */
 		per_page?: number;
-		/** The ID of the person profile. */
-		person_profile_id: number;
-	};
-	'personProfiles.getPersonProfiles': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-	};
-	'personProfiles.translatePersonProfileLocalizations': {
-		/** The ID of the person profile. */
-		person_profile_id: number;
-		/** The live event the request comes from. It is translated first, so the cap on events per request never leaves it out. */
-		live_event_id?: number;
-	};
-	'portfolios.addVideoToPortfolio': {
-		/** The ID of the portfolio. */
-		portfolio_id: number;
-		/** The ID of the user. */
-		user_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'portfolios.deleteVideoFromPortfolio': {
-		/** The ID of the portfolio. */
-		portfolio_id: number;
-		/** The ID of the user. */
-		user_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'portfolios.getPortfolio': {
-		/** The ID of the portfolio. */
-		portfolio_id: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by creation date. */
+		sort?: 'alphabetical' | 'date';
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'portfolios.getPortfolioVideo': {
-		/** The ID of the portfolio. */
-		portfolio_id: number;
-		/** The ID of the user. */
-		user_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'portfolios.getPortfolioVideos': {
+	'portfolios.listVideos': {
 		/** The page that contains the video URI. */
 		containing_uri?: string;
 		/** The attribute by which to filter the results. Option descriptions: * `embeddable` - Return embeddable videos. */
@@ -5787,21 +5801,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'portfolios.getPortfolios': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by creation date. */
-		sort?: 'alphabetical' | 'date';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'search.federatedSearchUserItems': {
+	'search.federatedUserItems': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The attribute by which to filter the results. Option descriptions: * `video` - Return videos. */
@@ -5829,7 +5829,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'showcases.addFolderToShowcases': {
+	'showcases.addFolder': {
 		/** A comma-separated list of showcase URIs. */
 		album_uris: string;
 		/** The ID of the folder containing videos and events to add. */
@@ -5837,7 +5837,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'showcases.addVideoToShowcase': {
+	'showcases.addVideo': {
 		/** The ID of the showcase. */
 		album_id: number;
 		/** The ID of the user. */
@@ -5845,7 +5845,15 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'showcases.copyShowcase': {
+	'showcases.addVideosAndEvents': {
+		/** A comma-separated list of video or event URIs. */
+		album_item_uris: string;
+		/** A comma-separated list of showcase URIs. */
+		album_uris: string;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'showcases.copy': {
 		/** The ID of the showcase. */
 		album_id: number;
 		/** The ID of the user. */
@@ -5853,7 +5861,7 @@ export type VimeoOperationInputs = {
 		/** The copied showcase name, up to 255 characters. By default, this becomes the source showcase name prefixed with Copy of. */
 		name?: string;
 	};
-	'showcases.createShowcase': {
+	'showcases.create': {
 		/** The ID of the user. */
 		user_id: number;
 		/** The hexadecimal color code for the color of the player buttons and showcase controls. */
@@ -5897,25 +5905,25 @@ export type VimeoOperationInputs = {
 		/** The color theme of the showcase. Option descriptions: * `dark` - The showcase uses the dark theme. * `standard` - The showcase uses the standard theme. */
 		theme?: 'dark' | 'standard';
 	};
-	'showcases.createShowcaseCustomThumb': {
+	'showcases.createCustomThumb': {
 		/** The ID of the showcase. */
 		album_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'showcases.createShowcaseLogo': {
+	'showcases.createLogo': {
 		/** The ID of the showcase. */
 		album_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'showcases.deleteShowcase': {
+	'showcases.delete': {
 		/** The ID of the showcase. */
 		album_id: number;
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'showcases.deleteShowcaseCustomThumbnail': {
+	'showcases.deleteCustomThumbnail': {
 		/** The ID of the showcase. */
 		album_id: number;
 		/** The ID of the custom thumbnail. */
@@ -5923,7 +5931,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'showcases.deleteShowcaseLogo': {
+	'showcases.deleteLogo': {
 		/** The ID of the showcase. */
 		album_id: number;
 		/** The ID of the custom logo. */
@@ -5931,7 +5939,196 @@ export type VimeoOperationInputs = {
 		/** The ID of the user. */
 		user_id: number;
 	};
-	'showcases.editShowcase': {
+	'showcases.get': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'showcases.getAvailableVideo': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?: 'alphabetical' | 'date' | 'duration' | 'videos';
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'showcases.getCustomThumbnail': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The ID of the custom thumbnail. */
+		thumbnail_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'showcases.getLogo': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The ID of the custom logo. */
+		logo_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'showcases.getVideo': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The password of the showcase. */
+		password?: string;
+		/** The ID of the user. */
+		user_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'showcases.list': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		filter_privacy?: string;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?: 'alphabetical' | 'date' | 'duration' | 'last_modified' | 'videos';
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'showcases.listAvailableShowcaseVideos': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?:
+			| 'alphabetical'
+			| 'comments'
+			| 'date'
+			| 'default'
+			| 'duration'
+			| 'last_user_action_event_date'
+			| 'likes'
+			| 'modified_time'
+			| 'plays';
+	};
+	'showcases.listCustomThumbs': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'showcases.listLogos': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'showcases.listVideos': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The page containing the video URI. */
+		containing_uri?: string;
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The attribute by which to filter the results. Option descriptions: * `embeddable` - Filter the results by the **embeddable** attribute. * `playable` - Filter the results by the **playable** attribute. */
+		filter?: 'embeddable' | 'playable';
+		/** Whether to filter the results by embeddable videos (`true`) or non-embeddable videos (`false`). This parameter is required only when **filter** is `embeddable`. */
+		filter_embeddable?: boolean;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The password of the showcase. */
+		password?: string;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?:
+			| 'alphabetical'
+			| 'comments'
+			| 'date'
+			| 'default'
+			| 'duration'
+			| 'likes'
+			| 'manual'
+			| 'modified_time'
+			| 'plays';
+		/** The ID of the user. */
+		user_id: number;
+		/** Whether to include private videos in the search. Please note that a separate search service provides this functionality. The service performs a partial text search on the video's name. */
+		weak_search?: boolean;
+	};
+	'showcases.removeVideo': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'showcases.replaceCustomThumb': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The ID of the custom thumbnail. */
+		thumbnail_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** Whether to make this image the active custom showcase thumbnail. */
+		active?: boolean;
+	};
+	'showcases.replaceLogo': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The ID of the custom logo. */
+		logo_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** Whether to make this image the active showcase logo. */
+		active?: boolean;
+	};
+	'showcases.replaceVideos': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** A comma-separated list of video URIs corresponding to the videos to add. */
+		videos: string;
+	};
+	'showcases.setVideoAsShowcaseFeatured': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'showcases.setVideoAsShowcaseThumbnail': {
+		/** The ID of the showcase. */
+		album_id: number;
+		/** The ID of the user. */
+		user_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** The time in seconds of the video frame to use as the thumbnail image. */
+		time_code?: number;
+	};
+	'showcases.update': {
 		/** The ID of the showcase. */
 		album_id: number;
 		/** The ID of the user. */
@@ -5981,208 +6178,11 @@ export type VimeoOperationInputs = {
 		/** Whether the user has opted for a custom domain for their showcase. */
 		use_custom_domain?: boolean;
 	};
-	'showcases.getAvailableShowcaseVideos': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?:
-			| 'alphabetical'
-			| 'comments'
-			| 'date'
-			| 'default'
-			| 'duration'
-			| 'last_user_action_event_date'
-			| 'likes'
-			| 'modified_time'
-			| 'plays';
-	};
-	'showcases.getAvailableVideoShowcases': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?: 'alphabetical' | 'date' | 'duration' | 'videos';
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'showcases.getShowcase': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'showcases.getShowcaseCustomThumbnail': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The ID of the custom thumbnail. */
-		thumbnail_id: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'showcases.getShowcaseCustomThumbs': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'showcases.getShowcaseLogo': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The ID of the custom logo. */
-		logo_id: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'showcases.getShowcaseLogos': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'showcases.getShowcaseVideo': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The password of the showcase. */
-		password?: string;
-		/** The ID of the user. */
-		user_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'showcases.getShowcaseVideos': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The page containing the video URI. */
-		containing_uri?: string;
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The attribute by which to filter the results. Option descriptions: * `embeddable` - Filter the results by the **embeddable** attribute. * `playable` - Filter the results by the **playable** attribute. */
-		filter?: 'embeddable' | 'playable';
-		/** Whether to filter the results by embeddable videos (`true`) or non-embeddable videos (`false`). This parameter is required only when **filter** is `embeddable`. */
-		filter_embeddable?: boolean;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The password of the showcase. */
-		password?: string;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?:
-			| 'alphabetical'
-			| 'comments'
-			| 'date'
-			| 'default'
-			| 'duration'
-			| 'likes'
-			| 'manual'
-			| 'modified_time'
-			| 'plays';
-		/** The ID of the user. */
-		user_id: number;
-		/** Whether to include private videos in the search. Please note that a separate search service provides this functionality. The service performs a partial text search on the video's name. */
-		weak_search?: boolean;
-	};
-	'showcases.getShowcases': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		filter_privacy?: string;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?: 'alphabetical' | 'date' | 'duration' | 'last_modified' | 'videos';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'showcases.removeVideoFromShowcase': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The ID of the user. */
-		user_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'showcases.replaceShowcaseCustomThumb': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The ID of the custom thumbnail. */
-		thumbnail_id: number;
-		/** The ID of the user. */
-		user_id: number;
-		/** Whether to make this image the active custom showcase thumbnail. */
-		active?: boolean;
-	};
-	'showcases.replaceShowcaseLogo': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The ID of the custom logo. */
-		logo_id: number;
-		/** The ID of the user. */
-		user_id: number;
-		/** Whether to make this image the active showcase logo. */
-		active?: boolean;
-	};
-	'showcases.replaceVideosInShowcase': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The ID of the user. */
-		user_id: number;
-		/** A comma-separated list of video URIs corresponding to the videos to add. */
-		videos: string;
-	};
-	'showcases.setVideoAsShowcaseFeatured': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The ID of the user. */
-		user_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'showcases.setVideoAsShowcaseThumbnail': {
-		/** The ID of the showcase. */
-		album_id: number;
-		/** The ID of the user. */
-		user_id: number;
-		/** The ID of the video. */
-		video_id: number;
-		/** The time in seconds of the video frame to use as the thumbnail image. */
-		time_code?: number;
-	};
-	'showcases.updateShowcases': {
-		/** A comma-separated list of video or event URIs. */
-		album_item_uris: string;
-		/** A comma-separated list of showcase URIs. */
-		album_uris: string;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'tags.getTag': {
+	'tags.get': {
 		/** The tag to return. */
 		word: string;
 	};
-	'teams.backfillTeamCustomMetadata': {
+	'teams.backfillCustomMetadata': {
 		/** The ID of the team owner. */
 		user_id: number;
 		/** The ID of the custom metadata field to populate. */
@@ -6192,7 +6192,21 @@ export type VimeoOperationInputs = {
 		/** Whether to overwrite values that are already set. When `false` (the default), only videos that don't yet have a value are updated. */
 		override_existing?: boolean;
 	};
-	'teams.getTeamCustomMetadataIncompleteVideos': {
+	'teams.getByInvitationCode': {
+		/** The code corresponding to the desired team. This value appears under `TeamUser` > `code`. */
+		code: string;
+	};
+	'teams.getMember': {
+		/** The ID of the team user. */
+		team_user_id: number;
+		/** The ID of the team owner. */
+		user_id: number;
+	};
+	'teams.getRoleInformation': {
+		/** The ID of the team owner. */
+		user_id: number;
+	};
+	'teams.listCustomMetadataIncompleteVideos': {
 		/** The page number of the results to show. Defaults to `1`. */
 		page?: number;
 		/** The number of items to show on each page, up to a maximum of `100`. Defaults to `25`. */
@@ -6201,21 +6215,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the team owner. */
 		user_id: number;
 	};
-	'teams.getTeamCustomMetadataSettings': {
-		/** The ID of the team owner. */
-		user_id: number;
-	};
-	'teams.getTeamInformation': {
-		/** The code corresponding to the desired team. This value appears under `TeamUser` > `code`. */
-		code: string;
-	};
-	'teams.getTeamInformationForUsersByUserIdTeamUsersByTeamUserId': {
-		/** The ID of the team user. */
-		team_user_id: number;
-		/** The ID of the team owner. */
-		user_id: number;
-	};
-	'teams.getTeamRoleInformation': {
+	'teams.listCustomMetadataSettings': {
 		/** The ID of the team owner. */
 		user_id: number;
 	};
@@ -6275,15 +6275,112 @@ export type VimeoOperationInputs = {
 		user_id: number;
 	};
 	'users.deleteWatchHistory': Record<string, never>;
-	'users.editPicture': {
+	'users.follow': {
+		/** The ID of the user to follow. */
+		follow_user_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'users.followMany': {
+		/** The ID of the user. */
+		user_id: number;
+		/** An array of user IDs for the authenticated user to follow. */
+		users: Array<VimeoJsonValue>;
+	};
+	'users.get': {
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'users.getFeed': {
+		offset?: string;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		type?:
+			| 'appears'
+			| 'category_featured'
+			| 'channel'
+			| 'facebook_feed'
+			| 'following'
+			| 'group'
+			| 'likes'
+			| 'ondemand_publish'
+			| 'share'
+			| 'tagged_with'
+			| 'twitter_timeline'
+			| 'uploads';
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'users.getFollowing': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The attribute by which to filter the results. Option descriptions: * `online` - Return users who are currently online. */
+		filter?: 'online';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by date followed. */
+		sort?: 'alphabetical' | 'date';
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'users.getPicture': {
 		/** The ID of the picture. */
 		portraitset_id: number;
 		/** The ID of the user. */
 		user_id: number;
-		/** Whether the picture is the authenticated user's active portrait. */
-		active?: boolean;
 	};
-	'users.editUser': {
+	'users.getWatchHistory': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+	};
+	'users.listFollowers': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by date followed. */
+		sort?: 'alphabetical' | 'date';
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'users.listPictures': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'users.search': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?: 'alphabetical' | 'date' | 'followers' | 'relevant' | 'videos';
+	};
+	'users.unfollow': {
+		/** The ID of the user to unfollow. */
+		follow_user_id: number;
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'users.update': {
 		/** The ID of the user. */
 		user_id: number;
 		/** The user's bio. */
@@ -6327,110 +6424,25 @@ export type VimeoOperationInputs = {
 			};
 		};
 	};
-	'users.followUser': {
-		/** The ID of the user to follow. */
-		follow_user_id: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'users.followUsers': {
-		/** The ID of the user. */
-		user_id: number;
-		/** An array of user IDs for the authenticated user to follow. */
-		users: Array<VimeoJsonValue>;
-	};
-	'users.getFeed': {
-		offset?: string;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		type?:
-			| 'appears'
-			| 'category_featured'
-			| 'channel'
-			| 'facebook_feed'
-			| 'following'
-			| 'group'
-			| 'likes'
-			| 'ondemand_publish'
-			| 'share'
-			| 'tagged_with'
-			| 'twitter_timeline'
-			| 'uploads';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'users.getFollowers': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by date followed. */
-		sort?: 'alphabetical' | 'date';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'users.getPicture': {
+	'users.updatePicture': {
 		/** The ID of the picture. */
 		portraitset_id: number;
 		/** The ID of the user. */
 		user_id: number;
+		/** Whether the picture is the authenticated user's active portrait. */
+		active?: boolean;
 	};
-	'users.getPictures': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'users.getUser': {
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'users.getUserFollowing': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The attribute by which to filter the results. Option descriptions: * `online` - Return users who are currently online. */
-		filter?: 'online';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by date followed. */
-		sort?: 'alphabetical' | 'date';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'users.getWatchHistory': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-	};
-	'users.searchUsers': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?: 'alphabetical' | 'date' | 'followers' | 'relevant' | 'videos';
-	};
-	'users.unfollowUser': {
-		/** The ID of the user to unfollow. */
-		follow_user_id: number;
-		/** The ID of the user. */
-		user_id: number;
+	'videos.addCredit': {
+		/** The ID of the video. */
+		video_id: number;
+		/** The email address of the credited person. */
+		email: string;
+		/** The name of the credited person. */
+		name: string;
+		/** The role of the credited person. */
+		role: string;
+		/** The Vimeo URI of the credited person. */
+		user_uri: string;
 	};
 	'videos.addOrRemoveMultipleAlbums': {
 		/** The ID of the video. */
@@ -6444,41 +6456,29 @@ export type VimeoOperationInputs = {
 			uri?: string;
 		}>;
 	};
-	'videos.addVideoCredit': {
-		/** The ID of the video. */
-		video_id: number;
-		/** The email address of the credited person. */
-		email: string;
-		/** The name of the credited person. */
-		name: string;
-		/** The role of the credited person. */
-		role: string;
-		/** The Vimeo URI of the credited person. */
-		user_uri: string;
-	};
-	'videos.addVideoPrivacyDomain': {
+	'videos.addPrivacyDomain': {
 		/** The domain name. */
 		domain: string;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'videos.addVideoPrivacyUser': {
+	'videos.addPrivacyUser': {
 		/** The ID of the user. */
 		user_id: number;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'videos.addVideoPrivacyUsers': {
+	'videos.addPrivacyUsers': {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'videos.addVideoTag': {
+	'videos.addTag': {
 		/** The ID of the video. */
 		video_id: number;
 		/** The tag word. */
 		word: string;
 	};
-	'videos.addVideoTags': {
+	'videos.addTags': {
 		/** The page number of the results to show. */
 		page?: number;
 		/** The number of items to show on each page of results, up to a maximum of 100. */
@@ -6508,17 +6508,17 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'videos.checkIfUserOwnsVideo': {
-		/** The ID of the user. */
-		user_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.checkVideoForTag': {
+	'videos.checkForTag': {
 		/** The ID of the video. */
 		video_id: number;
 		/** The tag word. */
 		word: string;
+	};
+	'videos.checkIfUserOwns': {
+		/** The ID of the user. */
+		user_id: number;
+		/** The ID of the video. */
+		video_id: number;
 	};
 	'videos.clipTrim': {
 		/** The ID of the video. */
@@ -6528,7 +6528,7 @@ export type VimeoOperationInputs = {
 		/** The start position in seconds of the trim in the video. */
 		trim_start?: string;
 	};
-	'videos.copyVideo': {
+	'videos.copy': {
 		/** The ID of the user. */
 		user_id: number;
 		/** The ID of the video. */
@@ -6622,13 +6622,7 @@ export type VimeoOperationInputs = {
 		name: string;
 		type: 'captions' | 'chapters' | 'descriptions' | 'metadata' | 'subtitles';
 	};
-	'videos.createUnsavedChapterThumbnailOrUploadLink': {
-		/** The ID of the video. */
-		video_id: number;
-		/** The timecode, given in seconds from the start of the video, indicating when the thumbnail should be generated from the video. */
-		timecode?: number;
-	};
-	'videos.createVideoThumbnail': {
+	'videos.createThumbnail': {
 		/** The ID of the video. */
 		video_id: number;
 		/** Whether the image created by the **time** field should be the default thumbnail for the video. */
@@ -6636,7 +6630,13 @@ export type VimeoOperationInputs = {
 		/** The time offset in seconds from which to create the thumbnail. */
 		time?: number;
 	};
-	'videos.createVideoVersion': {
+	'videos.createUnsavedChapterThumbnailOrUploadLink': {
+		/** The ID of the video. */
+		video_id: number;
+		/** The timecode, given in seconds from the start of the video, indicating when the thumbnail should be generated from the video. */
+		timecode?: number;
+	};
+	'videos.createVersion': {
 		/** The ID of the video. */
 		video_id: number;
 		/** The name of the version. */
@@ -6651,6 +6651,12 @@ export type VimeoOperationInputs = {
 			/** The upload size of the version. */
 			size?: string;
 		};
+	};
+	'videos.delete': {
+		/** The ID of the video. */
+		video_id: number;
+		/** When true, the video is placed in the Recently Deleted purgatory bucket (30-day retention). When false or omitted, legacy user-delete purgatory applies. */
+		send_to_recently_deleted?: boolean;
 	};
 	'videos.deleteAnimatedThumbset': {
 		/** The UUID of the set of animated thumbnails. */
@@ -6686,61 +6692,13 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'videos.deleteFragments': {
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.deleteTextTrack': {
-		/** The ID of the text track. */
-		texttrack_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.deleteVideo': {
-		/** The ID of the video. */
-		video_id: number;
-		/** When true, the video is placed in the Recently Deleted purgatory bucket (30-day retention). When false or omitted, legacy user-delete purgatory applies. */
-		send_to_recently_deleted?: boolean;
-	};
-	'videos.deleteVideoCredit': {
+	'videos.deleteCredit': {
 		/** The ID of the credit. */
 		credit_id: number;
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'videos.deleteVideoPrivacyDomain': {
-		/** The domain name. */
-		domain: string;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.deleteVideoPrivacyUser': {
-		/** The ID of the user. */
-		user_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.deleteVideoTag': {
-		/** The ID of the video. */
-		video_id: number;
-		/** The tag word. */
-		word: string;
-	};
-	'videos.deleteVideoThumbnail': {
-		/** The ID of the thumbnail. */
-		picture_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.deleteVideoVersion': {
-		/** Whether to revert the in-progress replacement version and repair the video's playback state. */
-		revert?: boolean;
-		/** The ID of the video version. */
-		version_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.deleteVideos': {
+	'videos.deleteMany': {
 		/** A comma-separated list of the video URIs to delete. */
 		uris: string;
 		/** The ID of the user. */
@@ -6748,77 +6706,490 @@ export type VimeoOperationInputs = {
 		/** When true, deleted videos use the Recently Deleted purgatory bucket (30-day retention). */
 		send_to_recently_deleted?: boolean;
 	};
-	'videos.editAiTexttrack': {
+	'videos.deleteManyFragments': {
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.deletePrivacyDomain': {
+		/** The domain name. */
+		domain: string;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.deletePrivacyUser': {
+		/** The ID of the user. */
+		user_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.deleteTag': {
+		/** The ID of the video. */
+		video_id: number;
+		/** The tag word. */
+		word: string;
+	};
+	'videos.deleteTextTrack': {
 		/** The ID of the text track. */
 		texttrack_id: number;
 		/** The ID of the video. */
 		video_id: number;
-		/** The segments to edit. */
-		segments?: Array<{
-			/** The end time in milliseconds. Must be non-negative. Cannot overlap with the next segment's start time. */
-			end_time?: number;
-			/** The segment UUID. */
-			id?: string;
-			/** The start time in milliseconds. Must be non-negative and less than `end_time`. Cannot overlap with the previous segment's end time. */
-			start_time?: number;
-			/** The updated text for the segment. Required for text edits; omit for timestamp-only changes. */
-			text?: string;
-		}>;
 	};
-	'videos.editAudioTrack': {
+	'videos.deleteThumbnail': {
+		/** The ID of the thumbnail. */
+		picture_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.deleteVersion': {
+		/** Whether to revert the in-progress replacement version and repair the video's playback state. */
+		revert?: boolean;
+		/** The ID of the video version. */
+		version_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.get': {
+		/** Whether to return timestamps in the description as links. */
+		time_links?: boolean;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getAiMetadata': {
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getAiTranscribeStatus': {
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getAiTranslateDubbingStatus': {
+		/** Filter results to a specific target language code. When omitted, all dubbing jobs are returned. */
+		language?: string;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getAiTranslateSubtitlesStatus': {
+		/** Filter results to a specific target language code. When omitted, all subtitle translation jobs are returned. */
+		language?: string;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getAllAnimatedThumbset': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getAnimatedThumbset': {
+		/** The UUID of the set of animated thumbnails. */
+		picture_id: string;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getAnimatedThumbsetStatus': {
+		/** The UUID of the set of animated thumbnails. */
+		picture_id: string;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getAudioTrack': {
 		/** The ID of the audio track. */
 		audiotrack_id: string;
 		/** The ID of the video version. */
 		version_id: number;
 		/** The ID of the video. */
 		video_id: number;
-		/** Whether the audio track is enabled. */
-		active?: boolean;
-		/** The language of the audio track. For a full list of supported languages, use the [`/languages?filter=audiotracks`](https://developer.vimeo.com/api/reference/videos#get_languages) method. */
-		language_code?: string;
-		provenance?:
-			| 'ai_generated'
-			| 'user_uploaded'
-			| 'user_uploaded_and_ai_generated';
-		/** The type of audio track. Option descriptions: * `commentary` - The audio track is the commentary type. * `descriptive` - The audio track is the descriptive type. * `main` - The audio track is the main type. */
-		type?: 'commentary' | 'descriptive' | 'main';
 	};
-	'videos.editChapter': {
+	'videos.getChapter': {
 		/** The ID of the chapter. */
 		chapter_id: number;
 		/** The ID of the video. */
 		video_id: number;
-		/** The URI of the chapter's active thumbnail. */
-		active_thumbnail_uri?: string;
-		/** The timecode of the chapter in seconds from the start of the video. */
-		timecode?: number | null;
-		/** The title of the chapter. */
-		title?: string | null;
 	};
-	'videos.editComment': {
+	'videos.getChapterThumbnail': {
+		/** The ID of the chapter. */
+		chapter_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** The unique ID of the thumbnail. */
+		uid: string;
+	};
+	'videos.getComment': {
 		/** The ID of the comment. */
 		comment_id: number;
 		/** The ID of the video. */
 		video_id: number;
-		/** The rich comment in JSON stringified form. Either this field or the **text** field is required. */
-		richtext?: string;
-		/** The comment as plain text. Either this field or the **richtext** field is required. */
-		text?: string;
 	};
-	'videos.editTextTrack': {
+	'videos.getCredit': {
+		/** The ID of the credit. */
+		credit_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getRelated': {
+		/** The attribute by which to filter the results. Option descriptions: * `related` - Return related videos. */
+		filter?: 'related';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getTextTrack': {
 		/** The ID of the text track. */
 		texttrack_id: number;
 		/** The ID of the video. */
 		video_id: number;
-		/** Whether the current text track is the *active text track,* or the one that appears in the player. Only one text track per language and per type can be active. */
-		active?: boolean;
-		/** The language of the text track. For a full list of supported languages, use the [`/languages?filter=texttracks`](https://developer.vimeo.com/api/reference/videos#get_languages) endpoint. */
-		language?: string;
-		/** The name of the text track. */
-		name?: string;
-		type?: 'captions' | 'chapters' | 'descriptions' | 'metadata' | 'subtitles';
 	};
-	'videos.editVideo': {
+	'videos.getThumbnail': {
+		/** The ID of the thumbnail. */
+		picture_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getTranscript': {
+		/** The ID of the text track. */
+		texttrack_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getTranscriptMetadata': {
+		/** The UUID of the video container. */
+		container_uuid: string;
+		/** The ID of the text track. */
+		texttrack_id: number;
+	};
+	'videos.getUnsavedChapterThumbnail': {
+		/** The ID of the video. */
+		video_id: number;
+		/** The unique ID of the thumbnail. */
+		uid: string;
+	};
+	'videos.getVersion': {
+		/** The ID of the video version. */
+		version_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getVersionThumbnail': {
+		/** The ID of the version. */
+		version_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.getWithTag': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The way to sort the results. Option descriptions: * `created_time` - Sort the results by creation time. * `duration` - Sort the results by duration. * `name` - Sort the results by name. */
+		sort?: 'created_time' | 'duration' | 'name';
+		/** The tag word. */
+		word: string;
+	};
+	'videos.listAiLanguages': {
+		dubbing_api_version?: 'v1' | 'v2';
+		type?: 'dubbing' | 'subtitling' | 'transcription';
+	};
+	'videos.listAiQuestions': {
+		/** The language for suggested questions. Defaults to `en`. Available: `en`, `fr`, `es`, `de`, `it`, `pt`, `ja`, `ko`. */
+		language?: string;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listAlbums': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listAppearances': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The attribute by which to filter the results. Option descriptions: * `embeddable` - Return embeddable videos. */
+		filter?: 'embeddable';
+		/** Whether to filter the results by embeddable videos (`true`) or non-embeddable videos (`false`). This parameter is required only when **filter** is `embeddable`. */
+		filter_embeddable?: boolean;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		sort?:
+			| 'alphabetical'
+			| 'comments'
+			| 'date'
+			| 'duration'
+			| 'likes'
+			| 'plays';
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'videos.listAudioTracks': {
+		/** The ID of the video version. */
+		version_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listAudiotrackDownloads': {
+		/** The ID of the video version. */
+		version_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listCcLicenses': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+	};
+	'videos.listChapterThumbnails': {
+		/** The ID of the chapter. */
+		chapter_id: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listChapters': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listCommentReplies': {
+		/** The ID of the comment. */
+		comment_id: number;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listComments': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listContentRatings': Record<string, never>;
+	'videos.listCredits': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by date. */
+		sort?: 'alphabetical' | 'date';
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listForUser': {
+		/** The page that contains the video URI. The field is available only when not paired with **query**. */
+		containing_uri?: string;
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		filter?:
+			| 'app_only'
+			| 'cold_privacy'
+			| 'cold_storage'
+			| 'embeddable'
+			| 'featured'
+			| 'live'
+			| 'no_placeholder'
+			| 'nolive'
+			| 'playable'
+			| 'screen_recorded';
+		filter_custom_metadata?: string;
+		/** Whether to filter the results by embeddable videos (`true`) or non-embeddable videos (`false`). This parameter is required only when **filter** is `embeddable`. */
+		filter_embeddable?: boolean;
+		/** Whether to filter the results by playable videos (`true`) or non-playable videos (`false`). */
+		filter_playable?: boolean;
+		/** Whether to filter the results by screen-recorded videos (`true`) or non-screen-recorded videos (`false`). */
+		filter_screen_recorded?: boolean;
+		/** A comma-separated list of tags to filter on. All results must include at least one of these tags. */
+		filter_tag?: string;
+		/** A comma-separated list of tags to filter on. All results must include all of these tags. */
+		filter_tag_all_of?: string;
+		/** A comma-separated list of tags to exclude. All results must exclude all of these tags. */
+		filter_tag_exclude?: string;
+		/** The ID of the team member or team owner uploader to filter for. */
+		filter_uploader?: number;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query to use to filter the results. */
+		query?: string;
+		query_fields?: 'chapters' | 'description' | 'tags' | 'title';
+		sort?:
+			| 'alphabetical'
+			| 'date'
+			| 'default'
+			| 'duration'
+			| 'last_user_action_event_date'
+			| 'likes'
+			| 'modified_time'
+			| 'plays';
+		/** The ID of the user. */
+		user_id: number;
+	};
+	'videos.listFragments': {
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listLanguages': {
+		/** The attribute by which to filter the results. Option descriptions: * `audiotracks` - Return languages that can be used for audio tracks. * `texttracks` - Return languages that can be used for text tracks. */
+		filter?: 'audiotracks' | 'texttracks';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+	};
+	'videos.listPrivacyDomains': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The way to sort the results. Option descriptions: * `default` - Sort the results by the video's allowlist ID. */
+		sort?: 'default';
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listPrivacyUsers': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listReportReasons': {
+		content_type: 'comment' | 'file' | 'user' | 'video';
+	};
+	'videos.listReportingReasons': Record<string, never>;
+	'videos.listTags': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listTextTracks': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listThumbnails': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.listVersions': {
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.putFragments': {
+		/** The ID of the video. */
+		video_id: number;
+	};
+	'videos.search': {
+		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
+		direction?: 'asc' | 'desc';
+		filter?:
+			| 'CC'
+			| 'CC-BY'
+			| 'CC-BY-NC'
+			| 'CC-BY-NC-ND'
+			| 'CC-BY-NC-SA'
+			| 'CC-BY-ND'
+			| 'CC-BY-SA'
+			| 'CC0'
+			| 'categories'
+			| 'duration'
+			| 'in-progress'
+			| 'minimum_likes'
+			| 'trending'
+			| 'upload_date';
+		/** A comma-separated list of video URLs to find. Querying, filtering, and sorting aren't supported when using this field. */
+		links?: string;
+		/** The page number of the results to show. */
+		page?: number;
+		/** The number of items to show on each page of results, up to a maximum of 100. */
+		per_page?: number;
+		/** The search query. */
+		query?: string;
+		sort?:
+			| 'alphabetical'
+			| 'comments'
+			| 'date'
+			| 'duration'
+			| 'likes'
+			| 'plays'
+			| 'relevant';
+		/** A comma-separated list of video URIs to find. Querying, filtering, and sorting aren't supported when using this field. */
+		uris?: string;
+	};
+	'videos.setChapterThumbnailActive': {
+		/** The ID of the chapter. */
+		chapter_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** The unique ID of the thumbnail. */
+		uid: string;
+		/** Whether to set the chapter thumbnail as active. */
+		active?: boolean;
+	};
+	'videos.startAiTranscribe': {
+		/** The ID of the video. */
+		video_id: number;
+		language?: string;
+	};
+	'videos.startAiTranslateDubbing': {
+		/** The ID of the video. */
+		video_id: number;
+		accent?: string;
+		dubbing_api_version?: 'v1' | 'v2';
+		language?: string;
+	};
+	'videos.startAiTranslateSubtitles': {
+		/** The ID of the video. */
+		video_id: number;
+		/** The target language for translation as a language code. Use the [`/videos/ai/languages?type=subtitling`](#get_ai_languages) endpoint for a list of supported languages. */
+		language?: string;
+		/** The ID of the text track to use as the translation source. When omitted, the system uses the video's primary transcript. Use `GET /videos/{video_id}/texttracks` to list available text tracks. */
+		texttrack_id?: number;
+	};
+	'videos.update': {
 		/** The ID of the video. */
 		video_id: number;
 		/** A list of values describing the content in this video. For a full list of values, use the [`/contentratings`](https://developer.vimeo.com/api/reference/videos#get_content_ratings) endpoint. */
@@ -6997,7 +7368,64 @@ export type VimeoOperationInputs = {
 			stereo_format?: 'left-right' | 'mono' | 'top-bottom';
 		};
 	};
-	'videos.editVideoCredit': {
+	'videos.updateAiTexttrack': {
+		/** The ID of the text track. */
+		texttrack_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** The segments to edit. */
+		segments?: Array<{
+			/** The end time in milliseconds. Must be non-negative. Cannot overlap with the next segment's start time. */
+			end_time?: number;
+			/** The segment UUID. */
+			id?: string;
+			/** The start time in milliseconds. Must be non-negative and less than `end_time`. Cannot overlap with the previous segment's end time. */
+			start_time?: number;
+			/** The updated text for the segment. Required for text edits; omit for timestamp-only changes. */
+			text?: string;
+		}>;
+	};
+	'videos.updateAudioTrack': {
+		/** The ID of the audio track. */
+		audiotrack_id: string;
+		/** The ID of the video version. */
+		version_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** Whether the audio track is enabled. */
+		active?: boolean;
+		/** The language of the audio track. For a full list of supported languages, use the [`/languages?filter=audiotracks`](https://developer.vimeo.com/api/reference/videos#get_languages) method. */
+		language_code?: string;
+		provenance?:
+			| 'ai_generated'
+			| 'user_uploaded'
+			| 'user_uploaded_and_ai_generated';
+		/** The type of audio track. Option descriptions: * `commentary` - The audio track is the commentary type. * `descriptive` - The audio track is the descriptive type. * `main` - The audio track is the main type. */
+		type?: 'commentary' | 'descriptive' | 'main';
+	};
+	'videos.updateChapter': {
+		/** The ID of the chapter. */
+		chapter_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** The URI of the chapter's active thumbnail. */
+		active_thumbnail_uri?: string;
+		/** The timecode of the chapter in seconds from the start of the video. */
+		timecode?: number | null;
+		/** The title of the chapter. */
+		title?: string | null;
+	};
+	'videos.updateComment': {
+		/** The ID of the comment. */
+		comment_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** The rich comment in JSON stringified form. Either this field or the **text** field is required. */
+		richtext?: string;
+		/** The comment as plain text. Either this field or the **richtext** field is required. */
+		text?: string;
+	};
+	'videos.updateCredit': {
 		/** The ID of the credit. */
 		credit_id: number;
 		/** The ID of the video. */
@@ -7007,466 +7435,7 @@ export type VimeoOperationInputs = {
 		/** The role of the credited person. */
 		role?: string;
 	};
-	'videos.editVideoThumbnail': {
-		/** The ID of the thumbnail. */
-		picture_id: number;
-		/** The ID of the video. */
-		video_id: number;
-		/** Whether this thumbnail is the default. */
-		active?: boolean;
-	};
-	'videos.editVideoVersion': {
-		/** The ID of the video version. */
-		version_id: number;
-		/** The ID of the video. */
-		video_id: number;
-		/** A description of the video version. This description can make use of the full unicode character set. */
-		description?: string;
-		/** Whether the video version is active. */
-		is_current?: boolean;
-	};
-	'videos.getAiLanguages': {
-		dubbing_api_version?: 'v1' | 'v2';
-		type?: 'dubbing' | 'subtitling' | 'transcription';
-	};
-	'videos.getAiMetadata': {
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAiQuestions': {
-		/** The language for suggested questions. Defaults to `en`. Available: `en`, `fr`, `es`, `de`, `it`, `pt`, `ja`, `ko`. */
-		language?: string;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAiTranscribeStatus': {
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAiTranslateDubbingStatus': {
-		/** Filter results to a specific target language code. When omitted, all dubbing jobs are returned. */
-		language?: string;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAiTranslateSubtitlesStatus': {
-		/** Filter results to a specific target language code. When omitted, all subtitle translation jobs are returned. */
-		language?: string;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAllAnimatedThumbset': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAnimatedThumbset': {
-		/** The UUID of the set of animated thumbnails. */
-		picture_id: string;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAnimatedThumbsetStatus': {
-		/** The UUID of the set of animated thumbnails. */
-		picture_id: string;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAppearances': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The attribute by which to filter the results. Option descriptions: * `embeddable` - Return embeddable videos. */
-		filter?: 'embeddable';
-		/** Whether to filter the results by embeddable videos (`true`) or non-embeddable videos (`false`). This parameter is required only when **filter** is `embeddable`. */
-		filter_embeddable?: boolean;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		sort?:
-			| 'alphabetical'
-			| 'comments'
-			| 'date'
-			| 'duration'
-			| 'likes'
-			| 'plays';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'videos.getAudioTrack': {
-		/** The ID of the audio track. */
-		audiotrack_id: string;
-		/** The ID of the video version. */
-		version_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAudioTracks': {
-		/** The ID of the video version. */
-		version_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getAudiotrackDownloads': {
-		/** The ID of the video version. */
-		version_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getCcLicenses': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-	};
-	'videos.getChapter': {
-		/** The ID of the chapter. */
-		chapter_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getChapterThumbnail': {
-		/** The ID of the chapter. */
-		chapter_id: number;
-		/** The ID of the video. */
-		video_id: number;
-		/** The unique ID of the thumbnail. */
-		uid: string;
-	};
-	'videos.getChapterThumbnails': {
-		/** The ID of the chapter. */
-		chapter_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getChapters': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getComment': {
-		/** The ID of the comment. */
-		comment_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getCommentReplies': {
-		/** The ID of the comment. */
-		comment_id: number;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getComments': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getContentRatings': Record<string, never>;
-	'videos.getFragments': {
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getLanguages': {
-		/** The attribute by which to filter the results. Option descriptions: * `audiotracks` - Return languages that can be used for audio tracks. * `texttracks` - Return languages that can be used for text tracks. */
-		filter?: 'audiotracks' | 'texttracks';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-	};
-	'videos.getRelatedVideos': {
-		/** The attribute by which to filter the results. Option descriptions: * `related` - Return related videos. */
-		filter?: 'related';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getReportReasons': {
-		content_type: 'comment' | 'file' | 'user' | 'video';
-	};
-	'videos.getTextTrack': {
-		/** The ID of the text track. */
-		texttrack_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getTextTracks': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getTranscript': {
-		/** The ID of the text track. */
-		texttrack_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getTranscriptMetadata': {
-		/** The UUID of the video container. */
-		container_uuid: string;
-		/** The ID of the text track. */
-		texttrack_id: number;
-	};
-	'videos.getUnsavedChapterThumbnail': {
-		/** The ID of the video. */
-		video_id: number;
-		/** The unique ID of the thumbnail. */
-		uid: string;
-	};
-	'videos.getVersionThumbnail': {
-		/** The ID of the version. */
-		version_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideo': {
-		/** Whether to return timestamps in the description as links. */
-		time_links?: boolean;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoAlbums': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoCredit': {
-		/** The ID of the credit. */
-		credit_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoCredits': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		/** The way to sort the results. Option descriptions: * `alphabetical` - Sort the results alphabetically. * `date` - Sort the results by date. */
-		sort?: 'alphabetical' | 'date';
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoPrivacyDomains': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The way to sort the results. Option descriptions: * `default` - Sort the results by the video's allowlist ID. */
-		sort?: 'default';
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoPrivacyUsers': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoReportingReasons': Record<string, never>;
-	'videos.getVideoTags': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoThumbnail': {
-		/** The ID of the thumbnail. */
-		picture_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoThumbnails': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoVersion': {
-		/** The ID of the video version. */
-		version_id: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideoVersions': {
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.getVideos': {
-		/** The page that contains the video URI. The field is available only when not paired with **query**. */
-		containing_uri?: string;
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		filter?:
-			| 'app_only'
-			| 'cold_privacy'
-			| 'cold_storage'
-			| 'embeddable'
-			| 'featured'
-			| 'live'
-			| 'no_placeholder'
-			| 'nolive'
-			| 'playable'
-			| 'screen_recorded';
-		filter_custom_metadata?: string;
-		/** Whether to filter the results by embeddable videos (`true`) or non-embeddable videos (`false`). This parameter is required only when **filter** is `embeddable`. */
-		filter_embeddable?: boolean;
-		/** Whether to filter the results by playable videos (`true`) or non-playable videos (`false`). */
-		filter_playable?: boolean;
-		/** Whether to filter the results by screen-recorded videos (`true`) or non-screen-recorded videos (`false`). */
-		filter_screen_recorded?: boolean;
-		/** A comma-separated list of tags to filter on. All results must include at least one of these tags. */
-		filter_tag?: string;
-		/** A comma-separated list of tags to filter on. All results must include all of these tags. */
-		filter_tag_all_of?: string;
-		/** A comma-separated list of tags to exclude. All results must exclude all of these tags. */
-		filter_tag_exclude?: string;
-		/** The ID of the team member or team owner uploader to filter for. */
-		filter_uploader?: number;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query to use to filter the results. */
-		query?: string;
-		query_fields?: 'chapters' | 'description' | 'tags' | 'title';
-		sort?:
-			| 'alphabetical'
-			| 'date'
-			| 'default'
-			| 'duration'
-			| 'last_user_action_event_date'
-			| 'likes'
-			| 'modified_time'
-			| 'plays';
-		/** The ID of the user. */
-		user_id: number;
-	};
-	'videos.getVideosWithTag': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The way to sort the results. Option descriptions: * `created_time` - Sort the results by creation time. * `duration` - Sort the results by duration. * `name` - Sort the results by name. */
-		sort?: 'created_time' | 'duration' | 'name';
-		/** The tag word. */
-		word: string;
-	};
-	'videos.putFragments': {
-		/** The ID of the video. */
-		video_id: number;
-	};
-	'videos.searchVideos': {
-		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
-		direction?: 'asc' | 'desc';
-		filter?:
-			| 'CC'
-			| 'CC-BY'
-			| 'CC-BY-NC'
-			| 'CC-BY-NC-ND'
-			| 'CC-BY-NC-SA'
-			| 'CC-BY-ND'
-			| 'CC-BY-SA'
-			| 'CC0'
-			| 'categories'
-			| 'duration'
-			| 'in-progress'
-			| 'minimum_likes'
-			| 'trending'
-			| 'upload_date';
-		/** A comma-separated list of video URLs to find. Querying, filtering, and sorting aren't supported when using this field. */
-		links?: string;
-		/** The page number of the results to show. */
-		page?: number;
-		/** The number of items to show on each page of results, up to a maximum of 100. */
-		per_page?: number;
-		/** The search query. */
-		query?: string;
-		sort?:
-			| 'alphabetical'
-			| 'comments'
-			| 'date'
-			| 'duration'
-			| 'likes'
-			| 'plays'
-			| 'relevant';
-		/** A comma-separated list of video URIs to find. Querying, filtering, and sorting aren't supported when using this field. */
-		uris?: string;
-	};
-	'videos.setChapterThumbnailActive': {
-		/** The ID of the chapter. */
-		chapter_id: number;
-		/** The ID of the video. */
-		video_id: number;
-		/** The unique ID of the thumbnail. */
-		uid: string;
-		/** Whether to set the chapter thumbnail as active. */
-		active?: boolean;
-	};
-	'videos.startAiTranscribe': {
-		/** The ID of the video. */
-		video_id: number;
-		language?: string;
-	};
-	'videos.startAiTranslateDubbing': {
-		/** The ID of the video. */
-		video_id: number;
-		accent?: string;
-		dubbing_api_version?: 'v1' | 'v2';
-		language?: string;
-	};
-	'videos.startAiTranslateSubtitles': {
-		/** The ID of the video. */
-		video_id: number;
-		/** The target language for translation as a language code. Use the [`/videos/ai/languages?type=subtitling`](#get_ai_languages) endpoint for a list of supported languages. */
-		language?: string;
-		/** The ID of the text track to use as the translation source. When omitted, the system uses the video's primary transcript. Use `GET /videos/{video_id}/texttracks` to list available text tracks. */
-		texttrack_id?: number;
-	};
-	'videos.updateVideoCustomMetadata': {
+	'videos.updateCustomMetadata': {
 		/** The ID of the video. */
 		video_id: number;
 		/** The custom metadata values to apply to the video. */
@@ -7477,7 +7446,38 @@ export type VimeoOperationInputs = {
 			field_value?: string | null;
 		}>;
 	};
-	'videos.uploadVideo': {
+	'videos.updateTextTrack': {
+		/** The ID of the text track. */
+		texttrack_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** Whether the current text track is the *active text track,* or the one that appears in the player. Only one text track per language and per type can be active. */
+		active?: boolean;
+		/** The language of the text track. For a full list of supported languages, use the [`/languages?filter=texttracks`](https://developer.vimeo.com/api/reference/videos#get_languages) endpoint. */
+		language?: string;
+		/** The name of the text track. */
+		name?: string;
+		type?: 'captions' | 'chapters' | 'descriptions' | 'metadata' | 'subtitles';
+	};
+	'videos.updateThumbnail': {
+		/** The ID of the thumbnail. */
+		picture_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** Whether this thumbnail is the default. */
+		active?: boolean;
+	};
+	'videos.updateVersion': {
+		/** The ID of the video version. */
+		version_id: number;
+		/** The ID of the video. */
+		video_id: number;
+		/** A description of the video version. This description can make use of the full unicode character set. */
+		description?: string;
+		/** Whether the video version is active. */
+		is_current?: boolean;
+	};
+	'videos.upload': {
 		/** The ID of the user. */
 		user_id: number;
 		/** A list of values describing the content in this video. For a full list of values, use the [`/contentratings`](https://developer.vimeo.com/api/reference/videos#get_content_ratings) endpoint. */
@@ -7612,7 +7612,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'watchLaterQueue.checkWatchLaterQueue': {
+	'watchLaterQueue.check': {
 		/** The ID of the user. */
 		user_id: number;
 		/** The ID of the video. */
@@ -7624,7 +7624,7 @@ export type VimeoOperationInputs = {
 		/** The ID of the video. */
 		video_id: number;
 	};
-	'watchLaterQueue.getWatchLaterQueue': {
+	'watchLaterQueue.get': {
 		/** The sort direction of the results. Option descriptions: * `asc` - Sort the results in ascending order. * `desc` - Sort the results in descending order. */
 		direction?: 'asc' | 'desc';
 		/** The attribute by which to filter the results. Option descriptions: * `embeddable` - Return embeddable videos. */
@@ -7656,7 +7656,7 @@ export type VimeoOperationOutputs = {
 		success: true;
 	};
 	'apiApps.getWebhook': VimeoApiAppWebhook;
-	'apiApps.getWebhooks': {
+	'apiApps.listWebhooks': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -7669,12 +7669,13 @@ export type VimeoOperationOutputs = {
 		data?: Array<VimeoApiAppWebhook> | null;
 	};
 	'apiApps.updateWebhook': VimeoApiAppWebhook;
-	'categories.checkCategoryForVideo': VimeoVideo;
-	'categories.checkIfUserSubscribedToCategory': {
+	'categories.checkForVideo': VimeoVideo;
+	'categories.checkIfUserSubscribed': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'categories.getCategories': {
+	'categories.get': VimeoCategory;
+	'categories.getVideo': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -7686,8 +7687,19 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoCategory> | null;
 	};
-	'categories.getCategory': VimeoCategory;
-	'categories.getCategoryChannels': {
+	'categories.list': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoCategory> | null;
+	};
+	'categories.listChannels': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -7699,7 +7711,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoChannel> | null;
 	};
-	'categories.getCategoryGroups': {
+	'categories.listGroups': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -7711,7 +7723,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoGroup> | null;
 	};
-	'categories.getCategorySubscriptions': {
+	'categories.listSubscriptions': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -7723,7 +7735,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoCategory> | null;
 	};
-	'categories.getCategoryVideos': {
+	'categories.listVideos': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -7735,53 +7747,41 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoVideo> | null;
 	};
-	'categories.getVideoCategories': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoCategory> | null;
-	};
-	'categories.subscribeToCategory': {
+	'categories.subscribe': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'categories.suggestVideoCategory': VimeoCategory;
-	'categories.unsubscribeFromCategory': {
+	'categories.suggestVideo': VimeoCategory;
+	'categories.unsubscribe': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.addChannelCategories': {
+	'channels.addCategories': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.addChannelModerator': {
+	'channels.addModerator': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.addChannelModerators': {
+	'channels.addModerators': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.addChannelTag': {
+	'channels.addTag': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.addTagsToChannel': Array<VimeoTag>;
-	'channels.addVideoToChannel': {
+	'channels.addTags': Array<VimeoTag>;
+	'channels.addVideo': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.addVideosToChannel': {
+	'channels.addVideos': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.categorizeChannel': {
+	'channels.categorize': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -7789,73 +7789,36 @@ export type VimeoOperationOutputs = {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.checkIfUserSubscribedToChannel': {
+	'channels.checkIfUserSubscribed': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.createChannel': VimeoChannel;
-	'channels.deleteChannel': {
+	'channels.create': VimeoChannel;
+	'channels.delete': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.deleteChannelCategory': {
+	'channels.deleteCategory': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.deleteChannelPrivacyUser': {
+	'channels.deletePrivacyUser': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.deleteTagFromChannel': {
+	'channels.deleteTag': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.deleteVideoFromChannel': {
+	'channels.deleteVideo': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.editChannel': VimeoChannel;
-	'channels.getAvailableVideoChannels': Array<VimeoChannel>;
-	'channels.getChannel': VimeoChannel;
-	'channels.getChannelCategories': Array<VimeoCategory>;
-	'channels.getChannelModerator': VimeoUser;
-	'channels.getChannelModerators': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoUser> | null;
-	};
-	'channels.getChannelPrivacyUsers': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoUser> | null;
-	};
-	'channels.getChannelSubscribers': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoUser> | null;
-	};
-	'channels.getChannelSubscriptions': {
+	'channels.get': VimeoChannel;
+	'channels.getAvailableVideo': Array<VimeoChannel>;
+	'channels.getModerator': VimeoUser;
+	'channels.getVideo': VimeoVideo;
+	'channels.list': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -7867,9 +7830,57 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoChannel> | null;
 	};
-	'channels.getChannelTags': Array<VimeoTag>;
-	'channels.getChannelVideo': VimeoVideo;
-	'channels.getChannelVideos': {
+	'channels.listCategories': Array<VimeoCategory>;
+	'channels.listModerators': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoUser> | null;
+	};
+	'channels.listPrivacyUsers': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoUser> | null;
+	};
+	'channels.listSubscribers': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoUser> | null;
+	};
+	'channels.listSubscriptions': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoChannel> | null;
+	};
+	'channels.listTags': Array<VimeoTag>;
+	'channels.listVideos': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -7881,95 +7892,64 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoVideo> | null;
 	};
-	'channels.getChannels': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoChannel> | null;
-	};
-	'channels.removeChannelModerator': {
+	'channels.removeModerator': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.removeChannelModerators': {
+	'channels.removeModerators': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.removeVideosFromChannel': {
+	'channels.removeVideos': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.replaceChannelModerators': Array<VimeoUser>;
-	'channels.setChannelPrivacyUser': {
+	'channels.replaceModerators': Array<VimeoUser>;
+	'channels.setPrivacyUser': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.setChannelPrivacyUsers': Array<VimeoUser>;
-	'channels.subscribeToChannel': {
+	'channels.setPrivacyUsers': Array<VimeoUser>;
+	'channels.subscribe': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'channels.unsubscribeFromChannel': {
+	'channels.unsubscribe': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'embedPresets.addVideoEmbedPreset': {
+	'channels.update': VimeoChannel;
+	'embedPresets.addVideo': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
+	'embedPresets.create': VimeoPreset;
 	'embedPresets.createCustomLogo': VimeoPicture;
-	'embedPresets.createEmbedPresets': VimeoPreset;
 	'embedPresets.createVideoCustomLogo': VimeoPicture;
+	'embedPresets.delete': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
 	'embedPresets.deleteCustomLogo': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'embedPresets.deleteEmbedPreset': {
+	'embedPresets.deleteFolder': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'embedPresets.deleteFolderEmbedPreset': {
+	'embedPresets.deleteVideo': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'embedPresets.deleteVideoEmbedPreset': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'embedPresets.editEmbedPreset': VimeoPreset;
+	'embedPresets.get': VimeoPreset;
 	'embedPresets.getCustomLogo': VimeoPicture;
-	'embedPresets.getCustomLogos': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoPicture> | null;
+	'embedPresets.getVideo': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
 	};
-	'embedPresets.getEmbedPreset': VimeoPreset;
-	'embedPresets.getEmbedPresetVideos': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoVideo> | null;
-	};
-	'embedPresets.getEmbedPresets': {
+	'embedPresets.getVideoCustomLogo': VimeoPicture;
+	'embedPresets.list': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -7981,38 +7961,19 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoPreset> | null;
 	};
-	'embedPresets.getVideoCustomLogo': VimeoPicture;
-	'embedPresets.getVideoEmbedPreset': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
+	'embedPresets.listCustomLogos': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoPicture> | null;
 	};
-	'files.getPublicFile': VimeoFile;
-	'files.getPublicFilePages': VimeoFilePages;
-	'folders.addVideoToProject': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'folders.addVideosToProject': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'folders.createProject': VimeoProject;
-	'folders.deleteProject': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'folders.editProject': VimeoProject;
-	'folders.getFolderItems': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'folders.getFolderItemsForUsersByUserIdProjectsByProjectIdItems': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'folders.getPrivateToMeFolder': VimeoProject;
-	'folders.getProject': VimeoProject;
-	'folders.getProjectVideos': {
+	'embedPresets.listVideos': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8024,7 +7985,25 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoVideo> | null;
 	};
-	'folders.getProjects': {
+	'embedPresets.update': VimeoPreset;
+	'files.getPublic': VimeoFile;
+	'files.listPublicFilePages': VimeoFilePages;
+	'folders.addVideo': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'folders.addVideos': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'folders.create': VimeoProject;
+	'folders.delete': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'folders.get': VimeoProject;
+	'folders.getPrivateToMe': VimeoProject;
+	'folders.list': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8036,48 +8015,15 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoProject> | null;
 	};
-	'folders.removeVideoFromProject': {
+	'folders.listItems': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'folders.removeVideosFromProject': {
+	'folders.listOwnItems': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'groups.addVideoToGroup':
-		| VimeoVideo
-		| {
-				/** Vimeo accepted the call; it answered with no body. */ success: true;
-		  };
-	'groups.checkIfUserJoinedGroup': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groups.createGroup': VimeoGroup;
-	'groups.deleteGroup': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groups.deleteVideoFromGroup': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'groups.getAvailableVideoGroups': Array<VimeoGroup>;
-	'groups.getGroup': VimeoGroup;
-	'groups.getGroupMembers': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoUser> | null;
-	};
-	'groups.getGroupVideo': VimeoVideo;
-	'groups.getGroupVideos': {
+	'folders.listVideos': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8089,7 +8035,36 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoVideo> | null;
 	};
-	'groups.getGroups': {
+	'folders.removeVideo': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'folders.removeVideos': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'folders.update': VimeoProject;
+	'groups.addVideo':
+		| VimeoVideo
+		| {
+				/** Vimeo accepted the call; it answered with no body. */ success: true;
+		  };
+	'groups.checkIfUserJoined': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.create': VimeoGroup;
+	'groups.delete': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.deleteVideo': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.get': VimeoGroup;
+	'groups.getAvailableVideo': Array<VimeoGroup>;
+	'groups.getUser': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8101,7 +8076,16 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoGroup> | null;
 	};
-	'groups.getUserGroups': {
+	'groups.getVideo': VimeoVideo;
+	'groups.join': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.leave': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'groups.list': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8113,31 +8097,35 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoGroup> | null;
 	};
-	'groups.joinGroup': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
+	'groups.listMembers': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoUser> | null;
 	};
-	'groups.leaveGroup': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
+	'groups.listVideos': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoVideo> | null;
 	};
 	'likes.checkIfUserLikedVideo': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'likes.getLikes': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoVideo> | null;
-	};
-	'likes.getVideoLikes': {
+	'likes.getVideo': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8149,7 +8137,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoUser> | null;
 	};
-	'likes.getVodLikes': {
+	'likes.getVod': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8165,122 +8153,7 @@ export type VimeoOperationOutputs = {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'likes.unlikeVideo': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'onDemand.addVideoToVod': VimeoOnDemandVideo;
-	'onDemand.addVodGenre': VimeoOnDemandGenre;
-	'onDemand.addVodPoster': VimeoPicture;
-	'onDemand.addVodRegion': VimeoOnDemandRegion;
-	'onDemand.createVod': VimeoOnDemandPage;
-	'onDemand.createVodBackground': VimeoPicture;
-	'onDemand.createVodPromotion': VimeoOnDemandPromotion;
-	'onDemand.deleteVideoFromVod': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'onDemand.deleteVodBackground': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'onDemand.deleteVodDraft': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'onDemand.deleteVodGenre': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'onDemand.deleteVodPromotion': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'onDemand.deleteVodRegion': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'onDemand.deleteVodRegions': Array<VimeoOnDemandRegion>;
-	'onDemand.editVod': VimeoOnDemandPage;
-	'onDemand.editVodBackground': VimeoPicture;
-	'onDemand.editVodPoster': VimeoPicture;
-	'onDemand.getGenreVod': VimeoOnDemandPage;
-	'onDemand.getGenreVods': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoOnDemandPage> | null;
-	};
-	'onDemand.getRegion': VimeoOnDemandRegion;
-	'onDemand.getRegions': Array<VimeoOnDemandRegion>;
-	'onDemand.getUserVods': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoOnDemandPage> | null;
-	};
-	'onDemand.getVod': VimeoOnDemandPage;
-	'onDemand.getVodBackground': VimeoPicture;
-	'onDemand.getVodBackgrounds': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoPicture> | null;
-	};
-	'onDemand.getVodGenre': VimeoOnDemandGenre;
-	'onDemand.getVodGenreByOndemandId': VimeoOnDemandGenre;
-	'onDemand.getVodGenres': Array<VimeoOnDemandGenre>;
-	'onDemand.getVodGenresByOndemandId': Array<VimeoOnDemandGenre>;
-	'onDemand.getVodPoster': VimeoPicture;
-	'onDemand.getVodPosters': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoPicture> | null;
-	};
-	'onDemand.getVodPromotion': VimeoOnDemandPromotion;
-	'onDemand.getVodPromotionCodes': VimeoOnDemandPromotionCode;
-	'onDemand.getVodPromotions': VimeoOnDemandPromotion;
-	'onDemand.getVodPurchases': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoOnDemandPage> | null;
-	};
-	'onDemand.getVodRegion': VimeoOnDemandRegion;
-	'onDemand.getVodRegions': Array<VimeoOnDemandRegion>;
-	'onDemand.getVodSeason': VimeoOnDemandSeason;
-	'onDemand.getVodSeasonVideos': {
+	'likes.list': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8292,7 +8165,132 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoVideo> | null;
 	};
-	'onDemand.getVodSeasons': {
+	'likes.unlikeVideo': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'onDemand.addGenre': VimeoOnDemandGenre;
+	'onDemand.addPoster': VimeoPicture;
+	'onDemand.addRegion': VimeoOnDemandRegion;
+	'onDemand.addVideo': VimeoOnDemandVideo;
+	'onDemand.create': VimeoOnDemandPage;
+	'onDemand.createBackground': VimeoPicture;
+	'onDemand.createPromotion': VimeoOnDemandPromotion;
+	'onDemand.deleteBackground': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'onDemand.deleteDraft': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'onDemand.deleteGenre': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'onDemand.deleteManyRegions': Array<VimeoOnDemandRegion>;
+	'onDemand.deletePromotion': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'onDemand.deleteRegion': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'onDemand.deleteVideo': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'onDemand.get': VimeoOnDemandPage;
+	'onDemand.getBackground': VimeoPicture;
+	'onDemand.getGenre': VimeoOnDemandGenre;
+	'onDemand.getGenreByOndemandId': VimeoOnDemandGenre;
+	'onDemand.getGenresByOndemandId': Array<VimeoOnDemandGenre>;
+	'onDemand.getPageByGenre': VimeoOnDemandPage;
+	'onDemand.getPageRegion': VimeoOnDemandRegion;
+	'onDemand.getPoster': VimeoPicture;
+	'onDemand.getPromotion': VimeoOnDemandPromotion;
+	'onDemand.getRegion': VimeoOnDemandRegion;
+	'onDemand.getSeason': VimeoOnDemandSeason;
+	'onDemand.getUser': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoOnDemandPage> | null;
+	};
+	'onDemand.getVideo': VimeoVideo;
+	'onDemand.listBackgrounds': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoPicture> | null;
+	};
+	'onDemand.listGenres': Array<VimeoOnDemandGenre>;
+	'onDemand.listPageRegions': Array<VimeoOnDemandRegion>;
+	'onDemand.listPagesByGenre': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoOnDemandPage> | null;
+	};
+	'onDemand.listPosters': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoPicture> | null;
+	};
+	'onDemand.listPromotionCodes': VimeoOnDemandPromotionCode;
+	'onDemand.listPromotions': VimeoOnDemandPromotion;
+	'onDemand.listPurchases': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoOnDemandPage> | null;
+	};
+	'onDemand.listRegions': Array<VimeoOnDemandRegion>;
+	'onDemand.listSeasonVideos': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoVideo> | null;
+	};
+	'onDemand.listSeasons': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8304,8 +8302,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoOnDemandSeason> | null;
 	};
-	'onDemand.getVodVideo': VimeoVideo;
-	'onDemand.getVodVideos': {
+	'onDemand.listVideos': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8317,29 +8314,19 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoOnDemandVideo> | null;
 	};
-	'onDemand.setVodRegions': VimeoOnDemandRegion;
-	'personProfiles.activatePersonProfilePicture': VimeoPicture;
-	'personProfiles.createPersonProfile': VimeoPersonProfile;
-	'personProfiles.createPersonProfilePicture': VimeoPicture;
-	'personProfiles.deletePersonProfile': {
+	'onDemand.setRegions': VimeoOnDemandRegion;
+	'onDemand.update': VimeoOnDemandPage;
+	'onDemand.updateBackground': VimeoPicture;
+	'onDemand.updatePoster': VimeoPicture;
+	'personProfiles.activatePicture': VimeoPicture;
+	'personProfiles.create': VimeoPersonProfile;
+	'personProfiles.createPicture': VimeoPicture;
+	'personProfiles.delete': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'personProfiles.editPersonProfile': VimeoPersonProfile;
-	'personProfiles.getPersonProfile': VimeoPersonProfile;
-	'personProfiles.getPersonProfilePictures': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoPicture> | null;
-	};
-	'personProfiles.getPersonProfiles': {
+	'personProfiles.get': VimeoPersonProfile;
+	'personProfiles.list': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8351,18 +8338,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoPersonProfile> | null;
 	};
-	'personProfiles.translatePersonProfileLocalizations': VimeoPersonProfileSpeakerTranslation;
-	'portfolios.addVideoToPortfolio': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'portfolios.deleteVideoFromPortfolio': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'portfolios.getPortfolio': VimeoPortfolio;
-	'portfolios.getPortfolioVideo': VimeoVideo;
-	'portfolios.getPortfolioVideos': {
+	'personProfiles.listPictures': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8372,9 +8348,21 @@ export type VimeoOperationOutputs = {
 			first?: string | null;
 			last?: string | null;
 		} | null;
-		data?: Array<VimeoVideo> | null;
+		data?: Array<VimeoPicture> | null;
 	};
-	'portfolios.getPortfolios': {
+	'personProfiles.translateLocalizations': VimeoPersonProfileSpeakerTranslation;
+	'personProfiles.update': VimeoPersonProfile;
+	'portfolios.addVideo': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'portfolios.deleteVideo': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'portfolios.get': VimeoPortfolio;
+	'portfolios.getVideo': VimeoVideo;
+	'portfolios.list': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8386,7 +8374,19 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoPortfolio> | null;
 	};
-	'search.federatedSearchUserItems': {
+	'portfolios.listVideos': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoVideo> | null;
+	};
+	'search.federatedUserItems': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8398,96 +8398,36 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoFederatedSearchItems> | null;
 	};
-	'showcases.addFolderToShowcases': {
+	'showcases.addFolder': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'showcases.addVideoToShowcase': {
+	'showcases.addVideo': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'showcases.copyShowcase': VimeoAlbum;
-	'showcases.createShowcase': VimeoAlbum;
-	'showcases.createShowcaseCustomThumb': VimeoPicture;
-	'showcases.createShowcaseLogo': VimeoPicture;
-	'showcases.deleteShowcase': {
+	'showcases.addVideosAndEvents': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'showcases.deleteShowcaseCustomThumbnail': {
+	'showcases.copy': VimeoAlbum;
+	'showcases.create': VimeoAlbum;
+	'showcases.createCustomThumb': VimeoPicture;
+	'showcases.createLogo': VimeoPicture;
+	'showcases.delete': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'showcases.deleteShowcaseLogo': {
+	'showcases.deleteCustomThumbnail': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'showcases.editShowcase': VimeoAlbum;
-	'showcases.getAvailableShowcaseVideos': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoVideo> | null;
+	'showcases.deleteLogo': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
 	};
-	'showcases.getAvailableVideoShowcases': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoAlbum> | null;
-	};
-	'showcases.getShowcase': VimeoAlbum;
-	'showcases.getShowcaseCustomThumbnail': VimeoPicture;
-	'showcases.getShowcaseCustomThumbs': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoPicture> | null;
-	};
-	'showcases.getShowcaseLogo': VimeoPicture;
-	'showcases.getShowcaseLogos': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoPicture> | null;
-	};
-	'showcases.getShowcaseVideo': VimeoVideo;
-	'showcases.getShowcaseVideos': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoVideo> | null;
-	};
-	'showcases.getShowcases': {
+	'showcases.get': VimeoAlbum;
+	'showcases.getAvailableVideo': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8499,44 +8439,104 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoAlbum> | null;
 	};
-	'showcases.removeVideoFromShowcase': {
+	'showcases.getCustomThumbnail': VimeoPicture;
+	'showcases.getLogo': VimeoPicture;
+	'showcases.getVideo': VimeoVideo;
+	'showcases.list': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoAlbum> | null;
+	};
+	'showcases.listAvailableShowcaseVideos': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoVideo> | null;
+	};
+	'showcases.listCustomThumbs': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoPicture> | null;
+	};
+	'showcases.listLogos': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoPicture> | null;
+	};
+	'showcases.listVideos': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoVideo> | null;
+	};
+	'showcases.removeVideo': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'showcases.replaceShowcaseCustomThumb': VimeoPicture;
-	'showcases.replaceShowcaseLogo': VimeoPicture;
-	'showcases.replaceVideosInShowcase': {
+	'showcases.replaceCustomThumb': VimeoPicture;
+	'showcases.replaceLogo': VimeoPicture;
+	'showcases.replaceVideos': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
 	'showcases.setVideoAsShowcaseFeatured': VimeoAlbum;
 	'showcases.setVideoAsShowcaseThumbnail': VimeoAlbum;
-	'showcases.updateShowcases': {
+	'showcases.update': VimeoAlbum;
+	'tags.get': VimeoTag;
+	'teams.backfillCustomMetadata': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tags.getTag': VimeoTag;
-	'teams.backfillTeamCustomMetadata': {
+	'teams.getByInvitationCode': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'teams.getTeamCustomMetadataIncompleteVideos': {
+	'teams.getMember': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'teams.getTeamCustomMetadataSettings': Array<VimeoCustomMetadataSettings>;
-	'teams.getTeamInformation': {
+	'teams.getRoleInformation': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'teams.getTeamInformationForUsersByUserIdTeamUsersByTeamUserId': {
+	'teams.listCustomMetadataIncompleteVideos': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'teams.getTeamRoleInformation': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
+	'teams.listCustomMetadataSettings': Array<VimeoCustomMetadataSettings>;
 	'teams.updateCustomMetadataFieldOptions': VimeoCustomMetadataSettings;
 	'teams.upsertCustomMetadataSettings': Array<VimeoCustomMetadataSettings>;
 	'users.checkIfUserIsFollowing': {
@@ -8556,16 +8556,15 @@ export type VimeoOperationOutputs = {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.editPicture': VimeoPicture;
-	'users.editUser': VimeoUser;
-	'users.followUser': {
+	'users.follow': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.followUsers': {
+	'users.followMany': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
+	'users.get': VimeoUser;
 	'users.getFeed': {
 		total?: number | null;
 		page?: number | null;
@@ -8578,7 +8577,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoActivity31> | null;
 	};
-	'users.getFollowers': {
+	'users.getFollowing': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8591,31 +8590,6 @@ export type VimeoOperationOutputs = {
 		data?: Array<VimeoUser> | null;
 	};
 	'users.getPicture': VimeoPicture;
-	'users.getPictures': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoPicture> | null;
-	};
-	'users.getUser': VimeoUser;
-	'users.getUserFollowing': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoUser> | null;
-	};
 	'users.getWatchHistory': {
 		total?: number | null;
 		page?: number | null;
@@ -8628,7 +8602,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoVideo> | null;
 	};
-	'users.searchUsers': {
+	'users.listFollowers': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8640,24 +8614,50 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoUser> | null;
 	};
-	'users.unfollowUser': {
+	'users.listPictures': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoPicture> | null;
+	};
+	'users.search': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoUser> | null;
+	};
+	'users.unfollow': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
+	'users.update': VimeoUser;
+	'users.updatePicture': VimeoPicture;
+	'videos.addCredit': VimeoCredit;
 	'videos.addOrRemoveMultipleAlbums': Array<VimeoAlbum>;
-	'videos.addVideoCredit': VimeoCredit;
-	'videos.addVideoPrivacyDomain': {
+	'videos.addPrivacyDomain': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'videos.addVideoPrivacyUser':
+	'videos.addPrivacyUser':
 		| VimeoUser
 		| {
 				/** Vimeo accepted the call; it answered with no body. */ success: true;
 		  };
-	'videos.addVideoPrivacyUsers': Array<VimeoUser>;
-	'videos.addVideoTag': VimeoTag;
-	'videos.addVideoTags': {
+	'videos.addPrivacyUsers': Array<VimeoUser>;
+	'videos.addTag': VimeoTag;
+	'videos.addTags': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8684,10 +8684,10 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoUser> | null;
 	};
-	'videos.checkIfUserOwnsVideo': VimeoVideo;
-	'videos.checkVideoForTag': VimeoTag;
+	'videos.checkForTag': VimeoTag;
+	'videos.checkIfUserOwns': VimeoVideo;
 	'videos.clipTrim': VimeoTrimmedVideo;
-	'videos.copyVideo': VimeoVideo;
+	'videos.copy': VimeoVideo;
 	'videos.createAnimatedThumbset': VimeoAnimatedThumbset;
 	'videos.createAudioTrack': VimeoAlternateAudioTrack;
 	'videos.createChapter': VimeoChapter;
@@ -8695,9 +8695,13 @@ export type VimeoOperationOutputs = {
 	'videos.createComment': VimeoComment;
 	'videos.createCommentReply': VimeoComment;
 	'videos.createTextTrack': VimeoTextTrack;
+	'videos.createThumbnail': VimeoPicture;
 	'videos.createUnsavedChapterThumbnailOrUploadLink': VimeoPicture;
-	'videos.createVideoThumbnail': VimeoPicture;
-	'videos.createVideoVersion': VimeoVideoVersion;
+	'videos.createVersion': VimeoVideoVersion;
+	'videos.delete': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
 	'videos.deleteAnimatedThumbset': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
@@ -8718,7 +8722,27 @@ export type VimeoOperationOutputs = {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'videos.deleteFragments': {
+	'videos.deleteCredit': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'videos.deleteMany': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'videos.deleteManyFragments': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'videos.deletePrivacyDomain': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'videos.deletePrivacyUser': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'videos.deleteTag': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -8726,53 +8750,19 @@ export type VimeoOperationOutputs = {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'videos.deleteVideo': {
+	'videos.deleteThumbnail': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'videos.deleteVideoCredit': {
+	'videos.deleteVersion': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'videos.deleteVideoPrivacyDomain': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'videos.deleteVideoPrivacyUser': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'videos.deleteVideoTag': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'videos.deleteVideoThumbnail': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'videos.deleteVideoVersion': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'videos.deleteVideos': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'videos.editAiTexttrack': VimeoJsonValue;
-	'videos.editAudioTrack': VimeoAlternateAudioTrack;
-	'videos.editChapter': VimeoChapter;
-	'videos.editComment': VimeoComment;
-	'videos.editTextTrack': VimeoTextTrack;
-	'videos.editVideo': VimeoVideo;
-	'videos.editVideoCredit': VimeoCredit;
-	'videos.editVideoThumbnail': VimeoPicture;
-	'videos.editVideoVersion': VimeoVideoVersion;
-	'videos.getAiLanguages': VimeoJsonValue;
+	'videos.get': VimeoVideo;
 	'videos.getAiMetadata': {
 		title?: string | null;
 		description?: string | null;
 	};
-	'videos.getAiQuestions': VimeoJsonValue;
 	'videos.getAiTranscribeStatus': {
 		video_id?: number | null;
 		status?: string | null;
@@ -8795,91 +8785,12 @@ export type VimeoOperationOutputs = {
 	};
 	'videos.getAnimatedThumbset': VimeoAnimatedThumbset;
 	'videos.getAnimatedThumbsetStatus': VimeoAnimatedThumbset;
-	'videos.getAppearances': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoVideo> | null;
-	};
 	'videos.getAudioTrack': VimeoAlternateAudioTrack;
-	'videos.getAudioTracks': Array<VimeoAlternateAudioTrack>;
-	'videos.getAudiotrackDownloads': {
-		/** Vimeo accepted the call; it answered with no body. */
-		success: true;
-	};
-	'videos.getCcLicenses': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoCreativeCommons> | null;
-	};
 	'videos.getChapter': VimeoChapter;
 	'videos.getChapterThumbnail': VimeoPicture;
-	'videos.getChapterThumbnails': VimeoPicture;
-	'videos.getChapters': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoChapter> | null;
-	};
 	'videos.getComment': VimeoComment;
-	'videos.getCommentReplies': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoComment> | null;
-	};
-	'videos.getComments': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoComment> | null;
-	};
-	'videos.getContentRatings': Array<VimeoContentRating>;
-	'videos.getFragments': VimeoFragments;
-	'videos.getLanguages': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoLanguage> | null;
-	};
-	'videos.getRelatedVideos': {
+	'videos.getCredit': VimeoCredit;
+	'videos.getRelated': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8891,26 +8802,28 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoVideo> | null;
 	};
-	'videos.getReportReasons': VimeoReportReasonDiscovery;
 	'videos.getTextTrack': VimeoTextTrack;
-	'videos.getTextTracks': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoTextTrack> | null;
-	};
+	'videos.getThumbnail': VimeoPicture;
 	'videos.getTranscript': FileOutput;
 	'videos.getTranscriptMetadata': FileOutput;
 	'videos.getUnsavedChapterThumbnail': VimeoPicture;
+	'videos.getVersion': VimeoVideoVersion;
 	'videos.getVersionThumbnail': VimeoPicture;
-	'videos.getVideo': VimeoVideo;
-	'videos.getVideoAlbums': {
+	'videos.getWithTag': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoVideo> | null;
+	};
+	'videos.listAiLanguages': VimeoJsonValue;
+	'videos.listAiQuestions': VimeoJsonValue;
+	'videos.listAlbums': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8922,8 +8835,74 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoAlbum> | null;
 	};
-	'videos.getVideoCredit': VimeoCredit;
-	'videos.getVideoCredits': {
+	'videos.listAppearances': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoVideo> | null;
+	};
+	'videos.listAudioTracks': Array<VimeoAlternateAudioTrack>;
+	'videos.listAudiotrackDownloads': {
+		/** Vimeo accepted the call; it answered with no body. */
+		success: true;
+	};
+	'videos.listCcLicenses': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoCreativeCommons> | null;
+	};
+	'videos.listChapterThumbnails': VimeoPicture;
+	'videos.listChapters': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoChapter> | null;
+	};
+	'videos.listCommentReplies': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoComment> | null;
+	};
+	'videos.listComments': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoComment> | null;
+	};
+	'videos.listContentRatings': Array<VimeoContentRating>;
+	'videos.listCredits': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8935,7 +8914,32 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoCredit> | null;
 	};
-	'videos.getVideoPrivacyDomains': {
+	'videos.listForUser': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoVideo> | null;
+	};
+	'videos.listFragments': VimeoFragments;
+	'videos.listLanguages': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoLanguage> | null;
+	};
+	'videos.listPrivacyDomains': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8947,7 +8951,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoDomain> | null;
 	};
-	'videos.getVideoPrivacyUsers': {
+	'videos.listPrivacyUsers': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8959,8 +8963,9 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoUser> | null;
 	};
-	'videos.getVideoReportingReasons': VimeoVideoReportReason;
-	'videos.getVideoTags': {
+	'videos.listReportReasons': VimeoReportReasonDiscovery;
+	'videos.listReportingReasons': VimeoVideoReportReason;
+	'videos.listTags': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8972,8 +8977,19 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoTag> | null;
 	};
-	'videos.getVideoThumbnail': VimeoPicture;
-	'videos.getVideoThumbnails': {
+	'videos.listTextTracks': {
+		total?: number | null;
+		page?: number | null;
+		per_page?: number | null;
+		paging?: {
+			next?: string | null;
+			previous?: string | null;
+			first?: string | null;
+			last?: string | null;
+		} | null;
+		data?: Array<VimeoTextTrack> | null;
+	};
+	'videos.listThumbnails': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8985,8 +9001,7 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoPicture> | null;
 	};
-	'videos.getVideoVersion': VimeoVideoVersion;
-	'videos.getVideoVersions': {
+	'videos.listVersions': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -8998,35 +9013,11 @@ export type VimeoOperationOutputs = {
 		} | null;
 		data?: Array<VimeoVideoVersion> | null;
 	};
-	'videos.getVideos': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoVideo> | null;
-	};
-	'videos.getVideosWithTag': {
-		total?: number | null;
-		page?: number | null;
-		per_page?: number | null;
-		paging?: {
-			next?: string | null;
-			previous?: string | null;
-			first?: string | null;
-			last?: string | null;
-		} | null;
-		data?: Array<VimeoVideo> | null;
-	};
 	'videos.putFragments': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'videos.searchVideos': {
+	'videos.search': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;
@@ -9051,18 +9042,27 @@ export type VimeoOperationOutputs = {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'videos.updateVideoCustomMetadata': Array<VimeoCustomMetadataValues>;
-	'videos.uploadVideo': VimeoVideo;
+	'videos.update': VimeoVideo;
+	'videos.updateAiTexttrack': VimeoJsonValue;
+	'videos.updateAudioTrack': VimeoAlternateAudioTrack;
+	'videos.updateChapter': VimeoChapter;
+	'videos.updateComment': VimeoComment;
+	'videos.updateCredit': VimeoCredit;
+	'videos.updateCustomMetadata': Array<VimeoCustomMetadataValues>;
+	'videos.updateTextTrack': VimeoTextTrack;
+	'videos.updateThumbnail': VimeoPicture;
+	'videos.updateVersion': VimeoVideoVersion;
+	'videos.upload': VimeoVideo;
 	'watchLaterQueue.addVideoToWatchLater': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'watchLaterQueue.checkWatchLaterQueue': VimeoVideo;
+	'watchLaterQueue.check': VimeoVideo;
 	'watchLaterQueue.deleteVideoFromWatchLater': {
 		/** Vimeo accepted the call; it answered with no body. */
 		success: true;
 	};
-	'watchLaterQueue.getWatchLaterQueue': {
+	'watchLaterQueue.get': {
 		total?: number | null;
 		page?: number | null;
 		per_page?: number | null;

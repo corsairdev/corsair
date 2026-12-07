@@ -32,10 +32,10 @@ export const vimeoEvents = {
 } as const;
 
 const eventType = z.enum(vimeoEvents);
-const payload = z.object({
+const payload = z.looseObject({
 	webhook_type: eventType,
 	timestamp: z.number().int(),
-	data: z.object({
+	data: z.looseObject({
 		clip_uri: z.string().nullish(),
 		video_uri: z.string().nullish(),
 		version_uri: z.string().nullish(),
@@ -93,7 +93,7 @@ export function matchesVimeoWebhook(request: RawWebhookRequest): boolean {
 }
 
 function eventSchema(type: Payload['webhook_type']) {
-	return payload.extend({ webhook_type: z.literal(type) });
+	return z.lazy(() => payload.extend({ webhook_type: z.literal(type) }));
 }
 
 function handlerFor(type: Payload['webhook_type']): Handler {
