@@ -157,8 +157,10 @@ describe('risk levels (R8)', () => {
 			.filter((o) => o.method === 'DELETE')
 			.filter(
 				(o) =>
-					finnhubEndpointMeta[o.id as keyof typeof finnhubEndpointMeta]
-						.riskLevel !== 'destructive',
+					String(
+						finnhubEndpointMeta[o.id as keyof typeof finnhubEndpointMeta]
+							.riskLevel,
+					) !== 'destructive',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
@@ -169,8 +171,10 @@ describe('risk levels (R8)', () => {
 			.filter((o) => o.method === 'GET')
 			.filter(
 				(o) =>
-					finnhubEndpointMeta[o.id as keyof typeof finnhubEndpointMeta]
-						.riskLevel !== 'read',
+					String(
+						finnhubEndpointMeta[o.id as keyof typeof finnhubEndpointMeta]
+							.riskLevel,
+					) !== 'read',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

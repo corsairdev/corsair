@@ -139,12 +139,7 @@ export const FINNHUB_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	maxRetries: 3,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
-	headerNames: {
-		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
-	},
+	headerNames: { retryAfter: 'Retry-After' },
 };
 
 function mediaTypeFor(options: FinnhubRequest): string | undefined {
