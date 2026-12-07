@@ -3907,10 +3907,7 @@ export type TableauOperationInputs = {
 	'extractTasks.get': {
 		taskId: string;
 	};
-	'extractTasks.list': {
-		pageSize?: number;
-		pageNumber?: number;
-	};
+	'extractTasks.list': Record<string, never>;
 	'extractTasks.run': {
 		taskId: string;
 	};
@@ -3963,15 +3960,11 @@ export type TableauOperationInputs = {
 	};
 	'flows.runs.list': {
 		filter?: string;
-		sort?: string;
 	};
 	'flows.tasks.get': {
 		taskId: string;
 	};
-	'flows.tasks.list': {
-		pageSize?: number;
-		pageNumber?: number;
-	};
+	'flows.tasks.list': Record<string, never>;
 	'flows.tasks.run': {
 		taskId: string;
 	};
@@ -4713,8 +4706,6 @@ export type TableauOperationInputs = {
 	'subscriptions.list': {
 		pageSize?: number;
 		pageNumber?: number;
-		filter?: string;
-		sort?: string;
 	};
 	'subscriptions.update': {
 		subscriptionId: string;
@@ -5190,11 +5181,6 @@ export type TableauOperationOutputs = {
 				webpageUrl?: string | null;
 			}> | null;
 		} | null;
-		pagination?: {
-			pageNumber?: (number | string) | null;
-			pageSize?: (number | string) | null;
-			totalAvailable?: (number | string) | null;
-		} | null;
 	};
 	'extractTasks.run': {
 		job?: {
@@ -5338,11 +5324,6 @@ export type TableauOperationOutputs = {
 				state?: string | null;
 				webpageUrl?: string | null;
 			}> | null;
-		} | null;
-		pagination?: {
-			pageNumber?: (number | string) | null;
-			pageSize?: (number | string) | null;
-			totalAvailable?: (number | string) | null;
 		} | null;
 	};
 	'flows.tasks.run': {
