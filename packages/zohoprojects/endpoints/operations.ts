@@ -348,7 +348,9 @@ export function createZohoProjectsOperation<Id extends ZohoProjectsOperationId>(
 					break;
 				case 'query':
 					query[field.wire] =
-						typeof value === 'object' && value !== null && !Array.isArray(value)
+						typeof value === 'object' &&
+						value !== null &&
+						(!Array.isArray(value) || ['userdetails'].includes(field.wire))
 							? JSON.stringify(value)
 							: queryValue(value, field.join);
 					break;
@@ -381,6 +383,7 @@ export function createZohoProjectsOperation<Id extends ZohoProjectsOperationId>(
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitiveInput: parsedInput.data,
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -473,6 +476,8 @@ export function createZohoProjectsOperation<Id extends ZohoProjectsOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			if (result === undefined)
+				throw new Error(`${id} returned no JSON response`);
 			response = result === EMPTY ? { success: true } : result;
 		}
 

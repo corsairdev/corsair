@@ -6,7 +6,7 @@ import type {
 	WebhookRequest,
 	WebhookTenantMatch,
 } from 'corsair/core';
-import { getHeader, readBodyRecord } from 'corsair/core';
+import { asRecord, getHeader } from 'corsair/core';
 import { z } from 'zod';
 import type { ZohoProjectsContext } from '../index';
 
@@ -32,14 +32,14 @@ function payload(rawBody: string | undefined): unknown {
 
 export function verifyZohoProjectsSignature(
 	request: Pick<WebhookRequest, 'headers' | 'rawBody'>,
-	secret: string,
+	secret: string | undefined,
 ): boolean {
 	const signature = getHeader(request.headers, signatureHeader);
 	if (
 		!signature ||
 		!/^[A-Za-z0-9+/]{43}=$/.test(signature) ||
 		request.rawBody === undefined ||
-		!secret.trim()
+		!secret?.trim()
 	)
 		return false;
 	const computed = createHmac('sha256', secret)
@@ -56,19 +56,25 @@ function makeWebhook<const Resource extends 'project' | 'task' | 'issue'>(
 	type Event = z.infer<ReturnType<typeof schema>>;
 	const webhook: CorsairWebhook<ZohoProjectsContext, Event, Event> = {
 		match: (request) =>
-			matchZohoProjectsWebhook(request) &&
 			schema().safeParse(
 				typeof request.body === 'string' ? payload(request.body) : request.body,
 			).success,
 		handler: async (ctx, request: WebhookRequest<Event>) => {
-			if (!verifyZohoProjectsSignature(request, ctx.key)) {
+			if (
+				!request.hubVerified &&
+				!verifyZohoProjectsSignature(request, ctx.key)
+			) {
 				return {
 					success: false,
 					statusCode: 401,
 					error: 'Invalid Zoho Projects webhook signature',
 				};
 			}
-			const parsed = schema().safeParse(payload(request.rawBody));
+			const parsed = schema().safeParse(
+				request.rawBody === undefined
+					? request.payload
+					: payload(request.rawBody),
+			);
 			if (!parsed.success) {
 				return {
 					success: false,
@@ -100,7 +106,9 @@ export function matchZohoProjectsTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
 	if (!matchZohoProjectsWebhook(request)) return null;
-	const portalId = readBodyRecord(request)?.portal_id;
+	const portalId = asRecord(
+		typeof request.body === 'string' ? payload(request.body) : request.body,
+	)?.portal_id;
 	if (typeof portalId !== 'string' || !/^[0-9]+$/.test(portalId)) return null;
 	return { linkType: 'portal_id', externalId: portalId };
 }

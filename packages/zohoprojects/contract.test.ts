@@ -202,3 +202,55 @@ it('refreshes on the EU Accounts host and uses the token as a Bearer token on th
 	).toBe('Bearer mock-new-token');
 	expect(keys.set_access_token).toHaveBeenCalledWith('mock-new-token');
 });
+
+it('sends userdetails in one JSON query value and redacts emails echoed in errors', async () => {
+	const users = [
+		{
+			email_id: 'first@example.test',
+			role_id: '4000000000001',
+			profile_id: '4000000000002',
+		},
+		{
+			email_id: 'second@example.test',
+			role_id: '4000000000001',
+			profile_id: '4000000000002',
+		},
+	];
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'Invite rejected for first@example.test' },
+				{ status: 400 },
+			),
+		);
+	const error = await endpoints.users
+		.create(ctx, { portal_id: '45528313', userdetails: users })
+		.catch((error: unknown) => error);
+	const [location, request] = fetch.mock.calls[0] ?? [];
+	const url = new URL(String(location));
+	expect(url.origin + url.pathname).toBe(
+		'https://projects.zoho.com/api/v3/portal/45528313/users',
+	);
+	expect(request?.method).toBe('POST');
+	expect(url.searchParams.getAll('userdetails')).toHaveLength(1);
+	expect(JSON.parse(url.searchParams.get('userdetails') ?? '')).toEqual(users);
+	expect(error).toMatchObject({
+		body: { message: 'Invite rejected for [REDACTED]' },
+	});
+});
+
+it('rejects a malformed JSON body on an approver lookup', async () => {
+	jest.spyOn(console, 'error').mockImplementation(() => undefined);
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response('{', { headers: { 'content-type': 'application/json' } }),
+		);
+	await expect(
+		endpoints.approvers.getDefaultApprover(ctx, {
+			portal_id: '45528313',
+			project_id: '7000000074003',
+		}),
+	).rejects.toThrow('returned no JSON response');
+});

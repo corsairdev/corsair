@@ -194,7 +194,9 @@ describe('every operation', () => {
 					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
 				const join = properties[name]?.['x-corsair-join'] as string | undefined;
 				const sent =
-					typeof value === 'object' && value !== null && !Array.isArray(value)
+					typeof value === 'object' &&
+					value !== null &&
+					(!Array.isArray(value) || wire === 'userdetails')
 						? JSON.stringify(value)
 						: queryValue(value, join);
 				expect([wire, url.searchParams.getAll(wire)]).toEqual([
