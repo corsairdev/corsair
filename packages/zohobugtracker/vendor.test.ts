@@ -17,11 +17,16 @@ afterEach(() => jest.restoreAllMocks());
 
 test('continues a BugTracker list with the next documented index', async () => {
 	const payload = {
-		bugs: [{ id: 170876000001834047, title: 'Tilt causes crash', key: 541 }],
+		bugs: [{ id: '170876000001834047', title: 'Tilt causes crash', key: 541 }],
 	};
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(payload))
+		.mockResolvedValueOnce(
+			new Response(
+				'{"bugs":[{"id":170876000001834047,"title":"Tilt causes crash","key":541}]}',
+				{ headers: { 'content-type': 'application/json' } },
+			),
+		)
 		.mockResolvedValueOnce(Response.json({ bugs: [] }));
 	const index = 1;
 	const result = await api().bugs.list({ ...project, index, range: 1 });
@@ -66,7 +71,9 @@ test('retains the legacy provider not-found error', async () => {
 
 test('creates a bug with the title and flag in the request form', async () => {
 	const fields = { title: 'UI issue in Status text box', flag: 'Internal' };
-	const result = { bugs: [{ id: 170876000001851001, key: '543', ...fields }] };
+	const result = {
+		bugs: [{ id: '170876000001851001', key: '543', ...fields }],
+	};
 	const fetch = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValue(Response.json(result, { status: 201 }));

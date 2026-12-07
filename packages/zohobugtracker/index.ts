@@ -46,6 +46,7 @@ export type ZohoBugTrackerPluginOptions = {
 	/** Use the connected account or a regional Zoho OAuth access token. */
 	key?: string;
 	webhookCredential?: string;
+	webhookHooks?: InternalZohoBugTrackerPlugin['webhookHooks'];
 	/**
 	 * Optional HTTPS proxy for the standalone BugTracker API.
 	 */
@@ -147,10 +148,11 @@ export function zohobugtracker<const T extends ZohoBugTrackerPluginOptions>(
 		webhooks: { workflows: { event: workflowEvent } },
 		webhookSchemas: {
 			'workflows.event': {
-				description: 'Signed Zoho workflow event.',
+				description: 'Authenticated Zoho workflow event.',
 				payload: workflowPayloadSchema,
 			},
 		},
+		webhookHooks: options.webhookHooks,
 		authConfig: zohobugtrackerAuthConfig,
 		oauthConfig: {
 			providerName: 'Zoho BugTracker',

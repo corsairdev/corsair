@@ -434,46 +434,47 @@ export type ZohoBugTrackerOperationOutputs = {
 	'bugs.comments.listMany': {
 		index?: string | null;
 		range?: string | null;
-		bugscomments?: {
-			'22736000000117188'?: {
+		bugscomments?: Record<
+			string,
+			{
 				comments?: Array<Record<string, ZohoBugTrackerJsonValue>> | null;
 				totalcommentscount?: string | null;
-			} | null;
-		} | null;
+			}
+		> | null;
 	};
 	'bugs.create': {
 		bugs?: Array<{
-			id?: number | null;
+			id?: (string | number) | null;
 			key?: string | null;
 			project?: {
-				id?: number | null;
+				id?: (string | number) | null;
 			} | null;
 			flag?: string | null;
 			title?: string | null;
-			reporter_id?: string | null;
+			reporter_id?: (string | number) | null;
 			reported_person?: string | null;
 			created_time?: string | null;
 			created_time_long?: number | null;
 			assignee_name?: string | null;
 			classification?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			severity?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			status?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			closed?: boolean | null;
 			reproducible?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			module?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				name?: string | null;
 			} | null;
 			link?: {
@@ -494,25 +495,25 @@ export type ZohoBugTrackerOperationOutputs = {
 	'bugs.defaultFields.list': {
 		defaultfields?: {
 			severity_details?: Array<{
-				severity_id?: string | null;
+				severity_id?: (string | number) | null;
 				severity_name?: string | null;
 			}> | null;
 			status_deatils?: Array<{
 				isdefault?: boolean | null;
 				status_name?: string | null;
-				status_id?: string | null;
+				status_id?: (string | number) | null;
 				closed?: boolean | null;
 			}> | null;
 			module_details?: Array<{
-				module_id?: string | null;
+				module_id?: (string | number) | null;
 				module_name?: string | null;
 			}> | null;
 			priority_details?: Array<{
-				priority_id?: string | null;
+				priority_id?: (string | number) | null;
 				priority_name?: string | null;
 			}> | null;
 			classification_details?: Array<{
-				classification_id?: string | null;
+				classification_id?: (string | number) | null;
 				classification_name?: string | null;
 			}> | null;
 		} | null;
@@ -522,8 +523,8 @@ export type ZohoBugTrackerOperationOutputs = {
 	};
 	'bugs.followers.create': {
 		folower_details?: Array<{
-			follower_id?: string | null;
-			issue_id?: string | null;
+			follower_id?: (string | number) | null;
+			issue_id?: (string | number) | null;
 			follower_name?: string | null;
 		}> | null;
 	};
@@ -532,25 +533,25 @@ export type ZohoBugTrackerOperationOutputs = {
 	};
 	'bugs.followers.list': {
 		issue_follower?: Array<{
-			follower_id?: string | null;
-			issue_id?: string | null;
+			follower_id?: (string | number) | null;
+			issue_id?: (string | number) | null;
 			follower_name?: string | null;
 		}> | null;
 	};
 	'bugs.get': {
 		bugs?: Array<{
 			module?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				name?: string | null;
 			} | null;
 			created_time_long?: number | null;
 			customfields?: Array<Record<string, ZohoBugTrackerJsonValue>> | null;
 			status?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			reproducible?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			link?: {
@@ -558,17 +559,17 @@ export type ZohoBugTrackerOperationOutputs = {
 				timesheet?: Record<string, ZohoBugTrackerJsonValue> | null;
 			} | null;
 			severity?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			reported_person?: string | null;
-			id?: number | null;
+			id?: (string | number) | null;
 			title?: string | null;
 			flag?: string | null;
 			assignee_name?: string | null;
-			reporter_id?: string | null;
+			reporter_id?: (string | number) | null;
 			classification?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			created_time_format?: string | null;
@@ -580,17 +581,17 @@ export type ZohoBugTrackerOperationOutputs = {
 	'bugs.list': {
 		bugs?: Array<{
 			module?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				name?: string | null;
 			} | null;
 			created_time_long?: number | null;
 			customfields?: Array<Record<string, ZohoBugTrackerJsonValue>> | null;
 			status?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			reproducible?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			link?: {
@@ -598,17 +599,17 @@ export type ZohoBugTrackerOperationOutputs = {
 				timesheet?: Record<string, ZohoBugTrackerJsonValue> | null;
 			} | null;
 			severity?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			reported_person?: string | null;
-			id?: number | null;
+			id?: (string | number) | null;
 			title?: string | null;
 			flag?: string | null;
 			assignee_name?: string | null;
-			reporter_id?: string | null;
+			reporter_id?: (string | number) | null;
 			classification?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			created_time_format?: string | null;
@@ -624,10 +625,10 @@ export type ZohoBugTrackerOperationOutputs = {
 		resolution_details?: Array<{
 			resolved_time?: string | null;
 			resolved_time_format?: string | null;
-			issue_id?: string | null;
+			issue_id?: (string | number) | null;
 			resolved_time_long?: number | null;
 			resolver?: string | null;
-			resolver_id?: string | null;
+			resolver_id?: (string | number) | null;
 			resolution?: string | null;
 		}> | null;
 	};
@@ -636,37 +637,37 @@ export type ZohoBugTrackerOperationOutputs = {
 	};
 	'bugs.update': {
 		bugs?: Array<{
-			id?: number | null;
+			id?: (string | number) | null;
 			key?: string | null;
 			project?: {
-				id?: number | null;
+				id?: (string | number) | null;
 			} | null;
 			flag?: string | null;
 			title?: string | null;
-			reporter_id?: string | null;
+			reporter_id?: (string | number) | null;
 			reported_person?: string | null;
 			created_time?: string | null;
 			created_time_long?: number | null;
 			assignee_name?: string | null;
 			classification?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			severity?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			status?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			closed?: boolean | null;
 			reproducible?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				type?: string | null;
 			} | null;
 			module?: {
-				id?: number | null;
+				id?: (string | number) | null;
 				name?: string | null;
 			} | null;
 			link?: {
@@ -679,29 +680,8 @@ export type ZohoBugTrackerOperationOutputs = {
 		portals?: Array<Record<string, ZohoBugTrackerJsonValue>> | null;
 	};
 	'projects.create': {
-		project_custom_fields?: Array<{
-			is_visible?: boolean | null;
-			field_name?: string | null;
-			field_type?: string | null;
-			default_value?: string | null;
-			field_id?: string | null;
-		}> | null;
-	};
-	'projects.customFields.list': {
-		project_custom_fields?: Array<{
-			is_visible?: boolean | null;
-			field_name?: string | null;
-			field_type?: string | null;
-			default_value?: string | null;
-			field_id?: string | null;
-		}> | null;
-	};
-	'projects.delete': {
-		response?: string | null;
-	};
-	'projects.get': {
 		projects?: Array<{
-			id?: number | null;
+			id?: (string | number) | null;
 			task_count?: {
 				open?: number | null;
 				closed?: number | null;
@@ -720,7 +700,57 @@ export type ZohoBugTrackerOperationOutputs = {
 			created_date_long?: number | null;
 			description?: string | null;
 			owner_name?: string | null;
-			owner_id?: string | null;
+			owner_id?: (string | number) | null;
+			link?: {
+				self?: Record<string, ZohoBugTrackerJsonValue> | null;
+				activity?: Record<string, ZohoBugTrackerJsonValue> | null;
+				status?: Record<string, ZohoBugTrackerJsonValue> | null;
+				milestone?: Record<string, ZohoBugTrackerJsonValue> | null;
+				tasklist?: Record<string, ZohoBugTrackerJsonValue> | null;
+				bug?: Record<string, ZohoBugTrackerJsonValue> | null;
+				timesheet?: Record<string, ZohoBugTrackerJsonValue> | null;
+				event?: Record<string, ZohoBugTrackerJsonValue> | null;
+				document?: Record<string, ZohoBugTrackerJsonValue> | null;
+				folder?: Record<string, ZohoBugTrackerJsonValue> | null;
+				forum?: Record<string, ZohoBugTrackerJsonValue> | null;
+				user?: Record<string, ZohoBugTrackerJsonValue> | null;
+			} | null;
+		}> | null;
+	};
+	'projects.customFields.list': {
+		project_custom_fields?: Array<{
+			is_visible?: boolean | null;
+			field_name?: string | null;
+			field_type?: string | null;
+			default_value?: string | null;
+			field_id?: (string | number) | null;
+		}> | null;
+	};
+	'projects.delete': {
+		response?: string | null;
+	};
+	'projects.get': {
+		projects?: Array<{
+			id?: (string | number) | null;
+			task_count?: {
+				open?: number | null;
+				closed?: number | null;
+			} | null;
+			milestone_count?: {
+				open?: number | null;
+				closed?: number | null;
+			} | null;
+			bug_count?: {
+				open?: number | null;
+				closed?: number | null;
+			} | null;
+			name?: string | null;
+			status?: string | null;
+			created_date?: string | null;
+			created_date_long?: number | null;
+			description?: string | null;
+			owner_name?: string | null;
+			owner_id?: (string | number) | null;
 			link?: {
 				self?: Record<string, ZohoBugTrackerJsonValue> | null;
 				activity?: Record<string, ZohoBugTrackerJsonValue> | null;
@@ -764,19 +794,19 @@ export type ZohoBugTrackerOperationOutputs = {
 				activity?: Record<string, ZohoBugTrackerJsonValue> | null;
 			} | null;
 			created_date_format?: string | null;
-			workspace_id?: string | null;
+			workspace_id?: (string | number) | null;
 			milestone_count?: {
 				open?: number | null;
 				closed?: number | null;
 			} | null;
 			created_date_long?: number | null;
 			end_date_format?: string | null;
-			id?: number | null;
+			id?: (string | number) | null;
 			end_date?: string | null;
 			id_string?: string | null;
 			description?: string | null;
 			name?: string | null;
-			owner_id?: string | null;
+			owner_id?: (string | number) | null;
 			end_date_long?: number | null;
 			role?: string | null;
 			start_date_format?: string | null;
@@ -784,12 +814,41 @@ export type ZohoBugTrackerOperationOutputs = {
 		}> | null;
 	};
 	'projects.update': {
-		project_custom_fields?: Array<{
-			is_visible?: boolean | null;
-			field_name?: string | null;
-			field_type?: string | null;
-			default_value?: string | null;
-			field_id?: string | null;
+		projects?: Array<{
+			id?: (string | number) | null;
+			task_count?: {
+				open?: number | null;
+				closed?: number | null;
+			} | null;
+			milestone_count?: {
+				open?: number | null;
+				closed?: number | null;
+			} | null;
+			bug_count?: {
+				open?: number | null;
+				closed?: number | null;
+			} | null;
+			name?: string | null;
+			status?: string | null;
+			created_date?: string | null;
+			created_date_long?: number | null;
+			description?: string | null;
+			owner_name?: string | null;
+			owner_id?: (string | number) | null;
+			link?: {
+				self?: Record<string, ZohoBugTrackerJsonValue> | null;
+				activity?: Record<string, ZohoBugTrackerJsonValue> | null;
+				status?: Record<string, ZohoBugTrackerJsonValue> | null;
+				milestone?: Record<string, ZohoBugTrackerJsonValue> | null;
+				tasklist?: Record<string, ZohoBugTrackerJsonValue> | null;
+				bug?: Record<string, ZohoBugTrackerJsonValue> | null;
+				timesheet?: Record<string, ZohoBugTrackerJsonValue> | null;
+				event?: Record<string, ZohoBugTrackerJsonValue> | null;
+				document?: Record<string, ZohoBugTrackerJsonValue> | null;
+				folder?: Record<string, ZohoBugTrackerJsonValue> | null;
+				forum?: Record<string, ZohoBugTrackerJsonValue> | null;
+				user?: Record<string, ZohoBugTrackerJsonValue> | null;
+			} | null;
 		}> | null;
 	};
 };
