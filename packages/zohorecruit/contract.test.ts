@@ -245,17 +245,15 @@ it('retries a confirmed concurrency refusal on the users list', async () => {
 });
 
 it('returns an exhausted 24-hour quota immediately', async () => {
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementation(async () =>
-			Response.json(
-				{
-					code: 'TOO_MANY_REQUESTS',
-					message: 'API credits for the 24 hour period are exhausted',
-				},
-				{ status: 429 },
-			),
-		);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+		Response.json(
+			{
+				code: 'TOO_MANY_REQUESTS',
+				message: 'API credits for the 24 hour period are exhausted',
+			},
+			{ status: 429 },
+		),
+	);
 	await expect(
 		api.users.list(ctx, { type: 'ActiveUsers' }),
 	).rejects.toMatchObject({ status: 429 });
