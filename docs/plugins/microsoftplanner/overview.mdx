@@ -1,0 +1,142 @@
+---
+title: "Microsoft Planner plugin"
+sidebarTitle: "Overview"
+description: "Use Microsoft Planner from Corsair with 33 API operations."
+---
+
+Use **Microsoft Planner** through Corsair: one client, typed API calls.
+
+Register a Microsoft Entra app and grant the delegated scopes used by the operations you need. Managed OAuth requires a configured provider in Corsair Hub. List responses preserve Graph pagination. Pass `@odata.nextLink` back as `nextLink` with the same resource IDs and headers. This API covers basic plans. Use an ETag from the relevant plan, bucket, task, or details response when Microsoft requires `ifMatch` on a write.
+
+**What you get:**
+
+- 33 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/microsoftplanner better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/microsoftplanner better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/microsoftplanner better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/microsoftplanner better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { microsoftplanner } from '@corsair-dev/microsoftplanner';
+
+export const corsair = createCorsair({
+	plugins: [
+		microsoftplanner(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Microsoft Planner OAuth app.
+
+```ts
+microsoftplanner()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Microsoft Planner** — your tenants connect through Hub when they sign in.
+
+```ts
+microsoftplanner({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'microsoftplanner',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read from Microsoft Planner**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.microsoftplanner.api.plans.listForGroup({ groupId: 'example' });
+```
+
+
+**Make a change in Microsoft Planner**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.microsoftplanner.api.buckets.create({ name: 'example', planId: 'sample-plan' });
+```
+
+
+See the full list on the [API](/plugins/microsoftplanner/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/microsoftplanner/api">
+    Every `microsoftplanner.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
