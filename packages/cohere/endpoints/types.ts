@@ -3,13 +3,7 @@ import { z } from 'zod';
 export const EmbedInput = z.object({
 	model: z.string().min(1).describe('Embedding model id'),
 	input_type: z
-		.enum([
-			'search_document',
-			'search_query',
-			'classification',
-			'clustering',
-			'image',
-		])
+		.enum(['search_document', 'search_query', 'classification', 'clustering'])
 		.describe('How the text will be used'),
 	texts: z.array(z.string().min(1)).min(1).max(96).describe('Texts to embed'),
 	output_dimension: z.number().int().positive().optional(),
@@ -30,7 +24,12 @@ export const RerankInput = z.object({
 
 export const RerankOutput = z.object({
 	id: z.string().optional(),
-	tokens: z.number().optional(),
+	search_units: z
+		.number()
+		.optional()
+		.describe(
+			'Search units Cohere billed (one query with up to 100 documents)',
+		),
 	results: z.array(z.object({ index: z.number(), score: z.number() })),
 });
 

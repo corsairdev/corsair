@@ -5,25 +5,44 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { z } from 'zod';
 
 /** Cohere v2 API. https://docs.cohere.com/v2/reference/about */
 export const COHERE_BASE = 'https://api.cohere.com';
 
-const TRANSPORT_RETRY_CONFIG: RateLimitConfig = {
+// A 429 that reports a spent allowance (a trial key's monthly call limit, an
+// exhausted balance) won't clear on retry.
+const QUOTA_PATTERN = /month|quota|trial key|billing|balance|credit/i;
+
+/**
+ * Core's own 429 loop: three retries honouring `Retry-After` (R8), so the
+ * plugin's RATE_LIMIT_ERROR handler returns `maxRetries: 0` and nothing
+ * retries twice. A spent allowance is not retried.
+ */
+const RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
+	maxRetries: 3,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
 	headerNames: { retryAfter: 'retry-after' },
-	isRateLimitError: (status) => status === 429,
+	// `any` is core's RateLimitConfig signature: the body is whatever JSON Cohere sent.
+	isRateLimitError: (status: number, body: any) =>
+		status === 429 && !QUOTA_PATTERN.test(providerMessage(body) ?? ''),
 };
 
 export async function cohereRequest<T>(
 	path: string,
 	key: string,
+	// `unknown` because each endpoint sends its own validated input shape.
 	body: Record<string, unknown>,
 ): Promise<T> {
-	if (!key.trim()) throw new AuthMissingError('cohere', 'api_key');
+	const token = key.trim();
+	if (!token) throw new AuthMissingError('cohere', 'api_key');
+	// A control character makes the Headers constructor throw a TypeError that
+	// quotes the whole header, key included.
+	if (/[\u0000-\u001f\u007f]/.test(token)) {
+		throw new Error('cohere: the API key contains a control character');
+	}
 	const config: OpenAPIConfig = {
 		BASE: COHERE_BASE,
 		VERSION: '1',
@@ -31,7 +50,7 @@ export async function cohereRequest<T>(
 		CREDENTIALS: 'omit',
 		HEADERS: {
 			Accept: 'application/json',
-			Authorization: `Bearer ${key}`,
+			Authorization: `Bearer ${token}`,
 		},
 	};
 	const options: ApiRequestOptions = {
@@ -42,26 +61,47 @@ export async function cohereRequest<T>(
 	};
 	try {
 		return await request<T>(config, options, {
-			rateLimitConfig: TRANSPORT_RETRY_CONFIG,
+			rateLimitConfig: RATE_LIMIT_CONFIG,
 		});
 	} catch (error) {
-		if (error instanceof ApiError) throw withoutSecrets(error);
+		if (error instanceof ApiError) throw withoutRequestData(error, token);
 		throw error;
 	}
 }
 
-function withoutSecrets(error: ApiError): ApiError {
-	const url = error.request.url.split('?')[0] ?? '';
+/**
+ * Cohere's error body is `{ id, message }`. The message says what to fix
+ * ("model 'x' not found ..."), so it is kept, with the key scrubbed and the
+ * length capped; the rest of the body is dropped.
+ */
+// `unknown` because an error body is whatever JSON (or text) Cohere sent.
+export function providerMessage(body: unknown): string | undefined {
+	if (typeof body === 'string') return body.trim() || undefined;
+	if (!body || typeof body !== 'object') return undefined;
+	const message = (body as { message?: unknown }).message;
+	return typeof message === 'string' && message.trim() ? message : undefined;
+}
+
+function withoutRequestData(error: ApiError, key: string): ApiError {
+	const detail = providerMessage(error.body)
+		?.split(key)
+		.join('[redacted]')
+		.slice(0, 300);
 	return new ApiError(
-		{ method: error.request.method, url },
 		{
-			url: '',
+			method: error.request.method,
+			url: error.request.url.split('?')[0] ?? '',
+		},
+		{
+			url: error.url.split('?')[0] ?? '',
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body: undefined,
+			body: detail ? { message: detail } : undefined,
 		},
-		`Cohere HTTP ${error.status}`,
+		detail
+			? `Cohere HTTP ${error.status}: ${detail}`
+			: `Cohere HTTP ${error.status}`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -71,6 +111,10 @@ function withoutSecrets(error: ApiError): ApiError {
 	);
 }
 
+// Matches only core's "no DEK on this account" error
+// (core/auth/key-manager.ts: `No DEK found for account ...`). An account that
+// was never given a stored key has no DEK, which means "no stored key"; any
+// other failure (decryption, database) is real and propagates.
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
 export async function tryGetStoredKey(
@@ -87,72 +131,85 @@ export async function tryGetStoredKey(
 	}
 }
 
-function record(value: unknown): Record<string, unknown> | undefined {
-	return value && typeof value === 'object' && !Array.isArray(value)
-		? (value as Record<string, unknown>)
-		: undefined;
-}
+// Cohere's documented responses, read before the echoed input is dropped. A
+// reply that doesn't match is an error, never an empty success (R8).
+const BilledUnits = z
+	.object({
+		input_tokens: z.number().nullish(),
+		search_units: z.number().nullish(),
+	})
+	.nullish();
 
-function floats(value: unknown): number[][] {
-	if (!Array.isArray(value)) return [];
-	const out: number[][] = [];
-	for (const row of value) {
-		if (Array.isArray(row) && row.every((n) => typeof n === 'number')) {
-			out.push(row as number[]);
-		}
+const EmbedResponse = z.object({
+	id: z.string().nullish(),
+	embeddings: z.object({ float: z.array(z.array(z.number())) }),
+	meta: z.object({ billed_units: BilledUnits }).nullish(),
+});
+
+const RerankResponse = z.object({
+	id: z.string().nullish(),
+	results: z.array(
+		z.object({ index: z.number().int(), relevance_score: z.number() }),
+	),
+	meta: z.object({ billed_units: BilledUnits }).nullish(),
+});
+
+// `unknown` because the reply is unchecked JSON until the schema accepts it.
+function parseReply<S extends z.ZodType>(
+	schema: S,
+	body: unknown,
+	what: string,
+): z.output<S> {
+	const parsed = schema.safeParse(body);
+	if (!parsed.success) {
+		// The issues are left out: they can quote values from the reply.
+		throw new Error(`cohere: unexpected ${what} response from Cohere`);
 	}
-	return out;
+	return parsed.data;
 }
 
-/** Tokens Cohere billed for the call. The echoed input text is not returned. */
-export function projectEmbed(body: unknown): {
+/** The vectors, in input order, and the tokens Cohere billed. The echoed texts are dropped. */
+// `unknown` because the reply is unchecked JSON until parseReply accepts it.
+export function projectEmbed(
+	body: unknown,
+	expected: number,
+): {
 	id?: string;
 	tokens?: number;
 	embeddings: number[][];
 } {
-	const root = record(body) ?? {};
-	const embeddings = record(root.embeddings);
-	const meta = record(root.meta);
-	const billed = record(meta?.billed_units);
-	const tokens =
-		typeof billed?.input_tokens === 'number' ? billed.input_tokens : undefined;
+	const reply = parseReply(EmbedResponse, body, 'embed');
+	// One vector per input text, or the vectors no longer line up with the texts.
+	if (reply.embeddings.float.length !== expected) {
+		throw new Error(
+			`cohere: embed returned ${reply.embeddings.float.length} vectors for ${expected} texts`,
+		);
+	}
 	return {
-		id: typeof root.id === 'string' ? root.id : undefined,
-		tokens,
-		embeddings: floats(embeddings?.float),
+		id: reply.id ?? undefined,
+		tokens: reply.meta?.billed_units?.input_tokens ?? undefined,
+		embeddings: reply.embeddings.float,
 	};
 }
 
+/**
+ * Each document's index and score. Cohere bills rerank in search units (one
+ * query with up to 100 documents), not tokens, so that is what `search_units`
+ * carries. The echoed documents are dropped.
+ */
+// `unknown` because the reply is unchecked JSON until parseReply accepts it.
 export function projectRerank(body: unknown): {
 	id?: string;
-	tokens?: number;
+	search_units?: number;
 	results: { index: number; score: number }[];
 } {
-	const root = record(body) ?? {};
-	const meta = record(root.meta);
-	const billed = record(meta?.billed_units);
-	const tokens =
-		typeof billed?.input_tokens === 'number'
-			? billed.input_tokens
-			: typeof billed?.search_units === 'number'
-				? billed.search_units
-				: undefined;
-	const results: { index: number; score: number }[] = [];
-	if (Array.isArray(root.results)) {
-		for (const row of root.results) {
-			const item = record(row);
-			if (!item) continue;
-			if (
-				typeof item.index === 'number' &&
-				typeof item.relevance_score === 'number'
-			) {
-				results.push({ index: item.index, score: item.relevance_score });
-			}
-		}
-	}
+	const reply = parseReply(RerankResponse, body, 'rerank');
 	return {
-		id: typeof root.id === 'string' ? root.id : undefined,
-		tokens,
-		results,
+		id: reply.id ?? undefined,
+		search_units: reply.meta?.billed_units?.search_units ?? undefined,
+		results: reply.results.map((row) => ({
+			index: row.index,
+			score: row.relevance_score,
+		})),
 	};
 }
