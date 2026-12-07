@@ -596,3 +596,39 @@ describe('Business Central subscriptions', () => {
 		});
 	});
 });
+
+describe('Business Central safe diagnostics', () => {
+	it('preserves the OData error code without exposing stored customer data', async () => {
+		reply(400, {
+			error: {
+				code: 'Application_DialogException',
+				message: 'Customer A123 has a stored balance of 12,345',
+				details: [{ message: 'Stored address from a different customer' }],
+			},
+		});
+		await expect(
+			endpointFor('companies.list')(ctx(), { environment: 'Production' }),
+		).rejects.toMatchObject({
+			status: 400,
+			body: { error: { code: 'Application_DialogException' } },
+			message: 'BusinessCentral 400: Application_DialogException',
+		});
+	});
+
+	it('redacts a continuation value from proxy error content before reconstructing the public error', async () => {
+		reply(400, {
+			message: 'Invalid cursor next+page?part or alternate+cursor',
+		});
+		const nextLink =
+			'https://api.businesscentral.dynamics.com/v2.0/Production/api/v2.0/companies?token=next%2Bpage?part&$skiptoken=alternate%2Bcursor';
+		await expect(
+			endpointFor('companies.list')(ctx(), {
+				environment: 'Production',
+				nextLink,
+			}),
+		).rejects.toMatchObject({
+			status: 400,
+			message: 'BusinessCentral 400: Invalid cursor [REDACTED] or [REDACTED]',
+		});
+	});
+});

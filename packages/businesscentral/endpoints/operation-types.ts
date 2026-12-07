@@ -55,6 +55,7 @@ export type BusinessCentralOperationId =
 	(typeof BUSINESSCENTRAL_OPERATION_IDS)[number];
 
 export type BusinessCentralCompany = {
+	[key: string]: BusinessCentralJsonValue | undefined;
 	id?: string | null;
 	name?: string | null;
 	displayName?: string | null;
@@ -63,6 +64,7 @@ export type BusinessCentralCompany = {
 };
 
 export type BusinessCentralCustomer = {
+	[key: string]: BusinessCentralJsonValue | undefined;
 	/** The unique ID of the customer. Non-editable. */
 	id?: string | null;
 	/** Specifies the number of the customer. */
@@ -119,6 +121,7 @@ export type BusinessCentralCustomer = {
 };
 
 export type BusinessCentralItem = {
+	[key: string]: BusinessCentralJsonValue | undefined;
 	/** The unique ID of the item. Non-editable. */
 	id?: string | null;
 	/** Specifies the number of the item. */
@@ -162,6 +165,7 @@ export type BusinessCentralItem = {
 };
 
 export type BusinessCentralPurchaseOrder = {
+	[key: string]: BusinessCentralJsonValue | undefined;
 	/** The unique ID of the purchase order. Non-editable. */
 	id?: string | null;
 	/** Specifies the number of the purchase order. */
@@ -260,6 +264,7 @@ export type BusinessCentralPurchaseOrder = {
 };
 
 export type BusinessCentralSalesInvoice = {
+	[key: string]: BusinessCentralJsonValue | undefined;
 	/** The unique ID of the sales invoice. Non-editable. */
 	id?: string | null;
 	/** Specifies the number of the sales invoice. */
@@ -371,6 +376,7 @@ export type BusinessCentralSalesInvoice = {
 };
 
 export type BusinessCentralSalesOrder = {
+	[key: string]: BusinessCentralJsonValue | undefined;
 	/** The unique ID of the sales order. Non-editable. */
 	id?: string | null;
 	/** Specifies the number of the sales order. */
@@ -475,6 +481,7 @@ export type BusinessCentralSalesOrder = {
 };
 
 export type BusinessCentralVendor = {
+	[key: string]: BusinessCentralJsonValue | undefined;
 	/** The unique ID of the vendor. Non-editable. */
 	id?: string | null;
 	/** Specifies the number of the vendor. */
@@ -1461,6 +1468,7 @@ export type BusinessCentralOperationInputs = {
 
 export type BusinessCentralOperationOutputs = {
 	'companies.list': {
+		[key: string]: BusinessCentralJsonValue | undefined;
 		value?: Array<BusinessCentralCompany> | null;
 		'@odata.context'?: string | null;
 		'@odata.nextLink'?: string | null;
@@ -1472,6 +1480,7 @@ export type BusinessCentralOperationOutputs = {
 	};
 	'customers.get': BusinessCentralCustomer;
 	'customers.list': {
+		[key: string]: BusinessCentralJsonValue | undefined;
 		value?: Array<BusinessCentralCustomer> | null;
 		'@odata.context'?: string | null;
 		'@odata.nextLink'?: string | null;
@@ -1484,6 +1493,7 @@ export type BusinessCentralOperationOutputs = {
 	};
 	'items.get': BusinessCentralItem;
 	'items.list': {
+		[key: string]: BusinessCentralJsonValue | undefined;
 		value?: Array<BusinessCentralItem> | null;
 		'@odata.context'?: string | null;
 		'@odata.nextLink'?: string | null;
@@ -1496,6 +1506,7 @@ export type BusinessCentralOperationOutputs = {
 	};
 	'purchaseOrders.get': BusinessCentralPurchaseOrder;
 	'purchaseOrders.list': {
+		[key: string]: BusinessCentralJsonValue | undefined;
 		value?: Array<BusinessCentralPurchaseOrder> | null;
 		'@odata.context'?: string | null;
 		'@odata.nextLink'?: string | null;
@@ -1508,6 +1519,7 @@ export type BusinessCentralOperationOutputs = {
 	};
 	'salesInvoices.get': BusinessCentralSalesInvoice;
 	'salesInvoices.list': {
+		[key: string]: BusinessCentralJsonValue | undefined;
 		value?: Array<BusinessCentralSalesInvoice> | null;
 		'@odata.context'?: string | null;
 		'@odata.nextLink'?: string | null;
@@ -1524,6 +1536,7 @@ export type BusinessCentralOperationOutputs = {
 	};
 	'salesOrders.get': BusinessCentralSalesOrder;
 	'salesOrders.list': {
+		[key: string]: BusinessCentralJsonValue | undefined;
 		value?: Array<BusinessCentralSalesOrder> | null;
 		'@odata.context'?: string | null;
 		'@odata.nextLink'?: string | null;
@@ -1534,6 +1547,7 @@ export type BusinessCentralOperationOutputs = {
 	};
 	'salesOrders.update': BusinessCentralSalesOrder;
 	'subscriptions.create': {
+		[key: string]: BusinessCentralJsonValue | undefined;
 		subscriptionId?: string | null;
 		notificationUrl?: string | null;
 		resource?: string | null;
@@ -1545,6 +1559,7 @@ export type BusinessCentralOperationOutputs = {
 		success: true;
 	};
 	'subscriptions.renew': {
+		[key: string]: BusinessCentralJsonValue | undefined;
 		subscriptionId?: string | null;
 		notificationUrl?: string | null;
 		resource?: string | null;
@@ -1558,6 +1573,7 @@ export type BusinessCentralOperationOutputs = {
 	};
 	'vendors.get': BusinessCentralVendor;
 	'vendors.list': {
+		[key: string]: BusinessCentralJsonValue | undefined;
 		value?: Array<BusinessCentralVendor> | null;
 		'@odata.context'?: string | null;
 		'@odata.nextLink'?: string | null;

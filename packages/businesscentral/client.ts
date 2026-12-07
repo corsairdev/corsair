@@ -215,7 +215,7 @@ export async function makeBusinessCentralRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(error, ctx.key, base, options.sensitive, next);
 		}
 		throw error;
 	}
@@ -287,6 +287,7 @@ export function withoutRequestData(
 	key?: string,
 	base: string = BUSINESSCENTRAL_API_BASE,
 	sensitive: readonly string[] = [],
+	continuation?: string,
 ): ApiError {
 	const bodySent = error.request.body;
 	const clientState =
@@ -302,12 +303,17 @@ export function withoutRequestData(
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(error.request, continuation),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const scrubbed = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = safeODataError(scrubbed);
 	const route = error.request.url.split('?')[0] ?? '';
 	const statusText = STATUS_CODES[error.status] ?? '';
-	const message = businesscentralErrorMessage(error.status, statusText, body);
+	const message = businesscentralErrorMessage(
+		error.status,
+		odataCode(body) ?? statusText,
+		body,
+	);
 	return new ApiError(
 		{
 			...error.request,
@@ -333,6 +339,35 @@ export function withoutRequestData(
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+// Business Central's AL errors can include stored record values in the message.
+function safeODataError(body: unknown): unknown {
+	if (typeof body !== 'object' || body === null || !('error' in body))
+		return body;
+	const error = body.error;
+	if (typeof error !== 'object' || error === null) return body;
+	const code = odataCode(body);
+	if (!code) return undefined;
+	if (
+		'message' in error &&
+		error.message === 'Bad Request - Error in query syntax'
+	) {
+		return { error: { code, message: error.message } };
+	}
+	return { error: { code } };
+}
+
+function odataCode(body: unknown): string | undefined {
+	if (typeof body !== 'object' || body === null || !('error' in body))
+		return undefined;
+	const error = body.error;
+	if (typeof error !== 'object' || error === null || !('code' in error))
+		return undefined;
+	return typeof error.code === 'string' &&
+		/^[A-Za-z][A-Za-z0-9_.-]{0,79}$/.test(error.code)
+		? error.code
+		: undefined;
 }
 
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
@@ -416,7 +451,10 @@ type SentString = { text: string; wholeWord: boolean };
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
-function sentStrings(request: ApiError['request']): SentString[] {
+function sentStrings(
+	request: ApiError['request'],
+	continuation?: string,
+): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
 	const visit = (value: unknown, depth: number, secret: boolean) => {
@@ -458,9 +496,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	visit(request.headers, 0, true);
-	const continuationQuery = request.url.split('?', 2)[1];
+	const queryStart = request.url.indexOf('?');
+	const continuationQuery =
+		continuation ??
+		(queryStart === -1 ? undefined : request.url.slice(queryStart));
 	if (continuationQuery) {
-		for (const part of continuationQuery.split('&')) {
+		for (const part of continuationQuery.slice(1).split('&')) {
 			const equals = part.indexOf('=');
 			if (equals !== -1) visit(part.slice(equals + 1), 0, true);
 		}
@@ -479,7 +520,6 @@ function escapeRegExp(text: string): string {
 /** Replaces every sent string inside an error body with [REDACTED]. */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
@@ -494,7 +534,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
-		return text;
+		return text.replace(/[\w.+%-]+@[\w.-]+\.[a-z]{2,}/gi, REDACTED);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
