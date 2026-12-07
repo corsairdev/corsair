@@ -71,6 +71,7 @@ export const BaseProviders = [
 	'asticaai',
 	'asyncinterview',
 	'attio',
+	'auth0',
 	'autom',
 	'aws',
 	'ayrshare',
@@ -951,6 +952,7 @@ export const ProviderDisplayNames = {
 	asticaai: 'Astica AI',
 	asyncinterview: 'Async Interview',
 	attio: 'Attio',
+	auth0: 'Auth0',
 	autom: 'Autom',
 	aws: 'AWS',
 	ayrshare: 'Ayrshare',
@@ -1838,6 +1840,7 @@ export type AllProviders =
 	| 'asticaai'
 	| 'asyncinterview'
 	| 'attio'
+	| 'auth0'
 	| 'autom'
 	| 'aws'
 	| 'ayrshare'

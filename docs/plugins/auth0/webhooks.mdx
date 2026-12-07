@@ -1,0 +1,2488 @@
+---
+title: "Auth0 webhooks"
+sidebarTitle: "Webhooks"
+description: "Auth0 incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Auth0 plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/auth0/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `connection`
+  - `created` (`connection.created`)
+  - `deleted` (`connection.deleted`)
+  - `updated` (`connection.updated`)
+- `group`
+  - `created` (`group.created`)
+  - `deleted` (`group.deleted`)
+  - `memberAdded` (`group.memberAdded`)
+  - `memberDeleted` (`group.memberDeleted`)
+  - `roleAssigned` (`group.roleAssigned`)
+  - `roleDeleted` (`group.roleDeleted`)
+  - `updated` (`group.updated`)
+- `logs`
+  - `received` (`logs.received`)
+- `organization`
+  - `connectionAdded` (`organization.connectionAdded`)
+  - `connectionRemoved` (`organization.connectionRemoved`)
+  - `connectionUpdated` (`organization.connectionUpdated`)
+  - `created` (`organization.created`)
+  - `deleted` (`organization.deleted`)
+  - `groupRoleAssigned` (`organization.groupRoleAssigned`)
+  - `groupRoleDeleted` (`organization.groupRoleDeleted`)
+  - `memberAdded` (`organization.memberAdded`)
+  - `memberDeleted` (`organization.memberDeleted`)
+  - `memberRoleAssigned` (`organization.memberRoleAssigned`)
+  - `memberRoleDeleted` (`organization.memberRoleDeleted`)
+  - `updated` (`organization.updated`)
+- `role`
+  - `created` (`role.created`)
+  - `deleted` (`role.deleted`)
+  - `updated` (`role.updated`)
+- `user`
+  - `created` (`user.created`)
+  - `deleted` (`user.deleted`)
+  - `roleAssigned` (`user.roleAssigned`)
+  - `roleDeleted` (`user.roleDeleted`)
+  - `updated` (`user.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Connection
+
+### Created
+
+`connection.created`
+
+Auth0 connection.created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `connection.created` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: connection.created
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        connection: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`connection.deleted`
+
+Auth0 connection.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `connection.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: connection.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        connection: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`connection.updated`
+
+Auth0 connection.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `connection.updated` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: connection.updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        connection: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Group
+
+### Created
+
+`group.created`
+
+Auth0 group.created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `group.created` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: group.created
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        group: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`group.deleted`
+
+Auth0 group.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `group.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: group.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        group: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Member Added
+
+`group.memberAdded`
+
+Auth0 group.member.added event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `group.member.added` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: group.member.added
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        group: {
+            memberAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Member Deleted
+
+`group.memberDeleted`
+
+Auth0 group.member.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `group.member.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: group.member.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        group: {
+            memberDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Role Assigned
+
+`group.roleAssigned`
+
+Auth0 group.role.assigned event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `group.role.assigned` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: group.role.assigned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        group: {
+            roleAssigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Role Deleted
+
+`group.roleDeleted`
+
+Auth0 group.role.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `group.role.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: group.role.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        group: {
+            roleDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`group.updated`
+
+Auth0 group.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `group.updated` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: group.updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        group: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Logs
+
+### Received
+
+`logs.received`
+
+Auth0 Custom Log Stream delivery.
+
+**Payload:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```ts
+{
+  log_id: string,
+  date: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  log_id: string,
+  date: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        logs: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Organization
+
+### Connection Added
+
+`organization.connectionAdded`
+
+Auth0 organization.connection.added event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.connection.added` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.connection.added
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            connectionAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Connection Removed
+
+`organization.connectionRemoved`
+
+Auth0 organization.connection.removed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.connection.removed` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.connection.removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            connectionRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Connection Updated
+
+`organization.connectionUpdated`
+
+Auth0 organization.connection.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.connection.updated` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.connection.updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            connectionUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`organization.created`
+
+Auth0 organization.created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.created` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.created
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`organization.deleted`
+
+Auth0 organization.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Group Role Assigned
+
+`organization.groupRoleAssigned`
+
+Auth0 organization.group.role.assigned event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.group.role.assigned` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.group.role.assigned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            groupRoleAssigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Group Role Deleted
+
+`organization.groupRoleDeleted`
+
+Auth0 organization.group.role.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.group.role.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.group.role.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            groupRoleDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Member Added
+
+`organization.memberAdded`
+
+Auth0 organization.member.added event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.member.added` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.member.added
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            memberAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Member Deleted
+
+`organization.memberDeleted`
+
+Auth0 organization.member.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.member.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.member.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            memberDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Member Role Assigned
+
+`organization.memberRoleAssigned`
+
+Auth0 organization.member.role.assigned event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.member.role.assigned` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.member.role.assigned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            memberRoleAssigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Member Role Deleted
+
+`organization.memberRoleDeleted`
+
+Auth0 organization.member.role.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.member.role.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.member.role.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            memberRoleDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`organization.updated`
+
+Auth0 organization.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `organization.updated` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: organization.updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        organization: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Role
+
+### Created
+
+`role.created`
+
+Auth0 role.created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `role.created` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: role.created
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        role: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`role.deleted`
+
+Auth0 role.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `role.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: role.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        role: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`role.updated`
+
+Auth0 role.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `role.updated` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: role.updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        role: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## User
+
+### Created
+
+`user.created`
+
+Auth0 user.created event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `user.created` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: user.created
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        user: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`user.deleted`
+
+Auth0 user.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `user.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: user.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        user: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Role Assigned
+
+`user.roleAssigned`
+
+Auth0 user.role.assigned event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `user.role.assigned` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: user.role.assigned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        user: {
+            roleAssigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Role Deleted
+
+`user.roleDeleted`
+
+Auth0 user.role.deleted event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `user.role.deleted` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: user.role.deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        user: {
+            roleDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`user.updated`
+
+Auth0 user.updated event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specversion` | `1.0` | Yes | — |
+| `source` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `time` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+| `a0tenant` | `string` | No | — |
+| `a0stream` | `string` | No | — |
+| `type` | `user.updated` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  object?: {
+  } | null,
+  previous_object?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  specversion: 1.0,
+  source: string,
+  id: string,
+  time: string,
+  data: {
+    object?: {
+    } | null,
+    previous_object?: {
+    } | null
+  },
+  a0tenant?: string,
+  a0stream?: string,
+  type: user.updated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+auth0({
+    webhookHooks: {
+        user: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

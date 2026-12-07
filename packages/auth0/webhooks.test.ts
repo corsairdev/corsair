@@ -1,0 +1,83 @@
+import type { Auth0Context } from './index';
+import {
+	auth0WebhookSchemas,
+	auth0Webhooks,
+	matchAuth0Webhook,
+} from './webhooks';
+
+const ctx = { key: 'fixture-token' } as Auth0Context;
+const headers = { Authorization: 'Bearer fixture-token' };
+const cloudEvent = {
+	specversion: '1.0',
+	source: 'urn:auth0:tenant.example.com',
+	id: 'evt_fixture',
+	time: '2026-01-01T00:00:00Z',
+	data: { object: { id: 'example' } },
+};
+
+const eventFixtures = Object.entries(auth0WebhookSchemas).flatMap(
+	([path, schemas]) => {
+		if (path === 'logs.received') return [];
+		const [group, action] = path.split('.') as [
+			keyof typeof auth0Webhooks,
+			string,
+		];
+		const handlers = auth0Webhooks[group];
+		const handler = handlers[
+			action as keyof typeof handlers
+		] as typeof auth0Webhooks.user.created;
+		const { type } = (
+			schemas.payload as (typeof auth0WebhookSchemas)['user.created']['payload']
+		).shape;
+		return [{ path, handler, payload: { ...cloudEvent, type: type.value } }];
+	},
+);
+
+it.each(eventFixtures)(
+	'authenticates and parses $path',
+	async ({ handler, payload }) => {
+		expect(matchAuth0Webhook({ headers, body: JSON.stringify(payload) })).toBe(
+			true,
+		);
+		expect(handler.match({ headers, body: payload })).toBe(true);
+		await expect(handler.handler(ctx, { payload, headers })).resolves.toEqual({
+			success: true,
+			data: payload,
+		});
+		await expect(
+			handler.handler(ctx, {
+				payload,
+				headers: { Authorization: 'Bearer wrong' },
+			}),
+		).resolves.toMatchObject({ statusCode: 401 });
+		await expect(
+			handler.handler(ctx, { payload: { ...payload, data: null }, headers }),
+		).resolves.toMatchObject({ statusCode: 400 });
+	},
+);
+
+const log = { log_id: 'example-log', date: '2026-01-01T00:00:00Z', type: 's' };
+it.each([
+	log,
+	[log],
+	JSON.stringify(log),
+	`${JSON.stringify(log)}\n${JSON.stringify(log)}`,
+])(
+	'accepts the documented log formats with bearer authentication',
+	async (payload) => {
+		const hook = auth0Webhooks.logs.received;
+		expect(hook.match({ headers, body: payload })).toBe(true);
+		await expect(
+			hook.handler(ctx, { payload, headers }),
+		).resolves.toMatchObject({
+			success: true,
+			data: [
+				log,
+				...(typeof payload === 'string' && payload.includes('\n') ? [log] : []),
+			],
+		});
+		await expect(
+			hook.handler(ctx, { payload, headers: {} }),
+		).resolves.toMatchObject({ statusCode: 401 });
+	},
+);
