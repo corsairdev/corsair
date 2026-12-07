@@ -11,7 +11,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { Example } from './endpoints';
+import { Context, Databases, Query } from './endpoints';
 import type {
 	HydraDbEndpointInputs,
 	HydraDbEndpointOutputs,
@@ -49,19 +49,131 @@ type HydraDbEndpoint<K extends keyof HydraDbEndpointOutputs> = CorsairEndpoint<
 >;
 
 export type HydraDbEndpoints = {
-	exampleGet: HydraDbEndpoint<'exampleGet'>;
+	databasesList: HydraDbEndpoint<'databasesList'>;
+	databasesCreate: HydraDbEndpoint<'databasesCreate'>;
+	databasesRemove: HydraDbEndpoint<'databasesRemove'>;
+	databasesListCollections: HydraDbEndpoint<'databasesListCollections'>;
+	databasesRemoveCollection: HydraDbEndpoint<'databasesRemoveCollection'>;
+	databasesStats: HydraDbEndpoint<'databasesStats'>;
+	databasesStatus: HydraDbEndpoint<'databasesStatus'>;
+	databasesGetMetadataSchema: HydraDbEndpoint<'databasesGetMetadataSchema'>;
+	databasesUpdateMetadataSchema: HydraDbEndpoint<'databasesUpdateMetadataSchema'>;
+	contextIngest: HydraDbEndpoint<'contextIngest'>;
+	contextList: HydraDbEndpoint<'contextList'>;
+	contextGet: HydraDbEndpoint<'contextGet'>;
+	contextRemove: HydraDbEndpoint<'contextRemove'>;
+	contextRelations: HydraDbEndpoint<'contextRelations'>;
+	contextStatus: HydraDbEndpoint<'contextStatus'>;
+	contextSubgraph: HydraDbEndpoint<'contextSubgraph'>;
+	contextGetSubgraph: HydraDbEndpoint<'contextGetSubgraph'>;
+	contextUpdateMetadata: HydraDbEndpoint<'contextUpdateMetadata'>;
+	querySearch: HydraDbEndpoint<'querySearch'>;
 };
 
 const hydraDbEndpointsNested = {
-	example: {
-		get: Example.get,
+	databases: {
+		list: Databases.list,
+		create: Databases.create,
+		delete: Databases.delete,
+		listCollections: Databases.listCollections,
+		deleteCollection: Databases.deleteCollection,
+		stats: Databases.stats,
+		status: Databases.status,
+		getMetadataSchema: Databases.getMetadataSchema,
+		updateMetadataSchema: Databases.updateMetadataSchema,
+	},
+	context: {
+		ingest: Context.ingest,
+		list: Context.list,
+		get: Context.get,
+		delete: Context.delete,
+		relations: Context.relations,
+		status: Context.status,
+		subgraph: Context.subgraph,
+		getSubgraph: Context.getSubgraph,
+		updateMetadata: Context.updateMetadata,
+	},
+	query: {
+		search: Query.search,
 	},
 } as const;
 
 export const hydraDbEndpointSchemas = {
-	'example.get': {
-		input: HydraDbEndpointInputSchemas.exampleGet,
-		output: HydraDbEndpointOutputSchemas.exampleGet,
+	'databases.list': {
+		input: HydraDbEndpointInputSchemas.databasesList,
+		output: HydraDbEndpointOutputSchemas.databasesList,
+	},
+	'databases.create': {
+		input: HydraDbEndpointInputSchemas.databasesCreate,
+		output: HydraDbEndpointOutputSchemas.databasesCreate,
+	},
+	'databases.delete': {
+		input: HydraDbEndpointInputSchemas.databasesRemove,
+		output: HydraDbEndpointOutputSchemas.databasesRemove,
+	},
+	'databases.listCollections': {
+		input: HydraDbEndpointInputSchemas.databasesListCollections,
+		output: HydraDbEndpointOutputSchemas.databasesListCollections,
+	},
+	'databases.deleteCollection': {
+		input: HydraDbEndpointInputSchemas.databasesRemoveCollection,
+		output: HydraDbEndpointOutputSchemas.databasesRemoveCollection,
+	},
+	'databases.stats': {
+		input: HydraDbEndpointInputSchemas.databasesStats,
+		output: HydraDbEndpointOutputSchemas.databasesStats,
+	},
+	'databases.status': {
+		input: HydraDbEndpointInputSchemas.databasesStatus,
+		output: HydraDbEndpointOutputSchemas.databasesStatus,
+	},
+	'databases.getMetadataSchema': {
+		input: HydraDbEndpointInputSchemas.databasesGetMetadataSchema,
+		output: HydraDbEndpointOutputSchemas.databasesGetMetadataSchema,
+	},
+	'databases.updateMetadataSchema': {
+		input: HydraDbEndpointInputSchemas.databasesUpdateMetadataSchema,
+		output: HydraDbEndpointOutputSchemas.databasesUpdateMetadataSchema,
+	},
+	'context.ingest': {
+		input: HydraDbEndpointInputSchemas.contextIngest,
+		output: HydraDbEndpointOutputSchemas.contextIngest,
+	},
+	'context.list': {
+		input: HydraDbEndpointInputSchemas.contextList,
+		output: HydraDbEndpointOutputSchemas.contextList,
+	},
+	'context.get': {
+		input: HydraDbEndpointInputSchemas.contextGet,
+		output: HydraDbEndpointOutputSchemas.contextGet,
+	},
+	'context.delete': {
+		input: HydraDbEndpointInputSchemas.contextRemove,
+		output: HydraDbEndpointOutputSchemas.contextRemove,
+	},
+	'context.relations': {
+		input: HydraDbEndpointInputSchemas.contextRelations,
+		output: HydraDbEndpointOutputSchemas.contextRelations,
+	},
+	'context.status': {
+		input: HydraDbEndpointInputSchemas.contextStatus,
+		output: HydraDbEndpointOutputSchemas.contextStatus,
+	},
+	'context.subgraph': {
+		input: HydraDbEndpointInputSchemas.contextSubgraph,
+		output: HydraDbEndpointOutputSchemas.contextSubgraph,
+	},
+	'context.getSubgraph': {
+		input: HydraDbEndpointInputSchemas.contextGetSubgraph,
+		output: HydraDbEndpointOutputSchemas.contextGetSubgraph,
+	},
+	'context.updateMetadata': {
+		input: HydraDbEndpointInputSchemas.contextUpdateMetadata,
+		output: HydraDbEndpointOutputSchemas.contextUpdateMetadata,
+	},
+	'query.search': {
+		input: HydraDbEndpointInputSchemas.querySearch,
+		output: HydraDbEndpointOutputSchemas.querySearch,
 	},
 } as const satisfies RequiredPluginEndpointSchemas<
 	typeof hydraDbEndpointsNested
@@ -70,9 +182,99 @@ export const hydraDbEndpointSchemas = {
 const defaultAuthType = 'api_key' as const;
 
 const hydraDbEndpointMeta = {
-	'example.get': {
+	'databases.list': {
 		riskLevel: 'read',
-		description: 'Get an example resource by ID',
+		description:
+			'List your HydraDB databases, with storage layout and failed provisioning entries',
+	},
+	'databases.create': {
+		riskLevel: 'write',
+		description:
+			'Create a database with an optional metadata schema and layout; provisioning is asynchronous, so poll databases.status until it is ready',
+	},
+	'databases.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a database and all of its data',
+	},
+	'databases.listCollections': {
+		riskLevel: 'read',
+		description: 'List the collections in a database',
+	},
+	'databases.deleteCollection': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Permanently delete one collection and all of its data; the database itself is left intact',
+	},
+	'databases.stats': {
+		riskLevel: 'read',
+		description: 'Chunk counts for a database knowledge and memory stores',
+	},
+	'databases.status': {
+		riskLevel: 'read',
+		description:
+			'Infrastructure provisioning status for a database; `infra.ready_for_ingestion` is true once it can accept ingestion and queries',
+	},
+	'databases.getMetadataSchema': {
+		riskLevel: 'read',
+		description: 'Read the metadata schema declared on a database',
+	},
+	'databases.updateMetadataSchema': {
+		riskLevel: 'write',
+		description:
+			'Add fields to a database metadata schema; additive only, existing fields cannot be deleted, renamed or retyped',
+	},
+	'context.ingest': {
+		riskLevel: 'write',
+		description:
+			'Ingest up to 100 text or conversation contexts, or document files, into a database; processing is asynchronous, so follow the returned IDs with context.status',
+	},
+	'context.list': {
+		riskLevel: 'read',
+		description:
+			'List the contexts in a database or collection with their metadata, one page at a time; fetch content with context.get',
+	},
+	'context.get': {
+		riskLevel: 'read',
+		description:
+			'Return the stored content of one context, its enrichment, and a time-limited download URL',
+	},
+	'context.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete contexts by ID. The default legacy mode answers 200 even when nothing was deleted, so check deleted_count; deleteStatus strict returns an error instead',
+	},
+	'context.relations': {
+		riskLevel: 'read',
+		description:
+			'Entity relations extracted from one context or a whole collection, with the structural graph around them, paged by cursor',
+	},
+	'context.status': {
+		riskLevel: 'read',
+		description:
+			'Processing status of one or more contexts by ID: queued, processing, graph_creation, completed or errored',
+	},
+	'context.subgraph': {
+		riskLevel: 'read',
+		description:
+			'Contexts reachable from one context through context-level relations, up to depth hops; takes any context ID, including ones with a slash',
+	},
+	'context.getSubgraph': {
+		riskLevel: 'read',
+		description:
+			'Connected subgraph of one context, addressed by path segment; use context.subgraph for IDs containing a slash',
+	},
+	'context.updateMetadata': {
+		riskLevel: 'write',
+		description:
+			'Update one context without re-ingesting it: merge its metadata and additional metadata, or replace its access-control list',
+	},
+	'query.search': {
+		riskLevel: 'read',
+		description:
+			'Search a database for ranked chunks, graph paths and table answers; the read-only retrieval call',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof hydraDbEndpointsNested>;
 
@@ -124,8 +326,45 @@ export function hydradb<const T extends HydraDbPluginOptions>(
 }
 
 export type {
-	ExampleGetInput,
-	ExampleGetResponse,
+	ContextGetInput,
+	ContextGetResponse,
+	ContextIngestInput,
+	ContextIngestResponse,
+	ContextListInput,
+	ContextListResponse,
+	ContextRelationsInput,
+	ContextRelationsResponse,
+	ContextRemoveInput,
+	ContextRemoveResponse,
+	ContextStatusInput,
+	ContextStatusResponse,
+	ContextSubgraphInput,
+	ContextSubgraphResponse,
+	ContextUpdateMetadataInput,
+	ContextUpdateMetadataResponse,
+	DatabasesCreateInput,
+	DatabasesCreateResponse,
+	DatabasesGetMetadataSchemaInput,
+	DatabasesGetMetadataSchemaResponse,
+	DatabasesListCollectionsInput,
+	DatabasesListCollectionsResponse,
+	DatabasesListInput,
+	DatabasesListResponse,
+	DatabasesRemoveCollectionInput,
+	DatabasesRemoveCollectionResponse,
+	DatabasesRemoveInput,
+	DatabasesRemoveResponse,
+	DatabasesStatsInput,
+	DatabasesStatsResponse,
+	DatabasesStatusInput,
+	DatabasesStatusResponse,
+	DatabasesUpdateMetadataSchemaInput,
+	DatabasesUpdateMetadataSchemaResponse,
 	HydraDbEndpointInputs,
 	HydraDbEndpointOutputs,
+	HydraDbIngestItemInput,
+	HydraDbMetadataFieldInput,
+	QuerySearchInput,
+	QuerySearchResponse,
 } from './endpoints/types';
+export { HydraDbApiError } from './errors';

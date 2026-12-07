@@ -1,0 +1,83 @@
+import type { HydraDbEndpoints } from '..';
+import { call } from './call';
+import {
+	HydraDbEndpointInputSchemas as Inputs,
+	HydraDbEndpointOutputSchemas as Outputs,
+} from './types';
+
+// Idempotent POST read: replayable after a 5xx.
+export const search: HydraDbEndpoints['querySearch'] = (ctx, input) =>
+	call(
+		ctx,
+		{
+			event: 'query.search',
+			input: Inputs.querySearch,
+			output: Outputs.querySearch,
+		},
+		input,
+		({
+			query,
+			database,
+			collection,
+			collections,
+			ids,
+			titles,
+			metadata_filters,
+			max_results,
+			num_related_chunks,
+			alpha,
+			mode,
+			query_by,
+			operator,
+			recency_bias,
+			response_format,
+			graph_context,
+			query_apps,
+			query_explicit_relations,
+			temporal_reasoning,
+			table_limit,
+			include_table_sql,
+			code_search,
+			type,
+			acl,
+			additional_graph_context,
+		}) => ({
+			method: 'POST',
+			path: '/query',
+			body: {
+				query,
+				database,
+				collection,
+				collections,
+				ids,
+				titles,
+				metadata_filters,
+				max_results,
+				num_related_chunks,
+				alpha,
+				mode,
+				query_by,
+				operator,
+				recency_bias,
+				response_format,
+				graph_context,
+				query_apps,
+				query_explicit_relations,
+				temporal_reasoning,
+				table_limit,
+				include_table_sql,
+				code_search,
+				type,
+				acl,
+				additional_graph_context,
+			},
+			replaySafe: true,
+		}),
+		{
+			log: ({ database }, result) => ({
+				database,
+				chunks: result.chunks.length,
+				hasTable: result.tabular_data != null,
+			}),
+		},
+	);

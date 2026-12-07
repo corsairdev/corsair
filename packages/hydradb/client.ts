@@ -1,64 +1,155 @@
+import { asRecord } from 'corsair/core';
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { HydraDbApiError } from './errors';
 
-export class HydraDbAPIError extends Error {
-	constructor(
-		message: string,
-		public readonly code?: string,
-	) {
-		super(message);
-		this.name = 'HydraDbAPIError';
-	}
+export const HYDRADB_BASE_URL = 'https://api.hydradb.com';
+
+// Graph queries can be slow, and corsair/http's 20 second default is too tight.
+export const HYDRADB_TIMEOUT_MS = 60_000;
+
+// Every request carries the API version header.
+const HYDRADB_API_VERSION = '2';
+
+export type HydraDbQuery = Record<
+	string,
+	string | number | boolean | undefined
+>;
+
+export type HydraDbRequest = {
+	method: 'GET' | 'POST' | 'DELETE' | 'PATCH';
+	path: string;
+	// Passed on every method: HydraDB takes query parameters on non-GET
+	// routes too (the database deletes, for example).
+	query?: HydraDbQuery;
+	body?: unknown;
+	// unknown: strings and Blobs; the multipart form for context.ingest.
+	formData?: Record<string, string | Blob | Array<string | Blob>>;
+	headers?: Record<string, string | undefined>;
+	// /connectors routes and PATCH /databases/{database}/metadata-schema
+	// answer bare bodies; everything else uses the
+	// `{ success, data, error, meta }` envelope.
+	bare?: boolean;
+	// True on reads that may be replayed after a 5xx or a network error.
+	replaySafe?: boolean;
+};
+
+/** Encodes one path segment. */
+export function segment(value: string): string {
+	return encodeURIComponent(value);
 }
 
-// TODO: Update with your API base URL
-const HYDRADB_API_BASE = 'https://api.example.com';
+// unknown: the error half of an envelope body, until readString narrows it.
+function readEnvelopeError(body: unknown): { code?: string; message?: string } {
+	const error = asRecord(asRecord(body)?.error);
+	return {
+		code: readString(error, 'code'),
+		message: readString(error, 'message'),
+	};
+}
 
-export async function makeHydraDbRequest<T>(
-	endpoint: string,
-	apiKey: string,
-	options: {
-		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown>;
-		query?: Record<string, string | number | boolean | undefined>;
-	} = {},
-): Promise<T> {
-	const { method = 'GET', body, query } = options;
+// unknown: the record is an untyped error body; read one field at a time.
+function readString(
+	record: Record<string, unknown> | null | undefined,
+	key: string,
+): string | undefined {
+	const value = record?.[key];
+	return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
 
+/**
+ * Unwraps an envelope response: `raw.data` on success, a HydraDbApiError on
+ * `success: false` even on a 2xx status (HydraDB documents envelope failures
+ * inside 200s on some routes). A body without a boolean `success` is a bare
+ * body and passes through unchanged.
+ */
+function shape(
+	raw: unknown,
+	{
+		bare,
+		method,
+		replaySafe,
+	}: { bare?: boolean; method?: string; replaySafe?: boolean },
+): unknown {
+	if (bare) return raw;
+	const record = asRecord(raw);
+	if (!record || typeof record.success !== 'boolean') return raw;
+	if (record.success === false) {
+		const { code, message } = readEnvelopeError(record);
+		throw new HydraDbApiError(message ?? 'HydraDB request failed', {
+			code,
+			method,
+			replaySafe,
+		});
+	}
+	return record.data;
+}
+
+export async function makeHydraDbRequest(
+	key: string,
+	{
+		method,
+		path,
+		query,
+		body,
+		formData,
+		headers,
+		bare,
+		replaySafe,
+	}: HydraDbRequest,
+): Promise<unknown> {
 	const config: OpenAPIConfig = {
-		BASE: HYDRADB_API_BASE,
-		VERSION: '1.0.0',
+		BASE: HYDRADB_BASE_URL,
+		VERSION: HYDRADB_API_VERSION,
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
-		TOKEN: apiKey,
-		HEADERS: {
-			'Content-Type': 'application/json',
-			// TODO: Add authentication headers
-			// 'Authorization': \`Bearer \${apiKey}\`
-		},
+		TIMEOUT: HYDRADB_TIMEOUT_MS,
+		TOKEN: key,
+		HEADERS: { Accept: 'application/json', 'API-Version': HYDRADB_API_VERSION },
 	};
 
 	const requestOptions: ApiRequestOptions = {
 		method,
-		url: endpoint,
-		body:
-			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
-				: undefined,
-		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
+		url: path,
+		query,
+		body,
+		formData,
+		headers,
+		// undefined on a formData call, so fetch sets the multipart boundary.
+		mediaType: body === undefined ? undefined : 'application/json',
 	};
 
 	try {
-		return await request<T>(config, requestOptions);
+		return shape(await request<unknown>(config, requestOptions), {
+			bare,
+			method,
+			replaySafe,
+		});
 	} catch (error) {
-		// Rethrow core's ApiError as is: its status and retryAfter are what the
-		// error handlers match (429 retries) and what core reads to refresh an
-		// OAuth token after a 401. Wrapping it in a new error loses both.
-		if (error instanceof ApiError) throw error;
-		if (error instanceof Error) {
-			throw new HydraDbAPIError(error.message);
+		// error-handlers.ts matches on this shape, so it comes first.
+		if (error instanceof HydraDbApiError) throw error;
+		if (error instanceof ApiError) {
+			// The body is read here and dropped: the Authorization header holds
+			// the key, so the error carries no request, body or cause.
+			const { code, message } = readEnvelopeError(error.body);
+			throw new HydraDbApiError(message || error.statusText || error.message, {
+				status: error.status,
+				code,
+				// ApiError keeps Retry-After in milliseconds.
+				retryAfter:
+					error.retryAfter !== undefined ? error.retryAfter / 1000 : undefined,
+				method,
+				replaySafe,
+			});
 		}
-		throw new HydraDbAPIError('Unknown error');
+		// DOMException (fetch timeouts) can fail instanceof Error across realms.
+		if (error instanceof Error || error instanceof DOMException) {
+			throw new HydraDbApiError(error.message, {
+				cause: error,
+				method,
+				replaySafe,
+			});
+		}
+		throw new HydraDbApiError('Unknown HydraDB error', { method, replaySafe });
 	}
 }
