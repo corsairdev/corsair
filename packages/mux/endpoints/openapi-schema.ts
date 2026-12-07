@@ -205,21 +205,20 @@ function discriminatedResponse(
 		const branches = new Map(
 			values.map((value, index) => [value, schemas[index]]),
 		);
-		return z
-			.looseObject({ [field]: z.string().nullish() })
-			.superRefine((body, ctx) => {
-				const discriminator = body[field];
-				if (typeof discriminator !== 'string') return;
-				const result = branches.get(discriminator)?.safeParse(body);
-				if (result && !result.success) {
-					for (const issue of result.error.issues)
-						ctx.addIssue({
-							code: 'custom',
-							path: issue.path,
-							message: issue.message,
-						});
-				}
-			});
+		const fallback = z.looseObject({ [field]: z.string().nullish() });
+		return unionOf([...schemas, fallback]).superRefine((body, ctx) => {
+			const discriminator = isRecord(body) ? body[field] : undefined;
+			if (typeof discriminator !== 'string') return;
+			const result = branches.get(discriminator)?.safeParse(body);
+			if (result && !result.success) {
+				for (const issue of result.error.issues)
+					ctx.addIssue({
+						code: 'custom',
+						path: issue.path,
+						message: issue.message,
+					});
+			}
+		});
 	}
 	return undefined;
 }
