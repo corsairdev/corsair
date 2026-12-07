@@ -68,7 +68,7 @@ describe('tiingo-manifest.json', () => {
 					loose.push(`${operation.id}.${name}`);
 				}
 			}
-			for (const match of operation.path.matchAll(/\{(\w+)\}/g)) {
+			for (const match of operation.path.matchAll(/\{([\w.-]+)\}/g)) {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>

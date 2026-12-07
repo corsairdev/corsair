@@ -99,6 +99,8 @@ export function baseUrlOf(ctx: TiingoCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return TIINGO_API_BASE;
 	const url = new URL(configured);
+	if (url.search || url.hash)
+		throw new Error('Tiingo baseUrl cannot include a query string or fragment');
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -131,8 +133,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Tiingo catalog operations surface a 429 on the first attempt.
  */
 export const TIINGO_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -344,9 +345,7 @@ export function tiingoErrorMessage(
 /** Strings shorter than this are matched as whole words only... */
 const WHOLE_WORD_BELOW = 6;
 /**
- * ...and one-character strings are left alone, unless they sit under a key
- * like these (a password, a token, a code, a phone number), where every
- * length counts.
+ * Query and path strings count at any length, including a one-character search.
  */
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
@@ -399,7 +398,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false);
-	visit(request.query, 0, false);
+	visit(request.query, 0, true);
 	visit(request.path, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
@@ -438,7 +437,18 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		const result: Record<string, unknown> = {};
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
-			const name = scrubSent(key, sent, depth + 1) as string;
+			const reasonFields = [
+				'message',
+				'msg',
+				'detail',
+				'error',
+				'errors',
+				'details',
+				'loc',
+			];
+			const name = reasonFields.includes(key)
+				? key
+				: (scrubSent(key, sent, depth + 1) as string);
 			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
 				scrubSent(inner, sent, depth + 1);
 		}

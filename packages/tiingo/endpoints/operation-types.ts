@@ -79,6 +79,7 @@ export type TiingoOperationInputs = {
 		endDate?: string;
 		resampleFreq?: string;
 		exchanges?: string;
+		includeRawExchangeData?: boolean;
 	};
 	'crypto.listTickers': {
 		tickers?: string;
@@ -124,6 +125,7 @@ export type TiingoOperationInputs = {
 		startDate?: string;
 		endDate?: string;
 		resampleFreq?: string;
+		columns?: string;
 		afterHours?: boolean;
 		forceFill?: boolean;
 	};
@@ -150,6 +152,7 @@ export type TiingoOperationInputs = {
 		startDate?: string;
 		endDate?: string;
 		sort?: string;
+		columns?: string;
 	};
 	'fundamentals.getStatements': {
 		ticker: string;
@@ -176,6 +179,7 @@ export type TiingoOperationInputs = {
 		startDate?: string;
 		endDate?: string;
 		resampleFreq?: string;
+		columns?: string;
 		afterHours?: boolean;
 		forceFill?: boolean;
 	};

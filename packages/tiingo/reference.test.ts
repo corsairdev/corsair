@@ -112,3 +112,52 @@ describe('Tiingo REST reference', () => {
 		);
 	});
 });
+
+it('sends the documented selectors for intraday prices, fundamentals and crypto exchanges', async () => {
+	const response = [{ date: '2026-08-04T16:00:00Z', close: 104, volume: 100 }];
+	const equity =
+		'https://api.tiingo.com/tiingo/equity/intraday/aapl/prices?columns=close,volume';
+	const iex = 'https://api.tiingo.com/iex/aapl/prices?columns=close,volume';
+	for (const [url, getPrices] of [
+		[equity, api.equity.getPrices],
+		[iex, api.iex.getPrices],
+	] as const) {
+		expectGet(url, response);
+		await expect(
+			getPrices({ ticker: 'aapl', columns: 'close,volume' }),
+		).resolves.toEqual(response);
+	}
+	const daily = [{ date: '2026-08-04', marketCap: 90, peRatio: 10 }];
+	expectGet(
+		'https://api.tiingo.com/tiingo/fundamentals/aapl/daily?columns=marketCap,peRatio',
+		daily,
+	);
+	await expect(
+		api.fundamentals.getDaily({ ticker: 'aapl', columns: 'marketCap,peRatio' }),
+	).resolves.toEqual(daily);
+
+	const crypto = [{ ticker: 'btcusd', priceData: [], exchangeData: {} }];
+	expectGet(
+		'https://api.tiingo.com/tiingo/crypto/prices?tickers=btcusd&includeRawExchangeData=true',
+		crypto,
+	);
+	await expect(
+		api.crypto.getPrices({ tickers: 'btcusd', includeRawExchangeData: true }),
+	).resolves.toEqual(crypto);
+});
+
+it.each([
+	['message', 'Bad search format', 'Bad search format'],
+	['A', 'No match for A', 'No match for [REDACTED]'],
+])(
+	'retains the error reason and scrubs search input %s',
+	async (query, message, reason) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ message }, { status: 400 }));
+		await expect(api.symbols.search({ query })).rejects.toMatchObject({
+			status: 400,
+			message: 'Tiingo 400: ' + reason,
+		});
+	},
+);
