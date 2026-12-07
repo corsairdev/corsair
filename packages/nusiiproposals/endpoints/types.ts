@@ -451,7 +451,7 @@ const AccountAttributesSchema = z
 	.object({
 		email: z.string(),
 		name: z.string(),
-		subdomain: z.string(),
+		subdomain: z.string().nullable(),
 		web: z.string(),
 		currency: z.string(),
 		address: z.string().nullable(),
@@ -472,7 +472,7 @@ const AccountAttributesSchema = z
 			})
 			.strict(),
 		country_name: z.string(),
-		telephone: z.string(),
+		telephone: z.string().nullable(),
 	})
 	.strict();
 const TaxAttributesSchema = z

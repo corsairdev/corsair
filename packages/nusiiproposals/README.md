@@ -1,81 +1,67 @@
 # @corsair-dev/nusiiproposals
 
-Corsair integration for the Nusii Proposals v2 API. It exposes account and client lookup, proposal and template reads, proposal drafting and updates, sections, pricing line items, taxes, and proposal activity.
+Manage Nusii clients, proposal drafts, pricing, templates, and activity with Corsair.
 
-## Authentication
+## Install
 
-Create an API token in [Nusii Settings → API](https://app.nusii.com/settings/api) and provide it as the plugin's `api_key`. Requests use the documented header:
-
-```http
-Authorization: Token token=YOUR_API_KEY
+```bash
+pnpm add @corsair-dev/nusiiproposals
 ```
 
-OAuth and inbound webhook processing are not included in this plugin. Every endpoint request uses `https://app.nusii.com/api/v2/` and JSON request bodies with Nusii's documented resource wrappers and JSON:API response envelopes.
+## Endpoints
 
-## Operations
+| Operation | Operation ID | Risk | Description |
+|-----------|--------------|------|-------------|
+| `account.me` | `nusiiproposals.api.account.me` | `read` | Read the authenticated Nusii account profile |
+| `clients.create` | `nusiiproposals.api.clients.create` | `write` | Create a Nusii client record |
+| `clients.delete` | `nusiiproposals.api.clients.delete` | `destructive` | Delete a Nusii client record |
+| `clients.get` | `nusiiproposals.api.clients.get` | `read` | Read one Nusii client |
+| `clients.list` | `nusiiproposals.api.clients.list` | `read` | List and search Nusii clients |
+| `clients.update` | `nusiiproposals.api.clients.update` | `write` | Update a Nusii client record |
+| `currencies.list` | `nusiiproposals.api.currencies.list` | `read` | List currencies supported by the account |
+| `lineItems.create` | `nusiiproposals.api.lineItems.create` | `write` | Add a priced line item to a proposal section; changes can affect financial totals |
+| `lineItems.delete` | `nusiiproposals.api.lineItems.delete` | `destructive` | Delete a priced line item |
+| `lineItems.get` | `nusiiproposals.api.lineItems.get` | `read` | Read one line item |
+| `lineItems.update` | `nusiiproposals.api.lineItems.update` | `write` | Change line-item pricing or choice behavior; changes can affect financial totals |
+| `locales.list` | `nusiiproposals.api.locales.list` | `read` | List locales supported by Nusii |
+| `pdfPageSizes.list` | `nusiiproposals.api.pdfPageSizes.list` | `read` | List available proposal PDF page sizes |
+| `proposalActivities.get` | `nusiiproposals.api.proposalActivities.get` | `read` | Read one proposal activity record |
+| `proposalActivities.list` | `nusiiproposals.api.proposalActivities.list` | `read` | List proposal activity records |
+| `proposals.archive` | `nusiiproposals.api.proposals.archive` | `write` | Archive a Nusii proposal |
+| `proposals.create` | `nusiiproposals.api.proposals.create` | `write` | Create a Nusii proposal draft |
+| `proposals.delete` | `nusiiproposals.api.proposals.delete` | `destructive` | Delete a proposal; Nusii rejects deletion of accepted or signed proposals |
+| `proposals.get` | `nusiiproposals.api.proposals.get` | `read` | Read one proposal and its relationships |
+| `proposals.list` | `nusiiproposals.api.proposals.list` | `read` | List and filter Nusii proposals |
+| `proposals.send` | `nusiiproposals.api.proposals.send` | `destructive` | Send a proposal email to recipients; plan limits may block delivery |
+| `proposals.taxations.create` | `nusiiproposals.api.proposals.taxations.create` | `write` | Add a tax that changes proposal financial totals |
+| `proposals.taxations.delete` | `nusiiproposals.api.proposals.taxations.delete` | `destructive` | Remove a tax from proposal pricing |
+| `proposals.taxations.list` | `nusiiproposals.api.proposals.taxations.list` | `read` | List taxes applied to a proposal |
+| `proposals.taxations.update` | `nusiiproposals.api.proposals.taxations.update` | `write` | Change a tax that affects proposal financial totals |
+| `proposals.update` | `nusiiproposals.api.proposals.update` | `write` | Edit proposal settings, including the requested payment percentage |
+| `sections.create` | `nusiiproposals.api.sections.create` | `write` | Create a proposal section |
+| `sections.delete` | `nusiiproposals.api.sections.delete` | `destructive` | Delete a section and any contained line items |
+| `sections.get` | `nusiiproposals.api.sections.get` | `read` | Read one section and its line-item relationships |
+| `sections.lineItems.list` | `nusiiproposals.api.sections.lineItems.list` | `read` | List line items belonging to a section |
+| `sections.lineItems.update` | `nusiiproposals.api.sections.lineItems.update` | `write` | Change a line item through its section route; pricing changes affect financial totals |
+| `sections.list` | `nusiiproposals.api.sections.list` | `read` | List reusable, proposal, or template sections |
+| `sections.update` | `nusiiproposals.api.sections.update` | `write` | Edit section text, ordering, and display settings |
+| `templates.get` | `nusiiproposals.api.templates.get` | `read` | Read one proposal template |
+| `templates.list` | `nusiiproposals.api.templates.list` | `read` | List proposal templates |
+| `themes.list` | `nusiiproposals.api.themes.list` | `read` | List available proposal themes |
+| `users.list` | `nusiiproposals.api.users.list` | `read` | List Nusii account users |
 
-| Corsair operation | HTTP route | Purpose |
-| --- | --- | --- |
-| `account.me` | `GET /account/me` | Authenticated account profile |
-| `clients.list` | `GET /clients` | Client search/filter and pagination |
-| `clients.get` | `GET /clients/{id}` | Read one client |
-| `clients.create` | `POST /clients` | Create a client |
-| `clients.update` | `PUT /clients/{id}` | Update a client |
-| `clients.delete` | `DELETE /clients/{id}` | Delete a client |
-| `currencies.list` | `GET /currencies` | Supported currencies |
-| `locales.list` | `GET /locales` | Supported locales |
-| `pdfPageSizes.list` | `GET /pdf_page_sizes` | Supported PDF page sizes |
-| `proposals.list` | `GET /proposals` | Filter and page proposals |
-| `proposals.get` | `GET /proposals/{id}` | Read a proposal |
-| `proposals.create` | `POST /proposals` | Create a proposal draft |
-| `proposals.update` | `PUT /proposals/{id}` | Update editable proposal fields |
-| `proposals.archive` | `PUT /proposals/{id}/archive` | Archive a proposal |
-| `proposals.delete` | `DELETE /proposals/{id}` | Delete an unlocked proposal |
-| `proposals.send` | `PUT /proposals/{id}/send_proposal` | Email a proposal to a client or recipients |
-| `proposals.taxations.list` | `GET /proposals/{proposal_id}/taxations` | Read applied taxes |
-| `proposals.taxations.create` | `POST /proposals/{proposal_id}/taxations` | Add a tax |
-| `proposals.taxations.update` | `PUT /proposals/{proposal_id}/taxations/{id}` | Update a tax |
-| `proposals.taxations.delete` | `DELETE /proposals/{proposal_id}/taxations/{id}` | Remove a tax |
-| `sections.list` | `GET /sections` | Read reusable, proposal, or template sections |
-| `sections.get` | `GET /sections/{id}` | Read a section |
-| `sections.create` | `POST /sections` | Create a text or cost section |
-| `sections.update` | `PUT /sections/{id}` | Update section content/settings |
-| `sections.delete` | `DELETE /sections/{id}` | Delete a section |
-| `sections.lineItems.list` | `GET /sections/{section_id}/line_items` | List a section's pricing line items |
-| `sections.lineItems.update` | `PUT /sections/{section_id}/line_items/{id}` | Update a line item by section |
-| `lineItems.get` | `GET /line_items/{id}` | Read a line item |
-| `lineItems.create` | `POST /sections/{section_id}/line_items` | Add a line item |
-| `lineItems.update` | `PUT /line_items/{id}` | Update a line item |
-| `lineItems.delete` | `DELETE /line_items/{id}` | Delete a line item |
-| `templates.list` | `GET /templates` | Page templates |
-| `templates.get` | `GET /templates/{id}` | Read a template |
-| `proposalActivities.list` | `GET /proposal_activities` | Page activity records |
-| `proposalActivities.get` | `GET /proposal_activities/{id}` | Read an activity record |
-| `users.list` | `GET /users` | Page account users |
-| `themes.list` | `GET /themes` | List proposal themes |
+## Auth
 
-All inputs and JSON:API outputs are validated with strict Zod schemas. Request bodies follow Nusii's documented API shapes, including `{ client: … }`, `{ proposal: … }`, `{ section: … }`, and `{ line_item: … }` wrappers where specified.
+Auth: API key. Corsair prompts your tenant for credentials on first use.
 
-## Pagination, pricing, and delivery
+## Webhooks
 
-- Paginated collections accept `page` (default 1) and `per` (default 25) and return the provider's `data`, `links` when present, and `meta` fields. `sections.list` accepts `proposal_id` or `template_id`; `clients.list` supports `query`, `email`, and a comma-separated `emails` filter (up to 30 addresses). `proposals.list` forwards documented status, search, archive, recipient-email, date-window, and never-viewed filters. `sections.lineItems.list` is not paginated.
-- Nusii reports line-item amounts in integer cents. For a `range` line item, `amount` is the low end and `maximum_amount` is the high end. Per-item and recurring modes, choice types, and range pricing use Nusii's documented enums; optional feature-gated values may be rejected by an account that does not have the feature enabled.
-- Sending is **destructive**: it emails the client. A `recipients` array can contain at most 10 entries and takes precedence over `email`; a missing sender defaults to the account owner. Reaching the active-proposal plan limit returns HTTP 402. The endpoint does not retry plan errors or replay writes after server/network failures.
-- Line-item, tax, and requested-payment-percentage edits can change proposal financial terms and are classified `write` because they remain editable on unlocked proposals. Sends and client/proposal/section/tax/line-item deletions are `destructive`. Nusii rejects changes or deletion of accepted or signed proposals with `422 proposal_locked`; proposal status cannot be changed through `proposals.update`.
-- Contract discrepancy: the API reference states all requests are JSON, but the OpenAPI marks taxation create/update bodies as `application/x-www-form-urlencoded`. The plugin follows the reference's global JSON guidance; taxation request encoding has not been live-verified.
+No webhooks.
 
-Nusii documents a limit of 100 API calls per 30 seconds. On HTTP 429 the shared Corsair transport honors `Retry-After`; endpoint handlers do not add another retry loop. Error messages and event payloads omit request bodies, tokens, emails, and customer data.
+## Reference
 
-## Excluded API areas
+Full docs, types, and examples: https://docs.corsair.dev/plugins/nusiiproposals
 
-The official OpenAPI also describes OAuth token flows, webhook endpoint management, and installation routes for Less Annoying CRM and OnePageCRM. OAuth and webhook integrations are outside this issue's scope. CRM install endpoints manage unrelated third-party connector credentials, so they are excluded from this proposal-management plugin. Proposal deletion is exposed only for unlocked proposals; Nusii rejects accepted or signed proposals with `422 proposal_locked`.
+## License
 
-## Official references
-
-- [Nusii API reference](https://developer.nusii.com/)
-- [Nusii v2 OpenAPI specification](https://app.nusii.com/api/v2/openapi.yaml)
-- [API authentication](https://developer.nusii.com/#authentication)
-- [Pagination](https://developer.nusii.com/#pagination)
-- [Rate limiting and errors](https://developer.nusii.com/#rate-limiting)
-- [Proposals and proposal sending](https://developer.nusii.com/#proposals)
-- [Sections and line items](https://developer.nusii.com/#sections)
+Apache-2.0

@@ -274,7 +274,7 @@ const validOutputSamples: Record<string, object> = {
 			attributes: {
 				email: 'owner@example.com',
 				name: 'Example Studio',
-				subdomain: 'example',
+				subdomain: null,
 				web: 'https://example.com',
 				currency: 'USD',
 				address: null,
@@ -291,7 +291,7 @@ const validOutputSamples: Record<string, object> = {
 					},
 				},
 				country_name: 'United States',
-				telephone: '0000000000',
+				telephone: null,
 			},
 		},
 	},
