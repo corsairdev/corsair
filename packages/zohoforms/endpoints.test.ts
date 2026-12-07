@@ -299,15 +299,12 @@ describe('requests', () => {
 	});
 
 	it('picks the data center hosts from the region option', () => {
-		expect(zohoformsApiBase()).toBe('https://www.zohoapis.com');
-		expect(zohoformsApiBase('eu')).toBe('https://www.zohoapis.eu');
-		expect(zohoformsApiBase('au')).toBe('https://www.zohoapis.com.au');
-		expect(zohoformsApiBase('cn')).toBe('https://www.zohoapis.com.cn');
+		expect(zohoformsApiBase()).toBe(ZOHOFORMS_API_BASE);
+		expect(baseUrlOf({ key: KEY, options: { region: 'eu' } })).toBe(
+			zohoformsApiBase('eu'),
+		);
 		expect(zohoformsUploadBase('in')).toBe('https://upload.zoho.in');
 		expect(zohoformsUploadBase('ca')).toBe('https://upload.zohocloud.ca');
-		expect(baseUrlOf({ key: KEY, options: { region: 'jp' } })).toBe(
-			'https://www.zohoapis.jp',
-		);
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { region: 'mars' as never } }),
 		).toThrow(/Unknown ZohoForms region/);

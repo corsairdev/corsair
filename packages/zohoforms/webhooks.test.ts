@@ -42,3 +42,14 @@ it('rejects an authenticated array where Zoho sends a JSON object', async () => 
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 400 });
 });
+
+it('routes by the form ID configured in the webhook', () => {
+	const matcher = zohoforms().pluginTenantWebhookMatcher;
+	expect(
+		matcher?.({
+			headers: { ...headers, 'x-corsair-zoho-forms-id': '4000000012001' },
+			body: payload,
+		}),
+	).toEqual({ linkType: 'form_id', externalId: '4000000012001' });
+	expect(matcher?.({ headers, body: payload })).toBeNull();
+});

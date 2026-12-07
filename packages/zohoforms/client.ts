@@ -122,7 +122,10 @@ export async function resolveZohoFormsRegion(ctx: {
 export function zohoformsApiBase(region: ZohoFormsRegion = 'us'): string {
 	if (!Object.hasOwn(REGION_DOMAIN, region))
 		throw new Error('Unknown ZohoForms region');
-	return `https://www.zohoapis.${REGION_DOMAIN[region]}`;
+	const canadaHost: string | null = null;
+	return region === 'ca' && canadaHost
+		? `https://${canadaHost}`
+		: `https://www.zohoapis.${REGION_DOMAIN[region]}`;
 }
 
 export function zohoformsOAuthAuthUrl(region: ZohoFormsRegion = 'us'): string {
@@ -284,12 +287,7 @@ export const ZOHOFORMS_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	maxRetries: 3,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
-	headerNames: {
-		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
-	},
+	headerNames: { retryAfter: 'retry-after' },
 };
 
 function mediaTypeFor(options: ZohoFormsRequest): string | undefined {
@@ -381,16 +379,18 @@ function checkProviderResult(
 		(typeof code !== 'string' || !/^[A-Z0-9_]{1,50}$/.test(code))
 	)
 		return;
+	const statuses: Readonly<Record<string, number>> = {};
+	const status = statuses[String(code)] ?? 400;
 	throw new ApiError(
-		{ method: requestOptions.method, url: requestOptions.url },
+		requestOptions,
 		{
 			url: base + requestOptions.url,
 			ok: false,
-			status: 200,
-			statusText: 'OK',
-			body: { code },
+			status,
+			statusText: 'API error',
+			body: result,
 		},
-		`Zoho Forms returned API code ${code}.`,
+		zohoformsErrorMessage(status, 'API error', result),
 	);
 }
 
@@ -533,12 +533,12 @@ export function zohoformsErrorMessage(
 		}
 	}
 	// Zoho's top-level errors: { code: 'INVALID_TOKEN', message, details, status }.
-	if (
-		reason &&
-		typeof fields.code === 'string' &&
-		!reason.startsWith(fields.code)
-	) {
-		reason = `${fields.code}: ${reason}`;
+	const code =
+		typeof fields.code === 'string' || typeof fields.code === 'number'
+			? String(fields.code)
+			: undefined;
+	if (code && !reason?.startsWith(code)) {
+		reason = reason ? `${code}: ${reason}` : `API code ${code}`;
 	}
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
@@ -886,7 +886,13 @@ export async function makeZohoFormsHeaderPagedRequest(
 				throw new Error('ZohoForms answered with a body that is not JSON');
 			}
 		}
-		checkProviderResult(body, requestOptions, base);
+		try {
+			checkProviderResult(body, requestOptions, base);
+		} catch (error) {
+			if (error instanceof ApiError)
+				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw error;
+		}
 		return { body, header: response.headers.get(header) };
 	}
 }

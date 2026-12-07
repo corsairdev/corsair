@@ -31,6 +31,7 @@ import { errorHandlers } from './error-handlers';
 import { ZohoFormsSchema } from './schema';
 import {
 	matchesFormsSubmission,
+	matchFormsTenant,
 	submissionSchema,
 	submitted,
 } from './webhooks';
@@ -67,7 +68,7 @@ export type ZohoFormsPluginOptions = {
 /** A Zoho OAuth connection per account; the access token goes in `Authorization: Zoho-oauthtoken <token>`. */
 export const zohoformsAuthConfig = {
 	oauth_2: { account: ['api_domain', 'webhook_signature'] as const },
-	managed: { account: ['api_domain'] as const },
+	managed: { account: ['api_domain', 'webhook_signature'] as const },
 } as const satisfies PluginAuthConfig;
 
 /**
@@ -166,6 +167,7 @@ export function zohoforms<const T extends ZohoFormsPluginOptions>(
 		endpointMeta: zohoformsEndpointMeta,
 		endpointSchemas: zohoformsEndpointSchemas,
 		pluginWebhookMatcher: matchesFormsSubmission,
+		pluginTenantWebhookMatcher: matchFormsTenant,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -182,9 +184,7 @@ export function zohoforms<const T extends ZohoFormsPluginOptions>(
 		keyBuilder: async (ctx: ZohoFormsKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				if (options.webhookSecret) return options.webhookSecret;
-				return ctx.authType === 'oauth_2'
-					? ((await ctx.keys.get_webhook_signature()) ?? '')
-					: '';
+				return (await ctx.keys.get_webhook_signature()) ?? '';
 			}
 			if (options.key) return options.key;
 			if (ctx.authType === 'managed') {

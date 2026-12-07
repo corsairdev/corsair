@@ -1,5 +1,9 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
+import type {
+	CorsairWebhook,
+	RawWebhookRequest,
+	WebhookTenantMatch,
+} from 'corsair/core';
 import { getHeader, logEventFromContext } from 'corsair/core';
 import { z } from 'zod';
 import type { ZohoFormsContext } from '../index';
@@ -11,6 +15,15 @@ type Submission = z.infer<typeof submissionSchema>;
 
 export function matchesFormsSubmission(request: RawWebhookRequest): boolean {
 	return Boolean(getHeader(request.headers, secretHeader));
+}
+
+export function matchFormsTenant(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	const id = getHeader(request.headers, 'x-corsair-zoho-forms-id');
+	return id && /^\d+$/.test(id)
+		? { linkType: 'form_id', externalId: id }
+		: null;
 }
 
 function digest(text: string): Buffer {

@@ -4,7 +4,9 @@ import { zohoforms } from './index';
 
 const key = process.env.ZOHO_FORMS_ACCESS_TOKEN;
 if (!key)
-	console.warn('Skipping Zoho Forms live tests. Set ZOHO_FORMS_ACCESS_TOKEN.');
+	process.stderr.write(
+		'api.test.ts: Skipping Zoho Forms live tests. Set ZOHO_FORMS_ACCESS_TOKEN.\n',
+	);
 
 (key ? describe : describe.skip)('Zoho Forms live API', () => {
 	it('lists forms with the supplied access token', async () => {

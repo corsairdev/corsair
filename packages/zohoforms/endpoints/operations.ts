@@ -25,74 +25,6 @@ import type {
 	ZohoFormsOperationOutputs,
 } from './operation-types';
 
-/**
- * A server-sent event stream can answer 200 and still end in an `error`
- * event (Zep's graph query does: `{ type: 'error', status, error }`). Such a
- * stream is a failure, not a completed call. Returns what is safe to show
- * (the event's status only: its message can quote the query back), or
- * undefined when no event says error.
- */
-export function streamError(text: string): string | undefined {
-	let event = '';
-	for (const line of text.split(/\r?\n/)) {
-		if (line.startsWith('event:')) {
-			event = line.slice(6).trim();
-			continue;
-		}
-		if (!line.startsWith('data:')) {
-			if (line.trim() === '') event = '';
-			continue;
-		}
-		// `unknown` because each event's data is the vendor's own JSON.
-		let parsed: unknown;
-		try {
-			parsed = JSON.parse(line.slice(5).trim());
-		} catch {
-			parsed = undefined;
-		}
-		const record =
-			parsed && typeof parsed === 'object'
-				? (parsed as Record<string, unknown>)
-				: undefined;
-		if (event === 'error' || record?.type === 'error') {
-			const status = record?.status;
-			return typeof status === 'number' || typeof status === 'string'
-				? `status ${String(status).slice(0, 12)}`
-				: 'no status';
-		}
-	}
-	return undefined;
-}
-
-/**
- * A newline-delimited JSON stream (a command's output) ends with exactly one
- * `exit`, `reconnect` or `error` frame. An `error` last frame is a failure
- * even though the response was a 200. Returns what is safe to show (the
- * frame's error code when it is one; its message can quote output), or
- * undefined when the stream did not end in an error.
- */
-export function ndjsonError(text: string): string | undefined {
-	const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
-	const last = lines[lines.length - 1];
-	if (!last) return undefined;
-	// `unknown` because each frame is the vendor's own JSON.
-	let frame: unknown;
-	try {
-		frame = JSON.parse(last);
-	} catch {
-		return undefined;
-	}
-	const record =
-		frame && typeof frame === 'object'
-			? (frame as Record<string, unknown>)
-			: undefined;
-	if (record?.type !== 'error') return undefined;
-	const code = record.error;
-	return typeof code === 'string' && /^[a-z0-9_.-]{1,64}$/i.test(code)
-		? code
-		: 'no code';
-}
-
 export type ZohoFormsOperationEndpoint<Id extends ZohoFormsOperationId> =
 	CorsairEndpoint<
 		ZohoFormsContext,
@@ -238,8 +170,6 @@ const EXTENSIONS: Record<string, string> = {
 	'image/jpeg': 'jpg',
 	'image/webp': 'webp',
 	'video/mp4': 'mp4',
-	'application/vnd.apple.mpegurl': 'm3u8',
-	'application/x-mpegurl': 'm3u8',
 };
 
 /**
@@ -513,8 +443,7 @@ export function createZohoFormsOperation<Id extends ZohoFormsOperationId>(
 			// A text route answers text or newline-delimited JSON (a command's
 			// output stream); an HTML page is a proxy or login page.
 			const type = (binary.contentType ?? '').toLowerCase();
-			const textual =
-				type.startsWith('text/') || type.startsWith('application/x-ndjson');
+			const textual = type.startsWith('text/');
 			if (!textual || type.startsWith('text/html')) {
 				throw new Error(
 					`ZohoForms ${id} answered with ${type || 'no content type'}, not text`,
@@ -524,22 +453,6 @@ export function createZohoFormsOperation<Id extends ZohoFormsOperationId>(
 				text: new TextDecoder().decode(binary.bytes),
 				contentType: binary.contentType ?? null,
 			};
-			if (type.startsWith('application/x-ndjson')) {
-				const failure = ndjsonError((response as { text: string }).text);
-				if (failure) {
-					throw new Error(
-						`ZohoForms ${id} stream ended with an error frame (${failure})`,
-					);
-				}
-			}
-			if (type.startsWith('text/event-stream')) {
-				const failure = streamError((response as { text: string }).text);
-				if (failure) {
-					throw new Error(
-						`ZohoForms ${id} stream ended with an error event (${failure})`,
-					);
-				}
-			}
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: JSON is fine, but bytes that aren't JSON point at
