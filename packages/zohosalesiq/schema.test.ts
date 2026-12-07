@@ -17,7 +17,7 @@ const docs = require('./plugin-docs.yaml') as {
 };
 
 const ids = zohosalesiqOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 294;
+const OPERATION_COUNT = 289;
 
 describe('zohosalesiq-manifest.json', () => {
 	it('matches the manifest schema', () => {
