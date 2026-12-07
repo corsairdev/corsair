@@ -1,0 +1,1006 @@
+{
+  "specs": {
+    "driveactivity": {
+      "url": "https://driveactivity.googleapis.com/$discovery/rest?version=v2",
+      "revision": "20261117",
+      "version": "v2"
+    }
+  },
+  "scopes": ["https://www.googleapis.com/auth/drive.activity.readonly"],
+  "operations": {
+    "activity.query": {
+      "specId": "driveactivity.activity.query",
+      "method": "POST",
+      "base": "https://driveactivity.googleapis.com/",
+      "path": "v2/activity:query",
+      "params": {},
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "description": "The request message for querying Drive activity.",
+            "properties": {
+              "pageSize": {
+                "type": "integer",
+                "format": "int32",
+                "description": "The minimum number of activities desired in the response; the server attempts to return at least this quantity. The server may also return fewer activities if it has a partial response ready before the request times out. If not set, a default value is used."
+              },
+              "consolidationStrategy": {
+                "ref": "driveactivity.ConsolidationStrategy"
+              },
+              "ancestorName": {
+                "type": "string",
+                "description": "Return activities for this Drive folder, plus all children and descendants. The format is `items/ITEM_ID`."
+              },
+              "filter": {
+                "type": "string",
+                "description": "The filtering for items returned from this query request. The format of the filter string is a sequence of expressions, joined by an optional \"AND\", where each expression is of the form \"field operator value\". Supported fields: - `time`: Uses numerical operators on date values either in terms of milliseconds since Jan 1, 1970 or in RFC 3339 format. Examples: - `time > 1452409200000 AND time <= 1492812924310` - `time >= \"2016-01-10T01:02:03-05:00\"` - `detail.action_detail_case`: Uses the \"has\" operator (:) and either a singular value or a list of allowed action types enclosed in parentheses, separated by a space. To exclude a result from the response, prepend a hyphen (`-`) to the beginning of the filter string. Examples: - `detail.action_detail_case:RENAME` - `detail.action_detail_case:(CREATE RESTORE)` - `-detail.action_detail_case:MOVE`"
+              },
+              "itemName": {
+                "type": "string",
+                "description": "Return activities for this Drive item. The format is `items/ITEM_ID`."
+              },
+              "pageToken": {
+                "type": "string",
+                "description": "The token identifies which page of results to return. Set this to the next_page_token value returned from a previous query to obtain the following page of results. If not set, the first page of results is returned."
+              }
+            },
+            "required": []
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "ref": "driveactivity.QueryDriveActivityResponse"
+      },
+      "risk": "read",
+      "description": "Query past activity in Google Drive.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.activity",
+        "https://www.googleapis.com/auth/drive.activity.readonly"
+      ],
+      "exclusiveInput": [
+        ["body.itemName", "body.ancestorName"],
+        ["body.consolidationStrategy.none", "body.consolidationStrategy.legacy"]
+      ]
+    }
+  },
+  "inputDefinitions": {
+    "driveactivity.ConsolidationStrategy": {
+      "type": "object",
+      "description": "How the individual activities are consolidated. If a set of activities is related they can be consolidated into one combined activity, such as one actor performing the same action on multiple targets, or multiple actors performing the same action on a single target. The strategy defines the rules for which activities are related.",
+      "properties": {
+        "none": {
+          "ref": "driveactivity.NoConsolidation"
+        },
+        "legacy": {
+          "ref": "driveactivity.Legacy"
+        }
+      },
+      "required": []
+    },
+    "driveactivity.Legacy": {
+      "type": "object",
+      "description": "A strategy that consolidates activities using the grouping rules from the legacy V1 Activity API. Similar actions occurring within a window of time can be grouped across multiple targets (such as moving a set of files at once) or multiple actors (such as several users editing the same item). Grouping rules for this strategy are specific to each type of action.",
+      "properties": {},
+      "required": []
+    },
+    "driveactivity.NoConsolidation": {
+      "type": "object",
+      "description": "A strategy that does no consolidation of individual activities.",
+      "properties": {},
+      "required": []
+    }
+  },
+  "outputDefinitions": {
+    "driveactivity.Action": {
+      "type": "object",
+      "description": "Information about the action.",
+      "properties": {
+        "detail": {
+          "ref": "driveactivity.ActionDetail"
+        },
+        "timeRange": {
+          "ref": "driveactivity.TimeRange"
+        },
+        "target": {
+          "ref": "driveactivity.Target"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "The action occurred at this specific time."
+        },
+        "actor": {
+          "ref": "driveactivity.Actor"
+        }
+      }
+    },
+    "driveactivity.ActionDetail": {
+      "type": "object",
+      "description": "Data describing the type and additional information of an action.",
+      "properties": {
+        "create": {
+          "ref": "driveactivity.Create"
+        },
+        "reference": {
+          "ref": "driveactivity.ApplicationReference"
+        },
+        "delete": {
+          "ref": "driveactivity.Delete"
+        },
+        "move": {
+          "ref": "driveactivity.Move"
+        },
+        "comment": {
+          "ref": "driveactivity.Comment"
+        },
+        "rename": {
+          "ref": "driveactivity.Rename"
+        },
+        "restore": {
+          "ref": "driveactivity.Restore"
+        },
+        "dlpChange": {
+          "ref": "driveactivity.DataLeakPreventionChange"
+        },
+        "permissionChange": {
+          "ref": "driveactivity.PermissionChange"
+        },
+        "appliedLabelChange": {
+          "ref": "driveactivity.AppliedLabelChange"
+        },
+        "settingsChange": {
+          "ref": "driveactivity.SettingsChange"
+        },
+        "edit": {
+          "ref": "driveactivity.Edit"
+        }
+      }
+    },
+    "driveactivity.Actor": {
+      "type": "object",
+      "description": "The actor of a Drive activity.",
+      "properties": {
+        "user": {
+          "ref": "driveactivity.User"
+        },
+        "anonymous": {
+          "ref": "driveactivity.AnonymousUser"
+        },
+        "impersonation": {
+          "ref": "driveactivity.Impersonation"
+        },
+        "administrator": {
+          "ref": "driveactivity.Administrator"
+        },
+        "system": {
+          "ref": "driveactivity.SystemEvent"
+        }
+      }
+    },
+    "driveactivity.Administrator": {
+      "type": "object",
+      "description": "Empty message representing an administrator.",
+      "properties": {}
+    },
+    "driveactivity.AnonymousUser": {
+      "type": "object",
+      "description": "Empty message representing an anonymous user or indicating the authenticated user should be anonymized.",
+      "properties": {}
+    },
+    "driveactivity.Anyone": {
+      "type": "object",
+      "description": "Represents any user (including a logged out user).",
+      "properties": {}
+    },
+    "driveactivity.ApplicationReference": {
+      "type": "object",
+      "description": "Activity in applications other than Drive.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The reference type corresponding to this event."
+        }
+      }
+    },
+    "driveactivity.AppliedLabelChange": {
+      "type": "object",
+      "description": "Label changes that were made on the Target.",
+      "properties": {
+        "changes": {
+          "type": "array",
+          "description": "Changes that were made to the Label on the Target.",
+          "items": {
+            "ref": "driveactivity.AppliedLabelChangeDetail"
+          }
+        }
+      }
+    },
+    "driveactivity.AppliedLabelChangeDetail": {
+      "type": "object",
+      "description": "A change made to a Label on the Target.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The Label name representing the Label that changed. This name always contains the revision of the Label that was used when this Action occurred. The format is `labels/id@revision`."
+        },
+        "types": {
+          "type": "array",
+          "description": "The types of changes made to the Label on the Target.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "type": "string",
+          "description": "The human-readable title of the label that changed."
+        },
+        "fieldChanges": {
+          "type": "array",
+          "description": "Field Changes. Only present if `types` contains `LABEL_FIELD_VALUE_CHANGED`.",
+          "items": {
+            "ref": "driveactivity.FieldValueChange"
+          }
+        }
+      }
+    },
+    "driveactivity.Assignment": {
+      "type": "object",
+      "description": "A comment with an assignment.",
+      "properties": {
+        "subtype": {
+          "type": "string",
+          "description": "The sub-type of this event."
+        },
+        "assignedUser": {
+          "ref": "driveactivity.User"
+        }
+      }
+    },
+    "driveactivity.Comment": {
+      "type": "object",
+      "description": "A change about comments on an object.",
+      "properties": {
+        "post": {
+          "ref": "driveactivity.Post"
+        },
+        "suggestion": {
+          "ref": "driveactivity.Suggestion"
+        },
+        "mentionedUsers": {
+          "type": "array",
+          "description": "Users who are mentioned in this comment.",
+          "items": {
+            "ref": "driveactivity.User"
+          }
+        },
+        "assignment": {
+          "ref": "driveactivity.Assignment"
+        }
+      }
+    },
+    "driveactivity.Copy": {
+      "type": "object",
+      "description": "An object was created by copying an existing object.",
+      "properties": {
+        "originalObject": {
+          "ref": "driveactivity.TargetReference"
+        }
+      }
+    },
+    "driveactivity.Create": {
+      "type": "object",
+      "description": "An object was created.",
+      "properties": {
+        "upload": {
+          "ref": "driveactivity.Upload"
+        },
+        "new": {
+          "ref": "driveactivity.New"
+        },
+        "copy": {
+          "ref": "driveactivity.Copy"
+        }
+      }
+    },
+    "driveactivity.DataLeakPreventionChange": {
+      "type": "object",
+      "description": "A change in the object's data leak prevention status.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of Data Leak Prevention (DLP) change."
+        }
+      }
+    },
+    "driveactivity.Date": {
+      "type": "object",
+      "description": "Wrapper for Date Field value.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Date value."
+        }
+      }
+    },
+    "driveactivity.Delete": {
+      "type": "object",
+      "description": "An object was deleted.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of delete action taken."
+        }
+      }
+    },
+    "driveactivity.DeletedUser": {
+      "type": "object",
+      "description": "A user whose account has since been deleted.",
+      "properties": {}
+    },
+    "driveactivity.Domain": {
+      "type": "object",
+      "description": "Information about a domain.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the domain, e.g. `google.com`."
+        },
+        "legacyId": {
+          "type": "string",
+          "description": "An opaque string used to identify this domain."
+        }
+      }
+    },
+    "driveactivity.Drive": {
+      "type": "object",
+      "description": "Information about a shared drive.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The resource name of the shared drive. The format is `COLLECTION_ID/DRIVE_ID`. Clients should not assume a specific collection ID for this resource name."
+        },
+        "root": {
+          "ref": "driveactivity.DriveItem"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the shared drive."
+        }
+      }
+    },
+    "driveactivity.DriveActivity": {
+      "type": "object",
+      "description": "A single Drive activity comprising one or more Actions by one or more Actors on one or more Targets. Some Action groupings occur spontaneously, such as moving an item into a shared folder triggering a permission change. Other groupings of related Actions, such as multiple Actors editing one item or moving multiple files into a new folder, are controlled by the selection of a ConsolidationStrategy in the QueryDriveActivityRequest.",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "description": "Details on all actions in this activity.",
+          "items": {
+            "ref": "driveactivity.Action"
+          }
+        },
+        "primaryActionDetail": {
+          "ref": "driveactivity.ActionDetail"
+        },
+        "timeRange": {
+          "ref": "driveactivity.TimeRange"
+        },
+        "targets": {
+          "type": "array",
+          "description": "All Google Drive objects this activity is about (e.g. file, folder, drive). This represents the state of the target immediately after the actions occurred.",
+          "items": {
+            "ref": "driveactivity.Target"
+          }
+        },
+        "actors": {
+          "type": "array",
+          "description": "All actor(s) responsible for the activity.",
+          "items": {
+            "ref": "driveactivity.Actor"
+          }
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "The activity occurred at this specific time."
+        }
+      }
+    },
+    "driveactivity.DriveFile": {
+      "type": "object",
+      "description": "A Drive item which is a file.",
+      "properties": {}
+    },
+    "driveactivity.DriveFolder": {
+      "type": "object",
+      "description": "A Drive item which is a folder.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of Drive folder."
+        }
+      }
+    },
+    "driveactivity.DriveItem": {
+      "type": "object",
+      "description": "A Drive item, such as a file or folder.",
+      "properties": {
+        "file": {
+          "ref": "driveactivity.File"
+        },
+        "owner": {
+          "ref": "driveactivity.Owner"
+        },
+        "driveFile": {
+          "ref": "driveactivity.DriveFile"
+        },
+        "folder": {
+          "ref": "driveactivity.Folder"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the Drive item."
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "The MIME type of the Drive item. See https://developers.google.com/workspace/drive/v3/web/mime-types."
+        },
+        "name": {
+          "type": "string",
+          "description": "The target Drive item. The format is `items/ITEM_ID`."
+        },
+        "driveFolder": {
+          "ref": "driveactivity.DriveFolder"
+        }
+      }
+    },
+    "driveactivity.DriveItemReference": {
+      "type": "object",
+      "description": "A lightweight reference to a Drive item, such as a file or folder.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The target Drive item. The format is `items/ITEM_ID`."
+        },
+        "folder": {
+          "ref": "driveactivity.Folder"
+        },
+        "driveFolder": {
+          "ref": "driveactivity.DriveFolder"
+        },
+        "driveFile": {
+          "ref": "driveactivity.DriveFile"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the Drive item."
+        },
+        "file": {
+          "ref": "driveactivity.File"
+        }
+      }
+    },
+    "driveactivity.DriveReference": {
+      "type": "object",
+      "description": "A lightweight reference to a shared drive.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The resource name of the shared drive. The format is `COLLECTION_ID/DRIVE_ID`. Clients should not assume a specific collection ID for this resource name."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the shared drive."
+        }
+      }
+    },
+    "driveactivity.Edit": {
+      "type": "object",
+      "description": "An empty message indicating an object was edited.",
+      "properties": {}
+    },
+    "driveactivity.FieldValue": {
+      "type": "object",
+      "description": "Contains a value of a Field.",
+      "properties": {
+        "integer": {
+          "ref": "driveactivity.Integer"
+        },
+        "date": {
+          "ref": "driveactivity.Date"
+        },
+        "selection": {
+          "ref": "driveactivity.Selection"
+        },
+        "text": {
+          "ref": "driveactivity.Text"
+        },
+        "userList": {
+          "ref": "driveactivity.UserList"
+        },
+        "textList": {
+          "ref": "driveactivity.TextList"
+        },
+        "user": {
+          "ref": "driveactivity.SingleUser"
+        },
+        "selectionList": {
+          "ref": "driveactivity.SelectionList"
+        }
+      }
+    },
+    "driveactivity.FieldValueChange": {
+      "type": "object",
+      "description": "Change to a Field value.",
+      "properties": {
+        "oldValue": {
+          "ref": "driveactivity.FieldValue"
+        },
+        "fieldId": {
+          "type": "string",
+          "description": "The ID of this field. Field IDs are unique within a Label."
+        },
+        "newValue": {
+          "ref": "driveactivity.FieldValue"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The human-readable display name for this field."
+        }
+      }
+    },
+    "driveactivity.File": {
+      "type": "object",
+      "description": "This item is deprecated; please see `DriveFile` instead.",
+      "properties": {}
+    },
+    "driveactivity.FileComment": {
+      "type": "object",
+      "description": "A comment on a file.",
+      "properties": {
+        "parent": {
+          "ref": "driveactivity.DriveItem"
+        },
+        "legacyDiscussionId": {
+          "type": "string",
+          "description": "The discussion thread to which the comment was added. This identifier is an opaque string compatible with the Drive API and references the first comment in a discussion; see https://developers.google.com/workspace/drive/v3/reference/comments/get"
+        },
+        "legacyCommentId": {
+          "type": "string",
+          "description": "The comment in the discussion thread. This identifier is an opaque string compatible with the Drive API; see https://developers.google.com/workspace/drive/v3/reference/comments/get"
+        },
+        "linkToDiscussion": {
+          "type": "string",
+          "description": "The link to the discussion thread containing this comment, for example, `https://docs.google.com/DOCUMENT_ID/edit?disco=THREAD_ID`."
+        }
+      }
+    },
+    "driveactivity.Folder": {
+      "type": "object",
+      "description": "This item is deprecated; please see `DriveFolder` instead.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "This field is deprecated; please see `DriveFolder.type` instead."
+        }
+      }
+    },
+    "driveactivity.Group": {
+      "type": "object",
+      "description": "Information about a group.",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "The email address of the group."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the group."
+        }
+      }
+    },
+    "driveactivity.Impersonation": {
+      "type": "object",
+      "description": "Information about an impersonation, where an admin acts on behalf of an end user. Information about the acting admin is not currently available.",
+      "properties": {
+        "impersonatedUser": {
+          "ref": "driveactivity.User"
+        }
+      }
+    },
+    "driveactivity.Integer": {
+      "type": "object",
+      "description": "Wrapper for Integer Field value.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "format": "int64",
+          "description": "Integer value."
+        }
+      }
+    },
+    "driveactivity.KnownUser": {
+      "type": "object",
+      "description": "A known user.",
+      "properties": {
+        "isCurrentUser": {
+          "type": "boolean",
+          "description": "True if this is the user making the request."
+        },
+        "personName": {
+          "type": "string",
+          "description": "The identifier for this user that can be used with the People API to get more information. The format is `people/ACCOUNT_ID`. See https://developers.google.com/people/."
+        }
+      }
+    },
+    "driveactivity.Move": {
+      "type": "object",
+      "description": "An object was moved.",
+      "properties": {
+        "addedParents": {
+          "type": "array",
+          "description": "The added parent object(s).",
+          "items": {
+            "ref": "driveactivity.TargetReference"
+          }
+        },
+        "removedParents": {
+          "type": "array",
+          "description": "The removed parent object(s).",
+          "items": {
+            "ref": "driveactivity.TargetReference"
+          }
+        }
+      }
+    },
+    "driveactivity.New": {
+      "type": "object",
+      "description": "An object was created from scratch.",
+      "properties": {}
+    },
+    "driveactivity.Owner": {
+      "type": "object",
+      "description": "Information about the owner of a Drive item.",
+      "properties": {
+        "drive": {
+          "ref": "driveactivity.DriveReference"
+        },
+        "domain": {
+          "ref": "driveactivity.Domain"
+        },
+        "teamDrive": {
+          "ref": "driveactivity.TeamDriveReference"
+        },
+        "user": {
+          "ref": "driveactivity.User"
+        }
+      }
+    },
+    "driveactivity.Permission": {
+      "type": "object",
+      "description": "The permission setting of an object.",
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Indicates the [Google Drive permissions role](https://developers.google.com/workspace/drive/web/manage-sharing#roles). The role determines a user's ability to read, write, and comment on items."
+        },
+        "user": {
+          "ref": "driveactivity.User"
+        },
+        "allowDiscovery": {
+          "type": "boolean",
+          "description": "If true, the item can be discovered (e.g. in the user's \"Shared with me\" collection) without needing a link to the item."
+        },
+        "domain": {
+          "ref": "driveactivity.Domain"
+        },
+        "group": {
+          "ref": "driveactivity.Group"
+        },
+        "anyone": {
+          "ref": "driveactivity.Anyone"
+        }
+      }
+    },
+    "driveactivity.PermissionChange": {
+      "type": "object",
+      "description": "A change of the permission setting on an item.",
+      "properties": {
+        "removedPermissions": {
+          "type": "array",
+          "description": "The set of permissions removed by this change.",
+          "items": {
+            "ref": "driveactivity.Permission"
+          }
+        },
+        "addedPermissions": {
+          "type": "array",
+          "description": "The set of permissions added by this change.",
+          "items": {
+            "ref": "driveactivity.Permission"
+          }
+        }
+      }
+    },
+    "driveactivity.Post": {
+      "type": "object",
+      "description": "A regular posted comment.",
+      "properties": {
+        "subtype": {
+          "type": "string",
+          "description": "The sub-type of this event."
+        }
+      }
+    },
+    "driveactivity.QueryDriveActivityResponse": {
+      "type": "object",
+      "description": "Response message for querying Drive activity.",
+      "properties": {
+        "nextPageToken": {
+          "type": "string",
+          "description": "Token to retrieve the next page of results, or empty if there are no more results in the list."
+        },
+        "activities": {
+          "type": "array",
+          "description": "List of activity requested.",
+          "items": {
+            "ref": "driveactivity.DriveActivity"
+          }
+        }
+      }
+    },
+    "driveactivity.Rename": {
+      "type": "object",
+      "description": "An object was renamed.",
+      "properties": {
+        "newTitle": {
+          "type": "string",
+          "description": "The new title of the drive object."
+        },
+        "oldTitle": {
+          "type": "string",
+          "description": "The previous title of the drive object."
+        }
+      }
+    },
+    "driveactivity.Restore": {
+      "type": "object",
+      "description": "A deleted object was restored.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of restore action taken."
+        }
+      }
+    },
+    "driveactivity.RestrictionChange": {
+      "type": "object",
+      "description": "Information about restriction policy changes to a feature.",
+      "properties": {
+        "feature": {
+          "type": "string",
+          "description": "The feature which had a change in restriction policy."
+        },
+        "newRestriction": {
+          "type": "string",
+          "description": "The restriction in place after the change."
+        }
+      }
+    },
+    "driveactivity.Selection": {
+      "type": "object",
+      "description": "Wrapper for Selection Field value as combined value/display_name pair for selected choice.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "Selection value as Field Choice ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Selection value as human-readable display string."
+        }
+      }
+    },
+    "driveactivity.SelectionList": {
+      "type": "object",
+      "description": "Wrapper for SelectionList Field value.",
+      "properties": {
+        "values": {
+          "type": "array",
+          "description": "Selection values.",
+          "items": {
+            "ref": "driveactivity.Selection"
+          }
+        }
+      }
+    },
+    "driveactivity.SettingsChange": {
+      "type": "object",
+      "description": "Information about settings changes.",
+      "properties": {
+        "restrictionChanges": {
+          "type": "array",
+          "description": "The set of changes made to restrictions.",
+          "items": {
+            "ref": "driveactivity.RestrictionChange"
+          }
+        }
+      }
+    },
+    "driveactivity.SingleUser": {
+      "type": "object",
+      "description": "Wrapper for User Field value.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "User value as email."
+        }
+      }
+    },
+    "driveactivity.Suggestion": {
+      "type": "object",
+      "description": "A suggestion.",
+      "properties": {
+        "subtype": {
+          "type": "string",
+          "description": "The sub-type of this event."
+        }
+      }
+    },
+    "driveactivity.SystemEvent": {
+      "type": "object",
+      "description": "Event triggered by system operations instead of end users.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of the system event that may triggered activity."
+        }
+      }
+    },
+    "driveactivity.Target": {
+      "type": "object",
+      "description": "Information about the target of activity. For more information on how activity history is shared with users, see [Activity history visibility](https://developers.google.com/workspace/drive/activity/v2#activityhistory).",
+      "properties": {
+        "driveItem": {
+          "ref": "driveactivity.DriveItem"
+        },
+        "drive": {
+          "ref": "driveactivity.Drive"
+        },
+        "teamDrive": {
+          "ref": "driveactivity.TeamDrive"
+        },
+        "fileComment": {
+          "ref": "driveactivity.FileComment"
+        }
+      }
+    },
+    "driveactivity.TargetReference": {
+      "type": "object",
+      "description": "A lightweight reference to the target of activity.",
+      "properties": {
+        "driveItem": {
+          "ref": "driveactivity.DriveItemReference"
+        },
+        "drive": {
+          "ref": "driveactivity.DriveReference"
+        },
+        "teamDrive": {
+          "ref": "driveactivity.TeamDriveReference"
+        }
+      }
+    },
+    "driveactivity.TeamDrive": {
+      "type": "object",
+      "description": "This item is deprecated; please see `Drive` instead.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "This field is deprecated; please see `Drive.title` instead."
+        },
+        "name": {
+          "type": "string",
+          "description": "This field is deprecated; please see `Drive.name` instead."
+        },
+        "root": {
+          "ref": "driveactivity.DriveItem"
+        }
+      }
+    },
+    "driveactivity.TeamDriveReference": {
+      "type": "object",
+      "description": "This item is deprecated; please see `DriveReference` instead.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "This field is deprecated; please see `DriveReference.name` instead."
+        },
+        "title": {
+          "type": "string",
+          "description": "This field is deprecated; please see `DriveReference.title` instead."
+        }
+      }
+    },
+    "driveactivity.Text": {
+      "type": "object",
+      "description": "Wrapper for Text Field value.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "Value of Text Field."
+        }
+      }
+    },
+    "driveactivity.TextList": {
+      "type": "object",
+      "description": "Wrapper for Text List Field value.",
+      "properties": {
+        "values": {
+          "type": "array",
+          "description": "Text values.",
+          "items": {
+            "ref": "driveactivity.Text"
+          }
+        }
+      }
+    },
+    "driveactivity.TimeRange": {
+      "type": "object",
+      "description": "Information about time ranges.",
+      "properties": {
+        "endTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "The end of the time range."
+        },
+        "startTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "The start of the time range."
+        }
+      }
+    },
+    "driveactivity.UnknownUser": {
+      "type": "object",
+      "description": "A user about whom nothing is currently known.",
+      "properties": {}
+    },
+    "driveactivity.Upload": {
+      "type": "object",
+      "description": "An object was uploaded into Drive.",
+      "properties": {}
+    },
+    "driveactivity.User": {
+      "type": "object",
+      "description": "Information about an end user.",
+      "properties": {
+        "knownUser": {
+          "ref": "driveactivity.KnownUser"
+        },
+        "deletedUser": {
+          "ref": "driveactivity.DeletedUser"
+        },
+        "unknownUser": {
+          "ref": "driveactivity.UnknownUser"
+        }
+      }
+    },
+    "driveactivity.UserList": {
+      "type": "object",
+      "description": "Wrapper for UserList Field value.",
+      "properties": {
+        "values": {
+          "type": "array",
+          "description": "User values.",
+          "items": {
+            "ref": "driveactivity.SingleUser"
+          }
+        }
+      }
+    }
+  }
+}
