@@ -1,4 +1,4 @@
-// Generated from ZohoCreator's OpenAPI spec (https://creator.zoho.com/api/v2.1/downloadOAS,
+// Generated from the ZohoCreator API reference (https://creator.zoho.com/api/v2.1/downloadOAS,
 // fetched 2026-12-08); zohocreator-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how
@@ -109,6 +109,7 @@ export type ZohoCreatorOperationInputs = {
 			criteria?: string;
 			max_records?: number;
 			fields?: Array<string>;
+			record_cursor?: string;
 		};
 	};
 	'bulkRead.download': {
@@ -144,6 +145,8 @@ export type ZohoCreatorOperationInputs = {
 		environment?: 'development' | 'stage';
 		/** Comma-separated demo users for a development or stage call. */
 		demoUserName?: string;
+		/** Exact file path from a record when selecting one of multiple attachments. */
+		filepath?: string;
 	};
 	'files.downloadFromSubform': {
 		accountOwnerName: string;
@@ -416,6 +419,7 @@ export type ZohoCreatorOperationOutputs = {
 			result?: {
 				count?: number | null;
 				download_url?: string | null;
+				record_cursor?: string | null;
 			} | null;
 			created_time?: string | null;
 			id?: string | null;
@@ -444,6 +448,9 @@ export type ZohoCreatorOperationOutputs = {
 			filepath?: string | null;
 			message?: string | null;
 		} | null;
+		filename?: string | null;
+		filepath?: string | null;
+		message?: string | null;
 	};
 	'forms.list': {
 		code?: number | null;
@@ -516,11 +523,12 @@ export type ZohoCreatorOperationOutputs = {
 		result?: Array<{
 			code?: number | null;
 			data?: {
-				ID?: number | null;
+				ID?: (string | number) | null;
 			} | null;
 			message?: string | null;
 		}> | null;
 		code?: number | null;
+		more_records?: boolean | null;
 	};
 	'records.get': {
 		code?: number | null;
@@ -552,7 +560,7 @@ export type ZohoCreatorOperationOutputs = {
 		result?: Array<{
 			code?: number | null;
 			data?: {
-				ID?: string | null;
+				ID?: (string | number) | null;
 			} | null;
 			message?: string | null;
 			tasks?: {
@@ -563,6 +571,7 @@ export type ZohoCreatorOperationOutputs = {
 			} | null;
 		}> | null;
 		code?: number | null;
+		more_records?: boolean | null;
 	};
 	'reports.list': {
 		reports?: Array<{

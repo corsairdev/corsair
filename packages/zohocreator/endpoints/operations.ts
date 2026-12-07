@@ -234,7 +234,7 @@ export function isUsableFile(
 	// documents; an empty body without one is a proxy or a dropped answer.
 	if (bytes.byteLength === 0) {
 		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
+			(t) => (t === '*/*' || t.toLowerCase() === type) && type !== '',
 		);
 	}
 	const head = new TextDecoder()
@@ -335,7 +335,7 @@ export function createZohoCreatorOperation<Id extends ZohoCreatorOperationId>(
 
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
-		const query: Record<string, unknown> = {};
+		const query: Record<string, unknown> = { ...operation.fixedQuery };
 		const headers: Record<string, string> = {};
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
@@ -396,12 +396,13 @@ export function createZohoCreatorOperation<Id extends ZohoCreatorOperationId>(
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
 		// `unknown` because each body field keeps its validated type.
-		const body: Record<string, unknown> = {};
+		const body: Record<string, unknown> = { ...operation.fixedBody };
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
+			request.mediaType = operation.bodyMediaType;
 		} else if (operation.request === 'multipart') {
 			request.body = await buildForm(operation, valid, wire);
 		} else if (operation.request === 'form') {

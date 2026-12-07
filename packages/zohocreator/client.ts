@@ -82,6 +82,7 @@ export function zohocreatorRegionFromApiDomain(
 	return regions.find((region) => {
 		const tld = REGION_DOMAIN[region];
 		return (
+			host === new URL(zohocreatorApiBase(region)).hostname ||
 			host === `www.zohoapis.${tld}` ||
 			host === `zohoapis.${tld}` ||
 			host === `api.zoho.${tld}` ||
@@ -103,11 +104,12 @@ export type ZohoCreatorApiDomainKeys = {
  * that fails throws.
  */
 export async function resolveZohoCreatorRegion(ctx: {
-	options: { region?: ZohoCreatorRegion };
+	options: { region?: ZohoCreatorRegion; key?: string };
 	keys?: ZohoCreatorApiDomainKeys;
 }): Promise<ZohoCreatorRegion | undefined> {
 	// A read that fails throws: falling back would send this call to another
 	// data center than a read that worked elsewhere in the same operation.
+	if (ctx.options.key) return ctx.options.region;
 	const readDomain = ctx.keys?.get_api_domain;
 	const stored = readDomain
 		? await tryGetStoredKey(() => readDomain.call(ctx.keys))
@@ -178,7 +180,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type ZohoCreatorCallContext = {
 	key: string;
-	options: { baseUrl?: string; region?: ZohoCreatorRegion };
+	options: { baseUrl?: string; region?: ZohoCreatorRegion; key?: string };
 	keys?: ZohoCreatorApiDomainKeys;
 };
 
@@ -252,6 +254,11 @@ export function baseUrlOf(
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return zohocreatorApiBase(ctx.options.region);
 	const url = new URL(configured);
+	if (url.search || url.hash || url.username || url.password) {
+		throw new Error(
+			'ZohoCreator baseUrl must not include credentials, a query or a fragment',
+		);
+	}
 	// The token travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -345,19 +352,49 @@ export async function makeZohoCreatorRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		const result = await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...ZOHOCREATOR_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: ZOHOCREATOR_RATE_LIMIT_CONFIG,
-		});
-		checkProviderResult(result, requestOptions, base);
-		return result;
-	} catch (error) {
-		if (error instanceof ApiError) {
+	const rateLimitConfig = ZOHOCREATOR_RATE_LIMIT_CONFIG;
+	const temporaryRateCodes: readonly string[] = [];
+	const inspectQuotaCode = temporaryRateCodes.length > 0;
+	const transportConfig =
+		options.singleAttempt || inspectQuotaCode
+			? { ...rateLimitConfig, maxRetries: 0 }
+			: rateLimitConfig;
+	const retryBudget =
+		inspectQuotaCode && !options.singleAttempt ? rateLimitConfig.maxRetries : 0;
+	for (let attempt = 0; ; attempt++) {
+		try {
+			const raw = await request<unknown>(config, requestOptions, {
+				rateLimitConfig: transportConfig,
+			});
+			const result = options.responseType ? raw : decodeJsonText(raw);
+			checkProviderResult(result, requestOptions, base);
+			if (true && options.responseType === 'binary') {
+				checkProviderResult(jsonErrorCandidate(result), requestOptions, base);
+			}
+			return result;
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			const body: unknown = error.body;
+			const code =
+				body && typeof body === 'object' && 'code' in body
+					? body.code
+					: undefined;
+			if (
+				error.status === 429 &&
+				attempt < retryBudget &&
+				temporaryRateCodes.includes(String(code))
+			) {
+				const delay =
+					error.retryAfter ??
+					rateLimitConfig.initialRetryDelay *
+						rateLimitConfig.backoffMultiplier ** attempt;
+				await new Promise<void>((resolve) =>
+					setTimeout(resolve, Math.max(0, delay)),
+				);
+				continue;
+			}
 			throw withoutRequestData(error, ctx.key, base, options.sensitive);
 		}
-		throw error;
 	}
 }
 
@@ -367,19 +404,20 @@ function checkProviderResult(
 	base: string,
 ): void {
 	const successCode: string | number | undefined = 3000;
-	if (
-		successCode === undefined ||
-		!result ||
-		typeof result !== 'object' ||
-		!('code' in result)
-	)
-		return;
-	const rawCode = result.code;
+	const errorKey: string | undefined = undefined;
+	if (!result || typeof result !== 'object') return;
+	const payload = result as Record<string, unknown>;
+	const envelope = errorKey ? payload[errorKey] : payload;
+	if (!envelope || typeof envelope !== 'object') return;
+	const fields = envelope as Record<string, unknown>;
+	if (!errorKey && successCode === undefined) return;
+	const rawCode = fields['code'];
 	const code =
 		typeof rawCode === 'string' && /^\d+$/.test(rawCode)
 			? Number(rawCode)
 			: rawCode;
-	if (code === successCode || typeof code !== typeof successCode) return;
+	if (!errorKey && (code === successCode || typeof code !== typeof successCode))
+		return;
 	if (
 		typeof code !== 'number' &&
 		(typeof code !== 'string' || !/^[A-Z0-9_]{1,50}$/.test(code))
@@ -403,6 +441,38 @@ function checkProviderResult(
 		},
 		zohocreatorErrorMessage(status, 'API error', result),
 	);
+}
+
+function jsonErrorCandidate(value: unknown): unknown {
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		!('bytes' in value) ||
+		!('contentType' in value)
+	)
+		return undefined;
+	const { bytes, contentType } = value;
+	if (
+		!(bytes instanceof Uint8Array) ||
+		bytes.length > 65536 ||
+		typeof contentType !== 'string' ||
+		!/^(application\/json|application\/problem\+json)(?:;|$)/i.test(contentType)
+	)
+		return undefined;
+	try {
+		return JSON.parse(new TextDecoder().decode(bytes));
+	} catch {
+		return undefined;
+	}
+}
+
+function decodeJsonText(value: unknown): unknown {
+	if (!false || typeof value !== 'string') return value;
+	try {
+		return JSON.parse(value);
+	} catch {
+		return value;
+	}
 }
 
 const REDACTED = '[REDACTED]';
@@ -433,7 +503,7 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = scrubSent(withoutEchoedValues(decodeJsonText(error.body)), sent);
 	const message = zohocreatorErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{
@@ -476,7 +546,11 @@ function textOf(value: unknown): string | undefined {
 				if (typeof item !== 'object' || item === null) return undefined;
 				// `unknown` because a validation entry's fields are narrowed one by one.
 				const entry = item as Record<string, unknown>;
-				const said = textOf(entry.msg) ?? textOf(entry.message);
+				const said =
+					textOf(entry.msg) ??
+					textOf(entry.message) ??
+					textOf(entry.detail) ??
+					textOf(entry.title);
 				// Zoho names the code (INVALID_DATA) and the field (details.api_name).
 				const code = typeof entry.code === 'string' ? entry.code : undefined;
 				const text = code && said ? `${code}: ${said}` : said;
@@ -524,6 +598,7 @@ export function zohocreatorErrorMessage(
 		// Zoho's per-record answers: { data: [{ code, message, details, status }] }.
 		textOf(fields.data) ??
 		textOf(fields.message) ??
+		textOf(fields.error_message) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??
@@ -645,6 +720,15 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
+	for (const value of Object.values(request.query ?? {})) {
+		if (typeof value !== 'string' || !/^[{[]/.test(value)) continue;
+		try {
+			visit(JSON.parse(value), 0, true);
+		} catch {
+			// The original query value is already included above.
+		}
+	}
+	visit(request.headers, 0, true);
 	visit(request.path, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
@@ -791,9 +875,10 @@ export function zohocreatorRequestUrl(
 
 function retryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+	const header = value.trim();
+	if (/^\d+$/.test(header)) return Number(header) * 1000;
+	const date = Date.parse(header);
+	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
 
 /**

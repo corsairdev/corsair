@@ -326,7 +326,7 @@ await corsair.zohocreator.api.bulkInsert.upload({
 	appLinkName: 'Inventory',
 	formLinkName: 'Items',
 	jobId: '12347',
-	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	file: { base64: 'SXRlbV9OYW1lCkRlc2sK', filename: 'items.csv', contentType: 'text/csv' },
 });
 ```
 
@@ -402,7 +402,8 @@ await corsair.zohocreator.api.bulkRead.create({ accountOwnerName: 'sample-owner'
 {
   criteria?: string,
   max_records?: number | string,
-  fields?: string[]
+  fields?: string[],
+  record_cursor?: string
 }
 ```
 </Accordion>
@@ -524,7 +525,8 @@ await corsair.zohocreator.api.bulkRead.get({
 {
   result?: {
     count?: number | null,
-    download_url?: string | null
+    download_url?: string | null,
+    record_cursor?: string | null
   } | null,
   created_time?: string | null,
   id?: string | null,
@@ -623,6 +625,7 @@ await corsair.zohocreator.api.files.download({
 | `fieldLinkName` | `string` | Yes | — |
 | `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
 | `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+| `filepath` | `string` | No | Exact file path from a record when selecting one of multiple attachments. |
 
 
 
@@ -709,7 +712,7 @@ await corsair.zohocreator.api.files.upload({
 	reportLinkName: 'All_Items',
 	recordId: '12345',
 	fieldLinkName: 'Attachment',
-	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	file: { base64: 'SXRlbV9OYW1lCkRlc2sK', filename: 'items.csv', contentType: 'text/csv' },
 });
 ```
 
@@ -752,6 +755,9 @@ string | {
 |------|------|----------|-------------|
 | `code` | `number \| null` | No | — |
 | `data` | `object \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `filepath` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -1270,6 +1276,7 @@ await corsair.zohocreator.api.records.deleteMany({
 |------|------|----------|-------------|
 | `result` | `object[] \| null` | No | — |
 | `code` | `number \| null` | No | — |
+| `more_records` | `boolean \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="result full type">
@@ -1278,7 +1285,7 @@ await corsair.zohocreator.api.records.deleteMany({
 {
   code?: number | null,
   data?: {
-    ID?: number | null
+    ID?: string | number | null
   } | null,
   message?: string | null
 }[] | null
@@ -1559,6 +1566,7 @@ await corsair.zohocreator.api.records.updateMany({
 |------|------|----------|-------------|
 | `result` | `object[] \| null` | No | — |
 | `code` | `number \| null` | No | — |
+| `more_records` | `boolean \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="result full type">
@@ -1567,7 +1575,7 @@ await corsair.zohocreator.api.records.updateMany({
 {
   code?: number | null,
   data?: {
-    ID?: string | null
+    ID?: string | number | null
   } | null,
   message?: string | null,
   tasks?: {

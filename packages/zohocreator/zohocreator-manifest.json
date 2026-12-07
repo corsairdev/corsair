@@ -342,6 +342,7 @@
       "summary": "Start or Abort Bulk Insert Job",
       "request": "json",
       "response": "json",
+      "bodyMediaType": "application/json",
       "input": {
         "type": "object",
         "properties": {
@@ -410,6 +411,7 @@
       "summary": "Upload Bulk Insert File",
       "request": "multipart",
       "response": "json",
+      "maxUploadBytes": 104857600,
       "input": {
         "type": "object",
         "properties": {
@@ -477,6 +479,7 @@
       "summary": "Create Bulk Read job",
       "request": "json",
       "response": "json",
+      "bodyMediaType": "application/json",
       "input": {
         "type": "object",
         "properties": {
@@ -514,13 +517,18 @@
               "max_records": {
                 "maximum": 200000,
                 "type": "integer",
-                "minimum": 100000
+                "minimum": 100000,
+                "multipleOf": 1000
               },
               "fields": {
                 "type": "array",
                 "items": {
                   "type": "string"
                 }
+              },
+              "record_cursor": {
+                "type": "string",
+                "minLength": 1
               }
             }
           }
@@ -678,6 +686,9 @@
                   },
                   "download_url": {
                     "type": "string"
+                  },
+                  "record_cursor": {
+                    "type": "string"
                   }
                 }
               },
@@ -831,6 +842,12 @@
             "x-corsair-in": "header",
             "x-corsair-header": "demo_user_name",
             "x-corsair-name": "demo_user_name"
+          },
+          "filepath": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact file path from a record when selecting one of multiple attachments.",
+            "x-corsair-in": "query"
           }
         },
         "additionalProperties": false,
@@ -846,7 +863,7 @@
     {
       "id": "files.downloadFromSubform",
       "method": "GET",
-      "path": "/creator/v2.1/data/{account_owner_name}/{app_link_name}/report/{report_link_name}/{record_ID}/{subform_link_name}/{field_link_name}/{subform_record_ID}/download",
+      "path": "/creator/v2.1/data/{account_owner_name}/{app_link_name}/report/{report_link_name}/{record_ID}/{subform_link_name}.{field_link_name}/{subform_record_ID}/download",
       "tag": "File APIs",
       "summary": "Download File from Subform",
       "request": "none",
@@ -1022,6 +1039,15 @@
                 "type": "string"
               }
             }
+          },
+          "filename": {
+            "type": "string"
+          },
+          "filepath": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
           }
         }
       }
@@ -1152,6 +1178,7 @@
       "request": "json",
       "response": "json",
       "noAuth": true,
+      "bodyMediaType": "application/json",
       "input": {
         "type": "object",
         "properties": {
@@ -1452,6 +1479,7 @@
       "summary": "Add Records",
       "request": "json",
       "response": "json",
+      "bodyMediaType": "application/json",
       "input": {
         "type": "object",
         "properties": {
@@ -1587,6 +1615,7 @@
       "summary": "Delete Record by ID",
       "request": "json",
       "response": "json",
+      "bodyMediaType": "application/json",
       "input": {
         "type": "object",
         "properties": {
@@ -1690,6 +1719,7 @@
       "summary": "Delete Records",
       "request": "json",
       "response": "json",
+      "bodyMediaType": "application/json",
       "input": {
         "type": "object",
         "properties": {
@@ -1775,7 +1805,14 @@
                   "type": "object",
                   "properties": {
                     "ID": {
-                      "type": "integer"
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
                     }
                   }
                 },
@@ -1787,6 +1824,9 @@
           },
           "code": {
             "type": "integer"
+          },
+          "more_records": {
+            "type": "boolean"
           }
         }
       }
@@ -1981,6 +2021,7 @@
       "summary": "Update Record by ID",
       "request": "json",
       "response": "json",
+      "bodyMediaType": "application/json",
       "input": {
         "type": "object",
         "properties": {
@@ -2103,6 +2144,7 @@
       "summary": "Update Records",
       "request": "json",
       "response": "json",
+      "bodyMediaType": "application/json",
       "input": {
         "type": "object",
         "properties": {
@@ -2198,7 +2240,14 @@
                   "type": "object",
                   "properties": {
                     "ID": {
-                      "type": "string"
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
                     }
                   }
                 },
@@ -2226,6 +2275,9 @@
           },
           "code": {
             "type": "integer"
+          },
+          "more_records": {
+            "type": "boolean"
           }
         }
       }

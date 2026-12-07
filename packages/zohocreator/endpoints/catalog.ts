@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from ZohoCreator's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from the ZohoCreator API reference:
 // one entry per operation in zohocreator-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
