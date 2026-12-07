@@ -196,6 +196,7 @@ export const BaseProviders = [
 	'composio',
 	'confluence',
 	'connecteam',
+	'constantcontact',
 	'contactout',
 	'contentfulgraphql',
 	'contextdev',
@@ -1076,6 +1077,7 @@ export const ProviderDisplayNames = {
 	composio: 'Composio',
 	confluence: 'Confluence',
 	connecteam: 'Connecteam',
+	constantcontact: 'Constant Contact',
 	contactout: 'ContactOut',
 	contentfulgraphql: 'Contentful GraphQL',
 	contextdev: 'Context.dev',
@@ -1963,6 +1965,7 @@ export type AllProviders =
 	| 'composio'
 	| 'confluence'
 	| 'connecteam'
+	| 'constantcontact'
 	| 'contactout'
 	| 'contentfulgraphql'
 	| 'contextdev'
