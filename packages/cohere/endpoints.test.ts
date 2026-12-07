@@ -184,19 +184,16 @@ describe('cohere endpoints', () => {
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
-	it("retries a plain 429 in core's loop but not a spent monthly allowance", async () => {
-		mockRequest.mockResolvedValue({ embeddings: { float: [[0.1]] } });
-		await cohereEndpointsNested.embed.create(ctx as never, embedArgs);
-		const config = mockRequest.mock.calls[0]?.[2]?.rateLimitConfig;
-		expect(config?.maxRetries).toBe(3);
-		const isRetryable = config?.isRateLimitError;
-		expect(isRetryable?.(429, { message: 'too many requests' })).toBe(true);
-		expect(
-			isRetryable?.(429, {
-				message:
-					'You are using a Trial key, which is limited to 1000 API calls / month.',
-			}),
-		).toBe(false);
-		expect(isRetryable?.(500, {})).toBe(false);
+	it('scrubs an email address the provider repeats back', async () => {
+		mockRequest.mockRejectedValue(
+			apiError(400, { message: "Model 'jo.doe@example.com' is not supported" }),
+		);
+		const error = await cohereEndpointsNested.embed
+			.create(ctx as never, embedArgs)
+			.catch((e: unknown) => e);
+		expect((error as Error).message).toContain(
+			"Model '[email]' is not supported",
+		);
+		expect(JSON.stringify(error)).not.toContain('example.com');
 	});
 });

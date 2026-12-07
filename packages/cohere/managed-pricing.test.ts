@@ -61,6 +61,9 @@ async function createClient() {
 			projectApiKey: 'ck_dev_test',
 			signingSecret: 'signing-secret',
 			apiUrl: HUB_URL,
+			// A ck_dev_ key would otherwise start the dev tunnel, whose
+			// background retries outlive the test.
+			tunnel: false,
 		},
 	});
 	return { corsair, testDb };

@@ -87,6 +87,8 @@ export type ExternalCoherePlugin<T extends CoherePluginOptions> =
 	BaseCoherePlugin<T>;
 
 export function cohere<const T extends CoherePluginOptions>(
+	// `{}` satisfies every option, all optional; the cast only adds the caller's
+	// literal type T, which TypeScript can't infer for a default value.
 	incomingOptions: CoherePluginOptions & T = {} as CoherePluginOptions & T,
 ): ExternalCoherePlugin<T> {
 	const options = {
