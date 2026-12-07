@@ -462,7 +462,15 @@ export function createZohoCreatorOperation<Id extends ZohoCreatorOperationId>(
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than ZohoCreator (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeZohoCreatorRequest(ctx, request));
+			const body = decodeMaybeEmpty(
+				id,
+				await makeZohoCreatorRequest(ctx, request),
+			);
+			if (false && body !== undefined && body !== null && body !== EMPTY) {
+				throw new Error(
+					`ZohoCreator ${id} returned an unexpected response body`,
+				);
+			}
 			response = { success: true };
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;

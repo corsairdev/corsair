@@ -354,7 +354,7 @@ export async function makeZohoCreatorRequest(
 	};
 	const rateLimitConfig = ZOHOCREATOR_RATE_LIMIT_CONFIG;
 	const temporaryRateCodes: readonly string[] = [];
-	const inspectQuotaCode = temporaryRateCodes.length > 0;
+	const inspectQuotaCode = temporaryRateCodes.length > 0 || Boolean(false);
 	const transportConfig =
 		options.singleAttempt || inspectQuotaCode
 			? { ...rateLimitConfig, maxRetries: 0 }
@@ -379,11 +379,13 @@ export async function makeZohoCreatorRequest(
 				body && typeof body === 'object' && 'code' in body
 					? body.code
 					: undefined;
-			if (
-				error.status === 429 &&
-				attempt < retryBudget &&
-				temporaryRateCodes.includes(String(code))
-			) {
+			const retryable =
+				temporaryRateCodes.length > 0
+					? temporaryRateCodes.includes(String(code))
+					: !/\b(?:daily|monthly)\b.{0,80}\b(?:limit|quota|exhausted)\b/i.test(
+							zohocreatorErrorMessage(error.status, error.statusText, body),
+						);
+			if (error.status === 429 && attempt < retryBudget && retryable) {
 				const delay =
 					error.retryAfter ??
 					rateLimitConfig.initialRetryDelay *
@@ -393,10 +395,23 @@ export async function makeZohoCreatorRequest(
 				);
 				continue;
 			}
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				requestOptions,
+			);
 		}
 	}
 }
+
+const providerErrorStatuses: Readonly<Record<string, number>> = {
+	'3190': 404,
+	'3630': 413,
+	'3730': 404,
+	'4000': 429,
+};
 
 function checkProviderResult(
 	result: unknown,
@@ -423,13 +438,7 @@ function checkProviderResult(
 		(typeof code !== 'string' || !/^[A-Z0-9_]{1,50}$/.test(code))
 	)
 		return;
-	const statuses: Readonly<Record<string, number>> = {
-		'3190': 404,
-		'3630': 413,
-		'3730': 404,
-		'4000': 429,
-	};
-	const status = statuses[String(code)] ?? 400;
+	const status = providerErrorStatuses[String(code)] ?? 400;
 	throw new ApiError(
 		requestOptions,
 		{
@@ -460,7 +469,23 @@ function jsonErrorCandidate(value: unknown): unknown {
 	)
 		return undefined;
 	try {
-		return JSON.parse(new TextDecoder().decode(bytes));
+		const document: unknown = JSON.parse(new TextDecoder().decode(bytes));
+		if (!document || typeof document !== 'object') return undefined;
+		const payload = document as Record<string, unknown>;
+		const errorKey: string | undefined = undefined;
+		const envelope = errorKey ? payload[errorKey] : payload;
+		if (!envelope || typeof envelope !== 'object') return undefined;
+		const fields = envelope as Record<string, unknown>;
+		const code = fields['code'];
+		const recognized =
+			typeof code === 'string' || typeof code === 'number'
+				? Object.hasOwn(providerErrorStatuses, String(code))
+				: false;
+		return recognized ||
+			(Boolean(errorKey) && typeof fields.message === 'string') ||
+			fields.status === 'error'
+			? document
+			: undefined;
 	} catch {
 		return undefined;
 	}
@@ -495,13 +520,14 @@ export function withoutRequestData(
 	key?: string,
 	base: string = ZOHOCREATOR_API_BASE,
 	sensitive: readonly string[] = [],
+	originalRequest: ApiError['request'] = error.request,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(originalRequest),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(decodeJsonText(error.body)), sent);
 	const message = zohocreatorErrorMessage(error.status, error.statusText, body);
@@ -742,10 +768,12 @@ function escapeRegExp(text: string): string {
 /** Replaces every sent string inside an error body with [REDACTED]. */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		let text = value.replace(
+			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
+			REDACTED,
+		);
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -987,7 +1015,13 @@ export async function makeZohoCreatorHeaderPagedRequest(
 			checkProviderResult(body, requestOptions, base);
 		} catch (error) {
 			if (error instanceof ApiError)
-				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+				throw withoutRequestData(
+					error,
+					ctx.key,
+					base,
+					options.sensitive,
+					requestOptions,
+				);
 			throw error;
 		}
 		return { body, header: response.headers.get(header) };

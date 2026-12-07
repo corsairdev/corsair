@@ -176,3 +176,40 @@ test('uses the regional OAuth endpoint and the documented application auth heade
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
 	).toBe('Zoho-oauthtoken fixture-access-token');
 });
+
+test('preserves a JSON attachment with a non-provider code field', async () => {
+	const content = '{"code":200,"value":"report"}';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response(content, {
+			headers: { 'content-type': 'application/json' },
+		}),
+	);
+	await expect(
+		api().files.download({
+			...report,
+			recordId: '3888833000000114027',
+			fieldLinkName: 'Attachment',
+		}),
+	).resolves.toMatchObject({ contentType: 'application/json' });
+});
+
+test('omits undefined record members while rejecting non-finite numbers', async () => {
+	const result = {
+		code: 3000,
+		data: { ID: '3888833000000114027' },
+		message: 'Data Updated Successfully!',
+	};
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(json(result));
+	const args = { ...report, recordId: '3888833000000114027' };
+	await api().records.update({
+		...args,
+		data: { Address: { line1: 'North Street', line2: undefined } },
+	});
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+		data: { Address: { line1: 'North Street' } },
+	});
+	await expect(
+		api().records.update({ ...args, data: { Score: Number.NaN } }),
+	).rejects.toThrow('Score');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
