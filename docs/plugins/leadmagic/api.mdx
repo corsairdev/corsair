@@ -19,7 +19,7 @@ Get detailed information about a specific B2B ad using its ad library URL, path,
 **Risk:** `read`
 
 ```ts
-await corsair.leadmagic.api.ads.getB2bDetails({ ad_url: 'https://example.com/callback' });
+await corsair.leadmagic.api.ads.getB2bDetails({ ad_url: '1234567' });
 ```
 
 **Input**
@@ -819,7 +819,10 @@ Estimate the credit cost and budget impact of a batch enrichment without reservi
 
 ```ts
 await corsair.leadmagic.api.batches.previewCost({
-	items: [{}],
+	items: [{
+		product: 'email_validation',
+		input: { email: 'alex@example.com' },
+	}],
 });
 ```
 
@@ -838,8 +841,8 @@ await corsair.leadmagic.api.batches.previewCost({
 
 ```ts
 {
-  product?: string,
-  input?: {
+  product: string,
+  input: {
   },
   client_id?: string,
   client_name?: string,
@@ -925,8 +928,8 @@ await corsair.leadmagic.api.batches.submit({
 
 ```ts
 {
-  product?: string,
-  input?: {
+  product: string,
+  input: {
   },
   client_id?: string,
   client_name?: string,
@@ -1222,7 +1225,7 @@ await corsair.leadmagic.api.bulkJobs.download({ jobId: 'a1b2c3d4-e5f6-7890-abcd-
 
 `bulkJobs.get`
 
-Retrieve the current status and progress of a specific bulk job. Accepts progress-token auth from the submit response.
+Use the workspace API key to read a bulk job by ID. For a signed progress token, use bulkJobs.getProgress.
 
 **Risk:** `read`
 
@@ -1310,7 +1313,12 @@ Get Lightweight Bulk Job Progress.
 **Risk:** `read`
 
 ```ts
-await corsair.leadmagic.api.bulkJobs.getProgress({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', token: 'example', exp: 1 });
+await corsair.leadmagic.api.bulkJobs.getProgress({
+	jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	token: 'fixture-token',
+	exp: 1893456000,
+	subject: 'fixture-subject',
+});
 ```
 
 **Input**
@@ -1649,7 +1657,10 @@ Submit data for bulk enrichment. Provide exactly one of rows (JSON array), csv (
 **Risk:** `destructive`
 
 ```ts
-await corsair.leadmagic.api.bulkJobs.submit({ product: 'email_validation' });
+await corsair.leadmagic.api.bulkJobs.submit({
+	product: 'email_validation',
+	rows: [{ email: 'alex@example.com' }],
+});
 ```
 
 **Input**
@@ -1817,6 +1828,9 @@ await corsair.leadmagic.api.bulkJobs.submitLocalLeads({
 
 ```ts
 {
+  creditsRequired?: number | null,
+  searches?: {
+  }[] | null
 } | {
   jobId?: string | null,
   product?: string | null,
@@ -2007,7 +2021,7 @@ Create a Batch Client.
 **Risk:** `write`
 
 ```ts
-await corsair.leadmagic.api.clients.create({ name: 'Example workspace' });
+await corsair.leadmagic.api.clients.create({ name: 'example-workspace', display_name: 'Example workspace' });
 ```
 
 **Input**
@@ -3548,12 +3562,7 @@ await corsair.leadmagic.api.jobs.getSearchStatsForFilters({});
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Leadmagic accepted the call; it answered with no body. |
-
+**Output:** _empty object_
 
 
 ---
@@ -3755,12 +3764,7 @@ await corsair.leadmagic.api.jobs.resolve({});
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Leadmagic accepted the call; it answered with no body. |
-
+**Output:** _empty object_
 
 
 ---
@@ -4151,7 +4155,7 @@ Monitor employee transitions and detect when someone has changed jobs. Costs 3 c
 **Risk:** `read`
 
 ```ts
-await corsair.leadmagic.api.people.detectJobChange({ profile_url: 'https://example.com/callback' });
+await corsair.leadmagic.api.people.detectJobChange({ profile_url: 'example-person', company_domain: 'example.com' });
 ```
 
 **Input**
@@ -4371,6 +4375,15 @@ await corsair.leadmagic.api.people.findWorkEmail({});
 | `domain` | `string` | No | Company domain name (required if company_name not provided; aliases company_domain, website, url accepted) |
 | `company_name` | `string` | No | Company name (required if domain not provided; aliases company, organization, employer accepted) |
 | `allow_domain_mismatch` | `boolean` | No | By default, an email found on a domain unrelated to the requested one is returned as a free not-found (`domain_mismatch: true`, `credits_consumed: 0`). Set to `true` to return that email instead, flagged `domain_mismatch: true` and charged like any other valid find. |
+| `company_domain` | `string` | No | — |
+| `website` | `string` | No | — |
+| `url` | `string` | No | — |
+| `companyUrl` | `string` | No | — |
+| `company` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `employer` | `string` | No | — |
+| `businessName` | `string` | No | — |
+| `linkedin_url` | `string` | No | — |
 
 
 
@@ -4941,12 +4954,18 @@ await corsair.leadmagic.api.providers.list({});
 **Input:** _empty object_
 
 
-**Output**
+**Output:** `object \| object[]`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Leadmagic accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```ts
+{
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

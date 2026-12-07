@@ -484,6 +484,39 @@ export function getLeadmagicInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+
+		if (id === 'bulkJobs.submit') {
+			schema = schema.refine(
+				(input) =>
+					['rows', 'csv', 'fileUrl', 'scrape'].filter(
+						(key) => input[key] != null,
+					).length === 1,
+				{
+					path: ['rows'],
+					message: 'Supply exactly one of rows, csv, fileUrl or scrape',
+				},
+			);
+		}
+		if (id === 'bulkJobs.restart') {
+			schema = schema.refine(
+				({ mode, startRowIndex, startShardIndex }) =>
+					(mode !== 'from_row' || startRowIndex != null) &&
+					(mode !== 'from_shard' || startShardIndex != null),
+				{ path: ['mode'], message: 'A positional restart requires its index' },
+			);
+		}
+		if (id === 'people.detectJobChange') {
+			schema = schema.refine(
+				({ company_name, company_domain }) =>
+					[company_name, company_domain].some(
+						(value) => typeof value === 'string' && value.trim() !== '',
+					),
+				{
+					path: ['company_domain'],
+					message: 'Supply the expected company name or domain',
+				},
+			);
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;

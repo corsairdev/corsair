@@ -471,6 +471,26 @@ export function createLeadmagicOperation<Id extends LeadmagicOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
+		if (
+			id === 'bulkJobs.submitLocalLeads' &&
+			response &&
+			typeof response === 'object'
+		) {
+			if (
+				valid.dryRun === true &&
+				(!('creditsRequired' in response) ||
+					typeof response.creditsRequired !== 'number')
+			) {
+				throw new Error('Invalid LeadMagic dry-run response');
+			}
+			if (
+				valid.dryRun !== true &&
+				'jobId' in response &&
+				typeof response.jobId !== 'string'
+			) {
+				throw new Error('Invalid LeadMagic queued-job response');
+			}
+		}
 		const parsedOutput = getLeadmagicOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(

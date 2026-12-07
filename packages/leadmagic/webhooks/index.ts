@@ -62,32 +62,33 @@ function webhook(
 	LeadmagicWebhookPayload
 > {
 	return {
-		match: (request) =>
-			Boolean(header(request.headers)) && decode(request.body)?.event === event,
+		match: (request) => decode(request.body)?.event === event,
 		handler: async (ctx, request) => {
 			const signature = header(request.headers);
 			const body = request.rawBody;
-			if (
-				!body ||
-				!ctx.key ||
-				!signature ||
-				!/^[0-9a-f]{64}$/i.test(signature)
-			) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid LeadMagic signature',
-				};
+			if (request.hubVerified !== true) {
+				if (
+					!body ||
+					!ctx.key ||
+					!signature ||
+					!/^[0-9a-f]{64}$/i.test(signature)
+				) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid LeadMagic signature',
+					};
+				}
+				const digest = createHmac('sha256', ctx.key).update(body).digest();
+				if (!timingSafeEqual(digest, Buffer.from(signature, 'hex'))) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid LeadMagic signature',
+					};
+				}
 			}
-			const digest = createHmac('sha256', ctx.key).update(body).digest();
-			if (!timingSafeEqual(digest, Buffer.from(signature, 'hex'))) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid LeadMagic signature',
-				};
-			}
-			const parsed = decode(body);
+			const parsed = decode(body ?? request.payload);
 			if (!parsed || parsed.event !== event) {
 				return {
 					success: false,

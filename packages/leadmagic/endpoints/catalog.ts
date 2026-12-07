@@ -345,7 +345,7 @@ export const leadmagicEndpointMeta = {
 	'bulkJobs.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the current status and progress of a specific bulk job. Accepts progress-token auth from the submit response.',
+			'Use the workspace API key to read a bulk job by ID. For a signed progress token, use bulkJobs.getProgress.',
 	},
 	'bulkJobs.getProgress': {
 		riskLevel: 'read',

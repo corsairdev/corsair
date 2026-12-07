@@ -348,8 +348,8 @@ export type LeadmagicOperationInputs = {
 	'batches.previewCost': {
 		items: Array<{
 			/** Required for mixed-product mode. Omitted for per-product mode. */
-			product?: string;
-			input?: Record<string, LeadmagicJsonValue>;
+			product: string;
+			input: Record<string, LeadmagicJsonValue>;
 			client_id?: string;
 			client_name?: string;
 			metadata?: Record<string, LeadmagicJsonValue>;
@@ -364,9 +364,9 @@ export type LeadmagicOperationInputs = {
 		/** Batch items. Each item carries `product` (required for mixed-product batches), `input`, and optional `client_id`, `client_name`, and `metadata`. */
 		items: Array<{
 			/** Product to run this item against. */
-			product?: string;
+			product: string;
 			/** Product-specific input fields. */
-			input?: Record<string, LeadmagicJsonValue>;
+			input: Record<string, LeadmagicJsonValue>;
 			client_id?: string;
 			client_name?: string;
 			metadata?: Record<string, LeadmagicJsonValue>;
@@ -1064,6 +1064,15 @@ export type LeadmagicOperationInputs = {
 		company_name?: string;
 		/** By default, an email found on a domain unrelated to the requested one is returned as a free not-found (`domain_mismatch: true`, `credits_consumed: 0`). Set to `true` to return that email instead, flagged `domain_mismatch: true` and charged like any other valid find. */
 		allow_domain_mismatch?: boolean;
+		company_domain?: string;
+		website?: string;
+		url?: string;
+		companyUrl?: string;
+		company?: string;
+		organization?: string;
+		employer?: string;
+		businessName?: string;
+		linkedin_url?: string;
 	};
 	'people.mobileFinder': {
 		/** Provide their Social Media URL */
@@ -1462,7 +1471,10 @@ export type LeadmagicOperationOutputs = {
 	'bulkJobs.review': LeadmagicReviewResponse;
 	'bulkJobs.submit': LeadmagicBulkSubmissionResponse;
 	'bulkJobs.submitLocalLeads':
-		| Record<string, LeadmagicJsonValue>
+		| {
+				creditsRequired?: number | null;
+				searches?: Array<Record<string, LeadmagicJsonValue>> | null;
+		  }
 		| {
 				jobId?: string | null;
 				product?: string | null;
@@ -2003,10 +2015,7 @@ export type LeadmagicOperationOutputs = {
 	}>;
 	'jobs.getRoles': Record<string, LeadmagicJsonValue>;
 	'jobs.getSearchStats': Record<string, LeadmagicJsonValue>;
-	'jobs.getSearchStatsForFilters': {
-		/** Leadmagic accepted the call; it answered with no body. */
-		success: true;
-	};
+	'jobs.getSearchStatsForFilters': Record<string, LeadmagicJsonValue>;
 	'jobs.getTags': Record<string, LeadmagicJsonValue>;
 	'jobs.getTitles': Record<string, LeadmagicJsonValue>;
 	'jobs.listCompanyTypes': Array<{
@@ -2017,10 +2026,7 @@ export type LeadmagicOperationOutputs = {
 		id?: number | null;
 		name?: string | null;
 	}>;
-	'jobs.resolve': {
-		/** Leadmagic accepted the call; it answered with no body. */
-		success: true;
-	};
+	'jobs.resolve': Record<string, LeadmagicJsonValue>;
 	'jobs.search': {
 		signals?: Array<Record<string, LeadmagicJsonValue>> | null;
 		total?: number | null;
@@ -2425,10 +2431,9 @@ export type LeadmagicOperationOutputs = {
 		/** Leadmagic accepted the call; it answered with no body. */
 		success: true;
 	};
-	'providers.list': {
-		/** Leadmagic accepted the call; it answered with no body. */
-		success: true;
-	};
+	'providers.list':
+		| Record<string, LeadmagicJsonValue>
+		| Array<Record<string, LeadmagicJsonValue>>;
 	'suppressionLists.addEmails': {
 		/** Leadmagic accepted the call; it answered with no body. */
 		success: true;

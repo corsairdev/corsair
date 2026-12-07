@@ -34,7 +34,7 @@ pnpm add @corsair-dev/leadmagic
 | `budgets.list` | `leadmagic.api.budgets.list` | `read` | List all credit budgets for the authenticated account. |
 | `budgets.update` | `leadmagic.api.budgets.update` | `write` | Update Credit Budget. |
 | `bulkJobs.download` | `leadmagic.api.bulkJobs.download` | `read` | Download Bulk Job Results as CSV. |
-| `bulkJobs.get` | `leadmagic.api.bulkJobs.get` | `read` | Retrieve the current status and progress of a specific bulk job. Accepts progress-token auth from the submit response. |
+| `bulkJobs.get` | `leadmagic.api.bulkJobs.get` | `read` | Use the workspace API key to read a bulk job by ID. For a signed progress token, use bulkJobs.getProgress. |
 | `bulkJobs.getProgress` | `leadmagic.api.bulkJobs.getProgress` | `read` | Get Lightweight Bulk Job Progress. |
 | `bulkJobs.list` | `leadmagic.api.bulkJobs.list` | `read` | Retrieve a paginated list of bulk jobs owned by the authenticated account, newest first. |
 | `bulkJobs.listCapabilities` | `leadmagic.api.bulkJobs.listCapabilities` | `read` | Get Bulk API Capabilities. |

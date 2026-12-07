@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { leadmagicEndpointMeta } from './endpoints/catalog';
-import { leadmagicOperations } from './endpoints/manifest';
 
 // LeadMagic returns HTTP 429 when a rate limit is exceeded.
 // The status is the signal; the message text is a fallback for an error that
@@ -15,24 +13,6 @@ function status(error: Error): number | undefined {
 }
 
 /** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	leadmagicOperations
-		.filter(
-			(operation) =>
-				leadmagicEndpointMeta[
-					operation.id as keyof typeof leadmagicEndpointMeta
-				]?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
-
-function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
-}
-
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
@@ -88,10 +68,9 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
-		// Leadmagic documents no idempotency keys.
+		// A POST lookup can consume credits before returning 5xx.
 		handler: async (error: Error) =>
-			isRead(error)
+			error instanceof ApiError && error.request.method === 'GET'
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

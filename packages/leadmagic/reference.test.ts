@@ -160,3 +160,80 @@ it.each(['batch.completed', 'batch.failed'] as const)(
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
 	},
 );
+
+it('does not retry either a daily quota response or a metered lookup with unknown outcome', async () => {
+	const args = { company_domain: 'example.com', limit: 2 };
+	const request = wire(
+		'https://api.leadmagic.io/v3/people/search',
+		'POST',
+		Response.json(
+			{ error: 'rate_limit_exceeded' },
+			{ status: 429, headers: { 'Retry-After': '86400' } },
+		),
+		args,
+	);
+	await expect(api.people.search(args)).rejects.toMatchObject({ status: 429 });
+	expect(request).toHaveBeenCalledTimes(1);
+	const response = Response.json(
+		{ error: 'Service unavailable' },
+		{ status: 503 },
+	);
+	wire('https://api.leadmagic.io/v3/people/search', 'POST', response, args);
+	await expect(api.people.search(args)).rejects.toMatchObject({ status: 503 });
+	expect(request).toHaveBeenCalledTimes(2);
+});
+
+it('validates exclusive sources and positional restarts before touching the network', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const product = { product: 'email_validation' };
+	await expect(api.bulkJobs.submit(product)).rejects.toThrow(/rows/);
+	await expect(
+		api.bulkJobs.submit({
+			...product,
+			rows: [{ email: 'fixture@example.test' }],
+			csv: 'email',
+		}),
+	).rejects.toThrow(/rows/);
+	await expect(
+		api.bulkJobs.restart({
+			jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+			mode: 'from_row',
+		}),
+	).rejects.toThrow(/mode/);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps a dry-run result and rejects a malformed queued-job ID', async () => {
+	const args = { keywords: ['software'], cities: ['Austin'] };
+	const preview = { creditsRequired: 200, searches: [] };
+	wire(
+		'https://api.leadmagic.io/bulk/local-leads',
+		'POST',
+		Response.json(preview),
+		{ ...args, dryRun: true },
+	);
+	await expect(
+		api.bulkJobs.submitLocalLeads({ ...args, dryRun: true }),
+	).resolves.toEqual(preview);
+	wire(
+		'https://api.leadmagic.io/bulk/local-leads',
+		'POST',
+		Response.json({ jobId: 123, status: 'queued' }, { status: 202 }),
+		args,
+	);
+	await expect(api.bulkJobs.submitLocalLeads(args)).rejects.toThrow(
+		/queued-job/,
+	);
+});
+
+it('matches and validates a verified Hub delivery without a vendor header', async () => {
+	const webhook = plugin.webhooks?.batch.completed;
+	expect(webhook?.match({ body: event, headers: {} })).toBe(true);
+	await expect(
+		webhook?.handler({} as LeadmagicContext, {
+			payload: event,
+			headers: {},
+			hubVerified: true,
+		}),
+	).resolves.toEqual({ success: true, data: event });
+});
