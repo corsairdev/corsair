@@ -36,7 +36,7 @@ export type GoogleSiteVerificationEndpointInputs = {
 			owners?: Array<string>;
 		};
 	};
-	'webResource.list': {};
+	'webResource.list': Record<string, never>;
 	'webResource.patch': {
 		id: string;
 		body: {
@@ -45,6 +45,7 @@ export type GoogleSiteVerificationEndpointInputs = {
 				identifier: string;
 			};
 			owners: Array<string>;
+			id?: string;
 		};
 	};
 	'webResource.update': {
@@ -55,6 +56,7 @@ export type GoogleSiteVerificationEndpointInputs = {
 				identifier: string;
 			};
 			owners: Array<string>;
+			id?: string;
 		};
 	};
 };

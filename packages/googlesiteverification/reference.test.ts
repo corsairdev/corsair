@@ -125,3 +125,22 @@ it('refreshes an expired Site Verification bearer token once', async () => {
 		'renewed-token',
 	);
 });
+
+it('accepts a resource ID in the documented update body', async () => {
+	const body = {
+		id: 'example.test',
+		site: { type: 'INET_DOMAIN' as const, identifier: 'example.test' },
+		owners: ['owner@example.test'],
+	};
+	const http = mockHttp().mockResolvedValueOnce(Response.json(body));
+	await expect(
+		execute('webResource.update', ctx, { id: 'example.test', body }),
+	).resolves.toEqual(body);
+	expectRequest(
+		http,
+		0,
+		'PUT',
+		'https://www.googleapis.com/siteVerification/v1/webResource/example.test',
+		body,
+	);
+});
