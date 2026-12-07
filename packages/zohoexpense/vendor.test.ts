@@ -141,15 +141,13 @@ test('uses the Zoho EU accounts host and sends the token to the Expense API', as
 	expect(plugin.oauthConfig?.tokenUrl).toBe(
 		'https://accounts.zoho.eu/oauth/v2/token',
 	);
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValue(
-			Response.json({
-				code: 0,
-				message: 'success',
-				organizations: [{ organization_id: organizationId }],
-			}),
-		);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json({
+			code: 0,
+			message: 'success',
+			organizations: [{ organization_id: organizationId }],
+		}),
+	);
 	await createCorsair({ plugins: [plugin] }).zohoexpense.api.organizations.list(
 		{},
 	);
@@ -160,4 +158,17 @@ test('uses the Zoho EU accounts host and sends the token to the Expense API', as
 	expect(
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
 	).toBe('Zoho-oauthtoken fixture-access-token');
+});
+
+test('fails immediately when the organization exhausts its daily API quota', async () => {
+	const message =
+		'The API call for this organization has exceeded the maximum call rate limit of 1000.';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ code: 45, message }, { status: 429 }));
+	await expect(api().expenses.list({ organizationId })).rejects.toMatchObject({
+		status: 429,
+		message: expect.stringContaining(message),
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
 });
