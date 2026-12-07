@@ -892,13 +892,13 @@ export const zohoexpenseEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Record a reimbursement against an approved report by providing the report ID and the organization ID. The report must be in "approved" status and the authenticated user must have reimbursement permissions within the organization. The reimbursement can be recorded offline or paid online. For an offline (manual) reimbursement, account_id - the paid-through account from which the amount is paid - is mandatory; amount (defaults to the report\'s reimbursable amount), date, reference_number, currency_id, exchange_rate and notes are optional. For an online reimbursement, a payment gateway must be configured for the organization and both account_id (the source account linked to the gateway) and bank_account_id (the employee\'s bank account to be paid) are mandatory, with the payment authorized using payment_token, or otp together with otp_id.',
+			'Record a reimbursement for one expense report. Use the optional date, amount, currency, notes and reference to describe the payment.',
 	},
 	'reports.reimburseMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Record reimbursements for multiple approved reports at once by providing the organization ID and an array of report IDs. All selected reports must be in "approved" status and the authenticated user must have reimbursement permissions within the organization. Use the via_online flag to choose the mode. For an offline reimbursement (via_online=false), account_id - the paid-through account from which the amount is paid - is mandatory, while reimbursed_date and reference_number are optional. For an online reimbursement (via_online=true), a payment gateway must be configured for the organization and account_id (the source account linked to the gateway) along with a configured employee bank account for each report are mandatory.',
+			'Record reimbursements for a comma-separated list of report IDs. You can include the reimbursement date and reference.',
 	},
 	'reports.reject': {
 		riskLevel: 'destructive',

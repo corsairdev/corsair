@@ -789,7 +789,7 @@ export type ZohoExpenseTripsIsVisaRequiredInput = boolean;
 /** A single trip itinerary. Each itinerary object must include only the sub-object that matches its <code>travel_mode</code>. For example, include the <code>flight</code> object when <code>travel_mode</code> is <code>flight</code>, the <code>hotel</code> object when <code>travel_mode</code> is… */
 export type ZohoExpenseTripsItineraryInput = {
 	/** Unique ID of the trip itinerary. When provided, the existing itinerary with this ID is updated. When omitted, a new itinerary is created. */
-	itinerary_id?: number;
+	itinerary_id?: string | number;
 	/** The mode of travel and accommodation for this itinerary. Accepted values: <ul> <li><code>flight</code></li> <li><code>hotel</code></li> <li><code>car</code></li> <li><code>train</code></li> <li><code>bus</code></li> <li><code>ferry</code></li> </ul> Each itinerary object must include only the… */
 	travel_mode: 'flight' | 'hotel' | 'car' | 'bus' | 'train' | 'ferry';
 	/** Whether it is a personal itinerary booking. */
@@ -4890,7 +4890,7 @@ export type ZohoExpenseTripsIsVisaRequired = boolean;
 /** A single trip itinerary. Each itinerary object must include only the sub-object that matches its <code>travel_mode</code>. For example, include the <code>flight</code> object when <code>travel_mode</code> is <code>flight</code>, the <code>hotel</code> object when <code>travel_mode</code> is… */
 export type ZohoExpenseTripsItinerary = {
 	/** Unique ID of the trip itinerary. When provided, the existing itinerary with this ID is updated. When omitted, a new itinerary is created. */
-	itinerary_id?: number | null;
+	itinerary_id?: (string | number) | null;
 	/** The mode of travel and accommodation for this itinerary. Accepted values: <ul> <li><code>flight</code></li> <li><code>hotel</code></li> <li><code>car</code></li> <li><code>train</code></li> <li><code>bus</code></li> <li><code>ferry</code></li> </ul> Each itinerary object must include only the… */
 	travel_mode?: string | null;
 	/** Whether it is a personal itinerary booking. */

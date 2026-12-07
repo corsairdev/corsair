@@ -254,7 +254,7 @@ export function baseUrlOf(
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return zohoexpenseApiBase(ctx.options.region);
 	const url = new URL(configured);
-	if (url.search || url.hash || url.username || url.password) {
+	if (/[?#]/.test(configured) || url.username || url.password) {
 		throw new Error(
 			'ZohoExpense baseUrl must not include credentials, a query or a fragment',
 		);
@@ -342,6 +342,10 @@ export async function makeZohoExpenseRequest(
 		options.rawPathValues,
 		options.noAuth,
 	);
+	const readRawIds =
+		Boolean(true) &&
+		!options.responseType &&
+		options.path.startsWith('/expense/v1/trips');
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -350,7 +354,9 @@ export async function makeZohoExpenseRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
+		...(options.responseType || readRawIds
+			? { responseType: 'binary' as const }
+			: {}),
 	};
 	const rateLimitConfig = ZOHOEXPENSE_RATE_LIMIT_CONFIG;
 	const temporaryRateCodes: readonly string[] = ['44', '1070'];
@@ -366,7 +372,11 @@ export async function makeZohoExpenseRequest(
 			const raw = await request<unknown>(config, requestOptions, {
 				rateLimitConfig: transportConfig,
 			});
-			const result = options.responseType ? raw : decodeJsonText(raw);
+			const result = readRawIds
+				? decodeExactIds(raw)
+				: options.responseType
+					? raw
+					: decodeJsonText(raw);
 			checkProviderResult(result, requestOptions, base);
 			if (false && options.responseType === 'binary') {
 				checkProviderResult(jsonErrorCandidate(result), requestOptions, base);
@@ -395,10 +405,23 @@ export async function makeZohoExpenseRequest(
 				);
 				continue;
 			}
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(
+				error,
+				ctx.key,
+				base,
+				options.sensitive,
+				requestOptions,
+			);
 		}
 	}
 }
+
+const providerErrorStatuses: Readonly<Record<string, number>> = {
+	'1002': 404,
+	'44': 429,
+	'45': 429,
+	'1070': 429,
+};
 
 function checkProviderResult(
 	result: unknown,
@@ -425,13 +448,7 @@ function checkProviderResult(
 		(typeof code !== 'string' || !/^[A-Z0-9_]{1,50}$/.test(code))
 	)
 		return;
-	const statuses: Readonly<Record<string, number>> = {
-		'1002': 404,
-		'44': 429,
-		'45': 429,
-		'1070': 429,
-	};
-	const status = statuses[String(code)] ?? 400;
+	const status = providerErrorStatuses[String(code)] ?? 400;
 	throw new ApiError(
 		requestOptions,
 		{
@@ -443,6 +460,39 @@ function checkProviderResult(
 		},
 		zohoexpenseErrorMessage(status, 'API error', result),
 	);
+}
+
+const idField = new RegExp('^itinerary_id$', 'i');
+
+function decodeExactIds(value: unknown): unknown {
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		!('bytes' in value) ||
+		!(value.bytes instanceof Uint8Array)
+	) {
+		return value;
+	}
+	if (value.bytes.length === 0) return undefined;
+	const body = new TextDecoder().decode(value.bytes);
+	try {
+		return JSON.parse(
+			body,
+			(key: string, value: unknown, context?: { source?: string }) => {
+				const raw = context?.source;
+				return typeof value === 'number' &&
+					Number.isInteger(value) &&
+					!Number.isSafeInteger(value) &&
+					idField.test(key) &&
+					raw &&
+					/^-?\d+$/.test(raw)
+					? raw
+					: value;
+			},
+		);
+	} catch {
+		throw new Error('ZohoExpense returned invalid JSON');
+	}
 }
 
 function jsonErrorCandidate(value: unknown): unknown {
@@ -462,7 +512,23 @@ function jsonErrorCandidate(value: unknown): unknown {
 	)
 		return undefined;
 	try {
-		return JSON.parse(new TextDecoder().decode(bytes));
+		const document: unknown = JSON.parse(new TextDecoder().decode(bytes));
+		if (!document || typeof document !== 'object') return undefined;
+		const payload = document as Record<string, unknown>;
+		const errorKey: string | undefined = undefined;
+		const envelope = errorKey ? payload[errorKey] : payload;
+		if (!envelope || typeof envelope !== 'object') return undefined;
+		const fields = envelope as Record<string, unknown>;
+		const code = fields['code'];
+		const recognized =
+			typeof code === 'string' || typeof code === 'number'
+				? Object.hasOwn(providerErrorStatuses, String(code))
+				: false;
+		return recognized ||
+			(Boolean(errorKey) && typeof fields.message === 'string') ||
+			fields.status === 'error'
+			? document
+			: undefined;
 	} catch {
 		return undefined;
 	}
@@ -497,13 +563,14 @@ export function withoutRequestData(
 	key?: string,
 	base: string = ZOHOEXPENSE_API_BASE,
 	sensitive: readonly string[] = [],
+	originalRequest: ApiError['request'] = error.request,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(originalRequest),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(decodeJsonText(error.body)), sent);
 	const message = zohoexpenseErrorMessage(error.status, error.statusText, body);
@@ -721,6 +788,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false);
+	if (
+		typeof request.body === 'string' &&
+		request.mediaType?.startsWith('application/x-www-form-urlencoded')
+	) {
+		new URLSearchParams(request.body).forEach((value, key) =>
+			visit(value, 0, SECRET_KEY.test(key)),
+		);
+	}
 	visit(request.query, 0, false);
 	for (const value of Object.values(request.query ?? {})) {
 		if (typeof value !== 'string' || !/^[{[]/.test(value)) continue;
@@ -746,10 +821,7 @@ function escapeRegExp(text: string): string {
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value.replace(
-			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
-			REDACTED,
-		);
+		let text = value;
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(
@@ -761,7 +833,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 					)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return text.replace(
+			/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
+			REDACTED,
+		);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
@@ -991,7 +1066,13 @@ export async function makeZohoExpenseHeaderPagedRequest(
 			checkProviderResult(body, requestOptions, base);
 		} catch (error) {
 			if (error instanceof ApiError)
-				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+				throw withoutRequestData(
+					error,
+					ctx.key,
+					base,
+					options.sensitive,
+					requestOptions,
+				);
 			throw error;
 		}
 		return { body, header: response.headers.get(header) };

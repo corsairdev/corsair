@@ -172,3 +172,43 @@ test('fails immediately when the organization exhausts its daily API quota', asy
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+test('keeps a trip itinerary ID above the safe integer range', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response(
+			'{"code":0,"trip":{"itineraries":[{"itinerary_id":16367000000083065,"travel_mode":"flight"}]}}',
+			{
+				headers: { 'content-type': 'application/json' },
+			},
+		),
+	);
+	const trip = await api().trips.get({
+		organizationId,
+		trip_id: '16367000000073001',
+	});
+	expect(trip.trip?.itineraries?.[0]?.itinerary_id).toBe('16367000000083065');
+	const [url, request] = fetch.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		'https://www.zohoapis.com/expense/v1/trips/16367000000073001',
+	);
+	expect(request?.method).toBe('GET');
+});
+
+test.each(['?', '#'])(
+	'rejects a proxy base with an empty %s delimiter',
+	async (delimiter) => {
+		const fetch = jest.spyOn(globalThis, 'fetch');
+		const client = createCorsair({
+			plugins: [
+				zohoexpense({
+					key: 'fixture-access-token',
+					baseUrl: `https://example.test/proxy${delimiter}`,
+				}),
+			],
+		});
+		await expect(client.zohoexpense.api.organizations.list({})).rejects.toThrow(
+			/query or a fragment/,
+		);
+		expect(fetch).not.toHaveBeenCalled();
+	},
+);
