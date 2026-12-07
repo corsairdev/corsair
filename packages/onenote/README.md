@@ -24,8 +24,8 @@ pnpm add @corsair-dev/onenote
 | `notebooks.getForGroup` | `onenote.api.notebooks.getForGroup` | `read` | Get notebooks from groups. |
 | `notebooks.getForSite` | `onenote.api.notebooks.getForSite` | `read` | Get notebooks from sites. |
 | `notebooks.getForUser` | `onenote.api.notebooks.getForUser` | `read` | Get notebooks from users. |
-| `notebooks.getFromWebUrl` | `onenote.api.notebooks.getFromWebUrl` | `write` | Invoke action getNotebookFromWebUrl. |
-| `notebooks.getFromWebUrlForUser` | `onenote.api.notebooks.getFromWebUrlForUser` | `write` | Invoke action getNotebookFromWebUrl. |
+| `notebooks.getFromWebUrl` | `onenote.api.notebooks.getFromWebUrl` | `read` | Invoke action getNotebookFromWebUrl. |
+| `notebooks.getFromWebUrlForUser` | `onenote.api.notebooks.getFromWebUrlForUser` | `read` | Invoke action getNotebookFromWebUrl. |
 | `notebooks.list` | `onenote.api.notebooks.list` | `read` | List notebooks in OneNote using the documented API. |
 | `notebooks.listForGroup` | `onenote.api.notebooks.listForGroup` | `read` | Get notebooks from groups. |
 | `notebooks.listForSite` | `onenote.api.notebooks.listForSite` | `read` | Get notebooks from sites. |

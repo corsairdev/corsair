@@ -294,9 +294,7 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = onenoteOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
+		const operation = onenoteOperations.find((o) => o.id === 'pages.list');
 		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
@@ -601,5 +599,42 @@ describe('OneNote HTML and attachments', () => {
 		expect(new Uint8Array(await file.arrayBuffer())).toEqual(
 			new Uint8Array([1, 2, 3]),
 		);
+	});
+});
+
+describe('OneNote response contracts', () => {
+	it('handles secrets embedded in HTML returned in an error', async () => {
+		reply(400, {
+			error: {
+				code: 'invalidRequest',
+				message: 'Could not parse the title Private project schedule.',
+			},
+		});
+		await expect(
+			endpointFor('pages.create')(ctx(), {
+				html: '<html><head><title>Private project schedule</title></head><body></body></html>',
+			}),
+		).rejects.toMatchObject({
+			status: 400,
+			message: 'OneNote 400: invalidRequest',
+			body: { error: { code: 'invalidRequest' } },
+		});
+	});
+
+	it('rejects a copy acknowledgement without an operation URL', async () => {
+		reply(202, 'Accepted', 'text/plain');
+		await expect(
+			endpointFor('pages.copyToSection')(ctx(), {
+				onenotePageId: 'page-id',
+				id: 'section-id',
+			}),
+		).rejects.toThrow(/did not return an HTTPS operation URL/);
+	});
+
+	it('rejects a JSON body on a bodiless delete', async () => {
+		reply(200, { error: 'Invalid backend response' });
+		await expect(
+			endpointFor('pages.delete')(ctx(), { onenotePageId: 'page-id' }),
+		).rejects.toThrow('unexpected response body');
 	});
 });

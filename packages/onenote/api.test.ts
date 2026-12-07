@@ -12,6 +12,6 @@ live('onenote live API', () => {
 	it('reads from Microsoft with a delegated access token', async () => {
 		const corsair = createCorsair({ plugins: [onenote({ key })] });
 		const result = await corsair.onenote.api.notebooks.list({});
-		expect(result).toEqual(expect.any(Object));
+		expect(result).toMatchObject({ value: expect.any(Array) });
 	});
 });

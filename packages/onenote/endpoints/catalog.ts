@@ -406,11 +406,11 @@ export const onenoteEndpointMeta = {
 		description: 'Get notebooks from users.',
 	},
 	'notebooks.getFromWebUrl': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Invoke action getNotebookFromWebUrl.',
 	},
 	'notebooks.getFromWebUrlForUser': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Invoke action getNotebookFromWebUrl.',
 	},
 	'notebooks.list': {

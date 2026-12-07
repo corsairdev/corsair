@@ -142,44 +142,20 @@ export type OneNoteBaseCollectionPaginationCountResponse = {
 
 export type OneNoteMicrosoftGraphCopyNotebookModel = {
 	createdBy?: string | null;
-	createdByIdentity?:
-		| (
-				| OneNoteMicrosoftGraphIdentitySet
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	createdByIdentity?: OneNoteMicrosoftGraphIdentitySet | null;
 	createdTime?: string | null;
 	id?: string | null;
 	isDefault?: boolean | null;
 	isShared?: boolean | null;
 	lastModifiedBy?: string | null;
-	lastModifiedByIdentity?:
-		| (
-				| OneNoteMicrosoftGraphIdentitySet
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	lastModifiedByIdentity?: OneNoteMicrosoftGraphIdentitySet | null;
 	lastModifiedTime?: string | null;
-	links?:
-		| (
-				| OneNoteMicrosoftGraphNotebookLinks
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	links?: OneNoteMicrosoftGraphNotebookLinks | null;
 	name?: string | null;
 	sectionGroupsUrl?: string | null;
 	sectionsUrl?: string | null;
 	self?: string | null;
-	userRole?:
-		| (
-				| OneNoteMicrosoftGraphOnenoteUserRole
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	userRole?: OneNoteMicrosoftGraphOnenoteUserRole | null;
 	'@odata.type'?: string | null;
 };
 
@@ -205,17 +181,11 @@ export type OneNoteMicrosoftGraphIdentity = {
 
 export type OneNoteMicrosoftGraphIdentitySet = {
 	/** Optional. The application associated with this action. */
-	application?:
-		| (OneNoteMicrosoftGraphIdentity | Record<string, OneNoteJsonValue> | null)
-		| null;
+	application?: OneNoteMicrosoftGraphIdentity | null;
 	/** Optional. The device associated with this action. */
-	device?:
-		| (OneNoteMicrosoftGraphIdentity | Record<string, OneNoteJsonValue> | null)
-		| null;
+	device?: OneNoteMicrosoftGraphIdentity | null;
 	/** Optional. The user associated with this action. */
-	user?:
-		| (OneNoteMicrosoftGraphIdentity | Record<string, OneNoteJsonValue> | null)
-		| null;
+	user?: OneNoteMicrosoftGraphIdentity | null;
 	'@odata.type'?: string | null;
 };
 
@@ -226,25 +196,13 @@ export type OneNoteMicrosoftGraphNotebook =
 		/** Indicates whether the notebook is shared. If true, the contents of the notebook can be seen by people other than the owner. Read-only. */
 		isShared?: boolean | null;
 		/** Links for opening the notebook. The oneNoteClientURL link opens the notebook in the OneNote native client if it's installed. The oneNoteWebURL link opens the notebook in OneNote on the web. */
-		links?:
-			| (
-					| OneNoteMicrosoftGraphNotebookLinks
-					| Record<string, OneNoteJsonValue>
-					| null
-			  )
-			| null;
+		links?: OneNoteMicrosoftGraphNotebookLinks | null;
 		/** The URL for the sectionGroups navigation property, which returns all the section groups in the notebook. Read-only. */
 		sectionGroupsUrl?: string | null;
 		/** The URL for the sections navigation property, which returns all the sections in the notebook. Read-only. */
 		sectionsUrl?: string | null;
 		/** The possible values are: Owner, Contributor, Reader, None. Owner represents owner-level access to the notebook. Contributor represents read/write access to the notebook. Reader represents read-only access to the notebook. Read-only. */
-		userRole?:
-			| (
-					| OneNoteMicrosoftGraphOnenoteUserRole
-					| Record<string, OneNoteJsonValue>
-					| null
-			  )
-			| null;
+		userRole?: OneNoteMicrosoftGraphOnenoteUserRole | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -255,21 +213,9 @@ export type OneNoteMicrosoftGraphNotebookCollectionResponse =
 
 export type OneNoteMicrosoftGraphNotebookLinks = {
 	/** Opens the notebook in the OneNote native client if it's installed. */
-	oneNoteClientUrl?:
-		| (
-				| OneNoteMicrosoftGraphExternalLink
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	oneNoteClientUrl?: OneNoteMicrosoftGraphExternalLink | null;
 	/** Opens the notebook in OneNote on the web. */
-	oneNoteWebUrl?:
-		| (
-				| OneNoteMicrosoftGraphExternalLink
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	oneNoteWebUrl?: OneNoteMicrosoftGraphExternalLink | null;
 	'@odata.type'?: string | null;
 };
 
@@ -283,23 +229,11 @@ export type OneNoteMicrosoftGraphOnenoteEntityBaseModel =
 export type OneNoteMicrosoftGraphOnenoteEntityHierarchyModel =
 	OneNoteMicrosoftGraphOnenoteEntitySchemaObjectModel & {
 		/** Identity of the user, device, and application that created the item. Read-only. */
-		createdBy?:
-			| (
-					| OneNoteMicrosoftGraphIdentitySet
-					| Record<string, OneNoteJsonValue>
-					| null
-			  )
-			| null;
+		createdBy?: OneNoteMicrosoftGraphIdentitySet | null;
 		/** The name of the notebook. */
 		displayName?: string | null;
 		/** Identity of the user, device, and application that created the item. Read-only. */
-		lastModifiedBy?:
-			| (
-					| OneNoteMicrosoftGraphIdentitySet
-					| Record<string, OneNoteJsonValue>
-					| null
-			  )
-			| null;
+		lastModifiedBy?: OneNoteMicrosoftGraphIdentitySet | null;
 		/** The date and time when the notebook was last modified. The timestamp represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. */
 		lastModifiedDateTime?: string | null;
 		'@odata.type'?: string | null;
@@ -315,13 +249,7 @@ export type OneNoteMicrosoftGraphOnenoteEntitySchemaObjectModel =
 export type OneNoteMicrosoftGraphOnenoteOperation =
 	OneNoteMicrosoftGraphOperation & {
 		/** The error returned by the operation. */
-		error?:
-			| (
-					| OneNoteMicrosoftGraphOnenoteOperationError
-					| Record<string, OneNoteJsonValue>
-					| null
-			  )
-			| null;
+		error?: OneNoteMicrosoftGraphOnenoteOperationError | null;
 		/** The operation percent complete if the operation is still in running status. */
 		percentComplete?: string | null;
 		/** The resource id. */
@@ -352,13 +280,7 @@ export type OneNoteMicrosoftGraphOnenotePage =
 		/** The indentation level of the page. Read-only. */
 		level?: number | null;
 		/** Links for opening the page. The oneNoteClientURL link opens the page in the OneNote native client if it 's installed. The oneNoteWebUrl link opens the page in OneNote on the web. Read-only. */
-		links?:
-			| (
-					| OneNoteMicrosoftGraphPageLinks
-					| Record<string, OneNoteJsonValue>
-					| null
-			  )
-			| null;
+		links?: OneNoteMicrosoftGraphPageLinks | null;
 		/** The order of the page within its parent section. Read-only. */
 		order?: number | null;
 		/** The title of the page. */
@@ -377,13 +299,7 @@ export type OneNoteMicrosoftGraphOnenoteSection =
 		/** Indicates whether this is the user's default section. Read-only. */
 		isDefault?: boolean | null;
 		/** Links for opening the section. The oneNoteClientURL link opens the section in the OneNote native client if it's installed. The oneNoteWebURL link opens the section in OneNote on the web. */
-		links?:
-			| (
-					| OneNoteMicrosoftGraphSectionLinks
-					| Record<string, OneNoteJsonValue>
-					| null
-			  )
-			| null;
+		links?: OneNoteMicrosoftGraphSectionLinks | null;
 		/** The pages endpoint where you can get details for all the pages in the section. Read-only. */
 		pagesUrl?: string | null;
 		'@odata.type'?: string | null;
@@ -404,13 +320,7 @@ export type OneNoteMicrosoftGraphOperation = OneNoteMicrosoftGraphEntity & {
 	/** The time of the last action of the operation. */
 	lastActionDateTime?: string | null;
 	/** The current status of the operation: notStarted, running, completed, failed */
-	status?:
-		| (
-				| OneNoteMicrosoftGraphOperationStatus
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	status?: OneNoteMicrosoftGraphOperationStatus | null;
 	'@odata.type'?: string | null;
 };
 
@@ -418,21 +328,9 @@ export type OneNoteMicrosoftGraphOperationStatus = string;
 
 export type OneNoteMicrosoftGraphPageLinks = {
 	/** Opens the page in the OneNote native client if it's installed. */
-	oneNoteClientUrl?:
-		| (
-				| OneNoteMicrosoftGraphExternalLink
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	oneNoteClientUrl?: OneNoteMicrosoftGraphExternalLink | null;
 	/** Opens the page in OneNote on the web. */
-	oneNoteWebUrl?:
-		| (
-				| OneNoteMicrosoftGraphExternalLink
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	oneNoteWebUrl?: OneNoteMicrosoftGraphExternalLink | null;
 	'@odata.type'?: string | null;
 };
 
@@ -442,41 +340,17 @@ export type OneNoteMicrosoftGraphRecentNotebook = {
 	/** The date and time when the notebook was last modified. The timestamp represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. */
 	lastAccessedTime?: string | null;
 	/** Links for opening the notebook. The oneNoteClientURL link opens the notebook in the OneNote client, if it's installed. The oneNoteWebURL link opens the notebook in OneNote on the web. */
-	links?:
-		| (
-				| OneNoteMicrosoftGraphRecentNotebookLinks
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	links?: OneNoteMicrosoftGraphRecentNotebookLinks | null;
 	/** The backend store where the Notebook resides, either OneDriveForBusiness or OneDrive. */
-	sourceService?:
-		| (
-				| OneNoteMicrosoftGraphOnenoteSourceService
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	sourceService?: OneNoteMicrosoftGraphOnenoteSourceService | null;
 	'@odata.type'?: string | null;
 };
 
 export type OneNoteMicrosoftGraphRecentNotebookLinks = {
 	/** Opens the notebook in the OneNote native client if it's installed. */
-	oneNoteClientUrl?:
-		| (
-				| OneNoteMicrosoftGraphExternalLink
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	oneNoteClientUrl?: OneNoteMicrosoftGraphExternalLink | null;
 	/** Opens the notebook in OneNote on the web. */
-	oneNoteWebUrl?:
-		| (
-				| OneNoteMicrosoftGraphExternalLink
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	oneNoteWebUrl?: OneNoteMicrosoftGraphExternalLink | null;
 	'@odata.type'?: string | null;
 };
 
@@ -496,21 +370,9 @@ export type OneNoteMicrosoftGraphSectionGroupCollectionResponse =
 
 export type OneNoteMicrosoftGraphSectionLinks = {
 	/** Opens the section in the OneNote native client if it's installed. */
-	oneNoteClientUrl?:
-		| (
-				| OneNoteMicrosoftGraphExternalLink
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	oneNoteClientUrl?: OneNoteMicrosoftGraphExternalLink | null;
 	/** Opens the section in OneNote on the web. */
-	oneNoteWebUrl?:
-		| (
-				| OneNoteMicrosoftGraphExternalLink
-				| Record<string, OneNoteJsonValue>
-				| null
-		  )
-		| null;
+	oneNoteWebUrl?: OneNoteMicrosoftGraphExternalLink | null;
 	'@odata.type'?: string | null;
 };
 

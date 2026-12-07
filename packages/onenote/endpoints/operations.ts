@@ -340,7 +340,15 @@ export function createOneNoteOperation<Id extends OneNoteOperationId>(
 					pathParameters[field.wire] = String(value);
 					break;
 				case 'header':
-					headers[field.header ?? field.wire] = String(value);
+					const headerValue = String(value);
+					if (
+						headerValue.includes('\r') ||
+						headerValue.includes('\n') ||
+						headerValue.includes('\0')
+					) {
+						throw new Error(`Invalid header value for ${field.name}`);
+					}
+					headers[field.header ?? field.wire] = headerValue;
 					break;
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
@@ -463,7 +471,10 @@ export function createOneNoteOperation<Id extends OneNoteOperationId>(
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than OneNote (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeOneNoteRequest(ctx, request));
+			const empty = await makeOneNoteRequest(ctx, request);
+			if (!isBinaryResponse(empty) || empty.bytes.length !== 0) {
+				throw new Error(`OneNote ${id} returned an unexpected response body`);
+			}
 			response = { success: true };
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;
@@ -478,6 +489,12 @@ export function createOneNoteOperation<Id extends OneNoteOperationId>(
 			};
 		} else {
 			let result = await makeOneNoteRequest(ctx, request);
+			if (
+				operation.responseHeader &&
+				(typeof result !== 'string' || !/^https:\/\/[^\s]+$/.test(result))
+			) {
+				throw new Error(`OneNote ${id} did not return an HTTPS operation URL`);
+			}
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a OneNote answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
