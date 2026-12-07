@@ -148,13 +148,13 @@ export type FinnhubAIChatResponse = {
 	/** Query summary */
 	querySummary?: string | null;
 	/** Related queries. */
-	relatedQueries?: Array<Record<string, FinnhubJsonValue>> | null;
+	relatedQueries?: Array<Record<string, FinnhubJsonValue> | string> | null;
 	/** List of tickers mentioned. */
 	tickers?: Array<Record<string, FinnhubJsonValue>> | null;
 	/** Sources. */
 	sources?: Array<Record<string, FinnhubJsonValue>> | null;
 	/** Widgets. */
-	widgets?: Array<Record<string, FinnhubJsonValue>> | null;
+	widgets?: Array<Record<string, FinnhubJsonValue> | string> | null;
 };
 
 export type FinnhubAggregateIndicators = {
@@ -507,8 +507,8 @@ export type FinnhubCompanyProfile = {
 	marketCapitalization?: number | null;
 	/** Number of oustanding shares. */
 	shareOutstanding?: number | null;
-	/** Number of employee. */
-	employeeTotal?: number | null;
+	/** Total number of employees */
+	employeeTotal?: (number | string) | null;
 	/** Logo image. */
 	logo?: string | null;
 	/** Finnhub industry classification. */
@@ -1274,7 +1274,7 @@ export type FinnhubForexCandles = {
 	s?: string | null;
 };
 
-export type FinnhubForexRate = Record<string, FinnhubJsonValue>;
+export type FinnhubForexRate = Record<string, FinnhubJsonValue | undefined>;
 
 export type FinnhubForexSymbol = {
 	/** Symbol description */
@@ -2128,6 +2128,8 @@ export type FinnhubQuote = {
 	d?: number | null;
 	/** Percent change */
 	dp?: number | null;
+	/** Unix timestamp in seconds */
+	t?: number | null;
 };
 
 export type FinnhubRecommendationTrend = {

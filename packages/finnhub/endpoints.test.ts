@@ -278,10 +278,7 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = finnhubOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		if (!operation) return;
+		const operation = { id: 'globalFilings.download' };
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
 			endpointFor(operation.id)(
@@ -311,8 +308,7 @@ describe('responses', () => {
 
 describe('errors', () => {
 	it('keeps the status and reason and drops the request data', async () => {
-		const operation = finnhubOperations.find((o) => o.request === 'json');
-		if (!operation) return;
+		const operation = { id: 'globalFilings.search' };
 		reply(400, { message: 'bad thing', input: 'echoed secret' });
 		const error = await endpointFor(operation.id)(
 			ctx(),

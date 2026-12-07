@@ -99,6 +99,10 @@ export function baseUrlOf(ctx: FinnhubCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return FINNHUB_API_BASE;
 	const url = new URL(configured);
+	if (url.search || url.hash)
+		throw new Error(
+			'Finnhub baseUrl cannot include a query string or fragment',
+		);
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -228,7 +232,11 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	// A question can contain a private value the upstream echoes only in part.
+	const body =
+		error.request.url === '/ai-chat'
+			? undefined
+			: scrubSent(withoutEchoedValues(error.body), sent);
 	const message = finnhubErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{
@@ -237,7 +245,7 @@ export function withoutRequestData(
 			formData: undefined,
 			headers: undefined,
 			path: redactedValues(error.request.path),
-			query: redactedValues(error.request.query),
+			query: redactedValues(error.request.query, sensitive),
 		},
 		{
 			url: routeUrl(error.url, error.request.url, base),
@@ -427,9 +435,14 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 function redactedValues(
 	// `unknown` because path and query values are validated scalars or lists.
 	values: Record<string, unknown> | undefined,
+	exclude: readonly string[] = [],
 ): Record<string, string> | undefined {
 	if (values === undefined) return undefined;
-	return Object.fromEntries(Object.keys(values).map((key) => [key, REDACTED]));
+	return Object.fromEntries(
+		Object.keys(values)
+			.filter((key) => !exclude.includes(key))
+			.map((key) => [key, REDACTED]),
+	);
 }
 
 /**

@@ -11,7 +11,14 @@ jest.mock('corsair/core', () => ({
 
 const api = createCorsair({ plugins: [finnhub({ key: 'finnhub-fixture' })] })
 	.finnhub.api;
-const quote = { c: 261.74, h: 263.31, l: 260.68, o: 261.07, pc: 259.45 };
+const quote = {
+	c: 261.74,
+	h: 263.31,
+	l: 260.68,
+	o: 261.07,
+	pc: 259.45,
+	t: 1796060700,
+};
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -140,7 +147,8 @@ describe('Finnhub REST reference', () => {
 		const response = {
 			content: 'The latest quote is 180.35.',
 			tickers: [],
-			widgets: [],
+			widgets: ['price'],
+			relatedQueries: ['What is the daily change?'],
 		};
 		expectRequest('https://finnhub.io/api/v1/ai-chat', 'POST', response, body);
 		await expect(api.copilot.chat(body)).resolves.toEqual(response);
@@ -165,4 +173,81 @@ describe('Finnhub REST reference', () => {
 		await expect(api.globalFilings.search(body)).resolves.toEqual(response);
 		expect(finnhubEndpointMeta['globalFilings.search'].riskLevel).toBe('read');
 	});
+});
+
+it('accepts the company profile employee count as reported in the reference', async () => {
+	const output = { name: 'Apple Inc', employeeTotal: '137000' };
+	expectRequest(
+		'https://finnhub.io/api/v1/stock/profile?symbol=AAPL',
+		'GET',
+		output,
+	);
+	await expect(
+		api.stocks.getCompanyProfile({ symbol: 'AAPL' }),
+	).resolves.toEqual(output);
+});
+
+it('keeps a quoted fragment of a Copilot prompt out of the error', async () => {
+	const body = {
+		messages: [
+			{
+				role: 'user',
+				content: 'Check holdings for fixture@example.test today',
+			},
+		],
+	};
+	expectRequest(
+		'https://finnhub.io/api/v1/ai-chat',
+		'POST',
+		{ error: 'Blocked fixture@example.test' },
+		body,
+		400,
+	);
+	const error = await api.copilot.chat(body).catch((error: unknown) => error);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error).toMatchObject({ status: 400, body: undefined });
+	expect(JSON.stringify(error)).not.toContain('fixture@example.test');
+});
+
+it('rejects conflicting or incomplete selectors before sending an API request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.stocks.getSimilarityIndex({ freq: 'annual' }),
+	).rejects.toThrow(/symbol/i);
+	await expect(
+		api.etfs.getHoldings({ symbol: 'SPY', skip: 1, date: '2026-01-06' }),
+	).rejects.toThrow(/skip/i);
+	await expect(
+		api.stocks.getTick({
+			symbol: 'AAPL',
+			date: '2026-01-06',
+			limit: 25001,
+			skip: 0,
+		}),
+	).rejects.toThrow(/limit/i);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps a caller-defined indicator query name out of API errors', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: 'Invalid parameter fixture-private-label' },
+				{ status: 400 },
+			),
+		);
+	const error = await api.technicalAnalysis
+		.getIndicator({
+			symbol: 'AAPL',
+			resolution: 'D',
+			from: 1583098857,
+			to: 1584308457,
+			indicator: 'rsi',
+			indicatorFields: { 'fixture-private-label': 3 },
+		})
+		.catch((error: unknown) => error);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error).toMatchObject({ status: 400 });
+	expect(JSON.stringify(error)).not.toContain('fixture-private-label');
 });

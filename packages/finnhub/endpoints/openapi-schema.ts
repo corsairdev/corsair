@@ -478,6 +478,24 @@ export function getFinnhubInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+
+		if (id === 'etfs.getHoldings') {
+			schema = schema.refine(
+				(value) =>
+					!(isRecord(value) && value.date != null && value.skip != null),
+				{ path: ['skip'], message: 'Use either date or skip' },
+			);
+		}
+		if (id === 'stocks.getSimilarityIndex') {
+			schema = schema.refine(
+				(value) =>
+					isRecord(value) &&
+					[value.symbol, value.cik].some(
+						(id) => typeof id === 'string' && id.trim() !== '',
+					),
+				{ path: ['symbol'], message: 'A symbol or CIK is required' },
+			);
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;
@@ -506,9 +524,11 @@ function buildOutputSchema(operation: FinnhubOperationDefinition): z.ZodType {
 				),
 		});
 	}
-	return operation.emptyOk
-		? z.union([schema, FinnhubEmptyResponseSchema])
-		: schema;
+	const json = schema.refine(
+		(value) => value !== null && value !== undefined,
+		'A JSON response is required',
+	);
+	return operation.emptyOk ? z.union([json, FinnhubEmptyResponseSchema]) : json;
 }
 
 export function getFinnhubOutputSchema(id: string): z.ZodType {
