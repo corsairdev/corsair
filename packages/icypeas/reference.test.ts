@@ -160,6 +160,14 @@ it.each([
 			linkType: 'icypeas_user_id',
 			externalId: 'fixture-user',
 		});
+		await expect(
+			webhook?.handler({} as IcypeasContext, {
+				payload,
+				headers: {},
+				query,
+				hubVerified: true,
+			}),
+		).resolves.toEqual({ success: true, data: payload });
 		expect(webhook?.match(raw)).toBe(true);
 		await expect(
 			webhook?.handler(ctx, { payload, headers: {}, query }),

@@ -76,13 +76,14 @@ function webhook(
 			}
 			const parsed = signingCredentials.safeParse(asJson(ctx.key));
 			if (
-				!parsed.success ||
-				!timingSafeEqual(
-					createHmac('sha1', parsed.data.secret)
-						.update((parsed.data.path + event.data.timestamp).toLowerCase())
-						.digest(),
-					Buffer.from(event.data.signature, 'hex'),
-				)
+				request.hubVerified !== true &&
+				(!parsed.success ||
+					!timingSafeEqual(
+						createHmac('sha1', parsed.data.secret)
+							.update((parsed.data.path + event.data.timestamp).toLowerCase())
+							.digest(),
+						Buffer.from(event.data.signature, 'hex'),
+					))
 			) {
 				return {
 					success: false,
