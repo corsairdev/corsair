@@ -866,6 +866,7 @@ export const BaseProviders = [
 	'workable',
 	'workday',
 	'workiom',
+	'workos',
 	'worksnaps',
 	'worldnewsapi',
 	'wrike',
@@ -1746,6 +1747,7 @@ export const ProviderDisplayNames = {
 	workable: 'Workable',
 	workday: 'Workday',
 	workiom: 'Workiom',
+	workos: 'WorkOS',
 	worksnaps: 'Worksnaps',
 	worldnewsapi: 'World News API',
 	wrike: 'Wrike',
@@ -2633,6 +2635,7 @@ export type AllProviders =
 	| 'workable'
 	| 'workday'
 	| 'workiom'
+	| 'workos'
 	| 'worksnaps'
 	| 'worldnewsapi'
 	| 'wrike'
