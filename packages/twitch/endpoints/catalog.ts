@@ -654,7 +654,7 @@ export const twitchEndpointMeta = {
 		description: 'Get Conduit Shards through Twitch Helix.',
 	},
 	'conduits.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update Conduits through Twitch Helix.',
 	},
 	'conduits.updateShards': {

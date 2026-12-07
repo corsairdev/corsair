@@ -35,7 +35,8 @@ export function createTwitchAppAuth(clientId: string, clientSecret: string) {
 		return token;
 	}
 
-	return () => {
+	return (rejectedToken?: string) => {
+		if (cached?.token === rejectedToken) cached = undefined;
 		if (cached && cached.expiresAt > Date.now() + 30_000) {
 			return Promise.resolve(cached.token);
 		}

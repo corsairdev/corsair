@@ -62,7 +62,7 @@ pnpm add @corsair-dev/twitch
 | `conduits.delete` | `twitch.api.conduits.delete` | `destructive` | Delete Conduit through Twitch Helix. |
 | `conduits.list` | `twitch.api.conduits.list` | `read` | Get Conduits through Twitch Helix. |
 | `conduits.listShards` | `twitch.api.conduits.listShards` | `read` | Get Conduit Shards through Twitch Helix. |
-| `conduits.update` | `twitch.api.conduits.update` | `write` | Update Conduits through Twitch Helix. |
+| `conduits.update` | `twitch.api.conduits.update` | `destructive` | Update Conduits through Twitch Helix. |
 | `conduits.updateShards` | `twitch.api.conduits.updateShards` | `write` | Update Conduit Shards through Twitch Helix. |
 | `entitlements.listDrops` | `twitch.api.entitlements.listDrops` | `read` | Get Drops Entitlements through Twitch Helix. |
 | `entitlements.updateDrops` | `twitch.api.entitlements.updateDrops` | `write` | Update Drops Entitlements through Twitch Helix. |

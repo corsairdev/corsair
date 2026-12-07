@@ -5662,6 +5662,7 @@ export const eventDefinitions = {
 							},
 							top_predictors: {
 								type: 'array',
+								nullable: true,
 								items: {
 									type: 'object',
 									properties: {
@@ -5743,6 +5744,7 @@ export const eventDefinitions = {
 							},
 							top_predictors: {
 								type: 'array',
+								nullable: true,
 								items: {
 									type: 'object',
 									properties: {
@@ -5822,6 +5824,7 @@ export const eventDefinitions = {
 							},
 							top_predictors: {
 								type: 'array',
+								nullable: true,
 								items: {
 									type: 'object',
 									properties: {

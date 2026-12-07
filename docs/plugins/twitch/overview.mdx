@@ -6,7 +6,9 @@ description: "Use the Twitch Helix API to manage channels, streams, videos, chat
 
 Use **Twitch** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Register an app in the Twitch Developer Console. For manual authentication, provide its client ID and a user or app access token issued for that client. OAuth connects with a Twitch user access token. The default OAuth scope set covers Helix operations that accept a user token. Pass scopes to request a smaller set. EventSub webhook subscriptions require a Twitch app access token. Configure the same signing secret for the receiver and the subscription callback. Reply to the verified callback challenge with its plain-text value.
+Register an app in the Twitch Developer Console. For a manually supplied token, use `twitch({ clientId, key: accessToken })` with the client ID that issued the token, or store both `client_id` and `api_key` for the tenant. OAuth connects with a user access token and defaults to scopes covering the supported user-token operations. Set `scopes` to request a smaller set.
+
+EventSub webhook subscriptions require an app access token. In a multi-tenant deployment, register a callback URL with `?tenantId=acme` so the first verification challenge can use that tenant's secret before a subscription link exists. Set the same secret on the Twitch subscription and in `webhookSecret` or the tenant's stored `webhook_signature`. Return the verified challenge as plain text.
 
 **What you get:**
 

@@ -169,7 +169,11 @@ export function twitch<const T extends TwitchPluginOptions>(
 				});
 			}
 			if (options.key) return options.key;
-			if (appAuth) return appAuth();
+			if (appAuth) {
+				const token = await appAuth();
+				(ctx as Record<string, unknown>)._refreshAuth = () => appAuth(token);
+				return token;
+			}
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

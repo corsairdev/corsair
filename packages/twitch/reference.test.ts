@@ -162,3 +162,46 @@ it('exchanges app credentials once and sends the Bearer and Client-Id headers', 
 		'user:write:chat',
 	]);
 });
+
+it('reissues a rejected app token for reads without replaying writes', async () => {
+	let exchanges = 0;
+	const authorization: string[] = [];
+	global.fetch = jest.fn(async (input, init) => {
+		if (String(input) === 'https://id.twitch.tv/oauth2/token') {
+			return Response.json({
+				access_token: `fixture-app-${++exchanges}`,
+				expires_in: 3600,
+			});
+		}
+		const key = new Headers(init?.headers).get('authorization') ?? '';
+		authorization.push(key);
+		if (init?.method !== 'GET' || key === 'Bearer fixture-app-1') {
+			return Response.json(
+				{ message: 'Invalid access token' },
+				{ status: 401 },
+			);
+		}
+		return Response.json({ data: [], pagination: {} });
+	});
+	const connected = createCorsair({
+		plugins: [
+			twitch({ clientId: 'fixture-client', clientSecret: 'fixture-secret' }),
+		],
+	}).twitch.api;
+	await expect(connected.streams.list({})).resolves.toEqual({
+		data: [],
+		pagination: {},
+	});
+	await expect(
+		connected.channels.update({
+			broadcaster_id: '141981764',
+			title: 'Example title',
+		}),
+	).rejects.toMatchObject({ status: 401 });
+	expect(authorization).toEqual([
+		'Bearer fixture-app-1',
+		'Bearer fixture-app-2',
+		'Bearer fixture-app-2',
+	]);
+	expect(exchanges).toBe(2);
+});
