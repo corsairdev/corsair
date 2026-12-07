@@ -1,0 +1,4201 @@
+---
+title: "Power BI API reference"
+sidebarTitle: "API"
+description: "API reference for the Power BI plugin in Corsair: every `powerbi.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Dashboards
+
+### create
+
+`dashboards.create`
+
+Creates a new empty dashboard in **My workspace**.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.dashboards.create({ name: 'Sales analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the new dashboard |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dashboard ID |
+| `displayName` | `string \| null` | No | The display name of the dashboard |
+| `isReadOnly` | `boolean \| null` | No | Whether the dashboard is read-only |
+| `appId` | `string \| null` | No | The app ID, returned only if the dashboard belongs to an app |
+| `webUrl` | `string \| null` | No | The web URL of the dashboard |
+| `embedUrl` | `string \| null` | No | The embed URL of the dashboard |
+| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  dashboardUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`dashboards.delete`
+
+Deletes the specified dashboard from **My workspace**.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.dashboards.delete({ dashboardId: 'sample-dashboard-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string` | Yes | The dashboard ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`dashboards.get`
+
+Returns the specified dashboard from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.dashboards.get({ dashboardId: 'sample-dashboard-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string` | Yes | The dashboard ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dashboard ID |
+| `displayName` | `string \| null` | No | The display name of the dashboard |
+| `isReadOnly` | `boolean \| null` | No | Whether the dashboard is read-only |
+| `appId` | `string \| null` | No | The app ID, returned only if the dashboard belongs to an app |
+| `webUrl` | `string \| null` | No | The web URL of the dashboard |
+| `embedUrl` | `string \| null` | No | The embed URL of the dashboard |
+| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  dashboardUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`dashboards.list`
+
+Returns a list of dashboards from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.dashboards.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The dashboard collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  displayName?: string | null,
+  isReadOnly?: boolean | null,
+  appId?: string | null,
+  webUrl?: string | null,
+  embedUrl?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    dashboardUserAccessRight?: string | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    title?: string | null,
+    artifactId?: string | null,
+    artifactDisplayName?: string | null,
+    subArtifactDisplayName?: string | null,
+    artifactType?: string | null,
+    isEnabled?: boolean | null,
+    frequency?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    linkToContent?: boolean | null,
+    previewImage?: boolean | null,
+    attachmentFormat?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Dataflows
+
+### delete
+
+`dataflows.delete`
+
+Deletes a dataflow from Power BI data prep storage, including its definition file and model.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.dataflows.delete({ groupId: 'sample-group-id', dataflowId: 'sample-dataflow-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dataflowId` | `string` | Yes | The dataflow ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`dataflows.list`
+
+Returns a list of all dataflows from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.dataflows.list({ groupId: 'sample-group-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `value` | `object[] \| null` | No | The dataflow metadata list |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  objectId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  modelUrl?: string | null,
+  configuredBy?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    DataflowUserAccessRight?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### refresh
+
+`dataflows.refresh`
+
+Triggers a refresh for the specified dataflow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.dataflows.refresh({ groupId: 'sample-group-id', dataflowId: 'sample-dataflow-id', notifyOption: 'NoNotification' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dataflowId` | `string` | Yes | The dataflow ID |
+| `processType` | `default \| processFull` | No | Type of refresh process to use. |
+| `notifyOption` | `NoNotification \| MailOnFailure \| MailOnCompletion` | Yes | Mail notification options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### update
+
+`dataflows.update`
+
+Updates dataflow properties, capabilities and settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.dataflows.update({ groupId: 'sample-group-id', dataflowId: 'sample-dataflow-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dataflowId` | `string` | Yes | The dataflow ID |
+| `name` | `string` | No | The new name for the dataflow |
+| `description` | `string` | No | The new description for the dataflow |
+| `allowNativeQueries` | `boolean` | No | Whether to allow native queries |
+| `computeEngineBehavior` | `computeOptimized \| computeOn \| computeDisabled` | No | The behavior of the compute engine |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Dataflow Transactions
+
+### list
+
+`dataflowTransactions.list`
+
+Returns a list of transactions for the specified dataflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.dataflowTransactions.list({ groupId: 'sample-group-id', dataflowId: 'sample-dataflow-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dataflowId` | `string` | Yes | The dataflow ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The dataflow transactions |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  refreshType?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Dataset Refreshes
+
+### cancel
+
+`datasetRefreshes.cancel`
+
+Cancels the specified refresh operation for the specified dataset from **My workspace**.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.datasetRefreshes.cancel({ datasetId: 'sample-dataset-id', refreshId: 'sample-refresh-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+| `refreshId` | `string` | Yes | The refresh ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`datasetRefreshes.list`
+
+Returns the refresh history for the specified dataset from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasetRefreshes.list({ datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+| `top` | `number` | No | The requested number of entries in the refresh history. If not provided, the default is the last available 60 entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `value` | `object[] \| null` | No | The refresh history list |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  refreshType?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  serviceExceptionJson?: string | null,
+  status?: string | null,
+  requestId?: string | null,
+  refreshAttempts?: {
+    attemptId?: number | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    serviceExceptionJson?: string | null,
+    type?: string | null,
+    executionMetrics?: {
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`datasetRefreshes.start`
+
+Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.datasetRefreshes.start({ datasetId: 'sample-dataset-id', notifyOption: 'NoNotification' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+| `notifyOption` | `NoNotification \| MailOnFailure \| MailOnCompletion` | Yes | Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. |
+| `type` | `Full \| ClearValues \| Calculate \| DataOnly \| Automatic \| Defragment` | No | The type of processing to perform |
+| `commitMode` | `Transactional \| PartialBatch` | No | Determines if objects will be committed in batches or only when complete |
+| `maxParallelism` | `number` | No | The maximum number of threads on which to run parallel processing commands |
+| `retryCount` | `number` | No | Number of times the operation will retry before failing. Temporary internal errors may trigger a retry of the refresh, even when this parameter is set to 0. |
+| `objects` | `object[]` | No | An array of objects to be processed |
+| `applyRefreshPolicy` | `boolean` | No | Determine if the policy is applied or not |
+| `effectiveDate` | `string` | No | If an incremental refresh policy is applied, the `effectiveDate` parameter overrides the current date. |
+| `timeout` | `string` | No | If a `timeout` is specified, each data refresh attempt on the semantic model will adhere to that timeout. Note that a single refresh request can include multiple attempts if `retryCount` is specified, which may cause the total refresh duration to exceed the specified timeout. For instance, setting a `timeout` of 1 hour with a `retryCount` of 2 could result in a total refresh duration of up to 3 hours. Users can adjust the `timeout` to shorten the refresh duration for faster failure detection or extend it beyond the default 5 hours for more complex data refreshes. However, the total refresh duration, including retries, cannot exceed 24 hours. |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```ts
+{
+  table?: string,
+  partition?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Datasets
+
+### delete
+
+`datasets.delete`
+
+Deletes the specified dataset from **My workspace**.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.datasets.delete({ datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`datasets.get`
+
+Returns the specified dataset from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasets.get({ datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dataset ID |
+| `name` | `string \| null` | No | The dataset name |
+| `configuredBy` | `string \| null` | No | The dataset owner |
+| `createdDate` | `string \| null` | No | The dataset creation date and time |
+| `ContentProviderType` | `string \| null` | No | The content provider type for the semantic model. The following ContentProviderTypes are stored in the tenant home region: \| ContentProviderType \| \|-\| \| Excel \| \| CSV \| \| UsageMetricsUserReport \| \| UsageMetricsUserDashboard \| \| RealTimeInPushMode \| \| RealTimeInPubNubMode \| \| RealTimeInStreamingMode \| The following ContentProviderTypes are stored in the Capacity region: \| ContentProviderType \| \|-\| \| PowerBIDesktop \| \| PowerBIModelingService \| \| PbixInImportMode \| \| PbixInDirectQueryMode \| \| PbixInCompositeMode \| \| InImportMode \| \| InDirectQueryMode \| \| InCompositeMode \| |
+| `description` | `string \| null` | No | The dataset description |
+| `upstreamDataflows` | `object[] \| null` | No | The list of all the dataflows this item depends on |
+| `createReportEmbedURL` | `string \| null` | No | The dataset create report embed URL |
+| `qnaEmbedURL` | `string \| null` | No | The dataset Q&A embed URL |
+| `webUrl` | `string \| null` | No | The web URL of the dataset |
+| `isEffectiveIdentityRequired` | `boolean \| null` | No | Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call. |
+| `isEffectiveIdentityRolesRequired` | `boolean \| null` | No | Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role. |
+| `isOnPremGatewayRequired` | `boolean \| null` | No | Whether the dataset requires an on-premises data gateway |
+| `Encryption` | `object \| null` | No | Encryption information for a dataset |
+| `users` | `object[] \| null` | No | (Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter. |
+| `addRowsAPIEnabled` | `boolean \| null` | No | Whether the dataset allows adding new rows |
+| `isRefreshable` | `boolean \| null` | No | This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh. |
+| `isInPlaceSharingEnabled` | `boolean \| null` | No | Whether the dataset can be shared with external users to be consumed in their own tenant |
+| `targetStorageMode` | `string \| null` | No | The dataset storage mode |
+| `queryScaleOutSettings` | `object \| null` | No | Query scale-out settings of a dataset |
+
+<AccordionGroup>
+<Accordion title="upstreamDataflows full type">
+
+```ts
+{
+  targetDataflowId?: string | null,
+  groupId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Encryption full type">
+
+```ts
+{
+  EncryptionStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  datasetUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="queryScaleOutSettings full type">
+
+```ts
+{
+  autoSyncReadOnlyReplicas?: boolean | null,
+  maxReadOnlyReplicas?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`datasets.list`
+
+Returns a list of datasets from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The datasets |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  configuredBy?: string | null,
+  createdDate?: string | null,
+  ContentProviderType?: string | null,
+  description?: string | null,
+  upstreamDataflows?: {
+    targetDataflowId?: string | null,
+    groupId?: string | null
+  }[] | null,
+  createReportEmbedURL?: string | null,
+  qnaEmbedURL?: string | null,
+  webUrl?: string | null,
+  isEffectiveIdentityRequired?: boolean | null,
+  isEffectiveIdentityRolesRequired?: boolean | null,
+  isOnPremGatewayRequired?: boolean | null,
+  Encryption?: {
+    EncryptionStatus?: string | null
+  } | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    datasetUserAccessRight?: string | null
+  }[] | null,
+  addRowsAPIEnabled?: boolean | null,
+  isRefreshable?: boolean | null,
+  isInPlaceSharingEnabled?: boolean | null,
+  targetStorageMode?: string | null,
+  queryScaleOutSettings?: {
+    autoSyncReadOnlyReplicas?: boolean | null,
+    maxReadOnlyReplicas?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`datasets.query`
+
+Executes Data Analysis Expressions (DAX) queries against the provided dataset. The dataset must reside in **My workspace** or another workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasets.query({
+	datasetId: 'sample-dataset-id',
+	queries: [{ query: 'sample-query' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+| `queries` | `object[]` | Yes | The list of dataset queries to execute |
+| `serializerSettings` | `object` | No | The serialization settings for the results of a dataset query |
+| `impersonatedUserName` | `string` | No | The UPN of a user to be impersonated. If the model is not RLS enabled, this will be ignored. |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```ts
+{
+  query: string
+}[]
+```
+</Accordion>
+
+<Accordion title="serializerSettings full type">
+
+```ts
+{
+  includeNulls?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `informationProtectionLabel` | `object \| null` | No | The details of the information protection label, if any, associated with the dataset. |
+| `results` | `object[] \| null` | No | The list of results, one per input query. |
+| `error` | `object \| null` | No | The details of an error, if present. |
+
+<AccordionGroup>
+<Accordion title="informationProtectionLabel full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```ts
+{
+  tables?: {
+    rows?: {
+    }[] | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```ts
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`datasets.update`
+
+Updates the properties for the specified dataset from **My workspace**.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.datasets.update({ datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+| `targetStorageMode` | `string` | No | The dataset storage mode |
+| `queryScaleOutSettings` | `object` | No | Query scale-out settings of a dataset |
+
+<AccordionGroup>
+<Accordion title="queryScaleOutSettings full type">
+
+```ts
+{
+  autoSyncReadOnlyReplicas?: boolean,
+  maxReadOnlyReplicas?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Dataset Sources
+
+### list
+
+`datasetSources.list`
+
+Returns a list of data sources for the specified dataset from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasetSources.list({ datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The data source collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  name?: string | null,
+  connectionString?: string | null,
+  datasourceType?: string | null,
+  connectionDetails?: {
+    server?: string | null,
+    database?: string | null,
+    url?: string | null,
+    path?: string | null,
+    kind?: string | null,
+    account?: string | null,
+    domain?: string | null,
+    emailAddress?: string | null,
+    loginServer?: string | null,
+    classInfo?: string | null
+  } | null,
+  gatewayId?: string | null,
+  datasourceId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Imports
+
+### get
+
+`imports.get`
+
+Returns the specified import from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.imports.get({ importId: 'sample-import-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string` | Yes | The import ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The import ID |
+| `name` | `string \| null` | No | The import name |
+| `importState` | `string \| null` | No | The import upload state |
+| `reports` | `object[] \| null` | No | The reports associated with this import |
+| `datasets` | `object[] \| null` | No | The datasets associated with this import |
+| `createdDateTime` | `string \| null` | No | Import creation date and time |
+| `updatedDateTime` | `string \| null` | No | Import last update date and time |
+| `error` | `object \| null` | No | The error details for a failed import |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  datasetId?: string | null,
+  appId?: string | null,
+  description?: string | null,
+  reportType?: string | null,
+  originalReportId?: string | null,
+  isOwnedByMe?: boolean | null,
+  format?: string | null,
+  webUrl?: string | null,
+  embedUrl?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    reportUserAccessRight?: string | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    title?: string | null,
+    artifactId?: string | null,
+    artifactDisplayName?: string | null,
+    subArtifactDisplayName?: string | null,
+    artifactType?: string | null,
+    isEnabled?: boolean | null,
+    frequency?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    linkToContent?: boolean | null,
+    previewImage?: boolean | null,
+    attachmentFormat?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="datasets full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  configuredBy?: string | null,
+  createdDate?: string | null,
+  ContentProviderType?: string | null,
+  description?: string | null,
+  upstreamDataflows?: {
+    targetDataflowId?: string | null,
+    groupId?: string | null
+  }[] | null,
+  createReportEmbedURL?: string | null,
+  qnaEmbedURL?: string | null,
+  webUrl?: string | null,
+  isEffectiveIdentityRequired?: boolean | null,
+  isEffectiveIdentityRolesRequired?: boolean | null,
+  isOnPremGatewayRequired?: boolean | null,
+  Encryption?: {
+    EncryptionStatus?: string | null
+  } | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    datasetUserAccessRight?: string | null
+  }[] | null,
+  addRowsAPIEnabled?: boolean | null,
+  isRefreshable?: boolean | null,
+  isInPlaceSharingEnabled?: boolean | null,
+  targetStorageMode?: string | null,
+  queryScaleOutSettings?: {
+    autoSyncReadOnlyReplicas?: boolean | null,
+    maxReadOnlyReplicas?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```ts
+{
+  code?: string | null,
+  details?: {
+    code?: string | null,
+    message?: string | null,
+    target?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`imports.list`
+
+Returns a list of imports from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.imports.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The import collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  importState?: string | null,
+  reports?: {
+    id?: string | null,
+    name?: string | null,
+    datasetId?: string | null,
+    appId?: string | null,
+    description?: string | null,
+    reportType?: string | null,
+    originalReportId?: string | null,
+    isOwnedByMe?: boolean | null,
+    format?: string | null,
+    webUrl?: string | null,
+    embedUrl?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null,
+      reportUserAccessRight?: string | null
+    }[] | null,
+    subscriptions?: {
+      id?: string | null,
+      title?: string | null,
+      artifactId?: string | null,
+      artifactDisplayName?: string | null,
+      subArtifactDisplayName?: string | null,
+      artifactType?: string | null,
+      isEnabled?: boolean | null,
+      frequency?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      linkToContent?: boolean | null,
+      previewImage?: boolean | null,
+      attachmentFormat?: string | null,
+      users?: {
+        emailAddress?: string | null,
+        displayName?: string | null,
+        identifier?: string | null,
+        graphId?: string | null,
+        userType?: string | null,
+        principalType?: string | null,
+        profile?: {
+          id?: string | null,
+          displayName?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  datasets?: {
+    id?: string | null,
+    name?: string | null,
+    configuredBy?: string | null,
+    createdDate?: string | null,
+    ContentProviderType?: string | null,
+    description?: string | null,
+    upstreamDataflows?: {
+      targetDataflowId?: string | null,
+      groupId?: string | null
+    }[] | null,
+    createReportEmbedURL?: string | null,
+    qnaEmbedURL?: string | null,
+    webUrl?: string | null,
+    isEffectiveIdentityRequired?: boolean | null,
+    isEffectiveIdentityRolesRequired?: boolean | null,
+    isOnPremGatewayRequired?: boolean | null,
+    Encryption?: {
+      EncryptionStatus?: string | null
+    } | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null,
+      datasetUserAccessRight?: string | null
+    }[] | null,
+    addRowsAPIEnabled?: boolean | null,
+    isRefreshable?: boolean | null,
+    isInPlaceSharingEnabled?: boolean | null,
+    targetStorageMode?: string | null,
+    queryScaleOutSettings?: {
+      autoSyncReadOnlyReplicas?: boolean | null,
+      maxReadOnlyReplicas?: number | null
+    } | null
+  }[] | null,
+  createdDateTime?: string | null,
+  updatedDateTime?: string | null,
+  error?: {
+    code?: string | null,
+    details?: {
+      code?: string | null,
+      message?: string | null,
+      target?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pages
+
+### get
+
+`pages.get`
+
+Returns the specified page within the specified report from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.pages.get({ reportId: 'sample-report-id', pageName: 'sample-page-name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+| `pageName` | `string` | Yes | The page name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the report page |
+| `displayName` | `string \| null` | No | The display name of the report page |
+| `order` | `number \| null` | No | The order of the report page |
+
+
+
+---
+
+### list
+
+`pages.list`
+
+Returns a list of pages within the specified report from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.pages.list({ reportId: 'sample-report-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The page collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  name?: string | null,
+  displayName?: string | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Refresh Schedules
+
+### get
+
+`refreshSchedules.get`
+
+Returns the refresh schedule for the specified dataset from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.refreshSchedules.get({ datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `string[] \| null` | No | The days on which to execute the refresh |
+| `times` | `string[] \| null` | No | The times of day to execute the refresh |
+| `enabled` | `boolean \| null` | No | Whether the refresh is enabled |
+| `localTimeZoneId` | `string \| null` | No | The ID of the time zone to use. For more information, see [Time zone info](/dotnet/api/system.timezoneinfo.id). |
+| `notifyOption` | `string \| null` | No | The notification option on termination of a scheduled refresh. Service principals only support the `NoNotification` value. |
+
+
+
+---
+
+### update
+
+`refreshSchedules.update`
+
+Updates the refresh schedule for the specified dataset from **My workspace**.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.refreshSchedules.update({
+	datasetId: 'sample-dataset-id',
+	value: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+| `value` | `object` | Yes | A Power BI refresh schedule for [imported model](/power-bi/connect-data/refresh-data#datasets-in-import-mode) |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  days?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[],
+  times?: string[],
+  enabled?: boolean,
+  localTimeZoneId?: string,
+  notifyOption?: NoNotification | MailOnFailure
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Reports
+
+### clone
+
+`reports.clone`
+
+Clones the specified report from **My workspace**.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.reports.clone({ reportId: 'sample-report-id', name: 'Sales analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+| `name` | `string` | Yes | The new report name |
+| `targetWorkspaceId` | `string` | No | Optional. Parameter for specifying the target workspace ID. An empty GUID (`00000000-0000-0000-0000-000000000000`) indicates **My workspace**. If this parameter isn't provided, the new report will be cloned within the same workspace as the source report. |
+| `targetModelId` | `string` | No | Optional. Parameter for specifying the target associated dataset ID. If not provided, the new report will be associated with the same dataset as the source report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The report ID |
+| `name` | `string \| null` | No | The name of the report. App reports start with the prefix [App]. |
+| `datasetId` | `string \| null` | No | The dataset ID of the report |
+| `appId` | `string \| null` | No | The app ID, returned only if the report belongs to an app |
+| `description` | `string \| null` | No | The report description |
+| `reportType` | `string \| null` | No | The report type |
+| `originalReportId` | `string \| null` | No | The actual report ID when the workspace is published as an app. |
+| `isOwnedByMe` | `boolean \| null` | No | Indicates whether the current user has the ability to either modify or create a copy of the report. |
+| `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
+| `webUrl` | `string \| null` | No | The web URL of the report |
+| `embedUrl` | `string \| null` | No | The embed URL of the report |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  reportUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`reports.delete`
+
+Deletes the specified report from **My workspace**.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.reports.delete({ reportId: 'sample-report-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`reports.get`
+
+Returns the specified report from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.reports.get({ reportId: 'sample-report-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The report ID |
+| `name` | `string \| null` | No | The name of the report. App reports start with the prefix [App]. |
+| `datasetId` | `string \| null` | No | The dataset ID of the report |
+| `appId` | `string \| null` | No | The app ID, returned only if the report belongs to an app |
+| `description` | `string \| null` | No | The report description |
+| `reportType` | `string \| null` | No | The report type |
+| `originalReportId` | `string \| null` | No | The actual report ID when the workspace is published as an app. |
+| `isOwnedByMe` | `boolean \| null` | No | Indicates whether the current user has the ability to either modify or create a copy of the report. |
+| `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
+| `webUrl` | `string \| null` | No | The web URL of the report |
+| `embedUrl` | `string \| null` | No | The embed URL of the report |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  reportUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`reports.list`
+
+Returns a list of reports from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.reports.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The report collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  datasetId?: string | null,
+  appId?: string | null,
+  description?: string | null,
+  reportType?: string | null,
+  originalReportId?: string | null,
+  isOwnedByMe?: boolean | null,
+  format?: string | null,
+  webUrl?: string | null,
+  embedUrl?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    reportUserAccessRight?: string | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    title?: string | null,
+    artifactId?: string | null,
+    artifactDisplayName?: string | null,
+    subArtifactDisplayName?: string | null,
+    artifactType?: string | null,
+    isEnabled?: boolean | null,
+    frequency?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    linkToContent?: boolean | null,
+    previewImage?: boolean | null,
+    attachmentFormat?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rebind
+
+`reports.rebind`
+
+Rebinds the specified report from **My workspace** to the specified dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.reports.rebind({ reportId: 'sample-report-id', datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The report ID |
+| `datasetId` | `string` | Yes | The new dataset for the rebound report. If the dataset resides in a different workspace than the report, a shared dataset will be created in the report's workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Tiles
+
+### get
+
+`tiles.get`
+
+Returns the specified tile within the specified dashboard from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.tiles.get({ dashboardId: 'sample-dashboard-id', tileId: 'sample-tile-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string` | Yes | The dashboard ID |
+| `tileId` | `string` | Yes | The tile ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The tile ID |
+| `title` | `string \| null` | No | The display name of the tile |
+| `reportId` | `string \| null` | No | The report ID. Available only for tiles created from a report. |
+| `datasetId` | `string \| null` | No | The dataset ID. Available only for tiles created from a report or by using a dataset, such as Q&A tiles. |
+| `rowSpan` | `number \| null` | No | The number of tile span rows |
+| `colSpan` | `number \| null` | No | The number of tile span columns |
+| `embedUrl` | `string \| null` | No | The embed URL of the tile |
+| `embedData` | `string \| null` | No | The embed data for the tile |
+
+
+
+---
+
+### list
+
+`tiles.list`
+
+Returns a list of tiles within the specified dashboard from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.tiles.list({ dashboardId: 'sample-dashboard-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string` | Yes | The dashboard ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The tile collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  reportId?: string | null,
+  datasetId?: string | null,
+  rowSpan?: number | null,
+  colSpan?: number | null,
+  embedUrl?: string | null,
+  embedData?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspace Dashboards
+
+### create
+
+`workspaceDashboards.create`
+
+Creates a new empty dashboard in the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaceDashboards.create({ groupId: 'sample-group-id', name: 'Sales analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `name` | `string` | Yes | The name of the new dashboard |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dashboard ID |
+| `displayName` | `string \| null` | No | The display name of the dashboard |
+| `isReadOnly` | `boolean \| null` | No | Whether the dashboard is read-only |
+| `appId` | `string \| null` | No | The app ID, returned only if the dashboard belongs to an app |
+| `webUrl` | `string \| null` | No | The web URL of the dashboard |
+| `embedUrl` | `string \| null` | No | The embed URL of the dashboard |
+| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  dashboardUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`workspaceDashboards.delete`
+
+Deletes the specified dashboard from the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.workspaceDashboards.delete({ groupId: 'sample-group-id', dashboardId: 'sample-dashboard-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dashboardId` | `string` | Yes | The dashboard ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`workspaceDashboards.get`
+
+Returns the specified dashboard from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceDashboards.get({ groupId: 'sample-group-id', dashboardId: 'sample-dashboard-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dashboardId` | `string` | Yes | The dashboard ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dashboard ID |
+| `displayName` | `string \| null` | No | The display name of the dashboard |
+| `isReadOnly` | `boolean \| null` | No | Whether the dashboard is read-only |
+| `appId` | `string \| null` | No | The app ID, returned only if the dashboard belongs to an app |
+| `webUrl` | `string \| null` | No | The web URL of the dashboard |
+| `embedUrl` | `string \| null` | No | The embed URL of the dashboard |
+| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  dashboardUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workspaceDashboards.list`
+
+Returns a list of dashboards from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceDashboards.list({ groupId: 'sample-group-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The dashboard collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  displayName?: string | null,
+  isReadOnly?: boolean | null,
+  appId?: string | null,
+  webUrl?: string | null,
+  embedUrl?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    dashboardUserAccessRight?: string | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    title?: string | null,
+    artifactId?: string | null,
+    artifactDisplayName?: string | null,
+    subArtifactDisplayName?: string | null,
+    artifactType?: string | null,
+    isEnabled?: boolean | null,
+    frequency?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    linkToContent?: boolean | null,
+    previewImage?: boolean | null,
+    attachmentFormat?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspace Dataset Refreshes
+
+### cancel
+
+`workspaceDatasetRefreshes.cancel`
+
+Cancels the specified refresh operation for the specified dataset from the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.workspaceDatasetRefreshes.cancel({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id', refreshId: 'sample-refresh-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+| `refreshId` | `string` | Yes | The refresh ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`workspaceDatasetRefreshes.list`
+
+Returns the refresh history for the specified dataset from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceDatasetRefreshes.list({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+| `top` | `number` | No | The requested number of entries in the refresh history. If not provided, the default is the last available 60 entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `value` | `object[] \| null` | No | The refresh history list |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  refreshType?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  serviceExceptionJson?: string | null,
+  status?: string | null,
+  requestId?: string | null,
+  refreshAttempts?: {
+    attemptId?: number | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    serviceExceptionJson?: string | null,
+    type?: string | null,
+    executionMetrics?: {
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### start
+
+`workspaceDatasetRefreshes.start`
+
+Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.workspaceDatasetRefreshes.start({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id', notifyOption: 'NoNotification' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+| `notifyOption` | `NoNotification \| MailOnFailure \| MailOnCompletion` | Yes | Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. |
+| `type` | `Full \| ClearValues \| Calculate \| DataOnly \| Automatic \| Defragment` | No | The type of processing to perform |
+| `commitMode` | `Transactional \| PartialBatch` | No | Determines if objects will be committed in batches or only when complete |
+| `maxParallelism` | `number` | No | The maximum number of threads on which to run parallel processing commands |
+| `retryCount` | `number` | No | Number of times the operation will retry before failing. Temporary internal errors may trigger a retry of the refresh, even when this parameter is set to 0. |
+| `objects` | `object[]` | No | An array of objects to be processed |
+| `applyRefreshPolicy` | `boolean` | No | Determine if the policy is applied or not |
+| `effectiveDate` | `string` | No | If an incremental refresh policy is applied, the `effectiveDate` parameter overrides the current date. |
+| `timeout` | `string` | No | If a `timeout` is specified, each data refresh attempt on the semantic model will adhere to that timeout. Note that a single refresh request can include multiple attempts if `retryCount` is specified, which may cause the total refresh duration to exceed the specified timeout. For instance, setting a `timeout` of 1 hour with a `retryCount` of 2 could result in a total refresh duration of up to 3 hours. Users can adjust the `timeout` to shorten the refresh duration for faster failure detection or extend it beyond the default 5 hours for more complex data refreshes. However, the total refresh duration, including retries, cannot exceed 24 hours. |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```ts
+{
+  table?: string,
+  partition?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Workspace Datasets
+
+### delete
+
+`workspaceDatasets.delete`
+
+Deletes the specified dataset from the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.workspaceDatasets.delete({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`workspaceDatasets.get`
+
+Returns the specified dataset from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceDatasets.get({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dataset ID |
+| `name` | `string \| null` | No | The dataset name |
+| `configuredBy` | `string \| null` | No | The dataset owner |
+| `createdDate` | `string \| null` | No | The dataset creation date and time |
+| `ContentProviderType` | `string \| null` | No | The content provider type for the semantic model. The following ContentProviderTypes are stored in the tenant home region: \| ContentProviderType \| \|-\| \| Excel \| \| CSV \| \| UsageMetricsUserReport \| \| UsageMetricsUserDashboard \| \| RealTimeInPushMode \| \| RealTimeInPubNubMode \| \| RealTimeInStreamingMode \| The following ContentProviderTypes are stored in the Capacity region: \| ContentProviderType \| \|-\| \| PowerBIDesktop \| \| PowerBIModelingService \| \| PbixInImportMode \| \| PbixInDirectQueryMode \| \| PbixInCompositeMode \| \| InImportMode \| \| InDirectQueryMode \| \| InCompositeMode \| |
+| `description` | `string \| null` | No | The dataset description |
+| `upstreamDataflows` | `object[] \| null` | No | The list of all the dataflows this item depends on |
+| `createReportEmbedURL` | `string \| null` | No | The dataset create report embed URL |
+| `qnaEmbedURL` | `string \| null` | No | The dataset Q&A embed URL |
+| `webUrl` | `string \| null` | No | The web URL of the dataset |
+| `isEffectiveIdentityRequired` | `boolean \| null` | No | Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call. |
+| `isEffectiveIdentityRolesRequired` | `boolean \| null` | No | Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role. |
+| `isOnPremGatewayRequired` | `boolean \| null` | No | Whether the dataset requires an on-premises data gateway |
+| `Encryption` | `object \| null` | No | Encryption information for a dataset |
+| `users` | `object[] \| null` | No | (Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter. |
+| `addRowsAPIEnabled` | `boolean \| null` | No | Whether the dataset allows adding new rows |
+| `isRefreshable` | `boolean \| null` | No | This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh. |
+| `isInPlaceSharingEnabled` | `boolean \| null` | No | Whether the dataset can be shared with external users to be consumed in their own tenant |
+| `targetStorageMode` | `string \| null` | No | The dataset storage mode |
+| `queryScaleOutSettings` | `object \| null` | No | Query scale-out settings of a dataset |
+
+<AccordionGroup>
+<Accordion title="upstreamDataflows full type">
+
+```ts
+{
+  targetDataflowId?: string | null,
+  groupId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Encryption full type">
+
+```ts
+{
+  EncryptionStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  datasetUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="queryScaleOutSettings full type">
+
+```ts
+{
+  autoSyncReadOnlyReplicas?: boolean | null,
+  maxReadOnlyReplicas?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workspaceDatasets.list`
+
+Returns a list of datasets from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceDatasets.list({ groupId: 'sample-group-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The datasets |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  configuredBy?: string | null,
+  createdDate?: string | null,
+  ContentProviderType?: string | null,
+  description?: string | null,
+  upstreamDataflows?: {
+    targetDataflowId?: string | null,
+    groupId?: string | null
+  }[] | null,
+  createReportEmbedURL?: string | null,
+  qnaEmbedURL?: string | null,
+  webUrl?: string | null,
+  isEffectiveIdentityRequired?: boolean | null,
+  isEffectiveIdentityRolesRequired?: boolean | null,
+  isOnPremGatewayRequired?: boolean | null,
+  Encryption?: {
+    EncryptionStatus?: string | null
+  } | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    datasetUserAccessRight?: string | null
+  }[] | null,
+  addRowsAPIEnabled?: boolean | null,
+  isRefreshable?: boolean | null,
+  isInPlaceSharingEnabled?: boolean | null,
+  targetStorageMode?: string | null,
+  queryScaleOutSettings?: {
+    autoSyncReadOnlyReplicas?: boolean | null,
+    maxReadOnlyReplicas?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`workspaceDatasets.query`
+
+Executes Data Analysis Expressions (DAX) queries against the provided dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceDatasets.query({
+	groupId: 'sample-group-id',
+	datasetId: 'sample-dataset-id',
+	queries: [{ query: 'sample-query' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+| `queries` | `object[]` | Yes | The list of dataset queries to execute |
+| `serializerSettings` | `object` | No | The serialization settings for the results of a dataset query |
+| `impersonatedUserName` | `string` | No | The UPN of a user to be impersonated. If the model is not RLS enabled, this will be ignored. |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```ts
+{
+  query: string
+}[]
+```
+</Accordion>
+
+<Accordion title="serializerSettings full type">
+
+```ts
+{
+  includeNulls?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `informationProtectionLabel` | `object \| null` | No | The details of the information protection label, if any, associated with the dataset. |
+| `results` | `object[] \| null` | No | The list of results, one per input query. |
+| `error` | `object \| null` | No | The details of an error, if present. |
+
+<AccordionGroup>
+<Accordion title="informationProtectionLabel full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```ts
+{
+  tables?: {
+    rows?: {
+    }[] | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```ts
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`workspaceDatasets.update`
+
+Updates the properties for the specified dataset from the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaceDatasets.update({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+| `targetStorageMode` | `string` | No | The dataset storage mode |
+| `queryScaleOutSettings` | `object` | No | Query scale-out settings of a dataset |
+
+<AccordionGroup>
+<Accordion title="queryScaleOutSettings full type">
+
+```ts
+{
+  autoSyncReadOnlyReplicas?: boolean,
+  maxReadOnlyReplicas?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Workspace Dataset Sources
+
+### list
+
+`workspaceDatasetSources.list`
+
+Returns a list of data sources for the specified dataset from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceDatasetSources.list({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The data source collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  name?: string | null,
+  connectionString?: string | null,
+  datasourceType?: string | null,
+  connectionDetails?: {
+    server?: string | null,
+    database?: string | null,
+    url?: string | null,
+    path?: string | null,
+    kind?: string | null,
+    account?: string | null,
+    domain?: string | null,
+    emailAddress?: string | null,
+    loginServer?: string | null,
+    classInfo?: string | null
+  } | null,
+  gatewayId?: string | null,
+  datasourceId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspace Imports
+
+### get
+
+`workspaceImports.get`
+
+Returns the specified import from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceImports.get({ groupId: 'sample-group-id', importId: 'sample-import-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `importId` | `string` | Yes | The import ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The import ID |
+| `name` | `string \| null` | No | The import name |
+| `importState` | `string \| null` | No | The import upload state |
+| `reports` | `object[] \| null` | No | The reports associated with this import |
+| `datasets` | `object[] \| null` | No | The datasets associated with this import |
+| `createdDateTime` | `string \| null` | No | Import creation date and time |
+| `updatedDateTime` | `string \| null` | No | Import last update date and time |
+| `error` | `object \| null` | No | The error details for a failed import |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  datasetId?: string | null,
+  appId?: string | null,
+  description?: string | null,
+  reportType?: string | null,
+  originalReportId?: string | null,
+  isOwnedByMe?: boolean | null,
+  format?: string | null,
+  webUrl?: string | null,
+  embedUrl?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    reportUserAccessRight?: string | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    title?: string | null,
+    artifactId?: string | null,
+    artifactDisplayName?: string | null,
+    subArtifactDisplayName?: string | null,
+    artifactType?: string | null,
+    isEnabled?: boolean | null,
+    frequency?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    linkToContent?: boolean | null,
+    previewImage?: boolean | null,
+    attachmentFormat?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="datasets full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  configuredBy?: string | null,
+  createdDate?: string | null,
+  ContentProviderType?: string | null,
+  description?: string | null,
+  upstreamDataflows?: {
+    targetDataflowId?: string | null,
+    groupId?: string | null
+  }[] | null,
+  createReportEmbedURL?: string | null,
+  qnaEmbedURL?: string | null,
+  webUrl?: string | null,
+  isEffectiveIdentityRequired?: boolean | null,
+  isEffectiveIdentityRolesRequired?: boolean | null,
+  isOnPremGatewayRequired?: boolean | null,
+  Encryption?: {
+    EncryptionStatus?: string | null
+  } | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    datasetUserAccessRight?: string | null
+  }[] | null,
+  addRowsAPIEnabled?: boolean | null,
+  isRefreshable?: boolean | null,
+  isInPlaceSharingEnabled?: boolean | null,
+  targetStorageMode?: string | null,
+  queryScaleOutSettings?: {
+    autoSyncReadOnlyReplicas?: boolean | null,
+    maxReadOnlyReplicas?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```ts
+{
+  code?: string | null,
+  details?: {
+    code?: string | null,
+    message?: string | null,
+    target?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workspaceImports.list`
+
+Returns a list of imports from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceImports.list({ groupId: 'sample-group-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The import collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  importState?: string | null,
+  reports?: {
+    id?: string | null,
+    name?: string | null,
+    datasetId?: string | null,
+    appId?: string | null,
+    description?: string | null,
+    reportType?: string | null,
+    originalReportId?: string | null,
+    isOwnedByMe?: boolean | null,
+    format?: string | null,
+    webUrl?: string | null,
+    embedUrl?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null,
+      reportUserAccessRight?: string | null
+    }[] | null,
+    subscriptions?: {
+      id?: string | null,
+      title?: string | null,
+      artifactId?: string | null,
+      artifactDisplayName?: string | null,
+      subArtifactDisplayName?: string | null,
+      artifactType?: string | null,
+      isEnabled?: boolean | null,
+      frequency?: string | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      linkToContent?: boolean | null,
+      previewImage?: boolean | null,
+      attachmentFormat?: string | null,
+      users?: {
+        emailAddress?: string | null,
+        displayName?: string | null,
+        identifier?: string | null,
+        graphId?: string | null,
+        userType?: string | null,
+        principalType?: string | null,
+        profile?: {
+          id?: string | null,
+          displayName?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  datasets?: {
+    id?: string | null,
+    name?: string | null,
+    configuredBy?: string | null,
+    createdDate?: string | null,
+    ContentProviderType?: string | null,
+    description?: string | null,
+    upstreamDataflows?: {
+      targetDataflowId?: string | null,
+      groupId?: string | null
+    }[] | null,
+    createReportEmbedURL?: string | null,
+    qnaEmbedURL?: string | null,
+    webUrl?: string | null,
+    isEffectiveIdentityRequired?: boolean | null,
+    isEffectiveIdentityRolesRequired?: boolean | null,
+    isOnPremGatewayRequired?: boolean | null,
+    Encryption?: {
+      EncryptionStatus?: string | null
+    } | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null,
+      datasetUserAccessRight?: string | null
+    }[] | null,
+    addRowsAPIEnabled?: boolean | null,
+    isRefreshable?: boolean | null,
+    isInPlaceSharingEnabled?: boolean | null,
+    targetStorageMode?: string | null,
+    queryScaleOutSettings?: {
+      autoSyncReadOnlyReplicas?: boolean | null,
+      maxReadOnlyReplicas?: number | null
+    } | null
+  }[] | null,
+  createdDateTime?: string | null,
+  updatedDateTime?: string | null,
+  error?: {
+    code?: string | null,
+    details?: {
+      code?: string | null,
+      message?: string | null,
+      target?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspace Pages
+
+### get
+
+`workspacePages.get`
+
+Returns the specified page within the specified report from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspacePages.get({ groupId: 'sample-group-id', reportId: 'sample-report-id', pageName: 'sample-page-name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+| `pageName` | `string` | Yes | The page name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the report page |
+| `displayName` | `string \| null` | No | The display name of the report page |
+| `order` | `number \| null` | No | The order of the report page |
+
+
+
+---
+
+### list
+
+`workspacePages.list`
+
+Returns a list of pages within the specified report from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspacePages.list({ groupId: 'sample-group-id', reportId: 'sample-report-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The page collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  name?: string | null,
+  displayName?: string | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspace Refresh Schedules
+
+### get
+
+`workspaceRefreshSchedules.get`
+
+Returns the refresh schedule for the specified dataset from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceRefreshSchedules.get({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `string[] \| null` | No | The days on which to execute the refresh |
+| `times` | `string[] \| null` | No | The times of day to execute the refresh |
+| `enabled` | `boolean \| null` | No | Whether the refresh is enabled |
+| `localTimeZoneId` | `string \| null` | No | The ID of the time zone to use. For more information, see [Time zone info](/dotnet/api/system.timezoneinfo.id). |
+| `notifyOption` | `string \| null` | No | The notification option on termination of a scheduled refresh. Service principals only support the `NoNotification` value. |
+
+
+
+---
+
+### update
+
+`workspaceRefreshSchedules.update`
+
+Updates the refresh schedule for the specified dataset from the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaceRefreshSchedules.update({
+	groupId: 'sample-group-id',
+	datasetId: 'sample-dataset-id',
+	value: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+| `value` | `object` | Yes | A Power BI refresh schedule for [imported model](/power-bi/connect-data/refresh-data#datasets-in-import-mode) |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  days?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[],
+  times?: string[],
+  enabled?: boolean,
+  localTimeZoneId?: string,
+  notifyOption?: NoNotification | MailOnFailure
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Workspace Reports
+
+### clone
+
+`workspaceReports.clone`
+
+Clones the specified report from the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaceReports.clone({ groupId: 'sample-group-id', reportId: 'sample-report-id', name: 'Sales analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+| `name` | `string` | Yes | The new report name |
+| `targetWorkspaceId` | `string` | No | Optional. Parameter for specifying the target workspace ID. An empty GUID (`00000000-0000-0000-0000-000000000000`) indicates **My workspace**. If this parameter isn't provided, the new report will be cloned within the same workspace as the source report. |
+| `targetModelId` | `string` | No | Optional. Parameter for specifying the target associated dataset ID. If not provided, the new report will be associated with the same dataset as the source report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The report ID |
+| `name` | `string \| null` | No | The name of the report. App reports start with the prefix [App]. |
+| `datasetId` | `string \| null` | No | The dataset ID of the report |
+| `appId` | `string \| null` | No | The app ID, returned only if the report belongs to an app |
+| `description` | `string \| null` | No | The report description |
+| `reportType` | `string \| null` | No | The report type |
+| `originalReportId` | `string \| null` | No | The actual report ID when the workspace is published as an app. |
+| `isOwnedByMe` | `boolean \| null` | No | Indicates whether the current user has the ability to either modify or create a copy of the report. |
+| `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
+| `webUrl` | `string \| null` | No | The web URL of the report |
+| `embedUrl` | `string \| null` | No | The embed URL of the report |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  reportUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`workspaceReports.delete`
+
+Deletes the specified report from the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.workspaceReports.delete({ groupId: 'sample-group-id', reportId: 'sample-report-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`workspaceReports.get`
+
+Returns the specified report from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceReports.get({ groupId: 'sample-group-id', reportId: 'sample-report-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The report ID |
+| `name` | `string \| null` | No | The name of the report. App reports start with the prefix [App]. |
+| `datasetId` | `string \| null` | No | The dataset ID of the report |
+| `appId` | `string \| null` | No | The app ID, returned only if the report belongs to an app |
+| `description` | `string \| null` | No | The report description |
+| `reportType` | `string \| null` | No | The report type |
+| `originalReportId` | `string \| null` | No | The actual report ID when the workspace is published as an app. |
+| `isOwnedByMe` | `boolean \| null` | No | Indicates whether the current user has the ability to either modify or create a copy of the report. |
+| `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
+| `webUrl` | `string \| null` | No | The web URL of the report |
+| `embedUrl` | `string \| null` | No | The embed URL of the report |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  reportUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  artifactId?: string | null,
+  artifactDisplayName?: string | null,
+  subArtifactDisplayName?: string | null,
+  artifactType?: string | null,
+  isEnabled?: boolean | null,
+  frequency?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  linkToContent?: boolean | null,
+  previewImage?: boolean | null,
+  attachmentFormat?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workspaceReports.list`
+
+Returns a list of reports from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceReports.list({ groupId: 'sample-group-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The report collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  datasetId?: string | null,
+  appId?: string | null,
+  description?: string | null,
+  reportType?: string | null,
+  originalReportId?: string | null,
+  isOwnedByMe?: boolean | null,
+  format?: string | null,
+  webUrl?: string | null,
+  embedUrl?: string | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    reportUserAccessRight?: string | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | null,
+    title?: string | null,
+    artifactId?: string | null,
+    artifactDisplayName?: string | null,
+    subArtifactDisplayName?: string | null,
+    artifactType?: string | null,
+    isEnabled?: boolean | null,
+    frequency?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    linkToContent?: boolean | null,
+    previewImage?: boolean | null,
+    attachmentFormat?: string | null,
+    users?: {
+      emailAddress?: string | null,
+      displayName?: string | null,
+      identifier?: string | null,
+      graphId?: string | null,
+      userType?: string | null,
+      principalType?: string | null,
+      profile?: {
+        id?: string | null,
+        displayName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rebind
+
+`workspaceReports.rebind`
+
+Rebinds the specified report from the specified workspace to the specified dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaceReports.rebind({ groupId: 'sample-group-id', reportId: 'sample-report-id', datasetId: 'sample-dataset-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `reportId` | `string` | Yes | The report ID |
+| `datasetId` | `string` | Yes | The new dataset for the rebound report. If the dataset resides in a different workspace than the report, a shared dataset will be created in the report's workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Workspaces
+
+### create
+
+`workspaces.create`
+
+Creates a new workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaces.create({ name: 'Sales analytics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceV2` | `boolean` | No | (Preview feature) Whether to create a workspace. The only supported value is `true`. |
+| `name` | `string` | Yes | The name of the newly created group |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  @odata.context?: string | null,
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    isReadOnly?: boolean | null,
+    isOnDedicatedCapacity?: boolean | null,
+    capacityId?: string | null,
+    dataflowStorageId?: string | null,
+    defaultDatasetStorageFormat?: string | null,
+    logAnalyticsWorkspace?: {
+      id?: string | null,
+      subscriptionId?: string | null,
+      resourceGroup?: string | null,
+      resourceName?: string | null
+    } | null
+  }[] | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  isReadOnly?: boolean | null,
+  isOnDedicatedCapacity?: boolean | null,
+  capacityId?: string | null,
+  dataflowStorageId?: string | null,
+  defaultDatasetStorageFormat?: string | null,
+  logAnalyticsWorkspace?: {
+    id?: string | null,
+    subscriptionId?: string | null,
+    resourceGroup?: string | null,
+    resourceName?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`workspaces.delete`
+
+Deletes the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.workspaces.delete({ groupId: 'sample-group-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`workspaces.get`
+
+Returns a specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaces.get({ groupId: 'sample-group-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The workspace ID |
+| `name` | `string \| null` | No | The group name |
+| `isReadOnly` | `boolean \| null` | No | Whether the group is read-only |
+| `isOnDedicatedCapacity` | `boolean \| null` | No | Whether the group is assigned to a dedicated capacity |
+| `capacityId` | `string \| null` | No | The capacity ID |
+| `dataflowStorageId` | `string \| null` | No | The Power BI dataflow storage account ID |
+| `defaultDatasetStorageFormat` | `string \| null` | No | The default dataset storage format in the group |
+| `logAnalyticsWorkspace` | `object \| null` | No | A response detailing a user-owned Azure resource such as a Log Analytics workspace. |
+
+<AccordionGroup>
+<Accordion title="logAnalyticsWorkspace full type">
+
+```ts
+{
+  id?: string | null,
+  subscriptionId?: string | null,
+  resourceGroup?: string | null,
+  resourceName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workspaces.list`
+
+Returns a list of workspaces the user has access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaces.list({ top: 25, skip: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Returns a subset of a results based on [Odata](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptions) filter query parameter condition. |
+| `top` | `number` | No | Returns only the first n results |
+| `skip` | `number` | No | Skips the first n results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The list of groups |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  isReadOnly?: boolean | null,
+  isOnDedicatedCapacity?: boolean | null,
+  capacityId?: string | null,
+  dataflowStorageId?: string | null,
+  defaultDatasetStorageFormat?: string | null,
+  logAnalyticsWorkspace?: {
+    id?: string | null,
+    subscriptionId?: string | null,
+    resourceGroup?: string | null,
+    resourceName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`workspaces.update`
+
+Updates a specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaces.update({ groupId: 'sample-group-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `name` | `string` | No | The group name |
+| `defaultDatasetStorageFormat` | `Small \| Large` | No | The default dataset storage format in the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## Workspace Tiles
+
+### get
+
+`workspaceTiles.get`
+
+Returns the specified tile within the specified dashboard from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceTiles.get({ groupId: 'sample-group-id', dashboardId: 'sample-dashboard-id', tileId: 'sample-tile-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dashboardId` | `string` | Yes | The dashboard ID |
+| `tileId` | `string` | Yes | The tile ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The tile ID |
+| `title` | `string \| null` | No | The display name of the tile |
+| `reportId` | `string \| null` | No | The report ID. Available only for tiles created from a report. |
+| `datasetId` | `string \| null` | No | The dataset ID. Available only for tiles created from a report or by using a dataset, such as Q&A tiles. |
+| `rowSpan` | `number \| null` | No | The number of tile span rows |
+| `colSpan` | `number \| null` | No | The number of tile span columns |
+| `embedUrl` | `string \| null` | No | The embed URL of the tile |
+| `embedData` | `string \| null` | No | The embed data for the tile |
+
+
+
+---
+
+### list
+
+`workspaceTiles.list`
+
+Returns a list of tiles within the specified dashboard from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceTiles.list({ groupId: 'sample-group-id', dashboardId: 'sample-dashboard-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `dashboardId` | `string` | Yes | The dashboard ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The tile collection |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null,
+  reportId?: string | null,
+  datasetId?: string | null,
+  rowSpan?: number | null,
+  colSpan?: number | null,
+  embedUrl?: string | null,
+  embedData?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspace Users
+
+### add
+
+`workspaceUsers.add`
+
+Grants the specified user the specified permissions to the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaceUsers.add({
+	groupId: 'sample-group-id',
+	principalType: 'None',
+	identifier: 'sample-identifier',
+	groupUserAccessRight: 'None',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `emailAddress` | `string` | No | Email address of the user |
+| `displayName` | `string` | No | Display name of the principal |
+| `identifier` | `string` | Yes | Identifier of the principal |
+| `graphId` | `string` | No | Identifier of the principal in Microsoft Graph. Only available for admin APIs. |
+| `userType` | `string` | No | Type of the user. |
+| `principalType` | `None \| User \| Group \| App` | Yes | The principal type |
+| `profile` | `object` | No | A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy). |
+| `groupUserAccessRight` | `None \| Member \| Admin \| Contributor \| Viewer` | Yes | The access right (permission level) that a user has on the workspace |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```ts
+{
+  id: string,
+  displayName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`workspaceUsers.list`
+
+Returns a list of users that have access to the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceUsers.list({ groupId: 'sample-group-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `top` | `number` | No | Returns only the first n results |
+| `skip` | `number` | No | Skips the first n results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `value` | `object[] \| null` | No | The list of users with access to a workspace |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```ts
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  groupUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`workspaceUsers.remove`
+
+Deletes the specified user permissions from the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.workspaceUsers.remove({ groupId: 'sample-group-id', user: 'sample-user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `user` | `string` | Yes | The email address of the user or object ID of the service principal to delete |
+| `profileId` | `string` | No | The service principal profile ID to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+### update
+
+`workspaceUsers.update`
+
+Updates the specified user permissions to the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.workspaceUsers.update({
+	groupId: 'sample-group-id',
+	principalType: 'None',
+	identifier: 'sample-identifier',
+	groupUserAccessRight: 'None',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `emailAddress` | `string` | No | Email address of the user |
+| `displayName` | `string` | No | Display name of the principal |
+| `identifier` | `string` | Yes | Identifier of the principal |
+| `graphId` | `string` | No | Identifier of the principal in Microsoft Graph. Only available for admin APIs. |
+| `userType` | `string` | No | Type of the user. |
+| `principalType` | `None \| User \| Group \| App` | Yes | The principal type |
+| `profile` | `object` | No | A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy). |
+| `groupUserAccessRight` | `None \| Member \| Admin \| Contributor \| Viewer` | Yes | The access right (permission level) that a user has on the workspace |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```ts
+{
+  id: string,
+  displayName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
