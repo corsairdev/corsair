@@ -1,6 +1,6 @@
 ---
 name: corsair
-version: 1.0.0
+version: 1.1.0
 description: >-
   Use your person's own apps through Corsair, an MCP gateway: read and search
   their email, chat, issues, docs and calendar, make changes (send, create,
@@ -54,14 +54,16 @@ password.
 
 | Client | Add Corsair |
 | --- | --- |
-| Claude Code | `claude mcp add --transport http corsair <URL>` then `/mcp` to sign in. Add `--scope user` to have it in every project. |
+| Claude Code | `claude mcp add --scope user --transport http corsair <URL> && claude mcp login corsair` (an older version without `claude mcp login`: `/mcp` in Claude Code signs in) |
 | Codex | `codex mcp add corsair --url <URL>` (signs in on add; if it doesn't, `codex mcp login corsair`) |
-| Gemini CLI | `gemini mcp add --transport http corsair <URL>` then `/mcp auth corsair` |
-| Cursor | Add `{"mcpServers": {"corsair": {"url": "<URL>"}}}` to `~/.cursor/mcp.json` |
+| Antigravity CLI | `agy mcp add corsair <URL>`, then `/mcp` → corsair → Authenticate, sign in in the browser and paste the code its last page shows. The app and IDE read the same `~/.gemini/config/mcp_config.json` |
+| Gemini CLI (Code Assist license or API key) | `gemini mcp add --transport http corsair <URL>` then `/mcp auth corsair` |
+| Cursor / Grok Build (app) | Add `{"mcpServers": {"corsair": {"url": "<URL>"}}}` to `~/.cursor/mcp.json` |
+| Grok Build (terminal) | `grok mcp add --transport http corsair <URL>`, then `/mcps`, pick corsair and press `i` to sign in |
 | VS Code | Add `{"servers": {"corsair": {"type": "http", "url": "<URL>"}}}` to `.vscode/mcp.json` |
 | Zed | Add `{"context_servers": {"corsair": {"url": "<URL>"}}}` to Zed settings |
 | Claude (app) | Tell your person: Plugins → Add → Add custom connector, name it Corsair, paste the URL, Continue, keep the detected settings, Add, then sign in |
-| ChatGPT | Tell your person: add a custom MCP server with the URL and choose OAuth. Personal plans get the read tools only, so you can look things up but not make changes |
+| ChatGPT | Tell your person: install Corsair from ChatGPT's plugin directory (https://chatgpt.com/plugins/plugin_asdk_app_6ae189f951708191920e9f41269c8cde) and connect it. A custom MCP server with the URL also works, but personal plans give it the read tools only |
 
 Steps for 25+ more clients: https://corsair.dev/connect. Any client that
 supports remote MCP servers with OAuth works the same way. A client that can't
@@ -82,10 +84,15 @@ The server's own instructions say this too. Follow them when they differ.
 | Change something (send, create, update, delete) | `list_operations` with what you want to do, then one `run_script` that does any lookups itself |
 | Check exact arguments or return shapes | `get_schema` |
 | Wait on a long job a reply names (a crawl, a document parse) | `get_job` with that job |
-| Do something later or repeatedly | `update_routine` with your person's words. Include the time zone for schedules ("weekdays at 9am New York time"). |
+| Do something later or repeatedly | An automation in your person's repo, with `repo` (the server's instructions say how). Include the time zone for schedules ("weekdays at 9am New York time"). New ones need a repo: without one, ask your person to connect GitHub on their link at https://hub.corsair.dev/me. `update_routine` still pauses, resumes or removes a routine. |
 | See what routines exist and whether they ran | `view_routines` |
 | Give an app a file | `upload_file` first, then pass its id wherever the app takes a file URL. Never put a file's bytes in a script. |
-| Run a saved job (a morning brief, meeting prep) | `use_skill` by name. `find_skill` searches skills.sh, `save_skill` keeps one for every agent on the link. Starter skills: https://corsair.dev/skills |
+| Run a saved job (a morning brief, meeting prep) | Read the skill from the `skills/` folder of your person's repo with `repo`. Starter skills: https://corsair.dev/skills |
+| Save a note, document or draft | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. If the commit is refused because the link is in Strict mode, or there is no `repo`, save it to Files with `run_script` (`files.write_text`; on a Strict link your person approves it). Without `repo` you can also ask your person to connect GitHub on their link at https://hub.corsair.dev/me. |
+| Answer something personal, or act on a preference | `memory_search` first |
+| Keep a fact, preference or correction your person states | `memory_create`. Search first, and `memory_update` a memory that already covers it. |
+| See what your person needs to do, or work an item queued for you | `my_items`. To work one, `claim_item`, do it, then `report_result`. |
+| Open a file an app held back | `file_access` with the files the reply gave, or ask your person in words |
 | See which apps are on the link | `list_integrations` |
 | Use an app that isn't connected | `get_connect_link` (see below) |
 
@@ -93,7 +100,10 @@ Scripts run in a sandbox that can only call your person's connected apps. They
 have no network, filesystem or other system access.
 
 Not every link has every tool. A link that can't add apps has no
-`get_connect_link`, and a link in Read mode has no `save_skill`.
+`get_connect_link`, a link without a repo has no `repo`, and a link in Read mode
+has no `run_script`, `repo`, `update_routine`, `upload_file` or memory tools.
+Connecting GitHub doesn't change that: on a Read link, ask your person for
+another link or to change its mode at https://hub.corsair.dev/me.
 
 ### Connecting an app
 

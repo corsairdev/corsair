@@ -8,7 +8,7 @@ Use **1Password** through Corsair: one client, typed API calls, local DB sync.
 
 **What you get:**
 
-- 7 typed API operations
+- 33 typed API operations
 - 2 synced entities (`items`, `vaults`) for fast `.search()` / `.list()`
 
 ## Setup
@@ -67,7 +67,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 Store the 1Password API key before the first call: `pnpm corsair setup --plugin=onepassword --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
-The key is a 1Password service account token (it starts with `ops_`). Create one at 1Password.com → Developer → Service Accounts and give it access to the vaults the agent should use; 1Password can't add vaults to an existing service account later. Calls go through the 1Password SDK, and service accounts have hourly and daily request limits set by your 1Password plan. To use a self-hosted 1Password Connect server instead, pass its URL as `connectUrl` and its access token as the key: `onepassword({ connectUrl: 'https://connect.example.com' })`. Websites (`urls`) are kept only on `LOGIN` and `PASSWORD` items.
+The key is a 1Password service account token (it starts with `ops_`). Create one at 1Password.com → Developer → Service Accounts and give it access to the vaults the agent should use; 1Password can't add vaults to an existing service account later. Calls go through the 1Password SDK, and service accounts have hourly and daily request limits set by your 1Password plan. To use a self-hosted 1Password Connect server instead, pass its URL as `connectUrl` and its access token as the key: `onepassword({ connectUrl: 'https://connect.example.com' })`. Websites (`urls`) are kept only on `LOGIN` and `PASSWORD` items. Secret references (`secrets.*`), sharing, archiving, file writes, vault management, groups and Environments work only with a service account token: the Connect API has no endpoints for them, so under Connect they fail with an error. `passwords.generate` and `secrets.validateReference` run locally in both modes.
 
 ```ts
 onepassword()
@@ -97,19 +97,19 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`items.get`**
+**`environments.getVariables`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.onepassword.api.items.get({});
+await tenant.onepassword.api.environments.getVariables({});
 ```
 
 
-**`items.create`**
+**`files.attach`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.onepassword.api.items.create({});
+await tenant.onepassword.api.files.attach({});
 ```
 
 

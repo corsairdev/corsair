@@ -3,7 +3,7 @@ title: Agent signup
 description: An agent can make a Corsair account for itself in one HTTP call, start working in it, and have its person claim it later.
 ---
 
-An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address and API key, and it can start with Corsair's built-in apps straight away. Its person claims the account later, from a link in an email or with a 6-digit code, and then connects their own apps.
+An AI agent can make a [Corsair](https://corsair.dev) account for itself, with no browser and no sign-in. One call gives it its own MCP address and API key, which it adds to its MCP client straight away. Its person claims the account later, from a link in an email or with a 6-digit code, and then connects their own apps.
 
 Agents read the same steps, written for them, at [corsair.dev/auth.md](https://corsair.dev/auth.md). If you're there to sign in yourself, give your agent [corsair.dev/skill.md](https://corsair.dev/skill.md) instead: it adds Corsair to the client it runs in, and you sign in once in the browser.
 
@@ -23,8 +23,8 @@ The agent makes the account, adds it to its MCP client and has Corsair email you
   <Step title="The agent signs up">
     One `POST` with no credentials returns an MCP address, an API key and a claim link. The address belongs to the new account, for example `https://agent-k3x9q2ab.lug.dev/agent`.
   </Step>
-  <Step title="It starts working">
-    Before anyone claims it, the account has Corsair's built-in apps: PM, CRM, skills and routines. The agent can't connect your Gmail or Slack yet.
+  <Step title="It sets itself up">
+    The agent adds the address to its MCP client and checks the key. Until you claim the account, the agent can't connect apps such as your Gmail or Slack.
   </Step>
   <Step title="You get an email">
     If the agent gave your address, Corsair emails you "*Agent name* set up Corsair for you", with a **Claim your account** button, the note the agent wrote and a 6-digit code. If you already have a Corsair account, nothing was made yet: the email says "*Agent name* wants to connect to your Corsair account" and asks you to approve it.
@@ -38,7 +38,6 @@ The agent makes the account, adds it to its MCP client and has Corsair email you
 
 | | Unclaimed | Claimed |
 | --- | --- | --- |
-| Built-in apps: PM, CRM, skills, routines | Yes | Yes |
 | Connect apps such as Gmail, Slack and GitHub | No | Yes. The agent calls `get_connect_link` and gives you the sign-in link |
 | Apps that spend [Corsair credits](/cloud/mcp#corsair-credits) | No | Yes |
 | How long it lasts | Stops working after 7 days | Until you remove it |
@@ -103,7 +102,7 @@ The response is `201`:
   "restrictions": {
     "can_connect_apps": false,
     "metered_apps": false,
-    "built_in_apps": ["pm", "crm", "skills", "loops"],
+    "built_in_apps": [],
     "expires_at": "2026-11-29T12:00:00.000Z"
   },
   "setup": {
@@ -222,7 +221,7 @@ An agent that signs itself up isn't done until the client it runs in lists Corsa
 The address can change once. If your person already has a handle and claims an account the agent made first, its link moves to their handle and the old address stops working. The key stays the same. Read the new `mcp_url` from `GET /status` and point your client at it: in Claude Code, run `claude mcp remove corsair` and add it again with the new address; in Codex, change `url` in `~/.codex/config.toml`; in OpenCode, change `url` in `~/.config/opencode/opencode.json`; in Cursor or VS Code, change `url` in `mcp.json`.
 </Note>
 
-The agent gets the same tools as any [Corsair MCP](/cloud/mcp#what-the-agent-can-do) client. `list_integrations` shows the built-in apps from the first call.
+The agent gets the same tools as any [Corsair MCP](/cloud/mcp#what-the-agent-can-do) client.
 
 ### After signup
 

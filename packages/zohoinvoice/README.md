@@ -49,7 +49,7 @@ pnpm add @corsair-dev/zohoinvoice
 
 ## Auth
 
-Auth: OAuth 2.0 (Zoho, per data center via `region`). After connecting, the default organization is saved so calls can leave `organizationId` out.
+Auth: OAuth 2.0 (Zoho, per data center via `region`), Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one. After connecting, the default organization is saved so calls can leave `organizationId` out.
 
 ## Webhooks
 
