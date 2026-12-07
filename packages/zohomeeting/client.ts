@@ -82,6 +82,7 @@ export function zohomeetingRegionFromApiDomain(
 	return regions.find((region) => {
 		const tld = REGION_DOMAIN[region];
 		return (
+			host === new URL(zohomeetingApiBase(region)).hostname ||
 			host === `www.zohoapis.${tld}` ||
 			host === `zohoapis.${tld}` ||
 			host === `api.zoho.${tld}` ||
@@ -345,19 +346,45 @@ export async function makeZohoMeetingRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		const result = await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...ZOHOMEETING_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: ZOHOMEETING_RATE_LIMIT_CONFIG,
-		});
-		checkProviderResult(result, requestOptions, base);
-		return result;
-	} catch (error) {
-		if (error instanceof ApiError) {
+	const rateLimitConfig = ZOHOMEETING_RATE_LIMIT_CONFIG;
+	const temporaryRateCodes: readonly string[] = [];
+	const inspectQuotaCode = temporaryRateCodes.length > 0;
+	const transportConfig =
+		options.singleAttempt || inspectQuotaCode
+			? { ...rateLimitConfig, maxRetries: 0 }
+			: rateLimitConfig;
+	const retryBudget =
+		inspectQuotaCode && !options.singleAttempt ? rateLimitConfig.maxRetries : 0;
+	for (let attempt = 0; ; attempt++) {
+		try {
+			const result = await request<unknown>(config, requestOptions, {
+				rateLimitConfig: transportConfig,
+			});
+			checkProviderResult(result, requestOptions, base);
+			return result;
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			const body: unknown = error.body;
+			const code =
+				body && typeof body === 'object' && 'code' in body
+					? body.code
+					: undefined;
+			if (
+				error.status === 429 &&
+				attempt < retryBudget &&
+				temporaryRateCodes.includes(String(code))
+			) {
+				const delay =
+					error.retryAfter ??
+					rateLimitConfig.initialRetryDelay *
+						rateLimitConfig.backoffMultiplier ** attempt;
+				await new Promise<void>((resolve) =>
+					setTimeout(resolve, Math.max(0, delay)),
+				);
+				continue;
+			}
 			throw withoutRequestData(error, ctx.key, base, options.sensitive);
 		}
-		throw error;
 	}
 }
 

@@ -1,4 +1,4 @@
-// Generated from ZohoMeeting's OpenAPI spec (https://www.zoho.com/meeting/api-integration.html,
+// Generated from the ZohoMeeting API reference (https://www.zoho.com/meeting/api-integration.html,
 // fetched 2026-12-08); zohomeeting-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how

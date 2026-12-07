@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair';
+import { zohomeetingRegionFromApiDomain } from './client';
 import { errorHandlers } from './error-handlers';
 import { zohomeeting } from './index';
 
@@ -140,6 +141,9 @@ test('uses the EU token endpoint and Meeting API host', async () => {
 	const plugin = zohomeeting({ key: 'fixture-access-token', region: 'eu' });
 	expect(plugin.oauthConfig?.tokenUrl).toBe(
 		'https://accounts.zoho.eu/oauth/v2/token',
+	);
+	expect(zohomeetingRegionFromApiDomain('https://meeting.zohocloud.ca')).toBe(
+		'ca',
 	);
 	expect(plugin.oauthConfig?.authParams).toMatchObject({
 		access_type: 'offline',
