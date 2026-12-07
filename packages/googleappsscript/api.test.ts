@@ -8,8 +8,8 @@ const variables = {
 };
 const enabled = Boolean(token && Object.values(variables).every(Boolean));
 if (!enabled)
-	console.warn(
-		'Set GOOGLEAPPSSCRIPT_ACCESS_TOKEN, GOOGLEAPPSSCRIPT_SCRIPT_ID to run the live Google Apps Script smoke test.',
+	process.stderr.write(
+		'Skipping the live Google Apps Script smoke test. Set GOOGLEAPPSSCRIPT_ACCESS_TOKEN, GOOGLEAPPSSCRIPT_SCRIPT_ID.\n',
 	);
 const liveTest = enabled ? it : it.skip;
 
