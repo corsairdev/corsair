@@ -1,4 +1,5 @@
 import { zohopeopleEndpointsNested as api } from './endpoints/catalog';
+import { getZohoPeopleInputSchema } from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import type { ZohoPeopleContext } from './index';
 import { zohopeople } from './index';
@@ -240,4 +241,13 @@ it('enforces the 200-item boundary on time-tracker requests', async () => {
 		data: [],
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('validates the time-tracker search pair in the public schema', () => {
+	const schema = getZohoPeopleInputSchema('projects.list');
+	expect(schema.safeParse({ search_text: 'April' }).success).toBe(false);
+	expect(
+		schema.safeParse({ search_text: 'April', search_match_type: 'STARTS_WITH' })
+			.success,
+	).toBe(true);
 });

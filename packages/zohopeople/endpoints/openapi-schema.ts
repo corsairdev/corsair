@@ -406,7 +406,9 @@ function schemaFromOpenApi(
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
 					const met = alternatives.some((names) =>
-						names.every((name) => given[name] !== undefined),
+						names.every(
+							(name) => given[name] !== undefined && given[name] !== null,
+						),
 					);
 					if (!met) {
 						ctx.addIssue({
@@ -469,9 +471,29 @@ function buildInputSchema(operation: ZohoPeopleOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	const input =
+		operation.request === 'none' && schema instanceof z.ZodObject
+			? schema.strict()
+			: schema;
+	return input.superRefine((value, ctx) => {
+		if (
+			operation.id !== 'clients.list' &&
+			operation.id !== 'projects.list' &&
+			operation.id !== 'jobs.list'
+		)
+			return;
+		if (
+			!isRecord(value) ||
+			value.search_text === undefined ||
+			value.search_match_type !== undefined
+		)
+			return;
+		ctx.addIssue({
+			code: 'custom',
+			path: ['search_match_type'],
+			message: 'search_match_type is required when search_text is supplied.',
+		});
+	});
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

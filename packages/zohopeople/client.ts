@@ -19,7 +19,7 @@ export const ZOHOPEOPLE_DEFAULT_TIMEOUT_MS = 60_000;
 /** Largest file the upload routes send. */
 export const ZOHOPEOPLE_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
 
-const NO_DEK_ERROR_PATTERN = /no dek found/i;
+const NO_DEK_ERROR_PATTERN = /^No DEK found for (?:account|integration)\b/i;
 
 /**
  * Reads a stored value. `ctx.keys.get_*()` throws, rather than returning
@@ -186,29 +186,36 @@ export async function makeZohoPeopleRequest(
 			? { responseType: 'binary' as const }
 			: {}),
 	};
-	try {
-		const result = await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...ZOHOPEOPLE_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: ZOHOPEOPLE_RATE_LIMIT_CONFIG,
-		});
-		if (
-			!exactIds ||
-			!result ||
-			typeof result !== 'object' ||
-			!('bytes' in result) ||
-			!(result.bytes instanceof Uint8Array)
-		)
-			return result;
-		return JSON.parse(
-			new TextDecoder().decode(result.bytes),
-			(key: string, value: unknown, context?: { source?: string }) => {
-				if (key !== 'leave_id' || typeof value !== 'number') return value;
-				return context?.source ?? String(value);
-			},
-		);
-	} catch (error) {
-		if (error instanceof ApiError) {
+	const rateLimitConfig = ZOHOPEOPLE_RATE_LIMIT_CONFIG;
+	const transportConfig = { ...rateLimitConfig, maxRetries: 0 };
+	for (let attempt = 0; ; attempt++) {
+		try {
+			const result = await request<unknown>(config, requestOptions, {
+				rateLimitConfig: transportConfig,
+			});
+			return decodeExactIds(result, exactIds);
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			const reason = zohopeopleErrorMessage(
+				error.status,
+				error.statusText,
+				error.body,
+			);
+			if (
+				error.status === 429 &&
+				!options.singleAttempt &&
+				attempt < rateLimitConfig.maxRetries &&
+				/\b(?:sub[- ]?)?concurrency\b|\bconcurrent (?:calls|requests)\b/i.test(
+					reason,
+				)
+			) {
+				const delay =
+					error.retryAfter ??
+					rateLimitConfig.initialRetryDelay *
+						rateLimitConfig.backoffMultiplier ** attempt;
+				await new Promise<void>((resolve) => setTimeout(resolve, delay));
+				continue;
+			}
 			throw withoutRequestData(
 				error,
 				ctx.key,
@@ -217,8 +224,30 @@ export async function makeZohoPeopleRequest(
 				options.sensitiveInput,
 			);
 		}
-		throw error;
 	}
+}
+
+function decodeExactIds(result: unknown, enabled: boolean): unknown {
+	if (
+		!enabled ||
+		!result ||
+		typeof result !== 'object' ||
+		!('bytes' in result) ||
+		!(result.bytes instanceof Uint8Array)
+	)
+		return result;
+	return JSON.parse(
+		new TextDecoder().decode(result.bytes),
+		(key: string, value: unknown, context?: { source?: string }) => {
+			if (key !== 'leave_id' || typeof value !== 'number') return value;
+			if (context?.source !== undefined) return context.source;
+			if (!Number.isSafeInteger(value))
+				throw new Error(
+					'Zoho API returned an ID that requires exact JSON parsing',
+				);
+			return String(value);
+		},
+	);
 }
 
 const REDACTED = '[REDACTED]';
@@ -354,8 +383,7 @@ export function zohopeopleErrorMessage(
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??
 		textOf(fields.details) ??
-		textOf(fields.errorMessage) ??
-		textOf(fields.data);
+		textOf(fields.errorMessage);
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
@@ -445,15 +473,20 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.split(item.text).join(REDACTED);
+			text = text
+				.split(REDACTED)
+				.map((segment) =>
+					item.wholeWord
+						? segment.replace(
+								new RegExp(
+									`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+									'g',
+								),
+								REDACTED,
+							)
+						: segment.split(item.text).join(REDACTED),
+				)
+				.join(REDACTED);
 		}
 		return text;
 	}
@@ -465,9 +498,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		const result: Record<string, unknown> = {};
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
-			const name = PROVIDER_ERROR_KEYS.has(key)
-				? key
-				: (scrubSent(key, sent, depth + 1) as string);
+			const name =
+				PROVIDER_ERROR_KEYS.has(key) && !sent.some((item) => item.text === key)
+					? key
+					: (scrubSent(key, sent, depth + 1) as string);
 			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
 				scrubSent(inner, sent, depth + 1);
 		}
@@ -506,7 +540,14 @@ export function withoutQuery(url: string): string {
 }
 
 /** Fields an error body may use to echo back what was sent. */
-const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+const ECHO_KEYS = new Set([
+	'value',
+	'values',
+	'input',
+	'received',
+	'params',
+	'data',
+]);
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.

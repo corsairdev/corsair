@@ -634,9 +634,44 @@ export type ZohoPeopleOperationOutputs = {
 		| {
 				data?: Record<
 					string,
-					Record<
-						string,
-						Array<{
+					| Record<
+							string,
+							| Array<{
+									punch_out?: {
+										source?: string | null;
+										punch?: string | null;
+									} | null;
+									punch_in?: {
+										source?: string | null;
+										punch?: string | null;
+									} | null;
+									is_break?: boolean | null;
+									is_hourly_permission?: boolean | null;
+									on_duty?: {
+										record_id?: string | null;
+									} | null;
+									origin_day?: string | null;
+									employee?: {
+										zoho_id?: string | null;
+										mail_id?: string | null;
+										last_name?: string | null;
+										id?: string | null;
+										first_name?: string | null;
+									} | null;
+									entry_id?: string | null;
+									is_on_duty?: boolean | null;
+							  }>
+							| undefined
+					  >
+					| undefined
+				> | null;
+				message?: string | null;
+				status?: string | null;
+		  }
+		| {
+				data?: Record<
+					string,
+					| Array<{
 							punch_out?: {
 								source?: string | null;
 								punch?: string | null;
@@ -660,40 +695,8 @@ export type ZohoPeopleOperationOutputs = {
 							} | null;
 							entry_id?: string | null;
 							is_on_duty?: boolean | null;
-						}>
-					>
-				> | null;
-				message?: string | null;
-				status?: string | null;
-		  }
-		| {
-				data?: Record<
-					string,
-					Array<{
-						punch_out?: {
-							source?: string | null;
-							punch?: string | null;
-						} | null;
-						punch_in?: {
-							source?: string | null;
-							punch?: string | null;
-						} | null;
-						is_break?: boolean | null;
-						is_hourly_permission?: boolean | null;
-						on_duty?: {
-							record_id?: string | null;
-						} | null;
-						origin_day?: string | null;
-						employee?: {
-							zoho_id?: string | null;
-							mail_id?: string | null;
-							last_name?: string | null;
-							id?: string | null;
-							first_name?: string | null;
-						} | null;
-						entry_id?: string | null;
-						is_on_duty?: boolean | null;
-					}>
+					  }>
+					| undefined
 				> | null;
 				message?: string | null;
 				status?: string | null;
@@ -811,10 +814,11 @@ export type ZohoPeopleOperationOutputs = {
 			notify_via_feeds?: boolean | null;
 			days?: Record<
 				string,
-				{
-					session?: number | null;
-					holiday_count?: number | null;
-				}
+				| {
+						session?: number | null;
+						holiday_count?: number | null;
+				  }
+				| undefined
 			> | null;
 			description?: string | null;
 			applicability?: {
@@ -844,10 +848,11 @@ export type ZohoPeopleOperationOutputs = {
 			to_date?: string | null;
 			days?: Record<
 				string,
-				{
-					session?: number | null;
-					holiday_count?: number | null;
-				}
+				| {
+						session?: number | null;
+						holiday_count?: number | null;
+				  }
+				| undefined
 			> | null;
 			description?: string | null;
 			applicability?: {
@@ -1090,11 +1095,12 @@ export type ZohoPeopleOperationOutputs = {
 			approval_status?: string | null;
 			days?: Record<
 				string,
-				{
-					leave_count?: string | null;
-					start_time?: string | null;
-					end_time?: string | null;
-				}
+				| {
+						leave_count?: string | null;
+						start_time?: string | null;
+						end_time?: string | null;
+				  }
+				| undefined
 			> | null;
 			leave_id?: string | null;
 			employee?: {
@@ -1121,11 +1127,12 @@ export type ZohoPeopleOperationOutputs = {
 			approval_status?: string | null;
 			days?: Record<
 				string,
-				{
-					leave_count?: string | null;
-					start_time?: string | null;
-					end_time?: string | null;
-				}
+				| {
+						leave_count?: string | null;
+						start_time?: string | null;
+						end_time?: string | null;
+				  }
+				| undefined
 			> | null;
 			leave_id?: string | null;
 			employee?: {
@@ -1332,13 +1339,14 @@ export type ZohoPeopleOperationOutputs = {
 	'shifts.listSchedules': {
 		data?: Record<
 			string,
-			{
-				start_time?: string | null;
-				color?: string | null;
-				name?: string | null;
-				end_time?: string | null;
-				id?: string | null;
-			}
+			| {
+					start_time?: string | null;
+					color?: string | null;
+					name?: string | null;
+					end_time?: string | null;
+					id?: string | null;
+			  }
+			| undefined
 		> | null;
 		message?: string | null;
 		status?: string | null;
