@@ -60,11 +60,7 @@ export function describeIssues(
 			const unknown = issue.keys?.length ?? 0;
 			const message =
 				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'} (${Array(
-							unknown,
-						)
-							.fill(MASKED_KEY)
-							.join(', ')})${
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${unknown === 1 ? ` (${MASKED_KEY})` : ''}${
 							issue.path.length === 0 && mode === 'input'
 								? `; this operation takes ${
 										langfuseInputFields(id)

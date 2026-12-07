@@ -1,7 +1,11 @@
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
-import type { LangfuseContext } from './index';
-import { createLangfuseOperation } from './index';
+import type {
+	LangfuseContext,
+	LangfuseKeyBuilderContext,
+	LangfusePluginOptions,
+} from './index';
+import { createLangfuseOperation, langfuse } from './index';
 
 const ctx = {
 	key: 'pk-test:sk-test',
@@ -127,4 +131,26 @@ it('authenticates with the project public and secret key on the configured origi
 	expect(
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('Authorization'),
 	).toBe('Basic cGstdGVzdDpzay10ZXN0');
+});
+
+it('keeps a plugin option key on the default Cloud origin when the connected account has another host', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ data: [] }));
+	const plugin = langfuse<LangfusePluginOptions>({ key: 'pk-app:sk-app' });
+	const keys = {
+		get_instance_url: async () => 'https://tenant-instance.example.com',
+	};
+	const key = await plugin.keyBuilder!(
+		{ tenantId: 'test', keys } as LangfuseKeyBuilderContext,
+		'endpoint',
+	);
+	await createLangfuseOperation('projects.list')(
+		{ ...ctx, options: plugin.options, key, keys } as LangfuseContext,
+		{},
+	);
+	expect(fetch).toHaveBeenCalledWith(
+		'https://cloud.langfuse.com/api/public/projects',
+		expect.objectContaining({ method: 'GET' }),
+	);
 });

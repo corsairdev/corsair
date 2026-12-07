@@ -116,6 +116,9 @@ export function langfuse<const T extends LangfusePluginOptions>(
 ): ExternalLangfusePlugin<T> {
 	const options = {
 		...incomingOptions,
+		instanceUrl:
+			incomingOptions.instanceUrl ??
+			(incomingOptions.key ? 'https://cloud.langfuse.com' : undefined),
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
 	return {
