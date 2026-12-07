@@ -133,12 +133,12 @@ it('rejects combined lookup selectors and routes a 403 quota error', async () =>
 			destinationId: 'AW-123',
 		}),
 	).rejects.toThrow('Invalid input');
-	await execute('containers.lookup', ctx, { tagId: 'GTM-123' }).catch(
-		(error: unknown) => {
-			expect(errorHandlers.RATE_LIMIT_ERROR.match(error as Error)).toBe(true);
-			expect(errorHandlers.AUTH_ERROR.match(error as Error)).toBe(false);
-		},
-	);
+	const request = execute('containers.lookup', ctx, { tagId: 'GTM-123' });
+	await expect(request).rejects.toMatchObject({ status: 403 });
+	await request.catch((error: unknown) => {
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error as Error)).toBe(true);
+		expect(errorHandlers.AUTH_ERROR.match(error as Error)).toBe(false);
+	});
 	expectRequest(
 		http,
 		0,
