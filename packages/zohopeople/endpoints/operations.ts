@@ -313,6 +313,16 @@ export function createZohoPeopleOperation<Id extends ZohoPeopleOperationId>(
 				`Invalid input for zohopeople ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
+		if (
+			(id === 'clients.list' || id === 'projects.list' || id === 'jobs.list') &&
+			parsedInput.data.search_text !== undefined &&
+			parsedInput.data.search_match_type === undefined
+		) {
+			throw new Error(
+				'search_match_type is required when search_text is supplied.',
+			);
+		}
+
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
@@ -378,6 +388,7 @@ export function createZohoPeopleOperation<Id extends ZohoPeopleOperationId>(
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitiveInput: parsedInput.data,
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -470,6 +481,8 @@ export function createZohoPeopleOperation<Id extends ZohoPeopleOperationId>(
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}
+			if (result === undefined)
+				throw new Error(`${id} returned no JSON response`);
 			response = result === EMPTY ? { success: true } : result;
 		}
 

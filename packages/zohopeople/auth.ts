@@ -4,6 +4,7 @@ const REGION_DOMAIN = {
 	in: 'in',
 	au: 'com.au',
 	jp: 'jp',
+	cn: 'com.cn',
 } as const;
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoPeopleRegion, string> = {
@@ -12,6 +13,7 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoPeopleRegion, string> = {
 	in: 'accounts.zoho.in',
 	au: 'accounts.zoho.com.au',
 	jp: 'accounts.zoho.jp',
+	cn: 'accounts.zoho.com.cn',
 };
 
 export function zohopeopleRegionFromApiDomain(
@@ -57,7 +59,11 @@ export async function resolveZohoPeopleRegion(ctx: {
 }): Promise<ZohoPeopleRegion | undefined> {
 	// A read that fails throws: falling back would send this call to another
 	// data center than a read that worked elsewhere in the same operation.
-	const stored = await ctx.keys?.get_api_domain?.();
+	const stored = await ctx.keys?.get_api_domain?.().catch((error: unknown) => {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	});
 	const fromStored =
 		typeof stored === 'string'
 			? zohopeopleRegionFromApiDomain(stored)

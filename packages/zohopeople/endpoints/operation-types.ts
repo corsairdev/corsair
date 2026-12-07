@@ -493,7 +493,7 @@ export type ZohoPeopleOperationInputs = {
 	'shiftMappings.create': {
 		employee_id?: string;
 		/** Mandatory */
-		update_from_date?: string;
+		update_from_date: string;
 		update_to_date?: string;
 		/** Updates shift without considering conflicts with existing shift mapping */
 		shift_name?: string;
@@ -530,9 +530,9 @@ export type ZohoPeopleOperationInputs = {
 		/** - */
 		employee_zoho_id?: string;
 		/** Mandatory */
-		from_date?: string;
+		from_date: string;
 		/** Mandatory */
-		to_date?: string;
+		to_date: string;
 		/** Offset for number of employee reocrds */
 		offset?: number;
 	};
@@ -541,9 +541,9 @@ export type ZohoPeopleOperationInputs = {
 		employee_biometric_mapper_id?: string;
 		employee_id?: string;
 		/** Mandatory */
-		from_date?: string;
+		from_date: string;
 		/** Mandatory */
-		to_date?: string;
+		to_date: string;
 	};
 };
 
@@ -632,9 +632,11 @@ export type ZohoPeopleOperationOutputs = {
 				status?: string | null;
 		  }
 		| {
-				data?: {
-					'100002000000040456'?: {
-						'17-Sep-2025'?: Array<{
+				data?: Record<
+					string,
+					Record<
+						string,
+						Array<{
 							punch_out?: {
 								source?: string | null;
 								punch?: string | null;
@@ -658,15 +660,16 @@ export type ZohoPeopleOperationOutputs = {
 							} | null;
 							entry_id?: string | null;
 							is_on_duty?: boolean | null;
-						}> | null;
-					} | null;
-				} | null;
+						}>
+					>
+				> | null;
 				message?: string | null;
 				status?: string | null;
 		  }
 		| {
-				data?: {
-					'100002000000040456'?: Array<{
+				data?: Record<
+					string,
+					Array<{
 						punch_out?: {
 							source?: string | null;
 							punch?: string | null;
@@ -690,8 +693,8 @@ export type ZohoPeopleOperationOutputs = {
 						} | null;
 						entry_id?: string | null;
 						is_on_duty?: boolean | null;
-					}> | null;
-				} | null;
+					}>
+				> | null;
 				message?: string | null;
 				status?: string | null;
 		  }
@@ -806,12 +809,13 @@ export type ZohoPeopleOperationOutputs = {
 			from_date?: string | null;
 			to_date?: string | null;
 			notify_via_feeds?: boolean | null;
-			days?: {
-				'03-Apr-2026'?: {
+			days?: Record<
+				string,
+				{
 					session?: number | null;
 					holiday_count?: number | null;
-				} | null;
-			} | null;
+				}
+			> | null;
 			description?: string | null;
 			applicability?: {
 				shifts?: Array<ZohoPeopleJsonValue> | null;
@@ -838,16 +842,13 @@ export type ZohoPeopleOperationOutputs = {
 			apply_location_holidays_to_shift_employees?: boolean | null;
 			from_date?: string | null;
 			to_date?: string | null;
-			days?: {
-				'14-Jan-2026'?: {
+			days?: Record<
+				string,
+				{
 					session?: number | null;
 					holiday_count?: number | null;
-				} | null;
-				'15-Jan-2026'?: {
-					session?: number | null;
-					holiday_count?: number | null;
-				} | null;
-			} | null;
+				}
+			> | null;
 			description?: string | null;
 			applicability?: {
 				shifts?: Array<ZohoPeopleJsonValue> | null;
@@ -1087,13 +1088,14 @@ export type ZohoPeopleOperationOutputs = {
 				type?: string | null;
 			} | null;
 			approval_status?: string | null;
-			days?: {
-				'01-Oct-2025'?: {
+			days?: Record<
+				string,
+				{
 					leave_count?: string | null;
 					start_time?: string | null;
 					end_time?: string | null;
-				} | null;
-			} | null;
+				}
+			> | null;
 			leave_id?: number | null;
 			employee?: {
 				zoho_id?: number | null;
@@ -1117,13 +1119,14 @@ export type ZohoPeopleOperationOutputs = {
 				type?: string | null;
 			} | null;
 			approval_status?: string | null;
-			days?: {
-				'05-Sep-2025'?: {
+			days?: Record<
+				string,
+				{
 					leave_count?: string | null;
 					start_time?: string | null;
 					end_time?: string | null;
-				} | null;
-			} | null;
+				}
+			> | null;
 			leave_id?: number | null;
 			employee?: {
 				zoho_id?: number | null;
@@ -1327,22 +1330,16 @@ export type ZohoPeopleOperationOutputs = {
 		status?: string | null;
 	};
 	'shifts.listSchedules': {
-		data?: {
-			'01-Sep-2025'?: {
+		data?: Record<
+			string,
+			{
 				start_time?: string | null;
 				color?: string | null;
 				name?: string | null;
 				end_time?: string | null;
 				id?: string | null;
-			} | null;
-			'02-Sep-2025'?: {
-				start_time?: string | null;
-				color?: string | null;
-				name?: string | null;
-				end_time?: string | null;
-				id?: string | null;
-			} | null;
-		} | null;
+			}
+		> | null;
 		message?: string | null;
 		status?: string | null;
 	};

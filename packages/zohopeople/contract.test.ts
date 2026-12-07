@@ -193,3 +193,17 @@ it('refreshes through EU Zoho Accounts and uses the People OAuth header', async 
 	).toBe('Zoho-oauthtoken mock-new-token');
 	expect(keys.set_access_token).toHaveBeenCalledWith('mock-new-token');
 });
+
+it('validates the paired People search filters before sending a request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.clients.list(ctx, { search_text: 'Zylker' }),
+	).rejects.toThrow('search_match_type is required');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('uses the China OAuth endpoints for a configured China account', () => {
+	const config = zohopeople({ region: 'cn' }).oauthConfig;
+	expect(config?.authUrl).toBe('https://accounts.zoho.com.cn/oauth/v2/auth');
+	expect(config?.tokenUrl).toBe('https://accounts.zoho.com.cn/oauth/v2/token');
+});
