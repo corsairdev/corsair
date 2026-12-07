@@ -652,7 +652,11 @@ export const dataFields = {
 	priceListActivated: {
 		price_list_id: ['int'],
 	},
-	priceListAssignmentUpdated: {},
+	priceListAssignmentUpdated: {
+		channel_id: ['int'],
+		customer_group_id: ['int'],
+		price_list_id: ['int'],
+	},
 	priceListCreated: {
 		price_list_id: ['int'],
 	},
@@ -674,9 +678,21 @@ export const dataFields = {
 		price_list_id: ['int'],
 		variant_id: ['int'],
 	},
-	priceListRecordsCreated: {},
-	priceListRecordsDeleted: {},
-	priceListRecordsUpdated: {},
+	priceListRecordsCreated: {
+		currency: ['str'],
+		price_list_id: ['int'],
+		variant_id: ['int'],
+	},
+	priceListRecordsDeleted: {
+		currency: ['str'],
+		price_list_id: ['int'],
+		variant_id: ['int'],
+	},
+	priceListRecordsUpdated: {
+		currency: ['str'],
+		price_list_id: ['int'],
+		variant_id: ['int'],
+	},
 	priceListUpdated: {
 		price_list_id: ['int'],
 	},
@@ -737,7 +753,12 @@ export const dataFields = {
 		namespace: ['str'],
 		resource_id: ['str'],
 	},
-	redirectsUpdated: {},
+	redirectsUpdated: {
+		from_path: ['str'],
+		id: ['int'],
+		site_id: ['int'],
+		to: ['dict'],
+	},
 	shipmentCreated: {
 		id: ['int'],
 		orderId: ['int'],
@@ -802,3 +823,11 @@ export const dataFields = {
 		type: ['str'],
 	},
 } as const;
+
+export const arrayDataEvents = [
+	'priceListAssignmentUpdated',
+	'priceListRecordsCreated',
+	'priceListRecordsDeleted',
+	'priceListRecordsUpdated',
+	'redirectsUpdated',
+] as const;

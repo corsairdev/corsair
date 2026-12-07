@@ -172,3 +172,52 @@ it('treats the quota reset header as milliseconds and preserves quota fields', a
 		rateLimitLimit: 150,
 	});
 });
+
+it('scrubs the storefront token from BigCommerce error diagnostics', async () => {
+	const supplied = 'mock-storefront-jwt';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{
+				title: `Could not revoke ${supplied}`,
+			},
+			{ status: 400 },
+		),
+	);
+	const error = await makeBigCommerceRequest(
+		{ key: options.key, options },
+		{
+			method: 'DELETE',
+			path: '/v3/storefront/api-token',
+			headers: { 'Sf-Api-Token': supplied },
+		},
+	).catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 400,
+		message: 'BigCommerce 400: Could not revoke [REDACTED]',
+		body: { title: 'Could not revoke [REDACTED]' },
+	});
+});
+
+it('returns an exhausted daily quota without replaying the request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{
+				title: 'Daily API quota exhausted',
+			},
+			{ status: 429, headers: { 'X-Rate-Limit-Time-Reset-Ms': '10' } },
+		),
+	);
+	await expect(
+		makeBigCommerceRequest(
+			{ key: options.key, options },
+			{
+				method: 'GET',
+				path: '/v3/catalog/products',
+			},
+		),
+	).rejects.toMatchObject({
+		status: 429,
+		message: 'BigCommerce 429: Daily API quota exhausted',
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

@@ -6,11 +6,12 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { BigCommerceContext } from '../index';
-import { dataFields, scopes } from './scopes';
+import type { BigCommerceContext, InternalBigCommercePlugin } from '../index';
+import { arrayDataEvents, dataFields, scopes } from './scopes';
 
 type EventName = keyof typeof scopes;
 const eventNames = Object.keys(scopes) as EventName[];
+const arrayPayloads = new Set<EventName>(arrayDataEvents);
 const scopeNames = new Map(
 	eventNames.map((name) => [scopes[name] as string, name]),
 );
@@ -44,7 +45,9 @@ function schemaFor(name: EventName) {
 				.string()
 				.refine((scope) => canonicalScope(scope) === scopes[name]),
 			store_id: z.union([z.string(), z.number()]),
-			data: z.looseObject(fields),
+			data: arrayPayloads.has(name)
+				? z.array(z.looseObject(fields))
+				: z.looseObject(fields),
 			hash: z.string(),
 			created_at: z.number().int(),
 			producer: z.string().regex(/^stores\/[a-zA-Z0-9]+$/),
@@ -190,3 +193,32 @@ export const bigcommerceWebhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+
+type Hooks = InternalBigCommercePlugin['webhookHooks'];
+
+export function protectBigCommerceWebhookHooks(hooks: Hooks): Hooks {
+	if (!hooks?.events) return hooks;
+	return {
+		events: Object.fromEntries(
+			Object.entries(hooks.events).map(([event, hook]) => {
+				const before = hook?.before;
+				if (!before) return [event, hook];
+				return [
+					event,
+					{
+						...hook,
+						before(ctx: BigCommerceContext, request: WebhookRequest<Payload>) {
+							if (
+								request.hubVerified === true ||
+								verifyBigCommerceSignature(request, ctx.key)
+							) {
+								return before(ctx, request);
+							}
+							return { ctx, args: request, continue: true };
+						},
+					},
+				];
+			}),
+		),
+	};
+}

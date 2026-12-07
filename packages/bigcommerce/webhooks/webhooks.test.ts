@@ -5,6 +5,7 @@ import {
 	bigcommerceWebhookSchemas,
 	bigcommerceWebhooks,
 	matchBigCommerceWebhook,
+	protectBigCommerceWebhookHooks,
 } from './index';
 import { scopes } from './scopes';
 
@@ -61,4 +62,38 @@ describe('BigCommerce HTTPS webhooks', () => {
 			).resolves.toMatchObject({ success: false, statusCode: 401 });
 		},
 	);
+});
+
+it('does not call a before hook on an altered price-list delivery', async () => {
+	const before = jest.fn((hookCtx, request) => ({
+		ctx: hookCtx,
+		args: request,
+	}));
+	const hook = protectBigCommerceWebhookHooks({
+		events: { priceListRecordsCreated: { before } },
+	})?.events?.priceListRecordsCreated;
+	const payload = {
+		scope: 'store/priceList/records/created',
+		store_id: '1001197568',
+		data: [
+			{ price_list_id: 1, variant_id: 179, currency: 'USD' },
+			{ price_list_id: 2, variant_id: 180, currency: 'USD' },
+		],
+		created_at: now,
+		hash: 'fixture-hash',
+		producer: 'stores/test123',
+	};
+	const rawBody = JSON.stringify(payload);
+	const headers = signed(rawBody);
+	await hook?.before?.(ctx, { headers, payload, rawBody: rawBody + ' ' });
+	expect(before).not.toHaveBeenCalled();
+	await hook?.before?.(ctx, { headers, payload, rawBody });
+	expect(before).toHaveBeenCalledTimes(1);
+	await expect(
+		bigcommerceWebhooks.events.priceListRecordsCreated.handler(ctx, {
+			headers,
+			payload,
+			rawBody,
+		}),
+	).resolves.toEqual({ success: true, data: payload });
 });

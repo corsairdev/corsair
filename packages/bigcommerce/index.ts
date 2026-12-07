@@ -34,6 +34,7 @@ import {
 	bigcommerceWebhooks,
 	matchBigCommerceTenantWebhook,
 	matchBigCommerceWebhook,
+	protectBigCommerceWebhookHooks,
 } from './webhooks';
 
 export type BigCommercePluginOptions = BigCommerceAuthOptions & {
@@ -124,7 +125,7 @@ export function bigcommerce<const T extends BigCommercePluginOptions>(
 		endpoints: bigcommerceEndpointsNested,
 		webhooks: bigcommerceWebhooks,
 		webhookSchemas: bigcommerceWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectBigCommerceWebhookHooks(options.webhookHooks),
 		authConfig: bigcommerceAuthConfig,
 		endpointMeta: bigcommerceEndpointMeta,
 		endpointSchemas: bigcommerceEndpointSchemas,

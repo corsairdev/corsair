@@ -185,6 +185,11 @@ export function withoutRequestData(
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		...Object.entries(error.request.headers ?? {}).flatMap(([name, value]) =>
+			SECRET_KEY.test(name) && typeof value === 'string' && value.length
+				? [{ text: value, wholeWord: false }]
+				: [],
+		),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
@@ -639,8 +644,17 @@ export async function makeBigCommerceHeaderRequest(
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
 		const rateLimit = bigCommerceRateLimit(response.headers);
-		if (response.status === 429 && attempt <= maxRetries) {
-			await response.body?.cancel().catch(() => undefined);
+		const errorText = response.ok ? undefined : await response.text();
+		const exhausted =
+			/\b(?:daily|monthly)\b.{0,50}\b(?:quota|limit)\b|\b(?:quota|limit)\b.{0,50}\b(?:per day|per month|daily|monthly)\b/i.test(
+				errorText ?? '',
+			);
+		if (
+			response.status === 429 &&
+			attempt <= maxRetries &&
+			!exhausted &&
+			(rateLimit.retryAfter ?? 0) <= MAX_RETRY_DELAY_MS
+		) {
 			await new Promise((done) =>
 				setTimeout(
 					done,
@@ -665,7 +679,7 @@ export async function makeBigCommerceHeaderRequest(
 				header: headerValue,
 			};
 		}
-		const text = await response.text();
+		const text = errorText ?? (await response.text());
 		if (!response.ok) {
 			// `unknown` because an error body is untrusted provider JSON or text.
 			let errorBody: unknown = text.length === 0 ? undefined : text;
