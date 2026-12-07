@@ -161,7 +161,6 @@ const knownTypes = new Set<string>(
 );
 
 function matchBeehiivEvent(request: RawWebhookRequest): string | undefined {
-	if (!header(request.headers, 'svix-signature')) return undefined;
 	const body =
 		typeof request.body === 'string' ? parseBody(request.body) : request.body;
 	const name = eventType(body);
@@ -169,6 +168,7 @@ function matchBeehiivEvent(request: RawWebhookRequest): string | undefined {
 }
 
 export const matchBeehiivWebhook = (request: RawWebhookRequest) =>
+	Boolean(header(request.headers, 'svix-signature')) &&
 	matchBeehiivEvent(request) !== undefined;
 
 export function matchBeehiivTenantWebhook(
@@ -192,13 +192,13 @@ type Webhooks = {
 		>;
 	};
 };
-const webhookSchemas: Record<string, z.ZodType> = {};
+const webhookSchemas: Record<string, { payload: z.ZodType }> = {};
 const entries = Object.entries(events).map(([group, groupEvents]) => [
 	group,
 	Object.fromEntries(
 		Object.entries(groupEvents).map(([action, name]) => {
 			const { handler, schema } = delivery(name);
-			webhookSchemas[`${group}.${action}`] = schema;
+			webhookSchemas[`${group}.${action}`] = { payload: schema };
 			return [action, handler];
 		}),
 	),

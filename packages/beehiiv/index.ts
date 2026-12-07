@@ -83,8 +83,8 @@ export type BeehiivPluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const beehiivAuthConfig = {
-	api_key: {},
-	oauth_2: {},
+	api_key: { account: ['publication_id'] },
+	oauth_2: { account: ['publication_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type BeehiivContext = CorsairPluginContext<
@@ -181,8 +181,9 @@ export function beehiiv<const T extends BeehiivPluginOptions>(
 		keyBuilder: async (ctx: BeehiivKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const secret =
-					options.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature()));
+					ctx.tenantId === 'default' && options.webhookSecret
+						? options.webhookSecret
+						: await tryGetStoredKey(() => ctx.keys.get_webhook_signature());
 				if (!secret) throw new AuthMissingError('beehiiv', 'webhook_signature');
 				return secret;
 			}

@@ -156,7 +156,7 @@ pnpm add @corsair-dev/beehiiv
 | `tiers.create` | `beehiiv.api.tiers.create` | `write` | Create a tier <Badge intent="info" minimal outlined>OAuth Scope: tiers:write</Badge>. |
 | `tiers.get` | `beehiiv.api.tiers.get` | `read` | Get tier <Badge intent="info" minimal outlined>OAuth Scope: tiers:read</Badge>. |
 | `tiers.list` | `beehiiv.api.tiers.list` | `read` | List tiers <Badge intent="info" minimal outlined>OAuth Scope: tiers:read</Badge>. |
-| `tiers.update` | `beehiiv.api.tiers.update` | `write` | Update a tier <Badge intent="info" minimal outlined>OAuth Scope: tiers:write</Badge>. |
+| `tiers.update` | `beehiiv.api.tiers.update` | `destructive` | Update a tier <Badge intent="info" minimal outlined>OAuth Scope: tiers:write</Badge>. |
 | `webhooks.create` | `beehiiv.api.webhooks.create` | `write` | Create a webhook <Badge intent="info" minimal outlined>OAuth Scope: webhooks:write</Badge>. |
 | `webhooks.delete` | `beehiiv.api.webhooks.delete` | `destructive` | Delete a webhook <Badge intent="info" minimal outlined>OAuth Scope: webhooks:write</Badge>. |
 | `webhooks.get` | `beehiiv.api.webhooks.get` | `read` | Get webhook <Badge intent="info" minimal outlined>OAuth Scope: webhooks:read</Badge>. |

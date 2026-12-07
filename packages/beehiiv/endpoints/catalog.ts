@@ -1275,7 +1275,8 @@ export const beehiivEndpointMeta = {
 			'List tiers <Badge intent="info" minimal outlined>OAuth Scope: tiers:read</Badge>.',
 	},
 	'tiers.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Update a tier <Badge intent="info" minimal outlined>OAuth Scope: tiers:write</Badge>.',
 	},

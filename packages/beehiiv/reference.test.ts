@@ -206,6 +206,9 @@ it('verifies the raw Svix envelope, selects a tenant, and refuses tampering and 
 
 it('accepts a Hub-verified envelope without the provider key', async () => {
 	const rawBody = '{"event_type":"post.sent","data":{"id":"post_123"}}';
+	expect(beehiivWebhooks.posts.sent.match({ headers: {}, body: rawBody })).toBe(
+		true,
+	);
 	await expect(
 		beehiivWebhooks.posts.sent.handler({} as BeehiivContext, {
 			headers: {},
@@ -217,4 +220,10 @@ it('accepts a Hub-verified envelope without the provider key', async () => {
 		success: true,
 		data: { event_type: 'post.sent', data: { id: 'post_123' } },
 	});
+});
+
+it('requires destructive access to update a tier that can remove a billing price', () => {
+	expect(beehiiv().endpointMeta?.['tiers.update']?.riskLevel).toBe(
+		'destructive',
+	);
 });
