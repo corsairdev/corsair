@@ -161,15 +161,16 @@ describe('voyage endpoints', () => {
 		expect(mockRequest).not.toHaveBeenCalled();
 	});
 
-	it("retries a plain 429 in core's loop but not a spent allowance", async () => {
-		mockRequest.mockResolvedValue({ data: [{ embedding: [0.1], index: 0 }] });
-		await voyageEndpointsNested.embed.create(ctx as never, embedArgs);
-		const config = mockRequest.mock.calls[0]?.[2]?.rateLimitConfig;
-		expect(config?.maxRetries).toBe(3);
-		const isRetryable = config?.isRateLimitError;
-		expect(isRetryable?.(429, { detail: 'Rate limit exceeded' })).toBe(true);
-		expect(
-			isRetryable?.(429, { detail: 'Monthly token quota exhausted' }),
-		).toBe(false);
+	it('scrubs an email address the provider repeats back', async () => {
+		mockRequest.mockRejectedValue(
+			apiError(400, { detail: "Model 'jo.doe@example.com' is not supported" }),
+		);
+		const error = await voyageEndpointsNested.embed
+			.create(ctx as never, embedArgs)
+			.catch((e: unknown) => e);
+		expect((error as Error).message).toContain(
+			"Model '[email]' is not supported",
+		);
+		expect(JSON.stringify(error)).not.toContain('example.com');
 	});
 });

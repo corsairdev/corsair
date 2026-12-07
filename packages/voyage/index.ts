@@ -87,6 +87,8 @@ export type ExternalVoyagePlugin<T extends VoyagePluginOptions> =
 	BaseVoyagePlugin<T>;
 
 export function voyage<const T extends VoyagePluginOptions>(
+	// `{}` satisfies every option, all optional; the cast only adds the caller's
+	// literal type T, which TypeScript can't infer for a default value.
 	incomingOptions: VoyagePluginOptions & T = {} as VoyagePluginOptions & T,
 ): ExternalVoyagePlugin<T> {
 	const options = {
