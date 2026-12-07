@@ -14,6 +14,6 @@ live('businesscentral live API', () => {
 		const result = await corsair.businesscentral.api.companies.list({
 			environment: process.env.BUSINESSCENTRAL_ENVIRONMENT ?? 'Production',
 		});
-		expect(result).toEqual(expect.any(Object));
+		expect(result).toMatchObject({ value: expect.any(Array) });
 	});
 });

@@ -2480,6 +2480,9 @@
           },
           "expirationDateTime": {
             "type": "string"
+          },
+          "@odata.etag": {
+            "type": "string"
           }
         }
       }
@@ -2487,7 +2490,7 @@
     {
       "id": "subscriptions.delete",
       "method": "DELETE",
-      "path": "/{environment}/api/v2.0/subscriptions({subscriptionId})",
+      "path": "/{environment}/api/v2.0/subscriptions('{subscriptionId}')",
       "tag": "Other",
       "summary": "Delete subscriptions",
       "request": "none",
@@ -2502,17 +2505,24 @@
           },
           "subscriptionId": {
             "type": "string",
-            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
             "x-corsair-in": "path"
+          },
+          "ifMatch": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-Match",
+            "x-corsair-name": "If-Match"
           }
         },
-        "required": ["environment", "subscriptionId"]
+        "required": ["environment", "subscriptionId", "ifMatch"]
       }
     },
     {
       "id": "subscriptions.renew",
       "method": "PATCH",
-      "path": "/{environment}/api/v2.0/subscriptions({subscriptionId})",
+      "path": "/{environment}/api/v2.0/subscriptions('{subscriptionId}')",
       "tag": "Other",
       "summary": "Renew subscriptions",
       "request": "json",
@@ -2527,17 +2537,19 @@
           },
           "subscriptionId": {
             "type": "string",
-            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
             "x-corsair-in": "path"
           },
-          "clientState": {
+          "ifMatch": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 2048
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-Match",
+            "x-corsair-name": "If-Match"
           }
         },
         "additionalProperties": false,
-        "required": ["environment", "subscriptionId"]
+        "required": ["environment", "subscriptionId", "ifMatch"]
       },
       "output": {
         "type": "object",
@@ -2555,6 +2567,9 @@
             "minLength": 1
           },
           "expirationDateTime": {
+            "type": "string"
+          },
+          "@odata.etag": {
             "type": "string"
           }
         }
@@ -2655,10 +2670,6 @@
           "blocked": {
             "type": "string",
             "description": "Specifies which transactions with the customer can't be posted. It can be <Member Name=\" \", \"Payment\" or \"All\"."
-          },
-          "balance": {
-            "type": "number",
-            "description": "Specifies vendor's total balance."
           }
         },
         "additionalProperties": false,
@@ -2905,10 +2916,6 @@
           "blocked": {
             "type": "string",
             "description": "Specifies which transactions with the customer can't be posted. It can be <Member Name=\" \", \"Payment\" or \"All\"."
-          },
-          "balance": {
-            "type": "number",
-            "description": "Specifies vendor's total balance."
           }
         },
         "additionalProperties": false,

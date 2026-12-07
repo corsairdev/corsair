@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'node:http';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -106,6 +107,10 @@ export function baseUrlOf(ctx: BusinessCentralCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return BUSINESSCENTRAL_API_BASE;
 	const url = new URL(configured);
+	if (/[?#]/.test(configured))
+		throw new Error(
+			'BusinessCentral baseUrl cannot contain a query or fragment',
+		);
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -138,8 +143,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, honouring `Retry-After` (seconds), with a backoff of 1, 2 and 4 seconds when the header is missing.
  */
 export const BUSINESSCENTRAL_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -217,34 +221,50 @@ export async function makeBusinessCentralRequest(
 	}
 }
 
+function sameCollectionPath(actual: string, expected: string): boolean {
+	const actualSegments = actual.split('/');
+	const expectedSegments = expected.split('/');
+	return (
+		actualSegments.length === expectedSegments.length &&
+		actualSegments.every(
+			(segment, i) =>
+				decodeURIComponent(segment) ===
+				decodeURIComponent(expectedSegments[i] ?? ''),
+		)
+	);
+}
+
 function validateNextLink(
 	base: string,
 	route: string,
 	parameters: Record<string, string>,
 	link: string,
 ): string {
-	const target = URL.parse(link);
-	const expected = new URL(
-		base +
-			route.replace(/\{([^{}]+)\}/g, (_, key: string) =>
-				encodeBusinessCentralPathValue(parameters[key] ?? ''),
-			),
-	);
-	if (
-		!target ||
-		target.origin !== expected.origin ||
-		target.username ||
-		target.password ||
-		target.hash ||
-		target.pathname.replace(/%[0-9a-f]{2}/gi, (value) =>
-			value.toUpperCase(),
-		) !== expected.pathname ||
-		!target.search ||
-		/[{}]/.test(target.search)
-	) {
-		throw new Error('nextLink must point to this Microsoft collection');
+	try {
+		const path = route.replace(/\{([^{}]+)\}/g, (_, key: string) =>
+			encodeBusinessCentralPathValue(parameters[key] ?? ''),
+		);
+		const target = new URL(link, new URL(base + path));
+		if (
+			!target.username &&
+			!target.password &&
+			!target.hash &&
+			target.search &&
+			!/[{}]/.test(target.search) &&
+			[base, BUSINESSCENTRAL_API_BASE].some((originBase) => {
+				const expected = new URL(originBase + path);
+				return (
+					target.origin === expected.origin &&
+					sameCollectionPath(target.pathname, expected.pathname)
+				);
+			})
+		) {
+			return target.search;
+		}
+	} catch {
+		// Invalid URL or percent escaping.
 	}
-	return target.search;
+	throw new Error('nextLink must point to this Microsoft collection');
 }
 
 const REDACTED = '[REDACTED]';
@@ -268,7 +288,16 @@ export function withoutRequestData(
 	base: string = BUSINESSCENTRAL_API_BASE,
 	sensitive: readonly string[] = [],
 ): ApiError {
+	const bodySent = error.request.body;
+	const clientState =
+		bodySent &&
+		typeof bodySent === 'object' &&
+		'clientState' in bodySent &&
+		typeof bodySent.clientState === 'string'
+			? bodySent.clientState
+			: undefined;
 	const sent = [
+		...(clientState ? [{ text: clientState, wholeWord: false }] : []),
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
@@ -277,11 +306,8 @@ export function withoutRequestData(
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const route = error.request.url.split('?')[0] ?? '';
-	const message = businesscentralErrorMessage(
-		error.status,
-		error.statusText,
-		body,
-	);
+	const statusText = STATUS_CODES[error.status] ?? '';
+	const message = businesscentralErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -296,7 +322,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, route, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -431,6 +457,16 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
+	const continuationQuery = request.url.split('?', 2)[1];
+	if (continuationQuery) {
+		for (const part of continuationQuery.split('&')) {
+			const equals = part.indexOf('=');
+			if (equals !== -1) visit(part.slice(equals + 1), 0, true);
+		}
+		for (const value of new URLSearchParams(continuationQuery).values())
+			visit(value, 0, true);
+	}
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -456,7 +492,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 						),
 						REDACTED,
 					)
-				: text.split(item.text).join(REDACTED);
+				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
 		return text;
 	}
@@ -512,6 +548,12 @@ const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
 function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	if (typeof body === 'string') {
+		return body.replace(
+			/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi,
+			REDACTED,
+		);
+	}
 	if (typeof body !== 'object' || body === null) return body;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(body)) {

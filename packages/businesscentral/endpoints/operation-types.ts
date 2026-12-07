@@ -1344,11 +1344,12 @@ export type BusinessCentralOperationInputs = {
 	'subscriptions.delete': {
 		environment: string;
 		subscriptionId: string;
+		ifMatch: string;
 	};
 	'subscriptions.renew': {
 		environment: string;
 		subscriptionId: string;
-		clientState?: string;
+		ifMatch: string;
 	};
 	'vendors.create': {
 		environment: string;
@@ -1391,8 +1392,6 @@ export type BusinessCentralOperationInputs = {
 		taxLiable?: boolean;
 		/** Specifies which transactions with the customer can't be posted. It can be <Member Name=" ", "Payment" or "All". */
 		blocked?: string;
-		/** Specifies vendor's total balance. */
-		balance?: number;
 	};
 	'vendors.delete': {
 		environment: string;
@@ -1457,8 +1456,6 @@ export type BusinessCentralOperationInputs = {
 		taxLiable?: boolean;
 		/** Specifies which transactions with the customer can't be posted. It can be <Member Name=" ", "Payment" or "All". */
 		blocked?: string;
-		/** Specifies vendor's total balance. */
-		balance?: number;
 	};
 };
 
@@ -1541,6 +1538,7 @@ export type BusinessCentralOperationOutputs = {
 		notificationUrl?: string | null;
 		resource?: string | null;
 		expirationDateTime?: string | null;
+		'@odata.etag'?: string | null;
 	};
 	'subscriptions.delete': {
 		/** BusinessCentral accepted the call; it answered with no body. */
@@ -1551,6 +1549,7 @@ export type BusinessCentralOperationOutputs = {
 		notificationUrl?: string | null;
 		resource?: string | null;
 		expirationDateTime?: string | null;
+		'@odata.etag'?: string | null;
 	};
 	'vendors.create': BusinessCentralVendor;
 	'vendors.delete': {

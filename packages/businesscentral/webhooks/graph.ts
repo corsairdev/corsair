@@ -38,8 +38,17 @@ function validationToken(request: RawWebhookRequest): string | undefined {
 	return readQueryParam(request, 'validationToken');
 }
 
+function notificationBody(request: RawWebhookRequest) {
+	if (typeof request.body !== 'string') return readBodyRecord(request);
+	try {
+		return readBodyRecord({ ...request, body: JSON.parse(request.body) });
+	} catch {
+		return null;
+	}
+}
+
 function eventMatches(request: RawWebhookRequest): boolean {
-	const body = readBodyRecord(request);
+	const body = notificationBody(request);
 	return (
 		Array.isArray(body?.value) &&
 		body.value.some((item: unknown) => {
@@ -161,7 +170,7 @@ export const matchBusinessCentralWebhook = (request: RawWebhookRequest) =>
 	subscriptionValidation.match(request) || resourceChanged.match(request);
 
 export function matchBusinessCentralWebhookTenant(request: RawWebhookRequest) {
-	const parsed = delivery.safeParse(readBodyRecord(request));
+	const parsed = delivery.safeParse(notificationBody(request));
 	const subscriptionId = parsed.success
 		? deliverySubscription(parsed.data.value)
 		: undefined;

@@ -66,3 +66,12 @@ describe('Business Central webhook delivery', () => {
 		});
 	});
 });
+
+it('routes a serialized notification envelope by subscription ID', () => {
+	const body = JSON.stringify({ value: [event] });
+	expect(matchBusinessCentralWebhook({ headers: {}, body })).toBe(true);
+	expect(matchBusinessCentralWebhookTenant({ headers: {}, body })).toEqual({
+		linkType: 'subscription_id',
+		externalId: 'webhookItemsId',
+	});
+});

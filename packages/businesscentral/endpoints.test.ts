@@ -285,7 +285,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = businesscentralOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.response === 'json',
 		);
 		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -574,6 +574,25 @@ describe('Microsoft Learn Business Central requests', () => {
 			method: 'GET',
 			url: 'https://api.businesscentral.dynamics.com/v2.0/Sandbox/api/v2.0/companies',
 			headers: { authorization: 'Bearer microsoft-test-token' },
+		});
+	});
+});
+
+describe('Business Central subscriptions', () => {
+	it('deletes a subscription using the quoted key and ETag', async () => {
+		reply(204, undefined);
+		await expect(
+			endpointFor('subscriptions.delete')(ctx(), {
+				environment: 'Production',
+				subscriptionId: 'c670ea73cacb459bb51dc1740da2f1db',
+				ifMatch: 'W/"abc123"',
+			}),
+		).resolves.toEqual({ success: true });
+		expect(calls[0]).toMatchObject({
+			method: 'DELETE',
+			url: "https://api.businesscentral.dynamics.com/v2.0/Production/api/v2.0/subscriptions('c670ea73cacb459bb51dc1740da2f1db')",
+			headers: { 'if-match': 'W/"abc123"' },
+			body: undefined,
 		});
 	});
 });
