@@ -77,6 +77,22 @@ export type AnalysisStartResponse = z.infer<typeof AnalysisStartResponseSchema>;
 
 // ── analysis.get ──────────────────────────────────────────────────────────
 
+/**
+ * A number NEURONwriter may send as a string. Live top10 analyses return a
+ * competitor's rank as `"1"`, and the docs print a blank score for an unscored
+ * competitor. A numeric string becomes a number and a blank one null; any other
+ * string is kept as sent, so a value formatted some other way cannot fail a
+ * call that has already happened.
+ */
+const NumberLikeSchema = z
+	.union([z.number(), z.string()])
+	.transform((value) => {
+		if (typeof value === 'number') return value;
+		const text = value.trim();
+		if (text === '') return null;
+		return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : value;
+	});
+
 export const NEURONWRITER_QUERY_STATUSES = [
 	'not found',
 	'waiting',
@@ -89,7 +105,10 @@ const AnalysisGetInputSchema = z.object({ query: QueryIdSchema });
 export type AnalysisGetInput = z.input<typeof AnalysisGetInputSchema>;
 
 const MetricSchema = z
-	.object({ median: z.number().nullish(), target: z.number().nullish() })
+	.object({
+		median: NumberLikeSchema.nullish(),
+		target: NumberLikeSchema.nullish(),
+	})
 	.loose();
 
 const MetricsSchema = z
@@ -103,17 +122,17 @@ const MetricsSchema = z
 const TermSchema = z
 	.object({
 		t: z.string().nullish(),
-		usage_pc: z.number().nullish(),
-		sugg_usage: z.array(z.number()).nullish(),
+		usage_pc: NumberLikeSchema.nullish(),
+		sugg_usage: z.array(NumberLikeSchema).nullish(),
 	})
 	.loose();
 
 const EntitySchema = z
 	.object({
 		t: z.string().nullish(),
-		importance: z.number().nullish(),
-		relevance: z.number().nullish(),
-		confidence: z.number().nullish(),
+		importance: NumberLikeSchema.nullish(),
+		relevance: NumberLikeSchema.nullish(),
+		confidence: NumberLikeSchema.nullish(),
 		/** Provider pairs, e.g. `['wikipedia', '']`. */
 		links: z.array(z.array(z.string())).nullish(),
 	})
@@ -154,13 +173,11 @@ const IdeasSchema = z
 
 const CompetitorSchema = z
 	.object({
-		rank: z.number().nullish(),
+		rank: NumberLikeSchema.nullish(),
 		url: z.string().nullish(),
 		title: z.string().nullish(),
 		desc: z.string().nullish(),
-		// The docs print a blank score for an unscored competitor, so an empty
-		// string is accepted alongside a number.
-		content_score: z.union([z.number(), z.string()]).nullish(),
+		content_score: NumberLikeSchema.nullish(),
 	})
 	.loose();
 
@@ -316,10 +333,9 @@ export type ContentImportInput = z.input<typeof ContentPayloadSchema>;
 const ContentResultSchema = z
 	.object({
 		status: z.string().nullish(),
-		content_score: z
-			.number()
-			.nullish()
-			.describe('The content score of the imported or evaluated text.'),
+		content_score: NumberLikeSchema.nullish().describe(
+			'The content score of the imported or evaluated text.',
+		),
 		error: z
 			.string()
 			.nullish()

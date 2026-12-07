@@ -1,0 +1,144 @@
+---
+title: "MailBluster plugin"
+sidebarTitle: "Overview"
+description: "MailBluster leads (subscribers) with tags and custom fields, custom field definitions, and the e-commerce products and orders that feed campaign revenue reports."
+---
+
+Use **MailBluster** through Corsair: one client, typed API calls, local DB sync.
+
+Create a key in MailBluster under Brand settings → API keys. It goes in the Authorization header as is, with no Bearer prefix. Each key belongs to one brand. MailBluster allows 10 requests per second and 100 per minute; core retries a 429 after Retry-After. Custom fields are a paid feature: on the free Starter plan fields.create, fields.update and fields.delete answer 403 FeatureLocked (fields.list still works). Leads are addressed by the MD5 hash of their email: leads.get, leads.update and leads.delete take either `email` (the plugin trims and lower-cases it, then takes its MD5 hash) or `leadHash`, which must be the MD5 of the trimmed, lower-case address; leads.create takes the email itself. Product and order ids are ones you choose. Errors keep MailBluster's reason ("Lead not found", "The API key is invalid") but not the request, the response body or the lead's URL. The local database keeps lead ids, subscription state and tags, field definitions, products, and order totals; emails, names, IP addresses and field values are not stored.
+
+**What you get:**
+
+- 18 typed API operations
+- 4 synced entities (`fields`, `leads`, `orders`, `products`) for fast `.search()` / `.list()`
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mailbluster better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mailbluster better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mailbluster better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mailbluster better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mailbluster } from '@corsair-dev/mailbluster';
+
+export const corsair = createCorsair({
+	plugins: [
+		mailbluster(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the MailBluster API key before the first call: `pnpm corsair setup --plugin=mailbluster --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+mailbluster()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mailbluster',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up a lead by email**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailbluster.api.leads.get({ email: 'richard@example.com' });
+```
+
+
+**Add an unsubscribed lead with a tag**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailbluster.api.leads.create({
+	email: 'richard@example.com',
+	subscribed: false,
+	firstName: 'Richard',
+	tags: ['Startup'],
+});
+```
+
+
+See the full list on the [API](/plugins/mailbluster/api) page.
+
+## Query synced data
+
+Synced entities support `tenant.mailbluster.db.<entity>.search()` and `.list()`: `fields`, `leads`, `orders`, `products`.
+
+See [Database](/plugins/mailbluster/database) for filters and operators.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mailbluster/api">
+    Every `mailbluster.api.*` operation with input and output types.
+  </Card>
+  <Card title="Database" href="/plugins/mailbluster/database">
+    Synced entities, search filters, and operators.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

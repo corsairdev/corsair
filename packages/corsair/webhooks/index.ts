@@ -32,6 +32,15 @@ export type WebhookFilterResult = {
 	response?: WebhookResponse<unknown>;
 	/** HTTP response headers to set on the outgoing HTTP response (e.g. for Asana X-Hook-Secret handshake) */
 	responseHeaders?: Record<string, string>;
+	/**
+	 * What the handler asked to send back to the provider, unchanged (a
+	 * challenge or verification handshake). `response` carries the same fields
+	 * spread in; this keeps them apart so a caller can tell a bare
+	 * `{ validationToken }`, which the provider wants as a plain-text body
+	 * (Microsoft Graph, Instagram, PassSlot), from a JSON answer like Slack's
+	 * `{ challenge }`.
+	 */
+	returnToSender?: Record<string, string>;
 };
 
 /**
@@ -238,8 +247,9 @@ export async function processWebhook(
 	},
 ): Promise<WebhookFilterResult> {
 	const normalizedHeaders = normalizeHeaders(headers);
-	let parsedBody =
-		typeof body === 'string' ? (JSON.parse(body) satisfies WebhookBody) : body;
+	// Google channel pushes carry their data in x-goog-* headers and arrive with an empty body.
+	let parsedBody: WebhookBody =
+		typeof body !== 'string' ? body : body.trim() ? JSON.parse(body) : {};
 
 	const isEmptyBody =
 		!parsedBody ||
@@ -401,6 +411,9 @@ export async function processWebhook(
 				response: returnToSenderObjectExists
 					? { ...response?.returnToSender, success: true }
 					: { success: true },
+				...(returnToSenderObjectExists && {
+					returnToSender: response.returnToSender,
+				}),
 				...(response.responseHeaders && {
 					responseHeaders: response.responseHeaders,
 				}),

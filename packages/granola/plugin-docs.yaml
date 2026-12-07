@@ -1,0 +1,66 @@
+displayName: Granola
+description: Granola meeting notes - list, read and search notes with their AI summaries, attendees and calendar events, read and search transcripts, folders and spaces, webhook endpoints and signed note events, legal holds, audit events and workspace analytics.
+domain: granola.ai
+recommendedAuth: api_key
+overviewNote: |
+  Create an API key in the Granola desktop app under Settings > Connectors > API keys (Business and Enterprise plans) and choose its note access scopes: Personal notes, Public notes or both. Workspace admins can also make workspace keys limited to chosen spaces. The plugin sends the key as a Bearer token to https://public-api.granola.ai/v1.
+  Lists page with `cursor` while `hasMore` is true. Only notes with a generated summary are listed or returned. Get a long transcript with transcripts.get, which also pages.
+  Deleting notes and transcripts needs a key with the delete permission. Analytics and audit events need analytics or audit keys.
+  Webhooks follow Standard Webhooks: store the endpoint's `whsec_...` signing secret (returned once by webhookEndpoints.create) as the webhook signature. Each event carries only the note id; fetch the note with notes.get.
+  The local notes table keeps note metadata (title, dates, link), never summaries, transcripts or attendee details.
+examples:
+  read:
+    path: notes.search
+    title: Find meetings about pricing with a company
+    args: {"keywords": ["pricing"], "participant": "acme.com"}
+  write:
+    path: webhookEndpoints.create
+    title: Get a webhook when a note is ready
+    args: {"url": "https://example.com/granola-webhooks", "scopes": ["personal"], "events": ["note.generated"]}
+apiNotes:
+  workspace.analytics: |
+    GET /v1/analytics
+  notes.list: |
+    GET /v1/notes
+  notes.get: |
+    GET /v1/notes/{note_id}
+  notes.delete: |
+    DELETE /v1/notes/{note_id}
+  transcripts.get: |
+    GET /v1/notes/{note_id}/transcript
+  transcripts.delete: |
+    DELETE /v1/notes/{note_id}/transcript
+  folders.list: |
+    GET /v1/folders
+  spaces.list: |
+    GET /v1/spaces
+  workspace.auditEvents: |
+    GET /v1/audit
+  webhookEndpoints.create: |
+    POST /v1/webhook-endpoints
+  webhookEndpoints.list: |
+    GET /v1/webhook-endpoints
+  webhookEndpoints.update: |
+    PATCH /v1/webhook-endpoints/{webhook_endpoint_id}
+  webhookEndpoints.delete: |
+    DELETE /v1/webhook-endpoints/{webhook_endpoint_id}
+  legalHolds.create: |
+    POST /v1/legal-holds
+  legalHolds.list: |
+    GET /v1/legal-holds
+  legalHolds.get: |
+    GET /v1/legal-holds/{hold_id}
+  legalHolds.update: |
+    PATCH /v1/legal-holds/{hold_id}
+  legalHolds.release: |
+    DELETE /v1/legal-holds/{hold_id}
+  legalHolds.addCustodians: |
+    POST /v1/legal-holds/{hold_id}/custodians
+  legalHolds.listCustodians: |
+    GET /v1/legal-holds/{hold_id}/custodians
+  legalHolds.removeCustodian: |
+    DELETE /v1/legal-holds/{hold_id}/custodians/{custodian_id}
+  notes.search: |
+    POST /v1/notes/search
+  transcripts.search: |
+    POST /v1/notes/transcripts/search
