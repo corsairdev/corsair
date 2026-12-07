@@ -6,7 +6,7 @@ domain: mux.com
 description: "Manage Mux video assets, live streams, uploads, analytics, AI jobs, and webhooks across 142 operations."
 recommendedAuth: api_key
 overviewNote: |
-  Create a scoped Access Token in the Mux Dashboard. Use its ID and secret together in tokenId:tokenSecret format. Set the webhook secret to the value for your callback in Mux. Use a tenant-specific callback URL or route the signed event by its Mux environment ID.
+  Create a scoped Access Token in the Mux Dashboard. Use its ID and secret together in tokenId:tokenSecret format. For multi-tenant delivery, store the signing secret from each Mux callback with `keys.set_webhook_signature(secret)` on that tenant's Mux account. Use a callback URL with its tenant ID, or call `keys.set_environment_id(environmentId)` on the same account to route a shared callback by the signed Mux environment ID. In a single-tenant instance, you can supply `mux({ webhookSecret })`.
 examples:
   read:
     path: assets.list
@@ -36,13 +36,13 @@ apiExamples:
   askQuestions.getJob:
     args: {"JOB_ID": "example"}
   assets.create:
-    args: {"inputs": [{}]}
+    args: {"inputs": [{"url": "https://muxed.s3.amazonaws.com/leds.mp4"}]}
   assets.createPlaybackId:
     args: {"ASSET_ID": "asset_id"}
   assets.createStaticRendition:
     args: {"ASSET_ID": "asset_id", "resolution": "highest"}
   assets.createTrack:
-    args: {"ASSET_ID": "asset_id", "url": "https://example.com/article", "type": "text", "language_code": "example"}
+    args: {"ASSET_ID": "asset_id", "url": "https://example.com/subtitles.vtt", "type": "text", "text_type": "subtitles", "language_code": "en"}
   assets.delete:
     args: {"ASSET_ID": "asset_id"}
   assets.deleteManyShots:
@@ -168,7 +168,7 @@ apiExamples:
   liveStreams.createPlaybackId:
     args: {"LIVE_STREAM_ID": "live_stream_id"}
   liveStreams.createSimulcastTarget:
-    args: {"LIVE_STREAM_ID": "live_stream_id", "url": "https://example.com/article"}
+    args: {"LIVE_STREAM_ID": "live_stream_id", "url": "rtmp://live.example.com/app"}
   liveStreams.delete:
     args: {"LIVE_STREAM_ID": "live_stream_id"}
   liveStreams.deleteManyNewAssetSettingsStaticRenditions:

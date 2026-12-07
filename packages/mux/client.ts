@@ -106,7 +106,12 @@ export function baseUrlOf(ctx: MuxCallContext): string {
 			'Mux baseUrl must be an https URL (plain http only for localhost)',
 		);
 	}
-	return configured.replace(/\/+$/, '');
+	if (url.username || url.password || url.search || url.hash) {
+		throw new Error(
+			'Mux baseUrl must omit credentials, query parameters and fragments',
+		);
+	}
+	return url.href.replace(/\/+$/, '');
 }
 
 function configFor(
@@ -131,8 +136,8 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times using `Retry-After` in seconds or a
+ * backoff of 1, 2 and 4 seconds when the header is missing.
  */
 export const MUX_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -226,7 +231,12 @@ export function withoutRequestData(
 	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+		...(key
+			? [key, Buffer.from(key, 'utf8').toString('base64')].map((text) => ({
+					text,
+					wholeWord: false,
+				}))
+			: []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
@@ -266,7 +276,12 @@ function textOf(value: unknown): string | undefined {
 	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
 		// `unknown` because the nested error object's fields are narrowed one by one.
 		const inner = value as Record<string, unknown>;
-		return textOf(inner.message) ?? textOf(inner.msg) ?? textOf(inner.detail);
+		return (
+			textOf(inner.message) ??
+			textOf(inner.messages) ??
+			textOf(inner.msg) ??
+			textOf(inner.detail)
+		);
 	}
 	if (Array.isArray(value)) {
 		const parts = value

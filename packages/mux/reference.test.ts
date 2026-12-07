@@ -153,3 +153,40 @@ it.each(Object.keys(muxEventTypes) as (keyof typeof muxEventTypes)[])(
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
 	},
 );
+
+it('keeps upstream error reasons while redacting encoded Basic credentials', async () => {
+	global.fetch = jest.fn(async () =>
+		Response.json(
+			{
+				error: {
+					type: 'validation_error',
+					messages: [
+						'parameters.asset_id: Required',
+						'Basic Zml4dHVyZS1pZDpmaXh0dXJlLXNlY3JldA==',
+					],
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	const failure: unknown = await api()
+		.assets.get({ ASSET_ID: 'fixture-asset-123' })
+		.catch((cause: unknown) => cause);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(failure).toMatchObject({
+		status: 400,
+		message: expect.stringContaining('parameters.asset_id: Required'),
+	});
+	expect(JSON.stringify(failure)).not.toContain(
+		'Zml4dHVyZS1pZDpmaXh0dXJlLXNlY3JldA==',
+	);
+});
+
+it('does not acknowledge a JSON error received on an empty deletion route', async () => {
+	global.fetch = jest.fn(async () =>
+		Response.json({ error: 'upstream unavailable' }),
+	);
+	await expect(api().assets.delete({ ASSET_ID: 'asset_id' })).rejects.toThrow(
+		'unexpected body',
+	);
+});

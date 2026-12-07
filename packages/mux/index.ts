@@ -45,7 +45,7 @@ export type MuxPluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const muxAuthConfig = {
-	api_key: {},
+	api_key: { account: ['environment_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type MuxContext = CorsairPluginContext<
@@ -132,8 +132,9 @@ export function mux<const T extends MuxPluginOptions>(
 		keyBuilder: async (ctx: MuxKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const secret =
-					options.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature()));
+					ctx.tenantId === 'default' && options.webhookSecret
+						? options.webhookSecret
+						: await tryGetStoredKey(() => ctx.keys.get_webhook_signature());
 				if (!secret) throw new AuthMissingError('mux', 'webhook_signature');
 				return secret;
 			}

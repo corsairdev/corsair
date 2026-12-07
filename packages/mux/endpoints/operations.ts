@@ -436,7 +436,9 @@ export function createMuxOperation<Id extends MuxOperationId>(
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than Mux (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeMuxRequest(ctx, request));
+			if (decodeMaybeEmpty(id, await makeMuxRequest(ctx, request)) !== EMPTY) {
+				throw new Error(`Mux ${id} answered with an unexpected body`);
+			}
 			response = { success: true };
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;

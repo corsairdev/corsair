@@ -609,7 +609,8 @@ export const muxEndpointMeta = {
 		description: 'Lists the values for a specific dimension.',
 	},
 	'directUploads.cancel': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Cancel a direct upload.',
 	},
 	'directUploads.create': {

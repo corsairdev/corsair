@@ -52,7 +52,7 @@ pnpm add @corsair-dev/mux
 | `directives.list` | `mux.api.directives.list` | `read` | Returns active v0 and v1 directive summaries, newest first. |
 | `directives.listRuns` | `mux.api.directives.listRuns` | `read` | Returns a paginated list of runs for a directive, newest first. |
 | `directives.run` | `mux.api.directives.run` | `destructive` | Trigger a directive run. |
-| `directUploads.cancel` | `mux.api.directUploads.cancel` | `write` | Cancel a direct upload. |
+| `directUploads.cancel` | `mux.api.directUploads.cancel` | `destructive` | Cancel a direct upload. |
 | `directUploads.create` | `mux.api.directUploads.create` | `destructive` | Create a new direct upload URL. |
 | `directUploads.get` | `mux.api.directUploads.get` | `read` | Retrieve a single direct upload's info. |
 | `directUploads.list` | `mux.api.directUploads.list` | `read` | Lists direct uploads in the current environment. |

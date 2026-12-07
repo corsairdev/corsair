@@ -78,10 +78,10 @@ function schemaFor(type: string) {
 function handlerFor(type: string): Handler {
 	const schema = schemaFor(type);
 	return {
-		match: (request) =>
-			matchesMuxWebhook(request) && readBodyRecord(request)?.type === type,
+		match: (request) => readBodyRecord(request)?.type === type,
 		handler: async (ctx, request) => {
 			if (
+				request.hubVerified !== true &&
 				!verifyMuxSignature(
 					ctx.key,
 					signature(request.headers),

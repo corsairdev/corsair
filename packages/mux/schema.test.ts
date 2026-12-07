@@ -143,7 +143,12 @@ describe('schemas', () => {
 			const parsed = getMuxOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
-			if (!parsed.success) failed.push(operation.id);
+			if (
+				!parsed.success ||
+				(parsed.data as Record<string, unknown>).__added_later__ === undefined
+			) {
+				failed.push(operation.id);
+			}
 		}
 		expect(failed).toEqual([]);
 	});
@@ -182,4 +187,32 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('validates only the matching known directive variant and preserves future variants', () => {
+	const directives = getMuxOutputSchema('directives.get');
+	expect(
+		directives.safeParse({
+			data: {
+				bindings: [
+					{ workflow: 'ask-questions', parameters: { questions: 42 } },
+				],
+			},
+		}).success,
+	).toBe(false);
+	expect(
+		directives.safeParse({
+			data: {
+				bindings: [
+					{ workflow: 'future-workflow', parameters: { new_field: true } },
+				],
+			},
+		}).success,
+	).toBe(true);
+	const runs = getMuxOutputSchema('directives.getRun');
+	expect(
+		runs.safeParse({
+			data: { node_states: [{ status: 'failed', reason: 42 }] },
+		}).success,
+	).toBe(false);
 });

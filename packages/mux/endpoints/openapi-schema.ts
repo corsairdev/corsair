@@ -175,6 +175,55 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	return { type: 'object', properties, required };
 }
 
+/** Keep a known workflow or status tied to its declared response variant. */
+function discriminatedResponse(
+	members: unknown[],
+	schemas: z.ZodType[],
+): z.ZodType | undefined {
+	for (const field of ['workflow', 'status']) {
+		const values = members.map((member) => {
+			const definition = resolve(member);
+			if (!isRecord(definition) || !isRecord(definition.properties))
+				return undefined;
+			const discriminator = resolve(definition.properties[field]);
+			if (!isRecord(discriminator)) return undefined;
+			const { const: literal, enum: alternatives } = discriminator;
+			return typeof literal === 'string'
+				? literal
+				: Array.isArray(alternatives) &&
+						alternatives.length === 1 &&
+						typeof alternatives[0] === 'string'
+					? alternatives[0]
+					: undefined;
+		});
+		if (
+			values.length < 2 ||
+			values.includes(undefined) ||
+			new Set(values).size !== values.length
+		)
+			continue;
+		const branches = new Map(
+			values.map((value, index) => [value, schemas[index]]),
+		);
+		return z
+			.looseObject({ [field]: z.string().nullish() })
+			.superRefine((body, ctx) => {
+				const discriminator = body[field];
+				if (typeof discriminator !== 'string') return;
+				const result = branches.get(discriminator)?.safeParse(body);
+				if (result && !result.success) {
+					for (const issue of result.error.issues)
+						ctx.addIssue({
+							code: 'custom',
+							path: issue.path,
+							message: issue.message,
+						});
+				}
+			});
+	}
+	return undefined;
+}
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -241,9 +290,11 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+		const schemas = members.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
 		);
+		const schema =
+			(!strict && discriminatedResponse(members, schemas)) || unionOf(schemas);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}
