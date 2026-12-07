@@ -138,8 +138,9 @@ export function wistia<const T extends WistiaPluginOptions>(
 		keyBuilder: async (ctx: WistiaKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				const secret =
-					options.webhookSecret ??
-					(await tryGetStoredKey(() => ctx.keys.get_webhook_signature()));
+					ctx.tenantId === 'default' && options.webhookSecret
+						? options.webhookSecret
+						: await tryGetStoredKey(() => ctx.keys.get_webhook_signature());
 				if (!secret) throw new AuthMissingError('wistia', 'webhook_signature');
 				return secret;
 			}

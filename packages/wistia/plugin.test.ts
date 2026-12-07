@@ -119,3 +119,23 @@ describe('error handlers', () => {
 		}
 	});
 });
+
+it('uses a stored secret for each tenant even when the default account has a factory secret', async () => {
+	const resolve = keyBuilderOf(wistia({ webhookSecret: 'default-secret' }));
+	const keys = { get_webhook_signature: async () => 'tenant-secret' };
+	await expect(resolve({ tenantId: 'default', keys }, 'webhook')).resolves.toBe(
+		'default-secret',
+	);
+	await expect(
+		resolve({ tenantId: 'tenant-a', keys }, 'webhook'),
+	).resolves.toBe('tenant-secret');
+	await expect(
+		resolve(
+			{
+				tenantId: 'tenant-b',
+				keys: { get_webhook_signature: async () => undefined },
+			},
+			'webhook',
+		),
+	).rejects.toBeInstanceOf(AuthMissingError);
+});
