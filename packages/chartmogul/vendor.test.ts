@@ -1,0 +1,110 @@
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { makeChartMogulRequest } from './client';
+import { chartmogul } from './index';
+
+const key = 'mock-chartmogul-key';
+const { api } = createCorsair({ plugins: [chartmogul({ key })] }).chartmogul;
+const customer = 'cus_ee325d54-7ab4-421b-cdb2-eb6b9e546034';
+const source = 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430';
+
+beforeEach(() => {
+	jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+});
+afterEach(() => jest.restoreAllMocks());
+
+it('passes the customer cursor returned by ChartMogul', async () => {
+	const first = {
+		entries: [{ uuid: customer, external_id: 'cus_0001' }],
+		has_more: true,
+		cursor: 'aabbccdd',
+	};
+	const second = { entries: [], has_more: false, cursor: null };
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(first))
+		.mockResolvedValueOnce(Response.json(second));
+	const page = await api.customers.list({ per_page: 50 });
+	expect(page).toEqual(first);
+	const cursor = (page as typeof first).cursor;
+	await expect(api.customers.list({ per_page: 50, cursor })).resolves.toEqual(
+		second,
+	);
+	expect(
+		fetch.mock.calls.map(([url, init]) => [url, init?.method, init?.body]),
+	).toEqual([
+		['https://api.chartmogul.com/v1/customers?per_page=50', 'GET', undefined],
+		[
+			'https://api.chartmogul.com/v1/customers?cursor=aabbccdd&per_page=50',
+			'GET',
+			undefined,
+		],
+	]);
+});
+
+it('creates a customer using the documented source and external ID', async () => {
+	const result = {
+		uuid: customer,
+		data_source_uuid: source,
+		external_id: 'cus_0001',
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json(result));
+	await expect(
+		api.customers.create({ data_source_uuid: source, external_id: 'cus_0001' }),
+	).resolves.toEqual(result);
+	const [url, init] = fetch.mock.calls[0] ?? [];
+	expect(url).toBe('https://api.chartmogul.com/v1/customers');
+	expect(init?.method).toBe('POST');
+	expect(JSON.parse(String(init?.body))).toEqual({
+		data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430',
+		external_id: 'cus_0001',
+	});
+});
+
+it('deletes the customer with the documented exclude parameter', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(new Response(null, { status: 204 }));
+	await expect(
+		api.customers.delete({ customer_uuid: customer, exclude: true }),
+	).resolves.toEqual({ success: true });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.chartmogul.com/v1/customers/cus_ee325d54-7ab4-421b-cdb2-eb6b9e546034?exclude=true',
+		expect.objectContaining({ method: 'DELETE', body: undefined }),
+	);
+});
+
+it('reports the documented rate-limit message', async () => {
+	const message = 'Your request rate has exceeded our rate limit.';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ error: message }, { status: 429 }));
+	const error = await makeChartMogulRequest(
+		{ key, options: {} },
+		{ method: 'GET', path: '/v1/ping', singleAttempt: true },
+	).catch((failure: unknown) => failure);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error).toMatchObject({
+		status: 429,
+		message: `ChartMogul 429: ${message}`,
+	});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.chartmogul.com/v1/ping',
+		expect.objectContaining({ method: 'GET', body: undefined }),
+	);
+});
+
+it('sends Basic authentication with an empty password', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json({ data: 'pong!' }));
+	await expect(api.account.ping({})).resolves.toEqual({ data: 'pong!' });
+	const [url, init] = fetch.mock.calls[0] ?? [];
+	expect(url).toBe('https://api.chartmogul.com/v1/ping');
+	expect(init?.method).toBe('GET');
+	expect(new Headers(init?.headers).get('authorization')).toBe(
+		`Basic ${Buffer.from('mock-chartmogul-key:').toString('base64')}`,
+	);
+});
