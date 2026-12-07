@@ -17,5 +17,6 @@ liveTest('runs a read against Google Tag Manager', async () => {
 		...variables,
 	} as GoogleTagManagerEndpointInputs[typeof operation];
 	const result = await execute(operation, { key: token }, input);
-	expect(result).toBeDefined();
+	expect(result).not.toBeNull();
+	expect(typeof result).toBe('object');
 });

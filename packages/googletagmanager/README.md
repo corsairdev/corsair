@@ -44,7 +44,7 @@ pnpm add @corsair-dev/googletagmanager
 | `folders.entities` | `googletagmanager.api.folders.entities` | `read` | List all entities in a GTM Folder. |
 | `folders.get` | `googletagmanager.api.folders.get` | `read` | Gets a GTM Folder. |
 | `folders.list` | `googletagmanager.api.folders.list` | `read` | Lists all GTM Folders of a Container. |
-| `folders.moveEntitiesToFolder` | `googletagmanager.api.folders.moveEntitiesToFolder` | `write` | Moves entities to a GTM Folder. If {folder_id} in the request path equals 0, this will instead move entities out of the folder they currently belong to. |
+| `folders.moveEntities` | `googletagmanager.api.folders.moveEntities` | `write` | Moves entities to a GTM Folder. If {folder_id} in the request path equals 0, this will instead move entities out of the folder they currently belong to. |
 | `folders.revert` | `googletagmanager.api.folders.revert` | `write` | Reverts changes to a GTM Folder in a GTM Workspace. |
 | `folders.update` | `googletagmanager.api.folders.update` | `write` | Updates a GTM Folder. |
 | `gtagConfig.create` | `googletagmanager.api.gtagConfig.create` | `write` | Creates a Google tag config. |
@@ -77,11 +77,11 @@ pnpm add @corsair-dev/googletagmanager
 | `triggers.list` | `googletagmanager.api.triggers.list` | `read` | Lists all GTM Triggers of a Container. |
 | `triggers.revert` | `googletagmanager.api.triggers.revert` | `write` | Reverts changes to a GTM Trigger in a GTM Workspace. |
 | `triggers.update` | `googletagmanager.api.triggers.update` | `write` | Updates a GTM Trigger. |
-| `userPermissions.create` | `googletagmanager.api.userPermissions.create` | `write` | Creates a user's Account & Container access. |
+| `userPermissions.create` | `googletagmanager.api.userPermissions.create` | `destructive` | Creates a user's Account & Container access. |
 | `userPermissions.delete` | `googletagmanager.api.userPermissions.delete` | `destructive` | Removes a user from the account, revoking access to it and all of its containers. |
 | `userPermissions.get` | `googletagmanager.api.userPermissions.get` | `read` | Gets a user's Account & Container access. |
 | `userPermissions.list` | `googletagmanager.api.userPermissions.list` | `read` | List all users that have access to the account along with Account and Container user access granted to each of them. |
-| `userPermissions.update` | `googletagmanager.api.userPermissions.update` | `write` | Updates a user's Account & Container access. |
+| `userPermissions.update` | `googletagmanager.api.userPermissions.update` | `destructive` | Updates a user's Account & Container access. |
 | `variables.create` | `googletagmanager.api.variables.create` | `write` | Creates a GTM Variable. |
 | `variables.delete` | `googletagmanager.api.variables.delete` | `destructive` | Deletes a GTM Variable. |
 | `variables.get` | `googletagmanager.api.variables.get` | `read` | Gets a GTM Variable. |
@@ -102,10 +102,10 @@ pnpm add @corsair-dev/googletagmanager
 | `workspaces.createVersion` | `googletagmanager.api.workspaces.createVersion` | `destructive` | Creates a Container Version from the entities present in the workspace, deletes the workspace, and sets the base container version to the newly created version. |
 | `workspaces.delete` | `googletagmanager.api.workspaces.delete` | `destructive` | Deletes a Workspace. |
 | `workspaces.get` | `googletagmanager.api.workspaces.get` | `read` | Gets a Workspace. |
-| `workspaces.getStatus` | `googletagmanager.api.workspaces.getStatus` | `read` | Finds conflicting and modified entities in the workspace. |
 | `workspaces.list` | `googletagmanager.api.workspaces.list` | `read` | Lists all Workspaces that belong to a GTM Container. |
-| `workspaces.quickPreview` | `googletagmanager.api.workspaces.quickPreview` | `write` | Quick previews a workspace by creating a fake container version from all entities in the provided workspace. |
-| `workspaces.resolveConflict` | `googletagmanager.api.workspaces.resolveConflict` | `write` | Resolves a merge conflict for a workspace entity by updating it to the resolved entity passed in the request. |
+| `workspaces.quickPreview` | `googletagmanager.api.workspaces.quickPreview` | `read` | Quick previews a workspace by creating a fake container version from all entities in the provided workspace. |
+| `workspaces.resolveConflict` | `googletagmanager.api.workspaces.resolveConflict` | `destructive` | Resolves a merge conflict for a workspace entity by updating it to the resolved entity passed in the request. |
+| `workspaces.status` | `googletagmanager.api.workspaces.status` | `read` | Finds conflicting and modified entities in the workspace. |
 | `workspaces.sync` | `googletagmanager.api.workspaces.sync` | `write` | Syncs a workspace to the latest container version by updating all unmodified workspace entities and displaying conflicts for modified entities. |
 | `workspaces.update` | `googletagmanager.api.workspaces.update` | `write` | Updates a Workspace. |
 | `zones.create` | `googletagmanager.api.zones.create` | `write` | Creates a GTM Zone. |

@@ -1,4 +1,5 @@
 import { execute } from './endpoints/execute';
+import { errorHandlers } from './error-handlers';
 import { googletagmanager } from './index';
 import { expectRequest, googleFailure, mockHttp } from './test-http';
 
@@ -117,4 +118,31 @@ it('requests offline access and retries a 401 with the refreshed token', async (
 		tokenUrl: 'https://oauth2.googleapis.com/token',
 		authParams: { access_type: 'offline' },
 	});
+});
+
+it('rejects combined lookup selectors and routes a 403 quota error', async () => {
+	const response = googleFailure(
+		403,
+		'PERMISSION_DENIED',
+		'userRateLimitExceeded',
+	);
+	const http = mockHttp().mockResolvedValueOnce(response);
+	await expect(
+		execute('containers.lookup', ctx, {
+			tagId: 'GTM-123',
+			destinationId: 'AW-123',
+		}),
+	).rejects.toThrow('Invalid input');
+	await execute('containers.lookup', ctx, { tagId: 'GTM-123' }).catch(
+		(error: unknown) => {
+			expect(errorHandlers.RATE_LIMIT_ERROR.match(error as Error)).toBe(true);
+			expect(errorHandlers.AUTH_ERROR.match(error as Error)).toBe(false);
+		},
+	);
+	expectRequest(
+		http,
+		0,
+		'GET',
+		'https://tagmanager.googleapis.com/tagmanager/v2/accounts/containers:lookup?tagId=GTM-123',
+	);
 });
