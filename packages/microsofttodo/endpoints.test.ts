@@ -11,7 +11,11 @@ import {
 	microsofttodoDefinitions,
 	microsofttodoOperations,
 } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
+import {
+	customerMapKeys,
+	getMicrosoftTodoInputSchema,
+	getMicrosoftTodoOutputSchema,
+} from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { MicrosoftTodoContext } from './index';
 
@@ -649,4 +653,68 @@ describe('To Do delta and upload session contracts', () => {
 			message: expect.stringContaining('Invalid cursor [REDACTED].'),
 		});
 	});
+});
+
+describe('attachment contracts', () => {
+	it('validates the upload session object and its null alternative', () => {
+		const schema = getMicrosoftTodoOutputSchema(
+			'attachments.createUploadSession',
+		);
+		expect(schema.safeParse({ uploadUrl: 42 }).success).toBe(false);
+		expect(schema.parse({ uploadUrl: 'https://example.test/upload' })).toEqual({
+			uploadUrl: 'https://example.test/upload',
+		});
+		expect(schema.parse(null)).toBeNull();
+		expect(
+			getMicrosoftTodoInputSchema('tasks.create').safeParse({
+				todoTaskListId: 'list-id',
+				title: 'Example',
+				body: { content: 42 },
+			}).success,
+		).toBe(false);
+	});
+
+	it.each([
+		['text/html', true],
+		['application/octet-stream', true],
+		['text/html', false],
+	])(
+		'checks HTML-shaped %s bytes against attachment metadata (match=%s)',
+		async (type, matches) => {
+			const html = '<html>file content</html>';
+			const bytes = Buffer.from(html).toString('base64');
+			const base =
+				'https://graph.microsoft.com/v1.0/me/todo/lists/list-id/tasks/task-id/attachments/file-id';
+			const fetch = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					new Response(html, { headers: { 'content-type': type } }),
+				)
+				.mockResolvedValueOnce(
+					Response.json({
+						id: 'file-id',
+						contentType: 'text/html',
+						contentBytes: matches
+							? bytes
+							: Buffer.from('<html>different</html>').toString('base64'),
+					}),
+				);
+			const result = endpointFor('attachments.download')(ctx(), {
+				todoTaskListId: 'list-id',
+				todoTaskId: 'task-id',
+				attachmentBaseId: 'file-id',
+			});
+			if (matches) {
+				await expect(result).resolves.toMatchObject({
+					filename: 'microsofttodo-attachments-download.html',
+				});
+			} else {
+				await expect(result).rejects.toThrow('answered without a file');
+			}
+			expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([
+				`${base}/$value`,
+				base,
+			]);
+		},
+	);
 });

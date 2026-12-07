@@ -1288,14 +1288,8 @@ export type MicrosoftTodoOperationInputs = {
 export type MicrosoftTodoOperationOutputs = {
 	'attachments.create': MicrosoftTodoMicrosoftGraphAttachmentBase;
 	'attachments.createForUser': MicrosoftTodoMicrosoftGraphAttachmentBase;
-	'attachments.createUploadSession':
-		| MicrosoftTodoMicrosoftGraphUploadSession
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
-	'attachments.createUploadSessionForUser':
-		| MicrosoftTodoMicrosoftGraphUploadSession
-		| Record<string, MicrosoftTodoJsonValue>
-		| null;
+	'attachments.createUploadSession': MicrosoftTodoMicrosoftGraphUploadSession | null;
+	'attachments.createUploadSessionForUser': MicrosoftTodoMicrosoftGraphUploadSession | null;
 	'attachments.delete': {
 		/** MicrosoftTodo accepted the call; it answered with no body. */
 		success: true;

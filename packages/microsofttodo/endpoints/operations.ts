@@ -170,6 +170,8 @@ const EXTENSIONS: Record<string, string> = {
 	'application/json': 'json',
 	'text/csv': 'csv',
 	'text/plain': 'txt',
+	'text/html': 'html',
+	'application/xhtml+xml': 'xhtml',
 	'image/png': 'png',
 	'image/jpeg': 'jpg',
 	'image/webp': 'webp',
@@ -212,29 +214,45 @@ export function decodeMaybeEmpty(id: string, value: unknown): unknown {
 	}
 }
 
-/**
- * A download's body is usable when it isn't empty or an HTML page (a login
- * page, a proxy error), unless the route documents HTML.
- */
-export function isUsableFile(
-	operation: MicrosoftTodoOperationDefinition,
-	bytes: Uint8Array,
-	contentType: string | null | undefined,
-): boolean {
-	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
-	if (type.includes('html')) return false;
-	// An empty file is a file when it comes back with a type the route
-	// documents; an empty body without one is a proxy or a dropped answer.
-	if (bytes.byteLength === 0) {
-		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
-		);
-	}
+function looksLikeHtml(binary: BinaryResponse): boolean {
+	const type = binary.contentType?.split(';')[0]?.trim().toLowerCase();
+	if (type === 'text/html' || type === 'application/xhtml+xml') return true;
 	const head = new TextDecoder()
-		.decode(bytes.subarray(0, 1024))
-		.replace(/^[\s﻿]+/, '');
-	return !/^<(!doctype html|html)/i.test(head);
+		.decode(binary.bytes.subarray(0, 1024))
+		.trimStart();
+	return /^<(!doctype html|html)/i.test(head);
+}
+
+async function verifiedHtmlType(
+	ctx: MicrosoftTodoContext,
+	request: MicrosoftTodoRequest,
+	binary: BinaryResponse,
+): Promise<string | undefined> {
+	const metadata = await makeMicrosoftTodoRequest(ctx, {
+		...request,
+		path: request.path.slice(0, -'/$value'.length),
+		responseType: undefined,
+	});
+	if (
+		typeof metadata !== 'object' ||
+		metadata === null ||
+		!('contentType' in metadata) ||
+		typeof metadata.contentType !== 'string' ||
+		!('contentBytes' in metadata) ||
+		typeof metadata.contentBytes !== 'string'
+	)
+		return undefined;
+
+	// Compare the bytes with the documented attachment metadata before
+	// accepting a response that could be an HTML login or proxy page.
+	const mime = metadata.contentType.split(';')[0]?.trim().toLowerCase();
+	if (mime !== 'text/html' && mime !== 'application/xhtml+xml')
+		return undefined;
+	return Buffer.from(binary.bytes).equals(
+		Buffer.from(metadata.contentBytes, 'base64'),
+	)
+		? metadata.contentType
+		: undefined;
 }
 
 // `unknown` because the value came from core's binary transport.
@@ -420,11 +438,22 @@ export function createMicrosoftTodoOperation<
 			const binary = await makeMicrosoftTodoRequest(ctx, request);
 			if (!isBinaryResponse(binary))
 				throw new Error('MicrosoftTodo returned no file');
-			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
+			const html = looksLikeHtml(binary);
+			const contentType = html
+				? await verifiedHtmlType(ctx, request, binary)
+				: binary.contentType;
+			const type = contentType?.split(';')[0]?.trim().toLowerCase();
+			const typedEmptyFile = (operation.fileTypes ?? []).some(
+				(fileType) => fileType.toLowerCase() === type,
+			);
+			if (
+				(html && !contentType) ||
+				(!html && binary.bytes.byteLength === 0 && !typedEmptyFile)
+			) {
 				throw new Error(`MicrosoftTodo ${id} answered without a file`);
 			}
-			response = toFileOutput(binary.bytes, binary.contentType, {
-				filename: fileNameFor(id, binary.contentType),
+			response = toFileOutput(binary.bytes, contentType, {
+				filename: fileNameFor(id, contentType),
 			});
 		} else if (operation.response === 'text') {
 			request.responseType = 'binary';
