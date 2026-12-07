@@ -2,7 +2,7 @@ import { z } from 'zod';
 import twitchManifestJson from '../twitch-manifest.json';
 
 /**
- * twitch-manifest.json is Twitch's published OpenAPI spec (https://dev.twitch.tv/docs/api/reference/)
+ * twitch-manifest.json describes routes from Twitch's Helix reference (https://dev.twitch.tv/docs/api/reference/)
  * cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the

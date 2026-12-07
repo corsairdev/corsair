@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { createTwitchAppAuth, twitchTokenUrl as tokenUrl } from './app-auth';
 import { tryGetStoredKey } from './client';
 import {
 	twitchEndpointMeta as generatedEndpointMeta,
@@ -22,19 +23,21 @@ import type {
 	TwitchEndpointOutputs,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
+import { twitchDefaultScopes } from './oauth-scopes';
 import { TwitchSchema } from './schema';
 import {
 	matchesTwitchWebhook,
+	matchTwitchTenantWebhook,
 	twitchWebhookSchemas,
 	twitchWebhooks,
 } from './webhooks';
-
-const tokenUrl = 'https://id.twitch.tv/oauth2/token';
 
 export type TwitchPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	/** The client ID for a manually supplied Twitch access token. */
 	clientId?: string;
+	/** With clientId, requests and caches an app token via client credentials. */
+	clientSecret?: string;
 	/** OAuth scopes for the Helix operations you plan to call. */
 	scopes?: string[];
 	/** Signing secret shared with your EventSub webhook subscription. */
@@ -112,6 +115,10 @@ export function twitch<const T extends TwitchPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	const appAuth =
+		options.clientId && options.clientSecret
+			? createTwitchAppAuth(options.clientId, options.clientSecret)
+			: undefined;
 	return {
 		id: 'twitch',
 		schema: TwitchSchema,
@@ -126,12 +133,13 @@ export function twitch<const T extends TwitchPluginOptions>(
 			authUrl: 'https://id.twitch.tv/oauth2/authorize',
 			tokenUrl,
 			tokenAuthMethod: 'body',
-			scopes: options.scopes ?? [],
+			scopes: options.scopes ?? [...twitchDefaultScopes],
 		},
 		authConfig: twitchAuthConfig,
 		endpointMeta: twitchEndpointMeta,
 		endpointSchemas: twitchEndpointSchemas,
 		pluginWebhookMatcher: matchesTwitchWebhook,
+		pluginTenantWebhookMatcher: matchTwitchTenantWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -161,6 +169,7 @@ export function twitch<const T extends TwitchPluginOptions>(
 				});
 			}
 			if (options.key) return options.key;
+			if (appAuth) return appAuth();
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());

@@ -6,7 +6,7 @@ description: "Use the Twitch Helix API to manage channels, streams, videos, chat
 
 Use **Twitch** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Register an app in the Twitch Developer Console. For manual authentication, provide its client ID and a user or app access token issued for that client. OAuth connects with a Twitch user access token. Request the scopes listed for each operation in the Helix reference. EventSub webhook subscriptions require a Twitch app access token. Configure the same signing secret for the receiver and the subscription callback. Reply to the verified callback challenge with its plain-text value.
+Register an app in the Twitch Developer Console. For manual authentication, provide its client ID and a user or app access token issued for that client. OAuth connects with a Twitch user access token. The default OAuth scope set covers Helix operations that accept a user token. Pass scopes to request a smaller set. EventSub webhook subscriptions require a Twitch app access token. Configure the same signing secret for the receiver and the subscription callback. Reply to the verified callback challenge with its plain-text value.
 
 **What you get:**
 
@@ -47,9 +47,7 @@ import { twitch } from '@corsair-dev/twitch';
 
 export const corsair = createCorsair({
 	plugins: [
-		twitch({
-			authType: 'oauth_2',
-		}),
+		twitch(),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -67,7 +65,18 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
+<Tab title="API Key (Recommended)">
+
+Store the Twitch API key before the first call: `pnpm corsair setup --plugin=twitch --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+twitch()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
 
 Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Twitch OAuth app.
 
@@ -78,17 +87,6 @@ twitch({
 ```
 
 More: [OAuth 2.0](/concepts/oauth)
-
-</Tab>
-<Tab title="API Key">
-
-Store the Twitch API key before the first call: `pnpm corsair setup --plugin=twitch --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
-
-```ts
-twitch()
-```
-
-More: [API Key](/concepts/api-key)
 
 </Tab>
 </Tabs>
@@ -124,7 +122,7 @@ await tenant.twitch.api.streams.list({ first: 10 });
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.twitch.api.channels.updateChannelInformation({ broadcaster_id: '1000', title: 'Weekly stream' });
+await tenant.twitch.api.channels.update({ broadcaster_id: '1000', title: 'Weekly stream' });
 ```
 
 

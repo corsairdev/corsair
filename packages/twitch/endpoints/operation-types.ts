@@ -13,96 +13,96 @@ export type TwitchJsonValue =
 	| { [key: string]: TwitchJsonValue | undefined };
 
 export const TWITCH_OPERATION_IDS = [
-	'ads.getAdSchedule',
-	'ads.snoozeNextAd',
+	'ads.getSchedule',
+	'ads.snoozeNext',
 	'ads.startCommercial',
 	'analytics.getExtension',
 	'analytics.getGame',
-	'bits.getBitsLeaderboard',
-	'bits.getCheermotes',
 	'bits.getCustomPowerUp',
-	'bits.getExtensionTransactions',
+	'bits.getLeaderboard',
+	'bits.listCheermotes',
+	'bits.listExtensionTransactions',
 	'channelPoints.createCustomRewards',
 	'channelPoints.deleteCustomReward',
 	'channelPoints.getCustomReward',
 	'channelPoints.getCustomRewardRedemption',
 	'channelPoints.updateCustomReward',
 	'channelPoints.updateRedemptionStatus',
-	'channels.getChannelEditors',
-	'channels.getChannelFollowers',
-	'channels.getChannelInformation',
 	'channels.getFollowed',
-	'channels.updateChannelInformation',
-	'charity.getCharityCampaign',
-	'charity.getCharityCampaignDonations',
-	'chat.getChannelChatBadges',
-	'chat.getChannelEmotes',
-	'chat.getChatSettings',
-	'chat.getChatters',
-	'chat.getEmoteSets',
-	'chat.getGlobalChatBadges',
-	'chat.getGlobalEmotes',
-	'chat.getPinnedChatMessage',
-	'chat.getSharedChatSession',
-	'chat.getUserChatColor',
-	'chat.getUserEmotes',
-	'chat.pinChatMessage',
-	'chat.sendChatAnnouncement',
-	'chat.sendChatMessage',
+	'channels.list',
+	'channels.listEditors',
+	'channels.listFollowers',
+	'channels.update',
+	'charity.getCampaign',
+	'charity.listCampaignDonations',
+	'chat.getPinnedMessage',
+	'chat.getSharedSession',
+	'chat.listChannelBadges',
+	'chat.listChannelEmotes',
+	'chat.listEmoteSets',
+	'chat.listGlobalChatBadges',
+	'chat.listGlobalEmotes',
+	'chat.listParticipants',
+	'chat.listSettings',
+	'chat.listUserColors',
+	'chat.listUserEmotes',
+	'chat.pinMessage',
+	'chat.sendAnnouncement',
+	'chat.sendMessage',
 	'chat.sendShoutout',
-	'chat.unpinChatMessage',
-	'chat.updateChatSettings',
-	'chat.updatePinnedChatMessage',
-	'chat.updateUserChatColor',
-	'classificationLabels.getContentClassificationLabels',
+	'chat.unpinMessage',
+	'chat.updatePinnedMessage',
+	'chat.updateSettings',
+	'chat.updateUserColor',
+	'classificationLabels.getContent',
 	'clips.create',
 	'clips.createFromVod',
-	'clips.getClipsDownload',
 	'clips.list',
-	'conduits.createConduits',
-	'conduits.deleteConduit',
-	'conduits.getConduitShards',
-	'conduits.getConduits',
-	'conduits.updateConduitShards',
-	'conduits.updateConduits',
-	'entitlements.getDrops',
+	'clips.listDownloads',
+	'conduits.create',
+	'conduits.delete',
+	'conduits.list',
+	'conduits.listShards',
+	'conduits.update',
+	'conduits.updateShards',
+	'entitlements.listDrops',
 	'entitlements.updateDrops',
 	'eventSub.create',
 	'eventSub.delete',
 	'eventSub.list',
-	'extensions.getExtensionLiveChannels',
 	'extensions.getReleased',
+	'extensions.listLiveChannels',
 	'games.getTop',
 	'games.list',
-	'goals.getCreator',
-	'guestStar.assignGuestStarSlot',
-	'guestStar.createGuestStarSession',
-	'guestStar.deleteGuestStarInvite',
-	'guestStar.deleteGuestStarSlot',
-	'guestStar.endGuestStarSession',
-	'guestStar.getChannelGuestStarSettings',
-	'guestStar.getGuestStarInvites',
-	'guestStar.getGuestStarSession',
-	'guestStar.sendGuestStarInvite',
-	'guestStar.updateChannelGuestStarSettings',
-	'guestStar.updateGuestStarSlot',
-	'guestStar.updateGuestStarSlotSettings',
-	'hypeTrain.getHypeTrainStatus',
+	'goals.list',
+	'guestStar.assignSlot',
+	'guestStar.createSession',
+	'guestStar.deleteInvite',
+	'guestStar.deleteSlot',
+	'guestStar.endSession',
+	'guestStar.getChannelSettings',
+	'guestStar.getSession',
+	'guestStar.listInvites',
+	'guestStar.sendInvite',
+	'guestStar.updateChannelSettings',
+	'guestStar.updateSlot',
+	'guestStar.updateSlotSettings',
+	'hypeTrain.getStatus',
 	'moderation.addBlockedTerm',
 	'moderation.addChannelModerator',
 	'moderation.addChannelVip',
 	'moderation.addSuspiciousStatusToChatUser',
 	'moderation.banUser',
 	'moderation.checkAutomodStatus',
-	'moderation.deleteChatMessages',
-	'moderation.getAutomodSettings',
-	'moderation.getBannedUsers',
-	'moderation.getBlockedTerms',
-	'moderation.getModeratedChannels',
-	'moderation.getModerators',
+	'moderation.deleteMessages',
 	'moderation.getShieldModeStatus',
-	'moderation.getUnbanRequests',
-	'moderation.getVips',
+	'moderation.listAutomodSettings',
+	'moderation.listBannedUsers',
+	'moderation.listBlockedTerms',
+	'moderation.listModeratedChannels',
+	'moderation.listModerators',
+	'moderation.listUnbanRequests',
+	'moderation.listVips',
 	'moderation.manageHeldAutomodMessages',
 	'moderation.removeBlockedTerm',
 	'moderation.removeChannelModerator',
@@ -113,52 +113,52 @@ export const TWITCH_OPERATION_IDS = [
 	'moderation.updateAutomodSettings',
 	'moderation.updateShieldModeStatus',
 	'moderation.warnChatUser',
-	'polls.createPoll',
-	'polls.endPoll',
-	'polls.getPolls',
-	'predictions.createPrediction',
-	'predictions.endPrediction',
-	'predictions.getPredictions',
-	'raids.cancelRaid',
-	'raids.startRaid',
-	'schedule.createChannelStreamScheduleSegment',
-	'schedule.deleteChannelStreamScheduleSegment',
-	'schedule.getChannelIcalendar',
-	'schedule.getChannelStream',
-	'schedule.updateChannelStream',
-	'schedule.updateChannelStreamScheduleSegment',
-	'search.searchCategories',
-	'search.searchChannels',
-	'streams.createStreamMarker',
+	'polls.create',
+	'polls.end',
+	'polls.list',
+	'predictions.create',
+	'predictions.end',
+	'predictions.list',
+	'raids.cancel',
+	'raids.start',
+	'schedule.createSegment',
+	'schedule.deleteSegment',
+	'schedule.getCalendar',
+	'schedule.list',
+	'schedule.updateSegment',
+	'schedule.updateSettings',
+	'search.categories',
+	'search.channels',
+	'streams.createMarker',
 	'streams.getFollowed',
-	'streams.getStreamKey',
-	'streams.getStreamMarkers',
+	'streams.getKey',
 	'streams.list',
-	'subscriptions.checkUserSubscription',
-	'subscriptions.getBroadcaster',
-	'teams.getChannel',
-	'teams.getTeams',
-	'users.blockUser',
-	'users.getAuthorizationByUser',
-	'users.getUserActiveExtensions',
-	'users.getUserBlockList',
-	'users.getUserExtensions',
+	'streams.listMarkers',
+	'subscriptions.checkUser',
+	'subscriptions.list',
+	'teams.get',
+	'teams.listForChannel',
+	'users.block',
+	'users.getAuthorization',
+	'users.getBlockList',
 	'users.list',
-	'users.unblockUser',
-	'users.updateUser',
-	'users.updateUserExtensions',
-	'videos.delete',
+	'users.listActiveExtensions',
+	'users.listExtensions',
+	'users.unblock',
+	'users.update',
+	'users.updateExtensions',
+	'videos.deleteMany',
 	'videos.list',
-	'whispers.sendWhisper',
+	'whispers.send',
 ] as const;
 
 export type TwitchOperationId = (typeof TWITCH_OPERATION_IDS)[number];
 
 export type TwitchOperationInputs = {
-	'ads.getAdSchedule': {
+	'ads.getSchedule': {
 		broadcaster_id: string;
 	};
-	'ads.snoozeNextAd': {
+	'ads.snoozeNext': {
 		broadcaster_id: string;
 	};
 	'ads.startCommercial': {
@@ -181,20 +181,20 @@ export type TwitchOperationInputs = {
 		first?: number;
 		after?: string;
 	};
-	'bits.getBitsLeaderboard': {
+	'bits.getCustomPowerUp': {
+		broadcaster_id: string;
+		id?: Array<string>;
+	};
+	'bits.getLeaderboard': {
 		count?: number;
 		period?: string;
 		started_at?: string;
 		user_id?: string;
 	};
-	'bits.getCheermotes': {
+	'bits.listCheermotes': {
 		broadcaster_id?: string;
 	};
-	'bits.getCustomPowerUp': {
-		broadcaster_id: string;
-		id?: Array<string>;
-	};
-	'bits.getExtensionTransactions': {
+	'bits.listExtensionTransactions': {
 		extension_id: string;
 		id?: Array<string>;
 		first?: number;
@@ -258,25 +258,25 @@ export type TwitchOperationInputs = {
 		reward_id: string;
 		status: 'CANCELED' | 'FULFILLED';
 	};
-	'channels.getChannelEditors': {
-		broadcaster_id: string;
-	};
-	'channels.getChannelFollowers': {
-		user_id?: string;
-		broadcaster_id: string;
-		first?: number;
-		after?: string;
-	};
-	'channels.getChannelInformation': {
-		broadcaster_id: Array<string>;
-	};
 	'channels.getFollowed': {
 		user_id: string;
 		broadcaster_id?: string;
 		first?: number;
 		after?: string;
 	};
-	'channels.updateChannelInformation': {
+	'channels.list': {
+		broadcaster_id: Array<string>;
+	};
+	'channels.listEditors': {
+		broadcaster_id: string;
+	};
+	'channels.listFollowers': {
+		user_id?: string;
+		broadcaster_id: string;
+		first?: number;
+		after?: string;
+	};
+	'channels.update': {
 		broadcaster_id: string;
 		game_id?: string;
 		broadcaster_language?: string;
@@ -295,64 +295,64 @@ export type TwitchOperationInputs = {
 		}>;
 		is_branded_content?: boolean;
 	};
-	'charity.getCharityCampaign': {
+	'charity.getCampaign': {
 		broadcaster_id: string;
 	};
-	'charity.getCharityCampaignDonations': {
+	'charity.listCampaignDonations': {
 		broadcaster_id: string;
 		first?: number;
 		after?: string;
 	};
-	'chat.getChannelChatBadges': {
+	'chat.getPinnedMessage': {
+		broadcaster_id: string;
+		moderator_id: string;
+	};
+	'chat.getSharedSession': {
 		broadcaster_id: string;
 	};
-	'chat.getChannelEmotes': {
+	'chat.listChannelBadges': {
 		broadcaster_id: string;
 	};
-	'chat.getChatSettings': {
+	'chat.listChannelEmotes': {
+		broadcaster_id: string;
+	};
+	'chat.listEmoteSets': {
+		emote_set_id: Array<string>;
+	};
+	'chat.listGlobalChatBadges': Record<string, never>;
+	'chat.listGlobalEmotes': Record<string, never>;
+	'chat.listParticipants': {
+		broadcaster_id: string;
+		moderator_id: string;
+		first?: number;
+		after?: string;
+	};
+	'chat.listSettings': {
 		broadcaster_id: string;
 		moderator_id?: string;
 	};
-	'chat.getChatters': {
-		broadcaster_id: string;
-		moderator_id: string;
-		first?: number;
-		after?: string;
-	};
-	'chat.getEmoteSets': {
-		emote_set_id: Array<string>;
-	};
-	'chat.getGlobalChatBadges': Record<string, never>;
-	'chat.getGlobalEmotes': Record<string, never>;
-	'chat.getPinnedChatMessage': {
-		broadcaster_id: string;
-		moderator_id: string;
-	};
-	'chat.getSharedChatSession': {
-		broadcaster_id: string;
-	};
-	'chat.getUserChatColor': {
+	'chat.listUserColors': {
 		user_id: Array<string>;
 	};
-	'chat.getUserEmotes': {
+	'chat.listUserEmotes': {
 		user_id: string;
 		after?: string;
 		broadcaster_id?: string;
 	};
-	'chat.pinChatMessage': {
+	'chat.pinMessage': {
 		broadcaster_id: string;
 		moderator_id: string;
 		message_id: string;
 		duration_seconds?: number;
 	};
-	'chat.sendChatAnnouncement': {
+	'chat.sendAnnouncement': {
 		broadcaster_id: string;
 		moderator_id: string;
 		message: string;
 		color?: 'blue' | 'green' | 'orange' | 'purple';
 		for_source_only?: boolean;
 	};
-	'chat.sendChatMessage': {
+	'chat.sendMessage': {
 		broadcaster_id: string;
 		sender_id: string;
 		message: string;
@@ -365,12 +365,18 @@ export type TwitchOperationInputs = {
 		to_broadcaster_id: string;
 		moderator_id: string;
 	};
-	'chat.unpinChatMessage': {
+	'chat.unpinMessage': {
 		broadcaster_id: string;
 		moderator_id: string;
 		message_id: string;
 	};
-	'chat.updateChatSettings': {
+	'chat.updatePinnedMessage': {
+		broadcaster_id: string;
+		moderator_id: string;
+		message_id: string;
+		duration_seconds?: number;
+	};
+	'chat.updateSettings': {
 		broadcaster_id: string;
 		moderator_id: string;
 		emote_mode?: boolean;
@@ -383,13 +389,7 @@ export type TwitchOperationInputs = {
 		subscriber_mode?: boolean;
 		unique_chat_mode?: boolean;
 	};
-	'chat.updatePinnedChatMessage': {
-		broadcaster_id: string;
-		moderator_id: string;
-		message_id: string;
-		duration_seconds?: number;
-	};
-	'chat.updateUserChatColor': {
+	'chat.updateUserColor': {
 		user_id: string;
 		color:
 			| 'blue'
@@ -408,7 +408,7 @@ export type TwitchOperationInputs = {
 			| 'spring_green'
 			| 'yellow_green';
 	};
-	'classificationLabels.getContentClassificationLabels': {
+	'classificationLabels.getContent': {
 		locale?: string;
 	};
 	'clips.create': {
@@ -424,11 +424,6 @@ export type TwitchOperationInputs = {
 		duration?: number;
 		title: string;
 	};
-	'clips.getClipsDownload': {
-		editor_id: string;
-		broadcaster_id: string;
-		clip_id: Array<string>;
-	};
 	'clips.list': {
 		broadcaster_id?: string;
 		game_id?: string;
@@ -439,19 +434,28 @@ export type TwitchOperationInputs = {
 		after?: string;
 		is_featured?: boolean;
 	};
-	'conduits.createConduits': {
+	'clips.listDownloads': {
+		editor_id: string;
+		broadcaster_id: string;
+		clip_id: Array<string>;
+	};
+	'conduits.create': {
 		shard_count: number;
 	};
-	'conduits.deleteConduit': {
+	'conduits.delete': {
 		id: string;
 	};
-	'conduits.getConduitShards': {
+	'conduits.list': Record<string, never>;
+	'conduits.listShards': {
 		conduit_id: string;
 		status?: string;
 		after?: string;
 	};
-	'conduits.getConduits': Record<string, never>;
-	'conduits.updateConduitShards': {
+	'conduits.update': {
+		id: string;
+		shard_count: number;
+	};
+	'conduits.updateShards': {
 		conduit_id: string;
 		shards: Array<{
 			id: string;
@@ -463,11 +467,7 @@ export type TwitchOperationInputs = {
 			};
 		}>;
 	};
-	'conduits.updateConduits': {
-		id: string;
-		shard_count: number;
-	};
-	'entitlements.getDrops': {
+	'entitlements.listDrops': {
 		id?: Array<string>;
 		user_id?: string;
 		game_id?: string;
@@ -510,14 +510,14 @@ export type TwitchOperationInputs = {
 		conduit_id?: string;
 		after?: string;
 	};
-	'extensions.getExtensionLiveChannels': {
-		extension_id: string;
-		first?: number;
-		after?: string;
-	};
 	'extensions.getReleased': {
 		extension_id: string;
 		extension_version?: string;
+	};
+	'extensions.listLiveChannels': {
+		extension_id: string;
+		first?: number;
+		after?: string;
 	};
 	'games.getTop': {
 		first?: number;
@@ -528,26 +528,26 @@ export type TwitchOperationInputs = {
 		name?: Array<string>;
 		igdb_id?: Array<string>;
 	};
-	'goals.getCreator': {
+	'goals.list': {
 		broadcaster_id: string;
 	};
-	'guestStar.assignGuestStarSlot': {
+	'guestStar.assignSlot': {
 		broadcaster_id: string;
 		moderator_id: string;
 		session_id: string;
 		guest_id: string;
 		slot_id: string;
 	};
-	'guestStar.createGuestStarSession': {
+	'guestStar.createSession': {
 		broadcaster_id: string;
 	};
-	'guestStar.deleteGuestStarInvite': {
+	'guestStar.deleteInvite': {
 		broadcaster_id: string;
 		moderator_id: string;
 		session_id: string;
 		guest_id: string;
 	};
-	'guestStar.deleteGuestStarSlot': {
+	'guestStar.deleteSlot': {
 		broadcaster_id: string;
 		moderator_id: string;
 		session_id: string;
@@ -555,30 +555,30 @@ export type TwitchOperationInputs = {
 		slot_id: string;
 		should_reinvite_guest?: boolean;
 	};
-	'guestStar.endGuestStarSession': {
+	'guestStar.endSession': {
 		broadcaster_id: string;
 		session_id: string;
 	};
-	'guestStar.getChannelGuestStarSettings': {
+	'guestStar.getChannelSettings': {
 		broadcaster_id: string;
 		moderator_id: string;
 	};
-	'guestStar.getGuestStarInvites': {
+	'guestStar.getSession': {
+		broadcaster_id: string;
+		moderator_id: string;
+	};
+	'guestStar.listInvites': {
 		broadcaster_id: string;
 		moderator_id: string;
 		session_id: string;
 	};
-	'guestStar.getGuestStarSession': {
-		broadcaster_id: string;
-		moderator_id: string;
-	};
-	'guestStar.sendGuestStarInvite': {
+	'guestStar.sendInvite': {
 		broadcaster_id: string;
 		moderator_id: string;
 		session_id: string;
 		guest_id: string;
 	};
-	'guestStar.updateChannelGuestStarSettings': {
+	'guestStar.updateChannelSettings': {
 		broadcaster_id: string;
 		is_moderator_send_live_enabled?: boolean;
 		slot_count?: number;
@@ -586,14 +586,14 @@ export type TwitchOperationInputs = {
 		group_layout?: string;
 		regenerate_browser_sources?: boolean;
 	};
-	'guestStar.updateGuestStarSlot': {
+	'guestStar.updateSlot': {
 		broadcaster_id: string;
 		moderator_id: string;
 		session_id: string;
 		source_slot_id: string;
 		destination_slot_id: string;
 	};
-	'guestStar.updateGuestStarSlotSettings': {
+	'guestStar.updateSlotSettings': {
 		broadcaster_id: string;
 		moderator_id: string;
 		session_id: string;
@@ -602,7 +602,7 @@ export type TwitchOperationInputs = {
 		is_video_enabled?: boolean;
 		is_live?: boolean;
 	};
-	'hypeTrain.getHypeTrainStatus': {
+	'hypeTrain.getStatus': {
 		broadcaster_id: string;
 	};
 	'moderation.addBlockedTerm': {
@@ -640,43 +640,43 @@ export type TwitchOperationInputs = {
 			msg_text: string;
 		}>;
 	};
-	'moderation.deleteChatMessages': {
+	'moderation.deleteMessages': {
 		broadcaster_id: string;
 		moderator_id: string;
 		message_id?: string;
-	};
-	'moderation.getAutomodSettings': {
-		broadcaster_id: string;
-		moderator_id: string;
-	};
-	'moderation.getBannedUsers': {
-		broadcaster_id: string;
-		user_id?: Array<string>;
-		first?: number;
-		after?: string;
-	};
-	'moderation.getBlockedTerms': {
-		broadcaster_id: string;
-		moderator_id: string;
-		first?: number;
-		after?: string;
-	};
-	'moderation.getModeratedChannels': {
-		user_id: string;
-		after?: string;
-		first?: number;
-	};
-	'moderation.getModerators': {
-		broadcaster_id: string;
-		user_id?: Array<string>;
-		first?: number;
-		after?: string;
 	};
 	'moderation.getShieldModeStatus': {
 		broadcaster_id: string;
 		moderator_id: string;
 	};
-	'moderation.getUnbanRequests': {
+	'moderation.listAutomodSettings': {
+		broadcaster_id: string;
+		moderator_id: string;
+	};
+	'moderation.listBannedUsers': {
+		broadcaster_id: string;
+		user_id?: Array<string>;
+		first?: number;
+		after?: string;
+	};
+	'moderation.listBlockedTerms': {
+		broadcaster_id: string;
+		moderator_id: string;
+		first?: number;
+		after?: string;
+	};
+	'moderation.listModeratedChannels': {
+		user_id: string;
+		after?: string;
+		first?: number;
+	};
+	'moderation.listModerators': {
+		broadcaster_id: string;
+		user_id?: Array<string>;
+		first?: number;
+		after?: string;
+	};
+	'moderation.listUnbanRequests': {
 		broadcaster_id: string;
 		moderator_id: string;
 		status: string;
@@ -684,7 +684,7 @@ export type TwitchOperationInputs = {
 		after?: string;
 		first?: number;
 	};
-	'moderation.getVips': {
+	'moderation.listVips': {
 		user_id?: Array<string>;
 		broadcaster_id: string;
 		first?: number;
@@ -751,7 +751,7 @@ export type TwitchOperationInputs = {
 			reason: string;
 		};
 	};
-	'polls.createPoll': {
+	'polls.create': {
 		broadcaster_id: string;
 		title: string;
 		choices: Array<{
@@ -761,18 +761,18 @@ export type TwitchOperationInputs = {
 		channel_points_voting_enabled?: boolean;
 		channel_points_per_vote?: number;
 	};
-	'polls.endPoll': {
+	'polls.end': {
 		broadcaster_id: string;
 		id: string;
 		status: string;
 	};
-	'polls.getPolls': {
+	'polls.list': {
 		broadcaster_id: string;
 		id?: Array<string>;
 		first?: number;
 		after?: string;
 	};
-	'predictions.createPrediction': {
+	'predictions.create': {
 		broadcaster_id: string;
 		title: string;
 		outcomes: Array<{
@@ -780,26 +780,26 @@ export type TwitchOperationInputs = {
 		}>;
 		prediction_window: number;
 	};
-	'predictions.endPrediction': {
+	'predictions.end': {
 		broadcaster_id: string;
 		id: string;
 		status: string;
 		winning_outcome_id?: string;
 	};
-	'predictions.getPredictions': {
+	'predictions.list': {
 		broadcaster_id: string;
 		id?: Array<string>;
 		first?: number;
 		after?: string;
 	};
-	'raids.cancelRaid': {
+	'raids.cancel': {
 		broadcaster_id: string;
 	};
-	'raids.startRaid': {
+	'raids.start': {
 		from_broadcaster_id: string;
 		to_broadcaster_id: string;
 	};
-	'schedule.createChannelStreamScheduleSegment': {
+	'schedule.createSegment': {
 		broadcaster_id: string;
 		start_time: string;
 		timezone: string;
@@ -808,14 +808,14 @@ export type TwitchOperationInputs = {
 		category_id?: string;
 		title?: string;
 	};
-	'schedule.deleteChannelStreamScheduleSegment': {
+	'schedule.deleteSegment': {
 		broadcaster_id: string;
 		id: string;
 	};
-	'schedule.getChannelIcalendar': {
+	'schedule.getCalendar': {
 		broadcaster_id: string;
 	};
-	'schedule.getChannelStream': {
+	'schedule.list': {
 		broadcaster_id: string;
 		id?: Array<string>;
 		start_time?: string;
@@ -823,14 +823,7 @@ export type TwitchOperationInputs = {
 		first?: number;
 		after?: string;
 	};
-	'schedule.updateChannelStream': {
-		broadcaster_id: string;
-		is_vacation_enabled?: boolean;
-		vacation_start_time?: string;
-		vacation_end_time?: string;
-		timezone?: string;
-	};
-	'schedule.updateChannelStreamScheduleSegment': {
+	'schedule.updateSegment': {
 		broadcaster_id: string;
 		id: string;
 		start_time?: string;
@@ -840,18 +833,25 @@ export type TwitchOperationInputs = {
 		is_canceled?: boolean;
 		timezone?: string;
 	};
-	'search.searchCategories': {
+	'schedule.updateSettings': {
+		broadcaster_id: string;
+		is_vacation_enabled?: boolean;
+		vacation_start_time?: string;
+		vacation_end_time?: string;
+		timezone?: string;
+	};
+	'search.categories': {
 		query: string;
 		first?: number;
 		after?: string;
 	};
-	'search.searchChannels': {
+	'search.channels': {
 		query: string;
 		live_only?: boolean;
 		first?: number;
 		after?: string;
 	};
-	'streams.createStreamMarker': {
+	'streams.createMarker': {
 		user_id: string;
 		description?: string;
 	};
@@ -860,14 +860,8 @@ export type TwitchOperationInputs = {
 		first?: number;
 		after?: string;
 	};
-	'streams.getStreamKey': {
+	'streams.getKey': {
 		broadcaster_id: string;
-	};
-	'streams.getStreamMarkers': {
-		user_id?: string;
-		video_id?: string;
-		first?: number;
-		after?: string;
 	};
 	'streams.list': {
 		user_id?: Array<string>;
@@ -879,56 +873,62 @@ export type TwitchOperationInputs = {
 		before?: string;
 		after?: string;
 	};
-	'subscriptions.checkUserSubscription': {
+	'streams.listMarkers': {
+		user_id?: string;
+		video_id?: string;
+		first?: number;
+		after?: string;
+	};
+	'subscriptions.checkUser': {
 		broadcaster_id: string;
 		user_id: string;
 	};
-	'subscriptions.getBroadcaster': {
+	'subscriptions.list': {
 		broadcaster_id: string;
 		user_id?: Array<string>;
 		first?: number;
 		after?: string;
 		before?: string;
 	};
-	'teams.getChannel': {
-		broadcaster_id: string;
-	};
-	'teams.getTeams': {
+	'teams.get': {
 		name?: string;
 		id?: string;
 	};
-	'users.blockUser': {
+	'teams.listForChannel': {
+		broadcaster_id: string;
+	};
+	'users.block': {
 		target_user_id: string;
 		source_context?: 'chat' | 'whisper';
 		reason?: 'harassment' | 'spam' | 'other';
 	};
-	'users.getAuthorizationByUser': {
+	'users.getAuthorization': {
 		user_id: Array<string>;
 	};
-	'users.getUserActiveExtensions': {
-		user_id?: string;
-	};
-	'users.getUserBlockList': {
+	'users.getBlockList': {
 		broadcaster_id: string;
 		user_id?: Array<string>;
 		first?: number;
 		after?: string;
 	};
-	'users.getUserExtensions': Record<string, never>;
 	'users.list': {
 		id?: Array<string>;
 		login?: Array<string>;
 	};
-	'users.unblockUser': {
+	'users.listActiveExtensions': {
+		user_id?: string;
+	};
+	'users.listExtensions': Record<string, never>;
+	'users.unblock': {
 		target_user_id: string;
 	};
-	'users.updateUser': {
+	'users.update': {
 		description?: string;
 	};
-	'users.updateUserExtensions': {
+	'users.updateExtensions': {
 		data: Record<string, TwitchJsonValue>;
 	};
-	'videos.delete': {
+	'videos.deleteMany': {
 		id: Array<string>;
 	};
 	'videos.list': {
@@ -943,7 +943,7 @@ export type TwitchOperationInputs = {
 		after?: string;
 		before?: string;
 	};
-	'whispers.sendWhisper': {
+	'whispers.send': {
 		from_user_id: string;
 		to_user_id: string;
 		message: string;
@@ -951,7 +951,7 @@ export type TwitchOperationInputs = {
 };
 
 export type TwitchOperationOutputs = {
-	'ads.getAdSchedule': {
+	'ads.getSchedule': {
 		data?: Array<{
 			snooze_count?: number | null;
 			snooze_refresh_at?: number | null;
@@ -961,7 +961,7 @@ export type TwitchOperationOutputs = {
 			preroll_free_time?: number | null;
 		}> | null;
 	};
-	'ads.snoozeNextAd': {
+	'ads.snoozeNext': {
 		data?: Array<{
 			snooze_count?: number | null;
 			snooze_refresh_at?: number | null;
@@ -1003,7 +1003,47 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'bits.getBitsLeaderboard': {
+	'bits.getCustomPowerUp': {
+		data?: Array<{
+			broadcaster_id?: string | null;
+			broadcaster_login?: string | null;
+			broadcaster_name?: string | null;
+			id?: string | null;
+			title?: string | null;
+			prompt?: string | null;
+			bits?: number | null;
+			image?: {
+				url_1x?: string | null;
+				url_2x?: string | null;
+				url_4x?: string | null;
+			} | null;
+			default_image?: {
+				url_1x?: string | null;
+				url_2x?: string | null;
+				url_4x?: string | null;
+			} | null;
+			background_color?: string | null;
+			is_enabled?: boolean | null;
+			is_user_input_required?: boolean | null;
+			max_per_stream_setting?: {
+				is_enabled?: boolean | null;
+				max_per_stream?: number | null;
+			} | null;
+			max_per_user_per_stream_setting?: {
+				is_enabled?: boolean | null;
+				max_per_user_per_stream?: number | null;
+			} | null;
+			global_cooldown_setting?: {
+				is_enabled?: boolean | null;
+				global_cooldown_seconds?: number | null;
+			} | null;
+			is_paused?: boolean | null;
+			is_in_stock?: boolean | null;
+			redemptions_redeemed_current_stream?: number | null;
+			cooldown_expires_at?: string | null;
+		}> | null;
+	};
+	'bits.getLeaderboard': {
 		data?: Array<{
 			user_id?: string | null;
 			user_login?: string | null;
@@ -1017,7 +1057,7 @@ export type TwitchOperationOutputs = {
 		} | null;
 		total?: number | null;
 	};
-	'bits.getCheermotes': {
+	'bits.listCheermotes': {
 		data?: Array<{
 			prefix?: string | null;
 			tiers?: Array<{
@@ -1063,47 +1103,7 @@ export type TwitchOperationOutputs = {
 			is_charitable?: boolean | null;
 		}> | null;
 	};
-	'bits.getCustomPowerUp': {
-		data?: Array<{
-			broadcaster_id?: string | null;
-			broadcaster_login?: string | null;
-			broadcaster_name?: string | null;
-			id?: string | null;
-			title?: string | null;
-			prompt?: string | null;
-			bits?: number | null;
-			image?: {
-				url_1x?: string | null;
-				url_2x?: string | null;
-				url_4x?: string | null;
-			} | null;
-			default_image?: {
-				url_1x?: string | null;
-				url_2x?: string | null;
-				url_4x?: string | null;
-			} | null;
-			background_color?: string | null;
-			is_enabled?: boolean | null;
-			is_user_input_required?: boolean | null;
-			max_per_stream_setting?: {
-				is_enabled?: boolean | null;
-				max_per_stream?: number | null;
-			} | null;
-			max_per_user_per_stream_setting?: {
-				is_enabled?: boolean | null;
-				max_per_user_per_stream?: number | null;
-			} | null;
-			global_cooldown_setting?: {
-				is_enabled?: boolean | null;
-				global_cooldown_seconds?: number | null;
-			} | null;
-			is_paused?: boolean | null;
-			is_in_stock?: boolean | null;
-			redemptions_redeemed_current_stream?: number | null;
-			cooldown_expires_at?: string | null;
-		}> | null;
-	};
-	'bits.getExtensionTransactions': {
+	'bits.listExtensionTransactions': {
 		data?: Array<{
 			id?: string | null;
 			timestamp?: string | null;
@@ -1301,26 +1301,19 @@ export type TwitchOperationOutputs = {
 			redeemed_at?: string | null;
 		}> | null;
 	};
-	'channels.getChannelEditors': {
+	'channels.getFollowed': {
 		data?: Array<{
-			user_id?: string | null;
-			user_name?: string | null;
-			created_at?: string | null;
-		}> | null;
-	};
-	'channels.getChannelFollowers': {
-		data?: Array<{
+			broadcaster_id?: string | null;
+			broadcaster_login?: string | null;
+			broadcaster_name?: string | null;
 			followed_at?: string | null;
-			user_id?: string | null;
-			user_login?: string | null;
-			user_name?: string | null;
 		}> | null;
 		pagination?: {
 			cursor?: string | null;
 		} | null;
 		total?: number | null;
 	};
-	'channels.getChannelInformation': {
+	'channels.list': {
 		data?: Array<{
 			broadcaster_id?: string | null;
 			broadcaster_login?: string | null;
@@ -1335,23 +1328,30 @@ export type TwitchOperationOutputs = {
 			is_branded_content?: boolean | null;
 		}> | null;
 	};
-	'channels.getFollowed': {
+	'channels.listEditors': {
 		data?: Array<{
-			broadcaster_id?: string | null;
-			broadcaster_login?: string | null;
-			broadcaster_name?: string | null;
+			user_id?: string | null;
+			user_name?: string | null;
+			created_at?: string | null;
+		}> | null;
+	};
+	'channels.listFollowers': {
+		data?: Array<{
 			followed_at?: string | null;
+			user_id?: string | null;
+			user_login?: string | null;
+			user_name?: string | null;
 		}> | null;
 		pagination?: {
 			cursor?: string | null;
 		} | null;
 		total?: number | null;
 	};
-	'channels.updateChannelInformation': {
+	'channels.update': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'charity.getCharityCampaign': {
+	'charity.getCampaign': {
 		data?: Array<{
 			id?: string | null;
 			broadcaster_id?: string | null;
@@ -1373,7 +1373,7 @@ export type TwitchOperationOutputs = {
 			} | null;
 		}> | null;
 	};
-	'charity.getCharityCampaignDonations': {
+	'charity.listCampaignDonations': {
 		data?: Array<{
 			id?: string | null;
 			campaign_id?: string | null;
@@ -1390,114 +1390,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'chat.getChannelChatBadges': {
-		data?: Array<{
-			set_id?: string | null;
-			versions?: Array<{
-				id?: string | null;
-				image_url_1x?: string | null;
-				image_url_2x?: string | null;
-				image_url_4x?: string | null;
-				title?: string | null;
-				description?: string | null;
-				click_action?: string | null;
-				click_url?: string | null;
-			}> | null;
-		}> | null;
-	};
-	'chat.getChannelEmotes': {
-		data?: Array<{
-			id?: string | null;
-			name?: string | null;
-			images?: {
-				url_1x?: string | null;
-				url_2x?: string | null;
-				url_4x?: string | null;
-			} | null;
-			tier?: string | null;
-			emote_type?: string | null;
-			emote_set_id?: string | null;
-			format?: Array<string> | null;
-			scale?: Array<string> | null;
-			theme_mode?: Array<string> | null;
-		}> | null;
-		template?: string | null;
-	};
-	'chat.getChatSettings': {
-		data?: Array<{
-			broadcaster_id?: string | null;
-			emote_mode?: boolean | null;
-			follower_mode?: boolean | null;
-			follower_mode_duration?: number | null;
-			moderator_id?: string | null;
-			non_moderator_chat_delay?: boolean | null;
-			non_moderator_chat_delay_duration?: number | null;
-			slow_mode?: boolean | null;
-			slow_mode_wait_time?: number | null;
-			subscriber_mode?: boolean | null;
-			unique_chat_mode?: boolean | null;
-		}> | null;
-	};
-	'chat.getChatters': {
-		data?: Array<{
-			user_id?: string | null;
-			user_login?: string | null;
-			user_name?: string | null;
-		}> | null;
-		pagination?: {
-			cursor?: string | null;
-		} | null;
-		total?: number | null;
-	};
-	'chat.getEmoteSets': {
-		data?: Array<{
-			id?: string | null;
-			name?: string | null;
-			images?: {
-				url_1x?: string | null;
-				url_2x?: string | null;
-				url_4x?: string | null;
-			} | null;
-			emote_type?: string | null;
-			emote_set_id?: string | null;
-			owner_id?: string | null;
-			format?: Array<string> | null;
-			scale?: Array<string> | null;
-			theme_mode?: Array<string> | null;
-		}> | null;
-		template?: string | null;
-	};
-	'chat.getGlobalChatBadges': {
-		data?: Array<{
-			set_id?: string | null;
-			versions?: Array<{
-				id?: string | null;
-				image_url_1x?: string | null;
-				image_url_2x?: string | null;
-				image_url_4x?: string | null;
-				title?: string | null;
-				description?: string | null;
-				click_action?: string | null;
-				click_url?: string | null;
-			}> | null;
-		}> | null;
-	};
-	'chat.getGlobalEmotes': {
-		data?: Array<{
-			id?: string | null;
-			name?: string | null;
-			images?: {
-				url_1x?: string | null;
-				url_2x?: string | null;
-				url_4x?: string | null;
-			} | null;
-			format?: Array<string> | null;
-			scale?: Array<string> | null;
-			theme_mode?: Array<string> | null;
-		}> | null;
-		template?: string | null;
-	};
-	'chat.getPinnedChatMessage': {
+	'chat.getPinnedMessage': {
 		data?: Array<{
 			message_id?: string | null;
 			broadcaster_id?: string | null;
@@ -1535,7 +1428,7 @@ export type TwitchOperationOutputs = {
 			updated_at?: string | null;
 		}> | null;
 	};
-	'chat.getSharedChatSession': {
+	'chat.getSharedSession': {
 		data?: Array<{
 			session_id?: string | null;
 			host_broadcaster_id?: string | null;
@@ -1546,7 +1439,114 @@ export type TwitchOperationOutputs = {
 			updated_at?: string | null;
 		}> | null;
 	};
-	'chat.getUserChatColor': {
+	'chat.listChannelBadges': {
+		data?: Array<{
+			set_id?: string | null;
+			versions?: Array<{
+				id?: string | null;
+				image_url_1x?: string | null;
+				image_url_2x?: string | null;
+				image_url_4x?: string | null;
+				title?: string | null;
+				description?: string | null;
+				click_action?: string | null;
+				click_url?: string | null;
+			}> | null;
+		}> | null;
+	};
+	'chat.listChannelEmotes': {
+		data?: Array<{
+			id?: string | null;
+			name?: string | null;
+			images?: {
+				url_1x?: string | null;
+				url_2x?: string | null;
+				url_4x?: string | null;
+			} | null;
+			tier?: string | null;
+			emote_type?: string | null;
+			emote_set_id?: string | null;
+			format?: Array<string> | null;
+			scale?: Array<string> | null;
+			theme_mode?: Array<string> | null;
+		}> | null;
+		template?: string | null;
+	};
+	'chat.listEmoteSets': {
+		data?: Array<{
+			id?: string | null;
+			name?: string | null;
+			images?: {
+				url_1x?: string | null;
+				url_2x?: string | null;
+				url_4x?: string | null;
+			} | null;
+			emote_type?: string | null;
+			emote_set_id?: string | null;
+			owner_id?: string | null;
+			format?: Array<string> | null;
+			scale?: Array<string> | null;
+			theme_mode?: Array<string> | null;
+		}> | null;
+		template?: string | null;
+	};
+	'chat.listGlobalChatBadges': {
+		data?: Array<{
+			set_id?: string | null;
+			versions?: Array<{
+				id?: string | null;
+				image_url_1x?: string | null;
+				image_url_2x?: string | null;
+				image_url_4x?: string | null;
+				title?: string | null;
+				description?: string | null;
+				click_action?: string | null;
+				click_url?: string | null;
+			}> | null;
+		}> | null;
+	};
+	'chat.listGlobalEmotes': {
+		data?: Array<{
+			id?: string | null;
+			name?: string | null;
+			images?: {
+				url_1x?: string | null;
+				url_2x?: string | null;
+				url_4x?: string | null;
+			} | null;
+			format?: Array<string> | null;
+			scale?: Array<string> | null;
+			theme_mode?: Array<string> | null;
+		}> | null;
+		template?: string | null;
+	};
+	'chat.listParticipants': {
+		data?: Array<{
+			user_id?: string | null;
+			user_login?: string | null;
+			user_name?: string | null;
+		}> | null;
+		pagination?: {
+			cursor?: string | null;
+		} | null;
+		total?: number | null;
+	};
+	'chat.listSettings': {
+		data?: Array<{
+			broadcaster_id?: string | null;
+			emote_mode?: boolean | null;
+			follower_mode?: boolean | null;
+			follower_mode_duration?: number | null;
+			moderator_id?: string | null;
+			non_moderator_chat_delay?: boolean | null;
+			non_moderator_chat_delay_duration?: number | null;
+			slow_mode?: boolean | null;
+			slow_mode_wait_time?: number | null;
+			subscriber_mode?: boolean | null;
+			unique_chat_mode?: boolean | null;
+		}> | null;
+	};
+	'chat.listUserColors': {
 		data?: Array<{
 			user_id?: string | null;
 			user_login?: string | null;
@@ -1554,7 +1554,7 @@ export type TwitchOperationOutputs = {
 			color?: string | null;
 		}> | null;
 	};
-	'chat.getUserEmotes': {
+	'chat.listUserEmotes': {
 		data?: Array<{
 			id?: string | null;
 			name?: string | null;
@@ -1570,15 +1570,15 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'chat.pinChatMessage': {
+	'chat.pinMessage': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'chat.sendChatAnnouncement': {
+	'chat.sendAnnouncement': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'chat.sendChatMessage': {
+	'chat.sendMessage': {
 		data?: Array<{
 			message_id?: string | null;
 			is_sent?: boolean | null;
@@ -1592,11 +1592,15 @@ export type TwitchOperationOutputs = {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'chat.unpinChatMessage': {
+	'chat.unpinMessage': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'chat.updateChatSettings': {
+	'chat.updatePinnedMessage': {
+		/** Twitch accepted the call; it answered with no body. */
+		success: true;
+	};
+	'chat.updateSettings': {
 		data?: Array<{
 			broadcaster_id?: string | null;
 			emote_mode?: boolean | null;
@@ -1611,15 +1615,11 @@ export type TwitchOperationOutputs = {
 			unique_chat_mode?: boolean | null;
 		}> | null;
 	};
-	'chat.updatePinnedChatMessage': {
+	'chat.updateUserColor': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'chat.updateUserChatColor': {
-		/** Twitch accepted the call; it answered with no body. */
-		success: true;
-	};
-	'classificationLabels.getContentClassificationLabels': {
+	'classificationLabels.getContent': {
 		data?: Array<{
 			id?: string | null;
 			description?: string | null;
@@ -1636,13 +1636,6 @@ export type TwitchOperationOutputs = {
 		data?: Array<{
 			id?: string | null;
 			edit_url?: string | null;
-		}> | null;
-	};
-	'clips.getClipsDownload': {
-		data?: Array<{
-			clip_id?: string | null;
-			landscape_download_url?: string | null;
-			portrait_download_url?: string | null;
 		}> | null;
 	};
 	'clips.list': {
@@ -1669,17 +1662,30 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'conduits.createConduits': {
+	'clips.listDownloads': {
+		data?: Array<{
+			clip_id?: string | null;
+			landscape_download_url?: string | null;
+			portrait_download_url?: string | null;
+		}> | null;
+	};
+	'conduits.create': {
 		data?: Array<{
 			id?: string | null;
 			shard_count?: number | null;
 		}> | null;
 	};
-	'conduits.deleteConduit': {
+	'conduits.delete': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'conduits.getConduitShards': {
+	'conduits.list': {
+		data?: Array<{
+			id?: string | null;
+			shard_count?: number | null;
+		}> | null;
+	};
+	'conduits.listShards': {
 		data?: Array<{
 			id?: string | null;
 			status?: string | null;
@@ -1695,13 +1701,13 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'conduits.getConduits': {
+	'conduits.update': {
 		data?: Array<{
 			id?: string | null;
 			shard_count?: number | null;
 		}> | null;
 	};
-	'conduits.updateConduitShards': {
+	'conduits.updateShards': {
 		data?: Array<{
 			id?: string | null;
 			status?: string | null;
@@ -1719,13 +1725,7 @@ export type TwitchOperationOutputs = {
 			code?: string | null;
 		}> | null;
 	};
-	'conduits.updateConduits': {
-		data?: Array<{
-			id?: string | null;
-			shard_count?: number | null;
-		}> | null;
-	};
-	'entitlements.getDrops': {
+	'entitlements.listDrops': {
 		data?: Array<{
 			id?: string | null;
 			benefit_id?: string | null;
@@ -1801,16 +1801,6 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'extensions.getExtensionLiveChannels': {
-		data?: Array<{
-			broadcaster_id?: string | null;
-			broadcaster_name?: string | null;
-			game_name?: string | null;
-			game_id?: string | null;
-			title?: string | null;
-		}> | null;
-		pagination?: string | null;
-	};
 	'extensions.getReleased': {
 		data?: Array<{
 			author_name?: string | null;
@@ -1873,6 +1863,16 @@ export type TwitchOperationOutputs = {
 			allowlisted_panel_urls?: Array<string> | null;
 		}> | null;
 	};
+	'extensions.listLiveChannels': {
+		data?: Array<{
+			broadcaster_id?: string | null;
+			broadcaster_name?: string | null;
+			game_name?: string | null;
+			game_id?: string | null;
+			title?: string | null;
+		}> | null;
+		pagination?: string | null;
+	};
 	'games.getTop': {
 		data?: Array<{
 			id?: string | null;
@@ -1892,7 +1892,7 @@ export type TwitchOperationOutputs = {
 			igdb_id?: string | null;
 		}> | null;
 	};
-	'goals.getCreator': {
+	'goals.list': {
 		data?: Array<{
 			id?: string | null;
 			broadcaster_id?: string | null;
@@ -1905,11 +1905,11 @@ export type TwitchOperationOutputs = {
 			created_at?: string | null;
 		}> | null;
 	};
-	'guestStar.assignGuestStarSlot': {
+	'guestStar.assignSlot': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'guestStar.createGuestStarSession': {
+	'guestStar.createSession': {
 		data?: Array<{
 			id?: string | null;
 			guests?: Array<{
@@ -1931,15 +1931,15 @@ export type TwitchOperationOutputs = {
 			}> | null;
 		}> | null;
 	};
-	'guestStar.deleteGuestStarInvite': {
+	'guestStar.deleteInvite': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'guestStar.deleteGuestStarSlot': {
+	'guestStar.deleteSlot': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'guestStar.endGuestStarSession': {
+	'guestStar.endSession': {
 		data?: Array<{
 			id?: string | null;
 			guests?: Array<{
@@ -1961,7 +1961,7 @@ export type TwitchOperationOutputs = {
 			}> | null;
 		}> | null;
 	};
-	'guestStar.getChannelGuestStarSettings': {
+	'guestStar.getChannelSettings': {
 		data?: Array<{
 			is_moderator_send_live_enabled?: boolean | null;
 			slot_count?: number | null;
@@ -1970,7 +1970,29 @@ export type TwitchOperationOutputs = {
 			browser_source_token?: string | null;
 		}> | null;
 	};
-	'guestStar.getGuestStarInvites': {
+	'guestStar.getSession': {
+		data?: Array<{
+			id?: string | null;
+			guests?: Array<{
+				slot_id?: string | null;
+				is_live?: boolean | null;
+				user_id?: string | null;
+				volume?: number | null;
+				assigned_at?: string | null;
+				audio?: {
+					is_host_enabled?: boolean | null;
+					is_guest_enabled?: boolean | null;
+					is_available?: boolean | null;
+				} | null;
+				video?: {
+					is_host_enabled?: boolean | null;
+					is_guest_enabled?: boolean | null;
+					is_available?: boolean | null;
+				} | null;
+			}> | null;
+		}> | null;
+	};
+	'guestStar.listInvites': {
 		data?: Array<{
 			user_id?: string | null;
 			invited_at?: string | null;
@@ -1981,45 +2003,23 @@ export type TwitchOperationOutputs = {
 			is_audio_available?: boolean | null;
 		}> | null;
 	};
-	'guestStar.getGuestStarSession': {
-		data?: Array<{
-			id?: string | null;
-			guests?: Array<{
-				slot_id?: string | null;
-				is_live?: boolean | null;
-				user_id?: string | null;
-				volume?: number | null;
-				assigned_at?: string | null;
-				audio?: {
-					is_host_enabled?: boolean | null;
-					is_guest_enabled?: boolean | null;
-					is_available?: boolean | null;
-				} | null;
-				video?: {
-					is_host_enabled?: boolean | null;
-					is_guest_enabled?: boolean | null;
-					is_available?: boolean | null;
-				} | null;
-			}> | null;
-		}> | null;
-	};
-	'guestStar.sendGuestStarInvite': {
+	'guestStar.sendInvite': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'guestStar.updateChannelGuestStarSettings': {
+	'guestStar.updateChannelSettings': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'guestStar.updateGuestStarSlot': {
+	'guestStar.updateSlot': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'guestStar.updateGuestStarSlotSettings': {
+	'guestStar.updateSlotSettings': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'hypeTrain.getHypeTrainStatus': {
+	'hypeTrain.getStatus': {
 		data?: Array<{
 			current?: {
 				id?: string | null;
@@ -2103,11 +2103,20 @@ export type TwitchOperationOutputs = {
 			is_permitted?: boolean | null;
 		}> | null;
 	};
-	'moderation.deleteChatMessages': {
+	'moderation.deleteMessages': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'moderation.getAutomodSettings': {
+	'moderation.getShieldModeStatus': {
+		data?: Array<{
+			is_active?: boolean | null;
+			moderator_id?: string | null;
+			moderator_login?: string | null;
+			moderator_name?: string | null;
+			last_activated_at?: string | null;
+		}> | null;
+	};
+	'moderation.listAutomodSettings': {
 		data?: Array<{
 			broadcaster_id?: string | null;
 			moderator_id?: string | null;
@@ -2122,7 +2131,7 @@ export type TwitchOperationOutputs = {
 			sex_based_terms?: number | null;
 		}> | null;
 	};
-	'moderation.getBannedUsers': {
+	'moderation.listBannedUsers': {
 		data?: Array<{
 			user_id?: string | null;
 			user_login?: string | null;
@@ -2138,7 +2147,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'moderation.getBlockedTerms': {
+	'moderation.listBlockedTerms': {
 		data?: Array<{
 			broadcaster_id?: string | null;
 			moderator_id?: string | null;
@@ -2152,7 +2161,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'moderation.getModeratedChannels': {
+	'moderation.listModeratedChannels': {
 		data?: Array<{
 			broadcaster_id?: string | null;
 			broadcaster_login?: string | null;
@@ -2162,7 +2171,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'moderation.getModerators': {
+	'moderation.listModerators': {
 		data?: Array<{
 			user_id?: string | null;
 			user_login?: string | null;
@@ -2172,16 +2181,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'moderation.getShieldModeStatus': {
-		data?: Array<{
-			is_active?: boolean | null;
-			moderator_id?: string | null;
-			moderator_login?: string | null;
-			moderator_name?: string | null;
-			last_activated_at?: string | null;
-		}> | null;
-	};
-	'moderation.getUnbanRequests': {
+	'moderation.listUnbanRequests': {
 		data?: Array<{
 			id?: string | null;
 			broadcaster_id?: string | null;
@@ -2203,7 +2203,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'moderation.getVips': {
+	'moderation.listVips': {
 		data?: Array<{
 			user_id?: string | null;
 			user_name?: string | null;
@@ -2294,7 +2294,7 @@ export type TwitchOperationOutputs = {
 			reason?: string | null;
 		}> | null;
 	};
-	'polls.createPoll': {
+	'polls.create': {
 		data?: Array<{
 			id?: string | null;
 			broadcaster_id?: string | null;
@@ -2315,7 +2315,7 @@ export type TwitchOperationOutputs = {
 			ended_at?: string | null;
 		}> | null;
 	};
-	'polls.endPoll': {
+	'polls.end': {
 		data?: Array<{
 			id?: string | null;
 			broadcaster_id?: string | null;
@@ -2336,7 +2336,7 @@ export type TwitchOperationOutputs = {
 			ended_at?: string | null;
 		}> | null;
 	};
-	'polls.getPolls': {
+	'polls.list': {
 		data?: Array<{
 			id?: string | null;
 			broadcaster_id?: string | null;
@@ -2360,7 +2360,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'predictions.createPrediction': {
+	'predictions.create': {
 		data?: Array<{
 			id?: string | null;
 			broadcaster_id?: string | null;
@@ -2389,7 +2389,7 @@ export type TwitchOperationOutputs = {
 			locked_at?: string | null;
 		}> | null;
 	};
-	'predictions.endPrediction': {
+	'predictions.end': {
 		data?: Array<{
 			id?: string | null;
 			broadcaster_id?: string | null;
@@ -2418,7 +2418,7 @@ export type TwitchOperationOutputs = {
 			locked_at?: string | null;
 		}> | null;
 	};
-	'predictions.getPredictions': {
+	'predictions.list': {
 		data?: Array<{
 			id?: string | null;
 			broadcaster_id?: string | null;
@@ -2450,17 +2450,17 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'raids.cancelRaid': {
+	'raids.cancel': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'raids.startRaid': {
+	'raids.start': {
 		data?: Array<{
 			created_at?: string | null;
 			is_mature?: boolean | null;
 		}> | null;
 	};
-	'schedule.createChannelStreamScheduleSegment': {
+	'schedule.createSegment': {
 		data?: {
 			segments?: Array<{
 				id?: string | null;
@@ -2483,17 +2483,17 @@ export type TwitchOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'schedule.deleteChannelStreamScheduleSegment': {
+	'schedule.deleteSegment': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'schedule.getChannelIcalendar': {
+	'schedule.getCalendar': {
 		/** The response body as text. */
 		text: string;
 		/** The content type Twitch answered with. */
 		contentType: string | null;
 	};
-	'schedule.getChannelStream': {
+	'schedule.list': {
 		data?: {
 			segments?: Array<{
 				id?: string | null;
@@ -2519,11 +2519,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'schedule.updateChannelStream': {
-		/** Twitch accepted the call; it answered with no body. */
-		success: true;
-	};
-	'schedule.updateChannelStreamScheduleSegment': {
+	'schedule.updateSegment': {
 		data?: {
 			segments?: Array<{
 				id?: string | null;
@@ -2546,7 +2542,11 @@ export type TwitchOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'search.searchCategories': {
+	'schedule.updateSettings': {
+		/** Twitch accepted the call; it answered with no body. */
+		success: true;
+	};
+	'search.categories': {
 		data?: Array<{
 			box_art_url?: string | null;
 			name?: string | null;
@@ -2556,7 +2556,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'search.searchChannels': {
+	'search.channels': {
 		data?: Array<{
 			broadcaster_language?: string | null;
 			broadcaster_login?: string | null;
@@ -2575,7 +2575,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'streams.createStreamMarker': {
+	'streams.createMarker': {
 		data?: Array<{
 			id?: string | null;
 			created_at?: string | null;
@@ -2605,30 +2605,10 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'streams.getStreamKey': {
+	'streams.getKey': {
 		data?: Array<{
 			stream_key?: string | null;
 		}> | null;
-	};
-	'streams.getStreamMarkers': {
-		data?: Array<{
-			user_id?: string | null;
-			user_name?: string | null;
-			user_login?: string | null;
-			videos?: Array<{
-				video_id?: string | null;
-				markers?: Array<{
-					id?: string | null;
-					created_at?: string | null;
-					description?: string | null;
-					position_seconds?: number | null;
-					URL?: string | null;
-				}> | null;
-			}> | null;
-		}> | null;
-		pagination?: {
-			cursor?: string | null;
-		} | null;
 	};
 	'streams.list': {
 		data?: Array<{
@@ -2652,7 +2632,27 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'subscriptions.checkUserSubscription': {
+	'streams.listMarkers': {
+		data?: Array<{
+			user_id?: string | null;
+			user_name?: string | null;
+			user_login?: string | null;
+			videos?: Array<{
+				video_id?: string | null;
+				markers?: Array<{
+					id?: string | null;
+					created_at?: string | null;
+					description?: string | null;
+					position_seconds?: number | null;
+					URL?: string | null;
+				}> | null;
+			}> | null;
+		}> | null;
+		pagination?: {
+			cursor?: string | null;
+		} | null;
+	};
+	'subscriptions.checkUser': {
 		data?: Array<{
 			broadcaster_id?: string | null;
 			broadcaster_login?: string | null;
@@ -2664,7 +2664,7 @@ export type TwitchOperationOutputs = {
 			tier?: string | null;
 		}> | null;
 	};
-	'subscriptions.getBroadcaster': {
+	'subscriptions.list': {
 		data?: Array<{
 			broadcaster_id?: string | null;
 			broadcaster_login?: string | null;
@@ -2685,23 +2685,7 @@ export type TwitchOperationOutputs = {
 		points?: number | null;
 		total?: number | null;
 	};
-	'teams.getChannel': {
-		data?: Array<{
-			broadcaster_id?: string | null;
-			broadcaster_login?: string | null;
-			broadcaster_name?: string | null;
-			background_image_url?: string | null;
-			banner?: string | null;
-			created_at?: string | null;
-			updated_at?: string | null;
-			info?: string | null;
-			thumbnail_url?: string | null;
-			team_name?: string | null;
-			team_display_name?: string | null;
-			id?: string | null;
-		}> | null;
-	};
-	'teams.getTeams': {
+	'teams.get': {
 		data?: Array<{
 			users?: Array<{
 				user_id?: string | null;
@@ -2719,11 +2703,27 @@ export type TwitchOperationOutputs = {
 			id?: string | null;
 		}> | null;
 	};
-	'users.blockUser': {
+	'teams.listForChannel': {
+		data?: Array<{
+			broadcaster_id?: string | null;
+			broadcaster_login?: string | null;
+			broadcaster_name?: string | null;
+			background_image_url?: string | null;
+			banner?: string | null;
+			created_at?: string | null;
+			updated_at?: string | null;
+			info?: string | null;
+			thumbnail_url?: string | null;
+			team_name?: string | null;
+			team_display_name?: string | null;
+			id?: string | null;
+		}> | null;
+	};
+	'users.block': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.getAuthorizationByUser': {
+	'users.getAuthorization': {
 		data?: Array<{
 			user_id?: string | null;
 			user_name?: string | null;
@@ -2732,31 +2732,7 @@ export type TwitchOperationOutputs = {
 			has_authorized?: boolean | null;
 		}> | null;
 	};
-	'users.getUserActiveExtensions': {
-		data?: {
-			panel?: {
-				active?: boolean | null;
-				id?: string | null;
-				version?: string | null;
-				name?: string | null;
-			} | null;
-			overlay?: {
-				active?: boolean | null;
-				id?: string | null;
-				version?: string | null;
-				name?: string | null;
-			} | null;
-			component?: {
-				active?: boolean | null;
-				id?: string | null;
-				version?: string | null;
-				name?: string | null;
-				x?: number | null;
-				y?: number | null;
-			} | null;
-		} | null;
-	};
-	'users.getUserBlockList': {
+	'users.getBlockList': {
 		data?: Array<{
 			user_id?: string | null;
 			user_login?: string | null;
@@ -2765,15 +2741,6 @@ export type TwitchOperationOutputs = {
 		pagination?: {
 			cursor?: string | null;
 		} | null;
-	};
-	'users.getUserExtensions': {
-		data?: Array<{
-			id?: string | null;
-			version?: string | null;
-			name?: string | null;
-			can_activate?: boolean | null;
-			type?: Array<string> | null;
-		}> | null;
 	};
 	'users.list': {
 		data?: Array<{
@@ -2790,26 +2757,7 @@ export type TwitchOperationOutputs = {
 			created_at?: string | null;
 		}> | null;
 	};
-	'users.unblockUser': {
-		/** Twitch accepted the call; it answered with no body. */
-		success: true;
-	};
-	'users.updateUser': {
-		data?: Array<{
-			id?: string | null;
-			login?: string | null;
-			display_name?: string | null;
-			type?: string | null;
-			broadcaster_type?: string | null;
-			description?: string | null;
-			profile_image_url?: string | null;
-			offline_image_url?: string | null;
-			view_count?: number | null;
-			email?: string | null;
-			created_at?: string | null;
-		}> | null;
-	};
-	'users.updateUserExtensions': {
+	'users.listActiveExtensions': {
 		data?: {
 			panel?: {
 				active?: boolean | null;
@@ -2833,7 +2781,59 @@ export type TwitchOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'videos.delete': {
+	'users.listExtensions': {
+		data?: Array<{
+			id?: string | null;
+			version?: string | null;
+			name?: string | null;
+			can_activate?: boolean | null;
+			type?: Array<string> | null;
+		}> | null;
+	};
+	'users.unblock': {
+		/** Twitch accepted the call; it answered with no body. */
+		success: true;
+	};
+	'users.update': {
+		data?: Array<{
+			id?: string | null;
+			login?: string | null;
+			display_name?: string | null;
+			type?: string | null;
+			broadcaster_type?: string | null;
+			description?: string | null;
+			profile_image_url?: string | null;
+			offline_image_url?: string | null;
+			view_count?: number | null;
+			email?: string | null;
+			created_at?: string | null;
+		}> | null;
+	};
+	'users.updateExtensions': {
+		data?: {
+			panel?: {
+				active?: boolean | null;
+				id?: string | null;
+				version?: string | null;
+				name?: string | null;
+			} | null;
+			overlay?: {
+				active?: boolean | null;
+				id?: string | null;
+				version?: string | null;
+				name?: string | null;
+			} | null;
+			component?: {
+				active?: boolean | null;
+				id?: string | null;
+				version?: string | null;
+				name?: string | null;
+				x?: number | null;
+				y?: number | null;
+			} | null;
+		} | null;
+	};
+	'videos.deleteMany': {
 		data?: Array<string> | null;
 	};
 	'videos.list': {
@@ -2863,7 +2863,7 @@ export type TwitchOperationOutputs = {
 			cursor?: string | null;
 		} | null;
 	};
-	'whispers.sendWhisper': {
+	'whispers.send': {
 		/** Twitch accepted the call; it answered with no body. */
 		success: true;
 	};

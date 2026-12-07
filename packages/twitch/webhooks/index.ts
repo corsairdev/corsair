@@ -3,6 +3,7 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
 import { schemaFromOpenApi } from '../endpoints/openapi-schema';
@@ -51,6 +52,18 @@ export function matchesTwitchWebhook({ headers }: RawWebhookRequest): boolean {
 	return [notification, challenge, revocation].some(
 		(type) => type === header(headers, 'message-type'),
 	);
+}
+
+export function matchTwitchTenantWebhook(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	if (!matchesTwitchWebhook(request)) return null;
+	const envelope = envelopeSchema.safeParse(eventPayload(request.body));
+	if (!envelope.success) return null;
+	return {
+		linkType: 'subscription_id',
+		externalId: envelope.data.subscription.id,
+	};
 }
 
 export function verifyTwitchWebhook(
@@ -110,9 +123,11 @@ function createEventHandler(definition: EventDefinition) {
 	const fields = z.lazy(() =>
 		schemaFromOpenApi(definition.fields, 'response', new Map()),
 	);
-	const schema = batch
-		? envelopeSchema.extend({ events: fields })
-		: envelopeSchema.extend({ event: fields });
+	const schema = z.lazy(() =>
+		batch
+			? envelopeSchema.extend({ events: fields })
+			: envelopeSchema.extend({ event: fields }),
+	);
 	const handler: EventHandler = {
 		match: ({ headers, body }) => {
 			if (header(headers, 'message-type') !== notification) return false;

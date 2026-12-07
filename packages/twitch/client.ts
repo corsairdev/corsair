@@ -112,13 +112,15 @@ export function baseUrlOf(ctx: TwitchCallContext): string {
 }
 
 async function getClientId(ctx: TwitchCallContext): Promise<string> {
-	if (ctx.options.clientId) return ctx.options.clientId;
 	const keys = ctx.keys;
 	let clientId: string | null | undefined;
 	if (keys && 'get_integration_credentials' in keys) {
 		clientId = (await keys.get_integration_credentials()).client_id;
-	} else if (keys && 'get_client_id' in keys) {
-		clientId = await tryGetStoredKey(() => keys.get_client_id());
+	} else {
+		clientId = ctx.options.clientId;
+		if (!clientId && keys && 'get_client_id' in keys) {
+			clientId = await tryGetStoredKey(() => keys.get_client_id());
+		}
 	}
 	if (!clientId)
 		throw new Error('Set the Twitch client ID that issued the access token.');
