@@ -1,0 +1,2195 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub, and one call
+# example per operation. Generated with the plugin from Google's discovery documents;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Google Cloud
+domain: cloud.google.com
+description: "Pub/Sub topics, subscriptions and messages; IAM service accounts, keys, roles and workload identity; projects, folders, organizations, tags and IAM policies; turning APIs on and off; Cloud Run services, revisions and jobs; Cloud Functions; Cloud Build; Artifact Registry; Cloud Storage buckets and objects; Cloud Logging; Cloud Monitoring; Secret Manager; Cloud Scheduler; Cloud Tasks; Cloud SQL; Compute Engine VMs, disks, images, networks and firewalls; and Cloud Billing and budgets (1058 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  Connect in one of two ways. **Google sign-in** (OAuth, scope
+  `cloud-platform`): calls run with the signed-in person's own access to
+  their projects. **Service account key**: the whole JSON key file (Cloud
+  console > IAM & Admin > Service accounts > Keys > Add key > JSON), stored as
+  the key; the plugin signs a JWT with it and trades it at
+  oauth2.googleapis.com for an access token, cached until a minute before it
+  expires. Give the service account only the roles the calls need. A ready
+  access token (`ya29...`) works as the key too, until it expires.
+
+  - **Resource names.** Most APIs address things by their full name:
+  `projects/<project>/topics/orders`,
+  `projects/<project>/locations/us-central1/services/api`,
+  `projects/<project>/secrets/stripe-key/versions/latest`. Pass them whole in
+  `name`, `parent`, `topic` or `resource`; slashes are kept. Cloud Storage,
+  Compute Engine and Cloud SQL take the parts instead (`bucket` + `object`,
+  `project` + `zone` + `instance`).
+  - **Groups.** `pubsub.*`, `iam.*` (service accounts and their keys, roles,
+  workload identity pools for keyless CI sign-in) and `iamCredentials.*`
+  (short-lived tokens for a service account), `resourceManager.*` (projects,
+  folders, organizations, tags and their IAM policies), `serviceUsage.*`
+  (turning APIs on and off), `run.*`, `functions.*`, `build.*`,
+  `artifactRegistry.*`, `storage.*` (`storage.objects.insert` with `file`
+  uploads, `storage.objects.download` returns the bytes), `logging.*`,
+  `monitoring.*`, `secretManager.*`, `scheduler.*`, `tasks.*`, `sql.*`,
+  `compute.*`, `billing.*` and `budgets.*`.
+  - **Turn the API on first.** A call to an API the project hasn't enabled
+  fails with 403 "has not been used in project ... or it is disabled":
+  run `serviceUsage.services.enable` with
+  `projects/<project>/services/<api>.googleapis.com`, then retry after a
+  minute.
+  - **Long-running operations.** Creates and deletes on Cloud Run, Functions,
+  Service Usage, Cloud SQL and Compute return an operation; read it with the
+  same API's `operations.get` (Compute: `zoneOperations.get`,
+  `regionOperations.get`, `globalOperations.get`). Most APIs mark a finished
+  operation with `done: true` (check `error` too); Compute Engine and Cloud
+  SQL operations use `status: "DONE"` instead.
+  - **IAM policies.** `setIamPolicy` replaces the whole policy: read it with
+  `getIamPolicy`, add the binding, and send it back with its `etag`, so a
+  change made in between is refused instead of overwritten.
+  - **Quota project.** With Google sign-in, Service Usage, Billing Budgets and
+  a few other APIs ask which project to bill the quota to: set
+  `quotaProject` in the plugin options.
+  - **Lists** page with `pageSize` and `pageToken` (Cloud Storage, Compute
+  and Cloud SQL use `maxResults`); pass the response's `nextPageToken` for the
+  next page.
+  - **Risk.** Reads (GETs and the POSTs that only read, such as
+  `getIamPolicy`, `testIamPermissions`, searches and `logging.entries.list`)
+  are `read`. Deletes and destroys, replacing an IAM policy, turning an API or
+  a service account off, stopping or resetting VMs and databases, changing a
+  project's billing account, moving a project or billing account, publishing
+  a Pub/Sub message or seeking a subscription, sending a verification code,
+  running a job, build, trigger or task now, running SQL, minting credentials
+  (service account keys, signed JWTs, access and ID tokens), committing a
+  function upgrade and locking a bucket's retention policy are `destructive`;
+  other writes are `write`.
+  - Not wrapped: Compute Engine's load balancing, VPN, interconnect, security
+  policy and reservation APIs; Cloud Logging's folder, organization and
+  billing-account copies of its config API (the top-level calls take any
+  parent); workforce identity pools; Cloud Storage push channels; webhook
+  receivers; and streaming calls (`logging.entries.tail`). Other Google
+  Cloud APIs (BigQuery, Firebase, Vision) have their own plugins.
+examples:
+  read:
+    path: logging.entries.list
+    title: Read recent errors from Cloud Logging
+    args: {"resourceNames": ["projects/demo-project"], "filter": "timestamp>=\"2026-12-02T00:00:00Z\" AND severity>=ERROR AND resource.type=\"cloud_run_revision\"", "orderBy": "timestamp desc", "pageSize": 50}
+  write:
+    path: pubsub.topics.publish
+    title: Publish a Pub/Sub message
+    args: {"topic": "projects/demo-project/topics/orders", "messages": [{"data": "eyJvcmRlciI6IDQyfQ==", "attributes": {"source": "corsair"}}]}
+apiExamples:
+  artifactRegistry.locations.get:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  artifactRegistry.locations.getProjectConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/projectConfig"}
+  artifactRegistry.locations.getVpcscConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/vpcscConfig"}
+  artifactRegistry.locations.list:
+    args: {"name": "projects/demo-project"}
+  artifactRegistry.locations.operations.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  artifactRegistry.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  artifactRegistry.locations.repositories.aptArtifacts.import:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/debian", "gcsSource": {"uris": ["gs://demo-bucket/hello_1.0_all.deb"]}}
+  artifactRegistry.locations.repositories.aptArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/debian", "file": {"url": "https://deb.debian.org/debian/pool/main/h/hello/hello_2.10-3_amd64.deb", "filename": "hello_2.10-3_amd64.deb", "contentType": "application/vnd.debian.binary-package"}}
+  artifactRegistry.locations.repositories.attachments.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker", "attachmentId": "sbom", "type": "application/vnd.spdx+json", "target": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/sha256:abc", "files": ["projects/demo-project/locations/us-central1/repositories/docker/files/sbom.json"]}
+  artifactRegistry.locations.repositories.attachments.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/attachments/att-1"}
+  artifactRegistry.locations.repositories.attachments.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/attachments/att-1"}
+  artifactRegistry.locations.repositories.attachments.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.checkPrewarmedArtifact:
+    args: {"repository": "projects/demo-project/locations/us-central1/repositories/docker", "tag": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1"}
+  artifactRegistry.locations.repositories.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "repositoryId": "docker", "format": "DOCKER", "description": "Container images"}
+  artifactRegistry.locations.repositories.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.dockerImages.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/dockerImages/api@sha256:abc"}
+  artifactRegistry.locations.repositories.dockerImages.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.exportArtifact:
+    args: {"repository": "projects/demo-project/locations/us-central1/repositories/docker", "sourceTag": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1", "gcsPath": "demo-bucket/exports"}
+  artifactRegistry.locations.repositories.files.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/files/files/cli:1.2.0:cli.tar.gz"}
+  artifactRegistry.locations.repositories.files.download:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/files/files/cli:1.2.0:cli.tar.gz"}
+  artifactRegistry.locations.repositories.files.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/files/files/cli:1.2.0:cli.tar.gz"}
+  artifactRegistry.locations.repositories.files.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/files"}
+  artifactRegistry.locations.repositories.files.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/files/files/cli:1.2.0:cli.tar.gz", "updateMask": "annotations", "annotations": {"env": "prod"}}
+  artifactRegistry.locations.repositories.files.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/files", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "release-notes.txt", "contentType": "text/plain"}, "fileId": "release-notes.txt", "fileType": "ARTIFACT"}
+  artifactRegistry.locations.repositories.genericArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/files", "file": {"url": "https://github.com/cli/cli/releases/download/v2.60.0/gh_2.60.0_linux_amd64.tar.gz", "filename": "cli.tar.gz", "contentType": "application/gzip"}, "packageId": "cli", "versionId": "1.2.0", "filename": "cli.tar.gz"}
+  artifactRegistry.locations.repositories.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.goModules.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/go", "file": {"url": "https://proxy.golang.org/github.com/google/uuid/@v/v1.6.0.zip", "filename": "v1.6.0.zip", "contentType": "application/zip"}}
+  artifactRegistry.locations.repositories.googetArtifacts.import:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/windows", "gcsSource": {"uris": ["gs://demo-bucket/hello.x86_64.1.0.0@1.goo"]}}
+  artifactRegistry.locations.repositories.googetArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/windows", "file": {"url": "https://packages.cloud.google.com/yuck/pool/google-compute-engine-stable/9fe501b2314644ec972217b4530f4c06b2548026af0ad984c42b0ea08d849942-certgen-x86_64-20261005.00.0@1.goo", "filename": "certgen.x86_64.20261005.00.0@1.goo", "contentType": "application/octet-stream"}}
+  artifactRegistry.locations.repositories.kfpArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/pipelines", "file": {"url": "https://raw.githubusercontent.com/kubeflow/pipelines/2.0.0/sdk/python/test_data/pipelines/pipeline_in_pipeline.yaml", "filename": "pipeline.yaml", "contentType": "application/yaml"}, "tags": ["latest"], "description": "Training pipeline"}
+  artifactRegistry.locations.repositories.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  artifactRegistry.locations.repositories.mavenArtifacts.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/maven/mavenArtifacts/com.example:app:1.2.0"}
+  artifactRegistry.locations.repositories.mavenArtifacts.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.npmPackages.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/npm/npmPackages/app:1.2.0"}
+  artifactRegistry.locations.repositories.npmPackages.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.packages.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.packages.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api", "displayName": "Production", "updateMask": "displayName"}
+  artifactRegistry.locations.repositories.packages.tags.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker/packages/api", "tagId": "v1", "version": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/sha256:abc"}
+  artifactRegistry.locations.repositories.packages.tags.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1"}
+  artifactRegistry.locations.repositories.packages.tags.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1"}
+  artifactRegistry.locations.repositories.packages.tags.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.tags.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1", "updateMask": "version", "version": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/sha256:abc"}
+  artifactRegistry.locations.repositories.packages.versions.batchDelete:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker/packages/api", "names": ["projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/sha256:abc"]}
+  artifactRegistry.locations.repositories.packages.versions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/latest"}
+  artifactRegistry.locations.repositories.packages.versions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/latest"}
+  artifactRegistry.locations.repositories.packages.versions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker/packages/api"}
+  artifactRegistry.locations.repositories.packages.versions.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/versions/latest", "description": "Managed by Corsair", "updateMask": "description"}
+  artifactRegistry.locations.repositories.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker", "description": "Managed by Corsair", "updateMask": "description"}
+  artifactRegistry.locations.repositories.prewarmArtifact:
+    args: {"repository": "projects/demo-project/locations/us-central1/repositories/docker", "tag": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1", "retentionDays": 7}
+  artifactRegistry.locations.repositories.prewarmedArtifacts.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.pythonPackages.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/python/pythonPackages/app@1.2.0"}
+  artifactRegistry.locations.repositories.pythonPackages.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.removePrewarmedArtifact:
+    args: {"repository": "projects/demo-project/locations/us-central1/repositories/docker", "tag": "projects/demo-project/locations/us-central1/repositories/docker/packages/api/tags/v1"}
+  artifactRegistry.locations.repositories.rules.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker", "ruleId": "block-latest", "action": "DENY", "operation": "DOWNLOAD", "packageId": "api"}
+  artifactRegistry.locations.repositories.rules.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/rules/rule-1"}
+  artifactRegistry.locations.repositories.rules.get:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/rules/rule-1"}
+  artifactRegistry.locations.repositories.rules.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/docker"}
+  artifactRegistry.locations.repositories.rules.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/repositories/docker/rules/rule-1", "updateMask": "action", "action": "ALLOW"}
+  artifactRegistry.locations.repositories.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/repositories/docker", "policy": {"bindings": [{"role": "roles/artifactregistry.reader", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  artifactRegistry.locations.repositories.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/repositories/docker", "permissions": ["artifactregistry.repositories.get"]}
+  artifactRegistry.locations.repositories.yumArtifacts.import:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/rpm", "gcsSource": {"uris": ["gs://demo-bucket/hello-1.0-1.noarch.rpm"]}}
+  artifactRegistry.locations.repositories.yumArtifacts.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1/repositories/rpm", "file": {"url": "https://github.com/cli/cli/releases/download/v2.60.0/gh_2.60.0_linux_amd64.rpm", "filename": "gh_2.60.0_linux_amd64.rpm", "contentType": "application/x-rpm"}}
+  artifactRegistry.locations.updateProjectConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/projectConfig", "updateMask": "platformLogsConfig", "platformLogsConfig": {"loggingState": "ENABLED"}}
+  artifactRegistry.locations.updateVpcscConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/vpcscConfig", "updateMask": "vpcscPolicy", "vpcscPolicy": "DENY"}
+  artifactRegistry.projects.getProjectSettings:
+    args: {"name": "projects/demo-project/projectSettings"}
+  artifactRegistry.projects.updateProjectSettings:
+    args: {"name": "projects/demo-project/projectSettings", "updateMask": "legacyRedirectionState", "legacyRedirectionState": "REDIRECTION_FROM_GCR_IO_ENABLED"}
+  billing.billingAccounts.create:
+    args: {"displayName": "Acme", "masterBillingAccount": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.get:
+    args: {"name": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.getIamPolicy:
+    args: {"resource": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.list:
+    args: {}
+  billing.billingAccounts.move:
+    args: {"name": "billingAccounts/000000-000000-000000", "destinationParent": "organizations/123456789012"}
+  billing.billingAccounts.patch:
+    args: {"name": "billingAccounts/000000-000000-000000", "updateMask": "displayName", "displayName": "Acme"}
+  billing.billingAccounts.projects.list:
+    args: {"name": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.setIamPolicy:
+    args: {"resource": "billingAccounts/000000-000000-000000", "policy": {"bindings": [{"role": "roles/billing.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  billing.billingAccounts.subAccounts.create:
+    args: {"parent": "billingAccounts/000000-000000-000000", "displayName": "Acme team"}
+  billing.billingAccounts.subAccounts.list:
+    args: {"parent": "billingAccounts/000000-000000-000000"}
+  billing.billingAccounts.testIamPermissions:
+    args: {"resource": "billingAccounts/000000-000000-000000", "permissions": ["billing.accounts.get"]}
+  billing.organizations.billingAccounts.create:
+    args: {"parent": "organizations/123456789012", "displayName": "Acme", "masterBillingAccount": "billingAccounts/000000-000000-000000"}
+  billing.organizations.billingAccounts.list:
+    args: {"parent": "organizations/123456789012"}
+  billing.organizations.billingAccounts.move:
+    args: {"destinationParent": "organizations/123456789012", "name": "billingAccounts/000000-000000-000000"}
+  billing.projects.getBillingInfo:
+    args: {"name": "projects/demo-project"}
+  billing.projects.updateBillingInfo:
+    args: {"name": "projects/demo-project", "billingAccountName": "billingAccounts/000000-000000-000000"}
+  billing.services.list:
+    args: {}
+  billing.services.skus.list:
+    args: {"parent": "services/6F81-5844-456A"}
+  budgets.billingAccounts.budgets.create:
+    args: {"parent": "billingAccounts/000000-000000-000000", "displayName": "Monthly", "amount": {"specifiedAmount": {"currencyCode": "USD", "units": "500"}}, "thresholdRules": [{"thresholdPercent": 0.9}]}
+  budgets.billingAccounts.budgets.delete:
+    args: {"name": "billingAccounts/000000-000000-000000/budgets/monthly"}
+  budgets.billingAccounts.budgets.get:
+    args: {"name": "billingAccounts/000000-000000-000000/budgets/monthly"}
+  budgets.billingAccounts.budgets.list:
+    args: {"parent": "billingAccounts/000000-000000-000000"}
+  budgets.billingAccounts.budgets.patch:
+    args: {"name": "billingAccounts/000000-000000-000000/budgets/monthly", "updateMask": "displayName", "displayName": "Monthly"}
+  build.builds.approve:
+    args: {"name": "projects/demo-project/builds/b1a2c3", "approvalResult": {"decision": "APPROVED", "comment": "Ship it"}}
+  build.builds.cancel:
+    args: {"projectId": "demo-project", "id": "b1a2c3"}
+  build.builds.create:
+    args: {"projectId": "demo-project", "steps": [{"name": "gcr.io/cloud-builders/docker", "args": ["build", "-t", "us-central1-docker.pkg.dev/demo-project/docker/api:v1", "."]}], "images": ["us-central1-docker.pkg.dev/demo-project/docker/api:v1"], "source": {"storageSource": {"bucket": "demo-bucket", "object": "source.tgz"}}}
+  build.builds.get:
+    args: {"projectId": "demo-project", "id": "b1a2c3"}
+  build.builds.list:
+    args: {"projectId": "demo-project"}
+  build.builds.retry:
+    args: {"id": "b1a2c3", "projectId": "demo-project"}
+  build.githubEnterpriseConfigs.create:
+    args: {"parent": "projects/demo-project", "gheConfigId": "ghe", "hostUrl": "https://github.example.com", "appId": "12345", "displayName": "GitHub Enterprise"}
+  build.githubEnterpriseConfigs.delete:
+    args: {"name": "projects/demo-project/githubEnterpriseConfigs/ghe"}
+  build.githubEnterpriseConfigs.get:
+    args: {"name": "projects/demo-project/githubEnterpriseConfigs/ghe"}
+  build.githubEnterpriseConfigs.list:
+    args: {"parent": "projects/demo-project"}
+  build.githubEnterpriseConfigs.patch:
+    args: {"name": "projects/demo-project/githubEnterpriseConfigs/ghe", "displayName": "Production", "updateMask": "displayName"}
+  build.locations.bitbucketServerConfigs.connectedRepositories.batchCreate:
+    args: {"parent": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs", "requests": [{"parent": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs", "bitbucketServerConnectedRepository": {"parent": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs", "repo": {"projectKey": "APP", "repoSlug": "api"}}}]}
+  build.locations.bitbucketServerConfigs.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "bitbucketServerConfigId": "bbs", "hostUri": "https://bitbucket.example.com", "username": "build-bot", "apiKey": "the API key linked to the host", "secrets": {"adminAccessTokenVersionName": "projects/demo-project/secrets/bbs-admin/versions/1", "readAccessTokenVersionName": "projects/demo-project/secrets/bbs-read/versions/1", "webhookSecretVersionName": "projects/demo-project/secrets/bbs-hook/versions/1"}}
+  build.locations.bitbucketServerConfigs.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs"}
+  build.locations.bitbucketServerConfigs.get:
+    args: {"name": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs"}
+  build.locations.bitbucketServerConfigs.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.bitbucketServerConfigs.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs", "updateMask": "username", "username": "build-bot"}
+  build.locations.bitbucketServerConfigs.removeBitbucketServerConnectedRepository:
+    args: {"config": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs", "connectedRepository": {"projectKey": "APP", "repoSlug": "api"}}
+  build.locations.bitbucketServerConfigs.repos.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs"}
+  build.locations.builds.approve:
+    args: {"name": "projects/demo-project/locations/us-central1/builds/b1a2c3", "approvalResult": {"decision": "APPROVED", "comment": "Ship it"}}
+  build.locations.builds.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/builds/b1a2c3"}
+  build.locations.builds.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "steps": [{"name": "gcr.io/cloud-builders/docker", "args": ["build", "-t", "us-central1-docker.pkg.dev/demo-project/docker/api:v1", "."]}], "images": ["us-central1-docker.pkg.dev/demo-project/docker/api:v1"], "source": {"storageSource": {"bucket": "demo-bucket", "object": "source.tgz"}}}
+  build.locations.builds.get:
+    args: {"name": "projects/demo-project/locations/us-central1/builds/b1a2c3"}
+  build.locations.builds.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.builds.retry:
+    args: {"name": "projects/demo-project/locations/us-central1/builds/b1a2c3"}
+  build.locations.getDefaultServiceAccount:
+    args: {"name": "projects/demo-project/locations/us-central1/defaultServiceAccount"}
+  build.locations.githubEnterpriseConfigs.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "gheConfigId": "ghe", "hostUrl": "https://github.example.com", "appId": "12345", "displayName": "GitHub Enterprise"}
+  build.locations.githubEnterpriseConfigs.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/githubEnterpriseConfigs/ghe"}
+  build.locations.githubEnterpriseConfigs.get:
+    args: {"name": "projects/demo-project/locations/us-central1/githubEnterpriseConfigs/ghe"}
+  build.locations.githubEnterpriseConfigs.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.githubEnterpriseConfigs.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/githubEnterpriseConfigs/ghe", "displayName": "Production", "updateMask": "displayName"}
+  build.locations.operations.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  build.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  build.locations.triggers.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "name": "deploy-main", "filename": "cloudbuild.yaml", "github": {"owner": "acme", "name": "api", "push": {"branch": "^main$"}}}
+  build.locations.triggers.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/triggers/deploy-main"}
+  build.locations.triggers.get:
+    args: {"name": "projects/demo-project/locations/us-central1/triggers/deploy-main"}
+  build.locations.triggers.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.triggers.patch:
+    args: {"resourceName": "projects/demo-project/locations/us-central1/triggers/deploy-main", "description": "Managed by Corsair", "updateMask": "description"}
+  build.locations.triggers.run:
+    args: {"name": "projects/demo-project/locations/us-central1/triggers/deploy-main", "triggerId": "deploy-main", "projectId": "demo-project", "source": {"branchName": "main"}}
+  build.locations.workerPools.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "workerPoolId": "private", "displayName": "Private pool", "privatePoolV1Config": {"workerConfig": {"machineType": "e2-standard-2", "diskSizeGb": "100"}}}
+  build.locations.workerPools.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  build.locations.workerPools.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  build.locations.workerPools.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  build.locations.workerPools.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private", "displayName": "Production", "updateMask": "displayName"}
+  build.operations.cancel:
+    args: {"name": "operations/operation-123"}
+  build.operations.get:
+    args: {"name": "operations/operation-123"}
+  build.triggers.create:
+    args: {"projectId": "demo-project", "name": "deploy-main", "filename": "cloudbuild.yaml", "github": {"owner": "acme", "name": "api", "push": {"branch": "^main$"}}}
+  build.triggers.delete:
+    args: {"projectId": "demo-project", "triggerId": "deploy-main"}
+  build.triggers.get:
+    args: {"projectId": "demo-project", "triggerId": "deploy-main"}
+  build.triggers.list:
+    args: {"projectId": "demo-project"}
+  build.triggers.patch:
+    args: {"projectId": "demo-project", "triggerId": "deploy-main", "description": "Managed by Corsair", "updateMask": "description"}
+  build.triggers.run:
+    args: {"projectId": "demo-project", "triggerId": "deploy-main", "branchName": "main", "repoName": "api"}
+  compute.acceleratorTypes.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.acceleratorTypes.get:
+    args: {"project": "demo-project", "acceleratorType": "nvidia-l4", "zone": "us-central1-a"}
+  compute.acceleratorTypes.list:
+    args: {"project": "demo-project", "zone": "us-central1-a"}
+  compute.addresses.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.addresses.delete:
+    args: {"address": "web-ip", "project": "demo-project", "region": "us-central1"}
+  compute.addresses.get:
+    args: {"project": "demo-project", "region": "us-central1", "address": "web-ip"}
+  compute.addresses.insert:
+    args: {"project": "demo-project", "region": "us-central1", "name": "web-ip"}
+  compute.addresses.list:
+    args: {"project": "demo-project", "region": "us-central1"}
+  compute.addresses.move:
+    args: {"region": "us-central1", "project": "demo-project", "address": "web-ip", "destinationAddress": "projects/other-project/regions/us-central1/addresses/web-ip"}
+  compute.addresses.setLabels:
+    args: {"resource": "web-ip", "region": "us-central1", "project": "demo-project", "labels": {"env": "prod"}, "labelFingerprint": "42WmSpB8rSM="}
+  compute.addresses.testIamPermissions:
+    args: {"project": "demo-project", "region": "us-central1", "resource": "web-ip", "permissions": ["compute.addresses.get"]}
+  compute.diskTypes.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.diskTypes.get:
+    args: {"diskType": "pd-balanced", "zone": "us-central1-a", "project": "demo-project"}
+  compute.diskTypes.list:
+    args: {"zone": "us-central1-a", "project": "demo-project"}
+  compute.disks.addResourcePolicies:
+    args: {"project": "demo-project", "zone": "us-central1-a", "disk": "web-1", "resourcePolicies": ["projects/demo-project/regions/us-central1/resourcePolicies/daily-snapshots"]}
+  compute.disks.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.disks.bulkInsert:
+    args: {"project": "demo-project", "zone": "us-central1-a", "sourceConsistencyGroupPolicy": "projects/demo-project/regions/us-central1/resourcePolicies/app-group"}
+  compute.disks.bulkSetLabels:
+    args: {"zone": "us-central1-a", "project": "demo-project", "resource": "web-1", "requests": [{"labels": {"env": "prod"}, "labelFingerprint": "42WmSpB8rSM="}]}
+  compute.disks.createSnapshot:
+    args: {"project": "demo-project", "zone": "us-central1-a", "disk": "web-1", "name": "web-1-snap"}
+  compute.disks.delete:
+    args: {"zone": "us-central1-a", "project": "demo-project", "disk": "web-1"}
+  compute.disks.get:
+    args: {"zone": "us-central1-a", "disk": "web-1", "project": "demo-project"}
+  compute.disks.getIamPolicy:
+    args: {"project": "demo-project", "resource": "web-1", "zone": "us-central1-a"}
+  compute.disks.insert:
+    args: {"zone": "us-central1-a", "project": "demo-project", "name": "data-1", "sizeGb": "50", "type": "projects/demo-project/zones/us-central1-a/diskTypes/pd-balanced"}
+  compute.disks.list:
+    args: {"project": "demo-project", "zone": "us-central1-a"}
+  compute.disks.removeResourcePolicies:
+    args: {"zone": "us-central1-a", "project": "demo-project", "disk": "web-1", "resourcePolicies": ["projects/demo-project/regions/us-central1/resourcePolicies/daily-snapshots"]}
+  compute.disks.resize:
+    args: {"zone": "us-central1-a", "project": "demo-project", "disk": "web-1", "sizeGb": "100"}
+  compute.disks.setIamPolicy:
+    args: {"zone": "us-central1-a", "project": "demo-project", "resource": "web-1", "policy": {"bindings": [{"role": "roles/compute.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  compute.disks.setLabels:
+    args: {"zone": "us-central1-a", "resource": "web-1", "project": "demo-project", "labels": {"env": "prod"}, "labelFingerprint": "42WmSpB8rSM="}
+  compute.disks.startAsyncReplication:
+    args: {"zone": "us-central1-a", "disk": "web-1", "project": "demo-project", "asyncSecondaryDisk": "projects/demo-project/zones/us-east1-b/disks/web-1-replica"}
+  compute.disks.stopAsyncReplication:
+    args: {"zone": "us-central1-a", "project": "demo-project", "disk": "web-1"}
+  compute.disks.stopGroupAsyncReplication:
+    args: {"zone": "us-central1-a", "project": "demo-project", "resourcePolicy": "projects/demo-project/regions/us-central1/resourcePolicies/app-group"}
+  compute.disks.testIamPermissions:
+    args: {"resource": "web-1", "zone": "us-central1-a", "project": "demo-project", "permissions": ["compute.disks.get"]}
+  compute.disks.update:
+    args: {"project": "demo-project", "zone": "us-central1-a", "disk": "web-1", "labels": {"env": "prod"}, "labelFingerprint": "42WmSpB8rSM=", "paths": ["labels"]}
+  compute.disks.updateKmsKey:
+    args: {"disk": "web-1", "project": "demo-project", "zone": "us-central1-a", "kmsKeyName": "projects/demo-project/locations/us-central1/keyRings/app/cryptoKeys/data"}
+  compute.firewalls.delete:
+    args: {"project": "demo-project", "firewall": "allow-https"}
+  compute.firewalls.get:
+    args: {"firewall": "allow-https", "project": "demo-project"}
+  compute.firewalls.insert:
+    args: {"project": "demo-project", "name": "allow-https", "network": "projects/demo-project/global/networks/default", "direction": "INGRESS", "sourceRanges": ["0.0.0.0/0"], "allowed": [{"IPProtocol": "tcp", "ports": ["443"]}], "targetTags": ["web"]}
+  compute.firewalls.list:
+    args: {"project": "demo-project"}
+  compute.firewalls.patch:
+    args: {"project": "demo-project", "firewall": "allow-https", "description": "Managed by Corsair"}
+  compute.firewalls.testIamPermissions:
+    args: {"project": "demo-project", "resource": "allow-https", "permissions": ["compute.firewalls.get"]}
+  compute.firewalls.update:
+    args: {"project": "demo-project", "firewall": "allow-https", "name": "allow-https", "network": "projects/demo-project/global/networks/default", "sourceRanges": ["0.0.0.0/0"], "allowed": [{"IPProtocol": "tcp", "ports": ["443"]}]}
+  compute.globalAddresses.delete:
+    args: {"project": "demo-project", "address": "web-ip"}
+  compute.globalAddresses.get:
+    args: {"address": "web-ip", "project": "demo-project"}
+  compute.globalAddresses.insert:
+    args: {"project": "demo-project", "name": "web-ip", "ipVersion": "IPV4"}
+  compute.globalAddresses.list:
+    args: {"project": "demo-project"}
+  compute.globalAddresses.move:
+    args: {"project": "demo-project", "address": "web-ip", "destinationAddress": "projects/other-project/global/addresses/web-ip"}
+  compute.globalAddresses.setLabels:
+    args: {"project": "demo-project", "resource": "web-ip", "labels": {"env": "prod"}, "labelFingerprint": "42WmSpB8rSM="}
+  compute.globalAddresses.testIamPermissions:
+    args: {"project": "demo-project", "resource": "web-ip", "permissions": ["compute.globalAddresses.get"]}
+  compute.globalOperations.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.globalOperations.delete:
+    args: {"project": "demo-project", "operation": "operation-123"}
+  compute.globalOperations.get:
+    args: {"project": "demo-project", "operation": "operation-123"}
+  compute.globalOperations.list:
+    args: {"project": "demo-project"}
+  compute.globalOperations.wait:
+    args: {"operation": "operation-123", "project": "demo-project"}
+  compute.imageFamilyViews.get:
+    args: {"zone": "us-central1-a", "project": "demo-project", "family": "debian-12"}
+  compute.images.delete:
+    args: {"image": "debian-12", "project": "demo-project"}
+  compute.images.deprecate:
+    args: {"project": "demo-project", "image": "debian-12", "state": "DEPRECATED", "replacement": "projects/demo-project/global/images/web-image-2"}
+  compute.images.get:
+    args: {"project": "demo-project", "image": "debian-12"}
+  compute.images.getFromFamily:
+    args: {"project": "demo-project", "family": "debian-12"}
+  compute.images.getIamPolicy:
+    args: {"project": "demo-project", "resource": "debian-12"}
+  compute.images.insert:
+    args: {"project": "demo-project", "name": "web-image", "sourceDisk": "projects/demo-project/zones/us-central1-a/disks/web-1"}
+  compute.images.list:
+    args: {"project": "demo-project"}
+  compute.images.patch:
+    args: {"image": "debian-12", "project": "demo-project", "description": "Managed by Corsair"}
+  compute.images.setIamPolicy:
+    args: {"resource": "debian-12", "project": "demo-project", "policy": {"bindings": [{"role": "roles/compute.imageUser", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  compute.images.setLabels:
+    args: {"resource": "debian-12", "project": "demo-project", "labels": {"env": "prod"}, "labelFingerprint": "42WmSpB8rSM="}
+  compute.images.testIamPermissions:
+    args: {"project": "demo-project", "resource": "debian-12", "permissions": ["compute.images.get"]}
+  compute.instanceGroupManagers.abandonInstances:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instanceGroupManager": "web-mig", "instances": ["projects/demo-project/zones/us-central1-a/instances/web-1"]}
+  compute.instanceGroupManagers.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.instanceGroupManagers.applyUpdatesToInstances:
+    args: {"zone": "us-central1-a", "instanceGroupManager": "web-mig", "project": "demo-project", "instances": ["projects/demo-project/zones/us-central1-a/instances/web-1"], "minimalAction": "REFRESH"}
+  compute.instanceGroupManagers.createInstances:
+    args: {"project": "demo-project", "instanceGroupManager": "web-mig", "zone": "us-central1-a", "instances": [{"name": "web-3"}]}
+  compute.instanceGroupManagers.delete:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instanceGroupManager": "web-mig"}
+  compute.instanceGroupManagers.deleteInstances:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instanceGroupManager": "web-mig", "instances": ["projects/demo-project/zones/us-central1-a/instances/web-1"]}
+  compute.instanceGroupManagers.deletePerInstanceConfigs:
+    args: {"zone": "us-central1-a", "instanceGroupManager": "web-mig", "project": "demo-project", "names": ["web-3"]}
+  compute.instanceGroupManagers.get:
+    args: {"instanceGroupManager": "web-mig", "project": "demo-project", "zone": "us-central1-a"}
+  compute.instanceGroupManagers.insert:
+    args: {"project": "demo-project", "zone": "us-central1-a", "name": "web-mig", "baseInstanceName": "web", "targetSize": 2, "versions": [{"instanceTemplate": "projects/demo-project/global/instanceTemplates/web-template"}]}
+  compute.instanceGroupManagers.list:
+    args: {"zone": "us-central1-a", "project": "demo-project"}
+  compute.instanceGroupManagers.listErrors:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instanceGroupManager": "web-mig"}
+  compute.instanceGroupManagers.listManagedInstances:
+    args: {"instanceGroupManager": "web-mig", "zone": "us-central1-a", "project": "demo-project"}
+  compute.instanceGroupManagers.listPerInstanceConfigs:
+    args: {"project": "demo-project", "zone": "us-central1-a", "instanceGroupManager": "web-mig"}
+  compute.instanceGroupManagers.patch:
+    args: {"project": "demo-project", "zone": "us-central1-a", "instanceGroupManager": "web-mig", "targetSize": 3}
+  compute.instanceGroupManagers.patchPerInstanceConfigs:
+    args: {"project": "demo-project", "instanceGroupManager": "web-mig", "zone": "us-central1-a", "perInstanceConfigs": [{"name": "web-3", "preservedState": {"metadata": {"role": "primary"}}}]}
+  compute.instanceGroupManagers.recreateInstances:
+    args: {"zone": "us-central1-a", "instanceGroupManager": "web-mig", "project": "demo-project", "instances": ["projects/demo-project/zones/us-central1-a/instances/web-1"]}
+  compute.instanceGroupManagers.resize:
+    args: {"project": "demo-project", "instanceGroupManager": "web-mig", "size": 3, "zone": "us-central1-a"}
+  compute.instanceGroupManagers.resumeInstances:
+    args: {"project": "demo-project", "instanceGroupManager": "web-mig", "zone": "us-central1-a", "instances": ["projects/demo-project/zones/us-central1-a/instances/web-1"]}
+  compute.instanceGroupManagers.setInstanceTemplate:
+    args: {"instanceGroupManager": "web-mig", "zone": "us-central1-a", "project": "demo-project", "instanceTemplate": "projects/demo-project/global/instanceTemplates/web-template-2"}
+  compute.instanceGroupManagers.setTargetPools:
+    args: {"instanceGroupManager": "web-mig", "zone": "us-central1-a", "project": "demo-project", "targetPools": ["projects/demo-project/regions/us-central1/targetPools/web"], "fingerprint": "42WmSpB8rSM="}
+  compute.instanceGroupManagers.startInstances:
+    args: {"zone": "us-central1-a", "instanceGroupManager": "web-mig", "project": "demo-project", "instances": ["projects/demo-project/zones/us-central1-a/instances/web-1"]}
+  compute.instanceGroupManagers.stopInstances:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instanceGroupManager": "web-mig", "instances": ["projects/demo-project/zones/us-central1-a/instances/web-1"]}
+  compute.instanceGroupManagers.suspendInstances:
+    args: {"project": "demo-project", "instanceGroupManager": "web-mig", "zone": "us-central1-a", "instances": ["projects/demo-project/zones/us-central1-a/instances/web-1"]}
+  compute.instanceGroupManagers.updatePerInstanceConfigs:
+    args: {"instanceGroupManager": "web-mig", "zone": "us-central1-a", "project": "demo-project", "perInstanceConfigs": [{"name": "web-3", "preservedState": {"metadata": {"role": "primary"}}}]}
+  compute.instanceGroups.addInstances:
+    args: {"project": "demo-project", "instanceGroup": "web-group", "zone": "us-central1-a", "instances": [{"instance": "projects/demo-project/zones/us-central1-a/instances/web-1"}]}
+  compute.instanceGroups.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.instanceGroups.delete:
+    args: {"project": "demo-project", "zone": "us-central1-a", "instanceGroup": "web-group"}
+  compute.instanceGroups.get:
+    args: {"instanceGroup": "web-group", "project": "demo-project", "zone": "us-central1-a"}
+  compute.instanceGroups.insert:
+    args: {"project": "demo-project", "zone": "us-central1-a", "name": "web-group"}
+  compute.instanceGroups.list:
+    args: {"zone": "us-central1-a", "project": "demo-project"}
+  compute.instanceGroups.listInstances:
+    args: {"project": "demo-project", "instanceGroup": "web-group", "zone": "us-central1-a", "instanceState": "RUNNING"}
+  compute.instanceGroups.removeInstances:
+    args: {"instanceGroup": "web-group", "project": "demo-project", "zone": "us-central1-a", "instances": [{"instance": "projects/demo-project/zones/us-central1-a/instances/web-1"}]}
+  compute.instanceGroups.setNamedPorts:
+    args: {"project": "demo-project", "instanceGroup": "web-group", "zone": "us-central1-a", "namedPorts": [{"name": "http", "port": 80}], "fingerprint": "42WmSpB8rSM="}
+  compute.instanceGroups.testIamPermissions:
+    args: {"project": "demo-project", "resource": "web-group", "zone": "us-central1-a", "permissions": ["compute.instanceGroups.get"]}
+  compute.instanceTemplates.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.instanceTemplates.delete:
+    args: {"project": "demo-project", "instanceTemplate": "web-template"}
+  compute.instanceTemplates.get:
+    args: {"project": "demo-project", "instanceTemplate": "web-template"}
+  compute.instanceTemplates.getIamPolicy:
+    args: {"resource": "web-template", "project": "demo-project"}
+  compute.instanceTemplates.insert:
+    args: {"project": "demo-project", "name": "web-template", "properties": {"machineType": "e2-medium", "disks": [{"boot": true, "autoDelete": true, "initializeParams": {"sourceImage": "projects/debian-cloud/global/images/family/debian-12"}}], "networkInterfaces": [{"network": "global/networks/default"}]}}
+  compute.instanceTemplates.list:
+    args: {"project": "demo-project"}
+  compute.instanceTemplates.setIamPolicy:
+    args: {"resource": "web-template", "project": "demo-project", "policy": {"bindings": [{"role": "roles/compute.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  compute.instanceTemplates.testIamPermissions:
+    args: {"resource": "web-template", "project": "demo-project", "permissions": ["compute.instanceTemplates.get"]}
+  compute.instances.addAccessConfig:
+    args: {"networkInterface": "nic0", "project": "demo-project", "instance": "web-1", "zone": "us-central1-a", "name": "External NAT", "type": "ONE_TO_ONE_NAT"}
+  compute.instances.addNetworkInterface:
+    args: {"project": "demo-project", "zone": "us-central1-a", "instance": "web-1", "network": "projects/demo-project/global/networks/vpc-2", "subnetwork": "projects/demo-project/regions/us-central1/subnetworks/vpc-2"}
+  compute.instances.addResourcePolicies:
+    args: {"instance": "web-1", "zone": "us-central1-a", "project": "demo-project", "resourcePolicies": ["projects/demo-project/regions/us-central1/resourcePolicies/night-off"]}
+  compute.instances.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.instances.attachDisk:
+    args: {"zone": "us-central1-a", "instance": "web-1", "project": "demo-project", "source": "projects/demo-project/zones/us-central1-a/disks/data-1", "deviceName": "data-1"}
+  compute.instances.bulkInsert:
+    args: {"project": "demo-project", "zone": "us-central1-a", "count": "3", "namePattern": "worker-##", "sourceInstanceTemplate": "projects/demo-project/global/instanceTemplates/web-template"}
+  compute.instances.delete:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instance": "web-1"}
+  compute.instances.deleteAccessConfig:
+    args: {"networkInterface": "nic0", "accessConfig": "External NAT", "instance": "web-1", "zone": "us-central1-a", "project": "demo-project"}
+  compute.instances.deleteNetworkInterface:
+    args: {"networkInterfaceName": "nic1", "zone": "us-central1-a", "instance": "web-1", "project": "demo-project"}
+  compute.instances.detachDisk:
+    args: {"project": "demo-project", "instance": "web-1", "deviceName": "data-1", "zone": "us-central1-a"}
+  compute.instances.get:
+    args: {"instance": "web-1", "zone": "us-central1-a", "project": "demo-project"}
+  compute.instances.getEffectiveFirewalls:
+    args: {"networkInterface": "nic0", "zone": "us-central1-a", "instance": "web-1", "project": "demo-project"}
+  compute.instances.getGuestAttributes:
+    args: {"project": "demo-project", "instance": "web-1", "zone": "us-central1-a"}
+  compute.instances.getIamPolicy:
+    args: {"zone": "us-central1-a", "resource": "web-1", "project": "demo-project"}
+  compute.instances.getScreenshot:
+    args: {"instance": "web-1", "project": "demo-project", "zone": "us-central1-a"}
+  compute.instances.getSerialPortOutput:
+    args: {"project": "demo-project", "instance": "web-1", "zone": "us-central1-a"}
+  compute.instances.getShieldedInstanceIdentity:
+    args: {"instance": "web-1", "project": "demo-project", "zone": "us-central1-a"}
+  compute.instances.insert:
+    args: {"project": "demo-project", "zone": "us-central1-a", "name": "web-1", "machineType": "projects/demo-project/zones/us-central1-a/machineTypes/e2-medium", "disks": [{"boot": true, "autoDelete": true, "initializeParams": {"sourceImage": "projects/debian-cloud/global/images/family/debian-12"}}], "networkInterfaces": [{"network": "global/networks/default", "accessConfigs": [{"type": "ONE_TO_ONE_NAT", "name": "External NAT"}]}]}
+  compute.instances.list:
+    args: {"project": "demo-project", "zone": "us-central1-a"}
+  compute.instances.listReferrers:
+    args: {"project": "demo-project", "instance": "web-1", "zone": "us-central1-a"}
+  compute.instances.performMaintenance:
+    args: {"zone": "us-central1-a", "instance": "web-1", "project": "demo-project"}
+  compute.instances.removeResourcePolicies:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instance": "web-1", "resourcePolicies": ["projects/demo-project/regions/us-central1/resourcePolicies/night-off"]}
+  compute.instances.reportHostAsFaulty:
+    args: {"project": "demo-project", "instance": "web-1", "zone": "us-central1-a", "disruptionSchedule": "IMMEDIATE", "faultReasons": [{"behavior": "PERFORMANCE", "description": "Slow disk"}]}
+  compute.instances.reset:
+    args: {"zone": "us-central1-a", "instance": "web-1", "project": "demo-project"}
+  compute.instances.resume:
+    args: {"instance": "web-1", "zone": "us-central1-a", "project": "demo-project"}
+  compute.instances.sendDiagnosticInterrupt:
+    args: {"zone": "us-central1-a", "instance": "web-1", "project": "demo-project"}
+  compute.instances.setDeletionProtection:
+    args: {"zone": "us-central1-a", "project": "demo-project", "resource": "web-1"}
+  compute.instances.setDiskAutoDelete:
+    args: {"autoDelete": true, "project": "demo-project", "instance": "web-1", "zone": "us-central1-a", "deviceName": "data-1"}
+  compute.instances.setIamPolicy:
+    args: {"zone": "us-central1-a", "resource": "web-1", "project": "demo-project", "policy": {"bindings": [{"role": "roles/compute.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  compute.instances.setLabels:
+    args: {"project": "demo-project", "zone": "us-central1-a", "instance": "web-1", "labels": {"env": "prod"}, "labelFingerprint": "42WmSpB8rSM="}
+  compute.instances.setMachineResources:
+    args: {"project": "demo-project", "instance": "web-1", "zone": "us-central1-a", "guestAccelerators": [{"acceleratorType": "projects/demo-project/zones/us-central1-a/acceleratorTypes/nvidia-l4", "acceleratorCount": 1}]}
+  compute.instances.setMachineType:
+    args: {"project": "demo-project", "zone": "us-central1-a", "instance": "web-1", "machineType": "zones/us-central1-a/machineTypes/e2-standard-2"}
+  compute.instances.setMetadata:
+    args: {"project": "demo-project", "instance": "web-1", "zone": "us-central1-a", "fingerprint": "42WmSpB8rSM=", "items": [{"key": "enable-oslogin", "value": "TRUE"}]}
+  compute.instances.setMinCpuPlatform:
+    args: {"instance": "web-1", "zone": "us-central1-a", "project": "demo-project", "minCpuPlatform": "Intel Ice Lake"}
+  compute.instances.setName:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instance": "web-1", "currentName": "web-1", "name": "web-01"}
+  compute.instances.setScheduling:
+    args: {"project": "demo-project", "instance": "web-1", "zone": "us-central1-a", "automaticRestart": true, "onHostMaintenance": "MIGRATE"}
+  compute.instances.setSecurityPolicy:
+    args: {"project": "demo-project", "zone": "us-central1-a", "instance": "web-1", "securityPolicy": "projects/demo-project/regions/us-central1/securityPolicies/edge", "networkInterfaces": ["nic0"]}
+  compute.instances.setServiceAccount:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instance": "web-1", "email": "deployer@demo-project.iam.gserviceaccount.com", "scopes": ["https://www.googleapis.com/auth/cloud-platform"]}
+  compute.instances.setShieldedInstanceIntegrityPolicy:
+    args: {"zone": "us-central1-a", "instance": "web-1", "project": "demo-project", "updateAutoLearnPolicy": true}
+  compute.instances.setTags:
+    args: {"project": "demo-project", "instance": "web-1", "zone": "us-central1-a", "fingerprint": "42WmSpB8rSM=", "items": ["web"]}
+  compute.instances.simulateMaintenanceEvent:
+    args: {"project": "demo-project", "instance": "web-1", "zone": "us-central1-a"}
+  compute.instances.start:
+    args: {"instance": "web-1", "project": "demo-project", "zone": "us-central1-a"}
+  compute.instances.startWithEncryptionKey:
+    args: {"instance": "web-1", "project": "demo-project", "zone": "us-central1-a", "disks": [{"source": "projects/demo-project/zones/us-central1-a/disks/web-1", "diskEncryptionKey": {"rawKey": "the base64 key the disk was created with"}}]}
+  compute.instances.stop:
+    args: {"project": "demo-project", "zone": "us-central1-a", "instance": "web-1"}
+  compute.instances.suspend:
+    args: {"zone": "us-central1-a", "instance": "web-1", "project": "demo-project"}
+  compute.instances.testIamPermissions:
+    args: {"zone": "us-central1-a", "resource": "web-1", "project": "demo-project", "permissions": ["compute.instances.get"]}
+  compute.instances.update:
+    args: {"zone": "us-central1-a", "project": "demo-project", "instance": "web-1", "name": "web-1", "machineType": "projects/demo-project/zones/us-central1-a/machineTypes/e2-medium", "description": "Web server", "fingerprint": "42WmSpB8rSM="}
+  compute.instances.updateAccessConfig:
+    args: {"networkInterface": "nic0", "zone": "us-central1-a", "project": "demo-project", "instance": "web-1", "name": "External NAT", "networkTier": "PREMIUM"}
+  compute.instances.updateDisplayDevice:
+    args: {"zone": "us-central1-a", "instance": "web-1", "project": "demo-project", "enableDisplay": true}
+  compute.instances.updateNetworkInterface:
+    args: {"zone": "us-central1-a", "project": "demo-project", "networkInterface": "nic0", "instance": "web-1", "fingerprint": "42WmSpB8rSM=", "aliasIpRanges": [{"ipCidrRange": "10.128.0.16/28"}]}
+  compute.instances.updateShieldedInstanceConfig:
+    args: {"zone": "us-central1-a", "instance": "web-1", "project": "demo-project", "enableSecureBoot": true}
+  compute.machineImages.delete:
+    args: {"project": "demo-project", "machineImage": "web-1-image"}
+  compute.machineImages.get:
+    args: {"project": "demo-project", "machineImage": "web-1-image"}
+  compute.machineImages.getIamPolicy:
+    args: {"resource": "web-1-image", "project": "demo-project"}
+  compute.machineImages.insert:
+    args: {"project": "demo-project", "name": "web-1-image", "sourceInstance": "projects/demo-project/zones/us-central1-a/instances/web-1"}
+  compute.machineImages.list:
+    args: {"project": "demo-project"}
+  compute.machineImages.setIamPolicy:
+    args: {"resource": "web-1-image", "project": "demo-project", "policy": {"bindings": [{"role": "roles/compute.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  compute.machineImages.setLabels:
+    args: {"project": "demo-project", "resource": "web-1-image", "labels": {"env": "prod"}, "labelFingerprint": "42WmSpB8rSM="}
+  compute.machineImages.testIamPermissions:
+    args: {"resource": "web-1-image", "project": "demo-project", "permissions": ["compute.machineImages.get"]}
+  compute.machineTypes.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.machineTypes.get:
+    args: {"project": "demo-project", "zone": "us-central1-a", "machineType": "e2-medium"}
+  compute.machineTypes.list:
+    args: {"project": "demo-project", "zone": "us-central1-a"}
+  compute.networks.addPeering:
+    args: {"network": "default", "project": "demo-project", "networkPeering": {"name": "peer-1", "network": "projects/other-project/global/networks/default", "exchangeSubnetRoutes": true}}
+  compute.networks.cancelRequestRemovePeering:
+    args: {"network": "default", "project": "demo-project", "name": "peer-1"}
+  compute.networks.delete:
+    args: {"network": "default", "project": "demo-project"}
+  compute.networks.get:
+    args: {"network": "default", "project": "demo-project"}
+  compute.networks.getEffectiveFirewalls:
+    args: {"network": "default", "project": "demo-project"}
+  compute.networks.insert:
+    args: {"project": "demo-project", "name": "vpc-2", "autoCreateSubnetworks": false}
+  compute.networks.list:
+    args: {"project": "demo-project"}
+  compute.networks.listPeeringRoutes:
+    args: {"network": "default", "project": "demo-project"}
+  compute.networks.patch:
+    args: {"network": "default", "project": "demo-project", "routingConfig": {"routingMode": "GLOBAL"}}
+  compute.networks.removePeering:
+    args: {"network": "default", "project": "demo-project", "name": "peer-1"}
+  compute.networks.requestRemovePeering:
+    args: {"network": "default", "project": "demo-project", "name": "peer-1"}
+  compute.networks.switchToCustomMode:
+    args: {"network": "default", "project": "demo-project"}
+  compute.networks.updatePeering:
+    args: {"network": "default", "project": "demo-project", "networkPeering": {"name": "peer-1", "exportCustomRoutes": true}}
+  compute.projects.disableXpnHost:
+    args: {"project": "demo-project"}
+  compute.projects.disableXpnResource:
+    args: {"project": "demo-project", "xpnResource": {"id": "service-project", "type": "PROJECT"}}
+  compute.projects.enableXpnHost:
+    args: {"project": "demo-project"}
+  compute.projects.enableXpnResource:
+    args: {"project": "demo-project", "xpnResource": {"id": "service-project", "type": "PROJECT"}}
+  compute.projects.get:
+    args: {"project": "demo-project"}
+  compute.projects.getXpnHost:
+    args: {"project": "demo-project"}
+  compute.projects.getXpnResources:
+    args: {"project": "demo-project"}
+  compute.projects.listXpnHosts:
+    args: {"project": "demo-project", "organization": "123456789012"}
+  compute.projects.moveDisk:
+    args: {"project": "demo-project", "targetDisk": "projects/demo-project/zones/us-central1-a/disks/web-1", "destinationZone": "projects/demo-project/zones/us-central1-b"}
+  compute.projects.moveInstance:
+    args: {"project": "demo-project", "targetInstance": "projects/demo-project/zones/us-central1-a/instances/web-1", "destinationZone": "projects/demo-project/zones/us-central1-b"}
+  compute.projects.setCloudArmorTier:
+    args: {"project": "demo-project", "cloudArmorTier": "CA_STANDARD"}
+  compute.projects.setCommonInstanceMetadata:
+    args: {"project": "demo-project", "fingerprint": "42WmSpB8rSM=", "items": [{"key": "enable-oslogin", "value": "TRUE"}]}
+  compute.projects.setDefaultNetworkTier:
+    args: {"project": "demo-project", "networkTier": "PREMIUM"}
+  compute.projects.setUsageExportBucket:
+    args: {"project": "demo-project", "bucketName": "demo-bucket", "reportNamePrefix": "usage"}
+  compute.regionOperations.delete:
+    args: {"operation": "operation-123", "region": "us-central1", "project": "demo-project"}
+  compute.regionOperations.get:
+    args: {"operation": "operation-123", "region": "us-central1", "project": "demo-project"}
+  compute.regionOperations.list:
+    args: {"region": "us-central1", "project": "demo-project"}
+  compute.regionOperations.wait:
+    args: {"region": "us-central1", "project": "demo-project", "operation": "operation-123"}
+  compute.regions.get:
+    args: {"project": "demo-project", "region": "us-central1"}
+  compute.regions.list:
+    args: {"project": "demo-project"}
+  compute.resourcePolicies.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.resourcePolicies.delete:
+    args: {"region": "us-central1", "resourcePolicy": "daily-snapshots", "project": "demo-project"}
+  compute.resourcePolicies.get:
+    args: {"project": "demo-project", "region": "us-central1", "resourcePolicy": "daily-snapshots"}
+  compute.resourcePolicies.getIamPolicy:
+    args: {"resource": "daily-snapshots", "project": "demo-project", "region": "us-central1"}
+  compute.resourcePolicies.insert:
+    args: {"project": "demo-project", "region": "us-central1", "name": "daily-snapshots", "snapshotSchedulePolicy": {"schedule": {"dailySchedule": {"daysInCycle": 1, "startTime": "04:00"}}, "retentionPolicy": {"maxRetentionDays": 14}}}
+  compute.resourcePolicies.list:
+    args: {"region": "us-central1", "project": "demo-project"}
+  compute.resourcePolicies.patch:
+    args: {"region": "us-central1", "project": "demo-project", "resourcePolicy": "daily-snapshots", "description": "Managed by Corsair", "updateMask": "description"}
+  compute.resourcePolicies.setIamPolicy:
+    args: {"project": "demo-project", "region": "us-central1", "resource": "daily-snapshots", "policy": {"bindings": [{"role": "roles/compute.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  compute.resourcePolicies.testIamPermissions:
+    args: {"region": "us-central1", "resource": "daily-snapshots", "project": "demo-project", "permissions": ["compute.resourcePolicies.get"]}
+  compute.routes.delete:
+    args: {"route": "default-route", "project": "demo-project"}
+  compute.routes.get:
+    args: {"route": "default-route", "project": "demo-project"}
+  compute.routes.insert:
+    args: {"project": "demo-project", "name": "to-vpn", "network": "projects/demo-project/global/networks/default", "destRange": "10.200.0.0/16", "nextHopInstance": "projects/demo-project/zones/us-central1-a/instances/web-1", "priority": 1000}
+  compute.routes.list:
+    args: {"project": "demo-project"}
+  compute.routes.testIamPermissions:
+    args: {"project": "demo-project", "resource": "default-route", "permissions": ["compute.routes.get"]}
+  compute.snapshots.delete:
+    args: {"snapshot": "web-1-snap", "project": "demo-project"}
+  compute.snapshots.get:
+    args: {"project": "demo-project", "snapshot": "web-1-snap"}
+  compute.snapshots.getIamPolicy:
+    args: {"project": "demo-project", "resource": "web-1-snap"}
+  compute.snapshots.insert:
+    args: {"project": "demo-project", "name": "web-1-snap", "sourceDisk": "projects/demo-project/zones/us-central1-a/disks/web-1"}
+  compute.snapshots.list:
+    args: {"project": "demo-project"}
+  compute.snapshots.setIamPolicy:
+    args: {"resource": "web-1-snap", "project": "demo-project", "policy": {"bindings": [{"role": "roles/compute.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  compute.snapshots.setLabels:
+    args: {"resource": "web-1-snap", "project": "demo-project", "labels": {"env": "prod"}, "labelFingerprint": "42WmSpB8rSM="}
+  compute.snapshots.testIamPermissions:
+    args: {"resource": "web-1-snap", "project": "demo-project", "permissions": ["compute.snapshots.get"]}
+  compute.snapshots.updateKmsKey:
+    args: {"project": "demo-project", "snapshot": "web-1-snap", "kmsKeyName": "projects/demo-project/locations/us-central1/keyRings/app/cryptoKeys/data"}
+  compute.subnetworks.aggregatedList:
+    args: {"project": "demo-project"}
+  compute.subnetworks.delete:
+    args: {"region": "us-central1", "project": "demo-project", "subnetwork": "default"}
+  compute.subnetworks.expandIpCidrRange:
+    args: {"subnetwork": "default", "project": "demo-project", "region": "us-central1", "ipCidrRange": "10.10.0.0/22"}
+  compute.subnetworks.get:
+    args: {"subnetwork": "default", "project": "demo-project", "region": "us-central1"}
+  compute.subnetworks.getIamPolicy:
+    args: {"project": "demo-project", "region": "us-central1", "resource": "default"}
+  compute.subnetworks.insert:
+    args: {"region": "us-central1", "project": "demo-project", "name": "vpc-2", "network": "projects/demo-project/global/networks/vpc-2", "ipCidrRange": "10.10.0.0/24"}
+  compute.subnetworks.list:
+    args: {"project": "demo-project", "region": "us-central1"}
+  compute.subnetworks.listUsable:
+    args: {"project": "demo-project"}
+  compute.subnetworks.patch:
+    args: {"region": "us-central1", "subnetwork": "default", "project": "demo-project", "fingerprint": "42WmSpB8rSM=", "privateIpGoogleAccess": true}
+  compute.subnetworks.setIamPolicy:
+    args: {"region": "us-central1", "resource": "default", "project": "demo-project", "policy": {"bindings": [{"role": "roles/compute.networkUser", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  compute.subnetworks.setPrivateIpGoogleAccess:
+    args: {"region": "us-central1", "project": "demo-project", "subnetwork": "default", "privateIpGoogleAccess": true}
+  compute.subnetworks.testIamPermissions:
+    args: {"region": "us-central1", "resource": "default", "project": "demo-project", "permissions": ["compute.subnetworks.use"]}
+  compute.zoneOperations.delete:
+    args: {"project": "demo-project", "operation": "operation-123", "zone": "us-central1-a"}
+  compute.zoneOperations.get:
+    args: {"operation": "operation-123", "zone": "us-central1-a", "project": "demo-project"}
+  compute.zoneOperations.list:
+    args: {"zone": "us-central1-a", "project": "demo-project"}
+  compute.zoneOperations.wait:
+    args: {"zone": "us-central1-a", "project": "demo-project", "operation": "operation-123"}
+  compute.zones.get:
+    args: {"zone": "us-central1-a", "project": "demo-project"}
+  compute.zones.list:
+    args: {"project": "demo-project"}
+  functions.locations.functions.abortFunctionUpgrade:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.commitFunctionUpgrade:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.commitFunctionUpgradeAsGen2:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "functionId": "resize-image", "buildConfig": {"runtime": "nodejs24", "entryPoint": "resize", "source": {"storageSource": {"bucket": "demo-bucket", "object": "resize.zip"}}}, "serviceConfig": {"availableMemory": "256M", "timeoutSeconds": 60}}
+  functions.locations.functions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.detachFunction:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.generateDownloadUrl:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.generateUploadUrl:
+    args: {"parent": "projects/demo-project/locations/us-central1", "environment": "GEN_2"}
+  functions.locations.functions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  functions.locations.functions.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image", "description": "Managed by Corsair", "updateMask": "description"}
+  functions.locations.functions.redirectFunctionUpgradeTraffic:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.rollbackFunctionUpgradeTraffic:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image"}
+  functions.locations.functions.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/functions/resize-image", "policy": {"bindings": [{"role": "roles/cloudfunctions.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  functions.locations.functions.setupFunctionUpgradeConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/functions/resize-image", "triggerServiceAccount": "deployer@demo-project.iam.gserviceaccount.com"}
+  functions.locations.functions.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/functions/resize-image", "permissions": ["cloudfunctions.functions.get"]}
+  functions.locations.list:
+    args: {"name": "projects/demo-project"}
+  functions.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  functions.locations.operations.list:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  functions.locations.runtimes.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  iam.iamPolicies.lintPolicy:
+    args: {"fullResourceName": "//cloudresourcemanager.googleapis.com/projects/demo-project", "condition": {"title": "until-2027", "expression": "request.time < timestamp(\"2027-01-01T00:00:00Z\")"}}
+  iam.iamPolicies.queryAuditableServices:
+    args: {"fullResourceName": "//cloudresourcemanager.googleapis.com/projects/demo-project"}
+  iam.locations.workloadIdentityPools.addAttestationRule:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github", "attestationRule": {"googleCloudResource": "//run.googleapis.com/projects/123456789012/type/Service/*"}}
+  iam.locations.workloadIdentityPools.create:
+    args: {"parent": "projects/demo-project/locations/global", "workloadIdentityPoolId": "github", "displayName": "GitHub Actions"}
+  iam.locations.workloadIdentityPools.delete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.list:
+    args: {"parent": "projects/demo-project/locations/global"}
+  iam.locations.workloadIdentityPools.listAttestationRules:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.namespaces.create:
+    args: {"parent": "projects/demo-project/locations/global/workloadIdentityPools/github", "workloadIdentityPoolNamespaceId": "ns-1", "description": "Production workloads"}
+  iam.locations.workloadIdentityPools.namespaces.delete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.namespaces.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.namespaces.list:
+    args: {"parent": "projects/demo-project/locations/global/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.addAttestationRule:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1", "attestationRule": {"googleCloudResource": "//run.googleapis.com/projects/123456789012/type/Service/*"}}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.create:
+    args: {"parent": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1", "workloadIdentityPoolManagedIdentityId": "api", "description": "API service"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.delete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.list:
+    args: {"parent": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.listAttestationRules:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.operations.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1/operations/operation-123"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.patch:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1", "description": "Managed by Corsair", "updateMask": "description"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.removeAttestationRule:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1", "attestationRule": {"googleCloudResource": "//run.googleapis.com/projects/123456789012/type/Service/*"}}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.setAttestationRules:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1", "attestationRules": [{"googleCloudResource": "//run.googleapis.com/projects/123456789012/type/Service/*"}]}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.undelete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1"}
+  iam.locations.workloadIdentityPools.namespaces.managedIdentities.workloadSources.operations.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/managedIdentities/mi-1/workloadSources/ws-1/operations/operation-123"}
+  iam.locations.workloadIdentityPools.namespaces.operations.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1/operations/operation-123"}
+  iam.locations.workloadIdentityPools.namespaces.patch:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1", "description": "Managed by Corsair", "updateMask": "description"}
+  iam.locations.workloadIdentityPools.namespaces.undelete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/namespaces/ns-1"}
+  iam.locations.workloadIdentityPools.operations.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/operations/operation-123"}
+  iam.locations.workloadIdentityPools.patch:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github", "description": "Managed by Corsair", "updateMask": "description"}
+  iam.locations.workloadIdentityPools.providers.create:
+    args: {"parent": "projects/demo-project/locations/global/workloadIdentityPools/github", "workloadIdentityPoolProviderId": "github-actions", "oidc": {"issuerUri": "https://token.actions.githubusercontent.com"}, "attributeMapping": {"google.subject": "assertion.sub", "attribute.repository": "assertion.repository"}, "attributeCondition": "assertion.repository_owner == 'acme'"}
+  iam.locations.workloadIdentityPools.providers.delete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.providers.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.providers.keys.create:
+    args: {"parent": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions", "workloadIdentityPoolProviderKeyId": "saml-key", "use": "ENCRYPTION", "keyData": {"keySpec": "RSA_2048"}}
+  iam.locations.workloadIdentityPools.providers.keys.delete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions/keys/a1b2c3"}
+  iam.locations.workloadIdentityPools.providers.keys.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions/keys/a1b2c3"}
+  iam.locations.workloadIdentityPools.providers.keys.list:
+    args: {"parent": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.providers.keys.operations.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions/keys/a1b2c3/operations/operation-123"}
+  iam.locations.workloadIdentityPools.providers.keys.undelete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions/keys/a1b2c3"}
+  iam.locations.workloadIdentityPools.providers.list:
+    args: {"parent": "projects/demo-project/locations/global/workloadIdentityPools/github"}
+  iam.locations.workloadIdentityPools.providers.operations.get:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions/operations/operation-123"}
+  iam.locations.workloadIdentityPools.providers.patch:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions", "description": "Managed by Corsair", "updateMask": "description"}
+  iam.locations.workloadIdentityPools.providers.undelete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github/providers/github-actions"}
+  iam.locations.workloadIdentityPools.removeAttestationRule:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github", "attestationRule": {"googleCloudResource": "//run.googleapis.com/projects/123456789012/type/Service/*"}}
+  iam.locations.workloadIdentityPools.setAttestationRules:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github", "attestationRules": [{"googleCloudResource": "//run.googleapis.com/projects/123456789012/type/Service/*"}]}
+  iam.locations.workloadIdentityPools.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github", "policy": {"bindings": [{"role": "roles/iam.workloadIdentityPoolViewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  iam.locations.workloadIdentityPools.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/global/workloadIdentityPools/github", "permissions": ["iam.workloadIdentityPools.get"]}
+  iam.locations.workloadIdentityPools.undelete:
+    args: {"name": "projects/demo-project/locations/global/workloadIdentityPools/github"}
+  iam.organizations.roles.create:
+    args: {"parent": "organizations/123456789012", "roleId": "topicReader", "role": {"title": "Topic reader", "includedPermissions": ["pubsub.topics.get"], "stage": "GA"}}
+  iam.organizations.roles.delete:
+    args: {"name": "organizations/123456789012/roles/deployer"}
+  iam.organizations.roles.get:
+    args: {"name": "organizations/123456789012/roles/deployer"}
+  iam.organizations.roles.list:
+    args: {"parent": "organizations/123456789012"}
+  iam.organizations.roles.patch:
+    args: {"name": "organizations/123456789012/roles/deployer", "description": "Managed by Corsair", "updateMask": "description"}
+  iam.organizations.roles.undelete:
+    args: {"name": "organizations/123456789012/roles/deployer"}
+  iam.permissions.queryTestablePermissions:
+    args: {"fullResourceName": "//cloudresourcemanager.googleapis.com/projects/demo-project", "pageSize": 100}
+  iam.projects.roles.create:
+    args: {"parent": "projects/demo-project", "roleId": "topicReader", "role": {"title": "Topic reader", "includedPermissions": ["pubsub.topics.get"], "stage": "GA"}}
+  iam.projects.roles.delete:
+    args: {"name": "projects/demo-project/roles/deployer"}
+  iam.projects.roles.get:
+    args: {"name": "projects/demo-project/roles/deployer"}
+  iam.projects.roles.list:
+    args: {"parent": "projects/demo-project"}
+  iam.projects.roles.patch:
+    args: {"name": "projects/demo-project/roles/deployer", "description": "Managed by Corsair", "updateMask": "description"}
+  iam.projects.roles.undelete:
+    args: {"name": "projects/demo-project/roles/deployer"}
+  iam.roles.get:
+    args: {"name": "roles/viewer"}
+  iam.roles.list:
+    args: {}
+  iam.roles.queryGrantableRoles:
+    args: {"fullResourceName": "//cloudresourcemanager.googleapis.com/projects/demo-project", "pageSize": 100}
+  iam.serviceAccounts.create:
+    args: {"name": "projects/demo-project", "accountId": "deployer", "serviceAccount": {"displayName": "Deployer"}}
+  iam.serviceAccounts.delete:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.disable:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.enable:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.get:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.getIamPolicy:
+    args: {"resource": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.keys.create:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "privateKeyType": "TYPE_GOOGLE_CREDENTIALS_FILE"}
+  iam.serviceAccounts.keys.delete:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com/keys/a1b2c3"}
+  iam.serviceAccounts.keys.disable:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com/keys/a1b2c3"}
+  iam.serviceAccounts.keys.enable:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com/keys/a1b2c3"}
+  iam.serviceAccounts.keys.get:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com/keys/a1b2c3"}
+  iam.serviceAccounts.keys.list:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.keys.upload:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "publicKeyData": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURBekNDQWV1Z0F3SUJBZ0lVSEViT2RsQm9TTVlWY1hjSWkwbjFTRHpCQWl3d0RRWUpLb1pJaHZjTkFRRUwKQlFBd0VURVBNQTBHQTFVRUF3d0dkVzUxYzJWa01CNFhEVEkyTVRJd01qRTJNemN3TWxvWERUTTJNVEV5T1RFMgpNemN3TWxvd0VURVBNQTBHQTFVRUF3d0dkVzUxYzJWa01JSUJJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBUThBCk1JSUJDZ0tDQVFFQXZvZDVwYkRZKzhGSmFDUUs3NHQrWFYzTk9Mb0NEUzR3REFKSURpa3prcTF1cFJ3WVRWYkUKSUZCa0R3T0c1MHA3TXBWM0ZiUEwweGRFR2ZkbVVwT1JLSjA3SFdjQ0dvcGJFWVBDRURrZ2FjTHAyZWFGZ2lndQpBUlREK2Fvb1lwaG9tcXhnRmcvd1RIV2F0Q294Q2w0S3BHVnhBS2RaMGxzeHRuNEkzWlhHQ2NSMjFLcHVJNlFOClpXVklSeG9Na0tuYitnZksvbXEwQ2VSV0JDdlE3NVRoVmlZRlBtYjRLUGhHOStXbThsMG5aSHR1dVpGeVdSanQKcTBtS0ZiejlmbzdUc3gxT3FNaVY2dDJYbUEwcjBrQ09Zall5TlVXYWZpRzJDT08rYWlLaE53R1pJdkVPZ1F0Rwo5Q2lGODh6ejhoN21mVkFyRFBhM1lBVWJDL2hqcmxURG53SURBUUFCbzFNd1VUQWRCZ05WSFE0RUZnUVUzeUJvCm55Q3hOUmY3QTdob2dtTUJkbFFLdStVd0h3WURWUjBqQkJnd0ZvQVUzeUJvbnlDeE5SZjdBN2hvZ21NQmRsUUsKdStVd0R3WURWUjBUQVFIL0JBVXdBd0VCL3pBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQXJJUDlWZ090dkZ0MApPQ29BYVp3ZzU4Um44UzNuUVlEYUlrZFU3ZmE4dHVYRHRkeTltU05zeEZmaDBZdGRQek1yUmZ0QUY4V09zdHZsCkFFbzN2R3pJT2FHbmdhazdQQWd2S1JqeTVQQkZ2YkNvOUZVVkRtZm84SU9sY3gvZHpkYTYwUXlqMk9DazlvclkKTXhrYVpjVWdTZm1uZkNzSlVSZjM5WGFtMi9kOWR2c1I3RlRXUGxuZGJxbVQwTGxmM2VvRmg1M1ZPTHZFS00xSgptK0ZaREV2T3Z1a09pSmZaWFpCTmhVRzJpVWkwc2JvZGJSdFVDQ0RRdVYxblNWWEREMk5lb0xPRU1HWFhxV2x4CkkvZDNVWjY5NmRDdTEra3VmZnlTR041blJPcm9NN3ZjN29STFpJbjFGUUQ5UzFYQ0E3Ti8rU3dsMldCbDFWcE4KUituTFdwUXlmQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K"}
+  iam.serviceAccounts.list:
+    args: {"name": "projects/demo-project"}
+  iam.serviceAccounts.patch:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "updateMask": "displayName", "serviceAccount": {"displayName": "Deployer"}}
+  iam.serviceAccounts.setIamPolicy:
+    args: {"resource": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "policy": {"bindings": [{"role": "roles/iam.serviceAccountUser", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  iam.serviceAccounts.signBlob:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "bytesToSign": "SGVsbG8gZnJvbSBDb3JzYWly"}
+  iam.serviceAccounts.signJwt:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "payload": "{\"sub\":\"deployer@demo-project.iam.gserviceaccount.com\",\"aud\":\"https://example.com\",\"exp\":1764720000}"}
+  iam.serviceAccounts.testIamPermissions:
+    args: {"resource": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "permissions": ["iam.serviceAccounts.actAs"]}
+  iam.serviceAccounts.undelete:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iam.serviceAccounts.update:
+    args: {"name": "projects/demo-project/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "description": "Managed by Corsair"}
+  iamCredentials.locations.workforcePools.getAllowedLocations:
+    args: {"name": "locations/us-central1/workforcePools/staff"}
+  iamCredentials.locations.workloadIdentityPools.getAllowedLocations:
+    args: {"name": "projects/demo-project/locations/us-central1/workloadIdentityPools/github"}
+  iamCredentials.serviceAccounts.generateAccessToken:
+    args: {"name": "projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "scope": ["https://www.googleapis.com/auth/cloud-platform"], "lifetime": "3600s"}
+  iamCredentials.serviceAccounts.generateIdToken:
+    args: {"name": "projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "audience": "https://api-abc123-uc.a.run.app", "includeEmail": true}
+  iamCredentials.serviceAccounts.getAllowedLocations:
+    args: {"name": "projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com"}
+  iamCredentials.serviceAccounts.signBlob:
+    args: {"name": "projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "payload": "SGVsbG8gZnJvbSBDb3JzYWly"}
+  iamCredentials.serviceAccounts.signJwt:
+    args: {"name": "projects/-/serviceAccounts/deployer@demo-project.iam.gserviceaccount.com", "payload": "{\"sub\":\"deployer@demo-project.iam.gserviceaccount.com\",\"aud\":\"https://example.com\",\"exp\":1764720000}"}
+  logging.entries.copy:
+    args: {"name": "projects/demo-project/locations/global/buckets/_Default", "destination": "storage.googleapis.com/demo-bucket", "filter": "severity>=ERROR"}
+  logging.entries.list:
+    args: {"resourceNames": ["projects/demo-project"], "filter": "timestamp>=\"2026-12-02T00:00:00Z\" AND severity>=ERROR AND resource.type=\"cloud_run_revision\"", "orderBy": "timestamp desc", "pageSize": 50}
+  logging.entries.write:
+    args: {"logName": "projects/demo-project/logs/deploys", "resource": {"type": "global"}, "entries": [{"severity": "INFO", "jsonPayload": {"event": "deploy", "version": "v1"}}]}
+  logging.exclusions.create:
+    args: {"parent": "projects/demo-project", "name": "no-debug", "filter": "severity<=DEBUG", "description": "Drop debug logs"}
+  logging.exclusions.delete:
+    args: {"name": "projects/demo-project/exclusions/no-debug"}
+  logging.exclusions.get:
+    args: {"name": "projects/demo-project/exclusions/no-debug"}
+  logging.exclusions.list:
+    args: {"parent": "projects/demo-project"}
+  logging.exclusions.patch:
+    args: {"name": "projects/demo-project/exclusions/no-debug", "description": "Managed by Corsair", "updateMask": "description"}
+  logging.getCmekSettings:
+    args: {"name": "projects/demo-project"}
+  logging.getSettings:
+    args: {"name": "projects/demo-project"}
+  logging.locations.buckets.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "bucketId": "audit", "retentionDays": 365, "description": "Audit logs"}
+  logging.locations.buckets.createAsync:
+    args: {"parent": "projects/demo-project/locations/us-central1", "bucketId": "audit", "retentionDays": 365, "description": "Audit logs"}
+  logging.locations.buckets.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs"}
+  logging.locations.buckets.get:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs"}
+  logging.locations.buckets.links.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/buckets/app-logs", "linkId": "analytics", "description": "BigQuery link"}
+  logging.locations.buckets.links.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs/links/analytics"}
+  logging.locations.buckets.links.get:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs/links/analytics"}
+  logging.locations.buckets.links.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/buckets/app-logs"}
+  logging.locations.buckets.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  logging.locations.buckets.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs", "description": "Managed by Corsair", "updateMask": "description"}
+  logging.locations.buckets.undelete:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs"}
+  logging.locations.buckets.updateAsync:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs", "description": "Managed by Corsair", "updateMask": "description"}
+  logging.locations.buckets.views.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/buckets/app-logs", "viewId": "api-logs", "filter": "resource.type = \"cloud_run_revision\"", "description": "Cloud Run logs only"}
+  logging.locations.buckets.views.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs"}
+  logging.locations.buckets.views.get:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs"}
+  logging.locations.buckets.views.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs"}
+  logging.locations.buckets.views.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/buckets/app-logs"}
+  logging.locations.buckets.views.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs", "description": "Managed by Corsair", "updateMask": "description"}
+  logging.locations.buckets.views.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs", "policy": {"bindings": [{"role": "roles/logging.viewAccessor", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  logging.locations.buckets.views.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/buckets/app-logs/views/api-logs", "permissions": ["logging.views.access"]}
+  logging.locations.get:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  logging.locations.list:
+    args: {"name": "projects/demo-project"}
+  logging.locations.operations.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  logging.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  logging.locations.operations.list:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  logging.logs.delete:
+    args: {"logName": "projects/demo-project/logs/run.googleapis.com%2Frequests"}
+  logging.logs.list:
+    args: {"parent": "projects/demo-project"}
+  logging.metrics.create:
+    args: {"parent": "projects/demo-project", "name": "errors", "filter": "severity>=ERROR", "description": "Error count"}
+  logging.metrics.delete:
+    args: {"metricName": "projects/demo-project/metrics/errors"}
+  logging.metrics.get:
+    args: {"metricName": "projects/demo-project/metrics/errors"}
+  logging.metrics.list:
+    args: {"parent": "projects/demo-project"}
+  logging.metrics.update:
+    args: {"metricName": "projects/demo-project/metrics/errors", "name": "errors", "filter": "severity>=ERROR", "description": "Error count"}
+  logging.monitoredResourceDescriptors.list:
+    args: {}
+  logging.sinks.create:
+    args: {"parent": "projects/demo-project", "name": "to-bucket", "destination": "storage.googleapis.com/demo-bucket", "filter": "severity>=ERROR"}
+  logging.sinks.delete:
+    args: {"sinkName": "projects/demo-project/sinks/to-bucket"}
+  logging.sinks.get:
+    args: {"sinkName": "projects/demo-project/sinks/to-bucket"}
+  logging.sinks.list:
+    args: {"parent": "projects/demo-project"}
+  logging.sinks.update:
+    args: {"sinkName": "projects/demo-project/sinks/to-bucket", "updateMask": "filter", "name": "to-bucket", "destination": "storage.googleapis.com/demo-bucket", "filter": "severity>=WARNING"}
+  logging.updateCmekSettings:
+    args: {"name": "organizations/123456789012", "updateMask": "kmsKeyName", "kmsKeyName": "projects/demo-project/locations/us-central1/keyRings/app/cryptoKeys/data"}
+  logging.updateSettings:
+    args: {"name": "organizations/123456789012", "updateMask": "storageLocation", "storageLocation": "us-central1"}
+  monitoring.alertPolicies.create:
+    args: {"name": "projects/demo-project", "displayName": "High CPU", "combiner": "OR", "conditions": [{"displayName": "CPU over 80%", "conditionThreshold": {"filter": "metric.type=\"compute.googleapis.com/instance/cpu/utilization\" AND resource.type=\"gce_instance\"", "comparison": "COMPARISON_GT", "thresholdValue": 0.8, "duration": "300s", "aggregations": [{"alignmentPeriod": "60s", "perSeriesAligner": "ALIGN_MEAN"}]}}]}
+  monitoring.alertPolicies.delete:
+    args: {"name": "projects/demo-project/alertPolicies/cpu-high"}
+  monitoring.alertPolicies.get:
+    args: {"name": "projects/demo-project/alertPolicies/cpu-high"}
+  monitoring.alertPolicies.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.alertPolicies.patch:
+    args: {"name": "projects/demo-project/alertPolicies/cpu-high", "displayName": "Production", "updateMask": "displayName"}
+  monitoring.alerts.get:
+    args: {"name": "projects/demo-project/alerts/alert-1"}
+  monitoring.alerts.list:
+    args: {"parent": "projects/demo-project"}
+  monitoring.groups.create:
+    args: {"name": "projects/demo-project", "displayName": "Web", "filter": "resource.metadata.name=starts_with(\"web\")"}
+  monitoring.groups.delete:
+    args: {"name": "projects/demo-project/groups/web"}
+  monitoring.groups.get:
+    args: {"name": "projects/demo-project/groups/web"}
+  monitoring.groups.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.groups.members.list:
+    args: {"name": "projects/demo-project/groups/web", "interval.startTime": "2026-12-02T09:00:00Z", "interval.endTime": "2026-12-02T10:00:00Z"}
+  monitoring.groups.update:
+    args: {"name": "projects/demo-project/groups/web", "displayName": "Web", "filter": "resource.metadata.name=starts_with(\"web\")"}
+  monitoring.metricDescriptors.create:
+    args: {"name": "projects/demo-project", "type": "custom.googleapis.com/orders", "metricKind": "GAUGE", "valueType": "INT64", "description": "Open orders"}
+  monitoring.metricDescriptors.delete:
+    args: {"name": "projects/demo-project/metricDescriptors/custom.googleapis.com/orders"}
+  monitoring.metricDescriptors.get:
+    args: {"name": "projects/demo-project/metricDescriptors/custom.googleapis.com/orders"}
+  monitoring.metricDescriptors.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.monitoredResourceDescriptors.get:
+    args: {"name": "projects/demo-project/monitoredResourceDescriptors/gce_instance"}
+  monitoring.monitoredResourceDescriptors.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.notificationChannelDescriptors.get:
+    args: {"name": "projects/demo-project/notificationChannelDescriptors/email"}
+  monitoring.notificationChannelDescriptors.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.notificationChannels.create:
+    args: {"name": "projects/demo-project", "type": "email", "displayName": "Ops email", "labels": {"email_address": "ops@example.com"}}
+  monitoring.notificationChannels.delete:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email"}
+  monitoring.notificationChannels.get:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email"}
+  monitoring.notificationChannels.getVerificationCode:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email", "expireTime": "2026-12-03T00:00:00Z"}
+  monitoring.notificationChannels.list:
+    args: {"name": "projects/demo-project"}
+  monitoring.notificationChannels.patch:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email", "description": "Managed by Corsair", "updateMask": "description"}
+  monitoring.notificationChannels.sendVerificationCode:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email"}
+  monitoring.notificationChannels.verify:
+    args: {"name": "projects/demo-project/notificationChannels/ops-email", "code": "G-123456"}
+  monitoring.services.create:
+    args: {"parent": "projects/demo-project", "serviceId": "checkout", "displayName": "Checkout", "custom": {}}
+  monitoring.services.delete:
+    args: {"name": "projects/demo-project/services/checkout"}
+  monitoring.services.get:
+    args: {"name": "projects/demo-project/services/checkout"}
+  monitoring.services.list:
+    args: {"parent": "projects/demo-project"}
+  monitoring.services.patch:
+    args: {"name": "projects/demo-project/services/checkout", "displayName": "Production", "updateMask": "displayName"}
+  monitoring.services.serviceLevelObjectives.create:
+    args: {"parent": "projects/demo-project/services/checkout", "displayName": "99.5% good", "goal": 0.995, "rollingPeriod": "2592000s", "serviceLevelIndicator": {"requestBased": {"goodTotalRatio": {"goodServiceFilter": "metric.type=\"custom.googleapis.com/good\"", "totalServiceFilter": "metric.type=\"custom.googleapis.com/total\""}}}}
+  monitoring.services.serviceLevelObjectives.delete:
+    args: {"name": "projects/demo-project/services/checkout/serviceLevelObjectives/availability"}
+  monitoring.services.serviceLevelObjectives.get:
+    args: {"name": "projects/demo-project/services/checkout/serviceLevelObjectives/availability"}
+  monitoring.services.serviceLevelObjectives.list:
+    args: {"parent": "projects/demo-project/services/checkout"}
+  monitoring.services.serviceLevelObjectives.patch:
+    args: {"name": "projects/demo-project/services/checkout/serviceLevelObjectives/availability", "displayName": "Production", "updateMask": "displayName"}
+  monitoring.snoozes.create:
+    args: {"parent": "projects/demo-project", "displayName": "Maintenance", "criteria": {"policies": ["projects/demo-project/alertPolicies/cpu-high"]}, "interval": {"startTime": "2026-12-06T02:00:00Z", "endTime": "2026-12-06T04:00:00Z"}}
+  monitoring.snoozes.get:
+    args: {"name": "projects/demo-project/snoozes/maint"}
+  monitoring.snoozes.list:
+    args: {"parent": "projects/demo-project"}
+  monitoring.snoozes.patch:
+    args: {"name": "projects/demo-project/snoozes/maint", "updateMask": "displayName", "displayName": "Maintenance"}
+  monitoring.timeSeries.create:
+    args: {"name": "projects/demo-project", "timeSeries": [{"metric": {"type": "custom.googleapis.com/orders"}, "resource": {"type": "global", "labels": {"project_id": "demo-project"}}, "points": [{"interval": {"endTime": "2026-12-02T10:00:00Z"}, "value": {"int64Value": "42"}}]}]}
+  monitoring.timeSeries.createService:
+    args: {"name": "projects/demo-project", "timeSeries": [{"metric": {"type": "pubsub.googleapis.com/topic/send_request_count"}, "resource": {"type": "pubsub_topic", "labels": {"project_id": "demo-project", "topic_id": "orders"}}, "points": [{"interval": {"endTime": "2026-12-02T10:00:00Z"}, "value": {"int64Value": "42"}}]}]}
+  monitoring.timeSeries.list:
+    args: {"name": "projects/demo-project", "filter": "metric.type=\"compute.googleapis.com/instance/cpu/utilization\"", "interval.startTime": "2026-12-02T09:00:00Z", "interval.endTime": "2026-12-02T10:00:00Z", "view": "FULL"}
+  monitoring.timeSeries.query:
+    args: {"name": "projects/demo-project", "query": "fetch gce_instance | metric \"compute.googleapis.com/instance/cpu/utilization\" | within 1h"}
+  monitoring.uptimeCheckConfigs.create:
+    args: {"parent": "projects/demo-project", "displayName": "Homepage", "monitoredResource": {"type": "uptime_url", "labels": {"project_id": "demo-project", "host": "example.com"}}, "httpCheck": {"path": "/", "port": 443, "useSsl": true}, "period": "60s", "timeout": "10s"}
+  monitoring.uptimeCheckConfigs.delete:
+    args: {"name": "projects/demo-project/uptimeCheckConfigs/homepage"}
+  monitoring.uptimeCheckConfigs.get:
+    args: {"name": "projects/demo-project/uptimeCheckConfigs/homepage"}
+  monitoring.uptimeCheckConfigs.list:
+    args: {"parent": "projects/demo-project"}
+  monitoring.uptimeCheckConfigs.patch:
+    args: {"name": "projects/demo-project/uptimeCheckConfigs/homepage", "displayName": "Production", "updateMask": "displayName"}
+  monitoring.uptimeCheckIps.list:
+    args: {}
+  pubsub.schemas.commit:
+    args: {"name": "projects/demo-project/schemas/order", "schema": {"name": "projects/demo-project/schemas/order", "type": "AVRO", "definition": "{\"type\":\"record\",\"name\":\"Order\",\"fields\":[{\"name\":\"id\",\"type\":\"string\"},{\"name\":\"note\",\"type\":\"string\",\"default\":\"\"}]}"}}
+  pubsub.schemas.create:
+    args: {"parent": "projects/demo-project", "schemaId": "order", "type": "AVRO", "definition": "{\"type\":\"record\",\"name\":\"Order\",\"fields\":[{\"name\":\"id\",\"type\":\"string\"}]}"}
+  pubsub.schemas.delete:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.deleteRevision:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.get:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.getIamPolicy:
+    args: {"resource": "projects/demo-project/schemas/order"}
+  pubsub.schemas.list:
+    args: {"parent": "projects/demo-project"}
+  pubsub.schemas.listRevisions:
+    args: {"name": "projects/demo-project/schemas/order"}
+  pubsub.schemas.rollback:
+    args: {"name": "projects/demo-project/schemas/order", "revisionId": "c7cfa2a8"}
+  pubsub.schemas.setIamPolicy:
+    args: {"resource": "projects/demo-project/schemas/order", "policy": {"bindings": [{"role": "roles/pubsub.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  pubsub.schemas.testIamPermissions:
+    args: {"resource": "projects/demo-project/schemas/order", "permissions": ["pubsub.schemas.get"]}
+  pubsub.schemas.validate:
+    args: {"parent": "projects/demo-project", "schema": {"type": "AVRO", "definition": "{\"type\":\"record\",\"name\":\"Order\",\"fields\":[{\"name\":\"id\",\"type\":\"string\"}]}"}}
+  pubsub.schemas.validateMessage:
+    args: {"parent": "projects/demo-project", "name": "projects/demo-project/schemas/order", "encoding": "JSON", "message": "eyJpZCI6IjQyIn0="}
+  pubsub.snapshots.create:
+    args: {"name": "projects/demo-project/snapshots/orders-snap", "subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.snapshots.delete:
+    args: {"snapshot": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.snapshots.get:
+    args: {"snapshot": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.snapshots.getIamPolicy:
+    args: {"resource": "projects/demo-project/snapshots/orders-snap"}
+  pubsub.snapshots.list:
+    args: {"project": "projects/demo-project"}
+  pubsub.snapshots.patch:
+    args: {"name": "projects/demo-project/snapshots/orders-snap", "updateMask": "labels", "snapshot": {"labels": {"env": "prod"}}}
+  pubsub.snapshots.setIamPolicy:
+    args: {"resource": "projects/demo-project/snapshots/orders-snap", "policy": {"bindings": [{"role": "roles/pubsub.subscriber", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  pubsub.snapshots.testIamPermissions:
+    args: {"resource": "projects/demo-project/snapshots/orders-snap", "permissions": ["pubsub.snapshots.seek"]}
+  pubsub.subscriptions.acknowledge:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker", "ackIds": ["ack-id-from-pull"]}
+  pubsub.subscriptions.create:
+    args: {"name": "projects/demo-project/subscriptions/orders-worker", "topic": "projects/demo-project/topics/orders", "ackDeadlineSeconds": 30}
+  pubsub.subscriptions.delete:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.detach:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.get:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.getIamPolicy:
+    args: {"resource": "projects/demo-project/subscriptions/orders-worker"}
+  pubsub.subscriptions.list:
+    args: {"project": "projects/demo-project"}
+  pubsub.subscriptions.modifyAckDeadline:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker", "ackIds": ["ack-id-from-pull"], "ackDeadlineSeconds": 60}
+  pubsub.subscriptions.modifyPushConfig:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker", "pushConfig": {"pushEndpoint": "https://example.com/pubsub"}}
+  pubsub.subscriptions.patch:
+    args: {"name": "projects/demo-project/subscriptions/orders-worker", "updateMask": "ackDeadlineSeconds", "subscription": {"ackDeadlineSeconds": 60}}
+  pubsub.subscriptions.pull:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker", "maxMessages": 10}
+  pubsub.subscriptions.seek:
+    args: {"subscription": "projects/demo-project/subscriptions/orders-worker", "time": "2026-12-02T09:00:00Z"}
+  pubsub.subscriptions.setIamPolicy:
+    args: {"resource": "projects/demo-project/subscriptions/orders-worker", "policy": {"bindings": [{"role": "roles/pubsub.subscriber", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  pubsub.subscriptions.testIamPermissions:
+    args: {"resource": "projects/demo-project/subscriptions/orders-worker", "permissions": ["pubsub.subscriptions.consume"]}
+  pubsub.topics.create:
+    args: {"name": "projects/demo-project/topics/orders", "labels": {"env": "prod"}}
+  pubsub.topics.delete:
+    args: {"topic": "projects/demo-project/topics/orders"}
+  pubsub.topics.get:
+    args: {"topic": "projects/demo-project/topics/orders"}
+  pubsub.topics.getIamPolicy:
+    args: {"resource": "projects/demo-project/topics/orders"}
+  pubsub.topics.list:
+    args: {"project": "projects/demo-project"}
+  pubsub.topics.patch:
+    args: {"name": "projects/demo-project/topics/orders", "updateMask": "labels", "topic": {"labels": {"env": "prod"}}}
+  pubsub.topics.publish:
+    args: {"topic": "projects/demo-project/topics/orders", "messages": [{"data": "eyJvcmRlciI6IDQyfQ==", "attributes": {"source": "corsair"}}]}
+  pubsub.topics.setIamPolicy:
+    args: {"resource": "projects/demo-project/topics/gmail-push", "policy": {"bindings": [{"role": "roles/pubsub.publisher", "members": ["serviceAccount:gmail-api-push@system.gserviceaccount.com"]}]}}
+  pubsub.topics.snapshots.list:
+    args: {"topic": "projects/demo-project/topics/orders"}
+  pubsub.topics.subscriptions.list:
+    args: {"topic": "projects/demo-project/topics/orders"}
+  pubsub.topics.testIamPermissions:
+    args: {"resource": "projects/demo-project/topics/orders", "permissions": ["pubsub.topics.publish"]}
+  resourceManager.capabilityConfigs.create:
+    args: {"parent": "projects/demo-project", "capabilityConfigId": "config", "displayName": "App management", "types": ["APP_MANAGEMENT"]}
+  resourceManager.capabilityConfigs.delete:
+    args: {"name": "projects/demo-project/capabilityConfigs/config"}
+  resourceManager.capabilityConfigs.get:
+    args: {"name": "projects/demo-project/capabilityConfigs/config"}
+  resourceManager.capabilityConfigs.list:
+    args: {"parent": "projects/demo-project"}
+  resourceManager.capabilityConfigs.patch:
+    args: {"name": "projects/demo-project/capabilityConfigs/config", "displayName": "Production", "updateMask": "displayName"}
+  resourceManager.effectiveTags.list:
+    args: {"parent": "//cloudresourcemanager.googleapis.com/projects/demo-project"}
+  resourceManager.fetchResourceSemantics:
+    args: {"fullResourceName": "//cloudresourcemanager.googleapis.com/projects/demo-project"}
+  resourceManager.folders.boundaries.create:
+    args: {"parent": "folders/345678901234", "boundaryId": "prod", "displayName": "Production"}
+  resourceManager.folders.boundaries.delete:
+    args: {"name": "folders/345678901234/boundaries/prod"}
+  resourceManager.folders.boundaries.get:
+    args: {"name": "folders/345678901234/boundaries/prod"}
+  resourceManager.folders.boundaries.list:
+    args: {"parent": "folders/345678901234"}
+  resourceManager.folders.boundaries.patch:
+    args: {"name": "folders/345678901234/boundaries/prod", "displayName": "Production", "updateMask": "displayName"}
+  resourceManager.folders.capabilities.get:
+    args: {"name": "folders/345678901234/capabilities/app-management"}
+  resourceManager.folders.capabilities.patch:
+    args: {"name": "folders/345678901234/capabilities/app-management", "updateMask": "value", "value": true}
+  resourceManager.folders.capabilityConfigs.create:
+    args: {"parent": "folders/345678901234", "capabilityConfigId": "config", "displayName": "App management", "types": ["APP_MANAGEMENT"]}
+  resourceManager.folders.capabilityConfigs.delete:
+    args: {"name": "folders/345678901234/capabilityConfigs/config"}
+  resourceManager.folders.capabilityConfigs.get:
+    args: {"name": "folders/345678901234/capabilityConfigs/config"}
+  resourceManager.folders.capabilityConfigs.list:
+    args: {"parent": "folders/345678901234"}
+  resourceManager.folders.capabilityConfigs.patch:
+    args: {"name": "folders/345678901234/capabilityConfigs/config", "displayName": "Production", "updateMask": "displayName"}
+  resourceManager.folders.create:
+    args: {"parent": "organizations/123456789012", "displayName": "Engineering"}
+  resourceManager.folders.delete:
+    args: {"name": "folders/345678901234"}
+  resourceManager.folders.get:
+    args: {"name": "folders/345678901234"}
+  resourceManager.folders.getBoundaryConfig:
+    args: {"name": "folders/345678901234/boundaryConfig"}
+  resourceManager.folders.getIamPolicy:
+    args: {"resource": "folders/345678901234"}
+  resourceManager.folders.list:
+    args: {"parent": "organizations/123456789012"}
+  resourceManager.folders.move:
+    args: {"name": "folders/345678901234", "destinationParent": "organizations/123456789012"}
+  resourceManager.folders.patch:
+    args: {"name": "folders/345678901234", "displayName": "Production", "updateMask": "displayName"}
+  resourceManager.folders.search:
+    args: {}
+  resourceManager.folders.setIamPolicy:
+    args: {"resource": "folders/345678901234", "policy": {"bindings": [{"role": "roles/resourcemanager.folderViewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  resourceManager.folders.testIamPermissions:
+    args: {"resource": "folders/345678901234", "permissions": ["resourcemanager.folders.get"]}
+  resourceManager.folders.undelete:
+    args: {"name": "folders/345678901234"}
+  resourceManager.folders.updateBoundaryConfig:
+    args: {"name": "folders/345678901234/boundaryConfig", "updateMask": "tagKey", "tagKey": "tagKeys/281476203380001"}
+  resourceManager.liens.create:
+    args: {"parent": "projects/demo-project", "reason": "Production project", "origin": "ops", "restrictions": ["resourcemanager.projects.delete"]}
+  resourceManager.liens.delete:
+    args: {"name": "liens/p1-lien"}
+  resourceManager.liens.get:
+    args: {"name": "liens/p1-lien"}
+  resourceManager.liens.list:
+    args: {"parent": "projects/demo-project"}
+  resourceManager.locations.effectiveTagBindingCollections.get:
+    args: {"name": "locations/global/effectiveTagBindingCollections/%2F%2Fcloudresourcemanager.googleapis.com%2Fprojects%2F123456789012"}
+  resourceManager.locations.tagBindingCollections.get:
+    args: {"name": "locations/global/tagBindingCollections/%2F%2Fcloudresourcemanager.googleapis.com%2Fprojects%2F123456789012"}
+  resourceManager.locations.tagBindingCollections.patch:
+    args: {"name": "locations/global/tagBindingCollections/%2F%2Fcloudresourcemanager.googleapis.com%2Fprojects%2F123456789012", "updateMask": "tags", "tags": {"123456789012/env": "prod"}}
+  resourceManager.operations.get:
+    args: {"name": "operations/operation-123"}
+  resourceManager.organizations.boundaries.create:
+    args: {"parent": "organizations/123456789012", "boundaryId": "prod", "displayName": "Production"}
+  resourceManager.organizations.boundaries.delete:
+    args: {"name": "organizations/123456789012/boundaries/prod"}
+  resourceManager.organizations.boundaries.get:
+    args: {"name": "organizations/123456789012/boundaries/prod"}
+  resourceManager.organizations.boundaries.list:
+    args: {"parent": "organizations/123456789012"}
+  resourceManager.organizations.boundaries.patch:
+    args: {"name": "organizations/123456789012/boundaries/prod", "displayName": "Production", "updateMask": "displayName"}
+  resourceManager.organizations.capabilityConfigs.create:
+    args: {"parent": "organizations/123456789012", "capabilityConfigId": "config", "displayName": "App management", "types": ["APP_MANAGEMENT"]}
+  resourceManager.organizations.capabilityConfigs.delete:
+    args: {"name": "organizations/123456789012/capabilityConfigs/config"}
+  resourceManager.organizations.capabilityConfigs.get:
+    args: {"name": "organizations/123456789012/capabilityConfigs/config"}
+  resourceManager.organizations.capabilityConfigs.list:
+    args: {"parent": "organizations/123456789012"}
+  resourceManager.organizations.capabilityConfigs.patch:
+    args: {"name": "organizations/123456789012/capabilityConfigs/config", "displayName": "Production", "updateMask": "displayName"}
+  resourceManager.organizations.get:
+    args: {"name": "organizations/123456789012"}
+  resourceManager.organizations.getBoundaryConfig:
+    args: {"name": "organizations/123456789012/boundaryConfig"}
+  resourceManager.organizations.getIamPolicy:
+    args: {"resource": "organizations/123456789012"}
+  resourceManager.organizations.search:
+    args: {}
+  resourceManager.organizations.setIamPolicy:
+    args: {"resource": "organizations/123456789012", "policy": {"bindings": [{"role": "roles/resourcemanager.organizationViewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  resourceManager.organizations.testIamPermissions:
+    args: {"resource": "organizations/123456789012", "permissions": ["resourcemanager.organizations.get"]}
+  resourceManager.organizations.updateBoundaryConfig:
+    args: {"name": "organizations/123456789012/boundaryConfig", "updateMask": "tagKey", "tagKey": "tagKeys/281476203380001"}
+  resourceManager.projects.create:
+    args: {"projectId": "demo-project-2", "displayName": "Demo 2", "parent": "folders/345678901234"}
+  resourceManager.projects.delete:
+    args: {"name": "projects/demo-project"}
+  resourceManager.projects.get:
+    args: {"name": "projects/demo-project"}
+  resourceManager.projects.getIamPolicy:
+    args: {"resource": "projects/demo-project"}
+  resourceManager.projects.list:
+    args: {"parent": "organizations/123456789012"}
+  resourceManager.projects.move:
+    args: {"name": "projects/demo-project", "destinationParent": "folders/345678901234"}
+  resourceManager.projects.patch:
+    args: {"name": "projects/demo-project", "displayName": "Production", "updateMask": "displayName"}
+  resourceManager.projects.search:
+    args: {"query": "state:ACTIVE", "pageSize": 20}
+  resourceManager.projects.setIamPolicy:
+    args: {"resource": "projects/demo-project", "policy": {"bindings": [{"role": "roles/viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  resourceManager.projects.testIamPermissions:
+    args: {"resource": "projects/demo-project", "permissions": ["resourcemanager.projects.get"]}
+  resourceManager.projects.undelete:
+    args: {"name": "projects/demo-project"}
+  resourceManager.tagBindings.create:
+    args: {"parent": "//cloudresourcemanager.googleapis.com/projects/demo-project", "tagValue": "tagValues/281476203380002"}
+  resourceManager.tagBindings.delete:
+    args: {"name": "tagBindings/%2F%2Fcloudresourcemanager.googleapis.com%2Fprojects%2F123456789012/tagValues/281476203380002"}
+  resourceManager.tagBindings.list:
+    args: {"parent": "//cloudresourcemanager.googleapis.com/projects/demo-project"}
+  resourceManager.tagKeys.create:
+    args: {"parent": "organizations/123456789012", "shortName": "env", "description": "Environment"}
+  resourceManager.tagKeys.delete:
+    args: {"name": "tagKeys/281476203380001"}
+  resourceManager.tagKeys.get:
+    args: {"name": "tagKeys/281476203380001"}
+  resourceManager.tagKeys.getIamPolicy:
+    args: {"resource": "tagKeys/281476203380001"}
+  resourceManager.tagKeys.getNamespaced:
+    args: {"name": "123456789012/env"}
+  resourceManager.tagKeys.list:
+    args: {"parent": "organizations/123456789012"}
+  resourceManager.tagKeys.patch:
+    args: {"name": "tagKeys/281476203380001", "description": "Managed by Corsair", "updateMask": "description"}
+  resourceManager.tagKeys.setIamPolicy:
+    args: {"resource": "tagKeys/281476203380001", "policy": {"bindings": [{"role": "roles/resourcemanager.tagViewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  resourceManager.tagKeys.testIamPermissions:
+    args: {"resource": "tagKeys/281476203380001", "permissions": ["resourcemanager.tagKeys.get"]}
+  resourceManager.tagValues.create:
+    args: {"parent": "tagKeys/281476203380001", "shortName": "prod"}
+  resourceManager.tagValues.delete:
+    args: {"name": "tagValues/281476203380002"}
+  resourceManager.tagValues.get:
+    args: {"name": "tagValues/281476203380002"}
+  resourceManager.tagValues.getIamPolicy:
+    args: {"resource": "tagValues/281476203380002"}
+  resourceManager.tagValues.getNamespaced:
+    args: {"name": "123456789012/env/prod"}
+  resourceManager.tagValues.list:
+    args: {"parent": "tagKeys/281476203380001"}
+  resourceManager.tagValues.patch:
+    args: {"name": "tagValues/281476203380002", "description": "Managed by Corsair", "updateMask": "description"}
+  resourceManager.tagValues.setIamPolicy:
+    args: {"resource": "tagValues/281476203380002", "policy": {"bindings": [{"role": "roles/resourcemanager.tagUser", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  resourceManager.tagValues.tagHolds.create:
+    args: {"parent": "tagValues/281476203380002", "holder": "//compute.googleapis.com/projects/demo-project/zones/us-central1-a/instances/web-1", "origin": "ops"}
+  resourceManager.tagValues.tagHolds.delete:
+    args: {"name": "tagValues/281476203380002/tagHolds/hold-1"}
+  resourceManager.tagValues.tagHolds.list:
+    args: {"parent": "tagValues/281476203380002"}
+  resourceManager.tagValues.testIamPermissions:
+    args: {"resource": "tagValues/281476203380002", "permissions": ["resourcemanager.tagValues.get"]}
+  run.locations.builds.submit:
+    args: {"parent": "projects/demo-project/locations/us-central1", "storageSource": {"bucket": "demo-bucket", "object": "source.tgz"}, "imageUri": "us-central1-docker.pkg.dev/demo-project/docker/api:v1", "buildpackBuild": {"functionTarget": "resize"}}
+  run.locations.exportImage:
+    args: {"name": "projects/demo-project/locations/us-central1/services/api/revisions/api-00001-abc", "destinationRepo": "us-central1-docker.pkg.dev/demo-project/docker"}
+  run.locations.exportImageMetadata:
+    args: {"name": "projects/demo-project/locations/us-central1/services/api/revisions/api-00001-abc"}
+  run.locations.exportMetadata:
+    args: {"name": "projects/demo-project/locations/us-central1/services/api"}
+  run.locations.exportProjectMetadata:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  run.locations.instances.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "instanceId": "worker-1", "containers": [{"image": "us-central1-docker.pkg.dev/demo-project/docker/api:v1"}]}
+  run.locations.instances.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/worker-1"}
+  run.locations.instances.get:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/worker-1"}
+  run.locations.instances.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/instances/worker-1"}
+  run.locations.instances.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.instances.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/worker-1", "description": "Managed by Corsair", "updateMask": "description"}
+  run.locations.instances.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/instances/worker-1", "policy": {"bindings": [{"role": "roles/run.invoker", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  run.locations.instances.start:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/worker-1"}
+  run.locations.instances.stop:
+    args: {"name": "projects/demo-project/locations/us-central1/instances/worker-1"}
+  run.locations.instances.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/instances/worker-1", "permissions": ["run.instances.get"]}
+  run.locations.jobs.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "jobId": "nightly-report", "template": {"template": {"containers": [{"image": "us-central1-docker.pkg.dev/demo-project/docker/api:v1"}]}}}
+  run.locations.jobs.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.executions.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12"}
+  run.locations.jobs.executions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12"}
+  run.locations.jobs.executions.exportStatus:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12", "operationId": "operation-123"}
+  run.locations.jobs.executions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12"}
+  run.locations.jobs.executions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.executions.tasks.get:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12/tasks/task-1"}
+  run.locations.jobs.executions.tasks.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12"}
+  run.locations.jobs.get:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  run.locations.jobs.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.jobs.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report", "template": {"template": {"containers": [{"image": "us-central1-docker.pkg.dev/demo-project/docker/api:v2"}]}}}
+  run.locations.jobs.run:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report", "overrides": {"containerOverrides": [{"env": [{"name": "DAY", "value": "2026-12-02"}]}]}}
+  run.locations.jobs.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/jobs/nightly-report", "policy": {"bindings": [{"role": "roles/run.invoker", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  run.locations.jobs.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/jobs/nightly-report", "permissions": ["run.jobs.run"]}
+  run.locations.operations.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  run.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  run.locations.operations.list:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  run.locations.operations.wait:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123", "timeout": "30s"}
+  run.locations.services.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "serviceId": "api", "template": {"containers": [{"image": "us-central1-docker.pkg.dev/demo-project/docker/api:v1"}]}}
+  run.locations.services.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/services/api"}
+  run.locations.services.get:
+    args: {"name": "projects/demo-project/locations/us-central1/services/api"}
+  run.locations.services.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/services/api"}
+  run.locations.services.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.services.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/services/api", "updateMask": "template", "template": {"containers": [{"image": "us-central1-docker.pkg.dev/demo-project/docker/api:v2"}]}}
+  run.locations.services.revisions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/services/api/revisions/api-00001-abc"}
+  run.locations.services.revisions.exportStatus:
+    args: {"name": "projects/demo-project/locations/us-central1/services/api/revisions/api-00001-abc", "operationId": "operation-123"}
+  run.locations.services.revisions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/services/api/revisions/api-00001-abc"}
+  run.locations.services.revisions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/services/api"}
+  run.locations.services.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/services/api", "policy": {"bindings": [{"role": "roles/run.invoker", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  run.locations.services.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/services/api", "permissions": ["run.routes.invoke"]}
+  run.locations.sourceUploads.upload:
+    args: {"parent": "projects/demo-project/locations/us-central1", "file": {"url": "https://github.com/cli/cli/archive/refs/tags/v2.60.0.tar.gz", "filename": "source.tar.gz", "contentType": "application/gzip"}, "service": "api"}
+  run.locations.workerPools.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "workerPoolId": "private", "template": {"containers": [{"image": "us-central1-docker.pkg.dev/demo-project/docker/api:v1"}]}}
+  run.locations.workerPools.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  run.locations.workerPools.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private", "updateMask": "template", "template": {"containers": [{"image": "us-central1-docker.pkg.dev/demo-project/docker/api:v2"}]}}
+  run.locations.workerPools.revisions.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private/revisions/api-00001-abc"}
+  run.locations.workerPools.revisions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/workerPools/private/revisions/api-00001-abc"}
+  run.locations.workerPools.revisions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/workerPools/private"}
+  run.locations.workerPools.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/workerPools/private", "policy": {"bindings": [{"role": "roles/run.viewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  run.locations.workerPools.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/workerPools/private", "permissions": ["run.workerpools.get"]}
+  scheduler.locations.get:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  scheduler.locations.getCmekConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/cmekConfig"}
+  scheduler.locations.jobs.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "name": "projects/demo-project/locations/us-central1/jobs/nightly-report", "schedule": "0 3 * * *", "timeZone": "Etc/UTC", "httpTarget": {"uri": "https://example.com/report", "httpMethod": "POST"}}
+  scheduler.locations.jobs.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.jobs.get:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.jobs.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  scheduler.locations.jobs.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report", "updateMask": "schedule", "schedule": "0 4 * * *"}
+  scheduler.locations.jobs.pause:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.jobs.resume:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.jobs.run:
+    args: {"name": "projects/demo-project/locations/us-central1/jobs/nightly-report"}
+  scheduler.locations.list:
+    args: {"name": "projects/demo-project"}
+  scheduler.locations.operations.cancel:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  scheduler.locations.operations.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  scheduler.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  scheduler.locations.operations.list:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  scheduler.locations.updateCmekConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/cmekConfig", "updateMask": "kmsKeyName", "kmsKeyName": "projects/demo-project/locations/us-central1/keyRings/app/cryptoKeys/data"}
+  secretManager.locations.get:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  secretManager.locations.list:
+    args: {"name": "projects/demo-project"}
+  secretManager.locations.secrets.addVersion:
+    args: {"parent": "projects/demo-project/locations/us-central1/secrets/stripe-key", "payload": {"data": "c2tfdGVzdF8xMjM="}}
+  secretManager.locations.secrets.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "secretId": "stripe-key", "labels": {"env": "prod"}}
+  secretManager.locations.secrets.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.enableManagedRotation:
+    args: {"parent": "projects/demo-project/locations/us-central1/secrets/stripe-key", "cloudSqlSingleUserCredentials": {"instanceId": "app-db", "username": "app"}}
+  secretManager.locations.secrets.get:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  secretManager.locations.secrets.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key", "labels": {"env": "prod"}, "updateMask": "labels"}
+  secretManager.locations.secrets.rotateSecret:
+    args: {"parent": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.locations.secrets.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/secrets/stripe-key", "policy": {"bindings": [{"role": "roles/secretmanager.secretAccessor", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  secretManager.locations.secrets.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/secrets/stripe-key", "permissions": ["secretmanager.secrets.get"]}
+  secretManager.locations.secrets.versions.access:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/latest"}
+  secretManager.locations.secrets.versions.destroy:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/3"}
+  secretManager.locations.secrets.versions.disable:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/3"}
+  secretManager.locations.secrets.versions.enable:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/3"}
+  secretManager.locations.secrets.versions.get:
+    args: {"name": "projects/demo-project/locations/us-central1/secrets/stripe-key/versions/latest"}
+  secretManager.locations.secrets.versions.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/secrets/stripe-key"}
+  secretManager.secrets.addVersion:
+    args: {"parent": "projects/demo-project/secrets/stripe-key", "payload": {"data": "c2tfdGVzdF8xMjM="}}
+  secretManager.secrets.create:
+    args: {"parent": "projects/demo-project", "secretId": "stripe-key", "replication": {"automatic": {}}}
+  secretManager.secrets.delete:
+    args: {"name": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.enableManagedRotation:
+    args: {"parent": "projects/demo-project/secrets/stripe-key", "cloudSqlSingleUserCredentials": {"instanceId": "app-db", "username": "app"}}
+  secretManager.secrets.get:
+    args: {"name": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.getIamPolicy:
+    args: {"resource": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.list:
+    args: {"parent": "projects/demo-project"}
+  secretManager.secrets.patch:
+    args: {"name": "projects/demo-project/secrets/stripe-key", "labels": {"env": "prod"}, "updateMask": "labels"}
+  secretManager.secrets.rotateSecret:
+    args: {"parent": "projects/demo-project/secrets/stripe-key"}
+  secretManager.secrets.setIamPolicy:
+    args: {"resource": "projects/demo-project/secrets/stripe-key", "policy": {"bindings": [{"role": "roles/secretmanager.secretAccessor", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  secretManager.secrets.testIamPermissions:
+    args: {"resource": "projects/demo-project/secrets/stripe-key", "permissions": ["secretmanager.secrets.get"]}
+  secretManager.secrets.versions.access:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/latest"}
+  secretManager.secrets.versions.destroy:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/3"}
+  secretManager.secrets.versions.disable:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/3"}
+  secretManager.secrets.versions.enable:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/3"}
+  secretManager.secrets.versions.get:
+    args: {"name": "projects/demo-project/secrets/stripe-key/versions/latest"}
+  secretManager.secrets.versions.list:
+    args: {"parent": "projects/demo-project/secrets/stripe-key"}
+  serviceUsage.operations.cancel:
+    args: {"name": "operations/operation-123"}
+  serviceUsage.operations.delete:
+    args: {"name": "operations/operation-123"}
+  serviceUsage.operations.get:
+    args: {"name": "operations/operation-123"}
+  serviceUsage.operations.list:
+    args: {}
+  serviceUsage.services.batchEnable:
+    args: {"parent": "projects/demo-project", "serviceIds": ["run.googleapis.com", "pubsub.googleapis.com"]}
+  serviceUsage.services.batchGet:
+    args: {"parent": "projects/demo-project", "names": ["projects/demo-project/services/run.googleapis.com"]}
+  serviceUsage.services.disable:
+    args: {"name": "projects/demo-project/services/run.googleapis.com", "disableDependentServices": false}
+  serviceUsage.services.enable:
+    args: {"name": "projects/demo-project/services/run.googleapis.com"}
+  serviceUsage.services.get:
+    args: {"name": "projects/demo-project/services/run.googleapis.com"}
+  serviceUsage.services.list:
+    args: {"parent": "projects/demo-project"}
+  sql.backupRuns.delete:
+    args: {"id": "1", "project": "demo-project", "instance": "app-db"}
+  sql.backupRuns.get:
+    args: {"id": "1", "instance": "app-db", "project": "demo-project"}
+  sql.backupRuns.insert:
+    args: {"project": "demo-project", "instance": "app-db", "description": "Before the migration"}
+  sql.backupRuns.list:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.backups.createBackup:
+    args: {"parent": "projects/demo-project", "instance": "app-db", "description": "Before the migration"}
+  sql.backups.deleteBackup:
+    args: {"name": "projects/demo-project/backups/backup-1"}
+  sql.backups.getBackup:
+    args: {"name": "projects/demo-project/backups/backup-1"}
+  sql.backups.listBackups:
+    args: {"parent": "projects/demo-project"}
+  sql.backups.updateBackup:
+    args: {"name": "projects/demo-project/backups/backup-1", "updateMask": "description", "description": "Kept for audit"}
+  sql.blueGreenDeployments.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "blueGreenDeploymentId": "pg18", "sourceInstance": "projects/demo-project/instances/app-db", "requestedConfig": {"databaseVersion": "POSTGRES_18"}}
+  sql.blueGreenDeployments.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/blueGreenDeployments/pg18"}
+  sql.blueGreenDeployments.get:
+    args: {"name": "projects/demo-project/locations/us-central1/blueGreenDeployments/pg18"}
+  sql.blueGreenDeployments.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  sql.blueGreenDeployments.switchover:
+    args: {"name": "projects/demo-project/locations/us-central1/blueGreenDeployments/pg18"}
+  sql.connect.generateEphemeral:
+    args: {"instance": "app-db", "project": "demo-project", "public_key": "the client public key in PEM"}
+  sql.connect.get:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.connect.resolve:
+    args: {"location": "us-central1", "dnsName": "app-db.example.com"}
+  sql.databases.delete:
+    args: {"database": "app", "instance": "app-db", "project": "demo-project"}
+  sql.databases.get:
+    args: {"project": "demo-project", "database": "app", "instance": "app-db"}
+  sql.databases.insert:
+    args: {"project": "demo-project", "instance": "app-db", "name": "app", "charset": "UTF8"}
+  sql.databases.list:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.databases.patch:
+    args: {"database": "app", "instance": "app-db", "project": "demo-project", "charset": "UTF8"}
+  sql.databases.update:
+    args: {"instance": "app-db", "project": "demo-project", "database": "app", "charset": "UTF8"}
+  sql.flags.list:
+    args: {}
+  sql.instances.acquireSsrsLease:
+    args: {"instance": "app-db", "project": "demo-project", "acquireSsrsLeaseContext": {"setupLogin": "setup", "serviceLogin": "ssrs", "reportDatabase": "ReportServer"}}
+  sql.instances.addEntraIdCertificate:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.addServerCa:
+    args: {"project": "demo-project", "instance": "app-db"}
+  sql.instances.addServerCertificate:
+    args: {"project": "demo-project", "instance": "app-db"}
+  sql.instances.clone:
+    args: {"project": "demo-project", "instance": "app-db", "cloneContext": {"destinationInstanceName": "app-db-copy"}}
+  sql.instances.delete:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.demote:
+    args: {"project": "demo-project", "instance": "app-db", "demoteContext": {"sourceRepresentativeInstanceName": "on-prem"}}
+  sql.instances.demoteMaster:
+    args: {"project": "demo-project", "instance": "app-db", "demoteMasterContext": {"masterInstanceName": "on-prem"}}
+  sql.instances.executeSql:
+    args: {"instance": "app-db", "project": "demo-project", "user": "app", "database": "app", "sqlStatement": "SELECT count(*) FROM orders", "rowLimit": "100"}
+  sql.instances.export:
+    args: {"instance": "app-db", "project": "demo-project", "exportContext": {"fileType": "SQL", "uri": "gs://demo-bucket/app.sql.gz", "databases": ["app"]}}
+  sql.instances.failover:
+    args: {"project": "demo-project", "instance": "app-db", "failoverContext": {"settingsVersion": "12"}}
+  sql.instances.get:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.getDiskShrinkConfig:
+    args: {"project": "demo-project", "instance": "app-db"}
+  sql.instances.getLatestRecoveryTime:
+    args: {"project": "demo-project", "instance": "app-db"}
+  sql.instances.import:
+    args: {"project": "demo-project", "instance": "app-db", "importContext": {"fileType": "SQL", "uri": "gs://demo-bucket/app.sql.gz", "database": "app"}}
+  sql.instances.insert:
+    args: {"project": "demo-project", "name": "app-db", "databaseVersion": "POSTGRES_17", "region": "us-central1", "settings": {"tier": "db-f1-micro", "edition": "ENTERPRISE"}}
+  sql.instances.list:
+    args: {"project": "demo-project"}
+  sql.instances.listEntraIdCertificates:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.listServerCas:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.listServerCertificates:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.patch:
+    args: {"project": "demo-project", "instance": "app-db", "settings": {"activationPolicy": "NEVER"}}
+  sql.instances.performDiskShrink:
+    args: {"project": "demo-project", "instance": "app-db", "targetSizeGb": "20"}
+  sql.instances.pointInTimeRestore:
+    args: {"parent": "projects/demo-project", "datasource": "projects/demo-project/locations/us-central1/backupVaults/vault/dataSources/app-db", "pointInTime": "2026-12-02T09:00:00Z", "targetInstance": "app-db-restored"}
+  sql.instances.preCheckMajorVersionUpgrade:
+    args: {"project": "demo-project", "instance": "app-db", "preCheckMajorVersionUpgradeContext": {"targetDatabaseVersion": "POSTGRES_18"}}
+  sql.instances.promoteReplica:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.reencrypt:
+    args: {"instance": "app-db", "project": "demo-project", "backupReencryptionConfig": {"backupLimit": 10, "backupType": "AUTOMATED"}}
+  sql.instances.releaseSsrsLease:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.rescheduleMaintenance:
+    args: {"project": "demo-project", "instance": "app-db", "reschedule": {"rescheduleType": "SPECIFIC_TIME", "scheduleTime": "2026-12-06T02:00:00Z"}}
+  sql.instances.resetReplicaSize:
+    args: {"project": "demo-project", "instance": "app-db", "location": "us-central1"}
+  sql.instances.resetSslConfig:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.restart:
+    args: {"project": "demo-project", "instance": "app-db"}
+  sql.instances.restoreBackup:
+    args: {"instance": "app-db", "project": "demo-project", "restoreBackupContext": {"backupRunId": "1700000000000", "instanceId": "app-db", "project": "demo-project"}}
+  sql.instances.rotateEntraIdCertificate:
+    args: {"project": "demo-project", "instance": "app-db", "rotateEntraIdCertificateContext": {"nextVersion": "abc123"}}
+  sql.instances.rotateServerCa:
+    args: {"instance": "app-db", "project": "demo-project", "rotateServerCaContext": {"nextVersion": "abc123"}}
+  sql.instances.rotateServerCertificate:
+    args: {"project": "demo-project", "instance": "app-db", "rotateServerCertificateContext": {"nextVersion": "abc123"}}
+  sql.instances.startExternalSync:
+    args: {"project": "demo-project", "instance": "app-db", "syncMode": "ONLINE"}
+  sql.instances.startReplica:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.stopReplica:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.switchover:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.instances.truncateLog:
+    args: {"project": "demo-project", "instance": "app-db", "truncateLogContext": {"logType": "MYSQL_GENERAL_TABLE"}}
+  sql.instances.update:
+    args: {"project": "demo-project", "instance": "app-db", "databaseVersion": "POSTGRES_17", "region": "us-central1", "settings": {"tier": "db-g1-small", "edition": "ENTERPRISE", "settingsVersion": "12"}}
+  sql.instances.verifyExternalSyncSettings:
+    args: {"instance": "app-db", "project": "demo-project", "syncMode": "ONLINE", "verifyConnectionOnly": true}
+  sql.operations.cancel:
+    args: {"operation": "operation-123", "project": "demo-project"}
+  sql.operations.get:
+    args: {"project": "demo-project", "operation": "operation-123"}
+  sql.operations.list:
+    args: {"project": "demo-project"}
+  sql.sslCerts.createEphemeral:
+    args: {"instance": "app-db", "project": "demo-project", "public_key": "the client public key in PEM"}
+  sql.sslCerts.delete:
+    args: {"sha1Fingerprint": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "instance": "app-db", "project": "demo-project"}
+  sql.sslCerts.get:
+    args: {"project": "demo-project", "instance": "app-db", "sha1Fingerprint": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"}
+  sql.sslCerts.insert:
+    args: {"instance": "app-db", "project": "demo-project", "commonName": "app-client"}
+  sql.sslCerts.list:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.tiers.list:
+    args: {"project": "demo-project"}
+  sql.users.delete:
+    args: {"instance": "app-db", "project": "demo-project", "name": "app"}
+  sql.users.get:
+    args: {"instance": "app-db", "project": "demo-project", "name": "app"}
+  sql.users.insert:
+    args: {"instance": "app-db", "project": "demo-project", "name": "ada@example.com", "type": "CLOUD_IAM_USER"}
+  sql.users.list:
+    args: {"project": "demo-project", "instance": "app-db"}
+  sql.users.update:
+    args: {"project": "demo-project", "instance": "app-db", "name": "app", "password": "a-new-strong-password"}
+  sql.workloadCaptures.list:
+    args: {"instance": "app-db", "project": "demo-project"}
+  sql.workloadCaptures.start:
+    args: {"instance": "app-db", "project": "demo-project", "startWorkloadCaptureContext": {"enableLiveReplay": false}}
+  sql.workloadCaptures.startReplay:
+    args: {"instance": "app-db", "project": "demo-project", "workloadId": "workload-1", "startWorkloadReplayContext": {"replayInstance": "app-db-copy", "workloadId": "workload-1"}}
+  sql.workloadCaptures.stop:
+    args: {"project": "demo-project", "instance": "app-db", "stopWorkloadCaptureContext": {"abortLiveReplay": false}}
+  sql.workloadCaptures.stopReplay:
+    args: {"instance": "app-db", "project": "demo-project", "stopWorkloadReplayContext": {}}
+  storage.anywhereCaches.disable:
+    args: {"bucket": "demo-bucket", "anywhereCacheId": "us-central1-a"}
+  storage.anywhereCaches.get:
+    args: {"bucket": "demo-bucket", "anywhereCacheId": "us-central1-a"}
+  storage.anywhereCaches.insert:
+    args: {"bucket": "demo-bucket", "zone": "us-central1-a", "ttl": "86400s"}
+  storage.anywhereCaches.list:
+    args: {"bucket": "demo-bucket"}
+  storage.anywhereCaches.resume:
+    args: {"bucket": "demo-bucket", "anywhereCacheId": "us-central1-a"}
+  storage.anywhereCaches.update:
+    args: {"bucket": "demo-bucket", "anywhereCacheId": "us-central1-a", "ttl": "172800s"}
+  storage.bucketAccessControls.delete:
+    args: {"bucket": "demo-bucket", "entity": "allUsers"}
+  storage.bucketAccessControls.get:
+    args: {"bucket": "demo-bucket", "entity": "allUsers"}
+  storage.bucketAccessControls.insert:
+    args: {"bucket": "demo-bucket", "entity": "user-ada@example.com", "role": "READER"}
+  storage.bucketAccessControls.list:
+    args: {"bucket": "demo-bucket"}
+  storage.bucketAccessControls.patch:
+    args: {"bucket": "demo-bucket", "entity": "user-ada@example.com", "role": "READER"}
+  storage.bucketAccessControls.update:
+    args: {"bucket": "demo-bucket", "entity": "user-ada@example.com", "role": "READER"}
+  storage.buckets.delete:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.get:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.getIamPolicy:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.getStorageLayout:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.insert:
+    args: {"project": "demo-project", "name": "demo-bucket", "location": "US", "storageClass": "STANDARD"}
+  storage.buckets.list:
+    args: {"project": "demo-project"}
+  storage.buckets.lockRetentionPolicy:
+    args: {"bucket": "demo-bucket", "ifMetagenerationMatch": "3"}
+  storage.buckets.operations.advanceRelocateBucket:
+    args: {"bucket": "demo-bucket", "operationId": "operation-123", "ttl": "604800s"}
+  storage.buckets.operations.cancel:
+    args: {"bucket": "demo-bucket", "operationId": "operation-123"}
+  storage.buckets.operations.get:
+    args: {"bucket": "demo-bucket", "operationId": "operation-123"}
+  storage.buckets.operations.list:
+    args: {"bucket": "demo-bucket"}
+  storage.buckets.patch:
+    args: {"bucket": "demo-bucket", "labels": {"env": "prod"}}
+  storage.buckets.relocate:
+    args: {"bucket": "demo-bucket", "destinationLocation": "US-CENTRAL1", "validateOnly": true}
+  storage.buckets.restore:
+    args: {"bucket": "demo-bucket", "generation": "1733150000000000"}
+  storage.buckets.setIamPolicy:
+    args: {"bucket": "demo-bucket", "bindings": [{"role": "roles/storage.objectViewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}
+  storage.buckets.testIamPermissions:
+    args: {"bucket": "demo-bucket", "permissions": ["storage.buckets.get"]}
+  storage.buckets.update:
+    args: {"bucket": "demo-bucket", "labels": {"env": "prod"}}
+  storage.defaultObjectAccessControls.delete:
+    args: {"bucket": "demo-bucket", "entity": "allUsers"}
+  storage.defaultObjectAccessControls.get:
+    args: {"bucket": "demo-bucket", "entity": "allUsers"}
+  storage.defaultObjectAccessControls.insert:
+    args: {"bucket": "demo-bucket", "entity": "user-ada@example.com", "role": "READER"}
+  storage.defaultObjectAccessControls.list:
+    args: {"bucket": "demo-bucket"}
+  storage.defaultObjectAccessControls.patch:
+    args: {"bucket": "demo-bucket", "entity": "user-ada@example.com", "role": "READER"}
+  storage.defaultObjectAccessControls.update:
+    args: {"bucket": "demo-bucket", "entity": "user-ada@example.com", "role": "READER"}
+  storage.folders.delete:
+    args: {"bucket": "demo-bucket", "folder": "uploads/"}
+  storage.folders.deleteRecursive:
+    args: {"bucket": "demo-bucket", "folder": "uploads/"}
+  storage.folders.get:
+    args: {"bucket": "demo-bucket", "folder": "uploads/"}
+  storage.folders.insert:
+    args: {"bucket": "demo-bucket", "name": "uploads/"}
+  storage.folders.list:
+    args: {"bucket": "demo-bucket"}
+  storage.folders.rename:
+    args: {"bucket": "demo-bucket", "destinationFolder": "archive/", "sourceFolder": "uploads/"}
+  storage.hmacKeys.create:
+    args: {"projectId": "demo-project", "serviceAccountEmail": "deployer@demo-project.iam.gserviceaccount.com"}
+  storage.hmacKeys.delete:
+    args: {"accessId": "GOOG1EXAMPLE", "projectId": "demo-project"}
+  storage.hmacKeys.get:
+    args: {"accessId": "GOOG1EXAMPLE", "projectId": "demo-project"}
+  storage.hmacKeys.list:
+    args: {"projectId": "demo-project"}
+  storage.hmacKeys.update:
+    args: {"accessId": "GOOG1EXAMPLE", "projectId": "demo-project", "state": "INACTIVE"}
+  storage.managedFolders.delete:
+    args: {"bucket": "demo-bucket", "managedFolder": "uploads"}
+  storage.managedFolders.get:
+    args: {"bucket": "demo-bucket", "managedFolder": "uploads"}
+  storage.managedFolders.getIamPolicy:
+    args: {"bucket": "demo-bucket", "managedFolder": "uploads"}
+  storage.managedFolders.insert:
+    args: {"bucket": "demo-bucket", "name": "uploads/"}
+  storage.managedFolders.list:
+    args: {"bucket": "demo-bucket"}
+  storage.managedFolders.setIamPolicy:
+    args: {"bucket": "demo-bucket", "managedFolder": "uploads", "bindings": [{"role": "roles/storage.objectViewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}
+  storage.managedFolders.testIamPermissions:
+    args: {"bucket": "demo-bucket", "managedFolder": "uploads", "permissions": ["storage.managedFolders.get"]}
+  storage.managedFolders.update:
+    args: {"bucket": "demo-bucket", "managedFolder": "uploads/", "name": "uploads/"}
+  storage.notifications.delete:
+    args: {"bucket": "demo-bucket", "notification": "1"}
+  storage.notifications.get:
+    args: {"bucket": "demo-bucket", "notification": "1"}
+  storage.notifications.insert:
+    args: {"bucket": "demo-bucket", "topic": "//pubsub.googleapis.com/projects/demo-project/topics/orders", "payload_format": "JSON_API_V1", "event_types": ["OBJECT_FINALIZE"]}
+  storage.notifications.list:
+    args: {"bucket": "demo-bucket"}
+  storage.objectAccessControls.delete:
+    args: {"bucket": "demo-bucket", "entity": "allUsers", "object": "reports/2026-12.csv"}
+  storage.objectAccessControls.get:
+    args: {"bucket": "demo-bucket", "entity": "allUsers", "object": "reports/2026-12.csv"}
+  storage.objectAccessControls.insert:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv", "entity": "user-ada@example.com", "role": "READER"}
+  storage.objectAccessControls.list:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objectAccessControls.patch:
+    args: {"bucket": "demo-bucket", "entity": "user-ada@example.com", "object": "reports/2026-12.csv", "role": "READER"}
+  storage.objectAccessControls.update:
+    args: {"bucket": "demo-bucket", "entity": "user-ada@example.com", "object": "reports/2026-12.csv", "role": "READER"}
+  storage.objects.bulkRestore:
+    args: {"bucket": "demo-bucket", "matchGlobs": ["reports/**"], "softDeletedAfterTime": "2026-12-01T00:00:00Z"}
+  storage.objects.compose:
+    args: {"destinationBucket": "demo-archive", "destinationObject": "copies/report.csv", "sourceObjects": [{"name": "reports/part-1.csv"}, {"name": "reports/part-2.csv"}], "destination": {"contentType": "text/csv"}}
+  storage.objects.copy:
+    args: {"destinationBucket": "demo-archive", "destinationObject": "copies/report.csv", "sourceBucket": "demo-bucket", "sourceObject": "reports/2026-12.csv", "contentType": "text/csv"}
+  storage.objects.delete:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.download:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.get:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.getIamPolicy:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv"}
+  storage.objects.insert:
+    args: {"bucket": "demo-bucket", "name": "uploads/hello.txt", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "hello.txt", "contentType": "text/plain"}}
+  storage.objects.list:
+    args: {"bucket": "demo-bucket", "prefix": "uploads/", "maxResults": 50}
+  storage.objects.move:
+    args: {"bucket": "demo-bucket", "sourceObject": "reports/2026-12.csv", "destinationObject": "copies/report.csv"}
+  storage.objects.patch:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv", "cacheControl": "no-store", "metadata": {"owner": "ops"}}
+  storage.objects.restore:
+    args: {"bucket": "demo-bucket", "generation": "1733150000000000", "object": "reports/2026-12.csv"}
+  storage.objects.rewrite:
+    args: {"destinationBucket": "demo-archive", "destinationObject": "copies/report.csv", "sourceBucket": "demo-bucket", "sourceObject": "reports/2026-12.csv", "storageClass": "NEARLINE"}
+  storage.objects.setIamPolicy:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv", "bindings": [{"role": "roles/storage.objectViewer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}
+  storage.objects.testIamPermissions:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv", "permissions": ["storage.objects.get"]}
+  storage.objects.update:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv", "contentType": "text/csv", "metadata": {"owner": "ops"}}
+  storage.objects.viewFullContext:
+    args: {"bucket": "demo-bucket", "object": "reports/2026-12.csv", "contextKey": "review"}
+  storage.rapidCaches.disable:
+    args: {"bucket": "demo-bucket", "rapidCacheId": "us-central1-a"}
+  storage.rapidCaches.get:
+    args: {"bucket": "demo-bucket", "rapidCacheId": "us-central1-a"}
+  storage.rapidCaches.insert:
+    args: {"bucket": "demo-bucket", "zone": "us-central1-a", "ttl": "86400s"}
+  storage.rapidCaches.list:
+    args: {"bucket": "demo-bucket"}
+  storage.rapidCaches.update:
+    args: {"bucket": "demo-bucket", "rapidCacheId": "us-central1-a", "ttl": "172800s"}
+  storage.serviceAccount.get:
+    args: {"projectId": "demo-project"}
+  tasks.locations.get:
+    args: {"name": "projects/demo-project/locations/us-central1"}
+  tasks.locations.getCmekConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/cmekConfig"}
+  tasks.locations.list:
+    args: {"name": "projects/demo-project"}
+  tasks.locations.operations.get:
+    args: {"name": "projects/demo-project/locations/us-central1/operations/operation-123"}
+  tasks.locations.queues.create:
+    args: {"parent": "projects/demo-project/locations/us-central1", "name": "projects/demo-project/locations/us-central1/queues/emails", "rateLimits": {"maxDispatchesPerSecond": 5}, "retryConfig": {"maxAttempts": 3}}
+  tasks.locations.queues.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.get:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.getIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.list:
+    args: {"parent": "projects/demo-project/locations/us-central1"}
+  tasks.locations.queues.patch:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails", "updateMask": "rateLimits", "rateLimits": {"maxDispatchesPerSecond": 10}}
+  tasks.locations.queues.pause:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.purge:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.resume:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.setIamPolicy:
+    args: {"resource": "projects/demo-project/locations/us-central1/queues/emails", "policy": {"bindings": [{"role": "roles/cloudtasks.enqueuer", "members": ["user:ada@example.com"]}], "etag": "BwYzQ1w2X3Y="}}
+  tasks.locations.queues.tasks.batchCreate:
+    args: {"parent": "projects/demo-project/locations/us-central1/queues/emails", "requests": [{"parent": "projects/demo-project/locations/us-central1/queues/emails", "task": {"httpRequest": {"url": "https://example.com/send", "httpMethod": "POST"}}}]}
+  tasks.locations.queues.tasks.batchDelete:
+    args: {"parent": "projects/demo-project/locations/us-central1/queues/emails", "names": ["projects/demo-project/locations/us-central1/queues/emails/tasks/task-1"]}
+  tasks.locations.queues.tasks.buffer:
+    args: {"taskId": "task-1", "queue": "projects/demo-project/locations/us-central1/queues/emails", "body": {"contentType": "application/json", "data": "eyJ0byI6NDJ9"}}
+  tasks.locations.queues.tasks.create:
+    args: {"parent": "projects/demo-project/locations/us-central1/queues/emails", "task": {"httpRequest": {"url": "https://example.com/send", "httpMethod": "POST", "body": "eyJ0byI6NDJ9"}}}
+  tasks.locations.queues.tasks.delete:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails/tasks/task-1"}
+  tasks.locations.queues.tasks.get:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails/tasks/task-1"}
+  tasks.locations.queues.tasks.list:
+    args: {"parent": "projects/demo-project/locations/us-central1/queues/emails"}
+  tasks.locations.queues.tasks.run:
+    args: {"name": "projects/demo-project/locations/us-central1/queues/emails/tasks/task-1"}
+  tasks.locations.queues.testIamPermissions:
+    args: {"resource": "projects/demo-project/locations/us-central1/queues/emails", "permissions": ["cloudtasks.tasks.create"]}
+  tasks.locations.updateCmekConfig:
+    args: {"name": "projects/demo-project/locations/us-central1/cmekConfig", "updateMask": "kmsKey", "kmsKey": "projects/demo-project/locations/us-central1/keyRings/app/cryptoKeys/data"}

@@ -17,15 +17,18 @@
  * independently. Display copy (`displayName`, `description`) is read from
  * `packages/<plugin>/plugin-docs.yaml` when present, with package.json fallbacks.
  */
+import { spawnSync } from 'node:child_process';
 import {
 	existsSync,
 	mkdirSync,
+	mkdtempSync,
 	readdirSync,
 	readFileSync,
 	rmSync,
 	unlinkSync,
 	writeFileSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
@@ -73,6 +76,9 @@ type PluginDocsFile = {
 	domain?: string;
 	/** The vendor's developer docs (see scripts/plugin-docs-urls.ts). */
 	docsUrl?: string;
+	/** The plugin is kept for existing connections; offer `replacedBy` instead. */
+	deprecated?: boolean;
+	replacedBy?: string;
 };
 
 type PackageJson = { name?: string; description?: string; version?: string };
@@ -294,6 +300,12 @@ async function buildPluginEntry(
 		typeof docsConfig.docsUrl === 'string' ? docsConfig.docsUrl : undefined,
 	);
 
+	const deprecated = docsConfig.deprecated === true;
+	const replacedBy =
+		deprecated && typeof docsConfig.replacedBy === 'string'
+			? docsConfig.replacedBy.trim() || undefined
+			: undefined;
+
 	const webhooks = hidesPlaceholderWebhooks(data.webhooks, pluginId)
 		? []
 		: data.webhooks.map((w) => toWebhook(w, pluginId));
@@ -329,6 +341,8 @@ async function buildPluginEntry(
 		...(defaultAuthType ? { defaultAuthType } : {}),
 		counts: { api: api.length, webhooks: webhooks.length, db: db.length },
 		...(docsUrl ? { docsUrl } : {}),
+		...(deprecated ? { deprecated: true as const } : {}),
+		...(replacedBy ? { replacedBy } : {}),
 		auth,
 		api,
 		webhooks,
@@ -346,6 +360,8 @@ function toSummary(entry: PluginEntry) {
 		defaultAuthType,
 		counts,
 		docsUrl,
+		deprecated,
+		replacedBy,
 	} = entry;
 	return {
 		id,
@@ -356,7 +372,74 @@ function toSummary(entry: PluginEntry) {
 		defaultAuthType,
 		counts,
 		...(docsUrl ? { docsUrl } : {}),
+		...(deprecated ? { deprecated } : {}),
+		...(replacedBy ? { replacedBy } : {}),
 	};
+}
+
+type Chunk = {
+	plugins: PluginEntry[];
+	failures: { dir: string; error: string }[];
+};
+
+/**
+ * An imported plugin stays in memory until its process ends, and all of them
+ * together need more than 12 GB. So each child process builds this many.
+ */
+const CHUNK_SIZE = 100;
+const CHUNK_FLAG = '--chunk';
+
+/** Child process: builds the given plugins and writes them to `outFile`. */
+async function buildChunk(outFile: string, dirs: string[]): Promise<void> {
+	const packagesDir = join(repoRoot(), 'packages');
+	const chunk: Chunk = { plugins: [], failures: [] };
+	for (const dirName of dirs) {
+		process.stdout.write(`  - ${dirName} ... `);
+		const result = await buildPluginEntry(packagesDir, dirName);
+		if ('error' in result) {
+			chunk.failures.push({ dir: dirName, error: result.error });
+			console.log(`FAILED (${result.error})`);
+			continue;
+		}
+		chunk.plugins.push(result);
+		console.log(
+			`ok (${result.counts.api} api, ${result.counts.webhooks} wh, ${result.counts.db} db)`,
+		);
+	}
+	writeFileSync(outFile, JSON.stringify(chunk), 'utf8');
+}
+
+function buildInChunks(dirs: string[]): Chunk {
+	const all: Chunk = { plugins: [], failures: [] };
+	const workDir = mkdtempSync(join(tmpdir(), 'explorer-catalog-'));
+	try {
+		for (let start = 0; start < dirs.length; start += CHUNK_SIZE) {
+			const outFile = join(workDir, `${start}.json`);
+			const child = spawnSync(
+				process.execPath,
+				[
+					...process.execArgv,
+					fileURLToPath(import.meta.url),
+					CHUNK_FLAG,
+					outFile,
+					...dirs.slice(start, start + CHUNK_SIZE),
+				],
+				{ stdio: 'inherit' },
+			);
+			if (child.error) throw child.error;
+			if (child.status !== 0) {
+				throw new Error(
+					`building plugins ${start + 1} to ${Math.min(start + CHUNK_SIZE, dirs.length)} ended with ${child.signal ?? `exit code ${child.status}`}`,
+				);
+			}
+			const chunk = JSON.parse(readFileSync(outFile, 'utf8')) as Chunk;
+			all.plugins.push(...chunk.plugins);
+			all.failures.push(...chunk.failures);
+		}
+	} finally {
+		rmSync(workDir, { recursive: true, force: true });
+	}
+	return all;
 }
 
 async function main(): Promise<void> {
@@ -370,22 +453,7 @@ async function main(): Promise<void> {
 
 	console.log(`[explorer:catalog] Found ${dirs.length} plugin packages.`);
 
-	const plugins: PluginEntry[] = [];
-	const failures: { dir: string; error: string }[] = [];
-
-	for (const dirName of dirs) {
-		process.stdout.write(`  - ${dirName} ... `);
-		const result = await buildPluginEntry(packagesDir, dirName);
-		if ('error' in result) {
-			failures.push({ dir: dirName, error: result.error });
-			console.log(`FAILED (${result.error})`);
-			continue;
-		}
-		plugins.push(result);
-		console.log(
-			`ok (${result.counts.api} api, ${result.counts.webhooks} wh, ${result.counts.db} db)`,
-		);
-	}
+	const { plugins, failures } = buildInChunks(dirs);
 
 	plugins.sort((a, b) => a.id.localeCompare(b.id));
 
@@ -438,7 +506,11 @@ async function main(): Promise<void> {
 	}
 }
 
-main().catch((err) => {
+const [flag, outFile, ...chunkDirs] = process.argv.slice(2);
+const run =
+	flag === CHUNK_FLAG && outFile ? buildChunk(outFile, chunkDirs) : main();
+
+run.catch((err) => {
 	console.error('[explorer:catalog] fatal:', err);
 	process.exit(1);
 });

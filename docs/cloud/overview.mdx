@@ -27,7 +27,9 @@ see [Server vs. browser](#server-vs-browser).
 ## Your first call
 
 Install the client for your language and make one call. Every language takes the
-key and nothing else.
+key and nothing else. A project has one or more instances, each with its own
+plugins, tenants and connected accounts, so every call names one. There is no
+default instance, so adding a second one never reroutes existing code.
 
 <CodeGroup>
 
@@ -36,7 +38,10 @@ import { corsairCloud } from "corsair";
 
 const corsair = corsairCloud({ apiKey: process.env.CORSAIR_CLOUD_KEY! });
 
-const pages = await corsair.withTenant("acme").notion.api.pages.searchPage({});
+const pages = await corsair
+  .withInstance("prod")
+  .withTenant("acme")
+  .notion.api.pages.searchPage({});
 ```
 
 ```python Python
@@ -45,25 +50,29 @@ import os
 
 corsair = CorsairCloud(api_key=os.environ["CORSAIR_CLOUD_KEY"])
 
-pages = corsair.with_tenant("acme").call("notion", "pages.searchPage", {})
+pages = corsair.with_instance("prod").with_tenant("acme").call("notion", "pages.searchPage", {})
 ```
 
 ```go Go
 corsair := corsaircloud.New(os.Getenv("CORSAIR_CLOUD_KEY"))
 
-raw, err := corsair.Tenant("acme").Call(ctx, "notion", "pages.searchPage", map[string]any{})
+raw, err := corsair.Instance("prod").Tenant("acme").Call(ctx, "notion", "pages.searchPage", map[string]any{})
 ```
 
 ```swift Swift
 let corsair = CorsairCloud(apiKey: ProcessInfo.processInfo.environment["CORSAIR_CLOUD_KEY"]!)
 
-let pages = try await corsair.tenant("acme").call("notion", "pages.searchPage", args: [:])
+let pages = try await corsair.instance("prod").tenant("acme").call("notion", "pages.searchPage", args: [:])
 ```
 
 ```bash curl
-# The clients derive the URL from the key; for raw curl, build it from your key's
-# slug (the segment between ck_cloud_ and the first '.'): https://api.corsair.cloud/<slug>/api/corsair
-curl -X POST "https://api.corsair.cloud/<slug>/api/corsair/acme/notion/call/pages.searchPage" \
+# The clients find the instance URL for you. For raw curl, list your instances
+# with your key's slug (the segment between ck_cloud_ and the first '.'):
+curl "https://api.corsair.cloud/<slug>/instances" \
+  -H "authorization: Bearer $CORSAIR_CLOUD_KEY"
+# { "instances": [{ "instanceKey": "prod", "url": "<instance-url>" }] }
+
+curl -X POST "<instance-url>/acme/notion/call/pages.searchPage" \
   -H "authorization: Bearer $CORSAIR_CLOUD_KEY" \
   -H "content-type: application/json" \
   -d '{"args":{}}'
@@ -72,7 +81,7 @@ curl -X POST "https://api.corsair.cloud/<slug>/api/corsair/acme/notion/call/page
 </CodeGroup>
 
 That runs Notion's `pages.searchPage` as your user "acme" and returns the
-result. It's always one request, `POST /{tenant}/{plugin}/call/{op}` with a
+result. It's always one request to the instance, `POST /{tenant}/{plugin}/call/{op}` with a
 `{ "args": {...} }` body, so the language clients are thin wrappers over the
 same shape.
 
@@ -80,7 +89,7 @@ same shape.
 
 A tenant is one of your users. `withTenant("acme")` (or `with_tenant`, `Tenant`,
 `tenant`) picks which user a call acts as, so it uses that user's connected
-account. One runtime serves all your tenants at once. Building for a single
+account. Each instance serves all of its tenants at once. Building for a single
 user? Pick one tenant id and forget about it.
 
 The runtime rejects an empty tenant id rather than guessing, so a call is never
@@ -88,30 +97,35 @@ silently scoped to the wrong user.
 
 ## Map your tenants
 
-The runtime holds the tenants and which accounts each has connected. List them
-to line up against your own users:
+Each instance holds its own tenants and the accounts each has connected. List
+them to line up against your own users:
 
 <CodeGroup>
 
 ```ts TypeScript
-const tenants = await corsair.manage.tenants.list();
-// [{ id: "acme", connectedPlugins: ["notion"] }, …]
+const prod = corsair.withInstance("prod");
+const { data: tenants } = await prod.tenants.list();
 ```
 
 ```python Python
-tenants = corsair.manage.tenants()
+prod = corsair.with_instance("prod")
+tenants = prod.tenants()
 ```
 
 </CodeGroup>
 
 <Note>
-`tenants` gives you each tenant's id and connected plugins, `connectionStatus`
-gives the per-plugin auth state, and `manage.permissions.get({ id })` reads a
-permission grant (its scopes and approval status). All redact secrets: you see
-*that* a tenant connected Notion, never their token. Reading a tenant's stored
-*data* rows directly, or pointing the runtime at your own database, comes with
-bring-your-own-DB (coming soon).
+`tenants` lists the instance's tenants, connection status gives the per-plugin
+auth state, and `withInstance(key).permissions.get({ id })` (`get_permission` in
+Python) reads a permission grant (its scopes and approval status). All redact
+secrets: you see *that* a tenant connected Notion, never their token. Reading a
+tenant's stored *data* rows directly, or pointing the runtime at your own
+database, comes with bring-your-own-DB (coming soon).
 </Note>
+
+`corsair.manage.tenants` and `corsair.manage.permissions` in TypeScript are
+deprecated. They answer only when the project has exactly one instance, and
+throw when it has none or several.
 
 ## Connect a user's account
 
@@ -121,15 +135,15 @@ Corsair Cloud runs the OAuth. Create a connect link and send your user to it:
 <CodeGroup>
 
 ```ts TypeScript
-const link = await corsair.manage.connect.createLink({
-  plugin: "notion",
-  tenantId: "acme",
+const session = await prod.connect.createSession({
+  tenant: "acme",
+  integrations: ["notion"],
 });
-// send the user to link.connectUrl
+// send the user to session.url
 ```
 
 ```python Python
-link = corsair.manage.create_connect_link("notion", "acme")
+link = prod.create_connect_link("notion", "acme")
 # send the user to link["connectUrl"]
 ```
 
@@ -142,12 +156,12 @@ is connected any time:
 <CodeGroup>
 
 ```ts TypeScript
-const status = await corsair.manage.connectionStatus.get({ tenantId: "acme" });
-// { notion: "connected" }
+const { data } = await prod.connections.list({ tenant: "acme" });
+// [{ integration: "notion", status: "connected", … }]
 ```
 
 ```python Python
-status = corsair.manage.connection_status("acme")
+status = prod.connection_status("acme")
 # {"notion": "connected"}
 ```
 
@@ -172,7 +186,7 @@ time.
 ## Type hints for your calls (TypeScript)
 
 `corsairCloud` takes no plugin list, since the plugins live on the runtime, so
-by default `corsair.withTenant(t).notion.api…` is typed as `any`. For
+by default `corsair.withInstance(key).withTenant(t).notion.api…` is typed as `any`. For
 autocomplete, run the CLI once:
 
 ```bash

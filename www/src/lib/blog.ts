@@ -107,6 +107,26 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
 		.filter((post): post is BlogPostMeta => post !== null);
 }
 
+/** Every post with its body, newest first (for /llms-full.txt). */
+export async function getAllPostsWithBody(): Promise<
+	Array<BlogPostMeta & { body: PortableTextBlock[] }>
+> {
+	const sanityClient = getSanityClient();
+
+	if (!sanityProjectId || !sanityClient) return [];
+
+	const records = await sanityClient.fetch<SanityPostRecord[]>(
+		allPostsQuery,
+		{},
+		fetchOptions,
+	);
+
+	return records.flatMap((record) => {
+		const meta = toPostMeta(record);
+		return meta && record.body ? [{ ...meta, body: record.body }] : [];
+	});
+}
+
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 	const sanityClient = getSanityClient();
 

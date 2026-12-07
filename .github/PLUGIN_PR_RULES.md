@@ -101,3 +101,25 @@ Review bots have raised these on many plugin PRs. They are settled, so a plugin 
 - Risk levels set per input rather than per operation.
 - A metered read (a lookup, search or scrape that only spends quota or prepaid credits) marked `read`. See R8, Risk levels.
 - On a plugin PR, checks that belong to core and apply to every plugin: the encryption-key (`kek`) check when `encryptDataAtRest` is on, the order of core's root `DEFAULT` error handler, and redaction of approval arguments. A PR that changes `packages/corsair` itself is reviewed on them as usual.
+
+## R10 — Deprecating a plugin
+
+When another plugin covers everything a plugin does (cloudflareapikey → cloudflare), deprecate the old one. Don't delete it: people have connections and code on it.
+
+Release the replacement first. Then, in one PR scoped to the old plugin:
+
+- `packages/<plugin>/plugin-docs.yaml`: `deprecated: true`, `replacedBy: <replacement plugin id>`, `(deprecated)` after the `displayName`, and a `description` that starts "Deprecated: use …".
+- `package.json`: the same opening in `description`, and `deprecated` in `keywords`.
+- `index.ts`: a `@deprecated` JSDoc tag on the plugin factory that names the replacement, so editors strike it through.
+- `plugin-docs.yaml` `overviewNote`: a table mapping each operation to its new name, and the input or output shapes that change. Then run `pnpm generate:docs -- --plugin=<plugin>`: the generator opens the overview page with a warning that links `replacedBy` and puts the note under the intro. Don't edit `overview.mdx` by hand; the next regeneration overwrites it.
+- A test that maps every operation to one in the replacement and checks that the plugin id is unchanged (see `packages/cloudflareapikey/deprecation.test.ts`).
+
+Keep the plugin id, its auth types and its operations as they are, so existing connections keep working.
+
+After merge, these happen on their own:
+
+- The catalog copies `deprecated` and `replacedBy` onto the plugin's entry.
+- Hub leaves the plugin out of search, app pickers and agents' `list_integrations`, but keeps it for projects that already have it.
+- The deploy job marks the npm package deprecated with a message that names the replacement (`scripts/deprecate-packages.mjs`).
+
+Never unpublish the npm package or remove the plugin id while any Hub connection uses it. Once it has had no connections for 90 days, a later PR may take it out of the catalog and docs and redirect its corsair.dev integration page (301) to the replacement's. The npm package stays published and marked deprecated.
