@@ -295,18 +295,43 @@ describe('query', () => {
 			query: 'what does the roadmap target',
 			database: 'acme_corp',
 		})) as {
-			chunks: { chunk_uuid?: string }[];
-			graph?: { paths?: { triplets?: { target?: { name?: string } }[] }[] };
-			tabular_data?: { sql?: string };
+			result: {
+				chunks: { chunk_uuid?: string }[];
+				graph?: { paths?: { triplets?: { target?: { name?: string } }[] }[] };
+				tabular_data?: { sql?: string };
+			};
 		};
 
-		expect(result.chunks).toHaveLength(1);
-		expect(result.graph?.paths?.[0]?.triplets?.[0]?.target?.name).toBe('Q3');
-		expect(result.tabular_data?.sql).toBe('SELECT count(*) FROM chunks');
+		expect(result.result.chunks).toHaveLength(1);
+		expect(result.result.graph?.paths?.[0]?.triplets?.[0]?.target?.name).toBe(
+			'Q3',
+		);
+		expect(result.result.tabular_data?.sql).toBe('SELECT count(*) FROM chunks');
 		expect(mockLog).toHaveBeenCalledWith(
 			expect.anything(),
 			'hydradb.query.search',
 			{ database: 'acme_corp', chunks: 1, hasTable: true },
+			'completed',
+		);
+	});
+
+	it('parses a markdown response_format answer into the result string', async () => {
+		mockRequest.mockResolvedValueOnce(
+			envelope('# Results\n\n- The roadmap targets Q3.'),
+		);
+
+		const result = (await invoke(Query.search, {
+			query: 'roadmap',
+			database: 'acme_corp',
+			response_format: 'markdown',
+		})) as { result: string };
+
+		expect(result.result).toBe('# Results\n\n- The roadmap targets Q3.');
+		// The log callback must not read chunks off a string result.
+		expect(mockLog).toHaveBeenCalledWith(
+			expect.anything(),
+			'hydradb.query.search',
+			{ database: 'acme_corp', chunks: undefined, hasTable: false },
 			'completed',
 		);
 	});

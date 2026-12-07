@@ -469,9 +469,17 @@ describe('context', () => {
 });
 
 describe('query', () => {
-	it('search POSTs the query body and marks the read replay-safe', async () => {
+	it('search POSTs the query body, marks the read replay-safe and surfaces meta.request_id', async () => {
 		const chunks = [{ chunk_uuid: 'c1', chunk_content: 'text' }];
-		mockRequest.mockResolvedValueOnce(envelope({ chunks }));
+		mockRequest.mockResolvedValueOnce({
+			success: true,
+			data: { chunks },
+			meta: {
+				request_id: 'req_1',
+				latency_ms: 42,
+				warnings: ['degraded'],
+			},
+		});
 
 		const result = await Query.search(ctx, {
 			query: 'roadmap',
@@ -479,7 +487,12 @@ describe('query', () => {
 			max_results: 5,
 		});
 
-		expect(result).toEqual({ chunks });
+		expect(result).toEqual({
+			result: { chunks },
+			requestId: 'req_1',
+			latencyMs: 42,
+			warnings: ['degraded'],
+		});
 		const [config, options] = lastCall();
 		expectAuth(config);
 		expect(options.method).toBe('POST');

@@ -1,9 +1,27 @@
+import { asRecord } from 'corsair/core';
 import type { HydraDbEndpoints } from '..';
 import { call } from './call';
 import {
 	HydraDbEndpointInputSchemas as Inputs,
 	HydraDbEndpointOutputSchemas as Outputs,
 } from './types';
+
+/**
+ * Maps the envelope halves kept by `withMeta` into the declared output:
+ * `meta.request_id` (snake_case on the wire) becomes `requestId`, which
+ * feedback.create takes back.
+ */
+function toQueryOutput(raw: unknown): unknown {
+	const shaped = asRecord(raw);
+	if (!shaped || !('data' in shaped)) return raw;
+	const meta = asRecord(shaped.meta);
+	return {
+		result: shaped.data,
+		requestId: meta?.request_id,
+		latencyMs: meta?.latency_ms,
+		warnings: meta?.warnings,
+	};
+}
 
 // Idempotent POST read: replayable after a 5xx.
 export const search: HydraDbEndpoints['querySearch'] = (ctx, input) =>
@@ -72,12 +90,19 @@ export const search: HydraDbEndpoints['querySearch'] = (ctx, input) =>
 				additional_graph_context,
 			},
 			replaySafe: true,
+			withMeta: true,
 		}),
 		{
+			shapeResult: toQueryOutput,
 			log: ({ database }, result) => ({
 				database,
-				chunks: result.chunks.length,
-				hasTable: result.tabular_data != null,
+				chunks:
+					typeof result.result === 'object'
+						? (result.result.chunks?.length ?? 0)
+						: undefined,
+				hasTable:
+					typeof result.result === 'object' &&
+					result.result.tabular_data != null,
 			}),
 		},
 	);

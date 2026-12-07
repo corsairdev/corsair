@@ -1,5 +1,5 @@
+import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError } from 'corsair/http';
-import type { ApiRequestOptions, ApiResult } from 'corsair/http';
 
 /**
  * HydraDbApiError rebuilds corsair/http's ApiError on the same base class,
@@ -25,7 +25,7 @@ export class HydraDbApiError extends ApiError {
 			url?: string;
 			code?: string;
 			retryAfter?: number;
-			method?: string;
+			method?: ApiRequestOptions['method'];
 			replaySafe?: boolean;
 		} = {},
 	) {

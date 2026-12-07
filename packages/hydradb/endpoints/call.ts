@@ -20,11 +20,17 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 	toRequest: (parsed: z.output<Input>) => HydraDbRequest,
 	options: {
 		log?: (parsed: z.output<Input>, result: z.output<Output>) => LogFields;
+		// Reshapes the raw transport result before output.parse, for routes
+		// that must map envelope halves into the declared output (query.search
+		// keeps meta.request_id next to its result).
+		shapeResult?: (raw: unknown) => unknown;
 	} = {},
 ): Promise<z.output<Output>> {
 	const parsed = operation.input.parse(rawInput ?? {});
 	const raw = await makeHydraDbRequest(ctx.key, toRequest(parsed));
-	const result = operation.output.parse(raw);
+	const result = operation.output.parse(
+		options.shapeResult ? options.shapeResult(raw) : raw,
+	);
 
 	await logEventFromContext(
 		ctx,

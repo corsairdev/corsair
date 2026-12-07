@@ -32,6 +32,10 @@ export type HydraDbRequest = {
 	bare?: boolean;
 	// True on reads that may be replayed after a 5xx or a network error.
 	replaySafe?: boolean;
+	// Keep the envelope's meta half (request_id and friends) alongside data,
+	// for routes that feed meta back into a later request (query.search's
+	// request_id goes to feedback.create).
+	withMeta?: boolean;
 };
 
 /** Encodes one path segment. */
@@ -69,7 +73,13 @@ function shape(
 		bare,
 		method,
 		replaySafe,
-	}: { bare?: boolean; method?: string; replaySafe?: boolean },
+		withMeta,
+	}: {
+		bare?: boolean;
+		method?: HydraDbRequest['method'];
+		replaySafe?: boolean;
+		withMeta?: boolean;
+	},
 ): unknown {
 	if (bare) return raw;
 	const record = asRecord(raw);
@@ -85,6 +95,8 @@ function shape(
 			replaySafe,
 		});
 	}
+	// Keep the envelope halves together when the route needs meta.
+	if (withMeta) return { data: record.data, meta: record.meta };
 	return record.data;
 }
 
@@ -99,6 +111,7 @@ export async function makeHydraDbRequest(
 		headers,
 		bare,
 		replaySafe,
+		withMeta,
 	}: HydraDbRequest,
 ): Promise<unknown> {
 	const config: OpenAPIConfig = {
@@ -127,6 +140,7 @@ export async function makeHydraDbRequest(
 			bare,
 			method,
 			replaySafe,
+			withMeta,
 		});
 	} catch (error) {
 		// error-handlers.ts matches on these shapes, so they come first.

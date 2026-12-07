@@ -123,7 +123,7 @@ describe('hydradb retries through createCorsair', () => {
 			await jest.advanceTimersByTimeAsync(1_500);
 
 			await expect(settled).resolves.toMatchObject({
-				chunks: [{ chunk_uuid: 'chunk_1' }],
+				result: { chunks: [{ chunk_uuid: 'chunk_1' }] },
 			});
 			expect(fetchMock).toHaveBeenCalledTimes(2);
 		} finally {

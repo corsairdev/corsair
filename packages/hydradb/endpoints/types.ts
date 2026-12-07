@@ -1431,17 +1431,33 @@ const TabularDataSchema = z
 	})
 	.loose();
 
-const QuerySearchResponseSchema = z
-	.object({
-		chunks: z.array(QueryChunkSchema),
-		llm_prompt: z.string().nullish(),
-		graph: z
-			.object({ paths: z.array(GraphPathSchema).nullish() })
-			.loose()
-			.nullish(),
-		tabular_data: TabularDataSchema.nullish(),
-	})
-	.loose();
+// Markdown response_format returns data as one string.
+const QuerySearchResultSchema = z.union([
+	z
+		.object({
+			chunks: z.array(QueryChunkSchema),
+			llm_prompt: z.string().nullish(),
+			graph: z
+				.object({ paths: z.array(GraphPathSchema).nullish() })
+				.loose()
+				.nullish(),
+			tabular_data: TabularDataSchema.nullish(),
+		})
+		.loose(),
+	z.string(),
+]);
+
+// query.search wraps the result with the envelope meta so callers can pass
+// requestId back to feedback.create.
+const QuerySearchResponseSchema = z.object({
+	result: QuerySearchResultSchema,
+	requestId: z
+		.string()
+		.nullish()
+		.describe('Echoed from meta; pass it to feedback.create.'),
+	latencyMs: z.number().nullish(),
+	warnings: z.array(z.string()).nullish(),
+});
 
 export type QuerySearchResponse = z.infer<typeof QuerySearchResponseSchema>;
 

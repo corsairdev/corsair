@@ -94,6 +94,8 @@ describeIfKey('HydraDB live smoke tests', () => {
 			}),
 		);
 
-		expect(Array.isArray(result.chunks)).toBe(true);
+		expect(
+			typeof result.result === 'string' || Array.isArray(result.result.chunks),
+		).toBe(true);
 	}, 60000);
 });
