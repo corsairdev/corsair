@@ -840,6 +840,7 @@ export const BaseProviders = [
 	'veriphone',
 	'vestaboard',
 	'virustotal',
+	'vivaengage',
 	'voyage',
 	'vpndetection',
 	'waboxapp',
@@ -1720,6 +1721,7 @@ export const ProviderDisplayNames = {
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
 	virustotal: 'VirusTotal',
+	vivaengage: 'Viva Engage',
 	voyage: 'Voyage',
 	vpndetection: 'VPNDetection',
 	waboxapp: 'Waboxapp',
@@ -2607,6 +2609,7 @@ export type AllProviders =
 	| 'veriphone'
 	| 'vestaboard'
 	| 'virustotal'
+	| 'vivaengage'
 	| 'voyage'
 	| 'vpndetection'
 	| 'waboxapp'
