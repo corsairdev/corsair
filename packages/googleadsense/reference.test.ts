@@ -43,7 +43,7 @@ it('keeps the Google quota reason and Retry-After', async () => {
 				error: {
 					code: 429,
 					status: 'RESOURCE_EXHAUSTED',
-					errors: [{ reason: 'rateLimitExceeded' }],
+					errors: [{ reason: 'dailyLimitExceeded' }],
 				},
 			},
 			{ status: 429, headers: { 'Retry-After': '2' } },
@@ -53,7 +53,7 @@ it('keeps the Google quota reason and Retry-After', async () => {
 		name: 'ApiError',
 		status: 429,
 		retryAfter: 2000,
-		message: expect.stringContaining('rateLimitExceeded'),
+		message: expect.stringContaining('dailyLimitExceeded'),
 	});
 	expectRequest(http, 0, 'GET', 'https://adsense.googleapis.com/v2/accounts');
 });
@@ -110,4 +110,60 @@ it('uses the AdSense scope and replaces the bearer token after a 401', async () 
 	expect(googleadsense().oauthConfig?.scopes).toEqual([
 		'https://www.googleapis.com/auth/adsense.readonly',
 	]);
+});
+
+it('validates metrics, custom dates, and separate JSON and CSV limits', async () => {
+	const http = mockHttp().mockResolvedValueOnce(Response.json({ rows: [] }));
+	const account = 'accounts/pub-123';
+	const metrics = ['PAGE_VIEWS'] as const;
+	await expect(
+		execute('reports.generate', ctx, {
+			account,
+			dateRange: 'TODAY',
+			metrics: [],
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		execute('reports.generate', ctx, {
+			account,
+			dateRange: 'TODAY',
+			metrics: [...metrics],
+			limit: 100001,
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		execute('savedReports.generate', ctx, {
+			name: 'accounts/pub-123/reports/test',
+			dateRange: 'CUSTOM',
+		}),
+	).rejects.toThrow('startDate');
+	const dates = {
+		'startDate.month': 2,
+		'startDate.day': 29,
+		'endDate.year': 2024,
+		'endDate.month': 3,
+		'endDate.day': 1,
+	};
+	await expect(
+		execute('reports.generate', ctx, {
+			account,
+			metrics: [...metrics],
+			...dates,
+			'startDate.year': 2025,
+		}),
+	).rejects.toThrow('startDate');
+	await expect(
+		execute('reports.generate', ctx, {
+			account,
+			metrics: [...metrics],
+			...dates,
+			'startDate.year': 2024,
+		}),
+	).resolves.toEqual({ rows: [] });
+	expectRequest(
+		http,
+		0,
+		'GET',
+		'https://adsense.googleapis.com/v2/accounts/pub-123/reports:generate?metrics=PAGE_VIEWS&startDate.year=2024&startDate.month=2&startDate.day=29&endDate.year=2024&endDate.month=3&endDate.day=1',
+	);
 });

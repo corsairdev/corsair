@@ -574,18 +574,10 @@ export type GoogleAdSenseEndpointOutputs = {
 	'policyIssues.get': Out_adsense_PolicyIssue | null;
 	'policyIssues.list': Out_adsense_ListPolicyIssuesResponse | null;
 	'reports.generate': Out_adsense_ReportResult | null;
-	'reports.generateCsv': {
-		base64: string | null;
-		contentType: string | null;
-		[key: string]: unknown;
-	} | null;
+	'reports.generateCsv': { base64: string; contentType: string | null };
 	'reports.getSaved': Out_adsense_SavedReport | null;
 	'savedReports.generate': Out_adsense_ReportResult | null;
-	'savedReports.generateCsv': {
-		base64: string | null;
-		contentType: string | null;
-		[key: string]: unknown;
-	} | null;
+	'savedReports.generateCsv': { base64: string; contentType: string | null };
 	'savedReports.list': Out_adsense_ListSavedReportsResponse | null;
 	'sites.get': Out_adsense_Site | null;
 	'sites.list': Out_adsense_ListSitesResponse | null;

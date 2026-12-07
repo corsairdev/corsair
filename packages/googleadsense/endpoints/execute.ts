@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import type { RequestContext } from '../client';
 import { googleErrorReason, sendRequest } from '../client';
+import { validateRequest } from './contract';
 import { discovery } from './discovery';
 import { schemasFor } from './schemas';
 import type {
@@ -46,6 +47,18 @@ function expand(template: string, input: Record<string, unknown>) {
 	);
 }
 
+function decodeOptionalJson(id: OperationId, response: unknown): unknown {
+	const { bytes } = binarySchema.parse(response);
+	if (bytes.length === 0) return {};
+	try {
+		return JSON.parse(new TextDecoder().decode(bytes));
+	} catch {
+		throw new Error(
+			`Invalid response for Google operation ${id}: malformed JSON`,
+		);
+	}
+}
+
 export async function execute<Id extends OperationId>(
 	id: Id,
 	ctx: RequestContext,
@@ -53,13 +66,14 @@ export async function execute<Id extends OperationId>(
 ): Promise<GoogleAdSenseEndpointOutputs[Id]> {
 	const op = discovery.operations[id];
 	const schemas = schemasFor(id);
-	const parsed = schemas.input.safeParse(input ?? {});
+	const parsed = schemas.input.safeParse(input === undefined ? {} : input);
 	if (!parsed.success)
 		throw new Error(
 			`Invalid input for Google operation ${id}: ${invalidFields(parsed.error)}`,
 		);
 	// Every generated operation input is an object.
 	const args = parsed.data as Record<string, unknown>;
+	validateRequest(id, args);
 	const query = Object.fromEntries(
 		Object.entries(op.params)
 			.filter(([, location]) => location === 'query')
@@ -86,7 +100,9 @@ export async function execute<Id extends OperationId>(
 		query.uploadType = args.body === undefined ? 'media' : 'multipart';
 		if (args.body === undefined) {
 			body = new Blob([bytes], { type: mime });
-			mediaType = mime;
+			// The transport uses mediaType to select JSON serialization. Blob requests set their own header.
+			headers['Content-Type'] = mime;
+			mediaType = undefined;
 		} else {
 			const boundary = `corsair-${crypto.randomUUID()}`;
 			mediaType = `multipart/related; boundary=${boundary}`;
@@ -102,15 +118,22 @@ export async function execute<Id extends OperationId>(
 		}
 	}
 	if (op.downloadAlt) query.alt = 'media';
-	const response = await sendRequest(base, ctx, {
-		method: op.method,
-		url: expand(path, args),
-		query,
-		headers,
-		body,
-		mediaType,
-		responseType: op.download ? 'binary' : undefined,
-	});
+	const acceptsEmpty =
+		op.empty || (op.emptyWhen !== undefined && args[op.emptyWhen] === true);
+	const response = await sendRequest(
+		base,
+		ctx,
+		{
+			method: op.method,
+			url: expand(path, args),
+			query,
+			headers,
+			body,
+			mediaType,
+			responseType: op.download || acceptsEmpty ? 'binary' : undefined,
+		},
+		op.timeout ?? (op.upload ? 120_000 : undefined),
+	);
 	const payload = op.download
 		? (() => {
 				const file = binarySchema.parse(response);
@@ -119,8 +142,8 @@ export async function execute<Id extends OperationId>(
 					contentType: file.contentType,
 				};
 			})()
-		: op.empty && response === undefined
-			? {}
+		: acceptsEmpty
+			? decodeOptionalJson(id, response)
 			: response;
 	if (op.errorField && typeof payload === 'object' && payload !== null) {
 		const failure = (payload as Record<string, unknown>)[op.errorField];
@@ -131,6 +154,7 @@ export async function execute<Id extends OperationId>(
 			);
 		}
 	}
+
 	const result = schemas.output.safeParse(payload);
 	if (!result.success)
 		throw new Error(
