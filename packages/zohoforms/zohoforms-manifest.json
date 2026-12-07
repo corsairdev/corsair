@@ -1,0 +1,1906 @@
+{
+  "source": "https://www.zoho.com/forms/help/restapi/v1/openapi-all.zip",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "files.download",
+      "method": "GET",
+      "path": "/v3/files/formsapi-v1/download/{formId}",
+      "tag": "Files",
+      "summary": "Download a file",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/octet-stream"],
+      "host": "download",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of the form you own whose files you want to download.",
+            "x-corsair-in": "path"
+          },
+          "fileReference": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "x-field_id", "x-record_id"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "x-field_id": {
+                "type": "string",
+                "pattern": "^[0-9]{1,19}$"
+              },
+              "x-record_id": {
+                "type": "string",
+                "pattern": "^[0-9]{1,19}$"
+              },
+              "x-report_id": {
+                "type": "string",
+                "pattern": "^[0-9]{1,19}$"
+              }
+            },
+            "description": "File path, field ID and record ID. Include the report ID for a report record.",
+            "x-corsair-in": "query",
+            "x-corsair-json-query": true,
+            "x-corsair-name": "x-cli-msg"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId", "fileReference"]
+      }
+    },
+    {
+      "id": "files.upload",
+      "method": "POST",
+      "path": "/v3/files/formsapi-v1/supload",
+      "tag": "Files",
+      "summary": "Upload a file",
+      "request": "binary",
+      "response": "json",
+      "bodyField": "file",
+      "bodyMediaType": "application/octet-stream",
+      "host": "upload",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 10,
+            "pattern": "^[A-Za-z0-9]+$",
+            "description": "Reference identifier used to uniquely identify the request. Provide a 5-10 character alphanumeric value.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "upload-id",
+            "x-corsair-name": "upload-id"
+          },
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of the form to which you want to upload the file.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-form_id",
+            "x-corsair-name": "x-form_id"
+          },
+          "fieldId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of the form field to which you want to upload the file.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-field_id",
+            "x-corsair-name": "x-field_id"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name of the file you want to upload.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "x-filename",
+            "x-corsair-name": "x-filename"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "x-corsair-in": "rawBody",
+            "description": "The file content."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["uploadId", "formId", "fieldId", "filename", "file"]
+      },
+      "output": {
+        "$ref": "files-FileUploadResponse"
+      }
+    },
+    {
+      "id": "forms.get",
+      "method": "GET",
+      "path": "/forms/v1/forms/{formId}",
+      "tag": "Forms",
+      "summary": "Get form details",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of a form you own. Get it from List forms.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId"]
+      },
+      "output": {
+        "$ref": "forms-FormMetadataSuccessResponse"
+      }
+    },
+    {
+      "id": "forms.list",
+      "method": "GET",
+      "path": "/forms/v1/forms",
+      "tag": "Forms",
+      "summary": "List forms",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 1,
+            "description": "To get the list of forms from the respective pages. The default value is 1.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "The number of forms to return per page. The maximum value is 100. The default value is 50.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "To search forms by name. Partial matches are supported.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "disable", "deactive", "deleted_user_form"],
+            "description": "Returns only the forms with this status: active (accepting responses) or disable (not accepting responses).",
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": ["created_time", "modified_time", "display_name"],
+            "default": "created_time",
+            "description": "The value to sort the forms by. display_name sorts by the form name. The default value is created_time.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "default": "desc",
+            "description": "The order in which forms are sorted, based on the value of sort_by. The default value is desc.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "forms-FormListSuccessResponse"
+      }
+    },
+    {
+      "id": "records.create",
+      "method": "POST",
+      "path": "/forms/v1/forms/{formId}/records",
+      "tag": "Records",
+      "summary": "Add a record",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of a form you own. Get it from List forms.",
+            "x-corsair-in": "path"
+          },
+          "data": {
+            "$ref": "records-RecordSubmitData"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId", "data"]
+      },
+      "output": {
+        "$ref": "records-RecordSubmitSuccessResponse"
+      }
+    },
+    {
+      "id": "records.get",
+      "method": "GET",
+      "path": "/forms/v1/forms/{formId}/records/{recordId}",
+      "tag": "Records",
+      "summary": "Get a record",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of a form you own. Get it from List forms.",
+            "x-corsair-in": "path"
+          },
+          "recordId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of the record you want to retrieve. Get it from Add a record, List records, List report records or Search report records.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId", "recordId"]
+      },
+      "output": {
+        "$ref": "records-RecordSuccessResponse"
+      }
+    },
+    {
+      "id": "records.list",
+      "method": "GET",
+      "path": "/forms/v1/forms/{formId}/records",
+      "tag": "Records",
+      "summary": "List records",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of a form you own. Get it from List forms.",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "maximum": 10000,
+            "description": "To get the records from the respective pages. The default value is 1.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "To limit the number of records returned per page. The maximum value is 100.",
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "To sort the records by a specific field. Pass the API name of the field to sort by.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "default": "desc",
+            "description": "To specify the order in which records are sorted, based on the field provided in sort_by. Allowed values: asc, desc.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId"]
+      },
+      "output": {
+        "$ref": "records-RecordListSuccessResponse"
+      }
+    },
+    {
+      "id": "records.search",
+      "method": "POST",
+      "path": "/forms/v1/forms/{formId}/records/search",
+      "tag": "Records",
+      "summary": "Search records",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of a form you own. Get it from List forms.",
+            "x-corsair-in": "path"
+          },
+          "search": {
+            "$ref": "records-ReportSearch"
+          },
+          "fields": {
+            "type": "array",
+            "maxItems": 100,
+            "description": "Fields to return.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sort_by": {
+            "type": "array",
+            "maxItems": 3,
+            "description": "Fields to sort by.",
+            "items": {
+              "$ref": "records-ReportSortItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "maximum": 10000,
+            "description": "Page to return."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "Records per page."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId"]
+      },
+      "output": {
+        "$ref": "records-ReportRecordsSearchSuccessResponse"
+      }
+    },
+    {
+      "id": "reports.list",
+      "method": "GET",
+      "path": "/forms/v1/forms/{formId}/reports",
+      "tag": "Reports",
+      "summary": "List reports",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of a form you own. Get it from List forms.",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 1,
+            "description": "The page of reports to return, starting at 1. The default value is 1.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "The number of reports to return per page. The maximum value is 100. The default value is 50.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Text to search for in report names. The search is not case-sensitive, and a report matches if its display_name contains the text.",
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": ["created_time", "modified_time", "display_name"],
+            "default": "created_time",
+            "description": "The field to sort the reports by. The default value is created_time.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "default": "desc",
+            "description": "The order in which reports are sorted, based on the field in sort_by. The default value is desc.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId"]
+      },
+      "output": {
+        "$ref": "reports-ReportListSuccessResponse"
+      }
+    },
+    {
+      "id": "reports.listRecords",
+      "method": "GET",
+      "path": "/forms/v1/forms/{formId}/reports/{reportId}/records",
+      "tag": "Reports",
+      "summary": "List report records",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of a form you own. Get it from List forms.",
+            "x-corsair-in": "path"
+          },
+          "reportId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of the report whose records you want to retrieve. Get it from List reports.",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 1,
+            "description": "The page of records to return, starting at 1. page multiplied by limit cannot exceed 100,000. The default value is 1.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "To limit the number of records returned per page. The maximum value is 100. The default value is 50.",
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "API name of the field to sort the records by, from Get form details. Fields inside a grid and system fields such as ADDED_TIME are allowed; subform fields are not. The default value is ADDED_TIME.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "default": "desc",
+            "description": "The order in which records are sorted, based on the field in sort_by. The default value is desc.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId", "reportId"]
+      },
+      "output": {
+        "$ref": "reports-ReportRecordsListSuccessResponse"
+      }
+    },
+    {
+      "id": "reports.searchRecords",
+      "method": "POST",
+      "path": "/forms/v1/forms/{formId}/reports/{reportId}/records/search",
+      "tag": "Reports",
+      "summary": "Search report records",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of a form you own. Get it from List forms.",
+            "x-corsair-in": "path"
+          },
+          "reportId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$",
+            "description": "The unique ID of the report whose records you want to retrieve. Get it from List reports.",
+            "x-corsair-in": "path"
+          },
+          "search": {
+            "$ref": "reports-ReportSearch"
+          },
+          "fields": {
+            "type": "array",
+            "maxItems": 100,
+            "description": "Fields to return.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sort_by": {
+            "type": "array",
+            "maxItems": 3,
+            "description": "Fields to sort by.",
+            "items": {
+              "$ref": "reports-ReportSortItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "maximum": 10000,
+            "description": "Page to return."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "Records per page."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId", "reportId"]
+      },
+      "output": {
+        "$ref": "reports-ReportRecordsSearchSuccessResponse"
+      }
+    }
+  ],
+  "definitions": {
+    "files-FileUploadResponse": {
+      "type": "object",
+      "description": "Response of Upload a file.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"]
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"]
+        },
+        "data": {
+          "type": "object",
+          "required": ["path"],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Path of the uploaded file. Send it in Add a record."
+            }
+          }
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "forms-FieldParent": {
+      "type": "object",
+      "description": "Container of the field. Page: {type: page, id: {page ID}}. Grid: {type: grid, id: {grid field ID}, column: 1 to 3}. Subform: {type: subform, id: {subform field ID}}.",
+      "required": ["type", "id"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["page", "grid", "subform"],
+          "description": "page, grid or subform."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]{1,19}$",
+          "description": "Page ID (type page), grid field ID (type grid) or subform field ID (type subform)."
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Grid column, starting at 1. Required when type is grid. Ignored otherwise."
+        }
+      },
+      "allOf": [{}]
+    },
+    "forms-FormListInfo": {
+      "type": "object",
+      "description": "Pagination and sorting used for this page of results.",
+      "required": ["page", "limit", "has_more", "sort_by", "sort_order"],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "description": "Page number returned. Whole number."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Number of forms per page."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "More forms exist after this page. Request page + 1 to get them."
+        },
+        "sort_by": {
+          "type": "string",
+          "enum": ["created_time", "modified_time", "display_name"],
+          "description": "Sort key used."
+        },
+        "sort_order": {
+          "type": "string",
+          "enum": ["asc", "desc"],
+          "description": "Sort direction used."
+        }
+      }
+    },
+    "forms-FormListItem": {
+      "type": "object",
+      "description": "One form in the List forms response.",
+      "required": [
+        "id",
+        "api_name",
+        "display_name",
+        "creation_time",
+        "modified_time",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the form. Use it as formId."
+        },
+        "api_name": {
+          "type": "string",
+          "description": "API name of the form, generated from the form name when the form is created."
+        },
+        "display_name": {
+          "type": "string",
+          "description": "Form name."
+        },
+        "description": {
+          "type": "string",
+          "description": "Form description. Returned only when it is not empty."
+        },
+        "creation_time": {
+          "type": "string",
+          "description": "Creation time in UTC, in ISO 8601 format."
+        },
+        "modified_time": {
+          "type": "string",
+          "description": "Last modification time in UTC, in ISO 8601 format."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "disable", "deactive", "deleted_user_form"],
+          "description": "Form status."
+        },
+        "form_type": {
+          "type": "string",
+          "enum": ["standard", "card", "spotlight", "classic"],
+          "description": "Form layout. Not returned for layouts the API does not support."
+        }
+      }
+    },
+    "forms-FormListSuccessResponse": {
+      "type": "object",
+      "required": ["status", "code", "data", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"],
+          "description": "Status."
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"],
+          "description": "Code."
+        },
+        "data": {
+          "type": "object",
+          "required": ["forms", "info"],
+          "properties": {
+            "forms": {
+              "type": "array",
+              "items": {
+                "$ref": "forms-FormListItem"
+              },
+              "description": "Forms."
+            },
+            "info": {
+              "$ref": "forms-FormListInfo"
+            }
+          },
+          "description": "Data."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "forms-FormMetaField": {
+      "type": "object",
+      "description": "A field or layout element of a page in the Get form details response. It has the same structure as the field in the Get field details response. Only the keys common to every field type and the grid and subform keys are listed here. Each field type has its own additional keys; see the Get field details API.",
+      "required": ["id", "api_name", "sequence_number", "parent"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the field. Use it as fieldId."
+        },
+        "api_name": {
+          "type": "string",
+          "description": "API name of the field. Use it as the key in record data in the Add a record API. For Name and Address fields it is the key of the object (for example Name or Address1); the API names in inputs go inside that object."
+        },
+        "sequence_number": {
+          "type": "integer",
+          "description": "Position of the field in its container (page, grid column or subform), starting at 1."
+        },
+        "creation_time": {
+          "type": "string",
+          "description": "Creation time of the field in UTC, in ISO 8601 format."
+        },
+        "modified_time": {
+          "type": "string",
+          "description": "Last modification time of the field in UTC, in ISO 8601 format."
+        },
+        "parent": {
+          "$ref": "forms-FieldParent"
+        },
+        "type": {
+          "type": "string",
+          "description": "Field type, for example single_line, email, grid, subform or section."
+        },
+        "display_name": {
+          "type": "string",
+          "description": "Field label."
+        },
+        "grid_info": {
+          "type": "object",
+          "description": "Grid only. Grid settings.",
+          "properties": {
+            "column_count": {
+              "type": "integer",
+              "description": "Number of columns, from 1 to 3."
+            },
+            "expand_collapse_enabled": {
+              "type": "boolean",
+              "description": "The grid can be expanded and collapsed."
+            },
+            "show_header": {
+              "type": "boolean",
+              "description": "The grid header is shown."
+            }
+          }
+        },
+        "columns": {
+          "type": "array",
+          "description": "Grid only. Columns of the grid with their fields.",
+          "items": {
+            "$ref": "forms-FormMetaGridColumn"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "description": "Subform only. Fields inside the subform.",
+          "items": {
+            "type": "object",
+            "description": "A field, with the same structure as the field in the Get field details response."
+          }
+        },
+        "subform_info": {
+          "type": "object",
+          "description": "Subform only. Subform settings, such as view_type, entries_range and label_placement. See the Get field details API."
+        },
+        "choice_type": {
+          "type": "string",
+          "description": "Matrix Choice only. Answer type of the cells: radio, checkbox, dropdown, textbox, number, currency or multi_type_matrix. It changes the format of the cell values in a record, not the structure."
+        },
+        "rows": {
+          "type": "array",
+          "description": "Matrix Choice only. Rows (questions) of the matrix. In the Add a record API, use the api_name of a row as its key, not value. If the field and the row are both mandatory, send that row with at least one cell.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "api_name": {
+                "type": "string",
+                "description": "Key of the row inside the matrix field value in record data."
+              },
+              "value": {
+                "type": "string",
+                "description": "Row label (question text). Do not use it as the key in record data."
+              },
+              "mandatory": {
+                "type": "boolean",
+                "description": "This row must be answered when the field is mandatory."
+              }
+            }
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "description": "Name, Address and Geolocation only. Parts of the field. In the Add a record API, the api_name of each part is a key inside the field's object, not a top-level key in data.",
+          "items": {
+            "type": "object",
+            "required": ["api_name"],
+            "properties": {
+              "api_name": {
+                "type": "string",
+                "description": "API name of the part. Use it as the key inside the field's object in record data. Do not use display_name."
+              },
+              "sequence_number": {
+                "type": "integer",
+                "description": "Position of the part, starting at 1."
+              },
+              "display_name": {
+                "type": "string",
+                "description": "Label of the part. Do not use it as the key in record data."
+              },
+              "is_hidden": {
+                "type": "boolean",
+                "description": "The part is hidden. Values for hidden parts are ignored."
+              },
+              "mandatory": {
+                "type": "boolean",
+                "description": "The respondent must fill this part."
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "forms-FormMetaGridColumn": {
+      "type": "object",
+      "description": "One column of a grid.",
+      "required": ["width_percent", "fields"],
+      "properties": {
+        "width_percent": {
+          "type": "number",
+          "description": "Column width in percent, for example 33.3."
+        },
+        "fields": {
+          "type": "array",
+          "description": "Fields in this column, with the same structure as fields on a page.",
+          "items": {
+            "type": "object",
+            "description": "A field, with the same structure as the field in the Get field details response."
+          }
+        }
+      }
+    },
+    "forms-FormMetadata": {
+      "type": "object",
+      "description": "Form settings with system fields and pages, as returned by the Get form details API.",
+      "required": [
+        "id",
+        "api_name",
+        "display_name",
+        "creation_time",
+        "modified_time",
+        "show_page_number",
+        "show_page_title",
+        "skip_validation",
+        "show_save_per_page",
+        "system_fields",
+        "pages"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the form."
+        },
+        "api_name": {
+          "type": "string",
+          "description": "API name of the form."
+        },
+        "display_name": {
+          "type": "string",
+          "description": "Form name."
+        },
+        "description": {
+          "type": "string",
+          "description": "Form description. Empty when not set."
+        },
+        "creation_time": {
+          "type": "string",
+          "description": "Creation time in UTC, in ISO 8601 format."
+        },
+        "modified_time": {
+          "type": "string",
+          "description": "Last modification time in UTC, in ISO 8601 format."
+        },
+        "form_type": {
+          "type": "string",
+          "enum": ["standard", "card", "spotlight", "classic"],
+          "description": "Form layout. Not returned for layouts the API does not support."
+        },
+        "field_label_position": {
+          "type": "string",
+          "enum": ["top", "left", "right"],
+          "description": "Where field labels are placed."
+        },
+        "field_instruction_position": {
+          "type": "string",
+          "enum": ["top", "bottom"],
+          "description": "Where field instructions are placed. Not returned when not set."
+        },
+        "navigation_bar": {
+          "type": "string",
+          "enum": [
+            "none",
+            "numbered_circles",
+            "bar_tabs",
+            "titled_bars",
+            "current_title",
+            "radio_dots",
+            "numbered_bubbles",
+            "dots",
+            "numbered_pills",
+            "numbered_hexagons",
+            "numbered_chevrons",
+            "numbered_diamonds",
+            "left_stepper_tooltip",
+            "left_circles_tooltip",
+            "left_list_edge_bar",
+            "left_list_tab",
+            "left_list_box",
+            "left_squares",
+            "left_stepper_compact",
+            "left_list_progress",
+            "left_titles_only",
+            "steps",
+            "bar"
+          ],
+          "description": "Page navigation style. Not returned when the style is not supported by the API for this layout."
+        },
+        "show_page_number": {
+          "type": "boolean",
+          "description": "Page numbers are shown."
+        },
+        "show_page_title": {
+          "type": "boolean",
+          "description": "Page titles are shown."
+        },
+        "skip_validation": {
+          "type": "boolean",
+          "description": "Fields are validated only when the form is submitted."
+        },
+        "show_save_per_page": {
+          "type": "boolean",
+          "description": "A Save button is shown on every page."
+        },
+        "system_fields": {
+          "type": "array",
+          "description": "System fields of the form's records, such as ADDED_TIME, MODIFIED_TIME, IP_ADDRESS, ADDED_EMAILID, REFERRER_NAME and ADDED_LANGUAGE. The status of the form is not included; use the List forms API for it.",
+          "items": {
+            "$ref": "forms-FormSystemField"
+          }
+        },
+        "pages": {
+          "type": "array",
+          "description": "Pages of the form in page order, each with its top-level fields.",
+          "items": {
+            "$ref": "forms-FormPageMeta"
+          }
+        }
+      }
+    },
+    "forms-FormMetadataSuccessResponse": {
+      "type": "object",
+      "required": ["status", "code", "data", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"],
+          "description": "Status."
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"],
+          "description": "Code."
+        },
+        "data": {
+          "type": "object",
+          "required": ["form"],
+          "properties": {
+            "form": {
+              "$ref": "forms-FormMetadata"
+            }
+          },
+          "description": "Data."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "forms-FormPageMeta": {
+      "type": "object",
+      "description": "A page of the form with its top-level fields.",
+      "required": ["id", "api_name", "page_number", "type", "fields"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the page. Use it as pageId, and as parent.id in the Create a field API."
+        },
+        "page_title": {
+          "type": "string",
+          "description": "Page title."
+        },
+        "api_name": {
+          "type": "string",
+          "description": "API name of the page."
+        },
+        "page_number": {
+          "type": "integer",
+          "description": "Position of the page, starting at 1."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["normal", "welcome"],
+          "description": "welcome for a welcome page, otherwise normal."
+        },
+        "back_label": {
+          "type": "string",
+          "description": "Label of the Back button."
+        },
+        "next_label": {
+          "type": "string",
+          "description": "Label of the Next button."
+        },
+        "fields": {
+          "type": "array",
+          "description": "Top-level fields of the page, in order. Fields inside a grid or subform are listed only inside that grid or subform.",
+          "items": {
+            "$ref": "forms-FormMetaField"
+          }
+        }
+      }
+    },
+    "forms-FormSystemField": {
+      "type": "object",
+      "description": "A system field of the form's records.",
+      "required": ["id", "api_name"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID of the field."
+        },
+        "api_name": {
+          "type": "string",
+          "enum": [
+            "ADDED_TIME",
+            "MODIFIED_TIME",
+            "IP_ADDRESS",
+            "ADDED_EMAILID",
+            "REFERRER_NAME",
+            "ADDED_LANGUAGE"
+          ],
+          "description": "API name of the system field. Use it in the record and report APIs."
+        },
+        "display_name": {
+          "type": "string",
+          "description": "Field label, in the account's language."
+        }
+      }
+    },
+    "records-RecordData": {
+      "type": "object",
+      "description": "One submitted record, keyed by field API name, plus system keys. Every input field of the form has a key. A field with no value is empty: \"\" for text, [] for lists, {} for a matrix, and an object of \"\" values for Name and Address.",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]{1,19}$",
+          "description": "ID of the record. Use it as recordId in Get a record."
+        },
+        "ADDED_TIME": {
+          "type": "string",
+          "description": "Submission time in UTC, in ISO 8601 format. Milliseconds are included when they are not zero."
+        },
+        "MODIFIED_TIME": {
+          "type": "string",
+          "description": "Time of the last edit in UTC. The key is absent for records that were never edited."
+        },
+        "IP_ADDRESS": {
+          "type": "string",
+          "description": "IP address of the respondent. \"\" when the form does not collect IP addresses."
+        },
+        "ADDED_EMAILID": {
+          "type": "string",
+          "description": "Email address of the signed-in respondent, or your email address for records added with Add a record. \"Public\" for an anonymous submission."
+        },
+        "REFERRER_NAME": {
+          "type": "string",
+          "description": "Page the record was submitted from. \"\" when there is none."
+        },
+        "ADDED_LANGUAGE": {
+          "type": "string",
+          "description": "Language of the submission, as \"{Language} ({code})\", for example \"French (fr)\". Present only on forms with translations. \"\" when the record has no language."
+        },
+        "PaymentCurrency": {
+          "type": "string",
+          "description": "Payment currency. Present only on forms with payment settings."
+        }
+      },
+      "additionalProperties": true
+    },
+    "records-RecordListData": {
+      "type": "object",
+      "required": ["records", "info"],
+      "properties": {
+        "records": {
+          "type": "array",
+          "description": "Records of the page in the requested order. May be empty.",
+          "items": {
+            "$ref": "records-RecordData"
+          }
+        },
+        "info": {
+          "$ref": "records-RecordPaginationInfo"
+        }
+      }
+    },
+    "records-RecordListSuccessResponse": {
+      "type": "object",
+      "required": ["status", "code", "data", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"],
+          "description": "Status."
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"],
+          "description": "Code."
+        },
+        "data": {
+          "$ref": "records-RecordListData"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "records-RecordPaginationInfo": {
+      "type": "object",
+      "description": "Paging details. The total count is not returned.",
+      "required": ["page", "limit", "sort_by", "sort_order", "has_more"],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "description": "Page returned. Default: 1."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Number of records per page. Default: 50."
+        },
+        "sort_by": {
+          "type": "string",
+          "description": "Field the records are sorted by. Default: ADDED_TIME."
+        },
+        "sort_order": {
+          "type": "string",
+          "description": "Sort order you sent. Default: desc. Without sort_by, records are always sorted by ADDED_TIME, newest first.",
+          "enum": ["asc", "desc"]
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "More records exist after this page. Request page + 1."
+        }
+      }
+    },
+    "records-RecordSingleData": {
+      "type": "object",
+      "required": ["record"],
+      "properties": {
+        "record": {
+          "$ref": "records-RecordData"
+        }
+      }
+    },
+    "records-RecordSubmitData": {
+      "type": "object",
+      "description": "A JSON object with the field values to submit. Each key is the API name of a field from Get form details, and each value must use the format of that field type; see Values by field type below.",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "single_line: text, e.g. \"Jane\". If the field has a pattern, match it (d = one digit)."
+          },
+          {
+            "type": "string",
+            "description": "multi_line: text, may have line breaks."
+          },
+          {
+            "type": "string",
+            "description": "email: email address, e.g. \"jane@example.com\"."
+          },
+          {
+            "type": "string",
+            "description": "website: URL, e.g. \"https://www.example.com\"."
+          },
+          {
+            "type": "string",
+            "description": "regular_exp: text that matches the field's regex_pattern."
+          },
+          {
+            "type": "integer",
+            "description": "number: whole number, e.g. 25."
+          },
+          {
+            "type": "string",
+            "description": "decimal and currency: number as a string with \".\" for decimals, e.g. \"1250.75\"."
+          },
+          {
+            "type": "integer",
+            "description": "slider: whole number within the field's range, e.g. 7."
+          },
+          {
+            "type": "integer",
+            "description": "rating: whole number from 1 to rating_count, e.g. 4."
+          },
+          {
+            "type": "string",
+            "description": "date: \"yyyy-MM-dd\", e.g. \"2026-11-02\"."
+          },
+          {
+            "type": "string",
+            "description": "monthyear: \"yyyy-MM\", e.g. \"2026-11\"."
+          },
+          {
+            "type": "string",
+            "description": "time: \"HH:mm\", 24-hour, e.g. \"14:30\"."
+          },
+          {
+            "type": "string",
+            "description": "datetime: UTC, \"yyyy-MM-ddTHH:mm:ssZ\", e.g. \"2026-11-02T09:30:00Z\"."
+          },
+          {
+            "type": "string",
+            "description": "phone: phone number, e.g. \"9876543210\". If the country code is enabled, also send _det."
+          },
+          {
+            "type": "object",
+            "description": "_det: the phone's country code, e.g. {\"country_code\": \"+91\", \"country_iso_code\": \"in\"}.",
+            "required": ["country_code", "country_iso_code"],
+            "properties": {
+              "country_code": {
+                "type": "string",
+                "description": "Dial code with +, e.g. \"+91\"."
+              },
+              "country_iso_code": {
+                "type": "string",
+                "description": "Two lower-case letters, e.g. \"in\"."
+              }
+            }
+          },
+          {
+            "type": "string",
+            "description": "dropdown, radio and dataset_single: one choice, exactly as in choices[].value. If the choices are grouped, also send _det."
+          },
+          {
+            "type": "object",
+            "description": "_det: the group of the chosen value, e.g. {\"group_name\": \"South\"}.",
+            "required": ["group_name"],
+            "properties": {
+              "group_name": {
+                "type": "string",
+                "description": "Group name."
+              }
+            }
+          },
+          {
+            "type": "array",
+            "description": "checkbox, multiple_choice, image_choice and dataset_multi: list of choices from choices[].value, e.g. [\"Email\", \"SMS\"].",
+            "items": {
+              "type": "string",
+              "description": "One choice."
+            }
+          },
+          {
+            "type": "boolean",
+            "description": "decision_box, yes_or_no and terms_conditions: true or false."
+          },
+          {
+            "type": "object",
+            "description": "name and address: object keyed by the field's inputs[].api_name, e.g. {\"Name_First\": \"Jane\", \"Name_Last\": \"Doe\"}.",
+            "additionalProperties": {
+              "type": "string",
+              "description": "Part value."
+            }
+          },
+          {
+            "type": "object",
+            "description": "matrix_choice: object keyed by rows[].api_name; each row is a list of {columnname, value}, e.g. {\"Row_1\": [{\"columnname\": \"Good\", \"value\": \"true\"}]}.",
+            "additionalProperties": {
+              "type": "array",
+              "description": "Cells of one row.",
+              "items": {
+                "type": "object",
+                "description": "One cell.",
+                "required": ["columnname", "value"],
+                "properties": {
+                  "columnname": {
+                    "type": "string",
+                    "description": "Column, from columns[].value."
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "\"true\" for radio and checkbox columns; otherwise the choice or text."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "string",
+            "description": "signature: PNG image as \"data:image/png;base64, \"."
+          },
+          {
+            "type": "array",
+            "description": "file_upload, image_upload, media_upload and smart_scan: not supported by these tools; leave them out.",
+            "items": {
+              "type": "object",
+              "description": "One uploaded file.",
+              "required": ["path"],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Upload path."
+                }
+              }
+            }
+          },
+          {
+            "type": "array",
+            "description": "subform: list of rows; each row is an object keyed by the subform's field api_names, e.g. [{\"SingleLine1\": \"Row 1\"}].",
+            "items": {
+              "type": "object",
+              "description": "One row.",
+              "additionalProperties": true
+            }
+          }
+        ]
+      }
+    },
+    "records-RecordSubmitResult": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]{1,19}$",
+          "description": "ID of the new record. Use it as recordId in Get a record."
+        }
+      }
+    },
+    "records-RecordSubmitSuccessResponse": {
+      "type": "object",
+      "required": ["status", "code", "data", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"],
+          "description": "Status."
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"],
+          "description": "Code."
+        },
+        "data": {
+          "$ref": "records-RecordSubmitResult"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "records-RecordSuccessResponse": {
+      "type": "object",
+      "required": ["status", "code", "data", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"],
+          "description": "Status."
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"],
+          "description": "Code."
+        },
+        "data": {
+          "$ref": "records-RecordSingleData"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "records-ReportRecord": {
+      "type": "object",
+      "description": "One record as shown in the report.",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]{1,19}$",
+          "description": "ID of the record. Use it with Get a record."
+        }
+      },
+      "additionalProperties": true
+    },
+    "records-ReportRecordsSearchInfo": {
+      "type": "object",
+      "description": "Paging and sort of this response. sort_by repeats the sort you sent. The total count is not returned.",
+      "required": ["page", "limit", "sort_by", "has_more"],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "description": "Page number of the records returned, starting at 1."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Number of records per request."
+        },
+        "sort_by": {
+          "type": "array",
+          "items": {
+            "$ref": "records-ReportSortItem"
+          },
+          "description": "Fields the records are sorted by. Default: ADDED_TIME, descending."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "More records exist. In the next request, set page to page + 1."
+        }
+      }
+    },
+    "records-ReportRecordsSearchSuccessResponse": {
+      "type": "object",
+      "required": ["status", "code", "data", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"],
+          "description": "Status."
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"],
+          "description": "Code."
+        },
+        "data": {
+          "type": "object",
+          "required": ["records", "info"],
+          "properties": {
+            "records": {
+              "type": "array",
+              "items": {
+                "$ref": "records-ReportRecord"
+              },
+              "description": "Records."
+            },
+            "info": {
+              "$ref": "records-ReportRecordsSearchInfo"
+            }
+          },
+          "description": "Data."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "records-ReportSearch": {
+      "type": "object",
+      "description": "Conditions that records must match.",
+      "properties": {
+        "conditions": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "$ref": "records-ReportSearchCondition"
+          },
+          "description": "Conditions to match."
+        },
+        "pattern": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^[0-9andorANDOR() ]+$",
+          "description": "How the conditions are combined, for example (1 and 2) or 3 . Required for 2 or more conditions."
+        }
+      }
+    },
+    "records-ReportSearchCondition": {
+      "type": "object",
+      "description": "A condition on one field.",
+      "required": ["api_name", "operator"],
+      "properties": {
+        "api_name": {
+          "type": "string",
+          "description": "API name of the field to search."
+        },
+        "input_api_name": {
+          "type": "string",
+          "description": "API name of the sub-field to search. Required for Name and Address fields."
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "equals",
+            "not_equals",
+            "contains",
+            "not_contains",
+            "starts_with",
+            "ends_with",
+            "is_empty",
+            "is_not_empty",
+            "less_than",
+            "greater_than",
+            "less_equal",
+            "greater_equal"
+          ],
+          "description": "How the field is compared with value. The operators depend on the field type; see Operators by field type below."
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Value to compare."
+        }
+      }
+    },
+    "records-ReportSortItem": {
+      "type": "object",
+      "required": ["api_name", "sort_order"],
+      "properties": {
+        "api_name": {
+          "type": "string",
+          "description": "API name of the field to sort by."
+        },
+        "sort_order": {
+          "type": "string",
+          "enum": ["asc", "desc"],
+          "description": "Sort order."
+        }
+      }
+    },
+    "reports-ReportListInfo": {
+      "type": "object",
+      "description": "Paging and sort of this page. The total number of reports is not returned.",
+      "required": ["page", "limit", "has_more", "sort_by", "sort_order"],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "description": "Page number."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Number of reports per page."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "More reports exist after this page."
+        },
+        "sort_by": {
+          "type": "string",
+          "enum": ["created_time", "modified_time", "display_name"],
+          "description": "Field the reports are sorted by."
+        },
+        "sort_order": {
+          "type": "string",
+          "enum": ["asc", "desc"],
+          "description": "Sort order."
+        }
+      }
+    },
+    "reports-ReportListSuccessResponse": {
+      "type": "object",
+      "required": ["status", "code", "data", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"],
+          "description": "Status."
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"],
+          "description": "Code."
+        },
+        "data": {
+          "type": "object",
+          "required": ["reports", "info"],
+          "properties": {
+            "reports": {
+              "type": "array",
+              "items": {
+                "$ref": "reports-ReportSummary"
+              },
+              "description": "Reports on this page."
+            },
+            "info": {
+              "$ref": "reports-ReportListInfo"
+            }
+          },
+          "description": "Data."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "reports-ReportRecord": {
+      "type": "object",
+      "description": "One record as shown in the report.",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]{1,19}$",
+          "description": "ID of the record. Use it with Get a record."
+        }
+      },
+      "additionalProperties": true
+    },
+    "reports-ReportRecordsListInfo": {
+      "type": "object",
+      "description": "Paging and sort of this page. Without sort_by, records are always sorted by ADDED_TIME, newest first. The total number of records is not returned.",
+      "required": ["page", "limit", "sort_by", "sort_order", "has_more"],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "description": "Page number."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Number of records per page."
+        },
+        "sort_by": {
+          "type": "string",
+          "description": "Field the records are sorted by. Default: ADDED_TIME."
+        },
+        "sort_order": {
+          "type": "string",
+          "enum": ["asc", "desc"],
+          "description": "Sort order. Default: desc."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "More records exist after this page."
+        }
+      }
+    },
+    "reports-ReportRecordsListSuccessResponse": {
+      "type": "object",
+      "required": ["status", "code", "data", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"],
+          "description": "Status."
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"],
+          "description": "Code."
+        },
+        "data": {
+          "type": "object",
+          "required": ["records", "info"],
+          "properties": {
+            "records": {
+              "type": "array",
+              "items": {
+                "$ref": "reports-ReportRecord"
+              },
+              "description": "Records."
+            },
+            "info": {
+              "$ref": "reports-ReportRecordsListInfo"
+            }
+          },
+          "description": "Data."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "reports-ReportRecordsSearchInfo": {
+      "type": "object",
+      "description": "Paging and sort of this response. sort_by repeats the sort you sent. The total count is not returned.",
+      "required": ["page", "limit", "sort_by", "has_more"],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "description": "Page number of the records returned, starting at 1."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Number of records per request."
+        },
+        "sort_by": {
+          "type": "array",
+          "items": {
+            "$ref": "reports-ReportSortItem"
+          },
+          "description": "Fields the records are sorted by. Default: ADDED_TIME, descending."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "More records exist. In the next request, set page to page + 1."
+        }
+      }
+    },
+    "reports-ReportRecordsSearchSuccessResponse": {
+      "type": "object",
+      "required": ["status", "code", "data", "timestamp"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success"],
+          "description": "Status."
+        },
+        "code": {
+          "type": "string",
+          "enum": ["SUCCESS"],
+          "description": "Code."
+        },
+        "data": {
+          "type": "object",
+          "required": ["records", "info"],
+          "properties": {
+            "records": {
+              "type": "array",
+              "items": {
+                "$ref": "reports-ReportRecord"
+              },
+              "description": "Records."
+            },
+            "info": {
+              "$ref": "reports-ReportRecordsSearchInfo"
+            }
+          },
+          "description": "Data."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Server time of the response, in UTC."
+        }
+      }
+    },
+    "reports-ReportSearch": {
+      "type": "object",
+      "description": "Conditions that records must match.",
+      "properties": {
+        "conditions": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "$ref": "reports-ReportSearchCondition"
+          },
+          "description": "Conditions to match."
+        },
+        "pattern": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^[0-9andorANDOR() ]+$",
+          "description": "How the conditions are combined, for example (1 and 2) or 3 . Required for 2 or more conditions."
+        }
+      }
+    },
+    "reports-ReportSearchCondition": {
+      "type": "object",
+      "description": "A condition on one field.",
+      "required": ["api_name", "operator"],
+      "properties": {
+        "api_name": {
+          "type": "string",
+          "description": "API name of the field to search."
+        },
+        "input_api_name": {
+          "type": "string",
+          "description": "API name of the sub-field to search. Required for Name and Address fields."
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "equals",
+            "not_equals",
+            "contains",
+            "not_contains",
+            "starts_with",
+            "ends_with",
+            "is_empty",
+            "is_not_empty",
+            "less_than",
+            "greater_than",
+            "less_equal",
+            "greater_equal"
+          ],
+          "description": "How the field is compared with value. The operators depend on the field type; see Operators by field type below."
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Value to compare."
+        }
+      }
+    },
+    "reports-ReportSortItem": {
+      "type": "object",
+      "required": ["api_name", "sort_order"],
+      "properties": {
+        "api_name": {
+          "type": "string",
+          "description": "API name of the field to sort by."
+        },
+        "sort_order": {
+          "type": "string",
+          "enum": ["asc", "desc"],
+          "description": "Sort order."
+        }
+      }
+    },
+    "reports-ReportSummary": {
+      "type": "object",
+      "description": "One report of the form.",
+      "required": [
+        "id",
+        "api_name",
+        "display_name",
+        "creation_time",
+        "modified_time",
+        "self_url"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9]{1,19}$",
+          "description": "ID of the report. Use it as reportId."
+        },
+        "api_name": {
+          "type": "string",
+          "description": "Link name of the report."
+        },
+        "display_name": {
+          "type": "string",
+          "description": "Name of the report shown in Zoho Forms."
+        },
+        "description": {
+          "type": "string",
+          "description": "Report description. Returned only when it is not empty."
+        },
+        "creation_time": {
+          "type": "string",
+          "description": "Time the report was created, in UTC, in ISO 8601 format."
+        },
+        "modified_time": {
+          "type": "string",
+          "description": "Time the report was last changed, in UTC, in ISO 8601 format."
+        },
+        "self_url": {
+          "type": "string",
+          "description": "Built from the server's REST domain setting without a scheme, for example zohoapis.com/forms/v1/forms/{formId}/reports/{reportId}. The URL it names is not available in this API version (404 INVALID_URL); do not call it."
+        }
+      }
+    }
+  }
+}
