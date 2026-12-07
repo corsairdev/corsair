@@ -1,7 +1,7 @@
 import { inspect } from 'node:util';
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
-import { HYDRADB_BASE_URL, makeHydraDbRequest } from './client';
+import { HYDRADB_BASE_URL, makeHydraDbRequest, segment } from './client';
 import { HydraDbApiError, HydraDbTransportError } from './errors';
 
 jest.mock('corsair/http', () => {
@@ -295,9 +295,10 @@ describe('error mapping', () => {
 		expect(inspect(hydraError)).toContain('Not found');
 	});
 
-	it('strips the query string from the error URL so caller content stays out', async () => {
-		// acl principals are email addresses; core redacts credential parameter
-		// names only, so the plugin must drop the whole query itself.
+	it('keeps only the origin of the error URL so caller content stays out', async () => {
+		// acl principals are email addresses, and path segments carry context
+		// ids; core redacts credential parameter names only, so the plugin
+		// keeps nothing but the origin.
 		mockRequest.mockRejectedValueOnce(
 			apiErrorWithKey({
 				status: 400,
@@ -316,10 +317,33 @@ describe('error mapping', () => {
 
 		expect(error).toBeInstanceOf(HydraDbApiError);
 		const hydraError = error as HydraDbApiError;
-		expect(hydraError.url).toBe(`${HYDRADB_BASE_URL}/context/inspect`);
-		expect(hydraError.request.url).toBe(`${HYDRADB_BASE_URL}/context/inspect`);
+		expect(hydraError.url).toBe(HYDRADB_BASE_URL);
+		expect(hydraError.request.url).toBe(HYDRADB_BASE_URL);
 		expect(inspect(hydraError)).not.toContain('user@example.com');
 		expect(inspect(hydraError)).not.toContain('acl=');
+	});
+
+	it('keeps customer ids out of the error URL even when they are path segments', async () => {
+		mockRequest.mockRejectedValueOnce(
+			apiErrorWithKey({
+				status: 404,
+				url: `${HYDRADB_BASE_URL}/context/user%40example.com/subgraph`,
+				body: {
+					success: false,
+					error: { code: 'NOT_FOUND', message: 'Not found' },
+				},
+			}),
+		);
+
+		const error = await makeHydraDbRequest(KEY, {
+			method: 'GET',
+			path: `/context/${segment('user@example.com')}/subgraph`,
+		}).catch((e: unknown) => e); // unknown: the rejection type is untyped at runtime.
+
+		expect(error).toBeInstanceOf(HydraDbApiError);
+		const hydraError = error as HydraDbApiError;
+		expect(hydraError.url).toBe(HYDRADB_BASE_URL);
+		expect(inspect(hydraError)).not.toContain('user@example.com');
 	});
 
 	it('keeps a transport failure on HydraDbTransportError with its cause', async () => {

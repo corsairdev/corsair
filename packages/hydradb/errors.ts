@@ -29,9 +29,12 @@ export class HydraDbApiError extends ApiError {
 			replaySafe?: boolean;
 		} = {},
 	) {
-		// The query string can carry caller content (acl principals are email
-		// addresses), so errors keep only the origin and path of the URL.
-		const url = (options.url ?? '').split('?')[0] ?? '';
+		// The query string and the path can carry caller content (acl
+		// principals and context ids are email addresses), so errors keep
+		// only the origin of the URL.
+		const url =
+			/^(?:[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^/?#]*)/.exec(options.url ?? '')?.[0] ??
+			'';
 		super(
 			// Request stub: method and URL only, so the key in the Authorization
 			// header, the query and the body never reach the error.

@@ -576,7 +576,7 @@ describe('webhooks', () => {
 		});
 	});
 
-	it('rejects a null signing secret; generation happens at registration only', async () => {
+	it('rejects a null signing secret; omit the field to have one generated', async () => {
 		await expectRejected(Webhooks.setSigningSecret, { signing_secret: null });
 	});
 

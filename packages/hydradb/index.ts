@@ -629,7 +629,7 @@ const hydraDbEndpointMeta = {
 	'webhooks.setSigningSecret': {
 		riskLevel: 'write',
 		description:
-			'Set the webhook signing secret; the secret comes back once and is never logged. Generation happens at registration time via generate_signing_secret',
+			'Set the webhook signing secret, or omit the secret to have one generated; the secret comes back once and is never logged',
 	},
 	'webhooks.disableSigningSecret': {
 		riskLevel: 'write',
