@@ -6,6 +6,9 @@ const { api } = createCorsair({
 	plugins: [squarespace({ key: 'mock-site-key' })],
 }).squarespace;
 
+beforeEach(() =>
+	jest.spyOn(console, 'warn').mockImplementation(() => undefined),
+);
 afterEach(() => jest.restoreAllMocks());
 
 // Commerce API Inventory, Products, and Website Profile references.
