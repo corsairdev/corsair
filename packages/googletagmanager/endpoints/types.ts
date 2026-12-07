@@ -1,12 +1,12 @@
 // Generated from Google Discovery documents.
-type In_tagmanager_AccountAccess = {
+export type In_tagmanager_AccountAccess = {
 	permission?: 'accountPermissionUnspecified' | 'noAccess' | 'user' | 'admin';
 };
-type In_tagmanager_AccountFeatures = {
+export type In_tagmanager_AccountFeatures = {
 	supportUserPermissions?: boolean;
 	supportMultipleContainers?: boolean;
 };
-type In_tagmanager_BuiltInVariable = {
+export type In_tagmanager_BuiltInVariable = {
 	containerId?: string;
 	accountId?: string;
 	type?:
@@ -131,7 +131,7 @@ type In_tagmanager_BuiltInVariable = {
 	path?: string;
 	name?: string;
 };
-type In_tagmanager_Client = {
+export type In_tagmanager_Client = {
 	type?: string;
 	clientId?: string;
 	parameter?: Array<In_tagmanager_Parameter>;
@@ -146,7 +146,7 @@ type In_tagmanager_Client = {
 	containerId?: string;
 	parentFolderId?: string;
 };
-type In_tagmanager_Condition = {
+export type In_tagmanager_Condition = {
 	parameter?: Array<In_tagmanager_Parameter>;
 	type?:
 		| 'conditionTypeUnspecified'
@@ -162,7 +162,7 @@ type In_tagmanager_Condition = {
 		| 'cssSelector'
 		| 'urlMatches';
 };
-type In_tagmanager_Container = {
+export type In_tagmanager_Container = {
 	taggingServerUrls?: Array<string>;
 	path?: string;
 	name?: string;
@@ -186,7 +186,7 @@ type In_tagmanager_Container = {
 	features?: In_tagmanager_ContainerFeatures;
 	notes?: string;
 };
-type In_tagmanager_ContainerAccess = {
+export type In_tagmanager_ContainerAccess = {
 	containerId?: string;
 	permission?:
 		| 'containerPermissionUnspecified'
@@ -196,7 +196,7 @@ type In_tagmanager_ContainerAccess = {
 		| 'approve'
 		| 'publish';
 };
-type In_tagmanager_ContainerFeatures = {
+export type In_tagmanager_ContainerFeatures = {
 	supportUserPermissions?: boolean;
 	supportEnvironments?: boolean;
 	supportWorkspaces?: boolean;
@@ -212,7 +212,7 @@ type In_tagmanager_ContainerFeatures = {
 	supportTemplates?: boolean;
 	supportFolders?: boolean;
 };
-type In_tagmanager_CustomTemplate = {
+export type In_tagmanager_CustomTemplate = {
 	templateData?: string;
 	workspaceId?: string;
 	fingerprint?: string;
@@ -224,7 +224,7 @@ type In_tagmanager_CustomTemplate = {
 	containerId?: string;
 	galleryReference?: In_tagmanager_GalleryReference;
 };
-type In_tagmanager_Entity = {
+export type In_tagmanager_Entity = {
 	zone?: In_tagmanager_Zone;
 	changeStatus?:
 		| 'changeStatusUnspecified'
@@ -242,7 +242,7 @@ type In_tagmanager_Entity = {
 	transformation?: In_tagmanager_Transformation;
 	builtInVariable?: In_tagmanager_BuiltInVariable;
 };
-type In_tagmanager_Folder = {
+export type In_tagmanager_Folder = {
 	path?: string;
 	name?: string;
 	workspaceId?: string;
@@ -253,7 +253,7 @@ type In_tagmanager_Folder = {
 	notes?: string;
 	tagManagerUrl?: string;
 };
-type In_tagmanager_GalleryReference = {
+export type In_tagmanager_GalleryReference = {
 	signature?: string;
 	repository?: string;
 	host?: string;
@@ -263,7 +263,7 @@ type In_tagmanager_GalleryReference = {
 	galleryTemplateId?: string;
 	owner?: string;
 };
-type In_tagmanager_GtagConfig = {
+export type In_tagmanager_GtagConfig = {
 	workspaceId?: string;
 	fingerprint?: string;
 	gtagConfigId?: string;
@@ -274,7 +274,7 @@ type In_tagmanager_GtagConfig = {
 	containerId?: string;
 	tagManagerUrl?: string;
 };
-type In_tagmanager_Parameter = {
+export type In_tagmanager_Parameter = {
 	value?: string;
 	key?: string;
 	map?: Array<In_tagmanager_Parameter>;
@@ -290,11 +290,11 @@ type In_tagmanager_Parameter = {
 	list?: Array<In_tagmanager_Parameter>;
 	isWeakReference?: boolean;
 };
-type In_tagmanager_SetupTag = {
+export type In_tagmanager_SetupTag = {
 	tagName?: string;
 	stopOnSetupFailure?: boolean;
 };
-type In_tagmanager_Tag = {
+export type In_tagmanager_Tag = {
 	scheduleEndMs?: string;
 	path?: string;
 	name?: string;
@@ -325,15 +325,15 @@ type In_tagmanager_Tag = {
 	accountId?: string;
 	fingerprint?: string;
 };
-type In_tagmanager_TagConsentSetting = {
+export type In_tagmanager_TagConsentSetting = {
 	consentStatus?: 'notSet' | 'notNeeded' | 'needed';
 	consentType?: In_tagmanager_Parameter;
 };
-type In_tagmanager_TeardownTag = {
+export type In_tagmanager_TeardownTag = {
 	tagName?: string;
 	stopTeardownOnFailure?: boolean;
 };
-type In_tagmanager_Transformation = {
+export type In_tagmanager_Transformation = {
 	parameter?: Array<In_tagmanager_Parameter>;
 	containerId?: string;
 	tagManagerUrl?: string;
@@ -347,7 +347,7 @@ type In_tagmanager_Transformation = {
 	workspaceId?: string;
 	fingerprint?: string;
 };
-type In_tagmanager_Trigger = {
+export type In_tagmanager_Trigger = {
 	workspaceId?: string;
 	totalTimeMinMilliseconds?: In_tagmanager_Parameter;
 	selector?: In_tagmanager_Parameter;
@@ -416,7 +416,7 @@ type In_tagmanager_Trigger = {
 	interval?: In_tagmanager_Parameter;
 	intervalSeconds?: In_tagmanager_Parameter;
 };
-type In_tagmanager_Variable = {
+export type In_tagmanager_Variable = {
 	notes?: string;
 	containerId?: string;
 	workspaceId?: string;
@@ -435,7 +435,7 @@ type In_tagmanager_Variable = {
 	type?: string;
 	parameter?: Array<In_tagmanager_Parameter>;
 };
-type In_tagmanager_VariableFormatValue = {
+export type In_tagmanager_VariableFormatValue = {
 	convertFalseToValue?: In_tagmanager_Parameter;
 	convertNullToValue?: In_tagmanager_Parameter;
 	convertToNumber?:
@@ -448,7 +448,7 @@ type In_tagmanager_VariableFormatValue = {
 	convertUndefinedToValue?: In_tagmanager_Parameter;
 	convertTrueToValue?: In_tagmanager_Parameter;
 };
-type In_tagmanager_Zone = {
+export type In_tagmanager_Zone = {
 	accountId?: string;
 	zoneId?: string;
 	boundary?: In_tagmanager_ZoneBoundary;
@@ -462,15 +462,15 @@ type In_tagmanager_Zone = {
 	path?: string;
 	name?: string;
 };
-type In_tagmanager_ZoneBoundary = {
+export type In_tagmanager_ZoneBoundary = {
 	condition?: Array<In_tagmanager_Condition>;
 	customEvaluationTriggerId?: Array<string>;
 };
-type In_tagmanager_ZoneChildContainer = {
+export type In_tagmanager_ZoneChildContainer = {
 	publicId?: string;
 	nickname?: string;
 };
-type In_tagmanager_ZoneTypeRestriction = {
+export type In_tagmanager_ZoneTypeRestriction = {
 	enable?: boolean;
 	whitelistedTypeId?: Array<string>;
 };
@@ -481,7 +481,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'accounts.update': {
 		fingerprint?: string;
 		path: string;
-		body?: {
+		body: {
 			path?: string;
 			name?: string;
 			features?: In_tagmanager_AccountFeatures;
@@ -859,7 +859,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'clients.create': {
 		parent: string;
-		body?: {
+		body: {
 			type?: string;
 			clientId?: string;
 			parameter?: Array<In_tagmanager_Parameter>;
@@ -882,7 +882,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'clients.update': {
 		path: string;
 		fingerprint?: string;
-		body?: {
+		body: {
 			type?: string;
 			clientId?: string;
 			parameter?: Array<In_tagmanager_Parameter>;
@@ -900,7 +900,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'containers.create': {
 		parent: string;
-		body?: {
+		body: {
 			taggingServerUrls?: Array<string>;
 			path?: string;
 			name?: string;
@@ -933,7 +933,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'containers.update': {
 		fingerprint?: string;
 		path: string;
-		body?: {
+		body: {
 			taggingServerUrls?: Array<string>;
 			path?: string;
 			name?: string;
@@ -961,7 +961,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'destinations.list': { parent: string };
 	'environments.create': {
 		parent: string;
-		body?: {
+		body: {
 			workspaceId?: string;
 			url?: string;
 			authorizationTimestamp?: string;
@@ -984,7 +984,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'environments.list': { pageToken?: string; parent: string };
 	'environments.reauthorize': {
 		path: string;
-		body?: {
+		body: {
 			workspaceId?: string;
 			url?: string;
 			authorizationTimestamp?: string;
@@ -1005,7 +1005,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'environments.update': {
 		fingerprint?: string;
 		path: string;
-		body?: {
+		body: {
 			workspaceId?: string;
 			url?: string;
 			authorizationTimestamp?: string;
@@ -1025,7 +1025,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'folders.create': {
 		parent: string;
-		body?: {
+		body: {
 			path?: string;
 			name?: string;
 			workspaceId?: string;
@@ -1046,7 +1046,7 @@ export type GoogleTagManagerEndpointInputs = {
 		path: string;
 		tagId?: Array<string>;
 		variableId?: Array<string>;
-		body?: {
+		body: {
 			path?: string;
 			name?: string;
 			workspaceId?: string;
@@ -1062,7 +1062,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'folders.update': {
 		path: string;
 		fingerprint?: string;
-		body?: {
+		body: {
 			path?: string;
 			name?: string;
 			workspaceId?: string;
@@ -1076,7 +1076,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'gtagConfig.create': {
 		parent: string;
-		body?: {
+		body: {
 			workspaceId?: string;
 			fingerprint?: string;
 			gtagConfigId?: string;
@@ -1094,7 +1094,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'gtagConfig.update': {
 		fingerprint?: string;
 		path: string;
-		body?: {
+		body: {
 			workspaceId?: string;
 			fingerprint?: string;
 			gtagConfigId?: string;
@@ -1108,7 +1108,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'tags.create': {
 		parent: string;
-		body?: {
+		body: {
 			scheduleEndMs?: string;
 			path?: string;
 			name?: string;
@@ -1147,7 +1147,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'tags.update': {
 		fingerprint?: string;
 		path: string;
-		body?: {
+		body: {
 			scheduleEndMs?: string;
 			path?: string;
 			name?: string;
@@ -1181,7 +1181,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'templates.create': {
 		parent: string;
-		body?: {
+		body: {
 			templateData?: string;
 			workspaceId?: string;
 			fingerprint?: string;
@@ -1208,7 +1208,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'templates.update': {
 		fingerprint?: string;
 		path: string;
-		body?: {
+		body: {
 			templateData?: string;
 			workspaceId?: string;
 			fingerprint?: string;
@@ -1223,7 +1223,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'transformations.create': {
 		parent: string;
-		body?: {
+		body: {
 			parameter?: Array<In_tagmanager_Parameter>;
 			containerId?: string;
 			tagManagerUrl?: string;
@@ -1245,7 +1245,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'transformations.update': {
 		path: string;
 		fingerprint?: string;
-		body?: {
+		body: {
 			parameter?: Array<In_tagmanager_Parameter>;
 			containerId?: string;
 			tagManagerUrl?: string;
@@ -1262,7 +1262,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'triggers.create': {
 		parent: string;
-		body?: {
+		body: {
 			workspaceId?: string;
 			totalTimeMinMilliseconds?: In_tagmanager_Parameter;
 			selector?: In_tagmanager_Parameter;
@@ -1339,7 +1339,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'triggers.update': {
 		path: string;
 		fingerprint?: string;
-		body?: {
+		body: {
 			workspaceId?: string;
 			totalTimeMinMilliseconds?: In_tagmanager_Parameter;
 			selector?: In_tagmanager_Parameter;
@@ -1411,7 +1411,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'userPermissions.create': {
 		parent: string;
-		body?: {
+		body: {
 			accountAccess?: In_tagmanager_AccountAccess;
 			path?: string;
 			emailAddress?: string;
@@ -1424,7 +1424,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'userPermissions.list': { pageToken?: string; parent: string };
 	'userPermissions.update': {
 		path: string;
-		body?: {
+		body: {
 			accountAccess?: In_tagmanager_AccountAccess;
 			path?: string;
 			emailAddress?: string;
@@ -1434,7 +1434,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'variables.create': {
 		parent: string;
-		body?: {
+		body: {
 			notes?: string;
 			containerId?: string;
 			workspaceId?: string;
@@ -1461,7 +1461,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'variables.update': {
 		path: string;
 		fingerprint?: string;
-		body?: {
+		body: {
 			notes?: string;
 			containerId?: string;
 			workspaceId?: string;
@@ -1496,7 +1496,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'versions.update': {
 		fingerprint?: string;
 		path: string;
-		body?: {
+		body: {
 			path?: string;
 			name?: string;
 			transformation?: Array<In_tagmanager_Transformation>;
@@ -1521,11 +1521,11 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'workspaces.bulkUpdate': {
 		path: string;
-		body?: { changes?: Array<In_tagmanager_Entity> };
+		body: { changes?: Array<In_tagmanager_Entity> };
 	};
 	'workspaces.create': {
 		parent: string;
-		body?: {
+		body: {
 			containerId?: string;
 			path?: string;
 			name?: string;
@@ -1538,7 +1538,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'workspaces.createVersion': {
 		path: string;
-		body?: { name?: string; notes?: string };
+		body: { name?: string; notes?: string };
 	};
 	'workspaces.delete': { path: string };
 	'workspaces.get': { path: string };
@@ -1548,7 +1548,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'workspaces.resolveConflict': {
 		path: string;
 		fingerprint?: string;
-		body?: {
+		body: {
 			zone?: In_tagmanager_Zone;
 			changeStatus?:
 				| 'changeStatusUnspecified'
@@ -1571,7 +1571,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'workspaces.update': {
 		fingerprint?: string;
 		path: string;
-		body?: {
+		body: {
 			containerId?: string;
 			path?: string;
 			name?: string;
@@ -1584,7 +1584,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'zones.create': {
 		parent: string;
-		body?: {
+		body: {
 			accountId?: string;
 			zoneId?: string;
 			boundary?: In_tagmanager_ZoneBoundary;
@@ -1606,7 +1606,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'zones.update': {
 		fingerprint?: string;
 		path: string;
-		body?: {
+		body: {
 			accountId?: string;
 			zoneId?: string;
 			boundary?: In_tagmanager_ZoneBoundary;
@@ -1623,7 +1623,7 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 };
 
-type Out_tagmanager_Account = {
+export type Out_tagmanager_Account = {
 	path?: string | null;
 	name?: string | null;
 	features?: Out_tagmanager_AccountFeatures | null;
@@ -1633,16 +1633,16 @@ type Out_tagmanager_Account = {
 	tagManagerUrl?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_AccountAccess = {
+export type Out_tagmanager_AccountAccess = {
 	permission?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_AccountFeatures = {
+export type Out_tagmanager_AccountFeatures = {
 	supportUserPermissions?: boolean | null;
 	supportMultipleContainers?: boolean | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_BuiltInVariable = {
+export type Out_tagmanager_BuiltInVariable = {
 	containerId?: string | null;
 	accountId?: string | null;
 	type?: string | null;
@@ -1651,11 +1651,11 @@ type Out_tagmanager_BuiltInVariable = {
 	name?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_BulkUpdateWorkspaceResponse = {
+export type Out_tagmanager_BulkUpdateWorkspaceResponse = {
 	changes?: Array<Out_tagmanager_Entity | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Client = {
+export type Out_tagmanager_Client = {
 	type?: string | null;
 	clientId?: string | null;
 	parameter?: Array<Out_tagmanager_Parameter | null> | null;
@@ -1671,12 +1671,12 @@ type Out_tagmanager_Client = {
 	parentFolderId?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Condition = {
+export type Out_tagmanager_Condition = {
 	parameter?: Array<Out_tagmanager_Parameter | null> | null;
 	type?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Container = {
+export type Out_tagmanager_Container = {
 	taggingServerUrls?: Array<string | null> | null;
 	path?: string | null;
 	name?: string | null;
@@ -1692,12 +1692,12 @@ type Out_tagmanager_Container = {
 	notes?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ContainerAccess = {
+export type Out_tagmanager_ContainerAccess = {
 	containerId?: string | null;
 	permission?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ContainerFeatures = {
+export type Out_tagmanager_ContainerFeatures = {
 	supportUserPermissions?: boolean | null;
 	supportEnvironments?: boolean | null;
 	supportWorkspaces?: boolean | null;
@@ -1714,7 +1714,7 @@ type Out_tagmanager_ContainerFeatures = {
 	supportFolders?: boolean | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ContainerVersion = {
+export type Out_tagmanager_ContainerVersion = {
 	path?: string | null;
 	name?: string | null;
 	transformation?: Array<Out_tagmanager_Transformation | null> | null;
@@ -1737,7 +1737,7 @@ type Out_tagmanager_ContainerVersion = {
 	container?: Out_tagmanager_Container | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ContainerVersionHeader = {
+export type Out_tagmanager_ContainerVersionHeader = {
 	numTransformations?: string | null;
 	numGtagConfigs?: string | null;
 	deleted?: boolean | null;
@@ -1754,18 +1754,18 @@ type Out_tagmanager_ContainerVersionHeader = {
 	numClients?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_CreateBuiltInVariableResponse = {
+export type Out_tagmanager_CreateBuiltInVariableResponse = {
 	builtInVariable?: Array<Out_tagmanager_BuiltInVariable | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_CreateContainerVersionResponse = {
+export type Out_tagmanager_CreateContainerVersionResponse = {
 	containerVersion?: Out_tagmanager_ContainerVersion | null;
 	newWorkspacePath?: string | null;
 	syncStatus?: Out_tagmanager_SyncStatus | null;
 	compilerError?: boolean | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_CustomTemplate = {
+export type Out_tagmanager_CustomTemplate = {
 	templateData?: string | null;
 	workspaceId?: string | null;
 	fingerprint?: string | null;
@@ -1778,7 +1778,7 @@ type Out_tagmanager_CustomTemplate = {
 	galleryReference?: Out_tagmanager_GalleryReference | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Destination = {
+export type Out_tagmanager_Destination = {
 	accountId?: string | null;
 	destinationId?: string | null;
 	tagManagerUrl?: string | null;
@@ -1789,7 +1789,7 @@ type Out_tagmanager_Destination = {
 	containerId?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Entity = {
+export type Out_tagmanager_Entity = {
 	zone?: Out_tagmanager_Zone | null;
 	changeStatus?: string | null;
 	customTemplate?: Out_tagmanager_CustomTemplate | null;
@@ -1803,7 +1803,7 @@ type Out_tagmanager_Entity = {
 	builtInVariable?: Out_tagmanager_BuiltInVariable | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Environment = {
+export type Out_tagmanager_Environment = {
 	workspaceId?: string | null;
 	url?: string | null;
 	authorizationTimestamp?: string | null;
@@ -1821,7 +1821,7 @@ type Out_tagmanager_Environment = {
 	description?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Folder = {
+export type Out_tagmanager_Folder = {
 	path?: string | null;
 	name?: string | null;
 	workspaceId?: string | null;
@@ -1833,14 +1833,14 @@ type Out_tagmanager_Folder = {
 	tagManagerUrl?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_FolderEntities = {
+export type Out_tagmanager_FolderEntities = {
 	nextPageToken?: string | null;
 	variable?: Array<Out_tagmanager_Variable | null> | null;
 	tag?: Array<Out_tagmanager_Tag | null> | null;
 	trigger?: Array<Out_tagmanager_Trigger | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_GalleryReference = {
+export type Out_tagmanager_GalleryReference = {
 	signature?: string | null;
 	repository?: string | null;
 	host?: string | null;
@@ -1851,17 +1851,17 @@ type Out_tagmanager_GalleryReference = {
 	owner?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_GetContainerSnippetResponse = {
+export type Out_tagmanager_GetContainerSnippetResponse = {
 	containerConfig?: string | null;
 	snippet?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_GetWorkspaceStatusResponse = {
+export type Out_tagmanager_GetWorkspaceStatusResponse = {
 	mergeConflict?: Array<Out_tagmanager_MergeConflict | null> | null;
 	workspaceChange?: Array<Out_tagmanager_Entity | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_GtagConfig = {
+export type Out_tagmanager_GtagConfig = {
 	workspaceId?: string | null;
 	fingerprint?: string | null;
 	gtagConfigId?: string | null;
@@ -1873,97 +1873,97 @@ type Out_tagmanager_GtagConfig = {
 	tagManagerUrl?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListAccountsResponse = {
+export type Out_tagmanager_ListAccountsResponse = {
 	nextPageToken?: string | null;
 	account?: Array<Out_tagmanager_Account | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListClientsResponse = {
+export type Out_tagmanager_ListClientsResponse = {
 	nextPageToken?: string | null;
 	client?: Array<Out_tagmanager_Client | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListContainerVersionsResponse = {
+export type Out_tagmanager_ListContainerVersionsResponse = {
 	containerVersionHeader?: Array<Out_tagmanager_ContainerVersionHeader | null> | null;
 	nextPageToken?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListContainersResponse = {
+export type Out_tagmanager_ListContainersResponse = {
 	nextPageToken?: string | null;
 	container?: Array<Out_tagmanager_Container | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListDestinationsResponse = {
+export type Out_tagmanager_ListDestinationsResponse = {
 	destination?: Array<Out_tagmanager_Destination | null> | null;
 	nextPageToken?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListEnabledBuiltInVariablesResponse = {
+export type Out_tagmanager_ListEnabledBuiltInVariablesResponse = {
 	nextPageToken?: string | null;
 	builtInVariable?: Array<Out_tagmanager_BuiltInVariable | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListEnvironmentsResponse = {
+export type Out_tagmanager_ListEnvironmentsResponse = {
 	environment?: Array<Out_tagmanager_Environment | null> | null;
 	nextPageToken?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListFoldersResponse = {
+export type Out_tagmanager_ListFoldersResponse = {
 	nextPageToken?: string | null;
 	folder?: Array<Out_tagmanager_Folder | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListGtagConfigResponse = {
+export type Out_tagmanager_ListGtagConfigResponse = {
 	gtagConfig?: Array<Out_tagmanager_GtagConfig | null> | null;
 	nextPageToken?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListTagsResponse = {
+export type Out_tagmanager_ListTagsResponse = {
 	tag?: Array<Out_tagmanager_Tag | null> | null;
 	nextPageToken?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListTemplatesResponse = {
+export type Out_tagmanager_ListTemplatesResponse = {
 	nextPageToken?: string | null;
 	template?: Array<Out_tagmanager_CustomTemplate | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListTransformationsResponse = {
+export type Out_tagmanager_ListTransformationsResponse = {
 	transformation?: Array<Out_tagmanager_Transformation | null> | null;
 	nextPageToken?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListTriggersResponse = {
+export type Out_tagmanager_ListTriggersResponse = {
 	nextPageToken?: string | null;
 	trigger?: Array<Out_tagmanager_Trigger | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListUserPermissionsResponse = {
+export type Out_tagmanager_ListUserPermissionsResponse = {
 	nextPageToken?: string | null;
 	userPermission?: Array<Out_tagmanager_UserPermission | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListVariablesResponse = {
+export type Out_tagmanager_ListVariablesResponse = {
 	nextPageToken?: string | null;
 	variable?: Array<Out_tagmanager_Variable | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListWorkspacesResponse = {
+export type Out_tagmanager_ListWorkspacesResponse = {
 	workspace?: Array<Out_tagmanager_Workspace | null> | null;
 	nextPageToken?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ListZonesResponse = {
+export type Out_tagmanager_ListZonesResponse = {
 	zone?: Array<Out_tagmanager_Zone | null> | null;
 	nextPageToken?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_MergeConflict = {
+export type Out_tagmanager_MergeConflict = {
 	entityInWorkspace?: Out_tagmanager_Entity | null;
 	entityInBaseVersion?: Out_tagmanager_Entity | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Parameter = {
+export type Out_tagmanager_Parameter = {
 	value?: string | null;
 	key?: string | null;
 	map?: Array<Out_tagmanager_Parameter | null> | null;
@@ -1972,69 +1972,69 @@ type Out_tagmanager_Parameter = {
 	isWeakReference?: boolean | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_PublishContainerVersionResponse = {
+export type Out_tagmanager_PublishContainerVersionResponse = {
 	containerVersion?: Out_tagmanager_ContainerVersion | null;
 	compilerError?: boolean | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_QuickPreviewResponse = {
+export type Out_tagmanager_QuickPreviewResponse = {
 	compilerError?: boolean | null;
 	syncStatus?: Out_tagmanager_SyncStatus | null;
 	containerVersion?: Out_tagmanager_ContainerVersion | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_RevertBuiltInVariableResponse = {
+export type Out_tagmanager_RevertBuiltInVariableResponse = {
 	enabled?: boolean | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_RevertClientResponse = {
+export type Out_tagmanager_RevertClientResponse = {
 	client?: Out_tagmanager_Client | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_RevertFolderResponse = {
+export type Out_tagmanager_RevertFolderResponse = {
 	folder?: Out_tagmanager_Folder | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_RevertTagResponse = {
+export type Out_tagmanager_RevertTagResponse = {
 	tag?: Out_tagmanager_Tag | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_RevertTemplateResponse = {
+export type Out_tagmanager_RevertTemplateResponse = {
 	template?: Out_tagmanager_CustomTemplate | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_RevertTransformationResponse = {
+export type Out_tagmanager_RevertTransformationResponse = {
 	transformation?: Out_tagmanager_Transformation | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_RevertTriggerResponse = {
+export type Out_tagmanager_RevertTriggerResponse = {
 	trigger?: Out_tagmanager_Trigger | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_RevertVariableResponse = {
+export type Out_tagmanager_RevertVariableResponse = {
 	variable?: Out_tagmanager_Variable | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_RevertZoneResponse = {
+export type Out_tagmanager_RevertZoneResponse = {
 	zone?: Out_tagmanager_Zone | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_SetupTag = {
+export type Out_tagmanager_SetupTag = {
 	tagName?: string | null;
 	stopOnSetupFailure?: boolean | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_SyncStatus = {
+export type Out_tagmanager_SyncStatus = {
 	mergeConflict?: boolean | null;
 	syncError?: boolean | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_SyncWorkspaceResponse = {
+export type Out_tagmanager_SyncWorkspaceResponse = {
 	mergeConflict?: Array<Out_tagmanager_MergeConflict | null> | null;
 	syncStatus?: Out_tagmanager_SyncStatus | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Tag = {
+export type Out_tagmanager_Tag = {
 	scheduleEndMs?: string | null;
 	path?: string | null;
 	name?: string | null;
@@ -2062,17 +2062,17 @@ type Out_tagmanager_Tag = {
 	fingerprint?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_TagConsentSetting = {
+export type Out_tagmanager_TagConsentSetting = {
 	consentStatus?: string | null;
 	consentType?: Out_tagmanager_Parameter | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_TeardownTag = {
+export type Out_tagmanager_TeardownTag = {
 	tagName?: string | null;
 	stopTeardownOnFailure?: boolean | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Transformation = {
+export type Out_tagmanager_Transformation = {
 	parameter?: Array<Out_tagmanager_Parameter | null> | null;
 	containerId?: string | null;
 	tagManagerUrl?: string | null;
@@ -2087,7 +2087,7 @@ type Out_tagmanager_Transformation = {
 	fingerprint?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Trigger = {
+export type Out_tagmanager_Trigger = {
 	workspaceId?: string | null;
 	totalTimeMinMilliseconds?: Out_tagmanager_Parameter | null;
 	selector?: Out_tagmanager_Parameter | null;
@@ -2122,7 +2122,7 @@ type Out_tagmanager_Trigger = {
 	intervalSeconds?: Out_tagmanager_Parameter | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_UserPermission = {
+export type Out_tagmanager_UserPermission = {
 	accountAccess?: Out_tagmanager_AccountAccess | null;
 	path?: string | null;
 	emailAddress?: string | null;
@@ -2130,7 +2130,7 @@ type Out_tagmanager_UserPermission = {
 	containerAccess?: Array<Out_tagmanager_ContainerAccess | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Variable = {
+export type Out_tagmanager_Variable = {
 	notes?: string | null;
 	containerId?: string | null;
 	workspaceId?: string | null;
@@ -2150,7 +2150,7 @@ type Out_tagmanager_Variable = {
 	parameter?: Array<Out_tagmanager_Parameter | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_VariableFormatValue = {
+export type Out_tagmanager_VariableFormatValue = {
 	convertFalseToValue?: Out_tagmanager_Parameter | null;
 	convertNullToValue?: Out_tagmanager_Parameter | null;
 	convertToNumber?: string | null;
@@ -2160,7 +2160,7 @@ type Out_tagmanager_VariableFormatValue = {
 	convertTrueToValue?: Out_tagmanager_Parameter | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Workspace = {
+export type Out_tagmanager_Workspace = {
 	containerId?: string | null;
 	path?: string | null;
 	name?: string | null;
@@ -2171,7 +2171,7 @@ type Out_tagmanager_Workspace = {
 	description?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_Zone = {
+export type Out_tagmanager_Zone = {
 	accountId?: string | null;
 	zoneId?: string | null;
 	boundary?: Out_tagmanager_ZoneBoundary | null;
@@ -2186,17 +2186,17 @@ type Out_tagmanager_Zone = {
 	name?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ZoneBoundary = {
+export type Out_tagmanager_ZoneBoundary = {
 	condition?: Array<Out_tagmanager_Condition | null> | null;
 	customEvaluationTriggerId?: Array<string | null> | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ZoneChildContainer = {
+export type Out_tagmanager_ZoneChildContainer = {
 	publicId?: string | null;
 	nickname?: string | null;
 	[key: string]: unknown;
 };
-type Out_tagmanager_ZoneTypeRestriction = {
+export type Out_tagmanager_ZoneTypeRestriction = {
 	enable?: boolean | null;
 	whitelistedTypeId?: Array<string | null> | null;
 	[key: string]: unknown;
