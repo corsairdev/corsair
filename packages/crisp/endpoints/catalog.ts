@@ -1221,7 +1221,7 @@ export const crispEndpointMeta = {
 			'List Teams (GET /v1/website/{website_id}/teams/list/{page_number}).',
 	},
 	'verify.key.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Roll Verify Key (POST /v1/website/{website_id}/verify/key).',
 	},
 	'verify.key.get': {

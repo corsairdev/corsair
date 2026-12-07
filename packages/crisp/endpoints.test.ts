@@ -199,9 +199,9 @@ describe('every operation', () => {
 				const rawText =
 					operation.bodyMediaType?.startsWith('text/') ||
 					operation.bodyMediaType === 'application/x-ndjson';
-				const body = rawText
-					? calls[0]?.body
-					: JSON.parse(String(calls[0]?.body ?? 'null'));
+				const sent = calls[0]?.body;
+				const body =
+					rawText || sent === undefined ? sent : JSON.parse(String(sent));
 				expect(body).toEqual(args[operation.bodyField]);
 			}
 			if (operation.request === 'multipart') {
@@ -314,7 +314,7 @@ describe('errors', () => {
 	it('keeps the status and reason and drops the request data', async () => {
 		const operation = crispOperations.find((o) => o.request === 'json');
 		if (!operation) return;
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
+		reply(400, { reason: 'invalid_message_content', input: 'echoed secret' });
 		const error = await endpointFor(operation.id)(
 			ctx(),
 			docs.apiExamples[operation.id]?.args ?? {},
@@ -322,7 +322,7 @@ describe('errors', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		const api = error as ApiError;
 		expect(api.status).toBe(400);
-		expect(api.message).toBe('Crisp 400: bad thing');
+		expect(api.message).toBe('Crisp 400: invalid_message_content');
 		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
 		expect(api.request.headers).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain(KEY);

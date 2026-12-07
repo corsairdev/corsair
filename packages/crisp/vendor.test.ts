@@ -1,7 +1,7 @@
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
 import type { CrispContext } from './index';
-import { createCrispOperation } from './index';
+import { createCrispOperation, crisp } from './index';
 
 const ctx = {
 	key: 'fixture-id:fixture-key',
@@ -153,4 +153,33 @@ it('uses Basic authentication and distinguishes the website and plugin tiers', a
 	expect(
 		new Headers(fetch.mock.calls[1]?.[1]?.headers).get('x-crisp-tier'),
 	).toBe('plugin');
+});
+
+it('does not expose unsolicited provider emails or coordinates through an error', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{
+				error: true,
+				reason: 'not_subscribed',
+				message: 'Contact private@example.test uses 12.34, 56.78',
+				data: { contact: { email: 'private@example.test', latitude: 12.34 } },
+			},
+			{ status: 404 },
+		),
+	);
+	const error = await createCrispOperation('website.get')(ctx, {
+		website_id: website,
+	}).catch((value: unknown) => value);
+	expect(error).toMatchObject({
+		status: 404,
+		message: 'Crisp 404: not_subscribed',
+		body: { error: true, reason: 'not_subscribed' },
+	});
+	expect(JSON.stringify(error)).not.toContain('private@example.test');
+});
+
+it('requires destructive-operation approval to roll the verification key', () => {
+	expect(crisp().endpointMeta?.['verify.key.create']?.riskLevel).toBe(
+		'destructive',
+	);
 });

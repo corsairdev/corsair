@@ -46,6 +46,8 @@ type CrispEventPayload = {
 
 function eventField(type: string) {
 	switch (type) {
+		case 'message-content':
+			return z.union([z.string(), z.record(z.string(), z.unknown())]);
 		case 'string':
 			return z.string();
 		case 'boolean':

@@ -56,3 +56,32 @@ it('rejects malformed signing headers', () => {
 	expect(verifyCrispHook(secret, 'yesterday', '0'.repeat(64), {})).toBe(false);
 	expect(verifyCrispHook(secret, timestamp, 'invalid', {})).toBe(false);
 });
+
+it.each(['messageReceived', 'messageSend', 'messageUpdated'] as const)(
+	'%s retains a signed file message',
+	async (name) => {
+		const payload = {
+			website_id: website,
+			event: crispEvents[name],
+			timestamp: Number(timestamp),
+			data: {
+				type: 'file',
+				content: {
+					name: 'invoice.pdf',
+					type: 'application/pdf',
+					url: 'https://example.test/invoice.pdf',
+				},
+			},
+		};
+		const signature = createHmac('sha256', secret)
+			.update(`[${timestamp};${JSON.stringify(payload)}]`)
+			.digest('hex');
+		const headers = {
+			'x-crisp-request-timestamp': timestamp,
+			'x-crisp-signature': signature,
+		};
+		await expect(
+			crispWebhooks[name].handler(ctx, { headers, payload }),
+		).resolves.toEqual({ success: true, data: payload });
+	},
+);

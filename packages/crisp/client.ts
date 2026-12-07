@@ -229,7 +229,9 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
+	const body = safeCrispError(
+		scrubSent(withoutEchoedValues(unwrapped(error.body)), sent),
+	);
 	const message = crispErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{
@@ -718,4 +720,20 @@ export async function makeCrispHeaderRequest(
 		}
 		return { body, header: response.headers.get(header) };
 	}
+}
+
+// Crisp's REST reference exposes machine-readable reason codes. Contact
+// records and free-form provider text can carry data from outside this request.
+function safeCrispError(value: unknown): { reason?: string; error?: boolean } {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+	const fields = value as Record<string, unknown>;
+	const reason = fields.reason;
+	return {
+		...(typeof reason === 'string' &&
+		reason.length <= 500 &&
+		/^[a-z][a-z0-9_-]*(?:\|[a-z][a-z0-9_-]*)*$/i.test(reason)
+			? { reason }
+			: {}),
+		...(typeof fields.error === 'boolean' ? { error: fields.error } : {}),
+	};
 }
