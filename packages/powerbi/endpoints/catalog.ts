@@ -26,6 +26,7 @@ export const powerbiEndpointsNested = {
 	},
 	datasetRefreshes: {
 		cancel: op('datasetRefreshes.cancel'),
+		get: op('datasetRefreshes.get'),
 		list: op('datasetRefreshes.list'),
 		start: op('datasetRefreshes.start'),
 	},
@@ -70,6 +71,7 @@ export const powerbiEndpointsNested = {
 	},
 	workspaceDatasetRefreshes: {
 		cancel: op('workspaceDatasetRefreshes.cancel'),
+		get: op('workspaceDatasetRefreshes.get'),
 		list: op('workspaceDatasetRefreshes.list'),
 		start: op('workspaceDatasetRefreshes.start'),
 	},
@@ -132,6 +134,7 @@ export const powerbiEndpointSchemas = {
 	'dataflows.refresh': powerbiSchemaEntry('dataflows.refresh'),
 	'dataflows.update': powerbiSchemaEntry('dataflows.update'),
 	'datasetRefreshes.cancel': powerbiSchemaEntry('datasetRefreshes.cancel'),
+	'datasetRefreshes.get': powerbiSchemaEntry('datasetRefreshes.get'),
 	'datasetRefreshes.list': powerbiSchemaEntry('datasetRefreshes.list'),
 	'datasetRefreshes.start': powerbiSchemaEntry('datasetRefreshes.start'),
 	'datasetSources.list': powerbiSchemaEntry('datasetSources.list'),
@@ -163,6 +166,9 @@ export const powerbiEndpointSchemas = {
 	'workspaceDashboards.list': powerbiSchemaEntry('workspaceDashboards.list'),
 	'workspaceDatasetRefreshes.cancel': powerbiSchemaEntry(
 		'workspaceDatasetRefreshes.cancel',
+	),
+	'workspaceDatasetRefreshes.get': powerbiSchemaEntry(
+		'workspaceDatasetRefreshes.get',
 	),
 	'workspaceDatasetRefreshes.list': powerbiSchemaEntry(
 		'workspaceDatasetRefreshes.list',
@@ -254,6 +260,11 @@ export const powerbiEndpointMeta = {
 		description:
 			'Cancels the specified refresh operation for the specified dataset from **My workspace**.',
 	},
+	'datasetRefreshes.get': {
+		riskLevel: 'read',
+		description:
+			'Returns execution details of a refresh operation for the specified dataset from **My workspace**.',
+	},
 	'datasetRefreshes.list': {
 		riskLevel: 'read',
 		description:
@@ -263,7 +274,7 @@ export const powerbiEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.',
+			'Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](https://learn.microsoft.com/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.',
 	},
 	'datasetSources.list': {
 		riskLevel: 'read',
@@ -378,6 +389,11 @@ export const powerbiEndpointMeta = {
 		description:
 			'Cancels the specified refresh operation for the specified dataset from the specified workspace.',
 	},
+	'workspaceDatasetRefreshes.get': {
+		riskLevel: 'read',
+		description:
+			'Returns execution details of a refresh operation for the specified dataset from the specified workspace.',
+	},
 	'workspaceDatasetRefreshes.list': {
 		riskLevel: 'read',
 		description:
@@ -387,7 +403,7 @@ export const powerbiEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.',
+			'Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](https://learn.microsoft.com/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.',
 	},
 	'workspaceDatasetSources.list': {
 		riskLevel: 'read',

@@ -29,6 +29,7 @@ function reply(
 	// `unknown` because each case answers its own JSON body.
 	body: unknown,
 	contentType = 'application/json',
+	extraHeaders: Record<string, string> = {},
 ) {
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const headers: Record<string, string> = {};
@@ -51,7 +52,10 @@ function reply(
 						: JSON.stringify(body);
 		return new Response(payload, {
 			status,
-			headers: body === undefined ? {} : { 'content-type': contentType },
+			headers:
+				body === undefined
+					? extraHeaders
+					: { 'content-type': contentType, ...extraHeaders },
 		});
 	});
 }
@@ -111,7 +115,11 @@ describe('every operation', () => {
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
-			if (operation.response === 'file') {
+			if (operation.responseHeader) {
+				reply(202, undefined, 'application/json', {
+					'x-ms-request-id': '03f22bb5-2e98-4ae8-8113-329bec3987b1',
+				});
+			} else if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
 			} else if (operation.response === 'text') {
 				reply(200, '# profile', 'text/markdown');
@@ -278,9 +286,7 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = powerbiOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
+		const operation = powerbiOperations.find((o) => o.response === 'json');
 		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
@@ -563,5 +569,41 @@ describe('Microsoft Learn Power BI requests', () => {
 			url: 'https://api.powerbi.com/v1.0/myorg/groups',
 			headers: { authorization: 'Bearer microsoft-test-token' },
 		});
+	});
+});
+
+describe('Power BI refresh requests', () => {
+	it('returns the request ID from an accepted refresh', async () => {
+		const datasetId = 'cfafbeb1-8037-4d0c-896e-a46fb27ff229';
+		const refreshId = '03f22bb5-2e98-4ae8-8113-329bec3987b1';
+		reply(202, undefined, 'application/json', { 'x-ms-request-id': refreshId });
+		await expect(
+			endpointFor('datasetRefreshes.start')(ctx(), {
+				datasetId,
+				type: 'full',
+				commitMode: 'transactional',
+				applyRefreshPolicy: false,
+			}),
+		).resolves.toEqual(refreshId);
+		expect(calls[0]).toMatchObject({
+			method: 'POST',
+			url: 'https://api.powerbi.com/v1.0/myorg/datasets/cfafbeb1-8037-4d0c-896e-a46fb27ff229/refreshes',
+		});
+		expect(JSON.parse(String(calls[0]?.body))).toEqual({
+			type: 'full',
+			commitMode: 'transactional',
+			applyRefreshPolicy: false,
+		});
+	});
+
+	it('requires enhanced refresh requests to leave out notifyOption', async () => {
+		await expect(
+			endpointFor('datasetRefreshes.start')(ctx(), {
+				datasetId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+				type: 'full',
+				notifyOption: 'MailOnFailure',
+			}),
+		).rejects.toThrow('do not accept notifyOption');
+		expect(calls).toHaveLength(0);
 	});
 });

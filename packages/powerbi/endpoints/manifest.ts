@@ -38,6 +38,7 @@ const OperationSchema = z
 		bodyField: z.string().optional(),
 		/** The content type a `binary` body is sent as. */
 		bodyMediaType: z.string().optional(),
+		responseHeader: z.string().optional(),
 		/** The content types a `file` route documents. */
 		fileTypes: z.array(z.string()).optional(),
 		/** Body fields the vendor sets itself (readOnly): dropped before sending. */

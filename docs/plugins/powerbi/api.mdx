@@ -40,8 +40,8 @@ await corsair.powerbi.api.dashboards.create({ name: 'Sales analytics' });
 | `appId` | `string \| null` | No | The app ID, returned only if the dashboard belongs to an app |
 | `webUrl` | `string \| null` | No | The web URL of the dashboard |
 | `embedUrl` | `string \| null` | No | The embed URL of the dashboard |
-| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
-| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
 
 <AccordionGroup>
 <Accordion title="users full type">
@@ -161,8 +161,8 @@ await corsair.powerbi.api.dashboards.get({ dashboardId: 'sample-dashboard-id' })
 | `appId` | `string \| null` | No | The app ID, returned only if the dashboard belongs to an app |
 | `webUrl` | `string \| null` | No | The web URL of the dashboard |
 | `embedUrl` | `string \| null` | No | The embed URL of the dashboard |
-| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
-| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
 
 <AccordionGroup>
 <Accordion title="users full type">
@@ -415,7 +415,7 @@ await corsair.powerbi.api.dataflows.refresh({ groupId: 'sample-group-id', datafl
 | `groupId` | `string` | Yes | The workspace ID |
 | `dataflowId` | `string` | Yes | The dataflow ID |
 | `processType` | `default \| processFull` | No | Type of refresh process to use. |
-| `notifyOption` | `NoNotification \| MailOnFailure \| MailOnCompletion` | Yes | Mail notification options |
+| `notifyOption` | `NoNotification \| MailOnFailure` | Yes | Mail notification options |
 
 
 
@@ -546,6 +546,87 @@ await corsair.powerbi.api.datasetRefreshes.cancel({ datasetId: 'sample-dataset-i
 
 ---
 
+### get
+
+`datasetRefreshes.get`
+
+Returns execution details of a refresh operation for the specified dataset from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasetRefreshes.get({ datasetId: 'sample-dataset-id', refreshId: 'sample-refresh-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+| `refreshId` | `string` | Yes | The refresh ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string \| null` | No | The start date and time of the refresh |
+| `endTime` | `string \| null` | No | The end date and time of the refresh (may be empty if a refresh is in progress) |
+| `type` | `string \| null` | No | The type of processing to perform |
+| `commitMode` | `string \| null` | No | Determines if objects will be committed in batches or only when complete |
+| `status` | `string \| null` | No | Dataset operation general status |
+| `extendedStatus` | `string \| null` | No | Dataset operation detailed status |
+| `currentRefreshType` | `string \| null` | No | The type of processing to perform |
+| `numberOfAttempts` | `number \| null` | No | The number of attempts for the refresh request |
+| `objects` | `object[] \| null` | No | An array of objects included in the refresh request |
+| `messages` | `object[] \| null` | No | An array of engine error or warning messages for the refresh request |
+| `refreshAttempts` | `object[] \| null` | No | The refresh attempt list. |
+| `initiatedBy` | `string \| null` | No | The type of refresh request that initiated this refresh operation |
+| `serviceExceptionJson` | `string \| null` | No | The service exception details in JSON format, if any |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```ts
+{
+  table?: string | null,
+  partition?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```ts
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refreshAttempts full type">
+
+```ts
+{
+  attemptId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  serviceExceptionJson?: string | null,
+  type?: string | null,
+  executionMetrics?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### list
 
 `datasetRefreshes.list`
@@ -607,12 +688,12 @@ await corsair.powerbi.api.datasetRefreshes.list({ datasetId: 'sample-dataset-id'
 
 `datasetRefreshes.start`
 
-Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.
+Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](https://learn.microsoft.com/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.powerbi.api.datasetRefreshes.start({ datasetId: 'sample-dataset-id', notifyOption: 'NoNotification' });
+await corsair.powerbi.api.datasetRefreshes.start({ datasetId: 'sample-dataset-id' });
 ```
 
 **Input**
@@ -620,9 +701,9 @@ await corsair.powerbi.api.datasetRefreshes.start({ datasetId: 'sample-dataset-id
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `datasetId` | `string` | Yes | The dataset ID |
-| `notifyOption` | `NoNotification \| MailOnFailure \| MailOnCompletion` | Yes | Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. |
-| `type` | `Full \| ClearValues \| Calculate \| DataOnly \| Automatic \| Defragment` | No | The type of processing to perform |
-| `commitMode` | `Transactional \| PartialBatch` | No | Determines if objects will be committed in batches or only when complete |
+| `notifyOption` | `NoNotification \| MailOnFailure \| MailOnCompletion` | No | Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. |
+| `type` | `Full \| ClearValues \| Calculate \| DataOnly \| Automatic \| Defragment \| full \| clearValues \| calculate \| dataOnly \| automatic \| defragment` | No | The type of processing to perform |
+| `commitMode` | `Transactional \| PartialBatch \| transactional \| partialBatch` | No | Determines if objects will be committed in batches or only when complete |
 | `maxParallelism` | `number` | No | The maximum number of threads on which to run parallel processing commands |
 | `retryCount` | `number` | No | Number of times the operation will retry before failing. Temporary internal errors may trigger a retry of the refresh, even when this parameter is set to 0. |
 | `objects` | `object[]` | No | An array of objects to be processed |
@@ -644,12 +725,18 @@ await corsair.powerbi.api.datasetRefreshes.start({ datasetId: 'sample-dataset-id
 
 
 
-**Output**
+**Output:** `string \| object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```ts
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -720,11 +807,11 @@ await corsair.powerbi.api.datasets.get({ datasetId: 'sample-dataset-id' });
 | `createReportEmbedURL` | `string \| null` | No | The dataset create report embed URL |
 | `qnaEmbedURL` | `string \| null` | No | The dataset Q&A embed URL |
 | `webUrl` | `string \| null` | No | The web URL of the dataset |
-| `isEffectiveIdentityRequired` | `boolean \| null` | No | Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call. |
+| `isEffectiveIdentityRequired` | `boolean \| null` | No | Whether the dataset requires an effective identity, which you must send in a [GenerateToken](https://learn.microsoft.com/rest/api/power-bi/embed-token/generate-token) API call. |
 | `isEffectiveIdentityRolesRequired` | `boolean \| null` | No | Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role. |
 | `isOnPremGatewayRequired` | `boolean \| null` | No | Whether the dataset requires an on-premises data gateway |
 | `Encryption` | `object \| null` | No | Encryption information for a dataset |
-| `users` | `object[] \| null` | No | (Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter. |
+| `users` | `object[] \| null` | No | (Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter. |
 | `addRowsAPIEnabled` | `boolean \| null` | No | Whether the dataset allows adding new rows |
 | `isRefreshable` | `boolean \| null` | No | This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh. |
 | `isInPlaceSharingEnabled` | `boolean \| null` | No | Whether the dataset can be shared with external users to be consumed in their own tenant |
@@ -872,7 +959,7 @@ Executes Data Analysis Expressions (DAX) queries against the provided dataset. T
 ```ts
 await corsair.powerbi.api.datasets.query({
 	datasetId: 'sample-dataset-id',
-	queries: [{ query: 'sample-query' }],
+	queries: [{ query: 'EVALUATE ROW("Result", 1)' }],
 });
 ```
 
@@ -1506,7 +1593,7 @@ await corsair.powerbi.api.refreshSchedules.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `datasetId` | `string` | Yes | The dataset ID |
-| `value` | `object` | Yes | A Power BI refresh schedule for [imported model](/power-bi/connect-data/refresh-data#datasets-in-import-mode) |
+| `value` | `object` | Yes | A Power BI refresh schedule for [imported model](https://learn.microsoft.com/power-bi/connect-data/refresh-data#datasets-in-import-mode) |
 
 <AccordionGroup>
 <Accordion title="value full type">
@@ -1575,8 +1662,8 @@ await corsair.powerbi.api.reports.clone({ reportId: 'sample-report-id', name: 'S
 | `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
 | `webUrl` | `string \| null` | No | The web URL of the report |
 | `embedUrl` | `string \| null` | No | The embed URL of the report |
-| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
-| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
 
 <AccordionGroup>
 <Accordion title="users full type">
@@ -1701,8 +1788,8 @@ await corsair.powerbi.api.reports.get({ reportId: 'sample-report-id' });
 | `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
 | `webUrl` | `string \| null` | No | The web URL of the report |
 | `embedUrl` | `string \| null` | No | The embed URL of the report |
-| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
-| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
 
 <AccordionGroup>
 <Accordion title="users full type">
@@ -2002,8 +2089,8 @@ await corsair.powerbi.api.workspaceDashboards.create({ groupId: 'sample-group-id
 | `appId` | `string \| null` | No | The app ID, returned only if the dashboard belongs to an app |
 | `webUrl` | `string \| null` | No | The web URL of the dashboard |
 | `embedUrl` | `string \| null` | No | The embed URL of the dashboard |
-| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
-| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
 
 <AccordionGroup>
 <Accordion title="users full type">
@@ -2125,8 +2212,8 @@ await corsair.powerbi.api.workspaceDashboards.get({ groupId: 'sample-group-id', 
 | `appId` | `string \| null` | No | The app ID, returned only if the dashboard belongs to an app |
 | `webUrl` | `string \| null` | No | The web URL of the dashboard |
 | `embedUrl` | `string \| null` | No | The embed URL of the dashboard |
-| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
-| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+| `users` | `object[] \| null` | No | (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
 
 <AccordionGroup>
 <Accordion title="users full type">
@@ -2307,6 +2394,88 @@ await corsair.powerbi.api.workspaceDatasetRefreshes.cancel({ groupId: 'sample-gr
 
 ---
 
+### get
+
+`workspaceDatasetRefreshes.get`
+
+Returns execution details of a refresh operation for the specified dataset from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.workspaceDatasetRefreshes.get({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id', refreshId: 'sample-refresh-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+| `refreshId` | `string` | Yes | The refresh ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string \| null` | No | The start date and time of the refresh |
+| `endTime` | `string \| null` | No | The end date and time of the refresh (may be empty if a refresh is in progress) |
+| `type` | `string \| null` | No | The type of processing to perform |
+| `commitMode` | `string \| null` | No | Determines if objects will be committed in batches or only when complete |
+| `status` | `string \| null` | No | Dataset operation general status |
+| `extendedStatus` | `string \| null` | No | Dataset operation detailed status |
+| `currentRefreshType` | `string \| null` | No | The type of processing to perform |
+| `numberOfAttempts` | `number \| null` | No | The number of attempts for the refresh request |
+| `objects` | `object[] \| null` | No | An array of objects included in the refresh request |
+| `messages` | `object[] \| null` | No | An array of engine error or warning messages for the refresh request |
+| `refreshAttempts` | `object[] \| null` | No | The refresh attempt list. |
+| `initiatedBy` | `string \| null` | No | The type of refresh request that initiated this refresh operation |
+| `serviceExceptionJson` | `string \| null` | No | The service exception details in JSON format, if any |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```ts
+{
+  table?: string | null,
+  partition?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```ts
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refreshAttempts full type">
+
+```ts
+{
+  attemptId?: number | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  serviceExceptionJson?: string | null,
+  type?: string | null,
+  executionMetrics?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### list
 
 `workspaceDatasetRefreshes.list`
@@ -2369,12 +2538,12 @@ await corsair.powerbi.api.workspaceDatasetRefreshes.list({ groupId: 'sample-grou
 
 `workspaceDatasetRefreshes.start`
 
-Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.
+Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](https://learn.microsoft.com/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.powerbi.api.workspaceDatasetRefreshes.start({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id', notifyOption: 'NoNotification' });
+await corsair.powerbi.api.workspaceDatasetRefreshes.start({ groupId: 'sample-group-id', datasetId: 'sample-dataset-id' });
 ```
 
 **Input**
@@ -2383,9 +2552,9 @@ await corsair.powerbi.api.workspaceDatasetRefreshes.start({ groupId: 'sample-gro
 |------|------|----------|-------------|
 | `groupId` | `string` | Yes | The workspace ID |
 | `datasetId` | `string` | Yes | The dataset ID |
-| `notifyOption` | `NoNotification \| MailOnFailure \| MailOnCompletion` | Yes | Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. |
-| `type` | `Full \| ClearValues \| Calculate \| DataOnly \| Automatic \| Defragment` | No | The type of processing to perform |
-| `commitMode` | `Transactional \| PartialBatch` | No | Determines if objects will be committed in batches or only when complete |
+| `notifyOption` | `NoNotification \| MailOnFailure \| MailOnCompletion` | No | Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. |
+| `type` | `Full \| ClearValues \| Calculate \| DataOnly \| Automatic \| Defragment \| full \| clearValues \| calculate \| dataOnly \| automatic \| defragment` | No | The type of processing to perform |
+| `commitMode` | `Transactional \| PartialBatch \| transactional \| partialBatch` | No | Determines if objects will be committed in batches or only when complete |
 | `maxParallelism` | `number` | No | The maximum number of threads on which to run parallel processing commands |
 | `retryCount` | `number` | No | Number of times the operation will retry before failing. Temporary internal errors may trigger a retry of the refresh, even when this parameter is set to 0. |
 | `objects` | `object[]` | No | An array of objects to be processed |
@@ -2407,12 +2576,18 @@ await corsair.powerbi.api.workspaceDatasetRefreshes.start({ groupId: 'sample-gro
 
 
 
-**Output**
+**Output:** `string \| object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```ts
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -2485,11 +2660,11 @@ await corsair.powerbi.api.workspaceDatasets.get({ groupId: 'sample-group-id', da
 | `createReportEmbedURL` | `string \| null` | No | The dataset create report embed URL |
 | `qnaEmbedURL` | `string \| null` | No | The dataset Q&A embed URL |
 | `webUrl` | `string \| null` | No | The web URL of the dataset |
-| `isEffectiveIdentityRequired` | `boolean \| null` | No | Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call. |
+| `isEffectiveIdentityRequired` | `boolean \| null` | No | Whether the dataset requires an effective identity, which you must send in a [GenerateToken](https://learn.microsoft.com/rest/api/power-bi/embed-token/generate-token) API call. |
 | `isEffectiveIdentityRolesRequired` | `boolean \| null` | No | Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role. |
 | `isOnPremGatewayRequired` | `boolean \| null` | No | Whether the dataset requires an on-premises data gateway |
 | `Encryption` | `object \| null` | No | Encryption information for a dataset |
-| `users` | `object[] \| null` | No | (Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter. |
+| `users` | `object[] \| null` | No | (Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter. |
 | `addRowsAPIEnabled` | `boolean \| null` | No | Whether the dataset allows adding new rows |
 | `isRefreshable` | `boolean \| null` | No | This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh. |
 | `isInPlaceSharingEnabled` | `boolean \| null` | No | Whether the dataset can be shared with external users to be consumed in their own tenant |
@@ -2643,7 +2818,7 @@ Executes Data Analysis Expressions (DAX) queries against the provided dataset.
 await corsair.powerbi.api.workspaceDatasets.query({
 	groupId: 'sample-group-id',
 	datasetId: 'sample-dataset-id',
-	queries: [{ query: 'sample-query' }],
+	queries: [{ query: 'EVALUATE ROW("Result", 1)' }],
 });
 ```
 
@@ -3291,7 +3466,7 @@ await corsair.powerbi.api.workspaceRefreshSchedules.update({
 |------|------|----------|-------------|
 | `groupId` | `string` | Yes | The workspace ID |
 | `datasetId` | `string` | Yes | The dataset ID |
-| `value` | `object` | Yes | A Power BI refresh schedule for [imported model](/power-bi/connect-data/refresh-data#datasets-in-import-mode) |
+| `value` | `object` | Yes | A Power BI refresh schedule for [imported model](https://learn.microsoft.com/power-bi/connect-data/refresh-data#datasets-in-import-mode) |
 
 <AccordionGroup>
 <Accordion title="value full type">
@@ -3361,8 +3536,8 @@ await corsair.powerbi.api.workspaceReports.clone({ groupId: 'sample-group-id', r
 | `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
 | `webUrl` | `string \| null` | No | The web URL of the report |
 | `embedUrl` | `string \| null` | No | The embed URL of the report |
-| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
-| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
 
 <AccordionGroup>
 <Accordion title="users full type">
@@ -3489,8 +3664,8 @@ await corsair.powerbi.api.workspaceReports.get({ groupId: 'sample-group-id', rep
 | `format` | `string \| null` | No | The report definition format type. For **PowerBIReport**: - [PBIR](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#pbir-format) - [PBIRLegacy](https://learn.microsoft.com/power-bi/developer/projects/projects-report?tabs=v2%2Cdesktop#reportjson) For **PaginatedReport**: - [`RDL`](https://learn.microsoft.com/power-bi/paginated-reports/report-definition-language) |
 | `webUrl` | `string \| null` | No | The web URL of the report |
 | `embedUrl` | `string \| null` | No | The embed URL of the report |
-| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
-| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
+| `users` | `object[] \| null` | No | (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter. |
+| `subscriptions` | `object[] \| null` | No | (Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call. |
 
 <AccordionGroup>
 <Accordion title="users full type">
@@ -3692,7 +3867,7 @@ await corsair.powerbi.api.workspaces.create({ name: 'Sales analytics' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceV2` | `boolean` | No | (Preview feature) Whether to create a workspace. The only supported value is `true`. |
+| `workspaceV2` | `true` | No | (Preview feature) Whether to create a workspace. The only supported value is `true`. |
 | `name` | `string` | Yes | The name of the newly created group |
 
 
@@ -4032,7 +4207,7 @@ await corsair.powerbi.api.workspaceUsers.add({
 | `graphId` | `string` | No | Identifier of the principal in Microsoft Graph. Only available for admin APIs. |
 | `userType` | `string` | No | Type of the user. |
 | `principalType` | `None \| User \| Group \| App` | Yes | The principal type |
-| `profile` | `object` | No | A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy). |
+| `profile` | `object` | No | A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](https://learn.microsoft.com/power-bi/developer/embedded/embed-multi-tenancy). |
 | `groupUserAccessRight` | `None \| Member \| Admin \| Contributor \| Viewer` | Yes | The access right (permission level) that a user has on the workspace |
 
 <AccordionGroup>
@@ -4173,7 +4348,7 @@ await corsair.powerbi.api.workspaceUsers.update({
 | `graphId` | `string` | No | Identifier of the principal in Microsoft Graph. Only available for admin APIs. |
 | `userType` | `string` | No | Type of the user. |
 | `principalType` | `None \| User \| Group \| App` | Yes | The principal type |
-| `profile` | `object` | No | A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy). |
+| `profile` | `object` | No | A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](https://learn.microsoft.com/power-bi/developer/embedded/embed-multi-tenancy). |
 | `groupUserAccessRight` | `None \| Member \| Admin \| Contributor \| Viewer` | Yes | The access right (permission level) that a user has on the workspace |
 
 <AccordionGroup>

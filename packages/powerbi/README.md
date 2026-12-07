@@ -1,6 +1,6 @@
 # @corsair-dev/powerbi
 
-Connect Power BI to Corsair with 66 operations.
+Connect Power BI to Corsair with 68 operations.
 
 ## Install
 
@@ -22,8 +22,9 @@ pnpm add @corsair-dev/powerbi
 | `dataflows.update` | `powerbi.api.dataflows.update` | `write` | Updates dataflow properties, capabilities and settings. |
 | `dataflowTransactions.list` | `powerbi.api.dataflowTransactions.list` | `read` | Returns a list of transactions for the specified dataflow. |
 | `datasetRefreshes.cancel` | `powerbi.api.datasetRefreshes.cancel` | `destructive` | Cancels the specified refresh operation for the specified dataset from **My workspace**. |
+| `datasetRefreshes.get` | `powerbi.api.datasetRefreshes.get` | `read` | Returns execution details of a refresh operation for the specified dataset from **My workspace**. |
 | `datasetRefreshes.list` | `powerbi.api.datasetRefreshes.list` | `read` | Returns the refresh history for the specified dataset from **My workspace**. |
-| `datasetRefreshes.start` | `powerbi.api.datasetRefreshes.start` | `destructive` | Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set. |
+| `datasetRefreshes.start` | `powerbi.api.datasetRefreshes.start` | `destructive` | Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](https://learn.microsoft.com/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set. |
 | `datasets.delete` | `powerbi.api.datasets.delete` | `destructive` | Deletes the specified dataset from **My workspace**. |
 | `datasets.get` | `powerbi.api.datasets.get` | `read` | Returns the specified dataset from **My workspace**. |
 | `datasets.list` | `powerbi.api.datasets.list` | `read` | Returns a list of datasets from **My workspace**. |
@@ -48,8 +49,9 @@ pnpm add @corsair-dev/powerbi
 | `workspaceDashboards.get` | `powerbi.api.workspaceDashboards.get` | `read` | Returns the specified dashboard from the specified workspace. |
 | `workspaceDashboards.list` | `powerbi.api.workspaceDashboards.list` | `read` | Returns a list of dashboards from the specified workspace. |
 | `workspaceDatasetRefreshes.cancel` | `powerbi.api.workspaceDatasetRefreshes.cancel` | `destructive` | Cancels the specified refresh operation for the specified dataset from the specified workspace. |
+| `workspaceDatasetRefreshes.get` | `powerbi.api.workspaceDatasetRefreshes.get` | `read` | Returns execution details of a refresh operation for the specified dataset from the specified workspace. |
 | `workspaceDatasetRefreshes.list` | `powerbi.api.workspaceDatasetRefreshes.list` | `read` | Returns the refresh history for the specified dataset from the specified workspace. |
-| `workspaceDatasetRefreshes.start` | `powerbi.api.workspaceDatasetRefreshes.start` | `destructive` | Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set. |
+| `workspaceDatasetRefreshes.start` | `powerbi.api.workspaceDatasetRefreshes.start` | `destructive` | Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](https://learn.microsoft.com/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set. |
 | `workspaceDatasets.delete` | `powerbi.api.workspaceDatasets.delete` | `destructive` | Deletes the specified dataset from the specified workspace. |
 | `workspaceDatasets.get` | `powerbi.api.workspaceDatasets.get` | `read` | Returns the specified dataset from the specified workspace. |
 | `workspaceDatasets.list` | `powerbi.api.workspaceDatasets.list` | `read` | Returns a list of datasets from the specified workspace. |

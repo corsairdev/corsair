@@ -23,6 +23,7 @@ export const POWERBI_OPERATION_IDS = [
 	'dataflows.refresh',
 	'dataflows.update',
 	'datasetRefreshes.cancel',
+	'datasetRefreshes.get',
 	'datasetRefreshes.list',
 	'datasetRefreshes.start',
 	'datasetSources.list',
@@ -49,6 +50,7 @@ export const POWERBI_OPERATION_IDS = [
 	'workspaceDashboards.get',
 	'workspaceDashboards.list',
 	'workspaceDatasetRefreshes.cancel',
+	'workspaceDatasetRefreshes.get',
 	'workspaceDatasetRefreshes.list',
 	'workspaceDatasetRefreshes.start',
 	'workspaceDatasetSources.list',
@@ -117,7 +119,7 @@ export type PowerBiDefaultDatasetStorageFormatInput = 'Small' | 'Large';
 /** The principal type */
 export type PowerBiPrincipalTypeInput = 'None' | 'User' | 'Group' | 'App';
 
-/** A Power BI refresh schedule for [imported model](/power-bi/connect-data/refresh-data#datasets-in-import-mode) */
+/** A Power BI refresh schedule for [imported model](https://learn.microsoft.com/power-bi/connect-data/refresh-data#datasets-in-import-mode) */
 export type PowerBiRefreshScheduleInput = {
 	/** The days on which to execute the refresh */
 	days?: Array<
@@ -139,7 +141,7 @@ export type PowerBiRefreshScheduleInput = {
 	notifyOption?: 'NoNotification' | 'MailOnFailure';
 };
 
-/** A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy). */
+/** A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](https://learn.microsoft.com/power-bi/developer/embedded/embed-multi-tenancy). */
 export type PowerBiServicePrincipalProfileInput = {
 	/** The service principal profile ID */
 	id: string;
@@ -192,7 +194,7 @@ export type PowerBiDashboardUser = PowerBiUser & {
 };
 
 export type PowerBiDashboardUserProperties = {
-	/** (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin)… */
+	/** (Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as… */
 	users?: Array<PowerBiDashboardUser> | null;
 };
 
@@ -219,7 +221,7 @@ export type PowerBiDataflowBaseProperties = {
 	modelUrl?: string | null;
 	/** The dataflow owner */
 	configuredBy?: string | null;
-	/** (Empty value) The dataflow user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dataflow by using the [Get Dataflow Users as Admin](/rest/api/power-bi/admin/dataflows-get-dataflow-users-as-admin) API… */
+	/** (Empty value) The dataflow user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dataflow by using the [Get Dataflow Users as… */
 	users?: Array<PowerBiDataflowUser> | null;
 };
 
@@ -362,9 +364,50 @@ export type PowerBiDatasetQueryScaleOutSettings = {
 	maxReadOnlyReplicas?: number | null;
 };
 
+/** A Power BI refresh detail entry */
+export type PowerBiDatasetRefreshDetail = {
+	/** The start date and time of the refresh */
+	startTime?: string | null;
+	/** The end date and time of the refresh (may be empty if a refresh is in progress) */
+	endTime?: string | null;
+	/** The type of processing to perform */
+	type?: PowerBiDatasetRefreshDetailType | null;
+	/** Determines if objects will be committed in batches or only when complete */
+	commitMode?: string | null;
+	/** Dataset operation general status */
+	status?: string | null;
+	/** Dataset operation detailed status */
+	extendedStatus?: string | null;
+	/** The type of processing for the current iteration. This is useful when `commitMode` is set to `PartialBatch` */
+	currentRefreshType?: PowerBiDatasetRefreshDetailType | null;
+	/** The number of attempts for the refresh request */
+	numberOfAttempts?: number | null;
+	/** An array of objects included in the refresh request */
+	objects?: Array<PowerBiDatasetRefreshObjects> | null;
+	/** An array of engine error or warning messages for the refresh request */
+	messages?: Array<PowerBiEngineMessage> | null;
+	/** The refresh attempt list. */
+	refreshAttempts?: Array<PowerBiRefreshAttempt> | null;
+	/** The type of refresh request that initiated this refresh operation */
+	initiatedBy?: string | null;
+	/** The service exception details in JSON format, if any */
+	serviceExceptionJson?: string | null;
+};
+
+/** The type of processing to perform */
+export type PowerBiDatasetRefreshDetailType = string;
+
+/** Power BI dataset refresh target */
+export type PowerBiDatasetRefreshObjects = {
+	/** Table to refresh */
+	table?: string | null;
+	/** Partition to refresh */
+	partition?: string | null;
+};
+
 /** A list of security related properties of a Power BI dataset. */
 export type PowerBiDatasetSecurityProperties = {
-	/** Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call. */
+	/** Whether the dataset requires an effective identity, which you must send in a [GenerateToken](https://learn.microsoft.com/rest/api/power-bi/embed-token/generate-token) API call. */
 	isEffectiveIdentityRequired?: boolean | null;
 	/** Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role. */
 	isEffectiveIdentityRolesRequired?: boolean | null;
@@ -414,7 +457,7 @@ export type PowerBiDatasource = {
 	datasourceId?: string | null;
 };
 
-/** The Power BI data source connection details. See examples in [Get Datasources](/rest/api/power-bi/datasets/get-datasources#examples) or [Get Datasources In Group](/rest/api/power-bi/datasets/get-datasources-in-group#examples). */
+/** The Power BI data source connection details. See examples in [Get Datasources](https://learn.microsoft.com/rest/api/power-bi/datasets/get-datasources#examples) or [Get Datasources In Group](https://learn.microsoft.com/rest/api/power-bi/datasets/get-datasources-in-group#examples). */
 export type PowerBiDatasourceConnectionDetails = {
 	/** The connection server */
 	server?: string | null;
@@ -461,6 +504,16 @@ export type PowerBiDependentDataflow = {
 export type PowerBiEncryption = {
 	/** Dataset encryption status */
 	EncryptionStatus?: string | null;
+};
+
+/** The error or warning message from engine for enhanced refresh */
+export type PowerBiEngineMessage = {
+	/** The error code in hex format */
+	code?: string | null;
+	/** The text of error or warning message */
+	message?: string | null;
+	/** The type of the error */
+	type?: string | null;
 };
 
 /** A Power BI group */
@@ -611,7 +664,7 @@ export type PowerBiRefreshAttempt = {
 	executionMetrics?: Array<Record<string, PowerBiJsonValue>> | null;
 };
 
-/** A Power BI refresh schedule for [imported model](/power-bi/connect-data/refresh-data#datasets-in-import-mode) */
+/** A Power BI refresh schedule for [imported model](https://learn.microsoft.com/power-bi/connect-data/refresh-data#datasets-in-import-mode) */
 export type PowerBiRefreshSchedule = {
 	/** The days on which to execute the refresh */
 	days?: Array<string> | null;
@@ -675,7 +728,7 @@ export type PowerBiReportUser = PowerBiUser & {
 };
 
 export type PowerBiReportUserProperties = {
-	/** (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin)… */
+	/** (Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as… */
 	users?: Array<PowerBiReportUser> | null;
 };
 
@@ -687,7 +740,7 @@ export type PowerBiReports = {
 	value?: Array<PowerBiReport> | null;
 };
 
-/** A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy). */
+/** A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](https://learn.microsoft.com/power-bi/developer/embedded/embed-multi-tenancy). */
 export type PowerBiServicePrincipalProfile = {
 	/** The service principal profile ID */
 	id?: string | null;
@@ -723,7 +776,7 @@ export type PowerBiSubscription = {
 	previewImage?: boolean | null;
 	/** Format of the report attached in the email subscription */
 	attachmentFormat?: string | null;
-	/** The details of each email subscriber. When using the [Get User Subscriptions As Admin](/rest/api/power-bi/admin/users-get-user-subscriptions-as-admin) API call, the returned value is an empty array (null). This property will be removed from the payload response in an upcoming release. You can… */
+	/** The details of each email subscriber. When using the [Get User Subscriptions As Admin](https://learn.microsoft.com/rest/api/power-bi/admin/users-get-user-subscriptions-as-admin) API call, the returned value is an empty array (null). This property will be removed from the payload response in an… */
 	users?: Array<PowerBiSubscriptionUser> | null;
 };
 
@@ -827,7 +880,7 @@ export type PowerBiOperationInputs = {
 		/** Type of refresh process to use. */
 		processType?: 'default' | 'processFull';
 		/** Mail notification options */
-		notifyOption: 'NoNotification' | 'MailOnFailure' | 'MailOnCompletion';
+		notifyOption: 'NoNotification' | 'MailOnFailure';
 	};
 	'dataflows.update': {
 		/** The workspace ID */
@@ -852,6 +905,12 @@ export type PowerBiOperationInputs = {
 		/** The refresh ID */
 		refreshId: string;
 	};
+	'datasetRefreshes.get': {
+		/** The dataset ID */
+		datasetId: string;
+		/** The refresh ID */
+		refreshId: string;
+	};
 	'datasetRefreshes.list': {
 		/** The dataset ID */
 		datasetId: string;
@@ -862,7 +921,7 @@ export type PowerBiOperationInputs = {
 		/** The dataset ID */
 		datasetId: string;
 		/** Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. */
-		notifyOption: 'NoNotification' | 'MailOnFailure' | 'MailOnCompletion';
+		notifyOption?: 'NoNotification' | 'MailOnFailure' | 'MailOnCompletion';
 		/** The type of processing to perform */
 		type?:
 			| 'Full'
@@ -870,9 +929,19 @@ export type PowerBiOperationInputs = {
 			| 'Calculate'
 			| 'DataOnly'
 			| 'Automatic'
-			| 'Defragment';
+			| 'Defragment'
+			| 'full'
+			| 'clearValues'
+			| 'calculate'
+			| 'dataOnly'
+			| 'automatic'
+			| 'defragment';
 		/** Determines if objects will be committed in batches or only when complete */
-		commitMode?: 'Transactional' | 'PartialBatch';
+		commitMode?:
+			| 'Transactional'
+			| 'PartialBatch'
+			| 'transactional'
+			| 'partialBatch';
 		/** The maximum number of threads on which to run parallel processing commands */
 		maxParallelism?: number;
 		/** Number of times the operation will retry before failing. Temporary internal errors may trigger a retry of the refresh, even when this parameter is set to 0. */
@@ -1006,6 +1075,14 @@ export type PowerBiOperationInputs = {
 		/** The refresh ID */
 		refreshId: string;
 	};
+	'workspaceDatasetRefreshes.get': {
+		/** The workspace ID */
+		groupId: string;
+		/** The dataset ID */
+		datasetId: string;
+		/** The refresh ID */
+		refreshId: string;
+	};
 	'workspaceDatasetRefreshes.list': {
 		/** The workspace ID */
 		groupId: string;
@@ -1020,7 +1097,7 @@ export type PowerBiOperationInputs = {
 		/** The dataset ID */
 		datasetId: string;
 		/** Mail notification options. This parameter is not applicable to enhanced refreshes or API operations with a service principal. */
-		notifyOption: 'NoNotification' | 'MailOnFailure' | 'MailOnCompletion';
+		notifyOption?: 'NoNotification' | 'MailOnFailure' | 'MailOnCompletion';
 		/** The type of processing to perform */
 		type?:
 			| 'Full'
@@ -1028,9 +1105,19 @@ export type PowerBiOperationInputs = {
 			| 'Calculate'
 			| 'DataOnly'
 			| 'Automatic'
-			| 'Defragment';
+			| 'Defragment'
+			| 'full'
+			| 'clearValues'
+			| 'calculate'
+			| 'dataOnly'
+			| 'automatic'
+			| 'defragment';
 		/** Determines if objects will be committed in batches or only when complete */
-		commitMode?: 'Transactional' | 'PartialBatch';
+		commitMode?:
+			| 'Transactional'
+			| 'PartialBatch'
+			| 'transactional'
+			| 'partialBatch';
 		/** The maximum number of threads on which to run parallel processing commands */
 		maxParallelism?: number;
 		/** Number of times the operation will retry before failing. Temporary internal errors may trigger a retry of the refresh, even when this parameter is set to 0. */
@@ -1238,7 +1325,7 @@ export type PowerBiOperationInputs = {
 	};
 	'workspaces.create': {
 		/** (Preview feature) Whether to create a workspace. The only supported value is `true`. */
-		workspaceV2?: boolean;
+		workspaceV2?: true;
 		/** The name of the newly created group */
 		name: string;
 	};
@@ -1294,11 +1381,13 @@ export type PowerBiOperationOutputs = {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
+	'datasetRefreshes.get': PowerBiDatasetRefreshDetail;
 	'datasetRefreshes.list': PowerBiRefreshes;
-	'datasetRefreshes.start': {
-		/** PowerBi accepted the call; it answered with no body. */
-		success: true;
-	};
+	'datasetRefreshes.start':
+		| string
+		| {
+				/** PowerBi accepted the call; it answered with no body. */ success: true;
+		  };
 	'datasetSources.list': PowerBiDatasources;
 	'datasets.delete': {
 		/** PowerBi accepted the call; it answered with no body. */
@@ -1344,11 +1433,13 @@ export type PowerBiOperationOutputs = {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
+	'workspaceDatasetRefreshes.get': PowerBiDatasetRefreshDetail;
 	'workspaceDatasetRefreshes.list': PowerBiRefreshes;
-	'workspaceDatasetRefreshes.start': {
-		/** PowerBi accepted the call; it answered with no body. */
-		success: true;
-	};
+	'workspaceDatasetRefreshes.start':
+		| string
+		| {
+				/** PowerBi accepted the call; it answered with no body. */ success: true;
+		  };
 	'workspaceDatasetSources.list': PowerBiDatasources;
 	'workspaceDatasets.delete': {
 		/** PowerBi accepted the call; it answered with no body. */

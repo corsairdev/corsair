@@ -189,7 +189,7 @@
           "notifyOption": {
             "type": "string",
             "description": "Mail notification options",
-            "enum": ["NoNotification", "MailOnFailure", "MailOnCompletion"]
+            "enum": ["NoNotification", "MailOnFailure"]
           }
         },
         "required": ["groupId", "dataflowId", "notifyOption"]
@@ -263,6 +263,34 @@
       }
     },
     {
+      "id": "datasetRefreshes.get",
+      "method": "GET",
+      "path": "/datasets/{datasetId}/refreshes/{refreshId}",
+      "tag": "Other",
+      "summary": "Returns execution details of a refresh operation for the specified dataset from **My workspace**",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "datasetId": {
+            "type": "string",
+            "description": "The dataset ID",
+            "x-corsair-in": "path"
+          },
+          "refreshId": {
+            "type": "string",
+            "description": "The refresh ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["datasetId", "refreshId"]
+      },
+      "output": {
+        "$ref": "DatasetRefreshDetail"
+      }
+    },
+    {
       "id": "datasetRefreshes.list",
       "method": "GET",
       "path": "/datasets/{datasetId}/refreshes",
@@ -297,9 +325,11 @@
       "method": "POST",
       "path": "/datasets/{datasetId}/refreshes",
       "tag": "Other",
-      "summary": "Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set",
+      "summary": "Triggers a refresh for the specified dataset from **My workspace**. An [enhanced refresh](https://learn.microsoft.com/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set",
       "request": "json",
-      "response": "empty",
+      "response": "json",
+      "emptyOk": true,
+      "responseHeader": "x-ms-request-id",
       "input": {
         "type": "object",
         "properties": {
@@ -322,13 +352,24 @@
               "Calculate",
               "DataOnly",
               "Automatic",
-              "Defragment"
+              "Defragment",
+              "full",
+              "clearValues",
+              "calculate",
+              "dataOnly",
+              "automatic",
+              "defragment"
             ]
           },
           "commitMode": {
             "type": "string",
             "description": "Determines if objects will be committed in batches or only when complete",
-            "enum": ["Transactional", "PartialBatch"]
+            "enum": [
+              "Transactional",
+              "PartialBatch",
+              "transactional",
+              "partialBatch"
+            ]
           },
           "maxParallelism": {
             "type": "integer",
@@ -359,7 +400,10 @@
             "description": "If a `timeout` is specified, each data refresh attempt on the semantic model will adhere to that timeout. Note that a single refresh request can include multiple attempts if `retryCount` is specified, which may cause the total refresh duration to exceed the specified timeout. For instance, setting a `timeout` of 1 hour with a `retryCount` of 2 could result in a total refresh duration of up to 3 hours. Users can adjust the `timeout` to shorten the refresh duration for faster failure detection or extend it beyond the default 5 hours for more complex data refreshes. However, the total refresh duration, including retries, cannot exceed 24 hours."
           }
         },
-        "required": ["datasetId", "notifyOption"]
+        "required": ["datasetId"]
+      },
+      "output": {
+        "type": "string"
       }
     },
     {
@@ -950,6 +994,39 @@
       }
     },
     {
+      "id": "workspaceDatasetRefreshes.get",
+      "method": "GET",
+      "path": "/groups/{groupId}/datasets/{datasetId}/refreshes/{refreshId}",
+      "tag": "Other",
+      "summary": "Returns execution details of a refresh operation for the specified dataset from the specified workspace",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "description": "The workspace ID",
+            "x-corsair-in": "path"
+          },
+          "datasetId": {
+            "type": "string",
+            "description": "The dataset ID",
+            "x-corsair-in": "path"
+          },
+          "refreshId": {
+            "type": "string",
+            "description": "The refresh ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["groupId", "datasetId", "refreshId"]
+      },
+      "output": {
+        "$ref": "DatasetRefreshDetail"
+      }
+    },
+    {
       "id": "workspaceDatasetRefreshes.list",
       "method": "GET",
       "path": "/groups/{groupId}/datasets/{datasetId}/refreshes",
@@ -989,9 +1066,11 @@
       "method": "POST",
       "path": "/groups/{groupId}/datasets/{datasetId}/refreshes",
       "tag": "Other",
-      "summary": "Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set",
+      "summary": "Triggers a refresh for the specified dataset from the specified workspace. An [enhanced refresh](https://learn.microsoft.com/power-bi/connect-data/asynchronous-refresh) is triggered only if a request payload other than `notifyOption` is set",
       "request": "json",
-      "response": "empty",
+      "response": "json",
+      "emptyOk": true,
+      "responseHeader": "x-ms-request-id",
       "input": {
         "type": "object",
         "properties": {
@@ -1019,13 +1098,24 @@
               "Calculate",
               "DataOnly",
               "Automatic",
-              "Defragment"
+              "Defragment",
+              "full",
+              "clearValues",
+              "calculate",
+              "dataOnly",
+              "automatic",
+              "defragment"
             ]
           },
           "commitMode": {
             "type": "string",
             "description": "Determines if objects will be committed in batches or only when complete",
-            "enum": ["Transactional", "PartialBatch"]
+            "enum": [
+              "Transactional",
+              "PartialBatch",
+              "transactional",
+              "partialBatch"
+            ]
           },
           "maxParallelism": {
             "type": "integer",
@@ -1056,7 +1146,10 @@
             "description": "If a `timeout` is specified, each data refresh attempt on the semantic model will adhere to that timeout. Note that a single refresh request can include multiple attempts if `retryCount` is specified, which may cause the total refresh duration to exceed the specified timeout. For instance, setting a `timeout` of 1 hour with a `retryCount` of 2 could result in a total refresh duration of up to 3 hours. Users can adjust the `timeout` to shorten the refresh duration for faster failure detection or extend it beyond the default 5 hours for more complex data refreshes. However, the total refresh duration, including retries, cannot exceed 24 hours."
           }
         },
-        "required": ["groupId", "datasetId", "notifyOption"]
+        "required": ["groupId", "datasetId"]
+      },
+      "output": {
+        "type": "string"
       }
     },
     {
@@ -1803,6 +1896,7 @@
         "properties": {
           "workspaceV2": {
             "type": "boolean",
+            "enum": [true],
             "description": "(Preview feature) Whether to create a workspace. The only supported value is `true`.",
             "x-corsair-in": "query"
           },
@@ -2035,7 +2129,7 @@
       "properties": {
         "users": {
           "type": "array",
-          "description": "(Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
+          "description": "(Empty value) The dashboard user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dashboard by using the [Get Dashboard Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/dashboards-get-dashboard-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
           "items": {
             "$ref": "DashboardUser"
           }
@@ -2092,7 +2186,7 @@
         },
         "users": {
           "type": "array",
-          "description": "(Empty value) The dataflow user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dataflow by using the [Get Dataflow Users as Admin](/rest/api/power-bi/admin/dataflows-get-dataflow-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUser` parameter.",
+          "description": "(Empty value) The dataflow user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI dataflow by using the [Get Dataflow Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/dataflows-get-dataflow-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUser` parameter.",
           "items": {
             "$ref": "DataflowUser"
           }
@@ -2398,6 +2492,104 @@
         }
       }
     },
+    "DatasetRefreshDetail": {
+      "description": "A Power BI refresh detail entry",
+      "properties": {
+        "startTime": {
+          "type": "string",
+          "description": "The start date and time of the refresh"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The end date and time of the refresh (may be empty if a refresh is in progress)"
+        },
+        "type": {
+          "description": "The type of processing to perform",
+          "$ref": "DatasetRefreshDetailType"
+        },
+        "commitMode": {
+          "type": "string",
+          "description": "Determines if objects will be committed in batches or only when complete",
+          "enum": ["Transactional", "PartialBatch"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Dataset operation general status",
+          "enum": ["Unknown", "Completed", "Failed", "Disabled"]
+        },
+        "extendedStatus": {
+          "type": "string",
+          "description": "Dataset operation detailed status",
+          "enum": [
+            "Unknown",
+            "NotStarted",
+            "InProgress",
+            "Completed",
+            "TimedOut",
+            "Failed",
+            "Disabled",
+            "Cancelled"
+          ]
+        },
+        "currentRefreshType": {
+          "description": "The type of processing for the current iteration. This is useful when `commitMode` is set to `PartialBatch`",
+          "$ref": "DatasetRefreshDetailType"
+        },
+        "numberOfAttempts": {
+          "type": "integer",
+          "description": "The number of attempts for the refresh request"
+        },
+        "objects": {
+          "type": "array",
+          "description": "An array of objects included in the refresh request",
+          "items": {
+            "$ref": "DatasetRefreshObjects"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "description": "An array of engine error or warning messages for the refresh request",
+          "items": {
+            "$ref": "EngineMessage"
+          }
+        },
+        "refreshAttempts": {
+          "type": "array",
+          "description": "The refresh attempt list.",
+          "items": {
+            "$ref": "RefreshAttempt"
+          }
+        },
+        "initiatedBy": {
+          "type": "string",
+          "description": "The type of refresh request that initiated this refresh operation",
+          "enum": [
+            "Scheduled",
+            "OnDemand",
+            "ViaApi",
+            "ViaXmlaEndpoint",
+            "ViaEnhancedApi",
+            "OnDemandTraining"
+          ]
+        },
+        "serviceExceptionJson": {
+          "type": "string",
+          "description": "The service exception details in JSON format, if any"
+        }
+      }
+    },
+    "DatasetRefreshDetailType": {
+      "type": "string",
+      "description": "The type of processing to perform",
+      "enum": [
+        "Full",
+        "ClearValues",
+        "Calculate",
+        "DataOnly",
+        "Automatic",
+        "Defragment"
+      ]
+    },
     "DatasetRefreshObjects": {
       "description": "Power BI dataset refresh target",
       "properties": {
@@ -2416,7 +2608,7 @@
       "properties": {
         "isEffectiveIdentityRequired": {
           "type": "boolean",
-          "description": "Whether the dataset requires an effective identity, which you must send in a [GenerateToken](/rest/api/power-bi/embed-token/generate-token) API call."
+          "description": "Whether the dataset requires an effective identity, which you must send in a [GenerateToken](https://learn.microsoft.com/rest/api/power-bi/embed-token/generate-token) API call."
         },
         "isEffectiveIdentityRolesRequired": {
           "type": "boolean",
@@ -2470,7 +2662,7 @@
       "properties": {
         "users": {
           "type": "array",
-          "description": "(Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter.",
+          "description": "(Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter.",
           "items": {
             "$ref": "DatasetUser"
           }
@@ -2523,7 +2715,7 @@
       }
     },
     "DatasourceConnectionDetails": {
-      "description": "The Power BI data source connection details. See examples in [Get Datasources](/rest/api/power-bi/datasets/get-datasources#examples) or [Get Datasources In Group](/rest/api/power-bi/datasets/get-datasources-in-group#examples).",
+      "description": "The Power BI data source connection details. See examples in [Get Datasources](https://learn.microsoft.com/rest/api/power-bi/datasets/get-datasources#examples) or [Get Datasources In Group](https://learn.microsoft.com/rest/api/power-bi/datasets/get-datasources-in-group#examples).",
       "properties": {
         "server": {
           "type": "string",
@@ -2613,6 +2805,24 @@
             "InSyncWithWorkspace",
             "NotInSyncWithWorkspace"
           ]
+        }
+      }
+    },
+    "EngineMessage": {
+      "description": "The error or warning message from engine for enhanced refresh",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The error code in hex format"
+        },
+        "message": {
+          "type": "string",
+          "description": "The text of error or warning message"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of the error",
+          "enum": ["Error", "Warning"]
         }
       }
     },
@@ -2927,7 +3137,7 @@
       }
     },
     "RefreshSchedule": {
-      "description": "A Power BI refresh schedule for [imported model](/power-bi/connect-data/refresh-data#datasets-in-import-mode)",
+      "description": "A Power BI refresh schedule for [imported model](https://learn.microsoft.com/power-bi/connect-data/refresh-data#datasets-in-import-mode)",
       "properties": {
         "days": {
           "type": "array",
@@ -3084,7 +3294,7 @@
       "properties": {
         "users": {
           "type": "array",
-          "description": "(Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
+          "description": "(Empty value) The user access details for a Power BI report. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI report by using the [Get Report Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-users-as-admin) API call, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API call with the `getArtifactUsers` parameter.",
           "items": {
             "$ref": "ReportUser"
           }
@@ -3109,7 +3319,7 @@
     },
     "ServicePrincipalProfile": {
       "required": ["id"],
-      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](/power-bi/developer/embedded/embed-multi-tenancy).",
+      "description": "A Power BI service principal profile. Only relevant for [Power BI Embedded multi-tenancy solution](https://learn.microsoft.com/power-bi/developer/embedded/embed-multi-tenancy).",
       "properties": {
         "id": {
           "type": "string",
@@ -3179,7 +3389,7 @@
         },
         "users": {
           "type": "array",
-          "description": "The details of each email subscriber. When using the [Get User Subscriptions As Admin](/rest/api/power-bi/admin/users-get-user-subscriptions-as-admin) API call, the returned value is an empty array (null). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information on a Power BI report or dashboard by using the [Get Report Subscriptions As Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) or [Get Dashboard Subscriptions As Admin](/rest/api/power-bi/admin/dashboards-get-dashboard-subscriptions-as-admin) API calls.",
+          "description": "The details of each email subscriber. When using the [Get User Subscriptions As Admin](https://learn.microsoft.com/rest/api/power-bi/admin/users-get-user-subscriptions-as-admin) API call, the returned value is an empty array (null). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information on a Power BI report or dashboard by using the [Get Report Subscriptions As Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) or [Get Dashboard Subscriptions As Admin](https://learn.microsoft.com/rest/api/power-bi/admin/dashboards-get-dashboard-subscriptions-as-admin) API calls.",
           "items": {
             "$ref": "SubscriptionUser"
           }
@@ -3190,7 +3400,7 @@
       "properties": {
         "subscriptions": {
           "type": "array",
-          "description": "(Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call.",
+          "description": "(Empty Value) The subscription details for a Power BI item (such as a report or a dashboard). This property will be removed from the payload response in an upcoming release. You can retrieve subscription information for a Power BI report by using the [Get Report Subscriptions as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/reports-get-report-subscriptions-as-admin) API call.",
           "items": {
             "$ref": "Subscription"
           }

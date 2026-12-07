@@ -340,7 +340,15 @@ export function createPowerBiOperation<Id extends PowerBiOperationId>(
 					pathParameters[field.wire] = String(value);
 					break;
 				case 'header':
-					headers[field.header ?? field.wire] = String(value);
+					const headerValue = String(value);
+					if (
+						headerValue.includes('\r') ||
+						headerValue.includes('\n') ||
+						headerValue.includes('\0')
+					) {
+						throw new Error(`Invalid header value for ${field.name}`);
+					}
+					headers[field.header ?? field.wire] = headerValue;
 					break;
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
@@ -383,6 +391,28 @@ export function createPowerBiOperation<Id extends PowerBiOperationId>(
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
+		}
+		request.responseHeader = operation.responseHeader;
+		if (
+			id === 'datasetRefreshes.start' ||
+			id === 'workspaceDatasetRefreshes.start'
+		) {
+			const enhanced = Object.keys(body).some(
+				(field) => field !== 'notifyOption',
+			);
+			if (enhanced && body.notifyOption !== undefined) {
+				throw new Error(
+					'Enhanced Power BI refreshes do not accept notifyOption',
+				);
+			}
+			if (
+				String(body.commitMode).toLowerCase() === 'partialbatch' &&
+				body.applyRefreshPolicy !== false
+			) {
+				throw new Error(
+					'Power BI partialBatch refreshes require applyRefreshPolicy to be false',
+				);
+			}
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;

@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'node:http';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -65,6 +66,7 @@ export type PowerBiRequest = {
 	path: string;
 	pathParameters?: Record<string, string>;
 	nextLink?: string;
+	responseHeader?: string;
 	// `unknown` because query values are validated scalars or lists.
 	query?: Record<string, unknown>;
 	headers?: Record<string, string>;
@@ -100,6 +102,8 @@ export function baseUrlOf(ctx: PowerBiCallContext): string {
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return POWERBI_API_BASE;
 	const url = new URL(configured);
+	if (/[?#]/.test(configured))
+		throw new Error('PowerBi baseUrl cannot contain a query or fragment');
 	// The key travels in a header: plain http only to this machine (a local proxy).
 	const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) {
@@ -132,8 +136,7 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, honouring `Retry-After` (seconds), with a backoff of 1, 2 and 4 seconds when the header is missing.
  */
 export const POWERBI_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -195,6 +198,7 @@ export async function makePowerBiRequest(
 		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
+		responseHeader: options.responseHeader,
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
@@ -211,34 +215,50 @@ export async function makePowerBiRequest(
 	}
 }
 
+function sameCollectionPath(actual: string, expected: string): boolean {
+	const actualSegments = actual.split('/');
+	const expectedSegments = expected.split('/');
+	return (
+		actualSegments.length === expectedSegments.length &&
+		actualSegments.every(
+			(segment, i) =>
+				decodeURIComponent(segment) ===
+				decodeURIComponent(expectedSegments[i] ?? ''),
+		)
+	);
+}
+
 function validateNextLink(
 	base: string,
 	route: string,
 	parameters: Record<string, string>,
 	link: string,
 ): string {
-	const target = URL.parse(link);
-	const expected = new URL(
-		base +
-			route.replace(/\{([^{}]+)\}/g, (_, key: string) =>
-				encodePowerBiPathValue(parameters[key] ?? ''),
-			),
-	);
-	if (
-		!target ||
-		target.origin !== expected.origin ||
-		target.username ||
-		target.password ||
-		target.hash ||
-		target.pathname.replace(/%[0-9a-f]{2}/gi, (value) =>
-			value.toUpperCase(),
-		) !== expected.pathname ||
-		!target.search ||
-		/[{}]/.test(target.search)
-	) {
-		throw new Error('nextLink must point to this Microsoft collection');
+	try {
+		const target = new URL(link);
+		const path = route.replace(/\{([^{}]+)\}/g, (_, key: string) =>
+			encodePowerBiPathValue(parameters[key] ?? ''),
+		);
+		if (
+			!target.username &&
+			!target.password &&
+			!target.hash &&
+			target.search &&
+			!/[{}]/.test(target.search) &&
+			[base, POWERBI_API_BASE].some((originBase) => {
+				const expected = new URL(originBase + path);
+				return (
+					target.origin === expected.origin &&
+					sameCollectionPath(target.pathname, expected.pathname)
+				);
+			})
+		) {
+			return target.search;
+		}
+	} catch {
+		// Invalid URL or percent escaping.
 	}
-	return target.search;
+	throw new Error('nextLink must point to this Microsoft collection');
 }
 
 const REDACTED = '[REDACTED]';
@@ -269,9 +289,35 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const scrubbed = scrubSent(withoutEchoedValues(error.body), sent);
+	const queryError =
+		error.request.url.endsWith('/executeQueries') &&
+		scrubbed &&
+		typeof scrubbed === 'object' &&
+		'error' in scrubbed
+			? scrubbed.error
+			: undefined;
+	const queryCode =
+		queryError &&
+		typeof queryError === 'object' &&
+		'code' in queryError &&
+		typeof queryError.code === 'string' &&
+		/^[a-zA-Z0-9_.-]{1,80}$/.test(queryError.code)
+			? queryError.code
+			: undefined;
+	// DAX diagnostics can quote individual strings from a submitted expression.
+	const body = error.request.url.endsWith('/executeQueries')
+		? queryCode
+			? { error: { code: queryCode } }
+			: undefined
+		: scrubbed;
 	const route = error.request.url.split('?')[0] ?? '';
-	const message = powerbiErrorMessage(error.status, error.statusText, body);
+	const statusText = STATUS_CODES[error.status] ?? '';
+	const message = powerbiErrorMessage(
+		error.status,
+		queryCode ?? statusText,
+		body,
+	);
 	return new ApiError(
 		{
 			...error.request,
@@ -286,7 +332,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, route, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -421,6 +467,19 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	for (const value of Object.values(request.path ?? {})) {
+		if (typeof value === 'string') visit(encodeURIComponent(value), 0, true);
+	}
+	visit(request.headers, 0, true);
+	const continuationQuery = request.url.split('?', 2)[1];
+	if (continuationQuery) {
+		for (const part of continuationQuery.split('&')) {
+			const equals = part.indexOf('=');
+			if (equals !== -1) visit(part.slice(equals + 1), 0, true);
+		}
+		for (const value of new URLSearchParams(continuationQuery).values())
+			visit(value, 0, true);
+	}
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -446,7 +505,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 						),
 						REDACTED,
 					)
-				: text.split(item.text).join(REDACTED);
+				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
 		return text;
 	}
@@ -502,6 +561,12 @@ const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
 function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	if (typeof body === 'string') {
+		return body.replace(
+			/[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9.-]*[A-Z0-9])?\.[A-Z]{2,}/gi,
+			REDACTED,
+		);
+	}
 	if (typeof body !== 'object' || body === null) return body;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (Array.isArray(body)) {
