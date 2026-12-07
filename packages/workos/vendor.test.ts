@@ -142,3 +142,27 @@ it('sends the account API key as a bearer header', async () => {
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('Authorization'),
 	).toBe('Bearer bound-workos-key');
 });
+
+it('keeps newly issued authentication state out of the returned API error', async () => {
+	const pendingToken = 'workos-pending-test-fixture';
+	const body = {
+		code: 'organization_selection_required',
+		message: `Select an organization before continuing with ${pendingToken}.`,
+		pending_authentication_token: pendingToken,
+		user: { id: 'user-fixture', email: 'account@example.com' },
+	};
+	fetchMock().mockResolvedValue(Response.json(body, { status: 401 }));
+	const outcome = await createWorkOSOperation('organizations.get')(ctx, {
+		id: organization.id,
+	}).catch((error: unknown) => error);
+	expect(outcome).toBeInstanceOf(ApiError);
+	expect(outcome).toMatchObject({
+		status: 401,
+		body: {
+			code: 'organization_selection_required',
+			message: 'Select an organization before continuing with [REDACTED].',
+		},
+	});
+	expect(JSON.stringify(outcome)).not.toContain(pendingToken);
+	expect(JSON.stringify(outcome)).not.toContain('account@example.com');
+});

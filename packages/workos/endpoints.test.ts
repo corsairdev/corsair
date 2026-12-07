@@ -188,7 +188,12 @@ describe('every operation', () => {
 				}
 			}
 			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
+				const rawText =
+					operation.bodyMediaType?.startsWith('text/') ||
+					operation.bodyMediaType === 'application/x-ndjson';
+				const body = rawText
+					? calls[0]?.body
+					: JSON.parse(String(calls[0]?.body ?? 'null'));
 				expect(body).toEqual(args[operation.bodyField]);
 			}
 			if (operation.request === 'multipart') {

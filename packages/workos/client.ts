@@ -222,6 +222,12 @@ export function withoutRequestData(
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
+		...sentStrings({
+			...error.request,
+			body: privateErrorValues(error.body),
+			query: undefined,
+			path: undefined,
+		}),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(unwrapped(error.body)), sent);
 	const message = workosErrorMessage(error.status, error.statusText, body);
@@ -261,7 +267,8 @@ function textOf(value: unknown): string | undefined {
 			textOf(inner.message) ??
 			textOf(inner.Message) ??
 			textOf(inner.msg) ??
-			textOf(inner.detail)
+			textOf(inner.detail) ??
+			textOf(inner.reason)
 		);
 	}
 	if (Array.isArray(value)) {
@@ -408,6 +415,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -505,6 +513,27 @@ function unwrapped(body: unknown): unknown {
 
 /** Fields an error body may use to echo back what was sent. */
 const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+const WORKOS_PRIVATE_ERROR_FIELDS = new Set([
+	'pending_authentication_token',
+	'access_token',
+	'refresh_token',
+	'session_token',
+	'id_token',
+	'password_reset_token',
+	'user',
+	'users',
+	'email',
+	'email_address',
+]);
+
+function privateErrorValues(body: unknown, depth = 0): unknown[] {
+	if (!body || typeof body !== 'object' || depth > MAX_ERROR_DEPTH) return [];
+	return Object.entries(body).flatMap(([key, value]) =>
+		WORKOS_PRIVATE_ERROR_FIELDS.has(key.toLowerCase())
+			? [value]
+			: privateErrorValues(value, depth + 1),
+	);
+}
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
@@ -517,7 +546,11 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(body)) {
-		if (ECHO_KEYS.has(key)) continue;
+		if (
+			ECHO_KEYS.has(key) ||
+			WORKOS_PRIVATE_ERROR_FIELDS.has(key.toLowerCase())
+		)
+			continue;
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
