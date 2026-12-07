@@ -649,3 +649,17 @@ it('redacts provider email addresses that overlap with a request value', async (
 		message: 'BusinessCentral 400: Cannot use [REDACTED] for [REDACTED]',
 	});
 });
+
+it('bounds oversized provider diagnostics in both keys and values', async () => {
+	const oversized = 'x'.repeat(96_000);
+	reply(400, { message: oversized, [oversized]: 'Field diagnostic' });
+	await expect(
+		endpointFor('companies.list')(ctx(), { environment: 'Production' }),
+	).rejects.toMatchObject({
+		status: 400,
+		body: {
+			message: '[REDACTED]',
+			'[REDACTED]#1': 'Field diagnostic',
+		},
+	});
+});
