@@ -1,0 +1,183 @@
+---
+title: "Zoho Meeting plugin"
+sidebarTitle: "Overview"
+description: "Access Zoho Meeting v2 meetings, webinars, registrants, recordings, polls, and reports (43 operations)."
+---
+
+Use **Zoho Meeting** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Set `region` for OAuth consent outside the US. The account's stored API
+domain selects the data center for calls and OAuth refresh. Run `users.me`
+to find the organization ID. Every operation takes the organization name
+for Zoho's `X-ZSOURCE` header. Use the `index` and `count` controls on
+paginated routes.
+
+AV SDK operations require an enabled SDK plan and registered domain.
+The SDK can bill usage after its included minutes. The regular meetings
+and webinars operations use Zoho Meeting's standard REST API.
+
+For the `webinars.event` webhook, choose Signature authorization on a Zoho
+Webinar workflow, set the generated token as `webhookSecret` or the OAuth
+account's `webhook_signature`, and send the selected event data as JSON or
+a URL-encoded form. Corsair verifies the raw request against Zoho's
+`X-WEBINAR-SIGNATURE`. Use a webhook URL bound to the receiving tenant.
+[Zoho Webinar webhook setup](https://help.zoho.com/portal/en/kb/zoho-webinar/user-guide/automation/webhooks/articles/webinar-webhooks)
+
+**What you get:**
+
+- 43 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohomeeting better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohomeeting better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohomeeting better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohomeeting better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohomeeting } from '@corsair-dev/zohomeeting';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohomeeting(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Meeting OAuth app.
+
+```ts
+zohomeeting()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Meeting** — your tenants connect through Hub when they sign in.
+
+```ts
+zohomeeting({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohomeeting',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List upcoming meetings**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohomeeting.api.meetings.list({
+	organizationName: 'Example Organization',
+	zsoid: '10001',
+	index: 0,
+	count: 20,
+	listtype: 'upcoming',
+});
+```
+
+
+**Schedule a meeting**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohomeeting.api.meetings.create({
+	organizationName: 'Example Organization',
+	zsoid: '10001',
+	session: {
+		topic: 'Project kickoff',
+		presenter: 10006,
+		startTime: 'Jan 5, 2027 10:00 AM',
+		duration: 3600000,
+		timezone: 'Asia/Kolkata',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/zohomeeting/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zohomeeting/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohomeeting/api">
+    Every `zohomeeting.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zohomeeting/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
