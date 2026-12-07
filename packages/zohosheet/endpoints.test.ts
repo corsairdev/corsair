@@ -225,12 +225,10 @@ describe('every operation', () => {
 									Buffer.from(await part.arrayBuffer()).toString('base64'),
 								).toBe(input.base64);
 							}
+						} else if (typeof input === 'object') {
+							expect(JSON.parse(String(part))).toEqual(input);
 						} else {
-							expect(part).toBe(
-								typeof input === 'object'
-									? JSON.stringify(input)
-									: String(input),
-							);
+							expect(part).toBe(String(input));
 						}
 					}
 				}
