@@ -95,7 +95,8 @@ export const zohocampaignsEndpointMeta = {
 	},
 	'campaigns.create': {
 		riskLevel: 'write',
-		description: 'Create a campaign draft with a sender and target audience.',
+		description:
+			'Create a campaign draft with a sender and target audience. Supply at least one mailing list in list_details or one segment in segments.',
 	},
 	'campaigns.delete': {
 		riskLevel: 'destructive',
