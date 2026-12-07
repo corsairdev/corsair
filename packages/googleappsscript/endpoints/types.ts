@@ -128,7 +128,7 @@ export type GoogleAppsScriptEndpointInputs = {
 	'projects.getContent': { versionNumber?: number; scriptId: string };
 	'projects.getMetrics': {
 		scriptId: string;
-		metricsGranularity?: 'UNSPECIFIED_GRANULARITY' | 'WEEKLY' | 'DAILY';
+		metricsGranularity: 'UNSPECIFIED_GRANULARITY' | 'WEEKLY' | 'DAILY';
 		'metricsFilter.deploymentId'?: string;
 	};
 	'projects.updateContent': {

@@ -17,7 +17,7 @@ it('reports an execution failure without exposing the provider stack', async () 
 					body: { function: 'readSummary' },
 				},
 			),
-		).rejects.toThrow('Google operation scripts.run reported a failure');
+		).rejects.toThrow(/^Google operation scripts.run reported a failure$/);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	} finally {
 		fetchMock.mockRestore();

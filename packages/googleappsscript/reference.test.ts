@@ -49,7 +49,10 @@ it('preserves Google service-disabled reason without the project details', async
 	).rejects.toMatchObject({
 		name: 'ApiError',
 		status: 403,
-		message: expect.stringContaining('SERVICE_DISABLED'),
+		body: undefined,
+		request: { method: 'GET', url: '/' },
+		message:
+			'Google API request failed with HTTP 403: PERMISSION_DENIED: SERVICE_DISABLED',
 	});
 	expectRequest(
 		http,
@@ -118,4 +121,15 @@ it('refreshes an expired bearer token and requests the project scope', async () 
 	expect(googleappsscript().oauthConfig?.scopes).toContain(
 		'https://www.googleapis.com/auth/script.projects',
 	);
+});
+
+it('rejects content replacement that omits the project manifest', async () => {
+	const http = mockHttp();
+	await expect(
+		execute('projects.updateContent', ctx, {
+			scriptId: 'script-1',
+			body: { files: [{ name: 'Code', type: 'SERVER_JS', source: '' }] },
+		}),
+	).rejects.toThrow('requires an appsscript JSON manifest');
+	expect(http).not.toHaveBeenCalled();
 });
