@@ -4,7 +4,9 @@ import { squarespace } from './index';
 const key = process.env.SQUARESPACE_API_KEY;
 const live = key ? describe : describe.skip;
 if (!key) {
-	console.warn('Skipping Squarespace live tests. Set SQUARESPACE_API_KEY.');
+	it('reports why the live API cases are skipped', () => {
+		console.warn('Skipping Squarespace live tests. Set SQUARESPACE_API_KEY.');
+	});
 }
 
 live('Squarespace site API', () => {
