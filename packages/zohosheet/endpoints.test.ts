@@ -208,7 +208,12 @@ describe('every operation', () => {
 					if ((properties[name]?.['x-corsair-in'] ?? 'body') !== 'body')
 						continue;
 					const wire = String(properties[name]?.['x-corsair-name'] ?? name);
-					const inputs = Array.isArray(value) ? value : [value];
+					const inputs =
+						operation.id === 'workbooks.images.insert' && name === 'image_json'
+							? [value]
+							: Array.isArray(value)
+								? value
+								: [value];
 					const parts = form.getAll(wire);
 					expect(parts).toHaveLength(inputs.length);
 					for (const [index, input] of inputs.entries()) {
