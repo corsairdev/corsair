@@ -13,10 +13,14 @@ export const zohoexpenseEndpointsNested = {
 		addAttachment: op('advances.addAttachment'),
 		addComment: op('advances.addComment'),
 		approve: op('advances.approve'),
+		attachments: {
+			delete: op('advances.attachments.delete'),
+		},
+		comments: {
+			delete: op('advances.comments.delete'),
+		},
 		create: op('advances.create'),
 		delete: op('advances.delete'),
-		deleteAttachment: op('advances.deleteAttachment'),
-		deleteComment: op('advances.deleteComment'),
 		get: op('advances.get'),
 		getAttachment: op('advances.getAttachment'),
 		list: op('advances.list'),
@@ -54,11 +58,15 @@ export const zohoexpenseEndpointsNested = {
 		addDocuments: op('expenses.addDocuments'),
 		addMany: op('expenses.addMany'),
 		associateTags: op('expenses.associateTags'),
+		comments: {
+			delete: op('expenses.comments.delete'),
+		},
 		create: op('expenses.create'),
 		delete: op('expenses.delete'),
-		deleteComment: op('expenses.deleteComment'),
-		deleteDocument: op('expenses.deleteDocument'),
 		deleteMany: op('expenses.deleteMany'),
+		documents: {
+			delete: op('expenses.documents.delete'),
+		},
 		fieldUpdateMany: op('expenses.fieldUpdateMany'),
 		get: op('expenses.get'),
 		getDocument: op('expenses.getDocument'),
@@ -96,10 +104,12 @@ export const zohoexpenseEndpointsNested = {
 		deactivate: op('reportingTags.deactivate'),
 		deactivateOption: op('reportingTags.deactivateOption'),
 		delete: op('reportingTags.delete'),
-		getOptionsDetail: op('reportingTags.getOptionsDetail'),
 		list: op('reportingTags.list'),
-		listOptions: op('reportingTags.listOptions'),
 		markDefaultOption: op('reportingTags.markDefaultOption'),
+		options: {
+			get: op('reportingTags.options.get'),
+			list: op('reportingTags.options.list'),
+		},
 		reorder: op('reportingTags.reorder'),
 		update: op('reportingTags.update'),
 		updateCriteria: op('reportingTags.updateCriteria'),
@@ -115,13 +125,17 @@ export const zohoexpenseEndpointsNested = {
 		archive: op('reports.archive'),
 		archiveMany: op('reports.archiveMany'),
 		associateTags: op('reports.associateTags'),
+		attachments: {
+			delete: op('reports.attachments.delete'),
+		},
 		cancelReimbursement: op('reports.cancelReimbursement'),
 		changeStatus: op('reports.changeStatus'),
 		changeStatusMany: op('reports.changeStatusMany'),
+		comments: {
+			delete: op('reports.comments.delete'),
+		},
 		create: op('reports.create'),
 		delete: op('reports.delete'),
-		deleteAttachment: op('reports.deleteAttachment'),
-		deleteComment: op('reports.deleteComment'),
 		deleteMany: op('reports.deleteMany'),
 		export: op('reports.export'),
 		fieldUpdateMany: op('reports.fieldUpdateMany'),
@@ -188,12 +202,14 @@ export const zohoexpenseEndpointSchemas = {
 	'advances.addAttachment': zohoexpenseSchemaEntry('advances.addAttachment'),
 	'advances.addComment': zohoexpenseSchemaEntry('advances.addComment'),
 	'advances.approve': zohoexpenseSchemaEntry('advances.approve'),
+	'advances.attachments.delete': zohoexpenseSchemaEntry(
+		'advances.attachments.delete',
+	),
+	'advances.comments.delete': zohoexpenseSchemaEntry(
+		'advances.comments.delete',
+	),
 	'advances.create': zohoexpenseSchemaEntry('advances.create'),
 	'advances.delete': zohoexpenseSchemaEntry('advances.delete'),
-	'advances.deleteAttachment': zohoexpenseSchemaEntry(
-		'advances.deleteAttachment',
-	),
-	'advances.deleteComment': zohoexpenseSchemaEntry('advances.deleteComment'),
 	'advances.get': zohoexpenseSchemaEntry('advances.get'),
 	'advances.getAttachment': zohoexpenseSchemaEntry('advances.getAttachment'),
 	'advances.list': zohoexpenseSchemaEntry('advances.list'),
@@ -223,11 +239,15 @@ export const zohoexpenseEndpointSchemas = {
 	'expenses.addDocuments': zohoexpenseSchemaEntry('expenses.addDocuments'),
 	'expenses.addMany': zohoexpenseSchemaEntry('expenses.addMany'),
 	'expenses.associateTags': zohoexpenseSchemaEntry('expenses.associateTags'),
+	'expenses.comments.delete': zohoexpenseSchemaEntry(
+		'expenses.comments.delete',
+	),
 	'expenses.create': zohoexpenseSchemaEntry('expenses.create'),
 	'expenses.delete': zohoexpenseSchemaEntry('expenses.delete'),
-	'expenses.deleteComment': zohoexpenseSchemaEntry('expenses.deleteComment'),
-	'expenses.deleteDocument': zohoexpenseSchemaEntry('expenses.deleteDocument'),
 	'expenses.deleteMany': zohoexpenseSchemaEntry('expenses.deleteMany'),
+	'expenses.documents.delete': zohoexpenseSchemaEntry(
+		'expenses.documents.delete',
+	),
 	'expenses.fieldUpdateMany': zohoexpenseSchemaEntry(
 		'expenses.fieldUpdateMany',
 	),
@@ -267,15 +287,15 @@ export const zohoexpenseEndpointSchemas = {
 		'reportingTags.deactivateOption',
 	),
 	'reportingTags.delete': zohoexpenseSchemaEntry('reportingTags.delete'),
-	'reportingTags.getOptionsDetail': zohoexpenseSchemaEntry(
-		'reportingTags.getOptionsDetail',
-	),
 	'reportingTags.list': zohoexpenseSchemaEntry('reportingTags.list'),
-	'reportingTags.listOptions': zohoexpenseSchemaEntry(
-		'reportingTags.listOptions',
-	),
 	'reportingTags.markDefaultOption': zohoexpenseSchemaEntry(
 		'reportingTags.markDefaultOption',
+	),
+	'reportingTags.options.get': zohoexpenseSchemaEntry(
+		'reportingTags.options.get',
+	),
+	'reportingTags.options.list': zohoexpenseSchemaEntry(
+		'reportingTags.options.list',
 	),
 	'reportingTags.reorder': zohoexpenseSchemaEntry('reportingTags.reorder'),
 	'reportingTags.update': zohoexpenseSchemaEntry('reportingTags.update'),
@@ -294,6 +314,9 @@ export const zohoexpenseEndpointSchemas = {
 	'reports.archive': zohoexpenseSchemaEntry('reports.archive'),
 	'reports.archiveMany': zohoexpenseSchemaEntry('reports.archiveMany'),
 	'reports.associateTags': zohoexpenseSchemaEntry('reports.associateTags'),
+	'reports.attachments.delete': zohoexpenseSchemaEntry(
+		'reports.attachments.delete',
+	),
 	'reports.cancelReimbursement': zohoexpenseSchemaEntry(
 		'reports.cancelReimbursement',
 	),
@@ -301,12 +324,9 @@ export const zohoexpenseEndpointSchemas = {
 	'reports.changeStatusMany': zohoexpenseSchemaEntry(
 		'reports.changeStatusMany',
 	),
+	'reports.comments.delete': zohoexpenseSchemaEntry('reports.comments.delete'),
 	'reports.create': zohoexpenseSchemaEntry('reports.create'),
 	'reports.delete': zohoexpenseSchemaEntry('reports.delete'),
-	'reports.deleteAttachment': zohoexpenseSchemaEntry(
-		'reports.deleteAttachment',
-	),
-	'reports.deleteComment': zohoexpenseSchemaEntry('reports.deleteComment'),
 	'reports.deleteMany': zohoexpenseSchemaEntry('reports.deleteMany'),
 	'reports.export': zohoexpenseSchemaEntry('reports.export'),
 	'reports.fieldUpdateMany': zohoexpenseSchemaEntry('reports.fieldUpdateMany'),
@@ -392,6 +412,16 @@ export const zohoexpenseEndpointMeta = {
 		riskLevel: 'destructive',
 		description: 'Approve a submitted advance payment.',
 	},
+	'advances.attachments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Remove a file attached to an advance payment.',
+	},
+	'advances.comments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete an existing comment on an advance payment.',
+	},
 	'advances.create': {
 		riskLevel: 'write',
 		description:
@@ -401,16 +431,6 @@ export const zohoexpenseEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an existing advance payment.',
-	},
-	'advances.deleteAttachment': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Remove a file attached to an advance payment.',
-	},
-	'advances.deleteComment': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete an existing comment on an advance payment.',
 	},
 	'advances.get': {
 		riskLevel: 'read',
@@ -538,6 +558,12 @@ export const zohoexpenseEndpointMeta = {
 		description:
 			'To link tags to an expense, pass the organization ID, specify the expense, and provide an array of tag identifiers in the request body. Tags must already exist in your organization. Use the Tags API to create them before associating.',
 	},
+	'expenses.comments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'To delete a comment, pass the organization ID and specify both the expense and the comment. Users can only delete comments they authored.',
+	},
 	'expenses.create': {
 		riskLevel: 'write',
 		description:
@@ -549,23 +575,17 @@ export const zohoexpenseEndpointMeta = {
 		description:
 			'To delete a single expense, pass the organization ID and specify the expense in the request URL. You cannot delete expenses in the Submitted, Approved, and Reimbursed statuses.',
 	},
-	'expenses.deleteComment': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'To delete a comment, pass the organization ID and specify both the expense and the comment. Users can only delete comments they authored.',
-	},
-	'expenses.deleteDocument': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'To remove a document from an expense, pass the organization ID and specify both the expense and the document.',
-	},
 	'expenses.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'To delete multiple expenses at once, pass the organization ID and provide an array of expense identifiers in the request body. You cannot delete expenses in the Submitted, Approved, and Reimbursed statuses.',
+	},
+	'expenses.documents.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'To remove a document from an expense, pass the organization ID and specify both the expense and the document.',
 	},
 	'expenses.fieldUpdateMany': {
 		riskLevel: 'write',
@@ -701,24 +721,24 @@ export const zohoexpenseEndpointMeta = {
 		description:
 			'Delete a reporting tag. If there are any usages of the reporting tag in transactions,  custom views or workflows, you will not be able to delete the tag.',
 	},
-	'reportingTags.getOptionsDetail': {
-		riskLevel: 'read',
-		description:
-			'Get the options and its criteria details of a reporting tag. For each page, you can retrieve only 200 options.',
-	},
 	'reportingTags.list': {
 		riskLevel: 'read',
 		description:
 			'Get a list of all reporting tags in the preferred order that you can set.',
 	},
-	'reportingTags.listOptions': {
-		riskLevel: 'read',
-		description: 'Get all options for a reporting tag.',
-	},
 	'reportingTags.markDefaultOption': {
 		riskLevel: 'write',
 		description:
 			'Mark an option as the default option or clear default option for a reporting tag.',
+	},
+	'reportingTags.options.get': {
+		riskLevel: 'read',
+		description:
+			'Get the options and its criteria details of a reporting tag. For each page, you can retrieve only 200 options.',
+	},
+	'reportingTags.options.list': {
+		riskLevel: 'read',
+		description: 'Get all options for a reporting tag.',
 	},
 	'reportingTags.reorder': {
 		riskLevel: 'write',
@@ -781,6 +801,12 @@ export const zohoexpenseEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Associate or update tags on a report.',
 	},
+	'reports.attachments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete a specific attachment from a report. Set `unassociate=true` to detach the file from the report without deleting it.',
+	},
 	'reports.cancelReimbursement': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -795,6 +821,11 @@ export const zohoexpenseEndpointMeta = {
 		description:
 			'Apply a generic status change action to multiple reports in a single call.',
 	},
+	'reports.comments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete a comment from a report.',
+	},
 	'reports.create': {
 		riskLevel: 'write',
 		description:
@@ -805,17 +836,6 @@ export const zohoexpenseEndpointMeta = {
 		irreversible: true,
 		description:
 			'Permanently delete a report by providing the organization ID and report ID. The report must typically be in "draft" or "rejected" status to be eligible for deletion - reports that have been submitted, approved, or reimbursed cannot be deleted. This action is irreversible and removes the report from the system. The expenses associated with the report will be listed as unreported expenses in the Expenses module, available to be added to a new report.',
-	},
-	'reports.deleteAttachment': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete a specific attachment from a report. Set `unassociate=true` to detach the file from the report without deleting it.',
-	},
-	'reports.deleteComment': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete a comment from a report.',
 	},
 	'reports.deleteMany': {
 		riskLevel: 'destructive',

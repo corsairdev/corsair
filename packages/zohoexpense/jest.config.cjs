@@ -54,5 +54,5 @@ module.exports = {
 	transformIgnorePatterns: ['node_modules/(?!.*uuid.*)'],
 	extensionsToTreatAsEsm: ['.ts'],
 	testTimeout: 30000,
-	verbose: true,
+	verbose: false,
 };

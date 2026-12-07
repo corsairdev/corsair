@@ -589,6 +589,7 @@ export type ZohoExpenseInputField = {
 	header?: string;
 	/** A query list sent as one joined value (`include=chunks,memories`). */
 	join?: string;
+	jsonQuery?: boolean;
 	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
 	slashes?: boolean;
 };
@@ -624,6 +625,7 @@ export function zohoexpenseInputFields(
 			...(typeof record['x-corsair-join'] === 'string'
 				? { join: record['x-corsair-join'] }
 				: {}),
+			...(record['x-corsair-json-query'] === true ? { jsonQuery: true } : {}),
 			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
 		};
 	});

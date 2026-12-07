@@ -30,6 +30,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { ZohoExpenseSchema } from './schema';
 import {
+	matchExpenseTenant,
 	matchesExpenseWorkflow,
 	workflowEvent,
 	workflowPayloadSchema,
@@ -67,7 +68,7 @@ export type ZohoExpensePluginOptions = {
 /** A Zoho OAuth connection per account; the access token goes in `Authorization: Zoho-oauthtoken <token>`. */
 export const zohoexpenseAuthConfig = {
 	oauth_2: { account: ['api_domain', 'webhook_signature'] as const },
-	managed: { account: ['api_domain'] as const },
+	managed: { account: ['api_domain', 'webhook_signature'] as const },
 } as const satisfies PluginAuthConfig;
 
 /**
@@ -158,6 +159,7 @@ export function zohoexpense<const T extends ZohoExpensePluginOptions>(
 		endpointMeta: zohoexpenseEndpointMeta,
 		endpointSchemas: zohoexpenseEndpointSchemas,
 		pluginWebhookMatcher: matchesExpenseWorkflow,
+		pluginTenantWebhookMatcher: matchExpenseTenant,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -174,9 +176,7 @@ export function zohoexpense<const T extends ZohoExpensePluginOptions>(
 		keyBuilder: async (ctx: ZohoExpenseKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				if (options.webhookSecret) return options.webhookSecret;
-				return ctx.authType === 'oauth_2'
-					? ((await ctx.keys.get_webhook_signature()) ?? '')
-					: '';
+				return (await ctx.keys.get_webhook_signature()) ?? '';
 			}
 			if (options.key) return options.key;
 			if (ctx.authType === 'managed') {

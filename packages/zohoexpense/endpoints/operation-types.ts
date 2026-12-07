@@ -18,10 +18,10 @@ export const ZOHOEXPENSE_OPERATION_IDS = [
 	'advances.addAttachment',
 	'advances.addComment',
 	'advances.approve',
+	'advances.attachments.delete',
+	'advances.comments.delete',
 	'advances.create',
 	'advances.delete',
-	'advances.deleteAttachment',
-	'advances.deleteComment',
 	'advances.get',
 	'advances.getAttachment',
 	'advances.list',
@@ -51,11 +51,11 @@ export const ZOHOEXPENSE_OPERATION_IDS = [
 	'expenses.addDocuments',
 	'expenses.addMany',
 	'expenses.associateTags',
+	'expenses.comments.delete',
 	'expenses.create',
 	'expenses.delete',
-	'expenses.deleteComment',
-	'expenses.deleteDocument',
 	'expenses.deleteMany',
+	'expenses.documents.delete',
 	'expenses.fieldUpdateMany',
 	'expenses.get',
 	'expenses.getDocument',
@@ -85,10 +85,10 @@ export const ZOHOEXPENSE_OPERATION_IDS = [
 	'reportingTags.deactivate',
 	'reportingTags.deactivateOption',
 	'reportingTags.delete',
-	'reportingTags.getOptionsDetail',
 	'reportingTags.list',
-	'reportingTags.listOptions',
 	'reportingTags.markDefaultOption',
+	'reportingTags.options.get',
+	'reportingTags.options.list',
 	'reportingTags.reorder',
 	'reportingTags.update',
 	'reportingTags.updateCriteria',
@@ -102,13 +102,13 @@ export const ZOHOEXPENSE_OPERATION_IDS = [
 	'reports.archive',
 	'reports.archiveMany',
 	'reports.associateTags',
+	'reports.attachments.delete',
 	'reports.cancelReimbursement',
 	'reports.changeStatus',
 	'reports.changeStatusMany',
+	'reports.comments.delete',
 	'reports.create',
 	'reports.delete',
-	'reports.deleteAttachment',
-	'reports.deleteComment',
 	'reports.deleteMany',
 	'reports.export',
 	'reports.fieldUpdateMany',
@@ -5581,6 +5581,24 @@ export type ZohoExpenseOperationInputs = {
 		/** ID of the organization */
 		organizationId: string;
 	};
+	'advances.attachments.delete': {
+		/** Unique identifier of the advance payment. */
+		advance_payment_id: string;
+		/** Unique identifier of the document. */
+		document_id: string;
+		/** ID of the organization */
+		organizationId: string;
+		/** Whether to only un-associate the document and keep it in the org. Allowed values <code>true</code> and <code>false</code>. */
+		un_associate?: boolean;
+	};
+	'advances.comments.delete': {
+		/** Unique identifier of the advance payment. */
+		advance_payment_id: string;
+		/** Unique identifier of the comment. */
+		comment_id: string;
+		/** ID of the organization */
+		organizationId: string;
+	};
 	'advances.create': {
 		/** ID of the organization */
 		organizationId: string;
@@ -5621,24 +5639,6 @@ export type ZohoExpenseOperationInputs = {
 	'advances.delete': {
 		/** Unique identifier of the advance payment. */
 		advance_payment_id: string;
-		/** ID of the organization */
-		organizationId: string;
-	};
-	'advances.deleteAttachment': {
-		/** Unique identifier of the advance payment. */
-		advance_payment_id: string;
-		/** Unique identifier of the document. */
-		document_id: string;
-		/** ID of the organization */
-		organizationId: string;
-		/** Whether to only un-associate the document and keep it in the org. Allowed values <code>true</code> and <code>false</code>. */
-		un_associate?: boolean;
-	};
-	'advances.deleteComment': {
-		/** Unique identifier of the advance payment. */
-		advance_payment_id: string;
-		/** Unique identifier of the comment. */
-		comment_id: string;
 		/** ID of the organization */
 		organizationId: string;
 	};
@@ -5987,6 +5987,14 @@ export type ZohoExpenseOperationInputs = {
 		organizationId: string;
 		tags: ZohoExpenseExpensesTagsInput;
 	};
+	'expenses.comments.delete': {
+		/** Unique identifier of the expense. */
+		expense_id: string;
+		/** Unique identifier of the comment. */
+		comment_id: string;
+		/** ID of the organization */
+		organizationId: string;
+	};
 	'expenses.create': {
 		/** ID of the organization */
 		organizationId: string;
@@ -6028,22 +6036,6 @@ export type ZohoExpenseOperationInputs = {
 		/** Set to <code>true</code> to delete only the receipt attached to the expense. Allowed values <code>true</code> and <code>false</code>. */
 		receipt?: boolean;
 	};
-	'expenses.deleteComment': {
-		/** Unique identifier of the expense. */
-		expense_id: string;
-		/** Unique identifier of the comment. */
-		comment_id: string;
-		/** ID of the organization */
-		organizationId: string;
-	};
-	'expenses.deleteDocument': {
-		/** Unique identifier of the expense. */
-		expense_id: string;
-		/** Unique identifier of the document. */
-		document_id: string;
-		/** ID of the organization */
-		organizationId: string;
-	};
 	'expenses.deleteMany': {
 		/** ID of the organization */
 		organizationId: string;
@@ -6051,6 +6043,14 @@ export type ZohoExpenseOperationInputs = {
 		expense_ids: string;
 		/** Set to <code>true</code> to delete only the receipts attached to the expenses. Allowed values <code>true</code> and <code>false</code>. */
 		receipt?: boolean;
+	};
+	'expenses.documents.delete': {
+		/** Unique identifier of the expense. */
+		expense_id: string;
+		/** Unique identifier of the document. */
+		document_id: string;
+		/** ID of the organization */
+		organizationId: string;
 	};
 	'expenses.fieldUpdateMany': {
 		/** ID of the organization */
@@ -6368,23 +6368,9 @@ export type ZohoExpenseOperationInputs = {
 		/** ID of the reporting tag */
 		tag_id: string;
 	};
-	'reportingTags.getOptionsDetail': {
-		/** ID of the organization */
-		organization_id: string;
-		/** ID of the reporting tag */
-		tag_id: string;
-	};
 	'reportingTags.list': {
 		/** ID of the organization */
 		organization_id: string;
-	};
-	'reportingTags.listOptions': {
-		/** ID of the organization */
-		organization_id: string;
-		/** ID of the reporting tag */
-		tag_id: string;
-		/** 'untagged' will be included in the response if this parameter is set to true. */
-		show_untagged?: boolean;
 	};
 	'reportingTags.markDefaultOption': {
 		/** ID of the organization */
@@ -6393,6 +6379,20 @@ export type ZohoExpenseOperationInputs = {
 		tag_id: string;
 		/** ID of the option to be marked as default. If this parameter is not sent or sent empty, the current default option of the tag will be removed. */
 		default_option_id: ZohoExpenseReportingTagsOptionIdInput;
+	};
+	'reportingTags.options.get': {
+		/** ID of the organization */
+		organization_id: string;
+		/** ID of the reporting tag */
+		tag_id: string;
+	};
+	'reportingTags.options.list': {
+		/** ID of the organization */
+		organization_id: string;
+		/** ID of the reporting tag */
+		tag_id: string;
+		/** 'untagged' will be included in the response if this parameter is set to true. */
+		show_untagged?: boolean;
 	};
 	'reportingTags.reorder': {
 		/** ID of the organization */
@@ -6518,6 +6518,16 @@ export type ZohoExpenseOperationInputs = {
 			tag_option_id?: string;
 		}>;
 	};
+	'reports.attachments.delete': {
+		/** Unique identifier of the report. */
+		expense_report_id: string;
+		/** Unique identifier of the attachment document. */
+		document_id: string;
+		/** ID of the organization */
+		organizationId: string;
+		/** When true, the document is detached from the report but not deleted. */
+		unassociate?: boolean;
+	};
 	'reports.cancelReimbursement': {
 		/** Unique identifier of the report. */
 		expense_report_id: string;
@@ -6539,6 +6549,14 @@ export type ZohoExpenseOperationInputs = {
 		organizationId: string;
 		/** Comma-separated list of report IDs to update (max 30). */
 		report_ids: string;
+	};
+	'reports.comments.delete': {
+		/** Unique identifier of the report. */
+		expense_report_id: string;
+		/** Unique identifier of the comment. */
+		comment_id: string;
+		/** ID of the organization */
+		organizationId: string;
 	};
 	'reports.create': {
 		/** ID of the organization */
@@ -6568,24 +6586,6 @@ export type ZohoExpenseOperationInputs = {
 	'reports.delete': {
 		/** Unique identifier of the report. */
 		expense_report_id: string;
-		/** ID of the organization */
-		organizationId: string;
-	};
-	'reports.deleteAttachment': {
-		/** Unique identifier of the report. */
-		expense_report_id: string;
-		/** Unique identifier of the attachment document. */
-		document_id: string;
-		/** ID of the organization */
-		organizationId: string;
-		/** When true, the document is detached from the report but not deleted. */
-		unassociate?: boolean;
-	};
-	'reports.deleteComment': {
-		/** Unique identifier of the report. */
-		expense_report_id: string;
-		/** Unique identifier of the comment. */
-		comment_id: string;
 		/** ID of the organization */
 		organizationId: string;
 	};
@@ -7349,10 +7349,10 @@ export type ZohoExpenseOperationOutputs = {
 	'advances.addAttachment': ZohoExpenseEmployeeAdvancesAddAdvancePaymentAttachmentResponse;
 	'advances.addComment': ZohoExpenseEmployeeAdvancesAddAdvancePaymentCommentResponse;
 	'advances.approve': ZohoExpenseEmployeeAdvancesApproveAdvancePaymentResponse;
+	'advances.attachments.delete': ZohoExpenseEmployeeAdvancesDeleteAdvancePaymentAttachmentResponse;
+	'advances.comments.delete': ZohoExpenseEmployeeAdvancesDeleteAdvancePaymentCommentResponse;
 	'advances.create': ZohoExpenseEmployeeAdvancesCreateAnAdvancePaymentResponse;
 	'advances.delete': ZohoExpenseEmployeeAdvancesDeleteAdvancePaymentResponse;
-	'advances.deleteAttachment': ZohoExpenseEmployeeAdvancesDeleteAdvancePaymentAttachmentResponse;
-	'advances.deleteComment': ZohoExpenseEmployeeAdvancesDeleteAdvancePaymentCommentResponse;
 	'advances.get': ZohoExpenseEmployeeAdvancesGetAdvancePaymentResponse;
 	'advances.getAttachment': FileOutput;
 	'advances.list': ZohoExpenseEmployeeAdvancesListAdvancePaymentsResponse;
@@ -7382,11 +7382,11 @@ export type ZohoExpenseOperationOutputs = {
 	'expenses.addDocuments': ZohoExpenseExpensesExpenseDocumentsResponse;
 	'expenses.addMany': ZohoExpenseExpensesBulkAddExpensesResponse;
 	'expenses.associateTags': ZohoExpenseExpensesAssociateExpenseTagsResponse;
+	'expenses.comments.delete': ZohoExpenseExpensesDeleteExpenseCommentResponse;
 	'expenses.create': ZohoExpenseExpensesCreateAnExpenseResponse;
 	'expenses.delete': ZohoExpenseExpensesDeleteAnExpenseResponse;
-	'expenses.deleteComment': ZohoExpenseExpensesDeleteExpenseCommentResponse;
-	'expenses.deleteDocument': ZohoExpenseExpensesDeleteExpenseDocumentResponse;
 	'expenses.deleteMany': ZohoExpenseExpensesDeleteMultipleExpensesResponse;
+	'expenses.documents.delete': ZohoExpenseExpensesDeleteExpenseDocumentResponse;
 	'expenses.fieldUpdateMany': ZohoExpenseExpensesBulkFieldUpdateExpensesResponse;
 	'expenses.get': ZohoExpenseExpensesGetAnExpenseResponse;
 	'expenses.getDocument': FileOutput;
@@ -7426,12 +7426,12 @@ export type ZohoExpenseOperationOutputs = {
 	'reportingTags.delete': {
 		message?: string | null;
 	};
-	'reportingTags.getOptionsDetail': ZohoExpenseReportingTagsOptionsDetailPageResponse;
 	'reportingTags.list': {
 		reporting_tags?: ZohoExpenseReportingTagsListReportingTagsResponse | null;
 	};
-	'reportingTags.listOptions': ZohoExpenseReportingTagsAllOptionsResponse;
 	'reportingTags.markDefaultOption': ZohoExpenseReportingTagsMarkDefaultOptionResponse;
+	'reportingTags.options.get': ZohoExpenseReportingTagsOptionsDetailPageResponse;
+	'reportingTags.options.list': ZohoExpenseReportingTagsAllOptionsResponse;
 	'reportingTags.reorder': {
 		code?: number | null;
 		message?: string | null;
@@ -7449,13 +7449,13 @@ export type ZohoExpenseOperationOutputs = {
 	'reports.archive': ZohoExpenseExpenseReportsArchiveAnExpenseReportResponse;
 	'reports.archiveMany': ZohoExpenseExpenseReportsBulkArchiveExpenseReportsResponse;
 	'reports.associateTags': ZohoExpenseExpenseReportsAssociateTagsToExpenseReportResponse;
+	'reports.attachments.delete': ZohoExpenseExpenseReportsDeleteExpenseReportAttachmentResponse;
 	'reports.cancelReimbursement': ZohoExpenseExpenseReportsCancelReimbursementOfExpenseReportResponse;
 	'reports.changeStatus': ZohoExpenseExpenseReportsChangeStatusOfExpenseReportResponse;
 	'reports.changeStatusMany': ZohoExpenseExpenseReportsBulkChangeStatusOfExpenseReportsResponse;
+	'reports.comments.delete': ZohoExpenseExpenseReportsDeleteCommentOfExpenseReportResponse;
 	'reports.create': ZohoExpenseExpenseReportsCreateAnExpenseReportResponse;
 	'reports.delete': ZohoExpenseExpenseReportsDeleteAnExpenseReportResponse;
-	'reports.deleteAttachment': ZohoExpenseExpenseReportsDeleteExpenseReportAttachmentResponse;
-	'reports.deleteComment': ZohoExpenseExpenseReportsDeleteCommentOfExpenseReportResponse;
 	'reports.deleteMany': ZohoExpenseExpenseReportsBulkDeleteExpenseReportsResponse;
 	'reports.export': ZohoExpenseExpenseReportsExportExpenseReportResponse;
 	'reports.fieldUpdateMany': ZohoExpenseExpenseReportsBulkFieldUpdateExpenseReportsResponse;

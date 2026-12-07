@@ -3,6 +3,7 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { getHeader, logEventFromContext } from 'corsair/core';
 import { z } from 'zod';
@@ -10,27 +11,23 @@ import type { ZohoExpenseContext } from '../index';
 
 const signatureHeader = 'x-zoho-webhook-signature';
 
-const moduleSchema = z.looseObject({
-	expense_id: z.string().nullish(),
-	expense_report_id: z.string().nullish(),
-	advance_payment_id: z.string().nullish(),
-	trip_id: z.string().nullish(),
-	status: z.string().nullish(),
-});
-
-// Default payloads contain the selected module. A custom workflow can add its own fields.
-export const workflowPayloadSchema = z.looseObject({
-	expense: moduleSchema.nullish(),
-	expense_report: moduleSchema.nullish(),
-	advance_payment: moduleSchema.nullish(),
-	trip: moduleSchema.nullish(),
-});
+// Workflow authors choose which fields their notifications contain.
+export const workflowPayloadSchema = z.record(z.string(), z.json());
 type WorkflowPayload = z.infer<typeof workflowPayloadSchema>;
 
 export function matchesExpenseWorkflow(request: RawWebhookRequest): boolean {
 	return (
 		getHeader(request.headers, 'x-corsair-webhook-provider') === 'zohoexpense'
 	);
+}
+
+export function matchExpenseTenant(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	const id = request.query?.organization_id;
+	return typeof id === 'string' && /^\d+$/.test(id)
+		? { linkType: 'organization_id', externalId: id }
+		: null;
 }
 
 function signingInput(

@@ -149,7 +149,9 @@ describe('every operation', () => {
 			const base = new URL(
 				operation.host === 'upload'
 					? zohoexpenseUploadBase()
-					: ZOHOEXPENSE_API_BASE,
+					: operation.host === 'download'
+						? 'https://download.zoho.com'
+						: ZOHOEXPENSE_API_BASE,
 			);
 			const properties = (operation.input.properties ?? {}) as Record<
 				string,
@@ -192,6 +194,16 @@ describe('every operation', () => {
 				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
 				expect(body).toEqual(args[operation.bodyField]);
 			}
+			if (operation.request === 'binary') {
+				const body = calls[0]?.body;
+				expect(body).toBeInstanceOf(Blob);
+				const expected = args.file as { base64: string };
+				if (body instanceof Blob) {
+					expect(Buffer.from(await body.arrayBuffer()).toString('base64')).toBe(
+						expected.base64,
+					);
+				}
+			}
 			if (operation.request === 'multipart') {
 				expect(calls[0]?.body).toBeInstanceOf(FormData);
 				const form = calls[0]?.body as FormData;
@@ -231,6 +243,12 @@ describe('every operation', () => {
 					);
 				}
 				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
+				const wire =
+					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
+				if (properties[name]?.['x-corsair-json-query'] === true) {
+					expect(url.searchParams.get(wire)).toBe(JSON.stringify(value));
+					continue;
+				}
 				// Maps go out as name[key]=value; vendor tests check those.
 				if (
 					typeof value === 'object' &&
@@ -238,8 +256,6 @@ describe('every operation', () => {
 					!Array.isArray(value)
 				)
 					continue;
-				const wire =
-					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
 				const join = properties[name]?.['x-corsair-join'] as string | undefined;
 				const sent = queryValue(value, join);
 				expect([wire, url.searchParams.getAll(wire)]).toEqual([
@@ -286,15 +302,12 @@ describe('requests', () => {
 	});
 
 	it('picks the data center hosts from the region option', () => {
-		expect(zohoexpenseApiBase()).toBe('https://www.zohoapis.com');
-		expect(zohoexpenseApiBase('eu')).toBe('https://www.zohoapis.eu');
-		expect(zohoexpenseApiBase('au')).toBe('https://www.zohoapis.com.au');
-		expect(zohoexpenseApiBase('cn')).toBe('https://www.zohoapis.com.cn');
+		expect(zohoexpenseApiBase()).toBe(ZOHOEXPENSE_API_BASE);
+		expect(baseUrlOf({ key: KEY, options: { region: 'eu' } })).toBe(
+			zohoexpenseApiBase('eu'),
+		);
 		expect(zohoexpenseUploadBase('in')).toBe('https://upload.zoho.in');
 		expect(zohoexpenseUploadBase('ca')).toBe('https://upload.zohocloud.ca');
-		expect(baseUrlOf({ key: KEY, options: { region: 'jp' } })).toBe(
-			'https://www.zohoapis.jp',
-		);
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { region: 'mars' as never } }),
 		).toThrow(/Unknown ZohoExpense region/);

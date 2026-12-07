@@ -20,7 +20,7 @@ const headers = {
 	'content-type': 'application/json',
 	'x-corsair-webhook-provider': 'zohoexpense',
 	'x-zoho-webhook-signature': sign(
-		'departmentFinance Teameventreport' + rawBody,
+		'departmentFinance Teameventreportorganization_id10234695' + rawBody,
 	),
 };
 
@@ -33,7 +33,11 @@ it('verifies a JSON workflow using sorted query pairs and the original body', as
 			payload,
 			rawBody,
 			headers,
-			query: { event: 'report', department: 'Finance Team' },
+			query: {
+				event: 'report',
+				department: 'Finance Team',
+				organization_id: '10234695',
+			},
 		}),
 	).resolves.toEqual({ success: true, data: payload });
 });
@@ -64,7 +68,11 @@ it('rejects incorrect signatures and tampered query values', async () => {
 			payload,
 			rawBody,
 			headers,
-			query: { event: 'expense', department: 'Finance Team' },
+			query: {
+				event: 'report',
+				department: 'Finance Team',
+				organization_id: '10234696',
+			},
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
@@ -77,4 +85,22 @@ it('rejects a signed value that is not a JSON object', async () => {
 			headers: { ...headers, 'x-zoho-webhook-signature': sign('[]') },
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 400 });
+});
+
+it('routes using the Zoho organization ID, separately from signature verification', () => {
+	const matcher = zohoexpense().pluginTenantWebhookMatcher;
+	expect(
+		matcher?.({
+			headers,
+			body: payload,
+			query: { organization_id: '10234695' },
+		}),
+	).toEqual({ linkType: 'organization_id', externalId: '10234695' });
+	expect(
+		matcher?.({
+			headers,
+			body: payload,
+			query: { organization_id: ['10234695', '10234696'] },
+		}),
+	).toBeNull();
 });

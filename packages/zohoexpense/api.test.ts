@@ -4,8 +4,8 @@ import { zohoexpense } from './index';
 
 const key = process.env.ZOHO_EXPENSE_ACCESS_TOKEN;
 if (!key)
-	console.warn(
-		'Skipping Zoho Expense live tests. Set ZOHO_EXPENSE_ACCESS_TOKEN.',
+	process.stderr.write(
+		'api.test.ts: Skipping Zoho Expense live tests. Set ZOHO_EXPENSE_ACCESS_TOKEN.\n',
 	);
 
 (key ? describe : describe.skip)('Zoho Expense live API', () => {
