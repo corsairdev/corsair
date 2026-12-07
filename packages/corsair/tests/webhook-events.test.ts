@@ -45,6 +45,8 @@ describe('isNewerTime', () => {
 		['1796660000.000200', '1796660000.000100', true],
 		['1796660000.000100', '1796660000.000200', false],
 		['1796660001.000000', new Date(1796660000000), true],
+		[new Date(1000), new Date(0), true],
+		[new Date(0), new Date(1000), false],
 	])('%p newer than %p -> %p', (a, b, expected) => {
 		expect(isNewerTime(a, b)).toBe(expected);
 	});
@@ -55,6 +57,9 @@ describe('isNewerTime', () => {
 		['not a time', '2026-12-07T09:00:00Z'],
 		['2026-12-07T09:00:00Z', {}],
 		[Number.NaN, 1],
+		['9'.repeat(309), '2026-12-07T09:00:00Z'],
+		[Number.POSITIVE_INFINITY, 1],
+		[new Date(Number.NaN), new Date(0)],
 	])('is false when either side is unusable: %p, %p', (a, b) => {
 		expect(isNewerTime(a, b)).toBe(false);
 	});

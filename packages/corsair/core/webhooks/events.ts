@@ -2,7 +2,7 @@ export type EntityChange = {
 	/** Entity type as the plugin db names it ('messages', 'issues'). */
 	type: string;
 	id: string;
-	/** Full record; required unless `deleted`. */
+	/** Full record; required unless `deleted`. Each plugin's entity schema validates it on upsert, so core keeps it untyped. */
 	data?: unknown;
 	deleted?: true;
 	/** Field in `data` holding the provider's time or version; the write is skipped when the stored copy's value is newer. */
@@ -24,6 +24,7 @@ export type ApplyEventsResult = {
 	ids: string[];
 };
 
+// The narrow slice of a plugin's entity client that applyEvents uses; record data is plugin-specific (see EntityChange.data).
 type EntityStore = {
 	findByEntityId(id: string): Promise<{ data: unknown } | null>;
 	upsertByEntityId(id: string, data: unknown): Promise<{ id: string }>;
@@ -41,19 +42,21 @@ export class ApplyEventsError extends Error {
 	}
 }
 
+const finite = (n: number) => (Number.isFinite(n) ? n : undefined);
+
+// `value` is whatever the plugin stored in its `newerBy` field (Date, ISO string, epoch, Slack ts), so it is untyped.
 function toMillis(value: unknown): number | undefined {
-	if (value instanceof Date) return value.getTime() || undefined;
+	if (value instanceof Date) return finite(value.getTime());
 	const numeric =
 		typeof value === 'number' ||
 		(typeof value === 'string' && /^\d+(\.\d+)?$/.test(value));
 	if (numeric) {
 		const n = Number(value);
 		// below 1e11 a bare number is epoch seconds (Slack ts), not milliseconds
-		return Number.isNaN(n) ? undefined : n < 1e11 ? n * 1000 : n;
+		return finite(n < 1e11 ? n * 1000 : n);
 	}
 	if (typeof value !== 'string') return undefined;
-	const ms = Date.parse(value);
-	return Number.isNaN(ms) ? undefined : ms;
+	return finite(Date.parse(value));
 }
 
 /** True only when both sides parse as times and `a` is strictly later than `b`. */
