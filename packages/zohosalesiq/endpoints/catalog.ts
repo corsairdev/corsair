@@ -1324,7 +1324,7 @@ export const zohosalesiqEndpointMeta = {
 	},
 	'conversations.export': {
 		riskLevel: 'write',
-		description: 'export the conversation data.',
+		description: 'Export the conversation data.',
 	},
 	'conversations.exportList': {
 		riskLevel: 'read',
@@ -1332,7 +1332,7 @@ export const zohosalesiqEndpointMeta = {
 	},
 	'conversations.getTranslatedMessages': {
 		riskLevel: 'read',
-		description: 'to get translated message.',
+		description: 'To get translated message.',
 	},
 	'conversations.initiateProactive': {
 		riskLevel: 'write',

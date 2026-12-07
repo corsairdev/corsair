@@ -406,6 +406,19 @@ export async function makeZohoSalesIQRequest(
 	}
 }
 
+const providerErrorStatuses: Readonly<Record<string, number>> = {
+	'1001': 500,
+	'1002': 401,
+	'1005': 404,
+	'1006': 404,
+	'1008': 401,
+	'1009': 403,
+	'1014': 409,
+	'1016': 403,
+	'1019': 404,
+	'1023': 429,
+};
+
 function checkProviderResult(
 	result: unknown,
 	requestOptions: ApiRequestOptions,
@@ -431,19 +444,7 @@ function checkProviderResult(
 		(typeof code !== 'string' || !/^[A-Z0-9_]{1,50}$/.test(code))
 	)
 		return;
-	const statuses: Readonly<Record<string, number>> = {
-		'1001': 500,
-		'1002': 401,
-		'1005': 404,
-		'1006': 404,
-		'1008': 401,
-		'1009': 403,
-		'1014': 409,
-		'1016': 403,
-		'1019': 404,
-		'1023': 429,
-	};
-	const status = statuses[String(code)] ?? 400;
+	const status = providerErrorStatuses[String(code)] ?? 400;
 	throw new ApiError(
 		requestOptions,
 		{
@@ -474,7 +475,23 @@ function jsonErrorCandidate(value: unknown): unknown {
 	)
 		return undefined;
 	try {
-		return JSON.parse(new TextDecoder().decode(bytes));
+		const document: unknown = JSON.parse(new TextDecoder().decode(bytes));
+		if (!document || typeof document !== 'object') return undefined;
+		const payload = document as Record<string, unknown>;
+		const errorKey: string | undefined = 'error';
+		const envelope = errorKey ? payload[errorKey] : payload;
+		if (!envelope || typeof envelope !== 'object') return undefined;
+		const fields = envelope as Record<string, unknown>;
+		const code = fields['code'];
+		const recognized =
+			typeof code === 'string' || typeof code === 'number'
+				? Object.hasOwn(providerErrorStatuses, String(code))
+				: false;
+		return recognized ||
+			(Boolean(errorKey) && typeof fields.message === 'string') ||
+			fields.status === 'error'
+			? document
+			: undefined;
 	} catch {
 		return undefined;
 	}

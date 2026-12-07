@@ -73,9 +73,9 @@ pnpm add @corsair-dev/zohosalesiq
 | `conversations.convertCallToChat` | `zohosalesiq.api.conversations.convertCallToChat` | `write` | Convert call to chat. |
 | `conversations.deleteMany` | `zohosalesiq.api.conversations.deleteMany` | `destructive` | Bulk Delete Conversations. |
 | `conversations.emailTranscript` | `zohosalesiq.api.conversations.emailTranscript` | `destructive` | Email conversation transcript. |
-| `conversations.export` | `zohosalesiq.api.conversations.export` | `write` | export the conversation data. |
+| `conversations.export` | `zohosalesiq.api.conversations.export` | `write` | Export the conversation data. |
 | `conversations.exportList` | `zohosalesiq.api.conversations.exportList` | `read` | Export conversations list. |
-| `conversations.getTranslatedMessages` | `zohosalesiq.api.conversations.getTranslatedMessages` | `read` | to get translated message. |
+| `conversations.getTranslatedMessages` | `zohosalesiq.api.conversations.getTranslatedMessages` | `read` | To get translated message. |
 | `conversations.initiateProactive` | `zohosalesiq.api.conversations.initiateProactive` | `write` | Initiate a proactive conversation. |
 | `conversations.inviteOperatorTo` | `zohosalesiq.api.conversations.inviteOperatorTo` | `destructive` | Invite another operator to join and collaborate on an active conversation. |
 | `conversations.reassign` | `zohosalesiq.api.conversations.reassign` | `write` | Reassign an active conversation to a different operator or department with an optional note. |
