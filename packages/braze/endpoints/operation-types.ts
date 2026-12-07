@@ -1,4 +1,4 @@
-// Generated from Braze's OpenAPI spec (https://www.braze.com/docs/api/using_openapi_specs,
+// Generated from Braze's API reference and linked OpenAPI schemas (https://www.braze.com/docs/api/using_openapi_specs,
 // fetched 2026-12-08); braze-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how
@@ -61,9 +61,13 @@ export const BRAZE_OPERATION_IDS = [
 	'cdi.getSyncStatus',
 	'cdi.listIntegrations',
 	'cdi.sync',
+	'contentBlocks.create',
+	'contentBlocks.get',
 	'contentBlocks.getTranslationsSource',
+	'contentBlocks.list',
 	'contentBlocks.listTranslations',
 	'contentBlocks.replaceTranslations',
+	'contentBlocks.update',
 	'customAttributes.get',
 	'dataObjects.create',
 	'dataObjects.createObjectRelationships',
@@ -4167,11 +4171,28 @@ export type BrazeOperationInputs = {
 		/** Integration ID. This is found in the URL when viewing an integration in the Braze dashboard. The URL format is `https://[instance].braze.com/integrations/cloud_data_ingestion/[integration_id]`. */
 		integration_id: string;
 	};
+	'contentBlocks.create': {
+		name: string;
+		description?: string;
+		content: string;
+		state?: 'active' | 'draft';
+		tags?: Array<string>;
+	};
+	'contentBlocks.get': {
+		content_block_id: string;
+		include_inclusion_data?: boolean;
+	};
 	'contentBlocks.getTranslationsSource': {
 		/** The ID of your Content Block. */
 		content_block_id: string;
 		/** A locale UUID to filter the responses. */
 		locale_id?: string;
+	};
+	'contentBlocks.list': {
+		modified_after?: string;
+		modified_before?: string;
+		limit?: number;
+		offset?: number;
 	};
 	'contentBlocks.listTranslations': {
 		/** The ID of your Content Block. */
@@ -4186,6 +4207,14 @@ export type BrazeOperationInputs = {
 		locale_id: string;
 		/** Object containing the new translations. */
 		translation_map: Record<string, string>;
+	};
+	'contentBlocks.update': {
+		content_block_id: string;
+		name?: string;
+		description?: string;
+		content?: string;
+		state?: 'active' | 'draft';
+		tags?: Array<string>;
 	};
 	'customAttributes.get': {
 		/** Determines the pagination of the custom attributes. */
@@ -5008,9 +5037,48 @@ export type BrazeOperationOutputs = {
 	'cdi.getSyncStatus': BrazeBraze19JobSyncStatusResponse;
 	'cdi.listIntegrations': BrazeBraze18IntegrationListResponse;
 	'cdi.sync': BrazeBraze20JobSyncResponse;
+	'contentBlocks.create': {
+		content_block_id?: string | null;
+		liquid_tag?: string | null;
+		created_at?: string | null;
+		message?: string | null;
+	};
+	'contentBlocks.get': {
+		content_block_id?: string | null;
+		name?: string | null;
+		content_type?: string | null;
+		liquid_tag?: string | null;
+		inclusion_count?: number | null;
+		created_at?: string | null;
+		last_edited?: string | null;
+		tags?: Array<string> | null;
+		content?: string | null;
+		description?: string | null;
+		message?: string | null;
+		inclusion_data?: Array<BrazeJsonValue> | null;
+	};
 	'contentBlocks.getTranslationsSource': BrazeBraze126SourceContentBlockResponse;
+	'contentBlocks.list': {
+		count?: number | null;
+		content_blocks?: Array<{
+			content_block_id?: string | null;
+			name?: string | null;
+			content_type?: string | null;
+			liquid_tag?: string | null;
+			inclusion_count?: number | null;
+			created_at?: string | null;
+			last_edited?: string | null;
+			tags?: Array<string> | null;
+		}> | null;
+	};
 	'contentBlocks.listTranslations': BrazeBraze127TranslationContentBlockResponse;
 	'contentBlocks.replaceTranslations': BrazeBraze128UpdateTranslationContentBlockResponse;
+	'contentBlocks.update': {
+		content_block_id?: string | null;
+		liquid_tag?: string | null;
+		created_at?: string | null;
+		message?: string | null;
+	};
 	'customAttributes.get': BrazeBraze63CustomAttributesResponse;
 	'dataObjects.create': BrazeBraze33DataObjectResponse;
 	'dataObjects.createObjectRelationships': BrazeBraze25ObjectRelationshipResponse;

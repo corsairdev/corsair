@@ -60,9 +60,13 @@ pnpm add @corsair-dev/braze
 | `cdi.getSyncStatus` | `braze.api.cdi.getSyncStatus` | `read` | List job sync status. |
 | `cdi.listIntegrations` | `braze.api.cdi.listIntegrations` | `read` | List integrations in Braze. |
 | `cdi.sync` | `braze.api.cdi.sync` | `destructive` | Trigger a sync in Braze. |
+| `contentBlocks.create` | `braze.api.contentBlocks.create` | `write` | Create a Content Block. |
+| `contentBlocks.get` | `braze.api.contentBlocks.get` | `read` | Get Content Block information. |
 | `contentBlocks.getTranslationsSource` | `braze.api.contentBlocks.getTranslationsSource` | `read` | View default source values for a Content Block's translation tags. |
+| `contentBlocks.list` | `braze.api.contentBlocks.list` | `read` | List available Content Blocks. |
 | `contentBlocks.listTranslations` | `braze.api.contentBlocks.listTranslations` | `read` | View all translations for a Content Block. |
 | `contentBlocks.replaceTranslations` | `braze.api.contentBlocks.replaceTranslations` | `write` | Update translation in a Content Block. |
+| `contentBlocks.update` | `braze.api.contentBlocks.update` | `write` | Update a Content Block. |
 | `customAttributes.get` | `braze.api.customAttributes.get` | `read` | Export custom attributes. |
 | `dataObjects.create` | `braze.api.dataObjects.create` | `write` | Create data object in Braze. |
 | `dataObjects.createObjectRelationships` | `braze.api.dataObjects.createObjectRelationships` | `write` | Create object relationship. |

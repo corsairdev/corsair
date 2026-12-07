@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Braze's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from Braze's API reference and linked OpenAPI schemas:
 // one entry per operation in braze-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -72,9 +72,13 @@ export const brazeEndpointsNested = {
 		sync: op('cdi.sync'),
 	},
 	contentBlocks: {
+		create: op('contentBlocks.create'),
+		get: op('contentBlocks.get'),
 		getTranslationsSource: op('contentBlocks.getTranslationsSource'),
+		list: op('contentBlocks.list'),
 		listTranslations: op('contentBlocks.listTranslations'),
 		replaceTranslations: op('contentBlocks.replaceTranslations'),
+		update: op('contentBlocks.update'),
 	},
 	customAttributes: {
 		get: op('customAttributes.get'),
@@ -276,15 +280,19 @@ export const brazeEndpointSchemas = {
 	'cdi.getSyncStatus': brazeSchemaEntry('cdi.getSyncStatus'),
 	'cdi.listIntegrations': brazeSchemaEntry('cdi.listIntegrations'),
 	'cdi.sync': brazeSchemaEntry('cdi.sync'),
+	'contentBlocks.create': brazeSchemaEntry('contentBlocks.create'),
+	'contentBlocks.get': brazeSchemaEntry('contentBlocks.get'),
 	'contentBlocks.getTranslationsSource': brazeSchemaEntry(
 		'contentBlocks.getTranslationsSource',
 	),
+	'contentBlocks.list': brazeSchemaEntry('contentBlocks.list'),
 	'contentBlocks.listTranslations': brazeSchemaEntry(
 		'contentBlocks.listTranslations',
 	),
 	'contentBlocks.replaceTranslations': brazeSchemaEntry(
 		'contentBlocks.replaceTranslations',
 	),
+	'contentBlocks.update': brazeSchemaEntry('contentBlocks.update'),
 	'customAttributes.get': brazeSchemaEntry('customAttributes.get'),
 	'dataObjects.create': brazeSchemaEntry('dataObjects.create'),
 	'dataObjects.createObjectRelationships': brazeSchemaEntry(
@@ -646,10 +654,22 @@ export const brazeEndpointMeta = {
 		irreversible: true,
 		description: 'Trigger a sync in Braze.',
 	},
+	'contentBlocks.create': {
+		riskLevel: 'write',
+		description: 'Create a Content Block.',
+	},
+	'contentBlocks.get': {
+		riskLevel: 'read',
+		description: 'Get Content Block information.',
+	},
 	'contentBlocks.getTranslationsSource': {
 		riskLevel: 'read',
 		description:
 			"View default source values for a Content Block's translation tags.",
+	},
+	'contentBlocks.list': {
+		riskLevel: 'read',
+		description: 'List available Content Blocks.',
 	},
 	'contentBlocks.listTranslations': {
 		riskLevel: 'read',
@@ -658,6 +678,10 @@ export const brazeEndpointMeta = {
 	'contentBlocks.replaceTranslations': {
 		riskLevel: 'write',
 		description: 'Update translation in a Content Block.',
+	},
+	'contentBlocks.update': {
+		riskLevel: 'write',
+		description: 'Update a Content Block.',
 	},
 	'customAttributes.get': {
 		riskLevel: 'read',

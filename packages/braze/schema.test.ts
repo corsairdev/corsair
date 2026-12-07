@@ -12,7 +12,7 @@ import {
 import { BRAZE_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = brazeOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 142;
+const OPERATION_COUNT = 146;
 
 describe('braze-manifest.json', () => {
 	it('matches the manifest schema', () => {

@@ -1691,6 +1691,132 @@
       }
     },
     {
+      "id": "contentBlocks.create",
+      "method": "POST",
+      "path": "/content_blocks/create",
+      "tag": "contentBlocks",
+      "summary": "Create a Content Block",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 99,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 249
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": ["active", "draft"]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["name", "content"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "content_block_id": {
+            "type": "string"
+          },
+          "liquid_tag": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "id": "contentBlocks.get",
+      "method": "GET",
+      "path": "/content_blocks/info",
+      "tag": "contentBlocks",
+      "summary": "Get Content Block information",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "content_block_id": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "include_inclusion_data": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["content_block_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "content_block_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "liquid_tag": {
+            "type": "string"
+          },
+          "inclusion_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "last_edited": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "content": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "inclusion_data": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": []
+      }
+    },
+    {
       "id": "contentBlocks.getTranslationsSource",
       "method": "GET",
       "path": "/content_blocks/translations/source",
@@ -1716,6 +1842,84 @@
       },
       "output": {
         "$ref": "Braze126_SourceContentBlockResponse"
+      }
+    },
+    {
+      "id": "contentBlocks.list",
+      "method": "GET",
+      "path": "/content_blocks/list",
+      "tag": "contentBlocks",
+      "summary": "List available Content Blocks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "modified_after": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "modified_before": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "content_blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "content_block_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "content_type": {
+                  "type": "string"
+                },
+                "liquid_tag": {
+                  "type": "string"
+                },
+                "inclusion_count": {
+                  "type": "integer"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "last_edited": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": []
+            }
+          }
+        },
+        "required": []
       }
     },
     {
@@ -1777,6 +1981,66 @@
       },
       "output": {
         "$ref": "Braze128_UpdateTranslationContentBlockResponse"
+      }
+    },
+    {
+      "id": "contentBlocks.update",
+      "method": "POST",
+      "path": "/content_blocks/update",
+      "tag": "contentBlocks",
+      "summary": "Update a Content Block",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "content_block_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 99,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 249
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": ["active", "draft"]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["content_block_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "content_block_id": {
+            "type": "string"
+          },
+          "liquid_tag": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": []
       }
     },
     {

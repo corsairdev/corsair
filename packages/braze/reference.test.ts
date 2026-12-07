@@ -178,3 +178,20 @@ it('accepts and validates a Currents batch already authenticated by the Hub', as
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
+
+it('lists Content Blocks with the documented limit and offset', async () => {
+	const response = {
+		count: 1,
+		content_blocks: [{ content_block_id: 'content_block_id', name: 'Example' }],
+	};
+	global.fetch = jest.fn(async (input, init) => {
+		expect(String(input)).toBe(
+			'https://rest.iad-01.braze.com/content_blocks/list?limit=100&offset=1',
+		);
+		expect(init?.method).toBe('GET');
+		return Response.json(response);
+	});
+	await expect(
+		api().contentBlocks.list({ limit: 100, offset: 1 }),
+	).resolves.toEqual(response);
+});
