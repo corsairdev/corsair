@@ -119,7 +119,11 @@ describe('every operation', () => {
 			if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
 			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
+				reply(
+					200,
+					'event: Termination\ndata: {"type":"Termination"}\n\n',
+					'text/event-stream',
+				);
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {

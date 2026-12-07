@@ -25,43 +25,44 @@ import type {
 	AssemblyAIOperationOutputs,
 } from './operation-types';
 
-/**
- * A server-sent event stream can answer 200 and still end in an `error`
- * event. A
- * stream is a failure, not a completed call. Returns what is safe to show
- * (the event's status only: its message can quote the query back), or
- * undefined when no event says error.
- */
-export function streamError(text: string): string | undefined {
-	let event = '';
-	for (const line of text.split(/\r?\n/)) {
-		if (line.startsWith('event:')) {
-			event = line.slice(6).trim();
-			continue;
-		}
-		if (!line.startsWith('data:')) {
-			if (line.trim() === '') event = '';
-			continue;
-		}
-		// `unknown` because each event's data is the vendor's own JSON.
-		let parsed: unknown;
+/** Assemble the event type from each complete SSE frame. */
+function checkSpeechStream(text: string): void {
+	let terminated = false;
+	for (const frame of text.split(/\r?\n\r?\n/)) {
+		const lines = frame.split(/\r?\n/);
+		const event = lines
+			.find((line) => line.startsWith('event:'))
+			?.slice(6)
+			.trim();
+		const data = lines
+			.filter((line) => line.startsWith('data:'))
+			.map((line) => line.slice(5).trimStart())
+			.join('\n');
+		let type: unknown;
 		try {
-			parsed = JSON.parse(line.slice(5).trim());
+			const value: unknown = JSON.parse(data);
+			type =
+				value && typeof value === 'object' && 'type' in value
+					? value.type
+					: undefined;
 		} catch {
-			parsed = undefined;
+			type = undefined;
 		}
-		const record =
-			parsed && typeof parsed === 'object'
-				? (parsed as Record<string, unknown>)
-				: undefined;
-		if (event === 'error' || record?.type === 'error') {
-			const status = record?.status;
-			return typeof status === 'number' || typeof status === 'string'
-				? `status ${String(status).slice(0, 12)}`
-				: 'no status';
+		if (
+			event?.toLowerCase() === 'error' ||
+			(typeof type === 'string' && type.toLowerCase() === 'error')
+		) {
+			throw new Error(
+				'AssemblyAI speech.getWordTimings stream ended with an error event',
+			);
 		}
+		if (data && (event === 'Termination' || type === 'Termination'))
+			terminated = true;
 	}
-	return undefined;
+	if (!terminated)
+		throw new Error(
+			'AssemblyAI speech.getWordTimings stream ended before Termination',
+		);
 }
 
 export type AssemblyAIOperationEndpoint<Id extends AssemblyAIOperationId> =
@@ -431,6 +432,7 @@ export function createAssemblyAIOperation<Id extends AssemblyAIOperationId>(
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
 		} else if (operation.request === 'multipart') {
+			request.multipartConfig = valid.config;
 			request.body = await buildForm(operation, valid, wire);
 		} else if (operation.request === 'form') {
 			const form = new URLSearchParams();
@@ -482,13 +484,10 @@ export function createAssemblyAIOperation<Id extends AssemblyAIOperationId>(
 				text: new TextDecoder().decode(binary.bytes),
 				contentType: binary.contentType ?? null,
 			};
-			if (type.startsWith('text/event-stream')) {
-				const failure = streamError((response as { text: string }).text);
-				if (failure) {
-					throw new Error(
-						`AssemblyAI ${id} stream ended with an error event (${failure})`,
-					);
-				}
+			if (id === 'speech.getWordTimings') {
+				if (!type.startsWith('text/event-stream'))
+					throw new Error('AssemblyAI word timings require an event stream');
+				checkSpeechStream((response as { text: string }).text);
 			}
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body

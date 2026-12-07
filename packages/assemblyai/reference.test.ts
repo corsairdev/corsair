@@ -181,3 +181,62 @@ it.each([
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
 	},
 );
+
+it('refuses interrupted word timings and accepts a terminal event without audio', async () => {
+	const bytes = [
+		'event: Audio\ndata: {"type":"Audio","audio":"AAAA"}\n\n',
+		'event: Termination\ndata: {"type":"Termination","word_boundaries_status":"disabled"}\n\n',
+	];
+	global.fetch = jest.fn(
+		async () =>
+			new Response(bytes.shift(), {
+				headers: { 'content-type': 'text/event-stream' },
+			}),
+	);
+	const client = createCorsair({
+		plugins: [assemblyai({ key: 'fixture-key' })],
+	}).assemblyai.api;
+	await expect(client.speech.getWordTimings({ text: 'Hello' })).rejects.toThrow(
+		'ended before Termination',
+	);
+	await expect(
+		client.speech.getWordTimings({ text: 'Hello' }),
+	).resolves.toMatchObject({ contentType: 'text/event-stream' });
+	expect(global.fetch).toHaveBeenCalledTimes(2);
+});
+
+it('scrubs dictation configuration and original query credentials from provider errors', async () => {
+	const examples = ['fixture-private-dictation', 'fixture-private-token'];
+	global.fetch = jest.fn(async () =>
+		Response.json(
+			{ detail: `Invalid value: ${examples.shift()}` },
+			{ status: 400 },
+		),
+	);
+	const client = createCorsair({
+		plugins: [assemblyai({ key: 'fixture-key' })],
+	}).assemblyai.api;
+	const audio = {
+		base64: 'AAAA',
+		filename: 'example.wav',
+		contentType: 'audio/wav',
+	};
+	const dictation: unknown = await client.dictation
+		.transcribeRecording({
+			audio,
+			config: { stt_prompt: 'fixture-private-dictation' },
+		})
+		.catch((cause: unknown) => cause);
+	const sync: unknown = await client.sync
+		.transcribe({ audio, token: 'fixture-private-token' })
+		.catch((cause: unknown) => cause);
+	expect(dictation).toMatchObject({
+		status: 400,
+		message: 'AssemblyAI 400: Invalid value: [REDACTED]',
+	});
+	expect(sync).toMatchObject({
+		status: 400,
+		message: 'AssemblyAI 400: Invalid value: [REDACTED]',
+	});
+	expect(JSON.stringify({ dictation, sync })).not.toContain('fixture-private-');
+});

@@ -43,20 +43,22 @@ export function assemblyaiWebhookConfiguration(header: string) {
 				Boolean(headerValue(request.headers, field)) &&
 				schema.safeParse(readBodyRecord(request)).success,
 			handler: async (ctx, request) => {
-				const value = headerValue(request.headers, field);
-				const actual = value ? Buffer.from(value) : undefined;
-				const expected = Buffer.from(ctx.key);
-				if (
-					!ctx.key ||
-					!actual ||
-					actual.length !== expected.length ||
-					!timingSafeEqual(actual, expected)
-				) {
-					return {
-						success: false,
-						statusCode: 401,
-						error: 'Invalid AssemblyAI webhook credentials',
-					};
+				if (request.hubVerified !== true) {
+					const value = headerValue(request.headers, field);
+					const actual = value ? Buffer.from(value) : undefined;
+					const expected = ctx.key ? Buffer.from(ctx.key) : undefined;
+					if (
+						!expected ||
+						!actual ||
+						actual.length !== expected.length ||
+						!timingSafeEqual(actual, expected)
+					) {
+						return {
+							success: false,
+							statusCode: 401,
+							error: 'Invalid AssemblyAI webhook credentials',
+						};
+					}
 				}
 				const parsed = schema.safeParse(request.payload);
 				if (!parsed.success) {
