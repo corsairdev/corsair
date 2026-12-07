@@ -33,7 +33,10 @@ export const workflowEvent: CorsairWebhook<ZohoFSMContext, Payload, Payload> = {
 	match: matchWebhook,
 	handler: async (ctx, request) => {
 		const key = getHeader(request.headers, credentialHeader);
-		if (!key || !ctx.key || !timingSafeEqual(hash(key), hash(ctx.key))) {
+		if (
+			!request.hubVerified &&
+			(!key || !ctx.key || !timingSafeEqual(hash(key), hash(ctx.key)))
+		) {
 			return {
 				success: false,
 				statusCode: 401,

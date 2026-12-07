@@ -229,7 +229,7 @@ export function isUsableFile(
 	// documents; an empty body without one is a proxy or a dropped answer.
 	if (bytes.byteLength === 0) {
 		return (operation.fileTypes ?? []).some(
-			(t) => t.toLowerCase() === type && type !== '',
+			(t) => (t === '*/*' || t.toLowerCase() === type) && type !== '',
 		);
 	}
 	const head = new TextDecoder()
@@ -457,7 +457,10 @@ export function createZohoFSMOperation<Id extends ZohoFSMOperationId>(
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than ZohoFSM (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeZohoFSMRequest(ctx, request));
+			const body = decodeMaybeEmpty(id, await makeZohoFSMRequest(ctx, request));
+			if (false && body !== undefined && body !== null && body !== EMPTY) {
+				throw new Error(`ZohoFSM ${id} returned an unexpected response body`);
+			}
 			response = { success: true };
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;

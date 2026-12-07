@@ -169,3 +169,26 @@ test('returns all selected workflow fields under the authentic organization', as
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
 });
+
+test('deletes an asset at the caller-selected ID', async () => {
+	const result = {
+		data: [
+			{
+				code: 'SUCCESS',
+				details: { id: '1003000000387016' },
+				message: 'record deleted',
+				status: 'success',
+			},
+		],
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json(result));
+	await expect(
+		api().assets.delete({ record_id: '1003000000387016' }),
+	).resolves.toEqual(result);
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://fsm.zoho.com/fsm/v1/Assets/1003000000387016',
+	);
+	expect(fetch.mock.calls[0]?.[1]?.method).toBe('DELETE');
+});

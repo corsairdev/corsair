@@ -33,6 +33,18 @@ export const ZohoFSMFileInputSchema = z
 	.union([FileInputSchema, z.instanceof(Blob)])
 	.describe(FileInputSchema.description ?? 'A file');
 
+// Optional object members are omitted by JSON serialization.
+const jsonInput: z.ZodType = z.lazy(() =>
+	z.union([
+		z.string(),
+		z.number(),
+		z.boolean(),
+		z.null(),
+		z.array(jsonInput),
+		z.record(z.string(), jsonInput.optional()),
+	]),
+);
+
 function unionOf(options: z.ZodType[]): z.ZodType {
 	const [first, second, ...rest] = options;
 	if (!first) return z.never();
@@ -252,7 +264,8 @@ function schemaFromOpenApi(
 	}
 
 	if (Array.isArray(value.allOf)) {
-		const merged = mergeAllOf(value.allOf);
+		const { allOf, ...outer } = value;
+		const merged = mergeAllOf([outer, ...value.allOf]);
 		const schema = merged
 			? schemaFromOpenApi(
 					{
@@ -265,7 +278,7 @@ function schemaFromOpenApi(
 					mode,
 					cache,
 				)
-			: value.allOf
+			: [outer, ...allOf]
 					.map((member) => schemaFromOpenApi(member, mode, cache))
 					.reduce((left, right) => z.intersection(left, right));
 		return withDescription(nullable ? schema.nullable() : schema, value);
@@ -340,12 +353,31 @@ function schemaFromOpenApi(
 		if (strict && typeof value.exclusiveMaximum === 'number') {
 			numberSchema = numberSchema.lt(value.exclusiveMaximum);
 		}
+		if (strict && typeof value.multipleOf === 'number') {
+			numberSchema = numberSchema.multipleOf(value.multipleOf);
+		}
 		schema = numberSchema;
 		// ZohoFSM ids are 19-digit numbers, past what a JavaScript number holds
 		// exactly, and the spec types many of them as integers: a request takes
 		// them as digit strings too.
-		if (strict && type === 'integer') {
-			schema = z.union([numberSchema, z.string().regex(/^-?\d+$/)]);
+		if (strict && type === 'integer' && Boolean(true)) {
+			const bounded = [
+				'minimum',
+				'maximum',
+				'exclusiveMinimum',
+				'exclusiveMaximum',
+				'multipleOf',
+			].some((key) => typeof value[key] === 'number');
+			const digits = z.string().regex(/^-?\d+$/);
+			schema = z.union([
+				numberSchema,
+				bounded
+					? digits.refine(
+							(text) => numberSchema.safeParse(Number(text)).success,
+							'Number out of range',
+						)
+					: digits,
+			]);
 		}
 	} else if (type === 'boolean') {
 		schema = z.boolean();
@@ -400,7 +432,9 @@ function schemaFromOpenApi(
 			let objectSchema =
 				strict && value.additionalProperties === false
 					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+					: strict
+						? z.object(shape).catchall(jsonInput.optional())
+						: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];

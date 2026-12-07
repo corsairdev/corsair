@@ -12,7 +12,7 @@ import {
 import { ZOHOFSM_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = zohofsmOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 63;
+const OPERATION_COUNT = 64;
 
 describe('zohofsm-manifest.json', () => {
 	it('matches the manifest schema', () => {

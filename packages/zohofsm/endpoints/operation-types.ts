@@ -18,6 +18,7 @@ export const ZOHOFSM_OPERATION_IDS = [
 	'appointments.approveRejectServiceAppointment',
 	'appointments.create',
 	'appointments.delete',
+	'appointments.dispatchAppointment',
 	'appointments.get',
 	'appointments.list',
 	'appointments.reschedule',
@@ -103,8 +104,18 @@ export type ZohoFSMOperationInputs = {
 			$allow_overlapping?: boolean;
 		}>;
 	};
-	'appointments.delete': Record<string, never>;
-	'appointments.get': Record<string, never>;
+	'appointments.delete': {
+		record_id: string;
+	};
+	'appointments.dispatchAppointment': {
+		blueprint?: Array<{
+			transition_id?: string;
+			data?: Record<string, ZohoFSMJsonValue>;
+		}>;
+	};
+	'appointments.get': {
+		record_id: string;
+	};
 	'appointments.list': {
 		page?: number;
 		per_page?: number;
@@ -126,6 +137,7 @@ export type ZohoFSMOperationInputs = {
 		}>;
 	};
 	'appointments.update': {
+		record_id: string;
 		data: Array<{
 			Summary?: string;
 			Service_Line_Items?: Array<Record<string, ZohoFSMJsonValue>>;
@@ -139,13 +151,18 @@ export type ZohoFSMOperationInputs = {
 			Contact?: string;
 		}>;
 	};
-	'assets.delete': Record<string, never>;
-	'assets.get': Record<string, never>;
+	'assets.delete': {
+		record_id: string;
+	};
+	'assets.get': {
+		record_id: string;
+	};
 	'assets.list': {
 		page?: number;
 		per_page?: number;
 	};
 	'assets.update': {
+		record_id: string;
 		data: Array<{
 			Name?: string;
 		}>;
@@ -309,6 +326,7 @@ export type ZohoFSMOperationInputs = {
 		record_id: string;
 	};
 	'requests.update': {
+		record_id: string;
 		data: Array<{
 			Priority?: string;
 		}>;
@@ -374,7 +392,15 @@ export type ZohoFSMOperationInputs = {
 		user_id: string;
 		skill_id: string;
 	};
-	'users.fetchAvailableServiceResources': Record<string, never>;
+	'users.fetchAvailableServiceResources': {
+		start_date_time: string;
+		end_date_time?: string;
+		territory_ids?: string;
+		skills?: string;
+		service_resource_type?: 'ALL' | 'Agent' | 'Crew' | 'Equipment';
+		service_resource_name?: string;
+		service_resource_ids?: string;
+	};
 	'users.fetchAvailableTimeSlots': {
 		date_time_range?: {
 			start?: string;
@@ -505,6 +531,16 @@ export type ZohoFSMOperationOutputs = {
 			status?: string | null;
 		}> | null;
 	};
+	'appointments.dispatchAppointment': {
+		code?: string | null;
+		details?: Record<string, ZohoFSMJsonValue> | null;
+		message?: string | null;
+		actions?: {
+			before?: Record<string, ZohoFSMJsonValue> | null;
+			after?: Record<string, ZohoFSMJsonValue> | null;
+		} | null;
+		status?: string | null;
+	};
 	'appointments.get': {
 		data?: Array<{
 			Scheduled_End_Date_Time?: string | null;
@@ -634,11 +670,16 @@ export type ZohoFSMOperationOutputs = {
 		}> | null;
 	};
 	'assets.create': {
-		data?: Array<{
-			Name?: string | null;
-			Product?: string | null;
-			Contact?: string | null;
-		}> | null;
+		code?: string | null;
+		status?: string | null;
+		result?: string | null;
+		data?: {
+			Assets?: Array<{
+				id?: string | null;
+				UID?: string | null;
+				TabName?: string | null;
+			}> | null;
+		} | null;
 	};
 	'assets.delete': {
 		data?: Array<{

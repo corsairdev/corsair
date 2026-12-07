@@ -15,6 +15,7 @@ export const zohofsmEndpointsNested = {
 		),
 		create: op('appointments.create'),
 		delete: op('appointments.delete'),
+		dispatchAppointment: op('appointments.dispatchAppointment'),
 		get: op('appointments.get'),
 		list: op('appointments.list'),
 		reschedule: op('appointments.reschedule'),
@@ -104,6 +105,9 @@ export const zohofsmEndpointSchemas = {
 	),
 	'appointments.create': zohofsmSchemaEntry('appointments.create'),
 	'appointments.delete': zohofsmSchemaEntry('appointments.delete'),
+	'appointments.dispatchAppointment': zohofsmSchemaEntry(
+		'appointments.dispatchAppointment',
+	),
 	'appointments.get': zohofsmSchemaEntry('appointments.get'),
 	'appointments.list': zohofsmSchemaEntry('appointments.list'),
 	'appointments.reschedule': zohofsmSchemaEntry('appointments.reschedule'),
@@ -188,6 +192,10 @@ export const zohofsmEndpointMeta = {
 		irreversible: true,
 		description: 'Delete a Service Appointment.',
 	},
+	'appointments.dispatchAppointment': {
+		riskLevel: 'destructive',
+		description: 'Dispatch an Appointment.',
+	},
 	'appointments.get': {
 		riskLevel: 'read',
 		description: 'Get a Service Appointment.',
@@ -213,7 +221,8 @@ export const zohofsmEndpointMeta = {
 		description: 'Create an Asset.',
 	},
 	'assets.delete': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Delete an Asset.',
 	},
 	'assets.get': {

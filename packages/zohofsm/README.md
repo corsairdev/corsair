@@ -15,13 +15,14 @@ pnpm add @corsair-dev/zohofsm
 | `appointments.approveRejectServiceAppointment` | `zohofsm.api.appointments.approveRejectServiceAppointment` | `destructive` | Approve/Reject a Service Appointment. |
 | `appointments.create` | `zohofsm.api.appointments.create` | `write` | Create an Appointment. |
 | `appointments.delete` | `zohofsm.api.appointments.delete` | `destructive` | Delete a Service Appointment. |
+| `appointments.dispatchAppointment` | `zohofsm.api.appointments.dispatchAppointment` | `destructive` | Dispatch an Appointment. |
 | `appointments.get` | `zohofsm.api.appointments.get` | `read` | Get a Service Appointment. |
 | `appointments.list` | `zohofsm.api.appointments.list` | `read` | List Service Appointments. |
 | `appointments.reschedule` | `zohofsm.api.appointments.reschedule` | `destructive` | Reschedule an Appointment. |
 | `appointments.scheduleAppointment` | `zohofsm.api.appointments.scheduleAppointment` | `destructive` | Schedule an Appointment. |
 | `appointments.update` | `zohofsm.api.appointments.update` | `destructive` | Edit an Appointment. |
 | `assets.create` | `zohofsm.api.assets.create` | `write` | Create an Asset. |
-| `assets.delete` | `zohofsm.api.assets.delete` | `read` | Delete an Asset. |
+| `assets.delete` | `zohofsm.api.assets.delete` | `destructive` | Delete an Asset. |
 | `assets.get` | `zohofsm.api.assets.get` | `read` | Get an Asset. |
 | `assets.list` | `zohofsm.api.assets.list` | `read` | List Assets. |
 | `assets.update` | `zohofsm.api.assets.update` | `write` | Edit an Asset. |

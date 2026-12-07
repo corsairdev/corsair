@@ -15,6 +15,7 @@ import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoFSMRegion } from './client';
 import {
 	resolveZohoFSMRegion,
+	tryGetStoredKey,
 	zohofsmOAuthAuthUrl,
 	zohofsmOAuthTokenUrl,
 } from './client';
@@ -46,6 +47,7 @@ export type ZohoFSMPluginOptions = {
 	/** Use the connected account or a regional OAuth access token. */
 	key?: string;
 	webhookCredential?: string;
+	webhookHooks?: InternalZohoFSMPlugin['webhookHooks'];
 	/**
 	 * Optional HTTPS proxy for Zoho FSM.
 	 */
@@ -176,10 +178,11 @@ export function zohofsm<const T extends ZohoFSMPluginOptions>(
 		webhooks: { workflows: { event: workflowEvent } },
 		webhookSchemas: {
 			'workflows.event': {
-				description: 'Signed Zoho workflow event.',
+				description: 'Authenticated Zoho workflow event.',
 				payload: workflowPayloadSchema,
 			},
 		},
+		webhookHooks: options.webhookHooks,
 		authConfig: zohofsmAuthConfig,
 		oauthConfig: {
 			providerName: 'Zoho FSM',
@@ -208,12 +211,18 @@ export function zohofsm<const T extends ZohoFSMPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: ZohoFSMKeyBuilderContext, source) => {
-			if (source === 'webhook')
+			if (source === 'webhook') {
+				const credential = await tryGetStoredKey(() =>
+					ctx.keys.get_webhook_signature(),
+				);
 				return (
-					options.webhookCredential ??
-					(await ctx.keys.get_webhook_signature()) ??
+					credential ??
+					(ctx.tenantId === 'default'
+						? options.webhookCredential
+						: undefined) ??
 					''
 				);
+			}
 			if (options.key) return options.key;
 			if (ctx.authType === 'managed') {
 				if (!ctx.hub)
