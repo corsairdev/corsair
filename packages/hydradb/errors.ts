@@ -29,12 +29,15 @@ export class HydraDbApiError extends ApiError {
 			replaySafe?: boolean;
 		} = {},
 	) {
+		// The query string can carry caller content (acl principals are email
+		// addresses), so errors keep only the origin and path of the URL.
+		const url = (options.url ?? '').split('?')[0];
 		super(
 			// Request stub: method and URL only, so the key in the Authorization
 			// header, the query and the body never reach the error.
-			{ method: options.method ?? 'GET', url: options.url ?? '' },
+			{ method: options.method ?? 'GET', url },
 			{
-				url: options.url ?? '',
+				url,
 				ok: false,
 				// Envelope failures arrive inside a 2xx, where there is no HTTP
 				// status to keep.

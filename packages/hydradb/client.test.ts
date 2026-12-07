@@ -25,6 +25,7 @@ function apiErrorWithKey(options: {
 	status: number;
 	body: unknown;
 	retryAfterMs?: number;
+	url?: string;
 }): ApiError {
 	const request: ApiRequestOptions = {
 		method: 'GET',
@@ -34,7 +35,7 @@ function apiErrorWithKey(options: {
 	return new ApiError(
 		request,
 		{
-			url: `${HYDRADB_BASE_URL}/databases`,
+			url: options.url ?? `${HYDRADB_BASE_URL}/databases`,
 			ok: false,
 			status: options.status,
 			statusText: 'Error',
@@ -291,6 +292,33 @@ describe('error mapping', () => {
 		expect(hydraError.message).not.toContain(KEY);
 		expect(inspect(hydraError)).not.toContain(KEY);
 		expect(inspect(hydraError)).toContain('Not found');
+	});
+
+	it('strips the query string from the error URL so caller content stays out', async () => {
+		// acl principals are email addresses; core redacts credential parameter
+		// names only, so the plugin must drop the whole query itself.
+		mockRequest.mockRejectedValueOnce(
+			apiErrorWithKey({
+				status: 400,
+				url: `${HYDRADB_BASE_URL}/context/inspect?acl=user%40example.com&database=db`,
+				body: {
+					success: false,
+					error: { code: 'INVALID_INPUT', message: 'Bad request' },
+				},
+			}),
+		);
+
+		const error = await makeHydraDbRequest(KEY, {
+			method: 'GET',
+			path: '/context/inspect',
+		}).catch((e: unknown) => e);
+
+		expect(error).toBeInstanceOf(HydraDbApiError);
+		const hydraError = error as HydraDbApiError;
+		expect(hydraError.url).toBe(`${HYDRADB_BASE_URL}/context/inspect`);
+		expect(hydraError.request.url).toBe(`${HYDRADB_BASE_URL}/context/inspect`);
+		expect(inspect(hydraError)).not.toContain('user@example.com');
+		expect(inspect(hydraError)).not.toContain('acl=');
 	});
 
 	it('keeps a transport failure on HydraDbTransportError with its cause', async () => {
