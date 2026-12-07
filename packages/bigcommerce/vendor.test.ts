@@ -40,7 +40,7 @@ it('follows the documented page and limit parameters', async () => {
 		.mockResolvedValueOnce(Response.json(second));
 	const page = await api.products.list({ limit: 5, page: 1 });
 	expect(page).toEqual(first);
-	const next = new URLSearchParams(page.meta?.pagination?.links?.next);
+	const next = new URLSearchParams(page.meta?.pagination?.links?.next ?? '');
 	await expect(
 		api.products.list({
 			limit: Number(next.get('limit')),

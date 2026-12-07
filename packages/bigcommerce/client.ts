@@ -614,7 +614,7 @@ export async function makeBigCommerceHeaderRequest(
 		body: sent,
 	};
 	const mediaType = mediaTypeFor(options);
-	const body =
+	const requestBody =
 		sent === undefined ||
 		sent instanceof FormData ||
 		sent instanceof Blob ||
@@ -634,7 +634,7 @@ export async function makeBigCommerceHeaderRequest(
 				...(mediaType ? { 'Content-Type': mediaType } : {}),
 				...options.headers,
 			},
-			body,
+			body: requestBody,
 			redirect: 'error',
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
