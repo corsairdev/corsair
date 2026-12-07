@@ -287,7 +287,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = microsoftentraidOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.response === 'json',
 		);
 		if (!operation) return;
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -604,6 +604,44 @@ describe('Microsoft Learn directory requests', () => {
 			method: 'GET',
 			url: 'https://graph.microsoft.com/v1.0/users?%24select=displayName%2Cid',
 			headers: { authorization: 'Bearer microsoft-test-token' },
+		});
+	});
+});
+
+describe('Microsoft Learn directory updates', () => {
+	it('accepts the documented no-content user update', async () => {
+		reply(204, undefined);
+		await expect(
+			endpointFor('users.update')(ctx(), {
+				userId: '6ea91a8d-e32e-41a1-b7bd-d2d185eed0e0',
+				displayName: 'Conf Room Adams',
+			}),
+		).resolves.toEqual({ success: true });
+		expect(calls[0]).toMatchObject({
+			method: 'PATCH',
+			url: 'https://graph.microsoft.com/v1.0/users/6ea91a8d-e32e-41a1-b7bd-d2d185eed0e0',
+			body: '{"displayName":"Conf Room Adams"}',
+		});
+	});
+
+	it('redacts email addresses returned only by Graph', async () => {
+		reply(400, {
+			error: {
+				code: 'badRequest',
+				message: 'The directory object belongs to adams@contoso.com.',
+			},
+		});
+		await expect(endpointFor('users.list')(ctx(), {})).rejects.toMatchObject({
+			status: 400,
+			message: expect.stringContaining(
+				'The directory object belongs to [REDACTED].',
+			),
+			body: {
+				error: {
+					code: 'badRequest',
+					message: 'The directory object belongs to [REDACTED].',
+				},
+			},
 		});
 	});
 });

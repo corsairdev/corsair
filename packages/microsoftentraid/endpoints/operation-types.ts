@@ -169,10 +169,7 @@ export type MicrosoftEntraIdMicrosoftGraphAuthenticationStrengthRequirementsInpu
 export type MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControlInput =
 	MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControlInput & {
 		/** The possible values are: mcasConfigured, monitorOnly, blockDownloads, unknownFutureValue. For more information, see Deploy Conditional Access App Control for featured apps. */
-		cloudAppSecurityType?:
-			| MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControlTypeInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		cloudAppSecurityType?: MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControlTypeInput | null;
 		'@odata.type'?: string;
 	};
 
@@ -184,10 +181,7 @@ export type MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControlTypeInpu
 
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessApplicationsInput = {
 	/** Filter that defines the dynamic-application-syntax rule to include/exclude cloud applications. A filter can use custom security attributes to include/exclude applications. */
-	applicationFilter?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessFilterInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	applicationFilter?: MicrosoftEntraIdMicrosoftGraphConditionalAccessFilterInput | null;
 	/** Can be one of the following: The list of client IDs (appId) explicitly excluded from the policy. Office365 - For the list of apps included in Office365, see Apps included in Conditional Access Office 365 app suite MicrosoftAdminPortals - For more information, see Conditional Access Target… */
 	excludeApplications?: Array<string>;
 	/** Can be one of the following: The list of client IDs (appId) the policy applies to, unless explicitly excluded (in excludeApplications) All Office365 - For the list of apps included in Office365, see Apps included in Conditional Access Office 365 app suite MicrosoftAdminPortals - For more… */
@@ -220,51 +214,27 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessClientApplicationsInp
 		/** Service principal IDs included in the policy scope, or ServicePrincipalsInMyTenant. */
 		includeServicePrincipals?: Array<string>;
 		/** Filter that defines the dynamic-servicePrincipal-syntax rule to include/exclude service principals. A filter can use custom security attributes to include/exclude service principals. */
-		servicePrincipalFilter?:
-			| MicrosoftEntraIdMicrosoftGraphConditionalAccessFilterInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		servicePrincipalFilter?: MicrosoftEntraIdMicrosoftGraphConditionalAccessFilterInput | null;
 		'@odata.type'?: string;
 	};
 
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessConditionSetInput = {
 	/** Applications and user actions included in and excluded from the policy. Required. */
-	applications?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessApplicationsInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	applications?: MicrosoftEntraIdMicrosoftGraphConditionalAccessApplicationsInput | null;
 	/** Authentication flows included in the policy scope. */
-	authenticationFlows?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessAuthenticationFlowsInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	authenticationFlows?: MicrosoftEntraIdMicrosoftGraphConditionalAccessAuthenticationFlowsInput | null;
 	/** Client applications (service principals and workload identities) included in and excluded from the policy. Either users or clientApplications is required. */
-	clientApplications?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessClientApplicationsInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	clientApplications?: MicrosoftEntraIdMicrosoftGraphConditionalAccessClientApplicationsInput | null;
 	/** Client application types included in the policy. The possible values are: all, browser, mobileAppsAndDesktopClients, exchangeActiveSync, easSupported, other. Required. The easUnsupported enumeration member will be deprecated in favor of exchangeActiveSync, which includes EAS supported and… */
 	clientAppTypes?: Array<MicrosoftEntraIdMicrosoftGraphConditionalAccessClientAppInput>;
 	/** Devices in the policy. */
-	devices?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessDevicesInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	devices?: MicrosoftEntraIdMicrosoftGraphConditionalAccessDevicesInput | null;
 	/** Insider risk levels included in the policy. The possible values are: minor, moderate, elevated, unknownFutureValue. */
-	insiderRiskLevels?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessInsiderRiskLevelsInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	insiderRiskLevels?: MicrosoftEntraIdMicrosoftGraphConditionalAccessInsiderRiskLevelsInput | null;
 	/** Locations included in and excluded from the policy. */
-	locations?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessLocationsInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	locations?: MicrosoftEntraIdMicrosoftGraphConditionalAccessLocationsInput | null;
 	/** Platforms included in and excluded from the policy. */
-	platforms?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessPlatformsInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	platforms?: MicrosoftEntraIdMicrosoftGraphConditionalAccessPlatformsInput | null;
 	/** Service principal risk levels included in the policy. The possible values are: low, medium, high, none, unknownFutureValue. */
 	servicePrincipalRiskLevels?: Array<MicrosoftEntraIdMicrosoftGraphRiskLevelInput>;
 	/** Sign-in risk levels included in the policy. The possible values are: low, medium, high, hidden, none, unknownFutureValue. Required. */
@@ -272,10 +242,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessConditionSetInput = {
 	/** User risk levels included in the policy. The possible values are: low, medium, high, hidden, none, unknownFutureValue. Required. */
 	userRiskLevels?: Array<MicrosoftEntraIdMicrosoftGraphRiskLevelInput>;
 	/** Users, groups, and roles included in and excluded from the policy. Either users or clientApplications is required. */
-	users?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessUsersInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	users?: MicrosoftEntraIdMicrosoftGraphConditionalAccessUsersInput | null;
 	'@odata.type'?: string;
 };
 
@@ -291,20 +258,14 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessDevicePlatformInput =
 
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessDevicesInput = {
 	/** Filter that defines the dynamic-device-syntax rule to include/exclude devices. A filter can use device properties (such as extension attributes) to include/exclude them. */
-	deviceFilter?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessFilterInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	deviceFilter?: MicrosoftEntraIdMicrosoftGraphConditionalAccessFilterInput | null;
 	'@odata.type'?: string;
 };
 
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenantsInput =
 	{
 		/** The membership kind. The possible values are: all, enumerated, unknownFutureValue. The enumerated member references an conditionalAccessEnumeratedExternalTenants object. */
-		membershipKind?:
-			| MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenantsMembershipKindInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		membershipKind?: MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenantsMembershipKindInput | null;
 		'@odata.type'?: string;
 	};
 
@@ -341,10 +302,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessGrantControlsInput =
 		operator?: string | null;
 		/** List of terms of use IDs required by the policy. */
 		termsOfUse?: Array<string>;
-		authenticationStrength?:
-			| MicrosoftEntraIdMicrosoftGraphAuthenticationStrengthPolicyInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		authenticationStrength?: MicrosoftEntraIdMicrosoftGraphAuthenticationStrengthPolicyInput | null;
 		'@odata.type'?: string;
 	};
 
@@ -361,10 +319,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestOrExternalUserTy
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsersInput =
 	{
 		/** The tenant IDs of the selected types of external users. Either all B2B tenant or a collection of tenant IDs. External tenants can be specified only when the property guestOrExternalUserTypes isn't null or an empty String. */
-		externalTenants?:
-			| MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenantsInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		externalTenants?: MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenantsInput | null;
 		guestOrExternalUserTypes?: MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestOrExternalUserTypesInput;
 		'@odata.type'?: string;
 	};
@@ -406,31 +361,16 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControlInput =
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControlsInput =
 	{
 		/** Session control to enforce application restrictions. Only Exchange Online and Sharepoint Online support this session control. */
-		applicationEnforcedRestrictions?:
-			| MicrosoftEntraIdMicrosoftGraphApplicationEnforcedRestrictionsSessionControlInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		applicationEnforcedRestrictions?: MicrosoftEntraIdMicrosoftGraphApplicationEnforcedRestrictionsSessionControlInput | null;
 		/** Session control to apply cloud app security. */
-		cloudAppSecurity?:
-			| MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControlInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		cloudAppSecurity?: MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControlInput | null;
 		/** Session control that determines whether it is acceptable for Microsoft Entra ID to extend existing sessions based on information collected prior to an outage or not. */
 		disableResilienceDefaults?: boolean | null;
 		/** Session control to define whether to persist cookies or not. All apps should be selected for this session control to work correctly. */
-		persistentBrowser?:
-			| MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionControlInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
-		secureSignInSession?:
-			| MicrosoftEntraIdMicrosoftGraphSecureSignInSessionControlInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		persistentBrowser?: MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionControlInput | null;
+		secureSignInSession?: MicrosoftEntraIdMicrosoftGraphSecureSignInSessionControlInput | null;
 		/** Session control to enforce signin frequency. */
-		signInFrequency?:
-			| MicrosoftEntraIdMicrosoftGraphSignInFrequencySessionControlInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		signInFrequency?: MicrosoftEntraIdMicrosoftGraphSignInFrequencySessionControlInput | null;
 		'@odata.type'?: string;
 	};
 
@@ -444,10 +384,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessUsersInput = {
 	/** Group IDs excluded from scope of policy. */
 	excludeGroups?: Array<string>;
 	/** Internal guests or external users excluded from the policy scope. Optionally populated. */
-	excludeGuestsOrExternalUsers?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsersInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	excludeGuestsOrExternalUsers?: MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsersInput | null;
 	/** Role IDs excluded from scope of policy. */
 	excludeRoles?: Array<string>;
 	/** User IDs excluded from scope of policy and/or GuestsOrExternalUsers. */
@@ -455,10 +392,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessUsersInput = {
 	/** Group IDs in scope of policy unless explicitly excluded. */
 	includeGroups?: Array<string>;
 	/** Internal guests or external users included in the policy scope. Optionally populated. */
-	includeGuestsOrExternalUsers?:
-		| MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsersInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	includeGuestsOrExternalUsers?: MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsersInput | null;
 	/** Role IDs in scope of policy unless explicitly excluded. */
 	includeRoles?: Array<string>;
 	/** User IDs in scope of policy unless explicitly excluded, None, All, or GuestsOrExternalUsers. */
@@ -556,10 +490,7 @@ export type MicrosoftEntraIdMicrosoftGraphPermissionScopeInput = {
 export type MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionControlInput =
 	MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControlInput & {
 		/** The possible values are: always, never. */
-		mode?:
-			| MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionModeInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		mode?: MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionModeInput | null;
 		'@odata.type'?: string;
 	};
 
@@ -629,20 +560,11 @@ export type MicrosoftEntraIdMicrosoftGraphSignInFrequencyIntervalInput =
 export type MicrosoftEntraIdMicrosoftGraphSignInFrequencySessionControlInput =
 	MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControlInput & {
 		/** The possible values are primaryAndSecondaryAuthentication, secondaryAuthentication, unknownFutureValue. This property isn't required when using frequencyInterval with the value of timeBased. */
-		authenticationType?:
-			| MicrosoftEntraIdMicrosoftGraphSignInFrequencyAuthenticationTypeInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		authenticationType?: MicrosoftEntraIdMicrosoftGraphSignInFrequencyAuthenticationTypeInput | null;
 		/** The possible values are timeBased, everyTime, unknownFutureValue. Sign-in frequency of everyTime is available for risky users, risky sign-ins, and Intune device enrollment. For more information, see Require reauthentication every time. */
-		frequencyInterval?:
-			| MicrosoftEntraIdMicrosoftGraphSignInFrequencyIntervalInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		frequencyInterval?: MicrosoftEntraIdMicrosoftGraphSignInFrequencyIntervalInput | null;
 		/** The possible values are: days, hours. */
-		type?:
-			| MicrosoftEntraIdMicrosoftGraphSigninFrequencyTypeInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		type?: MicrosoftEntraIdMicrosoftGraphSigninFrequencyTypeInput | null;
 		/** The number of days or hours. */
 		value?: number | null;
 		'@odata.type'?: string;
@@ -662,10 +584,7 @@ export type MicrosoftEntraIdMicrosoftGraphWebApplicationInput = {
 	/** Home page or landing page of the application. */
 	homePageUrl?: string | null;
 	/** Specifies whether this web application can request tokens using the OAuth 2.0 implicit flow. */
-	implicitGrantSettings?:
-		| MicrosoftEntraIdMicrosoftGraphImplicitGrantSettingsInput
-		| Record<string, MicrosoftEntraIdJsonValue>
-		| null;
+	implicitGrantSettings?: MicrosoftEntraIdMicrosoftGraphImplicitGrantSettingsInput | null;
 	/** Specifies the URL that is used by Microsoft's authorization service to log out a user using front-channel, back-channel or SAML logout protocols. */
 	logoutUrl?: string | null;
 	/** Specifies the URLs where user tokens are sent for sign-in, or the redirect URIs where OAuth 2.0 authorization codes and access tokens are sent. */
@@ -719,13 +638,7 @@ export type MicrosoftEntraIdMicrosoftGraphAppRole = {
 export type MicrosoftEntraIdMicrosoftGraphApplication =
 	MicrosoftEntraIdMicrosoftGraphDirectoryObject & {
 		/** Specifies settings for an application that implements a web API. */
-		api?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphApiApplication
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		api?: MicrosoftEntraIdMicrosoftGraphApiApplication | null;
 		/** The unique identifier for the application that is assigned to an application by Microsoft Entra ID. Not nullable. Read-only. Alternate key. Supports $filter (eq). */
 		appId?: string | null;
 		/** Unique identifier of the applicationTemplate. Supports $filter (eq, not, ne). Read-only. null if the app wasn't created from an application template. */
@@ -748,13 +661,7 @@ export type MicrosoftEntraIdMicrosoftGraphApplication =
 		/** Also known as App ID URI, this value is set when an application is used as a resource app. The identifierUris acts as the prefix for the scopes you reference in your API's code, and it must be globally unique across Microsoft Entra ID. For more information on valid identifierUris patterns and… */
 		identifierUris?: Array<string> | null;
 		/** Basic profile information of the application such as app's marketing, support, terms of service and privacy statement URLs. The terms of service and privacy statement are surfaced to users through the user consent experience. For more info, see How to: Add Terms of service and privacy statement… */
-		info?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphInformationalUrl
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		info?: MicrosoftEntraIdMicrosoftGraphInformationalUrl | null;
 		/** Specifies whether this application supports device authentication without a user. The default is false. */
 		isDeviceOnlyAuthSupported?: boolean | null;
 		isDisabled?: boolean | null;
@@ -768,21 +675,9 @@ export type MicrosoftEntraIdMicrosoftGraphApplication =
 		notes?: string | null;
 		oauth2RequirePostResponse?: boolean | null;
 		/** Application developers can configure optional claims in their Microsoft Entra applications to specify the claims that are sent to their application by the Microsoft security token service. For more information, see How to: Provide optional claims to your app. */
-		optionalClaims?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphOptionalClaims
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		optionalClaims?: MicrosoftEntraIdMicrosoftGraphOptionalClaims | null;
 		/** Specifies settings for installed clients such as desktop or mobile devices. */
-		publicClient?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphPublicClientApplication
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		publicClient?: MicrosoftEntraIdMicrosoftGraphPublicClientApplication | null;
 		/** The verified publisher domain for the application. Read-only. For more information, see How to: Configure an application's publisher domain. Supports $filter (eq, ne, ge, le, startsWith). */
 		publisherDomain?: string | null;
 		/** Specifies the resources that the application needs to access. This property also specifies the set of delegated permissions and application roles that it needs for each of those resources. This configuration of access to the required resources drives the consent experience. No more than 50… */
@@ -794,13 +689,7 @@ export type MicrosoftEntraIdMicrosoftGraphApplication =
 		/** Specifies the Microsoft accounts that are supported for the current application. The possible values are: AzureADMyOrg (default), AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount, and PersonalMicrosoftAccount. See more in the table. The value of this object also limits the number of… */
 		signInAudience?: string | null;
 		/** Specifies settings for a single-page application, including sign out URLs and redirect URIs for authorization codes and access tokens. */
-		spa?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphSpaApplication
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		spa?: MicrosoftEntraIdMicrosoftGraphSpaApplication | null;
 		/** Custom strings that can be used to categorize and identify the application. Not nullable. Strings added here will also appear in the tags property of any associated service principals.Supports $filter (eq, not, ge, le, startsWith) and $search. */
 		tags?: Array<string> | null;
 		/** Specifies the keyId of a public key from the keyCredentials collection. When configured, Microsoft Entra ID encrypts all the tokens it emits by using the key this property points to. The application code that receives the encrypted token must use the matching private key to decrypt the token… */
@@ -808,13 +697,7 @@ export type MicrosoftEntraIdMicrosoftGraphApplication =
 		/** The unique identifier that can be assigned to an application and used as an alternate key. Immutable. Read-only. */
 		uniqueName?: string | null;
 		/** Specifies settings for a web application. */
-		web?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphWebApplication
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		web?: MicrosoftEntraIdMicrosoftGraphWebApplication | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -865,13 +748,7 @@ export type MicrosoftEntraIdMicrosoftGraphAuthenticationStrengthRequirements =
 export type MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControl =
 	MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControl & {
 		/** The possible values are: mcasConfigured, monitorOnly, blockDownloads, unknownFutureValue. For more information, see Deploy Conditional Access App Control for featured apps. */
-		cloudAppSecurityType?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControlType
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		cloudAppSecurityType?: MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControlType | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -880,13 +757,7 @@ export type MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControlType =
 
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessApplications = {
 	/** Filter that defines the dynamic-application-syntax rule to include/exclude cloud applications. A filter can use custom security attributes to include/exclude applications. */
-	applicationFilter?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessFilter
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	applicationFilter?: MicrosoftEntraIdMicrosoftGraphConditionalAccessFilter | null;
 	/** Can be one of the following: The list of client IDs (appId) explicitly excluded from the policy. Office365 - For the list of apps included in Office365, see Apps included in Conditional Access Office 365 app suite MicrosoftAdminPortals - For more information, see Conditional Access Target… */
 	excludeApplications?: Array<string> | null;
 	/** Can be one of the following: The list of client IDs (appId) the policy applies to, unless explicitly excluded (in excludeApplications) All Office365 - For the list of apps included in Office365, see Apps included in Conditional Access Office 365 app suite MicrosoftAdminPortals - For more… */
@@ -912,75 +783,27 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessClientApplications =
 		/** Service principal IDs included in the policy scope, or ServicePrincipalsInMyTenant. */
 		includeServicePrincipals?: Array<string> | null;
 		/** Filter that defines the dynamic-servicePrincipal-syntax rule to include/exclude service principals. A filter can use custom security attributes to include/exclude service principals. */
-		servicePrincipalFilter?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphConditionalAccessFilter
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		servicePrincipalFilter?: MicrosoftEntraIdMicrosoftGraphConditionalAccessFilter | null;
 		'@odata.type'?: string | null;
 	};
 
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessConditionSet = {
 	/** Applications and user actions included in and excluded from the policy. Required. */
-	applications?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessApplications
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	applications?: MicrosoftEntraIdMicrosoftGraphConditionalAccessApplications | null;
 	/** Authentication flows included in the policy scope. */
-	authenticationFlows?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessAuthenticationFlows
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	authenticationFlows?: MicrosoftEntraIdMicrosoftGraphConditionalAccessAuthenticationFlows | null;
 	/** Client applications (service principals and workload identities) included in and excluded from the policy. Either users or clientApplications is required. */
-	clientApplications?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessClientApplications
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	clientApplications?: MicrosoftEntraIdMicrosoftGraphConditionalAccessClientApplications | null;
 	/** Client application types included in the policy. The possible values are: all, browser, mobileAppsAndDesktopClients, exchangeActiveSync, easSupported, other. Required. The easUnsupported enumeration member will be deprecated in favor of exchangeActiveSync, which includes EAS supported and… */
 	clientAppTypes?: Array<MicrosoftEntraIdMicrosoftGraphConditionalAccessClientApp> | null;
 	/** Devices in the policy. */
-	devices?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessDevices
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	devices?: MicrosoftEntraIdMicrosoftGraphConditionalAccessDevices | null;
 	/** Insider risk levels included in the policy. The possible values are: minor, moderate, elevated, unknownFutureValue. */
-	insiderRiskLevels?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessInsiderRiskLevels
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	insiderRiskLevels?: MicrosoftEntraIdMicrosoftGraphConditionalAccessInsiderRiskLevels | null;
 	/** Locations included in and excluded from the policy. */
-	locations?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessLocations
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	locations?: MicrosoftEntraIdMicrosoftGraphConditionalAccessLocations | null;
 	/** Platforms included in and excluded from the policy. */
-	platforms?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessPlatforms
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	platforms?: MicrosoftEntraIdMicrosoftGraphConditionalAccessPlatforms | null;
 	/** Service principal risk levels included in the policy. The possible values are: low, medium, high, none, unknownFutureValue. */
 	servicePrincipalRiskLevels?: Array<MicrosoftEntraIdMicrosoftGraphRiskLevel> | null;
 	/** Sign-in risk levels included in the policy. The possible values are: low, medium, high, hidden, none, unknownFutureValue. Required. */
@@ -988,13 +811,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessConditionSet = {
 	/** User risk levels included in the policy. The possible values are: low, medium, high, hidden, none, unknownFutureValue. Required. */
 	userRiskLevels?: Array<MicrosoftEntraIdMicrosoftGraphRiskLevel> | null;
 	/** Users, groups, and roles included in and excluded from the policy. Either users or clientApplications is required. */
-	users?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessUsers
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	users?: MicrosoftEntraIdMicrosoftGraphConditionalAccessUsers | null;
 	'@odata.type'?: string | null;
 };
 
@@ -1003,25 +820,13 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessDevicePlatform =
 
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessDevices = {
 	/** Filter that defines the dynamic-device-syntax rule to include/exclude devices. A filter can use device properties (such as extension attributes) to include/exclude them. */
-	deviceFilter?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessFilter
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	deviceFilter?: MicrosoftEntraIdMicrosoftGraphConditionalAccessFilter | null;
 	'@odata.type'?: string | null;
 };
 
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenants = {
 	/** The membership kind. The possible values are: all, enumerated, unknownFutureValue. The enumerated member references an conditionalAccessEnumeratedExternalTenants object. */
-	membershipKind?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenantsMembershipKind
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	membershipKind?: MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenantsMembershipKind | null;
 	'@odata.type'?: string | null;
 };
 
@@ -1047,13 +852,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessGrantControls = {
 	operator?: string | null;
 	/** List of terms of use IDs required by the policy. */
 	termsOfUse?: Array<string> | null;
-	authenticationStrength?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphAuthenticationStrengthPolicy
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	authenticationStrength?: MicrosoftEntraIdMicrosoftGraphAuthenticationStrengthPolicy | null;
 	'@odata.type'?: string | null;
 };
 
@@ -1063,13 +862,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestOrExternalUserTy
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsers =
 	{
 		/** The tenant IDs of the selected types of external users. Either all B2B tenant or a collection of tenant IDs. External tenants can be specified only when the property guestOrExternalUserTypes isn't null or an empty String. */
-		externalTenants?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenants
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		externalTenants?: MicrosoftEntraIdMicrosoftGraphConditionalAccessExternalTenants | null;
 		guestOrExternalUserTypes?: MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestOrExternalUserTypes | null;
 		'@odata.type'?: string | null;
 	};
@@ -1102,25 +895,13 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessPolicy =
 		/** Specifies a display name for the conditionalAccessPolicy object. */
 		displayName?: string | null;
 		/** Specifies the grant controls that must be fulfilled to pass the policy. */
-		grantControls?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphConditionalAccessGrantControls
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		grantControls?: MicrosoftEntraIdMicrosoftGraphConditionalAccessGrantControls | null;
 		/** Specifies the identifier of a conditionalAccessPolicy object. Read-only. */
 		id?: string | null;
 		/** The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. */
 		modifiedDateTime?: string | null;
 		/** Specifies the session controls that are enforced after sign-in. */
-		sessionControls?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControls
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		sessionControls?: MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControls | null;
 		state?: MicrosoftEntraIdMicrosoftGraphConditionalAccessPolicyState | null;
 		/** Specifies the unique identifier of a Conditional Access template. Inherited from entity. */
 		templateId?: string | null;
@@ -1142,46 +923,16 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControl = {
 
 export type MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControls = {
 	/** Session control to enforce application restrictions. Only Exchange Online and Sharepoint Online support this session control. */
-	applicationEnforcedRestrictions?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphApplicationEnforcedRestrictionsSessionControl
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	applicationEnforcedRestrictions?: MicrosoftEntraIdMicrosoftGraphApplicationEnforcedRestrictionsSessionControl | null;
 	/** Session control to apply cloud app security. */
-	cloudAppSecurity?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControl
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	cloudAppSecurity?: MicrosoftEntraIdMicrosoftGraphCloudAppSecuritySessionControl | null;
 	/** Session control that determines whether it is acceptable for Microsoft Entra ID to extend existing sessions based on information collected prior to an outage or not. */
 	disableResilienceDefaults?: boolean | null;
 	/** Session control to define whether to persist cookies or not. All apps should be selected for this session control to work correctly. */
-	persistentBrowser?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionControl
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
-	secureSignInSession?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphSecureSignInSessionControl
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	persistentBrowser?: MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionControl | null;
+	secureSignInSession?: MicrosoftEntraIdMicrosoftGraphSecureSignInSessionControl | null;
 	/** Session control to enforce signin frequency. */
-	signInFrequency?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphSignInFrequencySessionControl
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	signInFrequency?: MicrosoftEntraIdMicrosoftGraphSignInFrequencySessionControl | null;
 	'@odata.type'?: string | null;
 };
 
@@ -1192,13 +943,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessUsers = {
 	/** Group IDs excluded from scope of policy. */
 	excludeGroups?: Array<string> | null;
 	/** Internal guests or external users excluded from the policy scope. Optionally populated. */
-	excludeGuestsOrExternalUsers?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsers
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	excludeGuestsOrExternalUsers?: MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsers | null;
 	/** Role IDs excluded from scope of policy. */
 	excludeRoles?: Array<string> | null;
 	/** User IDs excluded from scope of policy and/or GuestsOrExternalUsers. */
@@ -1206,13 +951,7 @@ export type MicrosoftEntraIdMicrosoftGraphConditionalAccessUsers = {
 	/** Group IDs in scope of policy unless explicitly excluded. */
 	includeGroups?: Array<string> | null;
 	/** Internal guests or external users included in the policy scope. Optionally populated. */
-	includeGuestsOrExternalUsers?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsers
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	includeGuestsOrExternalUsers?: MicrosoftEntraIdMicrosoftGraphConditionalAccessGuestsOrExternalUsers | null;
 	/** Role IDs in scope of policy unless explicitly excluded. */
 	includeRoles?: Array<string> | null;
 	/** User IDs in scope of policy unless explicitly excluded, None, All, or GuestsOrExternalUsers. */
@@ -1443,13 +1182,7 @@ export type MicrosoftEntraIdMicrosoftGraphPermissionScope = {
 export type MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionControl =
 	MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControl & {
 		/** The possible values are: always, never. */
-		mode?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionMode
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		mode?: MicrosoftEntraIdMicrosoftGraphPersistentBrowserSessionMode | null;
 		'@odata.type'?: string | null;
 	};
 
@@ -1582,29 +1315,11 @@ export type MicrosoftEntraIdMicrosoftGraphSignInFrequencyInterval = string;
 export type MicrosoftEntraIdMicrosoftGraphSignInFrequencySessionControl =
 	MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControl & {
 		/** The possible values are primaryAndSecondaryAuthentication, secondaryAuthentication, unknownFutureValue. This property isn't required when using frequencyInterval with the value of timeBased. */
-		authenticationType?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphSignInFrequencyAuthenticationType
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		authenticationType?: MicrosoftEntraIdMicrosoftGraphSignInFrequencyAuthenticationType | null;
 		/** The possible values are timeBased, everyTime, unknownFutureValue. Sign-in frequency of everyTime is available for risky users, risky sign-ins, and Intune device enrollment. For more information, see Require reauthentication every time. */
-		frequencyInterval?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphSignInFrequencyInterval
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		frequencyInterval?: MicrosoftEntraIdMicrosoftGraphSignInFrequencyInterval | null;
 		/** The possible values are: days, hours. */
-		type?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphSigninFrequencyType
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		type?: MicrosoftEntraIdMicrosoftGraphSigninFrequencyType | null;
 		/** The number of days or hours. */
 		value?: number | null;
 		'@odata.type'?: string | null;
@@ -1712,13 +1427,7 @@ export type MicrosoftEntraIdMicrosoftGraphUser =
 		/** Specifies password policies for the user. This value is an enumeration with one possible value being DisableStrongPassword, which allows weaker passwords than the default policy to be specified. DisablePasswordExpiration can also be specified. The two might be specified together; for example:… */
 		passwordPolicies?: string | null;
 		/** Specifies the password profile for the user. The profile contains the user's password. This property is required when a user is created. The password in the profile must satisfy minimum requirements as specified by the passwordPolicies property. By default, a strong password is required.… */
-		passwordProfile?:
-			| (
-					| MicrosoftEntraIdMicrosoftGraphPasswordProfile
-					| Record<string, MicrosoftEntraIdJsonValue>
-					| null
-			  )
-			| null;
+		passwordProfile?: MicrosoftEntraIdMicrosoftGraphPasswordProfile | null;
 		/** A list for the user to enumerate their past projects. Requires $select to retrieve. */
 		pastProjects?: Array<string | null> | null;
 		/** The postal code for the user's postal address. The postal code is specific to the user's country or region. In the United States of America, this attribute contains the ZIP code. Maximum length is 40 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith,… */
@@ -1767,13 +1476,7 @@ export type MicrosoftEntraIdMicrosoftGraphWebApplication = {
 	/** Home page or landing page of the application. */
 	homePageUrl?: string | null;
 	/** Specifies whether this web application can request tokens using the OAuth 2.0 implicit flow. */
-	implicitGrantSettings?:
-		| (
-				| MicrosoftEntraIdMicrosoftGraphImplicitGrantSettings
-				| Record<string, MicrosoftEntraIdJsonValue>
-				| null
-		  )
-		| null;
+	implicitGrantSettings?: MicrosoftEntraIdMicrosoftGraphImplicitGrantSettings | null;
 	/** Specifies the URL that is used by Microsoft's authorization service to log out a user using front-channel, back-channel or SAML logout protocols. */
 	logoutUrl?: string | null;
 	/** Specifies the URLs where user tokens are sent for sign-in, or the redirect URIs where OAuth 2.0 authorization codes and access tokens are sent. */
@@ -1790,10 +1493,7 @@ export type MicrosoftEntraIdOperationInputs = {
 	};
 	'applications.create': {
 		/** Specifies settings for an application that implements a web API. */
-		api?:
-			| MicrosoftEntraIdMicrosoftGraphApiApplicationInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		api?: MicrosoftEntraIdMicrosoftGraphApiApplicationInput | null;
 		/** The collection of roles defined for the application. With app role assignments, these roles can be assigned to users, groups, or service principals associated with other applications. Not nullable. App roles and exposed delegated permission scopes (api.oauth2PermissionScopes) share a default… */
 		appRoles?: Array<MicrosoftEntraIdMicrosoftGraphAppRoleInput>;
 		/** Free text field to provide a description of the application object to end users. The maximum allowed size is 1,024 characters. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. */
@@ -1805,38 +1505,23 @@ export type MicrosoftEntraIdOperationInputs = {
 		/** Also known as App ID URI, this value is set when an application is used as a resource app. The identifierUris acts as the prefix for the scopes you reference in your API's code, and it must be globally unique across Microsoft Entra ID. For more information on valid identifierUris patterns and… */
 		identifierUris?: Array<string>;
 		/** Basic profile information of the application such as app's marketing, support, terms of service and privacy statement URLs. The terms of service and privacy statement are surfaced to users through the user consent experience. For more info, see How to: Add Terms of service and privacy statement… */
-		info?:
-			| MicrosoftEntraIdMicrosoftGraphInformationalUrlInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		info?: MicrosoftEntraIdMicrosoftGraphInformationalUrlInput | null;
 		/** Specifies the fallback application type as public client, such as an installed application running on a mobile device. The default value is false, which means the fallback application type is confidential client such as a web app. There are certain scenarios where Microsoft Entra ID can't… */
 		isFallbackPublicClient?: boolean | null;
 		/** Application developers can configure optional claims in their Microsoft Entra applications to specify the claims that are sent to their application by the Microsoft security token service. For more information, see How to: Provide optional claims to your app. */
-		optionalClaims?:
-			| MicrosoftEntraIdMicrosoftGraphOptionalClaimsInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		optionalClaims?: MicrosoftEntraIdMicrosoftGraphOptionalClaimsInput | null;
 		/** Specifies settings for installed clients such as desktop or mobile devices. */
-		publicClient?:
-			| MicrosoftEntraIdMicrosoftGraphPublicClientApplicationInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		publicClient?: MicrosoftEntraIdMicrosoftGraphPublicClientApplicationInput | null;
 		/** Specifies the resources that the application needs to access. This property also specifies the set of delegated permissions and application roles that it needs for each of those resources. This configuration of access to the required resources drives the consent experience. No more than 50… */
 		requiredResourceAccess?: Array<MicrosoftEntraIdMicrosoftGraphRequiredResourceAccessInput>;
 		/** Specifies the Microsoft accounts that are supported for the current application. The possible values are: AzureADMyOrg (default), AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount, and PersonalMicrosoftAccount. See more in the table. The value of this object also limits the number of… */
 		signInAudience?: string | null;
 		/** Specifies settings for a single-page application, including sign out URLs and redirect URIs for authorization codes and access tokens. */
-		spa?:
-			| MicrosoftEntraIdMicrosoftGraphSpaApplicationInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		spa?: MicrosoftEntraIdMicrosoftGraphSpaApplicationInput | null;
 		/** Custom strings that can be used to categorize and identify the application. Not nullable. Strings added here will also appear in the tags property of any associated service principals.Supports $filter (eq, not, ge, le, startsWith) and $search. */
 		tags?: Array<string>;
 		/** Specifies settings for a web application. */
-		web?:
-			| MicrosoftEntraIdMicrosoftGraphWebApplicationInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		web?: MicrosoftEntraIdMicrosoftGraphWebApplicationInput | null;
 	};
 	'applications.delete': {
 		/** The unique identifier of application */
@@ -1930,10 +1615,7 @@ export type MicrosoftEntraIdOperationInputs = {
 		/** The unique identifier of application */
 		applicationId: string;
 		/** Specifies settings for an application that implements a web API. */
-		api?:
-			| MicrosoftEntraIdMicrosoftGraphApiApplicationInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		api?: MicrosoftEntraIdMicrosoftGraphApiApplicationInput | null;
 		/** The collection of roles defined for the application. With app role assignments, these roles can be assigned to users, groups, or service principals associated with other applications. Not nullable. App roles and exposed delegated permission scopes (api.oauth2PermissionScopes) share a default… */
 		appRoles?: Array<MicrosoftEntraIdMicrosoftGraphAppRoleInput>;
 		/** Free text field to provide a description of the application object to end users. The maximum allowed size is 1,024 characters. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. */
@@ -1945,53 +1627,32 @@ export type MicrosoftEntraIdOperationInputs = {
 		/** Also known as App ID URI, this value is set when an application is used as a resource app. The identifierUris acts as the prefix for the scopes you reference in your API's code, and it must be globally unique across Microsoft Entra ID. For more information on valid identifierUris patterns and… */
 		identifierUris?: Array<string>;
 		/** Basic profile information of the application such as app's marketing, support, terms of service and privacy statement URLs. The terms of service and privacy statement are surfaced to users through the user consent experience. For more info, see How to: Add Terms of service and privacy statement… */
-		info?:
-			| MicrosoftEntraIdMicrosoftGraphInformationalUrlInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		info?: MicrosoftEntraIdMicrosoftGraphInformationalUrlInput | null;
 		/** Specifies the fallback application type as public client, such as an installed application running on a mobile device. The default value is false, which means the fallback application type is confidential client such as a web app. There are certain scenarios where Microsoft Entra ID can't… */
 		isFallbackPublicClient?: boolean | null;
 		/** Application developers can configure optional claims in their Microsoft Entra applications to specify the claims that are sent to their application by the Microsoft security token service. For more information, see How to: Provide optional claims to your app. */
-		optionalClaims?:
-			| MicrosoftEntraIdMicrosoftGraphOptionalClaimsInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		optionalClaims?: MicrosoftEntraIdMicrosoftGraphOptionalClaimsInput | null;
 		/** Specifies settings for installed clients such as desktop or mobile devices. */
-		publicClient?:
-			| MicrosoftEntraIdMicrosoftGraphPublicClientApplicationInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		publicClient?: MicrosoftEntraIdMicrosoftGraphPublicClientApplicationInput | null;
 		/** Specifies the resources that the application needs to access. This property also specifies the set of delegated permissions and application roles that it needs for each of those resources. This configuration of access to the required resources drives the consent experience. No more than 50… */
 		requiredResourceAccess?: Array<MicrosoftEntraIdMicrosoftGraphRequiredResourceAccessInput>;
 		/** Specifies the Microsoft accounts that are supported for the current application. The possible values are: AzureADMyOrg (default), AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount, and PersonalMicrosoftAccount. See more in the table. The value of this object also limits the number of… */
 		signInAudience?: string | null;
 		/** Specifies settings for a single-page application, including sign out URLs and redirect URIs for authorization codes and access tokens. */
-		spa?:
-			| MicrosoftEntraIdMicrosoftGraphSpaApplicationInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		spa?: MicrosoftEntraIdMicrosoftGraphSpaApplicationInput | null;
 		/** Custom strings that can be used to categorize and identify the application. Not nullable. Strings added here will also appear in the tags property of any associated service principals.Supports $filter (eq, not, ge, le, startsWith) and $search. */
 		tags?: Array<string>;
 		/** Specifies settings for a web application. */
-		web?:
-			| MicrosoftEntraIdMicrosoftGraphWebApplicationInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		web?: MicrosoftEntraIdMicrosoftGraphWebApplicationInput | null;
 	};
 	'conditionalAccessPolicies.create': {
 		conditions: MicrosoftEntraIdMicrosoftGraphConditionalAccessConditionSetInput;
 		/** Specifies a display name for the conditionalAccessPolicy object. */
 		displayName: string;
 		/** Specifies the grant controls that must be fulfilled to pass the policy. */
-		grantControls?:
-			| MicrosoftEntraIdMicrosoftGraphConditionalAccessGrantControlsInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		grantControls?: MicrosoftEntraIdMicrosoftGraphConditionalAccessGrantControlsInput | null;
 		/** Specifies the session controls that are enforced after sign-in. */
-		sessionControls?:
-			| MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControlsInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		sessionControls?: MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControlsInput | null;
 		state: MicrosoftEntraIdMicrosoftGraphConditionalAccessPolicyStateInput;
 	};
 	'conditionalAccessPolicies.delete': {
@@ -2035,15 +1696,9 @@ export type MicrosoftEntraIdOperationInputs = {
 		/** Specifies a display name for the conditionalAccessPolicy object. */
 		displayName?: string;
 		/** Specifies the grant controls that must be fulfilled to pass the policy. */
-		grantControls?:
-			| MicrosoftEntraIdMicrosoftGraphConditionalAccessGrantControlsInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		grantControls?: MicrosoftEntraIdMicrosoftGraphConditionalAccessGrantControlsInput | null;
 		/** Specifies the session controls that are enforced after sign-in. */
-		sessionControls?:
-			| MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControlsInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		sessionControls?: MicrosoftEntraIdMicrosoftGraphConditionalAccessSessionControlsInput | null;
 		state?: MicrosoftEntraIdMicrosoftGraphConditionalAccessPolicyStateInput;
 	};
 	'directoryRoles.activate': {
@@ -2599,10 +2254,7 @@ export type MicrosoftEntraIdOperationInputs = {
 		/** The office location in the user's place of business. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). */
 		officeLocation?: string | null;
 		/** Specifies the password profile for the user. The profile contains the user's password. This property is required when a user is created. The password in the profile must satisfy minimum requirements as specified by the passwordPolicies property. By default, a strong password is required.… */
-		passwordProfile:
-			| MicrosoftEntraIdMicrosoftGraphPasswordProfileInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		passwordProfile: MicrosoftEntraIdMicrosoftGraphPasswordProfileInput | null;
 		/** The postal code for the user's postal address. The postal code is specific to the user's country or region. In the United States of America, this attribute contains the ZIP code. Maximum length is 40 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith,… */
 		postalCode?: string | null;
 		/** The preferred language for the user. The preferred language format is based on RFC 4646. The name is a combination of an ISO 639 two-letter lowercase culture code associated with the language, and an ISO 3166 two-letter uppercase subculture code associated with the country or region. Example:… */
@@ -2750,10 +2402,7 @@ export type MicrosoftEntraIdOperationInputs = {
 		/** The office location in the user's place of business. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). */
 		officeLocation?: string | null;
 		/** Specifies the password profile for the user. The profile contains the user's password. This property is required when a user is created. The password in the profile must satisfy minimum requirements as specified by the passwordPolicies property. By default, a strong password is required.… */
-		passwordProfile?:
-			| MicrosoftEntraIdMicrosoftGraphPasswordProfileInput
-			| Record<string, MicrosoftEntraIdJsonValue>
-			| null;
+		passwordProfile?: MicrosoftEntraIdMicrosoftGraphPasswordProfileInput | null;
 		/** The postal code for the user's postal address. The postal code is specific to the user's country or region. In the United States of America, this attribute contains the ZIP code. Maximum length is 40 characters. Requires $select to retrieve. Supports $filter (eq, ne, not, ge, le, in, startsWith,… */
 		postalCode?: string | null;
 		/** The preferred language for the user. The preferred language format is based on RFC 4646. The name is a combination of an ISO 639 two-letter lowercase culture code associated with the language, and an ISO 3166 two-letter uppercase subculture code associated with the country or region. Example:… */
@@ -2791,7 +2440,11 @@ export type MicrosoftEntraIdOperationOutputs = {
 		/** MicrosoftEntraId accepted the call; it answered with no body. */
 		success: true;
 	};
-	'applications.update': MicrosoftEntraIdMicrosoftGraphApplication;
+	'applications.update':
+		| MicrosoftEntraIdMicrosoftGraphApplication
+		| {
+				/** MicrosoftEntraId accepted the call; it answered with no body. */ success: true;
+		  };
 	'conditionalAccessPolicies.create': MicrosoftEntraIdMicrosoftGraphConditionalAccessPolicy;
 	'conditionalAccessPolicies.delete': {
 		/** MicrosoftEntraId accepted the call; it answered with no body. */
@@ -2799,7 +2452,11 @@ export type MicrosoftEntraIdOperationOutputs = {
 	};
 	'conditionalAccessPolicies.get': MicrosoftEntraIdMicrosoftGraphConditionalAccessPolicy;
 	'conditionalAccessPolicies.list': MicrosoftEntraIdMicrosoftGraphConditionalAccessPolicyCollectionResponse;
-	'conditionalAccessPolicies.update': MicrosoftEntraIdMicrosoftGraphConditionalAccessPolicy;
+	'conditionalAccessPolicies.update':
+		| MicrosoftEntraIdMicrosoftGraphConditionalAccessPolicy
+		| {
+				/** MicrosoftEntraId accepted the call; it answered with no body. */ success: true;
+		  };
 	'directoryRoles.activate': MicrosoftEntraIdMicrosoftGraphDirectoryRole;
 	'directoryRoles.addMember': {
 		/** MicrosoftEntraId accepted the call; it answered with no body. */
@@ -2846,7 +2503,11 @@ export type MicrosoftEntraIdOperationOutputs = {
 		/** MicrosoftEntraId accepted the call; it answered with no body. */
 		success: true;
 	};
-	'groups.update': MicrosoftEntraIdMicrosoftGraphGroup;
+	'groups.update':
+		| MicrosoftEntraIdMicrosoftGraphGroup
+		| {
+				/** MicrosoftEntraId accepted the call; it answered with no body. */ success: true;
+		  };
 	'servicePrincipals.addOwner': {
 		/** MicrosoftEntraId accepted the call; it answered with no body. */
 		success: true;
@@ -2868,7 +2529,11 @@ export type MicrosoftEntraIdOperationOutputs = {
 		/** MicrosoftEntraId accepted the call; it answered with no body. */
 		success: true;
 	};
-	'servicePrincipals.update': MicrosoftEntraIdMicrosoftGraphServicePrincipal;
+	'servicePrincipals.update':
+		| MicrosoftEntraIdMicrosoftGraphServicePrincipal
+		| {
+				/** MicrosoftEntraId accepted the call; it answered with no body. */ success: true;
+		  };
 	'users.create': MicrosoftEntraIdMicrosoftGraphUser;
 	'users.delete': {
 		/** MicrosoftEntraId accepted the call; it answered with no body. */
@@ -2881,5 +2546,9 @@ export type MicrosoftEntraIdOperationOutputs = {
 	'users.list': MicrosoftEntraIdMicrosoftGraphUserCollectionResponse;
 	'users.listMemberships': MicrosoftEntraIdMicrosoftGraphDirectoryObjectCollectionResponse;
 	'users.listTransitiveMemberships': MicrosoftEntraIdMicrosoftGraphDirectoryObjectCollectionResponse;
-	'users.update': MicrosoftEntraIdMicrosoftGraphUser;
+	'users.update':
+		| MicrosoftEntraIdMicrosoftGraphUser
+		| {
+				/** MicrosoftEntraId accepted the call; it answered with no body. */ success: true;
+		  };
 };

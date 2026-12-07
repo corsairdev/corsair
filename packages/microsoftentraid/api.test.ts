@@ -12,6 +12,6 @@ live('microsoftentraid live API', () => {
 	it('reads from Microsoft with a delegated access token', async () => {
 		const corsair = createCorsair({ plugins: [microsoftentraid({ key })] });
 		const result = await corsair.microsoftentraid.api.users.list({});
-		expect(result).toEqual(expect.any(Object));
+		expect(result).toMatchObject({ value: expect.any(Array) });
 	});
 });
