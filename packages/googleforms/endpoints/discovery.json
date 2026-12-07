@@ -1,0 +1,2046 @@
+{
+  "specs": {
+    "forms": {
+      "url": "https://forms.googleapis.com/$discovery/rest?version=v1",
+      "revision": "20261202",
+      "version": "v1"
+    }
+  },
+  "scopes": [
+    "https://www.googleapis.com/auth/forms.body",
+    "https://www.googleapis.com/auth/forms.responses.readonly"
+  ],
+  "operations": {
+    "forms.batchUpdate": {
+      "specId": "forms.forms.batchUpdate",
+      "method": "POST",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms/{formId}:batchUpdate",
+      "params": {
+        "formId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "description": "Required. The form ID.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "A batch of updates to perform on a form. All the specified updates are made or none of them are.",
+            "properties": {
+              "requests": {
+                "type": "array",
+                "description": "Required. The update requests of this batch.",
+                "items": {
+                  "ref": "forms.Request"
+                }
+              },
+              "includeFormInResponse": {
+                "type": "boolean",
+                "description": "Whether to return an updated version of the model in the response."
+              },
+              "writeControl": {
+                "ref": "forms.WriteControl"
+              }
+            },
+            "required": ["requests"]
+          }
+        },
+        "required": ["formId", "body"]
+      },
+      "output": {
+        "ref": "forms.BatchUpdateFormResponse"
+      },
+      "risk": "destructive",
+      "description": "Apply a batch of form changes. A batch can delete questions and other items.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.body"
+      ]
+    },
+    "forms.create": {
+      "specId": "forms.forms.create",
+      "method": "POST",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms",
+      "params": {
+        "unpublished": "query"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "unpublished": {
+            "type": "boolean",
+            "description": "Optional. Whether the form is unpublished. If set to `true`, the form doesn't accept responses. If set to `false` or unset, the form is published and accepts responses."
+          },
+          "body": {
+            "type": "object",
+            "required": ["info"],
+            "properties": {
+              "info": {
+                "type": "object",
+                "required": ["title"],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "documentTitle": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": ["body"]
+      },
+      "output": {
+        "ref": "forms.Form"
+      },
+      "risk": "write",
+      "description": "Create an empty form with a title and optional Drive document title.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.body"
+      ]
+    },
+    "forms.get": {
+      "specId": "forms.forms.get",
+      "method": "GET",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms/{formId}",
+      "params": {
+        "formId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "description": "Required. The form ID.",
+            "minLength": 1
+          }
+        },
+        "required": ["formId"]
+      },
+      "output": {
+        "ref": "forms.Form"
+      },
+      "risk": "read",
+      "description": "Get a form.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly"
+      ]
+    },
+    "forms.setPublishSettings": {
+      "specId": "forms.forms.setPublishSettings",
+      "method": "POST",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms/{formId}:setPublishSettings",
+      "params": {
+        "formId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "description": "Required. The ID of the form. You can get the id from Form.form_id field.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Updates the publish settings of a Form.",
+            "properties": {
+              "updateMask": {
+                "type": "string",
+                "format": "google-fieldmask",
+                "description": "Optional. The `publish_settings` fields to update. This field mask accepts the following values: * `publish_state`: Updates or replaces all `publish_state` settings. * `\"*\"`: Updates or replaces all `publish_settings` fields."
+              },
+              "publishSettings": {
+                "ref": "forms.PublishSettings"
+              }
+            },
+            "required": ["publishSettings"]
+          }
+        },
+        "required": ["formId", "body"]
+      },
+      "output": {
+        "ref": "forms.SetPublishSettingsResponse"
+      },
+      "risk": "write",
+      "description": "Publish or unpublish an existing form and control whether it accepts responses.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.body"
+      ]
+    },
+    "responses.get": {
+      "specId": "forms.forms.responses.get",
+      "method": "GET",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms/{formId}/responses/{responseId}",
+      "params": {
+        "responseId": "path",
+        "formId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "responseId": {
+            "type": "string",
+            "description": "Required. The response ID within the form.",
+            "minLength": 1
+          },
+          "formId": {
+            "type": "string",
+            "description": "Required. The form ID.",
+            "minLength": 1
+          }
+        },
+        "required": ["responseId", "formId"]
+      },
+      "output": {
+        "ref": "forms.FormResponse"
+      },
+      "risk": "read",
+      "description": "Get one response from the form.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ]
+    },
+    "responses.list": {
+      "specId": "forms.forms.responses.list",
+      "method": "GET",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms/{formId}/responses",
+      "params": {
+        "pageToken": "query",
+        "formId": "path",
+        "filter": "query",
+        "pageSize": "query"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageToken": {
+            "type": "string",
+            "description": "A page token returned by a previous list response. If this field is set, the form and the values of the filter must be the same as for the original request."
+          },
+          "formId": {
+            "type": "string",
+            "description": "Required. ID of the Form whose responses to list.",
+            "minLength": 1
+          },
+          "filter": {
+            "type": "string",
+            "description": "Which form responses to return. Currently, the only supported filters are: * timestamp > *N* which means to get all form responses submitted after (but not at) timestamp *N*. * timestamp >= *N* which means to get all form responses submitted at and after timestamp *N*. For both supported filters, timestamp must be formatted in RFC3339 UTC \"Zulu\" format. Examples: \"2014-10-02T15:01:23Z\" and \"2014-10-02T15:01:23.045123456Z\"."
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The maximum number of responses to return. The service may return fewer than this value. If unspecified or zero, at most 5000 responses are returned."
+          }
+        },
+        "required": ["formId"]
+      },
+      "output": {
+        "ref": "forms.ListFormResponsesResponse"
+      },
+      "risk": "read",
+      "description": "List a page of form responses, optionally filtered by submission timestamp.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ]
+    },
+    "watches.create": {
+      "specId": "forms.forms.watches.create",
+      "method": "POST",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms/{formId}/watches",
+      "params": {
+        "formId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "description": "Required. ID of the Form to watch.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Create a new watch.",
+            "properties": {
+              "watchId": {
+                "type": "string",
+                "description": "The ID to use for the watch. If specified, the ID must not already be in use. If not specified, an ID is generated. This value should be 4-63 characters, and valid characters are /a-z-/."
+              },
+              "watch": {
+                "ref": "forms.Watch"
+              }
+            },
+            "required": ["watch"]
+          }
+        },
+        "required": ["formId", "body"]
+      },
+      "output": {
+        "ref": "forms.Watch"
+      },
+      "risk": "write",
+      "description": "Create a seven-day watch for form schema or response changes and send notifications to a Pub/Sub topic.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ]
+    },
+    "watches.delete": {
+      "specId": "forms.forms.watches.delete",
+      "method": "DELETE",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms/{formId}/watches/{watchId}",
+      "params": {
+        "formId": "path",
+        "watchId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "description": "Required. The ID of the Form.",
+            "minLength": 1
+          },
+          "watchId": {
+            "type": "string",
+            "description": "Required. The ID of the Watch to delete.",
+            "minLength": 1
+          }
+        },
+        "required": ["formId", "watchId"]
+      },
+      "output": {
+        "ref": "forms.Empty"
+      },
+      "risk": "destructive",
+      "description": "Delete a watch.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ],
+      "empty": true
+    },
+    "watches.list": {
+      "specId": "forms.forms.watches.list",
+      "method": "GET",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms/{formId}/watches",
+      "params": {
+        "formId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "description": "Required. ID of the Form whose watches to list.",
+            "minLength": 1
+          }
+        },
+        "required": ["formId"]
+      },
+      "output": {
+        "ref": "forms.ListWatchesResponse"
+      },
+      "risk": "read",
+      "description": "Return a list of the watches owned by the invoking project. The maximum number of watches is two: For each invoker, the limit is one for each event type per form.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ]
+    },
+    "watches.renew": {
+      "specId": "forms.forms.watches.renew",
+      "method": "POST",
+      "base": "https://forms.googleapis.com/",
+      "path": "v1/forms/{formId}/watches/{watchId}:renew",
+      "params": {
+        "formId": "path",
+        "watchId": "path"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "type": "string",
+            "description": "Required. The ID of the Form.",
+            "minLength": 1
+          },
+          "watchId": {
+            "type": "string",
+            "description": "Required. The ID of the Watch to renew.",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object",
+            "description": "Renew an existing Watch for seven days.",
+            "properties": {},
+            "required": []
+          }
+        },
+        "required": ["formId", "watchId"]
+      },
+      "output": {
+        "ref": "forms.Watch"
+      },
+      "risk": "write",
+      "description": "Renew an existing watch for seven days. The state of the watch after renewal is `ACTIVE`, and the `expire_time` is seven days from the renewal. Renewing a watch in an error state (e.g. `SUSPENDED`) succeeds if the error is no longer present, but fail otherwise. After a watch has expired, RenewWatch returns `NOT_FOUND`.",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/forms.body",
+        "https://www.googleapis.com/auth/forms.body.readonly",
+        "https://www.googleapis.com/auth/forms.responses.readonly"
+      ]
+    }
+  },
+  "inputDefinitions": {
+    "forms.ChoiceQuestion": {
+      "type": "object",
+      "description": "A radio/checkbox/dropdown question.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["CHOICE_TYPE_UNSPECIFIED", "RADIO", "CHECKBOX", "DROP_DOWN"],
+          "description": "Required. The type of choice question."
+        },
+        "options": {
+          "type": "array",
+          "description": "Required. List of options that a respondent must choose from.",
+          "items": {
+            "ref": "forms.Option"
+          }
+        },
+        "shuffle": {
+          "type": "boolean",
+          "description": "Whether the options should be displayed in random order for different instances of the quiz. This is often used to prevent cheating by respondents who might be looking at another respondent's screen, or to address bias in a survey that might be introduced by always putting the same options first or last."
+        }
+      },
+      "required": ["type", "options"]
+    },
+    "forms.CloudPubsubTopic": {
+      "type": "object",
+      "description": "A Pub/Sub topic.",
+      "properties": {
+        "topicName": {
+          "type": "string",
+          "description": "Required. A fully qualified Pub/Sub topic name to publish the events to. This topic must be owned by the calling project and already exist in Pub/Sub."
+        }
+      },
+      "required": ["topicName"]
+    },
+    "forms.CorrectAnswer": {
+      "type": "object",
+      "description": "A single correct answer for a question. For multiple-valued (`CHECKBOX`) questions, several `CorrectAnswer`s may be needed to represent a single correct response option.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "Required. The correct answer value. See the documentation for TextAnswer.value for details on how various value types are formatted."
+        }
+      },
+      "required": ["value"]
+    },
+    "forms.CorrectAnswers": {
+      "type": "object",
+      "description": "The answer key for a question.",
+      "properties": {
+        "answers": {
+          "type": "array",
+          "description": "A list of correct answers. A quiz response can be automatically graded based on these answers. For single-valued questions, a response is marked correct if it matches any value in this list (in other words, multiple correct answers are possible). For multiple-valued (`CHECKBOX`) questions, a response is marked correct if it contains exactly the values in this list.",
+          "items": {
+            "ref": "forms.CorrectAnswer"
+          }
+        }
+      },
+      "required": []
+    },
+    "forms.CreateItemRequest": {
+      "type": "object",
+      "description": "Create an item in a form.",
+      "properties": {
+        "location": {
+          "ref": "forms.Location"
+        },
+        "item": {
+          "ref": "forms.Item"
+        }
+      },
+      "required": ["location", "item"]
+    },
+    "forms.DateQuestion": {
+      "type": "object",
+      "description": "A date question. Date questions default to just month + day.",
+      "properties": {
+        "includeYear": {
+          "type": "boolean",
+          "description": "Whether to include the year as part of the question."
+        },
+        "includeTime": {
+          "type": "boolean",
+          "description": "Whether to include the time as part of the question."
+        }
+      },
+      "required": []
+    },
+    "forms.DeleteItemRequest": {
+      "type": "object",
+      "description": "Delete an item in a form.",
+      "properties": {
+        "location": {
+          "ref": "forms.Location"
+        }
+      },
+      "required": ["location"]
+    },
+    "forms.ExtraMaterial": {
+      "type": "object",
+      "description": "Supplementary material to the feedback.",
+      "properties": {
+        "video": {
+          "ref": "forms.VideoLink"
+        },
+        "link": {
+          "ref": "forms.TextLink"
+        }
+      },
+      "required": []
+    },
+    "forms.Feedback": {
+      "type": "object",
+      "description": "Feedback for a respondent about their response to a question.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Required. The main text of the feedback."
+        },
+        "material": {
+          "type": "array",
+          "description": "Additional information provided as part of the feedback, often used to point the respondent to more reading and resources.",
+          "items": {
+            "ref": "forms.ExtraMaterial"
+          }
+        }
+      },
+      "required": ["text"]
+    },
+    "forms.FileUploadQuestion": {
+      "type": "object",
+      "description": "A file upload question. The API currently does not support creating file upload questions.",
+      "properties": {
+        "maxFileSize": {
+          "type": "string",
+          "format": "int64",
+          "description": "Maximum number of bytes allowed for any single file uploaded to this question."
+        },
+        "types": {
+          "type": "array",
+          "description": "File types accepted by this question.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "FILE_TYPE_UNSPECIFIED",
+              "ANY",
+              "DOCUMENT",
+              "PRESENTATION",
+              "SPREADSHEET",
+              "DRAWING",
+              "PDF",
+              "IMAGE",
+              "VIDEO",
+              "AUDIO"
+            ]
+          }
+        },
+        "folderId": {
+          "type": "string",
+          "description": "Required. The ID of the Drive folder where uploaded files are stored."
+        },
+        "maxFiles": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Maximum number of files that can be uploaded for this question in a single response."
+        }
+      },
+      "required": ["folderId"]
+    },
+    "forms.FormSettings": {
+      "type": "object",
+      "description": "A form's settings.",
+      "properties": {
+        "quizSettings": {
+          "ref": "forms.QuizSettings"
+        },
+        "emailCollectionType": {
+          "type": "string",
+          "enum": [
+            "EMAIL_COLLECTION_TYPE_UNSPECIFIED",
+            "DO_NOT_COLLECT",
+            "VERIFIED",
+            "RESPONDER_INPUT"
+          ],
+          "description": "Optional. The setting that determines whether the form collects email addresses from respondents."
+        }
+      },
+      "required": []
+    },
+    "forms.Grading": {
+      "type": "object",
+      "description": "Grading for a single question",
+      "properties": {
+        "generalFeedback": {
+          "ref": "forms.Feedback"
+        },
+        "pointValue": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. The maximum number of points a respondent can automatically get for a correct answer. This must not be negative."
+        },
+        "whenWrong": {
+          "ref": "forms.Feedback"
+        },
+        "whenRight": {
+          "ref": "forms.Feedback"
+        },
+        "correctAnswers": {
+          "ref": "forms.CorrectAnswers"
+        }
+      },
+      "required": ["pointValue", "correctAnswers"]
+    },
+    "forms.Grid": {
+      "type": "object",
+      "description": "A grid of choices (radio or check boxes) with each row constituting a separate question. Each row has the same choices, which are shown as the columns.",
+      "properties": {
+        "columns": {
+          "ref": "forms.ChoiceQuestion"
+        },
+        "shuffleQuestions": {
+          "type": "boolean",
+          "description": "If `true`, the questions are randomly ordered. In other words, the rows appear in a different order for every respondent."
+        }
+      },
+      "required": ["columns"]
+    },
+    "forms.Image": {
+      "type": "object",
+      "description": "Data representing an image.",
+      "properties": {
+        "altText": {
+          "type": "string",
+          "description": "A description of the image that is shown on hover and read by screenreaders."
+        },
+        "properties": {
+          "ref": "forms.MediaProperties"
+        },
+        "sourceUri": {
+          "type": "string",
+          "description": "Input only. The source URI is the URI used to insert the image. The source URI can be empty when fetched."
+        }
+      },
+      "required": []
+    },
+    "forms.ImageItem": {
+      "type": "object",
+      "description": "An item containing an image.",
+      "properties": {
+        "image": {
+          "ref": "forms.Image"
+        }
+      },
+      "required": ["image"]
+    },
+    "forms.Info": {
+      "type": "object",
+      "description": "The general information for a form.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Required. The title of the form which is visible to responders."
+        },
+        "description": {
+          "type": "string",
+          "description": "The description of the form."
+        }
+      },
+      "required": ["title"]
+    },
+    "forms.Item": {
+      "type": "object",
+      "description": "A single item of the form. `kind` defines which kind of item it is.",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "The description of the item."
+        },
+        "videoItem": {
+          "ref": "forms.VideoItem"
+        },
+        "questionItem": {
+          "ref": "forms.QuestionItem"
+        },
+        "imageItem": {
+          "ref": "forms.ImageItem"
+        },
+        "pageBreakItem": {
+          "ref": "forms.PageBreakItem"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the item."
+        },
+        "textItem": {
+          "ref": "forms.TextItem"
+        },
+        "itemId": {
+          "type": "string",
+          "description": "The item ID. On creation, it can be provided but the ID must not be already used in the form. If not provided, a new ID is assigned."
+        },
+        "questionGroupItem": {
+          "ref": "forms.QuestionGroupItem"
+        }
+      },
+      "required": []
+    },
+    "forms.Location": {
+      "type": "object",
+      "description": "A specific location in a form.",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The index of an item in the form. This must be in the range [0..*N*), where *N* is the number of items in the form."
+        }
+      },
+      "required": []
+    },
+    "forms.MediaProperties": {
+      "type": "object",
+      "description": "Properties of the media.",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The width of the media in pixels. When the media is displayed, it is scaled to the smaller of this value or the width of the displayed form. The original aspect ratio of the media is preserved. If a width is not specified when the media is added to the form, it is set to the width of the media source. Width must be between 0 and 740, inclusive. Setting width to 0 or unspecified is only permitted when updating the media source."
+        },
+        "alignment": {
+          "type": "string",
+          "enum": ["ALIGNMENT_UNSPECIFIED", "LEFT", "RIGHT", "CENTER"],
+          "description": "Position of the media."
+        }
+      },
+      "required": []
+    },
+    "forms.MoveItemRequest": {
+      "type": "object",
+      "description": "Move an item in a form.",
+      "properties": {
+        "newLocation": {
+          "ref": "forms.Location"
+        },
+        "originalLocation": {
+          "ref": "forms.Location"
+        }
+      },
+      "required": ["newLocation", "originalLocation"]
+    },
+    "forms.Option": {
+      "type": "object",
+      "description": "An option for a Choice question.",
+      "properties": {
+        "goToAction": {
+          "type": "string",
+          "enum": [
+            "GO_TO_ACTION_UNSPECIFIED",
+            "NEXT_SECTION",
+            "RESTART_FORM",
+            "SUBMIT_FORM"
+          ],
+          "description": "Section navigation type."
+        },
+        "value": {
+          "type": "string",
+          "description": "Required. The choice as presented to the user."
+        },
+        "isOther": {
+          "type": "boolean",
+          "description": "Whether the option is \"other\". Currently only applies to `RADIO` and `CHECKBOX` choice types, but is not allowed in a QuestionGroupItem."
+        },
+        "goToSectionId": {
+          "type": "string",
+          "description": "Item ID of section header to go to."
+        },
+        "image": {
+          "ref": "forms.Image"
+        }
+      },
+      "required": ["value"]
+    },
+    "forms.PageBreakItem": {
+      "type": "object",
+      "description": "A page break. The title and description of this item are shown at the top of the new page.",
+      "properties": {},
+      "required": []
+    },
+    "forms.PublishSettings": {
+      "type": "object",
+      "description": "The publishing settings of a form.",
+      "properties": {
+        "publishState": {
+          "ref": "forms.PublishState"
+        }
+      },
+      "required": []
+    },
+    "forms.PublishState": {
+      "type": "object",
+      "description": "The publishing state of a form.",
+      "properties": {
+        "isAcceptingResponses": {
+          "type": "boolean",
+          "description": "Required. Whether the form accepts responses. If `is_published` is set to `false`, this field is forced to `false`."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Required. Whether the form is published and visible to others."
+        }
+      },
+      "required": ["isAcceptingResponses", "isPublished"]
+    },
+    "forms.Question": {
+      "type": "object",
+      "description": "Any question. The specific type of question is known by its `kind`.",
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "description": "Whether the question must be answered in order for a respondent to submit their response."
+        },
+        "textQuestion": {
+          "ref": "forms.TextQuestion"
+        },
+        "ratingQuestion": {
+          "ref": "forms.RatingQuestion"
+        },
+        "rowQuestion": {
+          "ref": "forms.RowQuestion"
+        },
+        "fileUploadQuestion": {
+          "ref": "forms.FileUploadQuestion"
+        },
+        "dateQuestion": {
+          "ref": "forms.DateQuestion"
+        },
+        "timeQuestion": {
+          "ref": "forms.TimeQuestion"
+        },
+        "grading": {
+          "ref": "forms.Grading"
+        },
+        "choiceQuestion": {
+          "ref": "forms.ChoiceQuestion"
+        },
+        "scaleQuestion": {
+          "ref": "forms.ScaleQuestion"
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Read only. The question ID. On creation, it can be provided but the ID must not be already used in the form. If not provided, a new ID is assigned."
+        }
+      },
+      "required": []
+    },
+    "forms.QuestionGroupItem": {
+      "type": "object",
+      "description": "Defines a question that comprises multiple questions grouped together.",
+      "properties": {
+        "grid": {
+          "ref": "forms.Grid"
+        },
+        "questions": {
+          "type": "array",
+          "description": "Required. A list of questions that belong in this question group. A question must only belong to one group. The `kind` of the group may affect what types of questions are allowed.",
+          "items": {
+            "ref": "forms.Question"
+          }
+        },
+        "image": {
+          "ref": "forms.Image"
+        }
+      },
+      "required": ["questions"]
+    },
+    "forms.QuestionItem": {
+      "type": "object",
+      "description": "A form item containing a single question.",
+      "properties": {
+        "question": {
+          "ref": "forms.Question"
+        },
+        "image": {
+          "ref": "forms.Image"
+        }
+      },
+      "required": ["question"]
+    },
+    "forms.QuizSettings": {
+      "type": "object",
+      "description": "Settings related to quiz forms and grading. These must be updated with the UpdateSettingsRequest.",
+      "properties": {
+        "isQuiz": {
+          "type": "boolean",
+          "description": "Whether this form is a quiz or not. When true, responses are graded based on question Grading. Upon setting to false, all question Grading is deleted."
+        }
+      },
+      "required": []
+    },
+    "forms.RatingQuestion": {
+      "type": "object",
+      "description": "A rating question. The user has a range of icons to choose from.",
+      "properties": {
+        "iconType": {
+          "type": "string",
+          "enum": ["RATING_ICON_TYPE_UNSPECIFIED", "STAR", "HEART", "THUMB_UP"],
+          "description": "Required. The icon type to use for the rating."
+        },
+        "ratingScaleLevel": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. The rating scale level of the rating question."
+        }
+      },
+      "required": ["iconType", "ratingScaleLevel"]
+    },
+    "forms.Request": {
+      "type": "object",
+      "description": "The kinds of update requests that can be made.",
+      "properties": {
+        "updateSettings": {
+          "ref": "forms.UpdateSettingsRequest"
+        },
+        "moveItem": {
+          "ref": "forms.MoveItemRequest"
+        },
+        "createItem": {
+          "ref": "forms.CreateItemRequest"
+        },
+        "updateItem": {
+          "ref": "forms.UpdateItemRequest"
+        },
+        "updateFormInfo": {
+          "ref": "forms.UpdateFormInfoRequest"
+        },
+        "deleteItem": {
+          "ref": "forms.DeleteItemRequest"
+        }
+      },
+      "required": []
+    },
+    "forms.RowQuestion": {
+      "type": "object",
+      "description": "Configuration for a question that is part of a question group.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Required. The title for the single row in the QuestionGroupItem."
+        }
+      },
+      "required": ["title"]
+    },
+    "forms.ScaleQuestion": {
+      "type": "object",
+      "description": "A scale question. The user has a range of numeric values to choose from.",
+      "properties": {
+        "high": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. The highest possible value for the scale."
+        },
+        "highLabel": {
+          "type": "string",
+          "description": "The label to display describing the highest point on the scale."
+        },
+        "low": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. The lowest possible value for the scale."
+        },
+        "lowLabel": {
+          "type": "string",
+          "description": "The label to display describing the lowest point on the scale."
+        }
+      },
+      "required": ["high", "low"]
+    },
+    "forms.TextItem": {
+      "type": "object",
+      "description": "A text item.",
+      "properties": {},
+      "required": []
+    },
+    "forms.TextLink": {
+      "type": "object",
+      "description": "Link for text.",
+      "properties": {
+        "displayText": {
+          "type": "string",
+          "description": "Required. Display text for the URI."
+        },
+        "uri": {
+          "type": "string",
+          "description": "Required. The URI."
+        }
+      },
+      "required": ["displayText", "uri"]
+    },
+    "forms.TextQuestion": {
+      "type": "object",
+      "description": "A text-based question.",
+      "properties": {
+        "paragraph": {
+          "type": "boolean",
+          "description": "Whether the question is a paragraph question or not. If not, the question is a short text question."
+        }
+      },
+      "required": []
+    },
+    "forms.TimeQuestion": {
+      "type": "object",
+      "description": "A time question.",
+      "properties": {
+        "duration": {
+          "type": "boolean",
+          "description": "`true` if the question is about an elapsed time. Otherwise it is about a time of day."
+        }
+      },
+      "required": []
+    },
+    "forms.UpdateFormInfoRequest": {
+      "type": "object",
+      "description": "Update Form's Info.",
+      "properties": {
+        "updateMask": {
+          "type": "string",
+          "format": "google-fieldmask",
+          "description": "Required. Only values named in this mask are changed. At least one field must be specified. The root `info` is implied and should not be specified. A single `\"*\"` can be used as short-hand for updating every field."
+        },
+        "info": {
+          "ref": "forms.Info"
+        }
+      },
+      "required": ["updateMask"]
+    },
+    "forms.UpdateItemRequest": {
+      "type": "object",
+      "description": "Update an item in a form.",
+      "properties": {
+        "item": {
+          "ref": "forms.Item"
+        },
+        "location": {
+          "ref": "forms.Location"
+        },
+        "updateMask": {
+          "type": "string",
+          "format": "google-fieldmask",
+          "description": "Required. Only values named in this mask are changed."
+        }
+      },
+      "required": ["item", "location", "updateMask"]
+    },
+    "forms.UpdateSettingsRequest": {
+      "type": "object",
+      "description": "Update Form's FormSettings.",
+      "properties": {
+        "updateMask": {
+          "type": "string",
+          "format": "google-fieldmask",
+          "description": "Required. Only values named in this mask are changed. At least one field must be specified. The root `settings` is implied and should not be specified. A single `\"*\"` can be used as short-hand for updating every field."
+        },
+        "settings": {
+          "ref": "forms.FormSettings"
+        }
+      },
+      "required": ["updateMask", "settings"]
+    },
+    "forms.Video": {
+      "type": "object",
+      "description": "Data representing a video.",
+      "properties": {
+        "youtubeUri": {
+          "type": "string",
+          "description": "Required. A YouTube URI."
+        },
+        "properties": {
+          "ref": "forms.MediaProperties"
+        }
+      },
+      "required": ["youtubeUri"]
+    },
+    "forms.VideoItem": {
+      "type": "object",
+      "description": "An item containing a video.",
+      "properties": {
+        "caption": {
+          "type": "string",
+          "description": "The text displayed below the video."
+        },
+        "video": {
+          "ref": "forms.Video"
+        }
+      },
+      "required": ["video"]
+    },
+    "forms.VideoLink": {
+      "type": "object",
+      "description": "Link to a video.",
+      "properties": {
+        "youtubeUri": {
+          "type": "string",
+          "description": "The URI of a YouTube video."
+        },
+        "displayText": {
+          "type": "string",
+          "description": "Required. The display text for the link."
+        }
+      },
+      "required": ["displayText"]
+    },
+    "forms.Watch": {
+      "type": "object",
+      "description": "A watch for events for a form. When the designated event happens, a notification will be published to the specified target. The notification's attributes will include a `formId` key that has the ID of the watched form and an `eventType` key that has the string of the type. Messages are sent with at-least-once delivery and are only dropped in extraordinary circumstances. Typically all notifications should be reliably delivered within a few seconds; however, in some situations notifications may be delayed. A watch expires seven days after it is created unless it is renewed with watches.renew",
+      "properties": {
+        "target": {
+          "ref": "forms.WatchTarget"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["EVENT_TYPE_UNSPECIFIED", "SCHEMA", "RESPONSES"],
+          "description": "Required. Which event type to watch for."
+        }
+      },
+      "required": ["target", "eventType"]
+    },
+    "forms.WatchTarget": {
+      "type": "object",
+      "description": "The target for notification delivery.",
+      "properties": {
+        "topic": {
+          "ref": "forms.CloudPubsubTopic"
+        }
+      },
+      "required": []
+    },
+    "forms.WriteControl": {
+      "type": "object",
+      "description": "Provides control over how write requests are executed.",
+      "properties": {
+        "requiredRevisionId": {
+          "type": "string",
+          "description": "The revision ID of the form that the write request is applied to. If this is not the latest revision of the form, the request is not processed and returns a 400 bad request error."
+        },
+        "targetRevisionId": {
+          "type": "string",
+          "description": "The target revision ID of the form that the write request is applied to. If changes have occurred after this revision, the changes in this update request are transformed against those changes. This results in a new revision of the form that incorporates both the changes in the request and the intervening changes, with the server resolving conflicting changes. The target revision ID may only be used to write to recent versions of a form. If the target revision is too far behind the latest revision, the request is not processed and returns a 400 (Bad Request Error). The request may be retried after reading the latest version of the form. In most cases a target revision ID remains valid for several minutes after it is read, but for frequently-edited forms this window may be shorter."
+        }
+      },
+      "required": []
+    }
+  },
+  "outputDefinitions": {
+    "forms.Answer": {
+      "type": "object",
+      "description": "The submitted answer for a question.",
+      "properties": {
+        "textAnswers": {
+          "ref": "forms.TextAnswers"
+        },
+        "grade": {
+          "ref": "forms.Grade"
+        },
+        "fileUploadAnswers": {
+          "ref": "forms.FileUploadAnswers"
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Output only. The question's ID. See also Question.question_id."
+        }
+      }
+    },
+    "forms.BatchUpdateFormResponse": {
+      "type": "object",
+      "description": "Response to a BatchUpdateFormRequest.",
+      "properties": {
+        "form": {
+          "ref": "forms.Form"
+        },
+        "writeControl": {
+          "ref": "forms.WriteControl"
+        },
+        "replies": {
+          "type": "array",
+          "description": "The reply of the updates. This maps 1:1 with the update requests, although replies to some requests may be empty.",
+          "items": {
+            "ref": "forms.Response"
+          }
+        }
+      }
+    },
+    "forms.ChoiceQuestion": {
+      "type": "object",
+      "description": "A radio/checkbox/dropdown question.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Required. The type of choice question."
+        },
+        "options": {
+          "type": "array",
+          "description": "Required. List of options that a respondent must choose from.",
+          "items": {
+            "ref": "forms.Option"
+          }
+        },
+        "shuffle": {
+          "type": "boolean",
+          "description": "Whether the options should be displayed in random order for different instances of the quiz. This is often used to prevent cheating by respondents who might be looking at another respondent's screen, or to address bias in a survey that might be introduced by always putting the same options first or last."
+        }
+      }
+    },
+    "forms.CloudPubsubTopic": {
+      "type": "object",
+      "description": "A Pub/Sub topic.",
+      "properties": {
+        "topicName": {
+          "type": "string",
+          "description": "Required. A fully qualified Pub/Sub topic name to publish the events to. This topic must be owned by the calling project and already exist in Pub/Sub."
+        }
+      }
+    },
+    "forms.CorrectAnswer": {
+      "type": "object",
+      "description": "A single correct answer for a question. For multiple-valued (`CHECKBOX`) questions, several `CorrectAnswer`s may be needed to represent a single correct response option.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "Required. The correct answer value. See the documentation for TextAnswer.value for details on how various value types are formatted."
+        }
+      }
+    },
+    "forms.CorrectAnswers": {
+      "type": "object",
+      "description": "The answer key for a question.",
+      "properties": {
+        "answers": {
+          "type": "array",
+          "description": "A list of correct answers. A quiz response can be automatically graded based on these answers. For single-valued questions, a response is marked correct if it matches any value in this list (in other words, multiple correct answers are possible). For multiple-valued (`CHECKBOX`) questions, a response is marked correct if it contains exactly the values in this list.",
+          "items": {
+            "ref": "forms.CorrectAnswer"
+          }
+        }
+      }
+    },
+    "forms.CreateItemResponse": {
+      "type": "object",
+      "description": "The result of creating an item.",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "description": "The ID of the created item."
+        },
+        "questionId": {
+          "type": "array",
+          "description": "The ID of the question created as part of this item, for a question group it lists IDs of all the questions created for this item.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "forms.DateQuestion": {
+      "type": "object",
+      "description": "A date question. Date questions default to just month + day.",
+      "properties": {
+        "includeYear": {
+          "type": "boolean",
+          "description": "Whether to include the year as part of the question."
+        },
+        "includeTime": {
+          "type": "boolean",
+          "description": "Whether to include the time as part of the question."
+        }
+      }
+    },
+    "forms.Empty": {
+      "type": "object",
+      "description": "A generic empty message that you can re-use to avoid defining duplicated empty messages in your APIs. A typical example is to use it as the request or the response type of an API method. For instance: service Foo { rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty); }",
+      "properties": {}
+    },
+    "forms.ExtraMaterial": {
+      "type": "object",
+      "description": "Supplementary material to the feedback.",
+      "properties": {
+        "video": {
+          "ref": "forms.VideoLink"
+        },
+        "link": {
+          "ref": "forms.TextLink"
+        }
+      }
+    },
+    "forms.Feedback": {
+      "type": "object",
+      "description": "Feedback for a respondent about their response to a question.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Required. The main text of the feedback."
+        },
+        "material": {
+          "type": "array",
+          "description": "Additional information provided as part of the feedback, often used to point the respondent to more reading and resources.",
+          "items": {
+            "ref": "forms.ExtraMaterial"
+          }
+        }
+      }
+    },
+    "forms.FileUploadAnswer": {
+      "type": "object",
+      "description": "Info for a single file submitted to a file upload question.",
+      "properties": {
+        "mimeType": {
+          "type": "string",
+          "description": "Output only. The MIME type of the file, as stored in Google Drive on upload."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Output only. The file name, as stored in Google Drive on upload."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "Output only. The ID of the Google Drive file."
+        }
+      }
+    },
+    "forms.FileUploadAnswers": {
+      "type": "object",
+      "description": "All submitted files for a FileUpload question.",
+      "properties": {
+        "answers": {
+          "type": "array",
+          "description": "Output only. All submitted files for a FileUpload question.",
+          "items": {
+            "ref": "forms.FileUploadAnswer"
+          }
+        }
+      }
+    },
+    "forms.FileUploadQuestion": {
+      "type": "object",
+      "description": "A file upload question. The API currently does not support creating file upload questions.",
+      "properties": {
+        "maxFileSize": {
+          "type": "string",
+          "format": "int64",
+          "description": "Maximum number of bytes allowed for any single file uploaded to this question."
+        },
+        "types": {
+          "type": "array",
+          "description": "File types accepted by this question.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "folderId": {
+          "type": "string",
+          "description": "Required. The ID of the Drive folder where uploaded files are stored."
+        },
+        "maxFiles": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Maximum number of files that can be uploaded for this question in a single response."
+        }
+      }
+    },
+    "forms.Form": {
+      "type": "object",
+      "description": "A Google Forms document. A form is created in Drive, and deleting a form or changing its access protections is done via the [Drive API](https://developers.google.com/drive/api/v3/about-sdk).",
+      "properties": {
+        "formId": {
+          "type": "string",
+          "description": "Output only. The form ID."
+        },
+        "settings": {
+          "ref": "forms.FormSettings"
+        },
+        "publishSettings": {
+          "ref": "forms.PublishSettings"
+        },
+        "revisionId": {
+          "type": "string",
+          "description": "Output only. The revision ID of the form. Used in the WriteControl in update requests to identify the revision on which the changes are based. The format of the revision ID may change over time, so it should be treated opaquely. A returned revision ID is only guaranteed to be valid for 24 hours after it has been returned and cannot be shared across users. If the revision ID is unchanged between calls, then the form *content* has not changed. Conversely, a changed ID (for the same form and user) usually means the form *content* has been updated; however, a changed ID can also be due to internal factors such as ID format changes. Form content excludes form metadata, including: * sharing settings (who has access to the form) * publish_settings (if the form supports publishing and if it is published)"
+        },
+        "responderUri": {
+          "type": "string",
+          "description": "Output only. The form URI to share with responders. This opens a page that allows the user to submit responses but not edit the questions. For forms that have publish_settings value set, this is the published form URI."
+        },
+        "items": {
+          "type": "array",
+          "description": "Required. A list of the form's items, which can include section headers, questions, embedded media, etc.",
+          "items": {
+            "ref": "forms.Item"
+          }
+        },
+        "linkedSheetId": {
+          "type": "string",
+          "description": "Output only. The ID of the linked Google Sheet which is accumulating responses from this Form (if such a Sheet exists)."
+        },
+        "info": {
+          "ref": "forms.Info"
+        }
+      }
+    },
+    "forms.FormResponse": {
+      "type": "object",
+      "description": "A form response.",
+      "properties": {
+        "respondentEmail": {
+          "type": "string",
+          "description": "Output only. The email address (if collected) for the respondent."
+        },
+        "lastSubmittedTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Output only. Timestamp for the most recent time the response was submitted. Does not track changes to grades."
+        },
+        "totalScore": {
+          "type": "number",
+          "format": "double",
+          "description": "Output only. The total number of points the respondent received for their submission Only set if the form was a quiz and the response was graded. This includes points automatically awarded via autograding adjusted by any manual corrections entered by the form owner."
+        },
+        "answers": {
+          "type": "object",
+          "description": "Output only. The actual answers to the questions, keyed by question_id.",
+          "additionalProperties": {
+            "ref": "forms.Answer"
+          }
+        },
+        "formId": {
+          "type": "string",
+          "description": "Output only. The form ID."
+        },
+        "responseId": {
+          "type": "string",
+          "description": "Output only. The response ID."
+        },
+        "createTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Output only. Timestamp for the first time the response was submitted."
+        }
+      }
+    },
+    "forms.FormSettings": {
+      "type": "object",
+      "description": "A form's settings.",
+      "properties": {
+        "quizSettings": {
+          "ref": "forms.QuizSettings"
+        },
+        "emailCollectionType": {
+          "type": "string",
+          "description": "Optional. The setting that determines whether the form collects email addresses from respondents."
+        }
+      }
+    },
+    "forms.Grade": {
+      "type": "object",
+      "description": "Grade information associated with a respondent's answer to a question.",
+      "properties": {
+        "score": {
+          "type": "number",
+          "format": "double",
+          "description": "Output only. The numeric score awarded for the answer."
+        },
+        "correct": {
+          "type": "boolean",
+          "description": "Output only. Whether the question was answered correctly or not. A zero-point score is not enough to infer incorrectness, since a correctly answered question could be worth zero points."
+        },
+        "feedback": {
+          "ref": "forms.Feedback"
+        }
+      }
+    },
+    "forms.Grading": {
+      "type": "object",
+      "description": "Grading for a single question",
+      "properties": {
+        "generalFeedback": {
+          "ref": "forms.Feedback"
+        },
+        "pointValue": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. The maximum number of points a respondent can automatically get for a correct answer. This must not be negative."
+        },
+        "whenWrong": {
+          "ref": "forms.Feedback"
+        },
+        "whenRight": {
+          "ref": "forms.Feedback"
+        },
+        "correctAnswers": {
+          "ref": "forms.CorrectAnswers"
+        }
+      }
+    },
+    "forms.Grid": {
+      "type": "object",
+      "description": "A grid of choices (radio or check boxes) with each row constituting a separate question. Each row has the same choices, which are shown as the columns.",
+      "properties": {
+        "columns": {
+          "ref": "forms.ChoiceQuestion"
+        },
+        "shuffleQuestions": {
+          "type": "boolean",
+          "description": "If `true`, the questions are randomly ordered. In other words, the rows appear in a different order for every respondent."
+        }
+      }
+    },
+    "forms.Image": {
+      "type": "object",
+      "description": "Data representing an image.",
+      "properties": {
+        "contentUri": {
+          "type": "string",
+          "description": "Output only. A URI from which you can download the image; this is valid only for a limited time."
+        },
+        "altText": {
+          "type": "string",
+          "description": "A description of the image that is shown on hover and read by screenreaders."
+        },
+        "properties": {
+          "ref": "forms.MediaProperties"
+        },
+        "sourceUri": {
+          "type": "string",
+          "description": "Input only. The source URI is the URI used to insert the image. The source URI can be empty when fetched."
+        }
+      }
+    },
+    "forms.ImageItem": {
+      "type": "object",
+      "description": "An item containing an image.",
+      "properties": {
+        "image": {
+          "ref": "forms.Image"
+        }
+      }
+    },
+    "forms.Info": {
+      "type": "object",
+      "description": "The general information for a form.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Required. The title of the form which is visible to responders."
+        },
+        "description": {
+          "type": "string",
+          "description": "The description of the form."
+        },
+        "documentTitle": {
+          "type": "string",
+          "description": "Output only. The title of the document which is visible in Drive. If Info.title is empty, `document_title` may appear in its place in the Google Forms UI and be visible to responders. `document_title` can be set on create, but cannot be modified by a batchUpdate request. Please use the [Google Drive API](https://developers.google.com/drive/api/v3/reference/files/update) if you need to programmatically update `document_title`."
+        }
+      }
+    },
+    "forms.Item": {
+      "type": "object",
+      "description": "A single item of the form. `kind` defines which kind of item it is.",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "The description of the item."
+        },
+        "videoItem": {
+          "ref": "forms.VideoItem"
+        },
+        "questionItem": {
+          "ref": "forms.QuestionItem"
+        },
+        "imageItem": {
+          "ref": "forms.ImageItem"
+        },
+        "pageBreakItem": {
+          "ref": "forms.PageBreakItem"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the item."
+        },
+        "textItem": {
+          "ref": "forms.TextItem"
+        },
+        "itemId": {
+          "type": "string",
+          "description": "The item ID. On creation, it can be provided but the ID must not be already used in the form. If not provided, a new ID is assigned."
+        },
+        "questionGroupItem": {
+          "ref": "forms.QuestionGroupItem"
+        }
+      }
+    },
+    "forms.ListFormResponsesResponse": {
+      "type": "object",
+      "description": "Response to a ListFormResponsesRequest.",
+      "properties": {
+        "responses": {
+          "type": "array",
+          "description": "The returned form responses. Note: The `formId` field is not returned in the `FormResponse` object for list requests.",
+          "items": {
+            "ref": "forms.FormResponse"
+          }
+        },
+        "nextPageToken": {
+          "type": "string",
+          "description": "If set, there are more responses. To get the next page of responses, provide this as `page_token` in a future request."
+        }
+      }
+    },
+    "forms.ListWatchesResponse": {
+      "type": "object",
+      "description": "The response of a ListWatchesRequest.",
+      "properties": {
+        "watches": {
+          "type": "array",
+          "description": "The returned watches.",
+          "items": {
+            "ref": "forms.Watch"
+          }
+        }
+      }
+    },
+    "forms.MediaProperties": {
+      "type": "object",
+      "description": "Properties of the media.",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "format": "int32",
+          "description": "The width of the media in pixels. When the media is displayed, it is scaled to the smaller of this value or the width of the displayed form. The original aspect ratio of the media is preserved. If a width is not specified when the media is added to the form, it is set to the width of the media source. Width must be between 0 and 740, inclusive. Setting width to 0 or unspecified is only permitted when updating the media source."
+        },
+        "alignment": {
+          "type": "string",
+          "description": "Position of the media."
+        }
+      }
+    },
+    "forms.Option": {
+      "type": "object",
+      "description": "An option for a Choice question.",
+      "properties": {
+        "goToAction": {
+          "type": "string",
+          "description": "Section navigation type."
+        },
+        "value": {
+          "type": "string",
+          "description": "Required. The choice as presented to the user."
+        },
+        "isOther": {
+          "type": "boolean",
+          "description": "Whether the option is \"other\". Currently only applies to `RADIO` and `CHECKBOX` choice types, but is not allowed in a QuestionGroupItem."
+        },
+        "goToSectionId": {
+          "type": "string",
+          "description": "Item ID of section header to go to."
+        },
+        "image": {
+          "ref": "forms.Image"
+        }
+      }
+    },
+    "forms.PageBreakItem": {
+      "type": "object",
+      "description": "A page break. The title and description of this item are shown at the top of the new page.",
+      "properties": {}
+    },
+    "forms.PublishSettings": {
+      "type": "object",
+      "description": "The publishing settings of a form.",
+      "properties": {
+        "publishState": {
+          "ref": "forms.PublishState"
+        }
+      }
+    },
+    "forms.PublishState": {
+      "type": "object",
+      "description": "The publishing state of a form.",
+      "properties": {
+        "isAcceptingResponses": {
+          "type": "boolean",
+          "description": "Required. Whether the form accepts responses. If `is_published` is set to `false`, this field is forced to `false`."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Required. Whether the form is published and visible to others."
+        }
+      }
+    },
+    "forms.Question": {
+      "type": "object",
+      "description": "Any question. The specific type of question is known by its `kind`.",
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "description": "Whether the question must be answered in order for a respondent to submit their response."
+        },
+        "textQuestion": {
+          "ref": "forms.TextQuestion"
+        },
+        "ratingQuestion": {
+          "ref": "forms.RatingQuestion"
+        },
+        "rowQuestion": {
+          "ref": "forms.RowQuestion"
+        },
+        "fileUploadQuestion": {
+          "ref": "forms.FileUploadQuestion"
+        },
+        "dateQuestion": {
+          "ref": "forms.DateQuestion"
+        },
+        "timeQuestion": {
+          "ref": "forms.TimeQuestion"
+        },
+        "grading": {
+          "ref": "forms.Grading"
+        },
+        "choiceQuestion": {
+          "ref": "forms.ChoiceQuestion"
+        },
+        "scaleQuestion": {
+          "ref": "forms.ScaleQuestion"
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Read only. The question ID. On creation, it can be provided but the ID must not be already used in the form. If not provided, a new ID is assigned."
+        }
+      }
+    },
+    "forms.QuestionGroupItem": {
+      "type": "object",
+      "description": "Defines a question that comprises multiple questions grouped together.",
+      "properties": {
+        "grid": {
+          "ref": "forms.Grid"
+        },
+        "questions": {
+          "type": "array",
+          "description": "Required. A list of questions that belong in this question group. A question must only belong to one group. The `kind` of the group may affect what types of questions are allowed.",
+          "items": {
+            "ref": "forms.Question"
+          }
+        },
+        "image": {
+          "ref": "forms.Image"
+        }
+      }
+    },
+    "forms.QuestionItem": {
+      "type": "object",
+      "description": "A form item containing a single question.",
+      "properties": {
+        "question": {
+          "ref": "forms.Question"
+        },
+        "image": {
+          "ref": "forms.Image"
+        }
+      }
+    },
+    "forms.QuizSettings": {
+      "type": "object",
+      "description": "Settings related to quiz forms and grading. These must be updated with the UpdateSettingsRequest.",
+      "properties": {
+        "isQuiz": {
+          "type": "boolean",
+          "description": "Whether this form is a quiz or not. When true, responses are graded based on question Grading. Upon setting to false, all question Grading is deleted."
+        }
+      }
+    },
+    "forms.RatingQuestion": {
+      "type": "object",
+      "description": "A rating question. The user has a range of icons to choose from.",
+      "properties": {
+        "iconType": {
+          "type": "string",
+          "description": "Required. The icon type to use for the rating."
+        },
+        "ratingScaleLevel": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. The rating scale level of the rating question."
+        }
+      }
+    },
+    "forms.Response": {
+      "type": "object",
+      "description": "A single response from an update.",
+      "properties": {
+        "createItem": {
+          "ref": "forms.CreateItemResponse"
+        }
+      }
+    },
+    "forms.RowQuestion": {
+      "type": "object",
+      "description": "Configuration for a question that is part of a question group.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Required. The title for the single row in the QuestionGroupItem."
+        }
+      }
+    },
+    "forms.ScaleQuestion": {
+      "type": "object",
+      "description": "A scale question. The user has a range of numeric values to choose from.",
+      "properties": {
+        "high": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. The highest possible value for the scale."
+        },
+        "highLabel": {
+          "type": "string",
+          "description": "The label to display describing the highest point on the scale."
+        },
+        "low": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Required. The lowest possible value for the scale."
+        },
+        "lowLabel": {
+          "type": "string",
+          "description": "The label to display describing the lowest point on the scale."
+        }
+      }
+    },
+    "forms.SetPublishSettingsResponse": {
+      "type": "object",
+      "description": "The response of a SetPublishSettings request.",
+      "properties": {
+        "publishSettings": {
+          "ref": "forms.PublishSettings"
+        },
+        "formId": {
+          "type": "string",
+          "description": "Required. The ID of the Form. This is same as the Form.form_id field."
+        }
+      }
+    },
+    "forms.TextAnswer": {
+      "type": "object",
+      "description": "An answer to a question represented as text.",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "Output only. The answer value. Formatting used for different kinds of question: * ChoiceQuestion * `RADIO` or `DROP_DOWN`: A single string corresponding to the option that was selected. * `CHECKBOX`: Multiple strings corresponding to each option that was selected. * TextQuestion: The text that the user entered. * ScaleQuestion: A string containing the number that was selected. * DateQuestion * Without time or year: MM-DD e.g. \"05-19\" * With year: YYYY-MM-DD e.g. \"1986-05-19\" * With time: MM-DD HH:MM e.g. \"05-19 14:51\" * With year and time: YYYY-MM-DD HH:MM e.g. \"1986-05-19 14:51\" * TimeQuestion: String with time or duration in HH:MM format e.g. \"14:51\" * RowQuestion within QuestionGroupItem: The answer for each row of a QuestionGroupItem is represented as a separate Answer. Each will contain one string for `RADIO`-type choices or multiple strings for `CHECKBOX` choices."
+        }
+      }
+    },
+    "forms.TextAnswers": {
+      "type": "object",
+      "description": "A question's answers as text.",
+      "properties": {
+        "answers": {
+          "type": "array",
+          "description": "Output only. Answers to a question. For multiple-value ChoiceQuestions, each answer is a separate value.",
+          "items": {
+            "ref": "forms.TextAnswer"
+          }
+        }
+      }
+    },
+    "forms.TextItem": {
+      "type": "object",
+      "description": "A text item.",
+      "properties": {}
+    },
+    "forms.TextLink": {
+      "type": "object",
+      "description": "Link for text.",
+      "properties": {
+        "displayText": {
+          "type": "string",
+          "description": "Required. Display text for the URI."
+        },
+        "uri": {
+          "type": "string",
+          "description": "Required. The URI."
+        }
+      }
+    },
+    "forms.TextQuestion": {
+      "type": "object",
+      "description": "A text-based question.",
+      "properties": {
+        "paragraph": {
+          "type": "boolean",
+          "description": "Whether the question is a paragraph question or not. If not, the question is a short text question."
+        }
+      }
+    },
+    "forms.TimeQuestion": {
+      "type": "object",
+      "description": "A time question.",
+      "properties": {
+        "duration": {
+          "type": "boolean",
+          "description": "`true` if the question is about an elapsed time. Otherwise it is about a time of day."
+        }
+      }
+    },
+    "forms.Video": {
+      "type": "object",
+      "description": "Data representing a video.",
+      "properties": {
+        "youtubeUri": {
+          "type": "string",
+          "description": "Required. A YouTube URI."
+        },
+        "properties": {
+          "ref": "forms.MediaProperties"
+        }
+      }
+    },
+    "forms.VideoItem": {
+      "type": "object",
+      "description": "An item containing a video.",
+      "properties": {
+        "caption": {
+          "type": "string",
+          "description": "The text displayed below the video."
+        },
+        "video": {
+          "ref": "forms.Video"
+        }
+      }
+    },
+    "forms.VideoLink": {
+      "type": "object",
+      "description": "Link to a video.",
+      "properties": {
+        "youtubeUri": {
+          "type": "string",
+          "description": "The URI of a YouTube video."
+        },
+        "displayText": {
+          "type": "string",
+          "description": "Required. The display text for the link."
+        }
+      }
+    },
+    "forms.Watch": {
+      "type": "object",
+      "description": "A watch for events for a form. When the designated event happens, a notification will be published to the specified target. The notification's attributes will include a `formId` key that has the ID of the watched form and an `eventType` key that has the string of the type. Messages are sent with at-least-once delivery and are only dropped in extraordinary circumstances. Typically all notifications should be reliably delivered within a few seconds; however, in some situations notifications may be delayed. A watch expires seven days after it is created unless it is renewed with watches.renew",
+      "properties": {
+        "target": {
+          "ref": "forms.WatchTarget"
+        },
+        "expireTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Output only. Timestamp for when this will expire. Each watches.renew call resets this to seven days in the future."
+        },
+        "id": {
+          "type": "string",
+          "description": "Output only. The ID of this watch. See notes on CreateWatchRequest.watch_id."
+        },
+        "state": {
+          "type": "string",
+          "description": "Output only. The current state of the watch. Additional details about suspended watches can be found by checking the `error_type`."
+        },
+        "errorType": {
+          "type": "string",
+          "description": "Output only. The most recent error type for an attempted delivery. To begin watching the form again a call can be made to watches.renew which also clears this error information."
+        },
+        "createTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Output only. Timestamp of when this was created."
+        },
+        "eventType": {
+          "type": "string",
+          "description": "Required. Which event type to watch for."
+        }
+      }
+    },
+    "forms.WatchTarget": {
+      "type": "object",
+      "description": "The target for notification delivery.",
+      "properties": {
+        "topic": {
+          "ref": "forms.CloudPubsubTopic"
+        }
+      }
+    },
+    "forms.WriteControl": {
+      "type": "object",
+      "description": "Provides control over how write requests are executed.",
+      "properties": {
+        "requiredRevisionId": {
+          "type": "string",
+          "description": "The revision ID of the form that the write request is applied to. If this is not the latest revision of the form, the request is not processed and returns a 400 bad request error."
+        },
+        "targetRevisionId": {
+          "type": "string",
+          "description": "The target revision ID of the form that the write request is applied to. If changes have occurred after this revision, the changes in this update request are transformed against those changes. This results in a new revision of the form that incorporates both the changes in the request and the intervening changes, with the server resolving conflicting changes. The target revision ID may only be used to write to recent versions of a form. If the target revision is too far behind the latest revision, the request is not processed and returns a 400 (Bad Request Error). The request may be retried after reading the latest version of the form. In most cases a target revision ID remains valid for several minutes after it is read, but for frequently-edited forms this window may be shorter."
+        }
+      }
+    }
+  }
+}
