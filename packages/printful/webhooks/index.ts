@@ -3,6 +3,7 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
 import { printfulWebhookDataSchema } from '../endpoints/openapi-schema';
@@ -23,8 +24,8 @@ function payloadSchema(name: Event) {
 }
 type Payload = z.infer<ReturnType<typeof payloadSchema>>;
 const schemas = Object.fromEntries(
-	events.map((name) => [name, payloadSchema(name)]),
-) as Record<Event, ReturnType<typeof payloadSchema>>;
+	events.map((name) => [name, z.lazy(() => payloadSchema(name))]),
+) as Record<Event, z.ZodLazy<ReturnType<typeof payloadSchema>>>;
 
 function signatureHeader(
 	request: RawWebhookRequest | WebhookRequest,
@@ -55,6 +56,17 @@ function eventName(request: RawWebhookRequest): Event | undefined {
 	)
 		return undefined;
 	return Object.hasOwn(eventData, body.type) ? (body.type as Event) : undefined;
+}
+
+export function matchPrintfulTenantWebhook(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	if (!eventName(request)) return null;
+	const value = Object.entries(request.headers).find(
+		([key]) => key.toLowerCase() === 'x-pf-webhook-public-key',
+	)?.[1];
+	const id = Array.isArray(value) ? value[0] : value;
+	return id ? { linkType: 'webhook_public_key', externalId: id } : null;
 }
 
 export function matchPrintfulWebhook(request: RawWebhookRequest): boolean {

@@ -26,6 +26,7 @@ import type {
 import { errorHandlers } from './error-handlers';
 import { PrintfulSchema } from './schema';
 import {
+	matchPrintfulTenantWebhook,
 	matchPrintfulWebhook,
 	printfulWebhookSchemas,
 	printfulWebhooks,
@@ -121,6 +122,7 @@ export function printful<const T extends PrintfulPluginOptions>(
 		endpointMeta: printfulEndpointMeta,
 		endpointSchemas: printfulEndpointSchemas,
 		pluginWebhookMatcher: matchPrintfulWebhook,
+		pluginTenantWebhookMatcher: matchPrintfulTenantWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

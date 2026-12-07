@@ -15,70 +15,80 @@ export type PrintfulJsonValue =
 	| { [key: string]: PrintfulJsonValue | undefined };
 
 export const PRINTFUL_OPERATION_IDS = [
-	'approvalSheets.approveDesign',
+	'approvalSheets.download',
 	'approvalSheets.list',
-	'approvalSheets.submitApprovalSheetBulkChanges',
-	'approvalSheets.submitApprovalSheetChanges',
-	'approvalSheetsV2.downloadApprovalSheet',
-	'approvalSheetsV2.list',
 	'catalog.getCategories',
-	'catalog.getCategoryById',
+	'catalog.getCategory',
 	'catalog.getProduct',
-	'catalog.getProductSizeGuideById',
+	'catalog.getProductAvailability',
+	'catalog.getProductPrices',
+	'catalog.getSizeGuide',
 	'catalog.getVariant',
+	'catalog.getVariantAvailability',
+	'catalog.getVariantPrices',
+	'catalog.listMockupStyles',
+	'catalog.listMockupTemplates',
+	'catalog.listProductCategories',
+	'catalog.listProductImages',
 	'catalog.listProducts',
-	'catalogV2.getCategories',
-	'catalogV2.getCategoriesByProductId',
-	'catalogV2.getCategoryById',
-	'catalogV2.getMockupTemplatesByProductId',
-	'catalogV2.getProduct',
-	'catalogV2.getProductImagesById',
-	'catalogV2.getProductPricesById',
-	'catalogV2.getProductShippingCountriesById',
-	'catalogV2.getProductSizeGuideById',
-	'catalogV2.getProductStockAvailabilityById',
-	'catalogV2.getProductVariantsById',
-	'catalogV2.getVariant',
-	'catalogV2.getVariantImagesById',
-	'catalogV2.getVariantPricesById',
-	'catalogV2.getVariantStockAvailabilityById',
-	'catalogV2.listProducts',
-	'catalogV2.retrieveMockupStylesByProductId',
+	'catalog.listShippingCountries',
+	'catalog.listVariantImages',
+	'catalog.listVariants',
 	'countries.list',
-	'countriesV2.list',
 	'files.create',
 	'files.get',
-	'files.threadColors',
-	'filesV2.create',
-	'filesV2.get',
-	'mockups.createGeneratorTask',
-	'mockups.getPrintfiles',
-	'mockups.getTask',
-	'mockups.getTemplates',
-	'mockupsV2.createMockupGeneratorTasks',
-	'mockupsV2.getMockupGeneratorTasks',
+	'legacyApprovalSheets.approveDesign',
+	'legacyApprovalSheets.list',
+	'legacyApprovalSheets.submitApprovalSheetBulkChanges',
+	'legacyApprovalSheets.submitApprovalSheetChanges',
+	'legacyCatalog.getCategories',
+	'legacyCatalog.getCategory',
+	'legacyCatalog.getProduct',
+	'legacyCatalog.getSizeGuide',
+	'legacyCatalog.getVariant',
+	'legacyCatalog.listProducts',
+	'legacyCountries.list',
+	'legacyFiles.create',
+	'legacyFiles.get',
+	'legacyFiles.threadColors',
+	'legacyMockups.createGeneratorTask',
+	'legacyMockups.getPrintfiles',
+	'legacyMockups.getTask',
+	'legacyMockups.getTemplates',
+	'legacyOrders.cancel',
+	'legacyOrders.confirm',
+	'legacyOrders.create',
+	'legacyOrders.estimateCosts',
+	'legacyOrders.get',
+	'legacyOrders.list',
+	'legacyOrders.update',
+	'legacyScopes.list',
+	'legacyShipping.calculateRates',
+	'legacyStores.changePackingSlip',
+	'legacyStores.get',
+	'legacyStores.list',
+	'legacyWarehouseProducts.get',
+	'legacyWarehouseProducts.list',
+	'legacyWebhooks.configure',
+	'legacyWebhooks.disable',
+	'legacyWebhooks.get',
+	'mockups.createTasks',
+	'mockups.listTasks',
 	'orders.cancel',
 	'orders.confirm',
 	'orders.create',
-	'orders.estimateOrderCosts',
+	'orders.createItem',
+	'orders.deleteItem',
+	'orders.estimateCosts',
 	'orders.get',
+	'orders.getEstimation',
+	'orders.getInvoice',
+	'orders.getItem',
 	'orders.list',
+	'orders.listItems',
+	'orders.listShipments',
 	'orders.update',
-	'ordersV2.cancel',
-	'ordersV2.confirm',
-	'ordersV2.create',
-	'ordersV2.createItemByOrderId',
-	'ordersV2.createOrderEstimationTask',
-	'ordersV2.deleteItemById',
-	'ordersV2.get',
-	'ordersV2.getInvoiceByOrderId',
-	'ordersV2.getItemById',
-	'ordersV2.getItemsByOrderId',
-	'ordersV2.getOrderEstimationTask',
-	'ordersV2.getShipments',
-	'ordersV2.list',
-	'ordersV2.update',
-	'ordersV2.updateItem',
+	'orders.updateItem',
 	'productTemplates.delete',
 	'productTemplates.get',
 	'productTemplates.list',
@@ -93,15 +103,10 @@ export const PRINTFUL_OPERATION_IDS = [
 	'products.updateSyncVariant',
 	'reports.getStatistics',
 	'scopes.list',
-	'scopesV2.list',
 	'shipping.calculateRates',
-	'shippingV2.calculateRates',
-	'stores.changePackingSlip',
 	'stores.get',
+	'stores.getReports',
 	'stores.list',
-	'storesV2.get',
-	'storesV2.getReports',
-	'storesV2.list',
 	'syncProducts.delete',
 	'syncProducts.deleteStoreSyncVariant',
 	'syncProducts.get',
@@ -111,17 +116,12 @@ export const PRINTFUL_OPERATION_IDS = [
 	'tax.getTaxCountries',
 	'warehouseProducts.get',
 	'warehouseProducts.list',
-	'warehouseProductsV2.get',
-	'warehouseProductsV2.list',
 	'webhooks.configure',
-	'webhooks.createWebhookEventConfiguration',
+	'webhooks.configureEvent',
 	'webhooks.disable',
-	'webhooks.disableWebhookEvent',
+	'webhooks.disableEvent',
 	'webhooks.get',
-	'webhooks.getWebhookEventConfiguration',
-	'webhooksV1.configure',
-	'webhooksV1.disable',
-	'webhooksV1.get',
+	'webhooks.getEvent',
 ] as const;
 
 export type PrintfulOperationId = (typeof PRINTFUL_OPERATION_IDS)[number];
@@ -3596,54 +3596,13 @@ export type PrintfulV2WebhookInfoResponse = {
 };
 
 export type PrintfulOperationInputs = {
-	'approvalSheets.approveDesign': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-		/** The confirm hash for the approval sheet you would like to approve. */
-		confirm_hash: string;
-		/** Filters results by the group hash common to all approval sheets that relate to the same design. */
-		group_hash?: string;
-		status: 'approved';
-	};
-	'approvalSheets.list': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-		/** Filters results by the group hash common to all approval sheets that relate to the same design. */
-		group_hash?: string;
-	};
-	'approvalSheets.submitApprovalSheetBulkChanges': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-		/** Filters results by the group hash common to all approval sheets that relate to the same design. */
-		group_hash?: string;
-		/** A message to send to Printful designers. Customers should use this to describe the changes they want. */
-		message: string;
-		/** An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images. */
-		files: Array<{
-			/** A url to an image, consider using the mockup generator to generate this image. */
-			url: string;
-		}>;
-	};
-	'approvalSheets.submitApprovalSheetChanges': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-		/** The confirm hash for the approval sheet you would like to approve. */
-		confirm_hash: string;
-		/** A message to send to Printful designers. Customers should use this to describe the changes they want. */
-		message: string;
-		/** An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images. */
-		files: Array<{
-			/** A url to an image, consider using the mockup generator to generate this image. */
-			url: string;
-		}>;
-	};
-	'approvalSheetsV2.downloadApprovalSheet': {
+	'approvalSheets.download': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** The confirm hash associated with the approval sheet. */
 		confirm_hash: string;
 	};
-	'approvalSheetsV2.list': {
+	'approvalSheets.list': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Order ID. */
@@ -3652,30 +3611,11 @@ export type PrintfulOperationInputs = {
 		group_hash?: string;
 	};
 	'catalog.getCategories': Record<string, never>;
-	'catalog.getCategoryById': {
+	'catalog.getCategory': {
 		/** Category ID */
 		id: number;
 	};
 	'catalog.getProduct': {
-		/** Product ID. */
-		id: number;
-	};
-	'catalog.getProductSizeGuideById': {
-		/** Product ID. */
-		id: number;
-		/** A comma-separated list of measurement unit in which size tables are to be returned (`inches` or `cm`). The default value is determined based on the locale country. The inches are used for United States, Liberia and Myanmar, for other countries the unit defaults to centimeters. */
-		unit?: string;
-	};
-	'catalog.getVariant': {
-		/** Variant id */
-		id: number;
-	};
-	'catalog.listProducts': {
-		/** A comma-separated list of Category IDs of the Products that are to be returned */
-		category_id?: string;
-	};
-	'catalogV2.getCategories': Record<string, never>;
-	'catalogV2.getCategoriesByProductId': {
 		/** Product ID. */
 		id: number;
 		/** Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. */
@@ -3697,12 +3637,139 @@ export type PrintfulOperationInputs = {
 			| 'southeast_asia'
 			| 'republic_of_korea'
 			| 'all';
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
 	};
-	'catalogV2.getCategoryById': {
-		/** Category ID */
+	'catalog.getProductAvailability': {
+		/** Product ID. */
 		id: number;
+		/** One or more techniques to return only products with variants that can be printed using one of the techniques. */
+		techniques?: Array<PrintfulV2TechniqueEnumInput>;
+		/** Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. */
+		selling_region_name?:
+			| 'worldwide'
+			| 'north_america'
+			| 'canada'
+			| 'europe'
+			| 'spain'
+			| 'latvia'
+			| 'uk'
+			| 'france'
+			| 'germany'
+			| 'australia'
+			| 'japan'
+			| 'new_zealand'
+			| 'italy'
+			| 'brazil'
+			| 'southeast_asia'
+			| 'republic_of_korea'
+			| 'all';
+		/** The number of results to return per page. */
+		limit?: number;
+		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
+		offset?: number;
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
 	};
-	'catalogV2.getMockupTemplatesByProductId': {
+	'catalog.getProductPrices': {
+		/** Product ID. */
+		id: number;
+		/** Specifies the region production currency that the product prices will be calculated in */
+		selling_region_name?: string;
+		/** The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard. */
+		currency?: string;
+		/** The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned. */
+		production_currency?: string;
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
+	};
+	'catalog.getSizeGuide': {
+		/** Product ID. */
+		id: number;
+		/** A comma-separated list of measurement unit in which size tables are to be returned (`inches` or `cm`). The default value is determined based on the locale country. The inches are used for United States, Liberia and Myanmar, for other countries the unit defaults to centimeters. */
+		unit?: string;
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
+	};
+	'catalog.getVariant': {
+		/** Variant ID */
+		id: number;
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
+	};
+	'catalog.getVariantAvailability': {
+		/** Variant ID */
+		id: number;
+		/** One or more techniques to return only products with variants that can be printed using one of the techniques. */
+		techniques?: Array<PrintfulV2TechniqueEnumInput>;
+		/** Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. */
+		selling_region_name?:
+			| 'worldwide'
+			| 'north_america'
+			| 'canada'
+			| 'europe'
+			| 'spain'
+			| 'latvia'
+			| 'uk'
+			| 'france'
+			| 'germany'
+			| 'australia'
+			| 'japan'
+			| 'new_zealand'
+			| 'italy'
+			| 'brazil'
+			| 'southeast_asia'
+			| 'republic_of_korea'
+			| 'all';
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
+	};
+	'catalog.getVariantPrices': {
+		/** Variant ID */
+		id: number;
+		/** Specifies the region production currency that the product prices will be calculated in */
+		selling_region_name?: string;
+		/** The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard. */
+		currency?: string;
+		/** The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned. */
+		production_currency?: string;
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
+	};
+	'catalog.listMockupStyles': {
+		/** Product ID. */
+		id: number;
+		/** One or more placement idenitifiers used to filter in mockup styles that match a given placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements). */
+		placements?: Array<string>;
+		/** When set to true only the default mockup styles will be returned. For example mockup styles such as Halloween or Lifestyle won't be returned. */
+		default_mockup_styles?: boolean;
+		/** Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. */
+		selling_region_name?:
+			| 'worldwide'
+			| 'north_america'
+			| 'canada'
+			| 'europe'
+			| 'spain'
+			| 'latvia'
+			| 'uk'
+			| 'france'
+			| 'germany'
+			| 'australia'
+			| 'japan'
+			| 'new_zealand'
+			| 'italy'
+			| 'brazil'
+			| 'southeast_asia'
+			| 'republic_of_korea'
+			| 'all';
+		/** Result set offset */
+		offset?: number;
+		/** Number of items per page (max 100) */
+		limit?: number;
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
+	};
+	'catalog.listMockupTemplates': {
 		/** Product ID. */
 		id: number;
 		/** One or more identifiers of a placement to return only products with variants that have that placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements). */
@@ -3733,7 +3800,7 @@ export type PrintfulOperationInputs = {
 		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
 		language?: string;
 	};
-	'catalogV2.getProduct': {
+	'catalog.listProductCategories': {
 		/** Product ID. */
 		id: number;
 		/** Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. */
@@ -3755,10 +3822,8 @@ export type PrintfulOperationInputs = {
 			| 'southeast_asia'
 			| 'republic_of_korea'
 			| 'all';
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
 	};
-	'catalogV2.getProductImagesById': {
+	'catalog.listProductImages': {
 		/** Product ID. */
 		id: number;
 		/** Used to specify style of images For example: * On the hanger * On the Male/Female model * Flat on the table * etc. Available mockup styles for catalog product can be found under _[Retrieve catalog product mockup styles](#operation/retrieveMockupStylesByProductId)_. */
@@ -3772,125 +3837,7 @@ export type PrintfulOperationInputs = {
 		/** The number of results to return per page. */
 		limit?: number;
 	};
-	'catalogV2.getProductPricesById': {
-		/** Product ID. */
-		id: number;
-		/** Specifies the region production currency that the product prices will be calculated in */
-		selling_region_name?: string;
-		/** The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard. */
-		currency?: string;
-		/** The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned. */
-		production_currency?: string;
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
-	};
-	'catalogV2.getProductShippingCountriesById': {
-		/** Product ID. */
-		id: number;
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
-	};
-	'catalogV2.getProductSizeGuideById': {
-		/** Product ID. */
-		id: number;
-		/** A comma-separated list of measurement unit in which size tables are to be returned (`inches` or `cm`). The default value is determined based on the locale country. The inches are used for United States, Liberia and Myanmar, for other countries the unit defaults to centimeters. */
-		unit?: string;
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
-	};
-	'catalogV2.getProductStockAvailabilityById': {
-		/** Product ID. */
-		id: number;
-		/** One or more techniques to return only products with variants that can be printed using one of the techniques. */
-		techniques?: Array<PrintfulV2TechniqueEnumInput>;
-		/** Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. */
-		selling_region_name?:
-			| 'worldwide'
-			| 'north_america'
-			| 'canada'
-			| 'europe'
-			| 'spain'
-			| 'latvia'
-			| 'uk'
-			| 'france'
-			| 'germany'
-			| 'australia'
-			| 'japan'
-			| 'new_zealand'
-			| 'italy'
-			| 'brazil'
-			| 'southeast_asia'
-			| 'republic_of_korea'
-			| 'all';
-		/** The number of results to return per page. */
-		limit?: number;
-		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
-		offset?: number;
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
-	};
-	'catalogV2.getProductVariantsById': {
-		/** Product ID. */
-		id: number;
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
-	};
-	'catalogV2.getVariant': {
-		/** Variant ID */
-		id: number;
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
-	};
-	'catalogV2.getVariantImagesById': {
-		/** Variant ID */
-		id: number;
-		/** Used to specify style of images For example: * On the hanger * On the Male/Female model * Flat on the table * etc. Available mockup styles for catalog product can be found under _[Retrieve catalog product mockup styles](#operation/retrieveMockupStylesByProductId)_. */
-		mockup_style_ids?: number;
-		/** Filters result by specified placement */
-		placement?: string;
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
-	};
-	'catalogV2.getVariantPricesById': {
-		/** Variant ID */
-		id: number;
-		/** Specifies the region production currency that the product prices will be calculated in */
-		selling_region_name?: string;
-		/** The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard. */
-		currency?: string;
-		/** The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned. */
-		production_currency?: string;
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
-	};
-	'catalogV2.getVariantStockAvailabilityById': {
-		/** Variant ID */
-		id: number;
-		/** One or more techniques to return only products with variants that can be printed using one of the techniques. */
-		techniques?: Array<PrintfulV2TechniqueEnumInput>;
-		/** Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. */
-		selling_region_name?:
-			| 'worldwide'
-			| 'north_america'
-			| 'canada'
-			| 'europe'
-			| 'spain'
-			| 'latvia'
-			| 'uk'
-			| 'france'
-			| 'germany'
-			| 'australia'
-			| 'japan'
-			| 'new_zealand'
-			| 'italy'
-			| 'brazil'
-			| 'southeast_asia'
-			| 'republic_of_korea'
-			| 'all';
-		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
-		language?: string;
-	};
-	'catalogV2.listProducts': {
+	'catalog.listProducts': {
 		/** One or more category IDs to return only products in those categories. The IDs can be found in the response of the operation _[Get Categories](#operation/getCategories)_. */
 		category_ids?: Array<number>;
 		/** One or more color names to return only products with variants of one the those colors. */
@@ -3933,47 +3880,116 @@ export type PrintfulOperationInputs = {
 		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
 		language?: string;
 	};
-	'catalogV2.retrieveMockupStylesByProductId': {
+	'catalog.listShippingCountries': {
 		/** Product ID. */
 		id: number;
-		/** One or more placement idenitifiers used to filter in mockup styles that match a given placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements). */
-		placements?: Array<string>;
-		/** When set to true only the default mockup styles will be returned. For example mockup styles such as Halloween or Lifestyle won't be returned. */
-		default_mockup_styles?: boolean;
-		/** Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. */
-		selling_region_name?:
-			| 'worldwide'
-			| 'north_america'
-			| 'canada'
-			| 'europe'
-			| 'spain'
-			| 'latvia'
-			| 'uk'
-			| 'france'
-			| 'germany'
-			| 'australia'
-			| 'japan'
-			| 'new_zealand'
-			| 'italy'
-			| 'brazil'
-			| 'southeast_asia'
-			| 'republic_of_korea'
-			| 'all';
-		/** Result set offset */
-		offset?: number;
-		/** Number of items per page (max 100) */
-		limit?: number;
 		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
 		language?: string;
 	};
-	'countries.list': Record<string, never>;
-	'countriesV2.list': {
+	'catalog.listVariantImages': {
+		/** Variant ID */
+		id: number;
+		/** Used to specify style of images For example: * On the hanger * On the Male/Female model * Flat on the table * etc. Available mockup styles for catalog product can be found under _[Retrieve catalog product mockup styles](#operation/retrieveMockupStylesByProductId)_. */
+		mockup_style_ids?: number;
+		/** Filters result by specified placement */
+		placement?: string;
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
+	};
+	'catalog.listVariants': {
+		/** Product ID. */
+		id: number;
+		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
+		language?: string;
+	};
+	'countries.list': {
 		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
 		offset?: number;
 		/** The number of results to return per page. */
 		limit?: number;
 	};
 	'files.create': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
+		storeId?: string;
+		/** Role of the file */
+		role?: 'printfile' | 'label' | 'preview';
+		/** Source URL where the file is to be downloaded from. The use of .ai, .psd, and .tiff files has been deprecated, if your application uses these file types or accepts these types from users you will need to add validation. */
+		url: string;
+		/** If the filename is not provided, and something looking like a filename is present in the URL (e.g. "something.jpg"), it will be used. Otherwise, it will default to `{file_id}.{file_extension}`, with file extension determined based on the media type of the file. */
+		filename?: string;
+		/** Show file in the Printfile Library */
+		visible?: boolean;
+	};
+	'files.get': {
+		/** File ID. */
+		id: number;
+	};
+	'legacyApprovalSheets.approveDesign': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+		/** The confirm hash for the approval sheet you would like to approve. */
+		confirm_hash: string;
+		/** Filters results by the group hash common to all approval sheets that relate to the same design. */
+		group_hash?: string;
+		status: 'approved';
+	};
+	'legacyApprovalSheets.list': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+		/** Filters results by the group hash common to all approval sheets that relate to the same design. */
+		group_hash?: string;
+	};
+	'legacyApprovalSheets.submitApprovalSheetBulkChanges': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+		/** Filters results by the group hash common to all approval sheets that relate to the same design. */
+		group_hash?: string;
+		/** A message to send to Printful designers. Customers should use this to describe the changes they want. */
+		message: string;
+		/** An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images. */
+		files: Array<{
+			/** A url to an image, consider using the mockup generator to generate this image. */
+			url: string;
+		}>;
+	};
+	'legacyApprovalSheets.submitApprovalSheetChanges': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+		/** The confirm hash for the approval sheet you would like to approve. */
+		confirm_hash: string;
+		/** A message to send to Printful designers. Customers should use this to describe the changes they want. */
+		message: string;
+		/** An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images. */
+		files: Array<{
+			/** A url to an image, consider using the mockup generator to generate this image. */
+			url: string;
+		}>;
+	};
+	'legacyCatalog.getCategories': Record<string, never>;
+	'legacyCatalog.getCategory': {
+		/** Category ID */
+		id: number;
+	};
+	'legacyCatalog.getProduct': {
+		/** Product ID. */
+		id: number;
+	};
+	'legacyCatalog.getSizeGuide': {
+		/** Product ID. */
+		id: number;
+		/** A comma-separated list of measurement unit in which size tables are to be returned (`inches` or `cm`). The default value is determined based on the locale country. The inches are used for United States, Liberia and Myanmar, for other countries the unit defaults to centimeters. */
+		unit?: string;
+	};
+	'legacyCatalog.getVariant': {
+		/** Variant id */
+		id: number;
+	};
+	'legacyCatalog.listProducts': {
+		/** A comma-separated list of Category IDs of the Products that are to be returned */
+		category_id?: string;
+	};
+	'legacyCountries.list': Record<string, never>;
+	'legacyFiles.create': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Role of the file */
@@ -3987,35 +4003,19 @@ export type PrintfulOperationInputs = {
 		/** Show file in the Printfile Library (default true) */
 		visible?: boolean;
 	};
-	'files.get': {
+	'legacyFiles.get': {
 		/** File ID. */
 		id: number;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'files.threadColors': {
+	'legacyFiles.threadColors': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 		/** URL to file */
 		file_url?: string;
 	};
-	'filesV2.create': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
-		storeId?: string;
-		/** Role of the file */
-		role?: 'printfile' | 'label' | 'preview';
-		/** Source URL where the file is to be downloaded from. The use of .ai, .psd, and .tiff files has been deprecated, if your application uses these file types or accepts these types from users you will need to add validation. */
-		url: string;
-		/** If the filename is not provided, and something looking like a filename is present in the URL (e.g. "something.jpg"), it will be used. Otherwise, it will default to `{file_id}.{file_extension}`, with file extension determined based on the media type of the file. */
-		filename?: string;
-		/** Show file in the Printfile Library */
-		visible?: boolean;
-	};
-	'filesV2.get': {
-		/** File ID. */
-		id: number;
-	};
-	'mockups.createGeneratorTask': {
+	'legacyMockups.createGeneratorTask': {
 		/** Product ID. */
 		id: number;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
@@ -4036,7 +4036,7 @@ export type PrintfulOperationInputs = {
 		/** Product template ID. Use instead of files parameter. */
 		product_template_id?: number;
 	};
-	'mockups.getPrintfiles': {
+	'legacyMockups.getPrintfiles': {
 		/** Product ID. */
 		id: number;
 		/** Optional orientation for wall art product printfiles. Allowed values: horizontal, vertical */
@@ -4046,13 +4046,13 @@ export type PrintfulOperationInputs = {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'mockups.getTask': {
+	'legacyMockups.getTask': {
 		/** Task key retrieved when creating the generation task. */
 		task_key: string;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'mockups.getTemplates': {
+	'legacyMockups.getTemplates': {
 		/** Product ID. */
 		id: number;
 		/** Optional orientation for wall art product printfiles. Allowed values: horizontal, vertical */
@@ -4062,38 +4062,19 @@ export type PrintfulOperationInputs = {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'mockupsV2.createMockupGeneratorTasks': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
-		storeId?: string;
-		/** Generated file format. PNG will have a transparent background, JPG will have a smaller file size. */
-		format?: 'jpg' | 'png';
-		/** Width of the mockup image in pixels. If not specified, the default value will be used. The default value is 1000px. If the value is specified as 2000 that means that resulting mockups will be 2000x2000px. */
-		mockup_width_px?: number;
-		products: Array<
-			PrintfulV2CatalogMockupProductInput | PrintfulV2TemplateMockupProductInput
-		>;
-	};
-	'mockupsV2.getMockupGeneratorTasks': {
-		/** One or more mockup generator task IDs to return only specified tasks. The IDs can be found in the response of the operation _[Create mockup generator tasks](#operation/createMockupGeneratorTasks)_. */
-		id: Array<string>;
-		/** The number of results to return per page. */
-		limit?: number;
-		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
-		offset?: number;
-	};
-	'orders.cancel': {
+	'legacyOrders.cancel': {
 		/** Order ID (integer) or External ID (if prefixed with @) */
 		id: string | number;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'orders.confirm': {
+	'legacyOrders.confirm': {
 		/** Order ID (integer) or External ID (if prefixed with @) */
 		id: string | number;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'orders.create': {
+	'legacyOrders.create': {
 		/** Automatically submit the newly created order for fulfillment (skip the Draft phase) */
 		confirm?: boolean;
 		/** Try to update existing order if an order with the specified external_id already exists */
@@ -4112,7 +4093,7 @@ export type PrintfulOperationInputs = {
 		gift?: PrintfulV1GiftInput;
 		packing_slip?: PrintfulV1PackingSlipInput;
 	};
-	'orders.estimateOrderCosts': {
+	'legacyOrders.estimateCosts': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Order ID from the external system */
@@ -4127,13 +4108,13 @@ export type PrintfulOperationInputs = {
 		gift?: PrintfulV1GiftInput;
 		packing_slip?: PrintfulV1PackingSlipInput;
 	};
-	'orders.get': {
+	'legacyOrders.get': {
 		/** Order ID (integer) or External ID (if prefixed with @) */
 		id: string | number;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'orders.list': {
+	'legacyOrders.list': {
 		/** Filter by order status */
 		status?: string;
 		/** Result set offset */
@@ -4143,7 +4124,7 @@ export type PrintfulOperationInputs = {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'orders.update': {
+	'legacyOrders.update': {
 		/** Order ID (integer) or External ID (if prefixed with @) */
 		id: string | number;
 		/** Automatically submit the newly created order for fulfillment (skip the Draft phase) */
@@ -4162,19 +4143,106 @@ export type PrintfulOperationInputs = {
 		gift?: PrintfulV1GiftInput;
 		packing_slip?: PrintfulV1PackingSlipInput;
 	};
-	'ordersV2.cancel': {
+	'legacyScopes.list': Record<string, never>;
+	'legacyShipping.calculateRates': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+		recipient: PrintfulV1ShippingRatesAddressInput;
+		/** Array of order items */
+		items: Array<PrintfulV1ItemInfoInput>;
+		/** 3 letter currency code (optional), required if the rates need to be converted to another currency instead of store default currency */
+		currency?: string;
+		/** Locale in which shipping rate names will be returned. Available options: `en_US` (default), `es_ES` */
+		locale?: string;
+	};
+	'legacyStores.changePackingSlip': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+		/** Customer service email */
+		email?: string;
+		/** Customer service phone */
+		phone?: string;
+		/** Custom packing slip message */
+		message?: string;
+		/** URL address to a sticker we will put on a package. The provided image is converted to grayscale/1-bit monochrome image. */
+		logo_url?: string;
+		/** Store name override for the return address */
+		store_name?: string;
+		/** Your own Order ID that will be printed instead of Printful's Order ID */
+		custom_order_id?: string;
+	};
+	'legacyStores.get': {
+		/** Store ID */
+		id: number;
+	};
+	'legacyStores.list': Record<string, never>;
+	'legacyWarehouseProducts.get': {
+		/** Product ID */
+		id: number | string;
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+	};
+	'legacyWarehouseProducts.list': {
+		/** Filter by partial or full product name */
+		query?: string;
+		/** Whether the pagination behavior should be forced. The response will be paginated if the value is `true` or `1`. */
+		forcePagination?: boolean | number;
+		/** Number of items per page (max 100) */
+		limit?: number;
+		/** Result set offset */
+		offset?: number;
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+	};
+	'legacyWebhooks.configure': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+		/** Webhook URL that will receive store's event notifications */
+		url: string;
+		/** Array of enabled webhook event types */
+		types: Array<string>;
+		params?: Record<string, PrintfulJsonValue>;
+	};
+	'legacyWebhooks.disable': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+	};
+	'legacyWebhooks.get': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
+		storeId?: string;
+	};
+	'mockups.createTasks': {
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
+		storeId?: string;
+		/** Generated file format. PNG will have a transparent background, JPG will have a smaller file size. */
+		format?: 'jpg' | 'png';
+		/** Width of the mockup image in pixels. If not specified, the default value will be used. The default value is 1000px. If the value is specified as 2000 that means that resulting mockups will be 2000x2000px. */
+		mockup_width_px?: number;
+		products: Array<
+			PrintfulV2CatalogMockupProductInput | PrintfulV2TemplateMockupProductInput
+		>;
+	};
+	'mockups.listTasks': {
+		/** One or more mockup generator task IDs to return only specified tasks. The IDs can be found in the response of the operation _[Create mockup generator tasks](#operation/createMockupGeneratorTasks)_. */
+		id: Array<string>;
+		/** The number of results to return per page. */
+		limit?: number;
+		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
+		offset?: number;
+	};
+	'orders.cancel': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
 		order_id: number | string;
 	};
-	'ordersV2.confirm': {
+	'orders.confirm': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
 		order_id: number | string;
 	};
-	'ordersV2.create': {
+	'orders.create': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Order ID from the external system */
@@ -4190,7 +4258,7 @@ export type PrintfulOperationInputs = {
 		customization?: PrintfulV2CustomizationInput;
 		retail_costs?: PrintfulV2RetailCosts2Input;
 	};
-	'ordersV2.createItemByOrderId': {
+	'orders.createItem': {
 		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
 		order_id: number | string;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
@@ -4212,7 +4280,15 @@ export type PrintfulOperationInputs = {
 		/** ID of Product Template. Allows external ID. */
 		product_template_id?: number | string;
 	};
-	'ordersV2.createOrderEstimationTask': {
+	'orders.deleteItem': {
+		/** Item ID (integer) or Item External ID (string prepended with "@" symbol) */
+		order_item_id: number | string;
+		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
+		order_id: number | string;
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
+		storeId?: string;
+	};
+	'orders.estimateCosts': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** The recipient data. */
@@ -4221,7 +4297,25 @@ export type PrintfulOperationInputs = {
 		order_items: Array<PrintfulV2CatalogItemInput>;
 		retail_costs?: PrintfulV2RetailCosts2Input;
 	};
-	'ordersV2.deleteItemById': {
+	'orders.get': {
+		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
+		order_id: number | string;
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
+		storeId?: string;
+	};
+	'orders.getEstimation': {
+		/** Order estimation task ID. */
+		id: string;
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
+		storeId?: string;
+	};
+	'orders.getInvoice': {
+		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
+		order_id: number | string;
+		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
+		storeId?: string;
+	};
+	'orders.getItem': {
 		/** Item ID (integer) or Item External ID (string prepended with "@" symbol) */
 		order_item_id: number | string;
 		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
@@ -4229,27 +4323,15 @@ export type PrintfulOperationInputs = {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'ordersV2.get': {
-		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
-		order_id: number | string;
+	'orders.list': {
+		/** The number of results to return per page. */
+		limit?: number;
+		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
+		offset?: number;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'ordersV2.getInvoiceByOrderId': {
-		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
-		order_id: number | string;
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
-		storeId?: string;
-	};
-	'ordersV2.getItemById': {
-		/** Item ID (integer) or Item External ID (string prepended with "@" symbol) */
-		order_item_id: number | string;
-		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
-		order_id: number | string;
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
-		storeId?: string;
-	};
-	'ordersV2.getItemsByOrderId': {
+	'orders.listItems': {
 		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
 		order_id: number | string;
 		/** Type of items returned (order_item, branding_item). By default all items are returned. */
@@ -4261,13 +4343,7 @@ export type PrintfulOperationInputs = {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'ordersV2.getOrderEstimationTask': {
-		/** Order estimation task ID. */
-		id: string;
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
-		storeId?: string;
-	};
-	'ordersV2.getShipments': {
+	'orders.listShipments': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
@@ -4277,15 +4353,7 @@ export type PrintfulOperationInputs = {
 		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
 		offset?: number;
 	};
-	'ordersV2.list': {
-		/** The number of results to return per page. */
-		limit?: number;
-		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
-		offset?: number;
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
-		storeId?: string;
-	};
-	'ordersV2.update': {
+	'orders.update': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Order ID (integer) or Order External ID (string prepended with "@" symbol) */
@@ -4313,7 +4381,7 @@ export type PrintfulOperationInputs = {
 			tax?: string;
 		};
 	};
-	'ordersV2.updateItem': {
+	'orders.updateItem': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Item ID (integer) or Item External ID (string prepended with "@" symbol) */
@@ -4478,19 +4546,7 @@ export type PrintfulOperationInputs = {
 		report_types: string;
 	};
 	'scopes.list': Record<string, never>;
-	'scopesV2.list': Record<string, never>;
 	'shipping.calculateRates': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-		recipient: PrintfulV1ShippingRatesAddressInput;
-		/** Array of order items */
-		items: Array<PrintfulV1ItemInfoInput>;
-		/** 3 letter currency code (optional), required if the rates need to be converted to another currency instead of store default currency */
-		currency?: string;
-		/** Locale in which shipping rate names will be returned. Available options: `en_US` (default), `es_ES` */
-		locale?: string;
-	};
-	'shippingV2.calculateRates': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
@@ -4509,34 +4565,13 @@ export type PrintfulOperationInputs = {
 		/** Store to calculate rates for. Only used with an account-level token and only when the `X-PF-Store-Id` header is not sent. Takes precedence over the `store_id` query parameter. Ignored for store-level tokens. */
 		bodyStore_id?: number;
 	};
-	'stores.changePackingSlip': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-		/** Customer service email */
-		email?: string;
-		/** Customer service phone */
-		phone?: string;
-		/** Custom packing slip message */
-		message?: string;
-		/** URL address to a sticker we will put on a package. The provided image is converted to grayscale/1-bit monochrome image. */
-		logo_url?: string;
-		/** Store name override for the return address */
-		store_name?: string;
-		/** Your own Order ID that will be printed instead of Printful's Order ID */
-		custom_order_id?: string;
-	};
 	'stores.get': {
-		/** Store ID */
-		id: number;
-	};
-	'stores.list': Record<string, never>;
-	'storesV2.get': {
 		/** Store ID */
 		store_id: PrintfulV2InternalIdInput;
 		/** Use this to specify which store you want to use. The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'storesV2.getReports': {
+	'stores.getReports': {
 		/** Use this to specify which store you want to use. The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		store_id: number;
 		/** The beginning of the period to get the statistics from (date in `Y-m-d` format). */
@@ -4557,7 +4592,7 @@ export type PrintfulOperationInputs = {
 			| 'sales_and_costs_summary'
 			| 'total_paid_orders';
 	};
-	'storesV2.list': {
+	'stores.list': {
 		/** Use this to specify which store you want to use. The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 	};
@@ -4624,30 +4659,12 @@ export type PrintfulOperationInputs = {
 	};
 	'tax.getTaxCountries': Record<string, never>;
 	'warehouseProducts.get': {
-		/** Product ID */
-		id: number | string;
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-	};
-	'warehouseProducts.list': {
-		/** Filter by partial or full product name */
-		query?: string;
-		/** Whether the pagination behavior should be forced. The response will be paginated if the value is `true` or `1`. */
-		forcePagination?: boolean | number;
-		/** Number of items per page (max 100) */
-		limit?: number;
-		/** Result set offset */
-		offset?: number;
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-	};
-	'warehouseProductsV2.get': {
 		/** Warehouse Product ID. */
 		warehouse_product_id: number;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'warehouseProductsV2.list': {
+	'warehouseProducts.list': {
 		/** Wildcard match of the name value. Note that the value will be matched if the name property contains the value anywhere in the string. */
 		'filter[name*]'?: string;
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
@@ -4667,7 +4684,7 @@ export type PrintfulOperationInputs = {
 		/** Array of enabled webhook event configurations */
 		events: Array<PrintfulV2EventConfigurationRequestInput>;
 	};
-	'webhooks.createWebhookEventConfiguration': {
+	'webhooks.configureEvent': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Event type */
@@ -4682,7 +4699,7 @@ export type PrintfulOperationInputs = {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 	};
-	'webhooks.disableWebhookEvent': {
+	'webhooks.disableEvent': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Event type */
@@ -4694,7 +4711,7 @@ export type PrintfulOperationInputs = {
 		/** If this parameter is passed with value `true`, expired settings will be returned instead of a 404 warning. */
 		show_expired?: boolean;
 	};
-	'webhooks.getWebhookEventConfiguration': {
+	'webhooks.getEvent': {
 		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. */
 		storeId?: string;
 		/** Event type */
@@ -4702,43 +4719,11 @@ export type PrintfulOperationInputs = {
 		/** If this parameter is passed with value `true`, expired settings will be returned instead of a 404 warning. */
 		show_expired?: boolean;
 	};
-	'webhooksV1.configure': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-		/** Webhook URL that will receive store's event notifications */
-		url: string;
-		/** Array of enabled webhook event types */
-		types: Array<string>;
-		params?: Record<string, PrintfulJsonValue>;
-	};
-	'webhooksV1.disable': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-	};
-	'webhooksV1.get': {
-		/** Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint. */
-		storeId?: string;
-	};
 };
 
 export type PrintfulOperationOutputs = {
-	'approvalSheets.approveDesign': PrintfulV1Response200 & {
-		result?: {
-			message?: string | null;
-			approval_sheet_count?: number | null;
-		} | null;
-	};
-	'approvalSheets.list': PrintfulV1Response200 & {
-		result?: Array<PrintfulV1ApprovalSheet> | null;
-	};
-	'approvalSheets.submitApprovalSheetBulkChanges': PrintfulV1Response200 & {
-		result?: Array<PrintfulV1ApprovalSheet> | null;
-	};
-	'approvalSheets.submitApprovalSheetChanges': PrintfulV1Response200 & {
-		result?: PrintfulV1ApprovalSheet | null;
-	};
-	'approvalSheetsV2.downloadApprovalSheet': FileOutput;
-	'approvalSheetsV2.list': {
+	'approvalSheets.download': FileOutput;
+	'approvalSheets.list': {
 		data?: Array<PrintfulV2ApprovalSheet> | null;
 		/** HATEOAS links */
 		_links?: {
@@ -4754,28 +4739,7 @@ export type PrintfulOperationOutputs = {
 			last?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'catalog.getCategories': PrintfulV1Response200 & {
-		result?: Array<PrintfulV1Category> | null;
-	};
-	'catalog.getCategoryById': PrintfulV1Response200 & {
-		result?: PrintfulV1Category | null;
-	};
-	'catalog.getProduct': PrintfulV1Response200 & {
-		result?: PrintfulV1ProductInfo | null;
-	};
-	'catalog.getProductSizeGuideById': PrintfulV1Response200 & {
-		result?: PrintfulV1ProductSizeGuide | null;
-	};
-	'catalog.getVariant': PrintfulV1Response200 & {
-		result?: {
-			variant?: PrintfulV1Variant | null;
-			product?: PrintfulV1Product | null;
-		} | null;
-	};
-	'catalog.listProducts': PrintfulV1Response200 & {
-		result?: Array<PrintfulV1Product> | null;
-	};
-	'catalogV2.getCategories': {
+	'catalog.getCategories': {
 		data?: Array<PrintfulV2Category> | null;
 		/** HATEOAS links */
 		_links?: {
@@ -4791,26 +4755,7 @@ export type PrintfulOperationOutputs = {
 			last?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'catalogV2.getCategoriesByProductId': {
-		data?: Array<PrintfulV2Category> | null;
-		paging?: PrintfulV2Paging | null;
-		/** HATEOAS links */
-		_links?: {
-			/** Link to same resource */
-			self?: PrintfulV2HateoasLink | null;
-			/** Link to the next page (absent if the current page is the last one or if there is only one page) */
-			next?: PrintfulV2HateoasLink | null;
-			/** Link to the previous page (absent if the current page is the first one or if there is only one page) */
-			previous?: PrintfulV2HateoasLink | null;
-			/** Link to the first page (absent if there is only one page) */
-			first?: PrintfulV2HateoasLink | null;
-			/** Link to the last page (absent if there is only one page) */
-			last?: PrintfulV2HateoasLink | null;
-			/** Link to all catalog categories */
-			all_categories?: PrintfulV2HateoasLink | null;
-		} | null;
-	};
-	'catalogV2.getCategoryById': {
+	'catalog.getCategory': {
 		data?: PrintfulV2Category | null;
 		/** HATEOAS links */
 		_links?: {
@@ -4818,71 +4763,10 @@ export type PrintfulOperationOutputs = {
 			all_categories?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'catalogV2.getMockupTemplatesByProductId': {
-		data?: Array<PrintfulV2MockupTemplates> | null;
-		paging?: PrintfulV2Paging | null;
-		/** HATEOAS links */
-		_links?: {
-			/** Link to the same resource */
-			self?: PrintfulV2HateoasLink | null;
-			/** Link to the next page (absent if the current page is the last one or if there is only one page) */
-			next?: PrintfulV2HateoasLink | null;
-			/** Link to the previous page (absent if the current page is the first one or if there is only one page) */
-			previous?: PrintfulV2HateoasLink | null;
-			/** Link to the first page (absent if there is only one page) */
-			first?: PrintfulV2HateoasLink | null;
-			/** Link to the last page (absent if there is only one page) */
-			last?: PrintfulV2HateoasLink | null;
-			/** Link to the Catalog Product */
-			product?: PrintfulV2HateoasLink | null;
-		} | null;
-	};
-	'catalogV2.getProduct': {
+	'catalog.getProduct': {
 		data?: PrintfulV2ProductInfo | null;
 	};
-	'catalogV2.getProductImagesById': {
-		data?: Array<PrintfulV2VariantImages> | null;
-		paging?: PrintfulV2Paging | null;
-		/** HATEOAS links */
-		_links?: {
-			/** Link to same resource */
-			self?: PrintfulV2HateoasLink | null;
-			product_details?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
-		} | null;
-	};
-	'catalogV2.getProductPricesById': {
-		data?: PrintfulV2ProductPrices | null;
-		paging?: PrintfulV2Paging | null;
-		/** HATEOAS links */
-		_links?: {
-			/** Link to the same resource */
-			self?: PrintfulV2HateoasLink | null;
-			/** Link to the next page (absent if the current page is the last one or if there is only one page) */
-			next?: PrintfulV2HateoasLink | null;
-			/** Link to the previous page (absent if the current page is the first one or if there is only one page) */
-			previous?: PrintfulV2HateoasLink | null;
-			/** Link to the first page (absent if there is only one page) */
-			first?: PrintfulV2HateoasLink | null;
-			/** Link to the last page (absent if there is only one page) */
-			last?: PrintfulV2HateoasLink | null;
-			/** Link to product details */
-			product_details?: PrintfulV2HateoasLink | null;
-		} | null;
-	};
-	'catalogV2.getProductShippingCountriesById': {
-		data?: Array<PrintfulV2ShippingCountry> | null;
-	};
-	'catalogV2.getProductSizeGuideById': {
-		data?: PrintfulV2ProductSizeGuide | null;
-		/** HATEOAS links */
-		_links?: {
-			/** Link to same resource */
-			self?: PrintfulV2HateoasLink | null;
-			/** Link to the catalog product */
-			product_details?: PrintfulV2HateoasLink | null;
-		} | null;
-	};
-	'catalogV2.getProductStockAvailabilityById': {
+	'catalog.getProductAvailability': {
 		data?: Array<PrintfulV2VariantStockAvailability> | null;
 		paging?: PrintfulV2Paging | null;
 		filter_settings?: PrintfulV2FilterSettings | null;
@@ -4902,8 +4786,8 @@ export type PrintfulOperationOutputs = {
 			product?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'catalogV2.getProductVariantsById': {
-		data?: Array<PrintfulV2Variant> | null;
+	'catalog.getProductPrices': {
+		data?: PrintfulV2ProductPrices | null;
 		paging?: PrintfulV2Paging | null;
 		/** HATEOAS links */
 		_links?: {
@@ -4917,11 +4801,21 @@ export type PrintfulOperationOutputs = {
 			first?: PrintfulV2HateoasLink | null;
 			/** Link to the last page (absent if there is only one page) */
 			last?: PrintfulV2HateoasLink | null;
-			/** Link to the product details */
+			/** Link to product details */
 			product_details?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'catalogV2.getVariant': {
+	'catalog.getSizeGuide': {
+		data?: PrintfulV2ProductSizeGuide | null;
+		/** HATEOAS links */
+		_links?: {
+			/** Link to same resource */
+			self?: PrintfulV2HateoasLink | null;
+			/** Link to the catalog product */
+			product_details?: PrintfulV2HateoasLink | null;
+		} | null;
+	};
+	'catalog.getVariant': {
 		data?: PrintfulV2Variant | null;
 		/** HATEOAS links */
 		_links?: {
@@ -4937,15 +4831,18 @@ export type PrintfulOperationOutputs = {
 			variant_images?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'catalogV2.getVariantImagesById': {
-		data?: Array<PrintfulV2VariantImages> | null;
+	'catalog.getVariantAvailability': {
+		data?: PrintfulV2VariantStockAvailability | null;
+		filter_settings?: PrintfulV2FilterSettings | null;
 		/** HATEOAS links */
 		_links?: {
-			self?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
-			variant_details?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
+			/** Link to the same resource */
+			self?: PrintfulV2HateoasLink | null;
+			/** Link to the catalog variant details */
+			variant?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'catalogV2.getVariantPricesById': {
+	'catalog.getVariantPrices': {
 		data?: PrintfulV2VariantPrices | null;
 		/** HATEOAS links */
 		_links?: {
@@ -4957,23 +4854,7 @@ export type PrintfulOperationOutputs = {
 			product_details?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'catalogV2.getVariantStockAvailabilityById': {
-		data?: PrintfulV2VariantStockAvailability | null;
-		filter_settings?: PrintfulV2FilterSettings | null;
-		/** HATEOAS links */
-		_links?: {
-			/** Link to the same resource */
-			self?: PrintfulV2HateoasLink | null;
-			/** Link to the catalog variant details */
-			variant?: PrintfulV2HateoasLink | null;
-		} | null;
-	};
-	'catalogV2.listProducts': {
-		data?: Array<PrintfulV2ProductInfo> | null;
-		paging?: PrintfulV2Paging | null;
-		_links?: PrintfulV2ProductsLinks | null;
-	};
-	'catalogV2.retrieveMockupStylesByProductId': {
+	'catalog.listMockupStyles': {
 		data?: Array<PrintfulV2MockupStyles> | null;
 		paging?: PrintfulV2Paging | null;
 		/** HATEOAS links */
@@ -4992,10 +4873,90 @@ export type PrintfulOperationOutputs = {
 			product?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'countries.list': PrintfulV1Response200 & {
-		result?: Array<PrintfulV1Country> | null;
+	'catalog.listMockupTemplates': {
+		data?: Array<PrintfulV2MockupTemplates> | null;
+		paging?: PrintfulV2Paging | null;
+		/** HATEOAS links */
+		_links?: {
+			/** Link to the same resource */
+			self?: PrintfulV2HateoasLink | null;
+			/** Link to the next page (absent if the current page is the last one or if there is only one page) */
+			next?: PrintfulV2HateoasLink | null;
+			/** Link to the previous page (absent if the current page is the first one or if there is only one page) */
+			previous?: PrintfulV2HateoasLink | null;
+			/** Link to the first page (absent if there is only one page) */
+			first?: PrintfulV2HateoasLink | null;
+			/** Link to the last page (absent if there is only one page) */
+			last?: PrintfulV2HateoasLink | null;
+			/** Link to the Catalog Product */
+			product?: PrintfulV2HateoasLink | null;
+		} | null;
 	};
-	'countriesV2.list': {
+	'catalog.listProductCategories': {
+		data?: Array<PrintfulV2Category> | null;
+		paging?: PrintfulV2Paging | null;
+		/** HATEOAS links */
+		_links?: {
+			/** Link to same resource */
+			self?: PrintfulV2HateoasLink | null;
+			/** Link to the next page (absent if the current page is the last one or if there is only one page) */
+			next?: PrintfulV2HateoasLink | null;
+			/** Link to the previous page (absent if the current page is the first one or if there is only one page) */
+			previous?: PrintfulV2HateoasLink | null;
+			/** Link to the first page (absent if there is only one page) */
+			first?: PrintfulV2HateoasLink | null;
+			/** Link to the last page (absent if there is only one page) */
+			last?: PrintfulV2HateoasLink | null;
+			/** Link to all catalog categories */
+			all_categories?: PrintfulV2HateoasLink | null;
+		} | null;
+	};
+	'catalog.listProductImages': {
+		data?: Array<PrintfulV2VariantImages> | null;
+		paging?: PrintfulV2Paging | null;
+		/** HATEOAS links */
+		_links?: {
+			/** Link to same resource */
+			self?: PrintfulV2HateoasLink | null;
+			product_details?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
+		} | null;
+	};
+	'catalog.listProducts': {
+		data?: Array<PrintfulV2ProductInfo> | null;
+		paging?: PrintfulV2Paging | null;
+		_links?: PrintfulV2ProductsLinks | null;
+	};
+	'catalog.listShippingCountries': {
+		data?: Array<PrintfulV2ShippingCountry> | null;
+	};
+	'catalog.listVariantImages': {
+		data?: Array<PrintfulV2VariantImages> | null;
+		/** HATEOAS links */
+		_links?: {
+			self?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
+			variant_details?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
+		} | null;
+	};
+	'catalog.listVariants': {
+		data?: Array<PrintfulV2Variant> | null;
+		paging?: PrintfulV2Paging | null;
+		/** HATEOAS links */
+		_links?: {
+			/** Link to the same resource */
+			self?: PrintfulV2HateoasLink | null;
+			/** Link to the next page (absent if the current page is the last one or if there is only one page) */
+			next?: PrintfulV2HateoasLink | null;
+			/** Link to the previous page (absent if the current page is the first one or if there is only one page) */
+			previous?: PrintfulV2HateoasLink | null;
+			/** Link to the first page (absent if there is only one page) */
+			first?: PrintfulV2HateoasLink | null;
+			/** Link to the last page (absent if there is only one page) */
+			last?: PrintfulV2HateoasLink | null;
+			/** Link to the product details */
+			product_details?: PrintfulV2HateoasLink | null;
+		} | null;
+	};
+	'countries.list': {
 		data?: Array<PrintfulV2Country> | null;
 		paging?: PrintfulV2Paging | null;
 		/** HATEOAS links */
@@ -5012,37 +4973,143 @@ export type PrintfulOperationOutputs = {
 			last?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'files.create': PrintfulV1Response200 & {
+	'files.create': {
+		data?: PrintfulV2File | null;
+	};
+	'files.get': {
+		data?: PrintfulV2File | null;
+	};
+	'legacyApprovalSheets.approveDesign': PrintfulV1Response200 & {
+		result?: {
+			message?: string | null;
+			approval_sheet_count?: number | null;
+		} | null;
+	};
+	'legacyApprovalSheets.list': PrintfulV1Response200 & {
+		result?: Array<PrintfulV1ApprovalSheet> | null;
+	};
+	'legacyApprovalSheets.submitApprovalSheetBulkChanges': PrintfulV1Response200 & {
+		result?: Array<PrintfulV1ApprovalSheet> | null;
+	};
+	'legacyApprovalSheets.submitApprovalSheetChanges': PrintfulV1Response200 & {
+		result?: PrintfulV1ApprovalSheet | null;
+	};
+	'legacyCatalog.getCategories': PrintfulV1Response200 & {
+		result?: Array<PrintfulV1Category> | null;
+	};
+	'legacyCatalog.getCategory': PrintfulV1Response200 & {
+		result?: PrintfulV1Category | null;
+	};
+	'legacyCatalog.getProduct': PrintfulV1Response200 & {
+		result?: PrintfulV1ProductInfo | null;
+	};
+	'legacyCatalog.getSizeGuide': PrintfulV1Response200 & {
+		result?: PrintfulV1ProductSizeGuide | null;
+	};
+	'legacyCatalog.getVariant': PrintfulV1Response200 & {
+		result?: {
+			variant?: PrintfulV1Variant | null;
+			product?: PrintfulV1Product | null;
+		} | null;
+	};
+	'legacyCatalog.listProducts': PrintfulV1Response200 & {
+		result?: Array<PrintfulV1Product> | null;
+	};
+	'legacyCountries.list': PrintfulV1Response200 & {
+		result?: Array<PrintfulV1Country> | null;
+	};
+	'legacyFiles.create': PrintfulV1Response200 & {
 		result?: PrintfulV1File | null;
 	};
-	'files.get': PrintfulV1Response200 & {
+	'legacyFiles.get': PrintfulV1Response200 & {
 		result?: PrintfulV1File | null;
 	};
-	'files.threadColors': PrintfulV1Response200 & {
+	'legacyFiles.threadColors': PrintfulV1Response200 & {
 		thread_colors?: Array<string> | null;
 	};
-	'filesV2.create': {
-		data?: PrintfulV2File | null;
-	};
-	'filesV2.get': {
-		data?: PrintfulV2File | null;
-	};
-	'mockups.createGeneratorTask': PrintfulV1Response200 & {
+	'legacyMockups.createGeneratorTask': PrintfulV1Response200 & {
 		result?: PrintfulV1GenerationTask | null;
 	};
-	'mockups.getPrintfiles': PrintfulV1Response200 & {
+	'legacyMockups.getPrintfiles': PrintfulV1Response200 & {
 		result?: PrintfulV1PrintfileInfo | null;
 	};
-	'mockups.getTask': PrintfulV1Response200 & {
+	'legacyMockups.getTask': PrintfulV1Response200 & {
 		result?: PrintfulV1GenerationTask | null;
 	};
-	'mockups.getTemplates': PrintfulV1Response200 & {
+	'legacyMockups.getTemplates': PrintfulV1Response200 & {
 		result?: PrintfulV1ProductTemplate | null;
 	};
-	'mockupsV2.createMockupGeneratorTasks': {
+	'legacyOrders.cancel': PrintfulV1Response200 & {
+		result?: PrintfulV1Order | null;
+	};
+	'legacyOrders.confirm': PrintfulV1Response200 & {
+		result?: PrintfulV1Order | null;
+	};
+	'legacyOrders.create': PrintfulV1Response200 & {
+		result?: PrintfulV1Order | null;
+	};
+	'legacyOrders.estimateCosts': PrintfulV1Response200 & {
+		result?: {
+			costs?: PrintfulV1OrderEstimateCosts | null;
+			retail_costs?: PrintfulV1OrderEstimateRetailCosts | null;
+		} | null;
+	};
+	'legacyOrders.get': PrintfulV1Response200 & {
+		result?: PrintfulV1Order | null;
+	};
+	'legacyOrders.list': PrintfulV1Response200Paginated & {
+		result?: Array<PrintfulV1Order> | null;
+	};
+	'legacyOrders.update': PrintfulV1Response200 & {
+		result?: PrintfulV1Order | null;
+	};
+	'legacyScopes.list': PrintfulV1Response200 & {
+		result?: {
+			scopes?: Array<{
+				scope?: string | null;
+				display_name?: string | null;
+			}> | null;
+		} | null;
+	};
+	'legacyShipping.calculateRates': {
+		/** Response status code `200` */
+		code?: number | null;
+		result?: Array<PrintfulV1ShippingInfo> | null;
+	};
+	'legacyStores.changePackingSlip': {
+		/** Response status code `200` */
+		code?: number | null;
+		result?: {
+			packing_slip?: PrintfulV1PackingSlip | null;
+		} | null;
+	};
+	'legacyStores.get': PrintfulV1Response200 & {
+		result?: PrintfulV1StoreDetails | null;
+	};
+	'legacyStores.list': PrintfulV1Response200Paginated & {
+		result?: Array<PrintfulV1StoreSummary> | null;
+	};
+	'legacyWarehouseProducts.get': PrintfulV1Response200 & {
+		result?: PrintfulV1WarehouseProduct | null;
+	};
+	'legacyWarehouseProducts.list': PrintfulV1Response200 & {
+		/** Array of WarehouseProducts */
+		result?: Array<PrintfulV1WarehouseProduct> | null;
+		paging?: PrintfulV1Paging | null;
+	};
+	'legacyWebhooks.configure': PrintfulV1Response200 & {
+		result?: PrintfulV1WebhookInfo | null;
+	};
+	'legacyWebhooks.disable': PrintfulV1Response200 & {
+		result?: PrintfulV1WebhookInfo | null;
+	};
+	'legacyWebhooks.get': PrintfulV1Response200 & {
+		result?: PrintfulV1WebhookInfo | null;
+	};
+	'mockups.createTasks': {
 		data?: Array<PrintfulV2MockupGeneratorTask> | null;
 	};
-	'mockupsV2.getMockupGeneratorTasks': {
+	'mockups.listTasks': {
 		data?: Array<PrintfulV2MockupGeneratorTask> | null;
 		paging?: PrintfulV2Paging | null;
 		/** HATEOAS links */
@@ -5059,35 +5126,11 @@ export type PrintfulOperationOutputs = {
 			last?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'orders.cancel': PrintfulV1Response200 & {
-		result?: PrintfulV1Order | null;
-	};
-	'orders.confirm': PrintfulV1Response200 & {
-		result?: PrintfulV1Order | null;
-	};
-	'orders.create': PrintfulV1Response200 & {
-		result?: PrintfulV1Order | null;
-	};
-	'orders.estimateOrderCosts': PrintfulV1Response200 & {
-		result?: {
-			costs?: PrintfulV1OrderEstimateCosts | null;
-			retail_costs?: PrintfulV1OrderEstimateRetailCosts | null;
-		} | null;
-	};
-	'orders.get': PrintfulV1Response200 & {
-		result?: PrintfulV1Order | null;
-	};
-	'orders.list': PrintfulV1Response200Paginated & {
-		result?: Array<PrintfulV1Order> | null;
-	};
-	'orders.update': PrintfulV1Response200 & {
-		result?: PrintfulV1Order | null;
-	};
-	'ordersV2.cancel': {
+	'orders.cancel': {
 		/** Printful accepted the call; it answered with no body. */
 		success: true;
 	};
-	'ordersV2.confirm': {
+	'orders.confirm': {
 		data?: PrintfulV2Order | null;
 		/** HATEOAS links */
 		_links?: {
@@ -5101,10 +5144,10 @@ export type PrintfulOperationOutputs = {
 			shipments?: PrintfulV2HateoasLink | null;
 		} | null;
 	};
-	'ordersV2.create': {
+	'orders.create': {
 		data?: PrintfulV2Order | null;
 	};
-	'ordersV2.createItemByOrderId': {
+	'orders.createItem': {
 		data?: Array<
 			| PrintfulV2CatalogItemReadonly
 			| PrintfulV2WarehouseItemReadonly
@@ -5125,7 +5168,11 @@ export type PrintfulOperationOutputs = {
 			order?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
 		} | null;
 	};
-	'ordersV2.createOrderEstimationTask': {
+	'orders.deleteItem': {
+		/** Printful accepted the call; it answered with no body. */
+		success: true;
+	};
+	'orders.estimateCosts': {
 		data?:
 			| (PrintfulV2TaskSummary & {
 					costs?: PrintfulJsonValue | null;
@@ -5133,14 +5180,17 @@ export type PrintfulOperationOutputs = {
 			  })
 			| null;
 	};
-	'ordersV2.deleteItemById': {
-		/** Printful accepted the call; it answered with no body. */
-		success: true;
-	};
-	'ordersV2.get': {
+	'orders.get': {
 		data?: PrintfulV2Order | null;
 	};
-	'ordersV2.getInvoiceByOrderId': {
+	'orders.getEstimation': {
+		data?:
+			| (PrintfulV2TaskSummary & {
+					status?: PrintfulJsonValue | null;
+			  })
+			| null;
+	};
+	'orders.getInvoice': {
 		data?: {
 			/** This property is used to describe the media type of the encoded base64 value. It is necessary to use this property when decoding the content property. */
 			media_type?: string | null;
@@ -5153,7 +5203,7 @@ export type PrintfulOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'ordersV2.getItemById': {
+	'orders.getItem': {
 		data?:
 			| (
 					| PrintfulV2CatalogItemReadonly
@@ -5169,7 +5219,24 @@ export type PrintfulOperationOutputs = {
 			shipments?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
 		} | null;
 	};
-	'ordersV2.getItemsByOrderId': {
+	'orders.list': {
+		data?: Array<PrintfulV2OrderSummary> | null;
+		paging?: PrintfulV2Paging | null;
+		/** HATEOAS links */
+		_links?: {
+			/** Link to same resource */
+			self?: PrintfulV2HateoasLink | null;
+			/** Link to the next page (absent if the current page is the last one or if there is only one page) */
+			next?: PrintfulV2HateoasLink | null;
+			/** Link to the previous page (absent if the current page is the first one or if there is only one page) */
+			previous?: PrintfulV2HateoasLink | null;
+			/** Link to the first page (absent if there is only one page) */
+			first?: PrintfulV2HateoasLink | null;
+			/** Link to the last page (absent if there is only one page) */
+			last?: PrintfulV2HateoasLink | null;
+		} | null;
+	};
+	'orders.listItems': {
 		data?: Array<
 			| PrintfulV2CatalogItemReadonly
 			| PrintfulV2WarehouseItemReadonly
@@ -5190,14 +5257,7 @@ export type PrintfulOperationOutputs = {
 			order?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
 		} | null;
 	};
-	'ordersV2.getOrderEstimationTask': {
-		data?:
-			| (PrintfulV2TaskSummary & {
-					status?: PrintfulJsonValue | null;
-			  })
-			| null;
-	};
-	'ordersV2.getShipments': {
+	'orders.listShipments': {
 		data?: Array<PrintfulV2Shipment> | null;
 		_links?: {
 			self?: {
@@ -5218,27 +5278,10 @@ export type PrintfulOperationOutputs = {
 		} | null;
 		paging?: PrintfulV2Paging | null;
 	};
-	'ordersV2.list': {
-		data?: Array<PrintfulV2OrderSummary> | null;
-		paging?: PrintfulV2Paging | null;
-		/** HATEOAS links */
-		_links?: {
-			/** Link to same resource */
-			self?: PrintfulV2HateoasLink | null;
-			/** Link to the next page (absent if the current page is the last one or if there is only one page) */
-			next?: PrintfulV2HateoasLink | null;
-			/** Link to the previous page (absent if the current page is the first one or if there is only one page) */
-			previous?: PrintfulV2HateoasLink | null;
-			/** Link to the first page (absent if there is only one page) */
-			first?: PrintfulV2HateoasLink | null;
-			/** Link to the last page (absent if there is only one page) */
-			last?: PrintfulV2HateoasLink | null;
-		} | null;
-	};
-	'ordersV2.update': {
+	'orders.update': {
 		data?: PrintfulV2Order | null;
 	};
-	'ordersV2.updateItem': {
+	'orders.updateItem': {
 		data?: Array<
 			| PrintfulV2CatalogItemReadonly
 			| PrintfulV2WarehouseItemReadonly
@@ -5321,15 +5364,7 @@ export type PrintfulOperationOutputs = {
 		code?: number | null;
 		result?: PrintfulV1Statistics | null;
 	};
-	'scopes.list': PrintfulV1Response200 & {
-		result?: {
-			scopes?: Array<{
-				scope?: string | null;
-				display_name?: string | null;
-			}> | null;
-		} | null;
-	};
-	'scopesV2.list': {
+	'scopes.list': {
 		data?: Array<PrintfulV2OAuthScope> | null;
 		/** HATEOAS links */
 		_links?: {
@@ -5338,11 +5373,6 @@ export type PrintfulOperationOutputs = {
 		} | null;
 	};
 	'shipping.calculateRates': {
-		/** Response status code `200` */
-		code?: number | null;
-		result?: Array<PrintfulV1ShippingInfo> | null;
-	};
-	'shippingV2.calculateRates': {
 		/** One entry per available shipping service. */
 		data?: Array<{
 			/** Shipping method ID. Send this value back unchanged when creating the order. */
@@ -5366,26 +5396,13 @@ export type PrintfulOperationOutputs = {
 		}> | null;
 		extra?: Array<PrintfulJsonValue> | null;
 	};
-	'stores.changePackingSlip': {
-		/** Response status code `200` */
-		code?: number | null;
-		result?: {
-			packing_slip?: PrintfulV1PackingSlip | null;
-		} | null;
-	};
-	'stores.get': PrintfulV1Response200 & {
-		result?: PrintfulV1StoreDetails | null;
-	};
-	'stores.list': PrintfulV1Response200Paginated & {
-		result?: Array<PrintfulV1StoreSummary> | null;
-	};
-	'storesV2.get': {
+	'stores.get': {
 		data?: PrintfulV2StoreSchema | null;
 	};
-	'storesV2.getReports': {
+	'stores.getReports': {
 		data?: PrintfulV2StoreStatistics | null;
 	};
-	'storesV2.list': {
+	'stores.list': {
 		data?: Array<PrintfulV2StoreSchema> | null;
 		_links?: {
 			self?: {
@@ -5454,15 +5471,7 @@ export type PrintfulOperationOutputs = {
 			}
 		> | null;
 	};
-	'warehouseProducts.get': PrintfulV1Response200 & {
-		result?: PrintfulV1WarehouseProduct | null;
-	};
-	'warehouseProducts.list': PrintfulV1Response200 & {
-		/** Array of WarehouseProducts */
-		result?: Array<PrintfulV1WarehouseProduct> | null;
-		paging?: PrintfulV1Paging | null;
-	};
-	'warehouseProductsV2.get': {
+	'warehouseProducts.get': {
 		data?: {
 			/** Unique identifier of the warehouse product */
 			id?: number | null;
@@ -5526,7 +5535,7 @@ export type PrintfulOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'warehouseProductsV2.list': {
+	'warehouseProducts.list': {
 		data?: Array<{
 			/** Unique identifier of the warehouse product */
 			id?: number | null;
@@ -5598,30 +5607,21 @@ export type PrintfulOperationOutputs = {
 	'webhooks.configure': PrintfulV2Response200 & {
 		result?: PrintfulV2WebhookCreated | null;
 	};
-	'webhooks.createWebhookEventConfiguration': PrintfulV2Response200 & {
+	'webhooks.configureEvent': PrintfulV2Response200 & {
 		result?: PrintfulV2EventConfigurationResponse | null;
 	};
 	'webhooks.disable': {
 		/** Printful accepted the call; it answered with no body. */
 		success: true;
 	};
-	'webhooks.disableWebhookEvent': {
+	'webhooks.disableEvent': {
 		/** Printful accepted the call; it answered with no body. */
 		success: true;
 	};
 	'webhooks.get': PrintfulV2Response200 & {
 		result?: PrintfulV2WebhookInfoResponse | null;
 	};
-	'webhooks.getWebhookEventConfiguration': PrintfulV2Response200 & {
+	'webhooks.getEvent': PrintfulV2Response200 & {
 		result?: PrintfulV2EventConfigurationResponse | null;
-	};
-	'webhooksV1.configure': PrintfulV1Response200 & {
-		result?: PrintfulV1WebhookInfo | null;
-	};
-	'webhooksV1.disable': PrintfulV1Response200 & {
-		result?: PrintfulV1WebhookInfo | null;
-	};
-	'webhooksV1.get': PrintfulV1Response200 & {
-		result?: PrintfulV1WebhookInfo | null;
 	};
 };

@@ -3,233 +3,7 @@
   "fetched": "2026-12-08",
   "operations": [
     {
-      "id": "approvalSheets.approveDesign",
-      "method": "POST",
-      "path": "/approval-sheets",
-      "tag": "Approval Sheets API",
-      "summary": "Approve a design",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          },
-          "confirm_hash": {
-            "type": "string",
-            "description": "The confirm hash for the approval sheet you would like to approve.",
-            "x-corsair-in": "query"
-          },
-          "group_hash": {
-            "type": "string",
-            "description": "Filters results by the group hash common to all approval sheets that relate to the same design.",
-            "x-corsair-in": "query"
-          },
-          "status": {
-            "type": "string",
-            "enum": ["approved"]
-          }
-        },
-        "additionalProperties": false,
-        "required": ["confirm_hash", "status"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "object",
-                "properties": {
-                  "message": {
-                    "type": "string"
-                  },
-                  "approval_sheet_count": {
-                    "type": "integer"
-                  }
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "approvalSheets.list",
-      "method": "GET",
-      "path": "/approval-sheets",
-      "tag": "Approval Sheets API",
-      "summary": "Retrieve a list of approval sheets",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          },
-          "group_hash": {
-            "type": "string",
-            "description": "Filters results by the group hash common to all approval sheets that relate to the same design.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "array",
-                "items": {
-                  "$ref": "v1_ApprovalSheet"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "approvalSheets.submitApprovalSheetBulkChanges",
-      "method": "POST",
-      "path": "/approval-sheets/bulk-changes",
-      "tag": "Approval Sheets API",
-      "summary": "Submit changes to an approval sheets in bulk",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          },
-          "group_hash": {
-            "type": "string",
-            "description": "Filters results by the group hash common to all approval sheets that relate to the same design.",
-            "x-corsair-in": "query"
-          },
-          "message": {
-            "type": "string",
-            "description": "A message to send to Printful designers. Customers should use this to describe the changes they want."
-          },
-          "files": {
-            "type": "array",
-            "description": "An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images.",
-            "items": {
-              "type": "object",
-              "required": ["url"],
-              "properties": {
-                "url": {
-                  "type": "string",
-                  "description": "A url to an image, consider using the mockup generator to generate this image."
-                }
-              }
-            }
-          }
-        },
-        "additionalProperties": false,
-        "required": ["message", "files"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "array",
-                "items": {
-                  "$ref": "v1_ApprovalSheet"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "approvalSheets.submitApprovalSheetChanges",
-      "method": "POST",
-      "path": "/approval-sheets/changes",
-      "tag": "Approval Sheets API",
-      "summary": "Submit changes to an approval sheet",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          },
-          "confirm_hash": {
-            "type": "string",
-            "description": "The confirm hash for the approval sheet you would like to approve.",
-            "x-corsair-in": "query"
-          },
-          "message": {
-            "type": "string",
-            "description": "A message to send to Printful designers. Customers should use this to describe the changes they want."
-          },
-          "files": {
-            "type": "array",
-            "description": "An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images.",
-            "items": {
-              "type": "object",
-              "required": ["url"],
-              "properties": {
-                "url": {
-                  "type": "string",
-                  "description": "A url to an image, consider using the mockup generator to generate this image."
-                }
-              }
-            }
-          }
-        },
-        "additionalProperties": false,
-        "required": ["confirm_hash", "message", "files"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "$ref": "v1_ApprovalSheet"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "approvalSheetsV2.downloadApprovalSheet",
+      "id": "approvalSheets.download",
       "method": "GET",
       "path": "/v2/approval-sheets/{confirm_hash}/download",
       "tag": "Approval Sheets v2",
@@ -258,7 +32,7 @@
       }
     },
     {
-      "id": "approvalSheetsV2.list",
+      "id": "approvalSheets.list",
       "method": "GET",
       "path": "/v2/approval-sheets",
       "tag": "Approval Sheets v2",
@@ -350,227 +124,6 @@
     {
       "id": "catalog.getCategories",
       "method": "GET",
-      "path": "/categories",
-      "tag": "Catalog API",
-      "summary": "Get Categories",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "array",
-                "items": {
-                  "$ref": "v1_Category"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "catalog.getCategoryById",
-      "method": "GET",
-      "path": "/categories/{id}",
-      "tag": "Catalog API",
-      "summary": "Get Category",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Category ID",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "$ref": "v1_Category"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "catalog.getProduct",
-      "method": "GET",
-      "path": "/products/{id}",
-      "tag": "Catalog API",
-      "summary": "Get Product",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Product ID.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "$ref": "v1_ProductInfo"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "catalog.getProductSizeGuideById",
-      "method": "GET",
-      "path": "/products/{id}/sizes",
-      "tag": "Catalog API",
-      "summary": "Get Product Size Guide",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Product ID.",
-            "x-corsair-in": "path"
-          },
-          "unit": {
-            "type": "string",
-            "description": "A comma-separated list of measurement unit in which size tables are to be returned (`inches` or `cm`). The default value is determined based on the locale country. The inches are used for United States, Liberia and Myanmar, for other countries the unit defaults to centimeters.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "$ref": "v1_ProductSizeGuide"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "catalog.getVariant",
-      "method": "GET",
-      "path": "/products/variant/{id}",
-      "tag": "Catalog API",
-      "summary": "Get Variant",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Variant id",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "object",
-                "properties": {
-                  "variant": {
-                    "$ref": "v1_Variant"
-                  },
-                  "product": {
-                    "$ref": "v1_Product"
-                  }
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "catalog.listProducts",
-      "method": "GET",
-      "path": "/products",
-      "tag": "Catalog API",
-      "summary": "Get Products",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "category_id": {
-            "type": "string",
-            "description": "A comma-separated list of Category IDs of the Products that are to be returned",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "array",
-                "items": {
-                  "$ref": "v1_Product"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "catalogV2.getCategories",
-      "method": "GET",
       "path": "/v2/catalog-categories",
       "tag": "Catalog v2",
       "summary": "Retrieve a list of catalog categories",
@@ -641,123 +194,7 @@
       }
     },
     {
-      "id": "catalogV2.getCategoriesByProductId",
-      "method": "GET",
-      "path": "/v2/catalog-products/{id}/catalog-categories",
-      "tag": "Catalog v2",
-      "summary": "Retrieve a list of catalog product categories",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Product ID.",
-            "x-corsair-in": "path"
-          },
-          "selling_region_name": {
-            "type": "string",
-            "default": "worldwide",
-            "enum": [
-              "worldwide",
-              "north_america",
-              "canada",
-              "europe",
-              "spain",
-              "latvia",
-              "uk",
-              "france",
-              "germany",
-              "australia",
-              "japan",
-              "new_zealand",
-              "italy",
-              "brazil",
-              "southeast_asia",
-              "republic_of_korea",
-              "all"
-            ],
-            "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data", "_links", "paging"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_Category"
-            }
-          },
-          "paging": {
-            "$ref": "v2_Paging"
-          },
-          "_links": {
-            "description": "HATEOAS links",
-            "type": "object",
-            "required": ["self", "all_categories"],
-            "properties": {
-              "self": {
-                "description": "Link to same resource",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "next": {
-                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "previous": {
-                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "first": {
-                "description": "Link to the first page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "last": {
-                "description": "Link to the last page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "all_categories": {
-                "type": "object",
-                "description": "Link to all catalog categories",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "catalogV2.getCategoryById",
+      "id": "catalog.getCategory",
       "method": "GET",
       "path": "/v2/catalog-categories/{id}",
       "tag": "Catalog v2",
@@ -802,153 +239,7 @@
       }
     },
     {
-      "id": "catalogV2.getMockupTemplatesByProductId",
-      "method": "GET",
-      "path": "/v2/catalog-products/{id}/mockup-templates",
-      "tag": "Catalog v2",
-      "summary": "Retrieve catalog product mockup templates",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Product ID.",
-            "x-corsair-in": "path"
-          },
-          "placements": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "One or more identifiers of a placement to return only products with variants that have that placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements).",
-            "x-corsair-in": "query",
-            "x-corsair-join": ","
-          },
-          "selling_region_name": {
-            "type": "string",
-            "default": "worldwide",
-            "enum": [
-              "worldwide",
-              "north_america",
-              "canada",
-              "europe",
-              "spain",
-              "latvia",
-              "uk",
-              "france",
-              "germany",
-              "australia",
-              "japan",
-              "new_zealand",
-              "italy",
-              "brazil",
-              "southeast_asia",
-              "republic_of_korea",
-              "all"
-            ],
-            "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
-            "x-corsair-in": "query"
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 20,
-            "description": "The number of results to return per page.",
-            "x-corsair-in": "query"
-          },
-          "offset": {
-            "type": "integer",
-            "minimum": 0,
-            "default": 0,
-            "description": "The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100",
-            "x-corsair-in": "query"
-          },
-          "language": {
-            "type": "string",
-            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Language",
-            "x-corsair-name": "X-PF-Language"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data", "_links"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_MockupTemplates"
-            }
-          },
-          "paging": {
-            "$ref": "v2_Paging"
-          },
-          "_links": {
-            "type": "object",
-            "description": "HATEOAS links",
-            "required": ["self"],
-            "properties": {
-              "self": {
-                "description": "Link to the same resource",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "next": {
-                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "previous": {
-                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "first": {
-                "description": "Link to the first page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "last": {
-                "description": "Link to the last page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "product": {
-                "description": "Link to the Catalog Product",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "catalogV2.getProduct",
+      "id": "catalog.getProduct",
       "method": "GET",
       "path": "/v2/catalog-products/{id}",
       "tag": "Catalog v2",
@@ -1009,311 +300,7 @@
       }
     },
     {
-      "id": "catalogV2.getProductImagesById",
-      "method": "GET",
-      "path": "/v2/catalog-products/{id}/images",
-      "tag": "Catalog v2",
-      "summary": "Retrieve blank images for a catalog product",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Product ID.",
-            "x-corsair-in": "path"
-          },
-          "mockup_style_ids": {
-            "type": "integer",
-            "description": "Used to specify style of images For example: * On the hanger * On the Male/Female model * Flat on the table * etc. Available mockup styles for catalog product can be found under _[Retrieve catalog product mockup styles](#operation/retrieveMockupStylesByProductId)_.",
-            "x-corsair-in": "query"
-          },
-          "colors": {
-            "type": "string",
-            "description": "String values separated by comma. You can specify multiple variant colors filters.",
-            "x-corsair-in": "query"
-          },
-          "placement": {
-            "type": "string",
-            "description": "Filters result by specified placement",
-            "x-corsair-in": "query"
-          },
-          "language": {
-            "type": "string",
-            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Language",
-            "x-corsair-name": "X-PF-Language"
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 20,
-            "default": 20,
-            "description": "The number of results to return per page.",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data", "paging", "_links"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_VariantImages"
-            }
-          },
-          "paging": {
-            "$ref": "v2_Paging"
-          },
-          "_links": {
-            "type": "object",
-            "description": "HATEOAS links",
-            "required": ["self", "product_details"],
-            "properties": {
-              "self": {
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ],
-                "description": "Link to same resource"
-              },
-              "product_details": {
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  },
-                  {
-                    "description": "Link to product details"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "catalogV2.getProductPricesById",
-      "method": "GET",
-      "path": "/v2/catalog-products/{id}/prices",
-      "tag": "Catalog v2",
-      "summary": "Retrieve catalog product prices",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Product ID.",
-            "x-corsair-in": "path"
-          },
-          "selling_region_name": {
-            "type": "string",
-            "description": "Specifies the region production currency that the product prices will be calculated in",
-            "x-corsair-in": "query"
-          },
-          "currency": {
-            "type": "string",
-            "description": "The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard.",
-            "x-corsair-in": "query"
-          },
-          "production_currency": {
-            "type": "string",
-            "description": "The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned.",
-            "x-corsair-in": "query"
-          },
-          "language": {
-            "type": "string",
-            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Language",
-            "x-corsair-name": "X-PF-Language"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data", "paging", "_links"],
-        "properties": {
-          "data": {
-            "$ref": "v2_ProductPrices"
-          },
-          "paging": {
-            "$ref": "v2_Paging"
-          },
-          "_links": {
-            "description": "HATEOAS links",
-            "type": "object",
-            "required": ["self", "product_details"],
-            "properties": {
-              "self": {
-                "description": "Link to the same resource",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "next": {
-                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "previous": {
-                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "first": {
-                "description": "Link to the first page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "last": {
-                "description": "Link to the last page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "product_details": {
-                "description": "Link to product details",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "catalogV2.getProductShippingCountriesById",
-      "method": "GET",
-      "path": "/v2/catalog-products/{id}/shipping-countries",
-      "tag": "Catalog v2",
-      "summary": "Retrieve the shipping countries for a Product",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Product ID.",
-            "x-corsair-in": "path"
-          },
-          "language": {
-            "type": "string",
-            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Language",
-            "x-corsair-name": "X-PF-Language"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data", "paging", "_links"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_ShippingCountry"
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "catalogV2.getProductSizeGuideById",
-      "method": "GET",
-      "path": "/v2/catalog-products/{id}/sizes",
-      "tag": "Catalog v2",
-      "summary": "Retrieve size guide for a catalog product",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Product ID.",
-            "x-corsair-in": "path"
-          },
-          "unit": {
-            "type": "string",
-            "description": "A comma-separated list of measurement unit in which size tables are to be returned (`inches` or `cm`). The default value is determined based on the locale country. The inches are used for United States, Liberia and Myanmar, for other countries the unit defaults to centimeters.",
-            "x-corsair-in": "query"
-          },
-          "language": {
-            "type": "string",
-            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Language",
-            "x-corsair-name": "X-PF-Language"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data", "_links"],
-        "properties": {
-          "data": {
-            "$ref": "v2_ProductSizeGuide"
-          },
-          "_links": {
-            "description": "HATEOAS links",
-            "type": "object",
-            "required": ["self", "product_details"],
-            "properties": {
-              "self": {
-                "type": "object",
-                "description": "Link to same resource",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "product_details": {
-                "type": "object",
-                "description": "Link to the catalog product",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "catalogV2.getProductStockAvailabilityById",
+      "id": "catalog.getProductAvailability",
       "method": "GET",
       "path": "/v2/catalog-products/{id}/availability",
       "tag": "Catalog v2",
@@ -1462,11 +449,11 @@
       }
     },
     {
-      "id": "catalogV2.getProductVariantsById",
+      "id": "catalog.getProductPrices",
       "method": "GET",
-      "path": "/v2/catalog-products/{id}/catalog-variants",
+      "path": "/v2/catalog-products/{id}/prices",
       "tag": "Catalog v2",
-      "summary": "Retrieve information about catalog product variants",
+      "summary": "Retrieve catalog product prices",
       "request": "none",
       "response": "json",
       "input": {
@@ -1476,6 +463,21 @@
             "type": "integer",
             "description": "Product ID.",
             "x-corsair-in": "path"
+          },
+          "selling_region_name": {
+            "type": "string",
+            "description": "Specifies the region production currency that the product prices will be calculated in",
+            "x-corsair-in": "query"
+          },
+          "currency": {
+            "type": "string",
+            "description": "The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard.",
+            "x-corsair-in": "query"
+          },
+          "production_currency": {
+            "type": "string",
+            "description": "The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned.",
+            "x-corsair-in": "query"
           },
           "language": {
             "type": "string",
@@ -1492,17 +494,14 @@
         "required": ["data", "paging", "_links"],
         "properties": {
           "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_Variant"
-            }
+            "$ref": "v2_ProductPrices"
           },
           "paging": {
             "$ref": "v2_Paging"
           },
           "_links": {
-            "type": "object",
             "description": "HATEOAS links",
+            "type": "object",
             "required": ["self", "product_details"],
             "properties": {
               "self": {
@@ -1546,7 +545,7 @@
                 ]
               },
               "product_details": {
-                "description": "Link to the product details",
+                "description": "Link to product details",
                 "allOf": [
                   {
                     "$ref": "v2_HateoasLink"
@@ -1559,7 +558,73 @@
       }
     },
     {
-      "id": "catalogV2.getVariant",
+      "id": "catalog.getSizeGuide",
+      "method": "GET",
+      "path": "/v2/catalog-products/{id}/sizes",
+      "tag": "Catalog v2",
+      "summary": "Retrieve size guide for a catalog product",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Product ID.",
+            "x-corsair-in": "path"
+          },
+          "unit": {
+            "type": "string",
+            "description": "A comma-separated list of measurement unit in which size tables are to be returned (`inches` or `cm`). The default value is determined based on the locale country. The inches are used for United States, Liberia and Myanmar, for other countries the unit defaults to centimeters.",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Language",
+            "x-corsair-name": "X-PF-Language"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "required": ["data", "_links"],
+        "properties": {
+          "data": {
+            "$ref": "v2_ProductSizeGuide"
+          },
+          "_links": {
+            "description": "HATEOAS links",
+            "type": "object",
+            "required": ["self", "product_details"],
+            "properties": {
+              "self": {
+                "type": "object",
+                "description": "Link to same resource",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "product_details": {
+                "type": "object",
+                "description": "Link to the catalog product",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "catalog.getVariant",
       "method": "GET",
       "path": "/v2/catalog-variants/{id}",
       "tag": "Catalog v2",
@@ -1654,163 +719,7 @@
       }
     },
     {
-      "id": "catalogV2.getVariantImagesById",
-      "method": "GET",
-      "path": "/v2/catalog-variants/{id}/images",
-      "tag": "Catalog v2",
-      "summary": "Retrieve blank images for a catalog variant",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Variant ID",
-            "x-corsair-in": "path"
-          },
-          "mockup_style_ids": {
-            "type": "integer",
-            "description": "Used to specify style of images For example: * On the hanger * On the Male/Female model * Flat on the table * etc. Available mockup styles for catalog product can be found under _[Retrieve catalog product mockup styles](#operation/retrieveMockupStylesByProductId)_.",
-            "x-corsair-in": "query"
-          },
-          "placement": {
-            "type": "string",
-            "description": "Filters result by specified placement",
-            "x-corsair-in": "query"
-          },
-          "language": {
-            "type": "string",
-            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Language",
-            "x-corsair-name": "X-PF-Language"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data", "_links"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_VariantImages"
-            }
-          },
-          "_links": {
-            "type": "object",
-            "description": "HATEOAS links",
-            "properties": {
-              "self": {
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  },
-                  {
-                    "description": "Link to the same resource"
-                  }
-                ]
-              },
-              "variant_details": {
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  },
-                  {
-                    "description": "Link to variant details"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "catalogV2.getVariantPricesById",
-      "method": "GET",
-      "path": "/v2/catalog-variants/{id}/prices",
-      "tag": "Catalog v2",
-      "summary": "Retrieve pricing information for the catalog variant",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Variant ID",
-            "x-corsair-in": "path"
-          },
-          "selling_region_name": {
-            "type": "string",
-            "description": "Specifies the region production currency that the product prices will be calculated in",
-            "x-corsair-in": "query"
-          },
-          "currency": {
-            "type": "string",
-            "description": "The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard.",
-            "x-corsair-in": "query"
-          },
-          "production_currency": {
-            "type": "string",
-            "description": "The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned.",
-            "x-corsair-in": "query"
-          },
-          "language": {
-            "type": "string",
-            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Language",
-            "x-corsair-name": "X-PF-Language"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data", "_links"],
-        "properties": {
-          "data": {
-            "$ref": "v2_VariantPrices"
-          },
-          "_links": {
-            "description": "HATEOAS links",
-            "type": "object",
-            "properties": {
-              "self": {
-                "description": "Link to the same resource",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "product_prices": {
-                "description": "Link to product prices",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "product_details": {
-                "description": "Link to product details",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "catalogV2.getVariantStockAvailabilityById",
+      "id": "catalog.getVariantAvailability",
       "method": "GET",
       "path": "/v2/catalog-variants/{id}/availability",
       "tag": "Catalog v2",
@@ -1905,114 +814,34 @@
       }
     },
     {
-      "id": "catalogV2.listProducts",
+      "id": "catalog.getVariantPrices",
       "method": "GET",
-      "path": "/v2/catalog-products",
+      "path": "/v2/catalog-variants/{id}/prices",
       "tag": "Catalog v2",
-      "summary": "Retrieve a list of catalog products",
+      "summary": "Retrieve pricing information for the catalog variant",
       "request": "none",
       "response": "json",
       "input": {
         "type": "object",
         "properties": {
-          "category_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer"
-            },
-            "description": "One or more category IDs to return only products in those categories. The IDs can be found in the response of the operation _[Get Categories](#operation/getCategories)_.",
-            "x-corsair-in": "query",
-            "x-corsair-join": ","
-          },
-          "colors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "One or more color names to return only products with variants of one the those colors.",
-            "x-corsair-in": "query",
-            "x-corsair-join": ","
-          },
-          "limit": {
+          "id": {
             "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 20,
-            "description": "The number of results to return per page.",
-            "x-corsair-in": "query"
-          },
-          "new": {
-            "type": "boolean",
-            "default": false,
-            "description": "If true only new Products will be returned.",
-            "x-corsair-in": "query"
-          },
-          "offset": {
-            "type": "integer",
-            "minimum": 0,
-            "default": 0,
-            "description": "The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100",
-            "x-corsair-in": "query"
-          },
-          "placements": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "One or more identifiers of a placement to return only products with variants that have that placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements).",
-            "x-corsair-in": "query",
-            "x-corsair-join": ","
+            "description": "Variant ID",
+            "x-corsair-in": "path"
           },
           "selling_region_name": {
             "type": "string",
-            "default": "worldwide",
-            "enum": [
-              "worldwide",
-              "north_america",
-              "canada",
-              "europe",
-              "spain",
-              "latvia",
-              "uk",
-              "france",
-              "germany",
-              "australia",
-              "japan",
-              "new_zealand",
-              "italy",
-              "brazil",
-              "southeast_asia",
-              "republic_of_korea",
-              "all"
-            ],
-            "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
+            "description": "Specifies the region production currency that the product prices will be calculated in",
             "x-corsair-in": "query"
           },
-          "sort_direction": {
+          "currency": {
             "type": "string",
-            "default": "descending",
-            "enum": ["ascending", "descending"],
-            "description": "This parameter only is used if sort_type is also present and it changes the order of the returned products. The exact meaning varies depending on the value of `sort_type`: * `sort_type=new` * ascending sorts from newest to oldest. * descending sorts from oldest to newest. * `sort_type=rating` * ascending from lowest to highest rated. * descending from highest to lowest rated. * `sort_type=price` * ascending from lowest to highest price. * descending from highest to lowest price. * `sort_type=bestseller` * ascending from non bestsellers to bestsellers. * descending from bestsellers to non bestsellers.",
+            "description": "The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard.",
             "x-corsair-in": "query"
           },
-          "sort_type": {
+          "production_currency": {
             "type": "string",
-            "enum": ["new", "rating", "price", "bestseller"],
-            "description": "The sorting strategy to use when sorting the result. When it's not present, no specific order is guaranteed.",
-            "x-corsair-in": "query"
-          },
-          "techniques": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_TechniqueEnum"
-            },
-            "description": "One or more techniques to return only products with variants that can be printed using one of the techniques.",
-            "x-corsair-in": "query",
-            "x-corsair-join": ","
-          },
-          "destination_country": {
-            "type": "string",
-            "description": "The ISO 3166-1 alpha-2 country code for the destination country. Only products shippable to the specified country will be returned.",
+            "description": "The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned.",
             "x-corsair-in": "query"
           },
           "language": {
@@ -2023,28 +852,50 @@
             "x-corsair-name": "X-PF-Language"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["id"]
       },
       "output": {
-        "required": ["data", "paging", "_links"],
+        "required": ["data", "_links"],
         "properties": {
           "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_ProductInfo"
-            }
-          },
-          "paging": {
-            "$ref": "v2_Paging"
+            "$ref": "v2_VariantPrices"
           },
           "_links": {
-            "$ref": "v2_ProductsLinks"
+            "description": "HATEOAS links",
+            "type": "object",
+            "properties": {
+              "self": {
+                "description": "Link to the same resource",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "product_prices": {
+                "description": "Link to product prices",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "product_details": {
+                "description": "Link to product details",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              }
+            }
           }
         }
       }
     },
     {
-      "id": "catalogV2.retrieveMockupStylesByProductId",
+      "id": "catalog.listMockupStyles",
       "method": "GET",
       "path": "/v2/catalog-products/{id}/mockup-styles",
       "tag": "Catalog v2",
@@ -2191,38 +1042,709 @@
       }
     },
     {
-      "id": "countries.list",
+      "id": "catalog.listMockupTemplates",
       "method": "GET",
-      "path": "/countries",
-      "tag": "Country/State Code API",
-      "summary": "Retrieve country list",
+      "path": "/v2/catalog-products/{id}/mockup-templates",
+      "tag": "Catalog v2",
+      "summary": "Retrieve catalog product mockup templates",
       "request": "none",
       "response": "json",
       "input": {
         "type": "object",
-        "properties": {},
-        "additionalProperties": false
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Product ID.",
+            "x-corsair-in": "path"
+          },
+          "placements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One or more identifiers of a placement to return only products with variants that have that placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements).",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "selling_region_name": {
+            "type": "string",
+            "default": "worldwide",
+            "enum": [
+              "worldwide",
+              "north_america",
+              "canada",
+              "europe",
+              "spain",
+              "latvia",
+              "uk",
+              "france",
+              "germany",
+              "australia",
+              "japan",
+              "new_zealand",
+              "italy",
+              "brazil",
+              "southeast_asia",
+              "republic_of_korea",
+              "all"
+            ],
+            "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "The number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Language",
+            "x-corsair-name": "X-PF-Language"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
       },
       "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
+        "required": ["data", "_links"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_MockupTemplates"
+            }
           },
-          {
+          "paging": {
+            "$ref": "v2_Paging"
+          },
+          "_links": {
+            "type": "object",
+            "description": "HATEOAS links",
+            "required": ["self"],
             "properties": {
-              "result": {
-                "type": "array",
-                "items": {
-                  "$ref": "v1_Country"
-                }
+              "self": {
+                "description": "Link to the same resource",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "next": {
+                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "previous": {
+                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "first": {
+                "description": "Link to the first page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "last": {
+                "description": "Link to the last page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "product": {
+                "description": "Link to the Catalog Product",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
               }
             }
           }
-        ]
+        }
       }
     },
     {
-      "id": "countriesV2.list",
+      "id": "catalog.listProductCategories",
+      "method": "GET",
+      "path": "/v2/catalog-products/{id}/catalog-categories",
+      "tag": "Catalog v2",
+      "summary": "Retrieve a list of catalog product categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Product ID.",
+            "x-corsair-in": "path"
+          },
+          "selling_region_name": {
+            "type": "string",
+            "default": "worldwide",
+            "enum": [
+              "worldwide",
+              "north_america",
+              "canada",
+              "europe",
+              "spain",
+              "latvia",
+              "uk",
+              "france",
+              "germany",
+              "australia",
+              "japan",
+              "new_zealand",
+              "italy",
+              "brazil",
+              "southeast_asia",
+              "republic_of_korea",
+              "all"
+            ],
+            "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "required": ["data", "_links", "paging"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_Category"
+            }
+          },
+          "paging": {
+            "$ref": "v2_Paging"
+          },
+          "_links": {
+            "description": "HATEOAS links",
+            "type": "object",
+            "required": ["self", "all_categories"],
+            "properties": {
+              "self": {
+                "description": "Link to same resource",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "next": {
+                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "previous": {
+                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "first": {
+                "description": "Link to the first page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "last": {
+                "description": "Link to the last page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "all_categories": {
+                "type": "object",
+                "description": "Link to all catalog categories",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "catalog.listProductImages",
+      "method": "GET",
+      "path": "/v2/catalog-products/{id}/images",
+      "tag": "Catalog v2",
+      "summary": "Retrieve blank images for a catalog product",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Product ID.",
+            "x-corsair-in": "path"
+          },
+          "mockup_style_ids": {
+            "type": "integer",
+            "description": "Used to specify style of images For example: * On the hanger * On the Male/Female model * Flat on the table * etc. Available mockup styles for catalog product can be found under _[Retrieve catalog product mockup styles](#operation/retrieveMockupStylesByProductId)_.",
+            "x-corsair-in": "query"
+          },
+          "colors": {
+            "type": "string",
+            "description": "String values separated by comma. You can specify multiple variant colors filters.",
+            "x-corsair-in": "query"
+          },
+          "placement": {
+            "type": "string",
+            "description": "Filters result by specified placement",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Language",
+            "x-corsair-name": "X-PF-Language"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 20,
+            "description": "The number of results to return per page.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "required": ["data", "paging", "_links"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_VariantImages"
+            }
+          },
+          "paging": {
+            "$ref": "v2_Paging"
+          },
+          "_links": {
+            "type": "object",
+            "description": "HATEOAS links",
+            "required": ["self", "product_details"],
+            "properties": {
+              "self": {
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ],
+                "description": "Link to same resource"
+              },
+              "product_details": {
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  },
+                  {
+                    "description": "Link to product details"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "catalog.listProducts",
+      "method": "GET",
+      "path": "/v2/catalog-products",
+      "tag": "Catalog v2",
+      "summary": "Retrieve a list of catalog products",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "category_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "One or more category IDs to return only products in those categories. The IDs can be found in the response of the operation _[Get Categories](#operation/getCategories)_.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One or more color names to return only products with variants of one the those colors.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "The number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "new": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true only new Products will be returned.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100",
+            "x-corsair-in": "query"
+          },
+          "placements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One or more identifiers of a placement to return only products with variants that have that placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements).",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "selling_region_name": {
+            "type": "string",
+            "default": "worldwide",
+            "enum": [
+              "worldwide",
+              "north_america",
+              "canada",
+              "europe",
+              "spain",
+              "latvia",
+              "uk",
+              "france",
+              "germany",
+              "australia",
+              "japan",
+              "new_zealand",
+              "italy",
+              "brazil",
+              "southeast_asia",
+              "republic_of_korea",
+              "all"
+            ],
+            "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
+            "x-corsair-in": "query"
+          },
+          "sort_direction": {
+            "type": "string",
+            "default": "descending",
+            "enum": ["ascending", "descending"],
+            "description": "This parameter only is used if sort_type is also present and it changes the order of the returned products. The exact meaning varies depending on the value of `sort_type`: * `sort_type=new` * ascending sorts from newest to oldest. * descending sorts from oldest to newest. * `sort_type=rating` * ascending from lowest to highest rated. * descending from highest to lowest rated. * `sort_type=price` * ascending from lowest to highest price. * descending from highest to lowest price. * `sort_type=bestseller` * ascending from non bestsellers to bestsellers. * descending from bestsellers to non bestsellers.",
+            "x-corsair-in": "query"
+          },
+          "sort_type": {
+            "type": "string",
+            "enum": ["new", "rating", "price", "bestseller"],
+            "description": "The sorting strategy to use when sorting the result. When it's not present, no specific order is guaranteed.",
+            "x-corsair-in": "query"
+          },
+          "techniques": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_TechniqueEnum"
+            },
+            "description": "One or more techniques to return only products with variants that can be printed using one of the techniques.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "destination_country": {
+            "type": "string",
+            "description": "The ISO 3166-1 alpha-2 country code for the destination country. Only products shippable to the specified country will be returned.",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Language",
+            "x-corsair-name": "X-PF-Language"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "required": ["data", "paging", "_links"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_ProductInfo"
+            }
+          },
+          "paging": {
+            "$ref": "v2_Paging"
+          },
+          "_links": {
+            "$ref": "v2_ProductsLinks"
+          }
+        }
+      }
+    },
+    {
+      "id": "catalog.listShippingCountries",
+      "method": "GET",
+      "path": "/v2/catalog-products/{id}/shipping-countries",
+      "tag": "Catalog v2",
+      "summary": "Retrieve the shipping countries for a Product",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Product ID.",
+            "x-corsair-in": "path"
+          },
+          "language": {
+            "type": "string",
+            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Language",
+            "x-corsair-name": "X-PF-Language"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "required": ["data", "paging", "_links"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_ShippingCountry"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "catalog.listVariantImages",
+      "method": "GET",
+      "path": "/v2/catalog-variants/{id}/images",
+      "tag": "Catalog v2",
+      "summary": "Retrieve blank images for a catalog variant",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Variant ID",
+            "x-corsair-in": "path"
+          },
+          "mockup_style_ids": {
+            "type": "integer",
+            "description": "Used to specify style of images For example: * On the hanger * On the Male/Female model * Flat on the table * etc. Available mockup styles for catalog product can be found under _[Retrieve catalog product mockup styles](#operation/retrieveMockupStylesByProductId)_.",
+            "x-corsair-in": "query"
+          },
+          "placement": {
+            "type": "string",
+            "description": "Filters result by specified placement",
+            "x-corsair-in": "query"
+          },
+          "language": {
+            "type": "string",
+            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Language",
+            "x-corsair-name": "X-PF-Language"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "required": ["data", "_links"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_VariantImages"
+            }
+          },
+          "_links": {
+            "type": "object",
+            "description": "HATEOAS links",
+            "properties": {
+              "self": {
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  },
+                  {
+                    "description": "Link to the same resource"
+                  }
+                ]
+              },
+              "variant_details": {
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  },
+                  {
+                    "description": "Link to variant details"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "catalog.listVariants",
+      "method": "GET",
+      "path": "/v2/catalog-products/{id}/catalog-variants",
+      "tag": "Catalog v2",
+      "summary": "Retrieve information about catalog product variants",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Product ID.",
+            "x-corsair-in": "path"
+          },
+          "language": {
+            "type": "string",
+            "description": "Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Language",
+            "x-corsair-name": "X-PF-Language"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "required": ["data", "paging", "_links"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_Variant"
+            }
+          },
+          "paging": {
+            "$ref": "v2_Paging"
+          },
+          "_links": {
+            "type": "object",
+            "description": "HATEOAS links",
+            "required": ["self", "product_details"],
+            "properties": {
+              "self": {
+                "description": "Link to the same resource",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "next": {
+                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "previous": {
+                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "first": {
+                "description": "Link to the first page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "last": {
+                "description": "Link to the last page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "product_details": {
+                "description": "Link to the product details",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "countries.list",
       "method": "GET",
       "path": "/v2/countries",
       "tag": "Countries v2",
@@ -2315,6 +1837,563 @@
     {
       "id": "files.create",
       "method": "POST",
+      "path": "/v2/files",
+      "tag": "Files v2",
+      "summary": "Add a new file",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["printfile", "label", "preview"],
+            "default": "printfile",
+            "description": "Role of the file"
+          },
+          "url": {
+            "type": "string",
+            "description": "Source URL where the file is to be downloaded from. The use of .ai, .psd, and .tiff files has been deprecated, if your application uses these file types or accepts these types from users you will need to add validation."
+          },
+          "filename": {
+            "type": "string",
+            "description": "If the filename is not provided, and something looking like a filename is present in the URL (e.g. \"something.jpg\"), it will be used. Otherwise, it will default to `{file_id}.{file_extension}`, with file extension determined based on the media type of the file."
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "Show file in the Printfile Library",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "v2_File"
+          }
+        }
+      }
+    },
+    {
+      "id": "files.get",
+      "method": "GET",
+      "path": "/v2/files/{id}",
+      "tag": "Files v2",
+      "summary": "Retrieve a single file from the file library",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "File ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "$ref": "v2_File"
+          }
+        }
+      }
+    },
+    {
+      "id": "legacyApprovalSheets.approveDesign",
+      "method": "POST",
+      "path": "/approval-sheets",
+      "tag": "Approval Sheets API",
+      "summary": "Approve a design",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          },
+          "confirm_hash": {
+            "type": "string",
+            "description": "The confirm hash for the approval sheet you would like to approve.",
+            "x-corsair-in": "query"
+          },
+          "group_hash": {
+            "type": "string",
+            "description": "Filters results by the group hash common to all approval sheets that relate to the same design.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["approved"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["confirm_hash", "status"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "approval_sheet_count": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyApprovalSheets.list",
+      "method": "GET",
+      "path": "/approval-sheets",
+      "tag": "Approval Sheets API",
+      "summary": "Retrieve a list of approval sheets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          },
+          "group_hash": {
+            "type": "string",
+            "description": "Filters results by the group hash common to all approval sheets that relate to the same design.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "array",
+                "items": {
+                  "$ref": "v1_ApprovalSheet"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyApprovalSheets.submitApprovalSheetBulkChanges",
+      "method": "POST",
+      "path": "/approval-sheets/bulk-changes",
+      "tag": "Approval Sheets API",
+      "summary": "Submit changes to an approval sheets in bulk",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          },
+          "group_hash": {
+            "type": "string",
+            "description": "Filters results by the group hash common to all approval sheets that relate to the same design.",
+            "x-corsair-in": "query"
+          },
+          "message": {
+            "type": "string",
+            "description": "A message to send to Printful designers. Customers should use this to describe the changes they want."
+          },
+          "files": {
+            "type": "array",
+            "description": "An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images.",
+            "items": {
+              "type": "object",
+              "required": ["url"],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "A url to an image, consider using the mockup generator to generate this image."
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["message", "files"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "array",
+                "items": {
+                  "$ref": "v1_ApprovalSheet"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyApprovalSheets.submitApprovalSheetChanges",
+      "method": "POST",
+      "path": "/approval-sheets/changes",
+      "tag": "Approval Sheets API",
+      "summary": "Submit changes to an approval sheet",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          },
+          "confirm_hash": {
+            "type": "string",
+            "description": "The confirm hash for the approval sheet you would like to approve.",
+            "x-corsair-in": "query"
+          },
+          "message": {
+            "type": "string",
+            "description": "A message to send to Printful designers. Customers should use this to describe the changes they want."
+          },
+          "files": {
+            "type": "array",
+            "description": "An array of images to help describe the requested changes. Consider using the mockup generator to generate these images. The array is required but can be empty if you do not want to email any images.",
+            "items": {
+              "type": "object",
+              "required": ["url"],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "A url to an image, consider using the mockup generator to generate this image."
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["confirm_hash", "message", "files"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "$ref": "v1_ApprovalSheet"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyCatalog.getCategories",
+      "method": "GET",
+      "path": "/categories",
+      "tag": "Catalog API",
+      "summary": "Get Categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "array",
+                "items": {
+                  "$ref": "v1_Category"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyCatalog.getCategory",
+      "method": "GET",
+      "path": "/categories/{id}",
+      "tag": "Catalog API",
+      "summary": "Get Category",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Category ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "$ref": "v1_Category"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyCatalog.getProduct",
+      "method": "GET",
+      "path": "/products/{id}",
+      "tag": "Catalog API",
+      "summary": "Get Product",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Product ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "$ref": "v1_ProductInfo"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyCatalog.getSizeGuide",
+      "method": "GET",
+      "path": "/products/{id}/sizes",
+      "tag": "Catalog API",
+      "summary": "Get Product Size Guide",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Product ID.",
+            "x-corsair-in": "path"
+          },
+          "unit": {
+            "type": "string",
+            "description": "A comma-separated list of measurement unit in which size tables are to be returned (`inches` or `cm`). The default value is determined based on the locale country. The inches are used for United States, Liberia and Myanmar, for other countries the unit defaults to centimeters.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "$ref": "v1_ProductSizeGuide"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyCatalog.getVariant",
+      "method": "GET",
+      "path": "/products/variant/{id}",
+      "tag": "Catalog API",
+      "summary": "Get Variant",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Variant id",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "object",
+                "properties": {
+                  "variant": {
+                    "$ref": "v1_Variant"
+                  },
+                  "product": {
+                    "$ref": "v1_Product"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyCatalog.listProducts",
+      "method": "GET",
+      "path": "/products",
+      "tag": "Catalog API",
+      "summary": "Get Products",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "description": "A comma-separated list of Category IDs of the Products that are to be returned",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "array",
+                "items": {
+                  "$ref": "v1_Product"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyCountries.list",
+      "method": "GET",
+      "path": "/countries",
+      "tag": "Country/State Code API",
+      "summary": "Retrieve country list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "array",
+                "items": {
+                  "$ref": "v1_Country"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyFiles.create",
+      "method": "POST",
       "path": "/files",
       "tag": "File Library API",
       "summary": "Add a new file",
@@ -2387,7 +2466,7 @@
       }
     },
     {
-      "id": "files.get",
+      "id": "legacyFiles.get",
       "method": "GET",
       "path": "/files/{id}",
       "tag": "File Library API",
@@ -2429,7 +2508,7 @@
       }
     },
     {
-      "id": "files.threadColors",
+      "id": "legacyFiles.threadColors",
       "method": "POST",
       "path": "/files/thread-colors",
       "tag": "File Library API",
@@ -2473,86 +2552,7 @@
       }
     },
     {
-      "id": "filesV2.create",
-      "method": "POST",
-      "path": "/v2/files",
-      "tag": "Files v2",
-      "summary": "Add a new file",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          },
-          "role": {
-            "type": "string",
-            "enum": ["printfile", "label", "preview"],
-            "default": "printfile",
-            "description": "Role of the file"
-          },
-          "url": {
-            "type": "string",
-            "description": "Source URL where the file is to be downloaded from. The use of .ai, .psd, and .tiff files has been deprecated, if your application uses these file types or accepts these types from users you will need to add validation."
-          },
-          "filename": {
-            "type": "string",
-            "description": "If the filename is not provided, and something looking like a filename is present in the URL (e.g. \"something.jpg\"), it will be used. Otherwise, it will default to `{file_id}.{file_extension}`, with file extension determined based on the media type of the file."
-          },
-          "visible": {
-            "type": "boolean",
-            "description": "Show file in the Printfile Library",
-            "default": true
-          }
-        },
-        "additionalProperties": false,
-        "required": ["url"]
-      },
-      "output": {
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "$ref": "v2_File"
-          }
-        }
-      }
-    },
-    {
-      "id": "filesV2.get",
-      "method": "GET",
-      "path": "/v2/files/{id}",
-      "tag": "Files v2",
-      "summary": "Retrieve a single file from the file library",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "File ID.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "$ref": "v2_File"
-          }
-        }
-      }
-    },
-    {
-      "id": "mockups.createGeneratorTask",
+      "id": "legacyMockups.createGeneratorTask",
       "method": "POST",
       "path": "/mockup-generator/create-task/{id}",
       "tag": "Mockup Generator API",
@@ -2641,7 +2641,7 @@
       }
     },
     {
-      "id": "mockups.getPrintfiles",
+      "id": "legacyMockups.getPrintfiles",
       "method": "GET",
       "path": "/mockup-generator/printfiles/{id}",
       "tag": "Mockup Generator API",
@@ -2695,7 +2695,7 @@
       }
     },
     {
-      "id": "mockups.getTask",
+      "id": "legacyMockups.getTask",
       "method": "GET",
       "path": "/mockup-generator/task",
       "tag": "Mockup Generator API",
@@ -2738,7 +2738,7 @@
       }
     },
     {
-      "id": "mockups.getTemplates",
+      "id": "legacyMockups.getTemplates",
       "method": "GET",
       "path": "/mockup-generator/templates/{id}",
       "tag": "Mockup Generator API",
@@ -2792,165 +2792,7 @@
       }
     },
     {
-      "id": "mockupsV2.createMockupGeneratorTasks",
-      "method": "POST",
-      "path": "/v2/mockup-tasks",
-      "tag": "Mockup Generator v2",
-      "summary": "Create Mockup Generator tasks",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          },
-          "format": {
-            "type": "string",
-            "description": "Generated file format. PNG will have a transparent background, JPG will have a smaller file size.",
-            "enum": ["jpg", "png"]
-          },
-          "mockup_width_px": {
-            "type": "integer",
-            "description": "Width of the mockup image in pixels. If not specified, the default value will be used. The default value is 1000px. If the value is specified as 2000 that means that resulting mockups will be 2000x2000px."
-          },
-          "products": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "oneOf": [
-                {
-                  "$ref": "v2_CatalogMockupProduct"
-                },
-                {
-                  "$ref": "v2_TemplateMockupProduct"
-                }
-              ]
-            }
-          }
-        },
-        "additionalProperties": false,
-        "required": ["products"]
-      },
-      "output": {
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_MockupGeneratorTask"
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "mockupsV2.getMockupGeneratorTasks",
-      "method": "GET",
-      "path": "/v2/mockup-tasks",
-      "tag": "Mockup Generator v2",
-      "summary": "Retrieve Mockup Generator tasks",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "One or more mockup generator task IDs to return only specified tasks. The IDs can be found in the response of the operation _[Create mockup generator tasks](#operation/createMockupGeneratorTasks)_.",
-            "x-corsair-in": "query",
-            "x-corsair-join": ","
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 20,
-            "description": "The number of results to return per page.",
-            "x-corsair-in": "query"
-          },
-          "offset": {
-            "type": "integer",
-            "minimum": 0,
-            "default": 0,
-            "description": "The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100",
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data", "paging", "_links"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_MockupGeneratorTask"
-            }
-          },
-          "paging": {
-            "$ref": "v2_Paging"
-          },
-          "_links": {
-            "type": "object",
-            "description": "HATEOAS links",
-            "required": ["self"],
-            "properties": {
-              "self": {
-                "description": "Link to the same resource",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "next": {
-                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "previous": {
-                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "first": {
-                "description": "Link to the first page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "last": {
-                "description": "Link to the last page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "orders.cancel",
+      "id": "legacyOrders.cancel",
       "method": "DELETE",
       "path": "/orders/{id}",
       "tag": "Orders API",
@@ -2999,7 +2841,7 @@
       }
     },
     {
-      "id": "orders.confirm",
+      "id": "legacyOrders.confirm",
       "method": "POST",
       "path": "/orders/{id}/confirm",
       "tag": "Orders API",
@@ -3048,7 +2890,7 @@
       }
     },
     {
-      "id": "orders.create",
+      "id": "legacyOrders.create",
       "method": "POST",
       "path": "/orders",
       "tag": "Orders API",
@@ -3145,7 +2987,7 @@
       }
     },
     {
-      "id": "orders.estimateOrderCosts",
+      "id": "legacyOrders.estimateCosts",
       "method": "POST",
       "path": "/orders/estimate-costs",
       "tag": "Orders API",
@@ -3239,7 +3081,7 @@
       }
     },
     {
-      "id": "orders.get",
+      "id": "legacyOrders.get",
       "method": "GET",
       "path": "/orders/{id}",
       "tag": "Orders API",
@@ -3288,7 +3130,7 @@
       }
     },
     {
-      "id": "orders.list",
+      "id": "legacyOrders.list",
       "method": "GET",
       "path": "/orders",
       "tag": "Orders API",
@@ -3342,7 +3184,7 @@
       }
     },
     {
-      "id": "orders.update",
+      "id": "legacyOrders.update",
       "method": "PUT",
       "path": "/orders/{id}",
       "tag": "Orders API",
@@ -3446,7 +3288,641 @@
       }
     },
     {
-      "id": "ordersV2.cancel",
+      "id": "legacyScopes.list",
+      "method": "GET",
+      "path": "/oauth/scopes",
+      "tag": "OAuth API",
+      "summary": "Get scopes for token",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "object",
+                "properties": {
+                  "scopes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "scope": {
+                          "type": "string"
+                        },
+                        "display_name": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyShipping.calculateRates",
+      "method": "POST",
+      "path": "/shipping/rates",
+      "tag": "Shipping Rate API",
+      "summary": "Calculate shipping rates",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          },
+          "recipient": {
+            "$ref": "v1_ShippingRatesAddress"
+          },
+          "items": {
+            "type": "array",
+            "description": "Array of order items",
+            "items": {
+              "$ref": "v1_ItemInfo"
+            }
+          },
+          "currency": {
+            "type": "string",
+            "description": "3 letter currency code (optional), required if the rates need to be converted to another currency instead of store default currency"
+          },
+          "locale": {
+            "type": "string",
+            "description": "Locale in which shipping rate names will be returned. Available options: `en_US` (default), `es_ES`"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["recipient", "items"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "Response status code `200`"
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "$ref": "v1_ShippingInfo"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "legacyStores.changePackingSlip",
+      "method": "POST",
+      "path": "/store/packing-slip",
+      "tag": "Store Information API",
+      "summary": "Change packing slip",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          },
+          "email": {
+            "type": "string",
+            "description": "Customer service email"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Customer service phone"
+          },
+          "message": {
+            "type": "string",
+            "description": "Custom packing slip message"
+          },
+          "logo_url": {
+            "type": "string",
+            "description": "URL address to a sticker we will put on a package. The provided image is converted to grayscale/1-bit monochrome image."
+          },
+          "store_name": {
+            "type": "string",
+            "description": "Store name override for the return address"
+          },
+          "custom_order_id": {
+            "type": "string",
+            "description": "Your own Order ID that will be printed instead of Printful's Order ID"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "Response status code `200`"
+          },
+          "result": {
+            "type": "object",
+            "properties": {
+              "packing_slip": {
+                "$ref": "v1_PackingSlip"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "legacyStores.get",
+      "method": "GET",
+      "path": "/stores/{id}",
+      "tag": "Store Information API",
+      "summary": "Get basic information about a store",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Store ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "$ref": "v1_StoreDetails"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyStores.list",
+      "method": "GET",
+      "path": "/stores",
+      "tag": "Store Information API",
+      "summary": "Get basic information about stores",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200Paginated"
+          },
+          {
+            "properties": {
+              "result": {
+                "type": "array",
+                "items": {
+                  "$ref": "v1_StoreSummary"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyWarehouseProducts.get",
+      "method": "GET",
+      "path": "/warehouse/products/{id}",
+      "tag": "Warehouse Products API",
+      "summary": "Get warehouse product data",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Product ID",
+            "x-corsair-in": "path"
+          },
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "result": {
+                "$ref": "v1_WarehouseProduct"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyWarehouseProducts.list",
+      "method": "GET",
+      "path": "/warehouse/products",
+      "tag": "Warehouse Products API",
+      "summary": "Get a list of your warehouse products",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Filter by partial or full product name",
+            "x-corsair-in": "query"
+          },
+          "forcePagination": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "description": "Whether the pagination behavior should be forced. The response will be paginated if the value is `true` or `1`.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Force-Pagination",
+            "x-corsair-name": "X-PF-Force-Pagination"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of items per page (max 100)",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Result set offset",
+            "x-corsair-in": "query"
+          },
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "array",
+                "description": "Array of WarehouseProducts",
+                "items": {
+                  "$ref": "v1_WarehouseProduct"
+                }
+              },
+              "paging": {
+                "$ref": "v1_Paging"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyWebhooks.configure",
+      "method": "POST",
+      "path": "/webhooks",
+      "tag": "Webhook API",
+      "summary": "Set up webhook configuration",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          },
+          "url": {
+            "type": "string",
+            "description": "Webhook URL that will receive store's event notifications"
+          },
+          "types": {
+            "type": "array",
+            "description": "Array of enabled webhook event types",
+            "items": {
+              "type": "string"
+            }
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url", "types"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "$ref": "v1_WebhookInfo"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyWebhooks.disable",
+      "method": "DELETE",
+      "path": "/webhooks",
+      "tag": "Webhook API",
+      "summary": "Disable webhook support",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "$ref": "v1_WebhookInfo"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "legacyWebhooks.get",
+      "method": "GET",
+      "path": "/webhooks",
+      "tag": "Webhook API",
+      "summary": "Get webhook configuration",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "allOf": [
+          {
+            "$ref": "v1_Response200"
+          },
+          {
+            "properties": {
+              "result": {
+                "$ref": "v1_WebhookInfo"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mockups.createTasks",
+      "method": "POST",
+      "path": "/v2/mockup-tasks",
+      "tag": "Mockup Generator v2",
+      "summary": "Create Mockup Generator tasks",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          },
+          "format": {
+            "type": "string",
+            "description": "Generated file format. PNG will have a transparent background, JPG will have a smaller file size.",
+            "enum": ["jpg", "png"]
+          },
+          "mockup_width_px": {
+            "type": "integer",
+            "description": "Width of the mockup image in pixels. If not specified, the default value will be used. The default value is 1000px. If the value is specified as 2000 that means that resulting mockups will be 2000x2000px."
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "oneOf": [
+                {
+                  "$ref": "v2_CatalogMockupProduct"
+                },
+                {
+                  "$ref": "v2_TemplateMockupProduct"
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["products"]
+      },
+      "output": {
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_MockupGeneratorTask"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "mockups.listTasks",
+      "method": "GET",
+      "path": "/v2/mockup-tasks",
+      "tag": "Mockup Generator v2",
+      "summary": "Retrieve Mockup Generator tasks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One or more mockup generator task IDs to return only specified tasks. The IDs can be found in the response of the operation _[Create mockup generator tasks](#operation/createMockupGeneratorTasks)_.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "The number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "required": ["data", "paging", "_links"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_MockupGeneratorTask"
+            }
+          },
+          "paging": {
+            "$ref": "v2_Paging"
+          },
+          "_links": {
+            "type": "object",
+            "description": "HATEOAS links",
+            "required": ["self"],
+            "properties": {
+              "self": {
+                "description": "Link to the same resource",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "next": {
+                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "previous": {
+                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "first": {
+                "description": "Link to the first page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "last": {
+                "description": "Link to the last page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "orders.cancel",
       "method": "DELETE",
       "path": "/v2/orders/{order_id}",
       "tag": "Orders v2",
@@ -3481,7 +3957,7 @@
       }
     },
     {
-      "id": "ordersV2.confirm",
+      "id": "orders.confirm",
       "method": "POST",
       "path": "/v2/orders/{order_id}/confirmation",
       "tag": "Orders v2",
@@ -3563,7 +4039,7 @@
       }
     },
     {
-      "id": "ordersV2.create",
+      "id": "orders.create",
       "method": "POST",
       "path": "/v2/orders",
       "tag": "Orders v2",
@@ -3630,7 +4106,7 @@
       }
     },
     {
-      "id": "ordersV2.createItemByOrderId",
+      "id": "orders.createItem",
       "method": "POST",
       "path": "/v2/orders/{order_id}/order-items",
       "tag": "Orders v2",
@@ -3799,7 +4275,54 @@
       }
     },
     {
-      "id": "ordersV2.createOrderEstimationTask",
+      "id": "orders.deleteItem",
+      "method": "DELETE",
+      "path": "/v2/orders/{order_id}/order-items/{order_item_id}",
+      "tag": "Orders v2",
+      "summary": "Delete Order Item",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "order_item_id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Item ID (integer) or Item External ID (string prepended with \"@\" symbol)",
+            "x-corsair-in": "path"
+          },
+          "order_id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Order ID (integer) or Order External ID (string prepended with \"@\" symbol)",
+            "x-corsair-in": "path"
+          },
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["order_item_id", "order_id"]
+      }
+    },
+    {
+      "id": "orders.estimateCosts",
       "method": "POST",
       "path": "/v2/order-estimation-tasks",
       "tag": "Orders v2",
@@ -3863,54 +4386,7 @@
       }
     },
     {
-      "id": "ordersV2.deleteItemById",
-      "method": "DELETE",
-      "path": "/v2/orders/{order_id}/order-items/{order_item_id}",
-      "tag": "Orders v2",
-      "summary": "Delete Order Item",
-      "request": "none",
-      "response": "empty",
-      "input": {
-        "type": "object",
-        "properties": {
-          "order_item_id": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Item ID (integer) or Item External ID (string prepended with \"@\" symbol)",
-            "x-corsair-in": "path"
-          },
-          "order_id": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Order ID (integer) or Order External ID (string prepended with \"@\" symbol)",
-            "x-corsair-in": "path"
-          },
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["order_item_id", "order_id"]
-      }
-    },
-    {
-      "id": "ordersV2.get",
+      "id": "orders.get",
       "method": "GET",
       "path": "/v2/orders/{order_id}",
       "tag": "Orders v2",
@@ -3953,7 +4429,53 @@
       }
     },
     {
-      "id": "ordersV2.getInvoiceByOrderId",
+      "id": "orders.getEstimation",
+      "method": "GET",
+      "path": "/v2/order-estimation-tasks",
+      "tag": "Orders v2",
+      "summary": "Retrieve an order estimation task",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Order estimation task ID.",
+            "x-corsair-in": "query"
+          },
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "v2_TaskSummary"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {}
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "orders.getInvoice",
       "method": "GET",
       "path": "/v2/orders/{order_id}/invoices",
       "tag": "Orders v2",
@@ -4034,7 +4556,7 @@
       }
     },
     {
-      "id": "ordersV2.getItemById",
+      "id": "orders.getItem",
       "method": "GET",
       "path": "/v2/orders/{order_id}/order-items/{order_item_id}",
       "tag": "Orders v2",
@@ -4146,7 +4668,105 @@
       }
     },
     {
-      "id": "ordersV2.getItemsByOrderId",
+      "id": "orders.list",
+      "method": "GET",
+      "path": "/v2/orders",
+      "tag": "Orders v2",
+      "summary": "Retrieve a list of orders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "The number of results to return per page.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100",
+            "x-corsair-in": "query"
+          },
+          "storeId": {
+            "type": "string",
+            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-PF-Store-Id",
+            "x-corsair-name": "X-PF-Store-Id"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "required": ["data", "paging", "_links"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "v2_OrderSummary"
+            }
+          },
+          "paging": {
+            "$ref": "v2_Paging"
+          },
+          "_links": {
+            "type": "object",
+            "description": "HATEOAS links",
+            "required": ["self"],
+            "properties": {
+              "self": {
+                "description": "Link to same resource",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "next": {
+                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "previous": {
+                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "first": {
+                "description": "Link to the first page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              },
+              "last": {
+                "description": "Link to the last page (absent if there is only one page)",
+                "allOf": [
+                  {
+                    "$ref": "v2_HateoasLink"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "orders.listItems",
       "method": "GET",
       "path": "/v2/orders/{order_id}/order-items",
       "tag": "Orders v2",
@@ -4279,53 +4899,7 @@
       }
     },
     {
-      "id": "ordersV2.getOrderEstimationTask",
-      "method": "GET",
-      "path": "/v2/order-estimation-tasks",
-      "tag": "Orders v2",
-      "summary": "Retrieve an order estimation task",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Order estimation task ID.",
-            "x-corsair-in": "query"
-          },
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "required": ["data"],
-        "properties": {
-          "data": {
-            "allOf": [
-              {
-                "$ref": "v2_TaskSummary"
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "status": {}
-                }
-              }
-            ]
-          }
-        }
-      }
-    },
-    {
-      "id": "ordersV2.getShipments",
+      "id": "orders.listShipments",
       "method": "GET",
       "path": "/v2/orders/{order_id}/shipments",
       "tag": "Orders v2",
@@ -4435,105 +5009,7 @@
       }
     },
     {
-      "id": "ordersV2.list",
-      "method": "GET",
-      "path": "/v2/orders",
-      "tag": "Orders v2",
-      "summary": "Retrieve a list of orders",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 20,
-            "description": "The number of results to return per page.",
-            "x-corsair-in": "query"
-          },
-          "offset": {
-            "type": "integer",
-            "minimum": 0,
-            "default": 0,
-            "description": "The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100",
-            "x-corsair-in": "query"
-          },
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "required": ["data", "paging", "_links"],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_OrderSummary"
-            }
-          },
-          "paging": {
-            "$ref": "v2_Paging"
-          },
-          "_links": {
-            "type": "object",
-            "description": "HATEOAS links",
-            "required": ["self"],
-            "properties": {
-              "self": {
-                "description": "Link to same resource",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "next": {
-                "description": "Link to the next page (absent if the current page is the last one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "previous": {
-                "description": "Link to the previous page (absent if the current page is the first one or if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "first": {
-                "description": "Link to the first page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              },
-              "last": {
-                "description": "Link to the last page (absent if there is only one page)",
-                "allOf": [
-                  {
-                    "$ref": "v2_HateoasLink"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "ordersV2.update",
+      "id": "orders.update",
       "method": "PATCH",
       "path": "/v2/orders/{order_id}",
       "tag": "Orders v2",
@@ -4631,7 +5107,7 @@
       }
     },
     {
-      "id": "ordersV2.updateItem",
+      "id": "orders.updateItem",
       "method": "PATCH",
       "path": "/v2/orders/{order_id}/order-items/{order_item_id}",
       "tag": "Orders v2",
@@ -5645,50 +6121,6 @@
     {
       "id": "scopes.list",
       "method": "GET",
-      "path": "/oauth/scopes",
-      "tag": "OAuth API",
-      "summary": "Get scopes for token",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "object",
-                "properties": {
-                  "scopes": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "scope": {
-                          "type": "string"
-                        },
-                        "display_name": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "scopesV2.list",
-      "method": "GET",
       "path": "/v2/oauth-scopes",
       "tag": "OAuth Scopes v2",
       "summary": "Retrieve OAuth scopes",
@@ -5728,62 +6160,6 @@
     },
     {
       "id": "shipping.calculateRates",
-      "method": "POST",
-      "path": "/shipping/rates",
-      "tag": "Shipping Rate API",
-      "summary": "Calculate shipping rates",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          },
-          "recipient": {
-            "$ref": "v1_ShippingRatesAddress"
-          },
-          "items": {
-            "type": "array",
-            "description": "Array of order items",
-            "items": {
-              "$ref": "v1_ItemInfo"
-            }
-          },
-          "currency": {
-            "type": "string",
-            "description": "3 letter currency code (optional), required if the rates need to be converted to another currency instead of store default currency"
-          },
-          "locale": {
-            "type": "string",
-            "description": "Locale in which shipping rate names will be returned. Available options: `en_US` (default), `es_ES`"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["recipient", "items"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "description": "Response status code `200`"
-          },
-          "result": {
-            "type": "array",
-            "items": {
-              "$ref": "v1_ShippingInfo"
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "shippingV2.calculateRates",
       "method": "POST",
       "path": "/v2/shipping-rates",
       "tag": "Shipping Rates v2",
@@ -5914,136 +6290,7 @@
       }
     },
     {
-      "id": "stores.changePackingSlip",
-      "method": "POST",
-      "path": "/store/packing-slip",
-      "tag": "Store Information API",
-      "summary": "Change packing slip",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          },
-          "email": {
-            "type": "string",
-            "description": "Customer service email"
-          },
-          "phone": {
-            "type": "string",
-            "description": "Customer service phone"
-          },
-          "message": {
-            "type": "string",
-            "description": "Custom packing slip message"
-          },
-          "logo_url": {
-            "type": "string",
-            "description": "URL address to a sticker we will put on a package. The provided image is converted to grayscale/1-bit monochrome image."
-          },
-          "store_name": {
-            "type": "string",
-            "description": "Store name override for the return address"
-          },
-          "custom_order_id": {
-            "type": "string",
-            "description": "Your own Order ID that will be printed instead of Printful's Order ID"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "integer",
-            "description": "Response status code `200`"
-          },
-          "result": {
-            "type": "object",
-            "properties": {
-              "packing_slip": {
-                "$ref": "v1_PackingSlip"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
       "id": "stores.get",
-      "method": "GET",
-      "path": "/stores/{id}",
-      "tag": "Store Information API",
-      "summary": "Get basic information about a store",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "description": "Store ID",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "$ref": "v1_StoreDetails"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "stores.list",
-      "method": "GET",
-      "path": "/stores",
-      "tag": "Store Information API",
-      "summary": "Get basic information about stores",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200Paginated"
-          },
-          {
-            "properties": {
-              "result": {
-                "type": "array",
-                "items": {
-                  "$ref": "v1_StoreSummary"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "storesV2.get",
       "method": "GET",
       "path": "/v2/stores/{store_id}",
       "tag": "Stores v2",
@@ -6079,7 +6326,7 @@
       }
     },
     {
-      "id": "storesV2.getReports",
+      "id": "stores.getReports",
       "method": "GET",
       "path": "/v2/stores/{store_id}/statistics",
       "tag": "Stores v2",
@@ -6140,7 +6387,7 @@
       }
     },
     {
-      "id": "storesV2.list",
+      "id": "stores.list",
       "method": "GET",
       "path": "/v2/stores",
       "tag": "Stores v2",
@@ -6663,129 +6910,6 @@
     {
       "id": "warehouseProducts.get",
       "method": "GET",
-      "path": "/warehouse/products/{id}",
-      "tag": "Warehouse Products API",
-      "summary": "Get warehouse product data",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Product ID",
-            "x-corsair-in": "path"
-          },
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["id"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "result": {
-                "$ref": "v1_WarehouseProduct"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "warehouseProducts.list",
-      "method": "GET",
-      "path": "/warehouse/products",
-      "tag": "Warehouse Products API",
-      "summary": "Get a list of your warehouse products",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "query": {
-            "type": "string",
-            "description": "Filter by partial or full product name",
-            "x-corsair-in": "query"
-          },
-          "forcePagination": {
-            "oneOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              }
-            ],
-            "description": "Whether the pagination behavior should be forced. The response will be paginated if the value is `true` or `1`.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Force-Pagination",
-            "x-corsair-name": "X-PF-Force-Pagination"
-          },
-          "limit": {
-            "type": "integer",
-            "description": "Number of items per page (max 100)",
-            "x-corsair-in": "query"
-          },
-          "offset": {
-            "type": "integer",
-            "description": "Result set offset",
-            "x-corsair-in": "query"
-          },
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "result": {
-                "type": "array",
-                "description": "Array of WarehouseProducts",
-                "items": {
-                  "$ref": "v1_WarehouseProduct"
-                }
-              },
-              "paging": {
-                "$ref": "v1_Paging"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "warehouseProductsV2.get",
-      "method": "GET",
       "path": "/v2/warehouse-products/{warehouse_product_id}",
       "tag": "Warehouse Products v2",
       "summary": "Retrieve a single warehouse product",
@@ -7002,7 +7126,7 @@
       }
     },
     {
-      "id": "warehouseProductsV2.list",
+      "id": "warehouseProducts.list",
       "method": "GET",
       "path": "/v2/warehouse-products",
       "tag": "Warehouse Products v2",
@@ -7317,7 +7441,7 @@
       }
     },
     {
-      "id": "webhooks.createWebhookEventConfiguration",
+      "id": "webhooks.configureEvent",
       "method": "POST",
       "path": "/v2/webhooks/{eventType}",
       "tag": "Webhook v2",
@@ -7400,7 +7524,7 @@
       }
     },
     {
-      "id": "webhooks.disableWebhookEvent",
+      "id": "webhooks.disableEvent",
       "method": "DELETE",
       "path": "/v2/webhooks/{eventType}",
       "tag": "Webhook v2",
@@ -7469,7 +7593,7 @@
       }
     },
     {
-      "id": "webhooks.getWebhookEventConfiguration",
+      "id": "webhooks.getEvent",
       "method": "GET",
       "path": "/v2/webhooks/{eventType}",
       "tag": "Webhook v2",
@@ -7509,130 +7633,6 @@
             "properties": {
               "result": {
                 "$ref": "v2_EventConfigurationResponse"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "webhooksV1.configure",
-      "method": "POST",
-      "path": "/webhooks",
-      "tag": "Webhook API",
-      "summary": "Set up webhook configuration",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          },
-          "url": {
-            "type": "string",
-            "description": "Webhook URL that will receive store's event notifications"
-          },
-          "types": {
-            "type": "array",
-            "description": "Array of enabled webhook event types",
-            "items": {
-              "type": "string"
-            }
-          },
-          "params": {
-            "type": "object",
-            "additionalProperties": true
-          }
-        },
-        "additionalProperties": false,
-        "required": ["url", "types"]
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "$ref": "v1_WebhookInfo"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "webhooksV1.disable",
-      "method": "DELETE",
-      "path": "/webhooks",
-      "tag": "Webhook API",
-      "summary": "Disable webhook support",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "$ref": "v1_WebhookInfo"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "webhooksV1.get",
-      "method": "GET",
-      "path": "/webhooks",
-      "tag": "Webhook API",
-      "summary": "Get webhook configuration",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "storeId": {
-            "type": "string",
-            "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Store-Information-API/operation/getStores) endpoint.",
-            "x-corsair-in": "header",
-            "x-corsair-header": "X-PF-Store-Id",
-            "x-corsair-name": "X-PF-Store-Id"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "allOf": [
-          {
-            "$ref": "v1_Response200"
-          },
-          {
-            "properties": {
-              "result": {
-                "$ref": "v1_WebhookInfo"
               }
             }
           }

@@ -313,7 +313,9 @@ export function printfulErrorMessage(
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??
 		textOf(fields.details) ??
-		textOf(fields.Message);
+		textOf(fields.Message) ??
+		textOf(fields.title) ??
+		textOf(fields.reason);
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;

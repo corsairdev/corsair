@@ -8,7 +8,7 @@ recommendedAuth: api_key
 overviewNote: |
   Create a private token in the Printful Developer Portal. A store-level token selects the store itself. With an account-level token, pass the target store as `storeId` on store-specific calls.
 
-  Groups ending in `V2` call the open beta API. `webhooks` uses v2 and verifies outgoing notifications with the hex secret returned at subscription creation. Earlier webhook configuration is available under `webhooksV1`. Printful's v1 deliveries lack signatures.
+  Groups prefixed with `legacy` call v1 when the same resource is also exposed by the open beta API. `webhooks` uses v2 and verifies outgoing notifications with the hex secret returned at subscription creation. Earlier webhook configuration is available under `legacyWebhooks`. Printful's v1 deliveries lack signatures.
 
   Order confirmation charges the store. The v1 order create and update operations can also confirm and charge when the confirmation option is set. These operations require destructive approval.
 examples:
@@ -17,137 +17,157 @@ examples:
     title: List catalog products
     args: {}
   write:
-    path: files.create
+    path: legacyFiles.create
     title: Add a file to the Printful library
     args: {"url": "https://example.com/artwork.png"}
 apiExamples:
-  approvalSheets.approveDesign:
-    args: {"confirm_hash": "example", "status": "approved"}
-  approvalSheets.list:
-    args: {}
-  approvalSheets.submitApprovalSheetBulkChanges:
-    args: {"message": "example", "files": [{"url": "https://example.com/article"}]}
-  approvalSheets.submitApprovalSheetChanges:
-    args: {"confirm_hash": "example", "message": "example", "files": [{"url": "https://example.com/article"}]}
-  approvalSheetsV2.downloadApprovalSheet:
+  approvalSheets.download:
     args: {"confirm_hash": "example"}
-  approvalSheetsV2.list:
+  approvalSheets.list:
     args: {}
   catalog.getCategories:
     args: {}
-  catalog.getCategoryById:
+  catalog.getCategory:
     args: {"id": 1}
   catalog.getProduct:
     args: {"id": 1}
-  catalog.getProductSizeGuideById:
+  catalog.getProductAvailability:
+    args: {"id": 1}
+  catalog.getProductPrices:
+    args: {"id": 1}
+  catalog.getSizeGuide:
     args: {"id": 1}
   catalog.getVariant:
     args: {"id": 1}
+  catalog.getVariantAvailability:
+    args: {"id": 1}
+  catalog.getVariantPrices:
+    args: {"id": 1}
+  catalog.listMockupStyles:
+    args: {"id": 1}
+  catalog.listMockupTemplates:
+    args: {"id": 1}
+  catalog.listProductCategories:
+    args: {"id": 1}
+  catalog.listProductImages:
+    args: {"id": 1}
   catalog.listProducts:
     args: {}
-  catalogV2.getCategories:
-    args: {}
-  catalogV2.getCategoriesByProductId:
+  catalog.listShippingCountries:
     args: {"id": 1}
-  catalogV2.getCategoryById:
+  catalog.listVariantImages:
     args: {"id": 1}
-  catalogV2.getMockupTemplatesByProductId:
-    args: {"id": 1}
-  catalogV2.getProduct:
-    args: {"id": 1}
-  catalogV2.getProductImagesById:
-    args: {"id": 1}
-  catalogV2.getProductPricesById:
-    args: {"id": 1}
-  catalogV2.getProductShippingCountriesById:
-    args: {"id": 1}
-  catalogV2.getProductSizeGuideById:
-    args: {"id": 1}
-  catalogV2.getProductStockAvailabilityById:
-    args: {"id": 1}
-  catalogV2.getProductVariantsById:
-    args: {"id": 1}
-  catalogV2.getVariant:
-    args: {"id": 1}
-  catalogV2.getVariantImagesById:
-    args: {"id": 1}
-  catalogV2.getVariantPricesById:
-    args: {"id": 1}
-  catalogV2.getVariantStockAvailabilityById:
-    args: {"id": 1}
-  catalogV2.listProducts:
-    args: {}
-  catalogV2.retrieveMockupStylesByProductId:
+  catalog.listVariants:
     args: {"id": 1}
   countries.list:
-    args: {}
-  countriesV2.list:
     args: {}
   files.create:
     args: {"url": "https://example.com/article"}
   files.get:
     args: {"id": 1}
-  files.threadColors:
+  legacyApprovalSheets.approveDesign:
+    args: {"confirm_hash": "example", "status": "approved"}
+  legacyApprovalSheets.list:
     args: {}
-  filesV2.create:
+  legacyApprovalSheets.submitApprovalSheetBulkChanges:
+    args: {"message": "example", "files": [{"url": "https://example.com/article"}]}
+  legacyApprovalSheets.submitApprovalSheetChanges:
+    args: {"confirm_hash": "example", "message": "example", "files": [{"url": "https://example.com/article"}]}
+  legacyCatalog.getCategories:
+    args: {}
+  legacyCatalog.getCategory:
+    args: {"id": 1}
+  legacyCatalog.getProduct:
+    args: {"id": 1}
+  legacyCatalog.getSizeGuide:
+    args: {"id": 1}
+  legacyCatalog.getVariant:
+    args: {"id": 1}
+  legacyCatalog.listProducts:
+    args: {}
+  legacyCountries.list:
+    args: {}
+  legacyFiles.create:
     args: {"url": "https://example.com/article"}
-  filesV2.get:
+  legacyFiles.get:
     args: {"id": 1}
-  mockups.createGeneratorTask:
+  legacyFiles.threadColors:
+    args: {}
+  legacyMockups.createGeneratorTask:
     args: {"id": 1}
-  mockups.getPrintfiles:
+  legacyMockups.getPrintfiles:
     args: {"id": 1}
-  mockups.getTask:
+  legacyMockups.getTask:
     args: {"task_key": "example"}
-  mockups.getTemplates:
+  legacyMockups.getTemplates:
     args: {"id": 1}
-  mockupsV2.createMockupGeneratorTasks:
+  legacyOrders.cancel:
+    args: {"id": "doc_8f2k1x9q"}
+  legacyOrders.confirm:
+    args: {"id": "doc_8f2k1x9q"}
+  legacyOrders.create:
+    args: {"recipient": {"name": "Example Recipient", "address1": "123 Example Road", "city": "Austin", "state_code": "TX", "country_code": "US", "zip": "78701"}, "items": [{"variant_id": 4011, "quantity": 1, "files": [{"url": "https://example.com/artwork.png"}]}]}
+  legacyOrders.estimateCosts:
+    args: {"recipient": {"name": "Example Recipient", "address1": "123 Example Road", "city": "Austin", "state_code": "TX", "country_code": "US", "zip": "78701"}, "items": [{"variant_id": 4011, "quantity": 1, "files": [{"url": "https://example.com/artwork.png"}]}]}
+  legacyOrders.get:
+    args: {"id": "doc_8f2k1x9q"}
+  legacyOrders.list:
+    args: {"limit": 10, "offset": 0, "storeId": "123"}
+  legacyOrders.update:
+    args: {"id": "123", "recipient": {"name": "Example Recipient", "address1": "123 Example Road", "city": "Austin", "state_code": "TX", "country_code": "US", "zip": "78701"}, "items": [{"variant_id": 4011, "quantity": 1, "files": [{"url": "https://example.com/artwork.png"}]}]}
+  legacyScopes.list:
+    args: {}
+  legacyShipping.calculateRates:
+    args: {"recipient": {"country_code": "example"}, "items": [{"quantity": 1}]}
+  legacyStores.changePackingSlip:
+    args: {}
+  legacyStores.get:
+    args: {"id": 1}
+  legacyStores.list:
+    args: {}
+  legacyWarehouseProducts.get:
+    args: {"id": "doc_8f2k1x9q"}
+  legacyWarehouseProducts.list:
+    args: {}
+  legacyWebhooks.configure:
+    args: {"url": "https://example.com/article", "types": ["example"]}
+  legacyWebhooks.disable:
+    args: {}
+  legacyWebhooks.get:
+    args: {}
+  mockups.createTasks:
     args: {"products": [{"source": "example"}]}
-  mockupsV2.getMockupGeneratorTasks:
+  mockups.listTasks:
     args: {"id": ["doc_8f2k1x9q"]}
   orders.cancel:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"order_id": "example"}
   orders.confirm:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"order_id": "example"}
   orders.create:
-    args: {"recipient": {"name": "Example Recipient", "address1": "123 Example Road", "city": "Austin", "state_code": "TX", "country_code": "US", "zip": "78701"}, "items": [{"variant_id": 4011, "quantity": 1, "files": [{"url": "https://example.com/artwork.png"}]}]}
-  orders.estimateOrderCosts:
-    args: {"recipient": {"name": "Example Recipient", "address1": "123 Example Road", "city": "Austin", "state_code": "TX", "country_code": "US", "zip": "78701"}, "items": [{"variant_id": 4011, "quantity": 1, "files": [{"url": "https://example.com/artwork.png"}]}]}
-  orders.get:
-    args: {"id": "doc_8f2k1x9q"}
-  orders.list:
-    args: {"limit": 10, "offset": 0, "storeId": "123"}
-  orders.update:
-    args: {"id": "123", "recipient": {"name": "Example Recipient", "address1": "123 Example Road", "city": "Austin", "state_code": "TX", "country_code": "US", "zip": "78701"}, "items": [{"variant_id": 4011, "quantity": 1, "files": [{"url": "https://example.com/artwork.png"}]}]}
-  ordersV2.cancel:
-    args: {"order_id": "example"}
-  ordersV2.confirm:
-    args: {"order_id": "example"}
-  ordersV2.create:
     args: {"recipient": {}, "order_items": [{"placements": [{"placement": "example", "technique": "example", "layers": [{"type": "example", "url": "https://example.com/article"}], "status": "ok", "status_explanation": "example"}], "catalog_variant_id": 1, "source": "catalog"}]}
-  ordersV2.createItemByOrderId:
+  orders.createItem:
     args: {"order_id": "example", "source": "catalog", "catalog_variant_id": 1}
-  ordersV2.createOrderEstimationTask:
+  orders.deleteItem:
+    args: {"order_item_id": "example", "order_id": "example"}
+  orders.estimateCosts:
     args: {"recipient": {"country_code": "example", "zip": "example"}, "order_items": [{"placements": [{"placement": "example", "technique": "example", "layers": [{"type": "example", "url": "https://example.com/article"}], "status": "ok", "status_explanation": "example"}], "catalog_variant_id": 1, "source": "catalog"}]}
-  ordersV2.deleteItemById:
-    args: {"order_item_id": "example", "order_id": "example"}
-  ordersV2.get:
+  orders.get:
     args: {"order_id": "example"}
-  ordersV2.getInvoiceByOrderId:
-    args: {"order_id": "example"}
-  ordersV2.getItemById:
-    args: {"order_item_id": "example", "order_id": "example"}
-  ordersV2.getItemsByOrderId:
-    args: {"order_id": "example"}
-  ordersV2.getOrderEstimationTask:
+  orders.getEstimation:
     args: {"id": "doc_8f2k1x9q"}
-  ordersV2.getShipments:
+  orders.getInvoice:
     args: {"order_id": "example"}
-  ordersV2.list:
+  orders.getItem:
+    args: {"order_item_id": "example", "order_id": "example"}
+  orders.list:
     args: {}
-  ordersV2.update:
+  orders.listItems:
     args: {"order_id": "example"}
-  ordersV2.updateItem:
+  orders.listShipments:
+    args: {"order_id": "example"}
+  orders.update:
+    args: {"order_id": "example"}
+  orders.updateItem:
     args: {"order_item_id": "example", "order_id": "example", "source": "catalog", "catalog_variant_id": 1}
   productTemplates.delete:
     args: {"id": "doc_8f2k1x9q"}
@@ -177,23 +197,13 @@ apiExamples:
     args: {"date_from": "example", "date_to": "example", "report_types": "example"}
   scopes.list:
     args: {}
-  scopesV2.list:
-    args: {}
   shipping.calculateRates:
-    args: {"recipient": {"country_code": "example"}, "items": [{"quantity": 1}]}
-  shippingV2.calculateRates:
     args: {"recipient": {"country_code": "example"}, "order_items": [{"catalog_variant_id": 1, "quantity": 1, "source": "catalog"}]}
-  stores.changePackingSlip:
-    args: {}
   stores.get:
-    args: {"id": 1}
-  stores.list:
-    args: {}
-  storesV2.get:
     args: {"store_id": 1}
-  storesV2.getReports:
+  stores.getReports:
     args: {"store_id": 1, "date_from": "example", "date_to": "example", "report_types": "sales_and_costs"}
-  storesV2.list:
+  stores.list:
     args: {}
   syncProducts.delete:
     args: {"id": "doc_8f2k1x9q"}
@@ -210,28 +220,18 @@ apiExamples:
   tax.getTaxCountries:
     args: {}
   warehouseProducts.get:
-    args: {"id": "doc_8f2k1x9q"}
-  warehouseProducts.list:
-    args: {}
-  warehouseProductsV2.get:
     args: {"warehouse_product_id": 1}
-  warehouseProductsV2.list:
+  warehouseProducts.list:
     args: {}
   webhooks.configure:
     args: {"events": [{"type": "example"}]}
-  webhooks.createWebhookEventConfiguration:
+  webhooks.configureEvent:
     args: {"eventType": "example", "type": "example"}
   webhooks.disable:
     args: {}
-  webhooks.disableWebhookEvent:
+  webhooks.disableEvent:
     args: {"eventType": "example"}
   webhooks.get:
     args: {}
-  webhooks.getWebhookEventConfiguration:
+  webhooks.getEvent:
     args: {"eventType": "example"}
-  webhooksV1.configure:
-    args: {"url": "https://example.com/article", "types": ["example"]}
-  webhooksV1.disable:
-    args: {}
-  webhooksV1.get:
-    args: {}
