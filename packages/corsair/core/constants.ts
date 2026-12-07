@@ -357,6 +357,7 @@ export const BaseProviders = [
 	'googlebigquery',
 	'googlecalendar',
 	'googlecloud',
+	'googlemerchantcenter',
 	'googlephotos',
 	'googleclassroom',
 	'googlecloudvision',
@@ -1237,6 +1238,7 @@ export const ProviderDisplayNames = {
 	googlebigquery: 'Google BigQuery',
 	googlecalendar: 'Google Calendar',
 	googlecloud: 'Google Cloud',
+	googlemerchantcenter: 'Google Merchant Center',
 	googlephotos: 'Google Photos',
 	googleclassroom: 'Google Classroom',
 	googlecloudvision: 'Google Cloud Vision',
@@ -2124,6 +2126,7 @@ export type AllProviders =
 	| 'googlebigquery'
 	| 'googlecalendar'
 	| 'googlecloud'
+	| 'googlemerchantcenter'
 	| 'googlephotos'
 	| 'googleclassroom'
 	| 'googlecloudvision'
