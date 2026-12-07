@@ -1,0 +1,2045 @@
+{
+  "source": "https://www.zoho.com/calendar/help/api/introduction.html",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "activity.list",
+      "method": "GET",
+      "path": "/api/v1/organization/activity",
+      "tag": "activity",
+      "summary": "List organization activity logs as a Calendar administrator",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "startTime": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "endTime": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "lastEntityId": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "lastIndexTime": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "searchKey": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["limit"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "lastEntityId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lastIndexTime": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audit": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "attachments.download",
+      "method": "GET",
+      "path": "/api/v1/calendars/{calendar_uid}/events/{event_uid}/attachment/{file_id}",
+      "tag": "attachments",
+      "summary": "Download an attachment from a calendar event",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/octet-stream"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "event_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "file_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "apimode": {
+            "type": "string",
+            "enum": ["download"],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendar_uid", "event_uid", "file_id", "apimode"]
+      }
+    },
+    {
+      "id": "attachments.upload",
+      "method": "POST",
+      "path": "/api/v1/attachment",
+      "tag": "attachments",
+      "summary": "Upload a file to attach to a calendar event",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "zcl_attachFile": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["zcl_attachFile"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "availability.get",
+      "method": "GET",
+      "path": "/api/v1/calendars/freebusy",
+      "tag": "availability",
+      "summary": "Check free and busy times for a calendar user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uemail": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "sdate": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "edate": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "ftype": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["uemail", "sdate", "edate"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "freebusy": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "calendars.create",
+      "method": "POST",
+      "path": "/api/v1/calendars",
+      "tag": "calendars",
+      "summary": "Create a new personal calendar",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendarData": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "timezone": {
+                "type": "string",
+                "minLength": 1
+              },
+              "textcolor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "visibility": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "include_infreebusy": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "public": {
+                "type": "string",
+                "enum": ["freebusy", "view", "disable"]
+              },
+              "private": {
+                "type": "string",
+                "enum": ["enable", "disable"]
+              },
+              "reminders": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["action", "minutes"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["name", "color"],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendarData"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "calendars": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "calendars.delete",
+      "method": "DELETE",
+      "path": "/api/v1/calendars/{calendar_uid}",
+      "tag": "calendars",
+      "summary": "Delete a calendar and its data",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["calendar_uid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "calendars": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "calendars.get",
+      "method": "GET",
+      "path": "/api/v1/calendars/{calendar_uid}",
+      "tag": "calendars",
+      "summary": "Get the configuration and access privileges of a calendar",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["calendar_uid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "calendars": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "calendars.list",
+      "method": "GET",
+      "path": "/api/v1/calendars",
+      "tag": "calendars",
+      "summary": "List the calendars accessible to the connected user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "showhiddencal": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "calendars": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "calendars.update",
+      "method": "PUT",
+      "path": "/api/v1/calendars/{calendar_uid}",
+      "tag": "calendars",
+      "summary": "Update the calendar configuration and visibility",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "calendarData": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "timezone": {
+                "type": "string",
+                "minLength": 1
+              },
+              "textcolor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "visibility": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "include_infreebusy": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "public": {
+                "type": "string",
+                "enum": ["freebusy", "view", "disable"]
+              },
+              "private": {
+                "type": "string",
+                "enum": ["enable", "disable"]
+              },
+              "reminders": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["action", "minutes"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendar_uid", "calendarData"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "calendars": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.create",
+      "method": "POST",
+      "path": "/api/v1/calendars/{calendar_uid}/events",
+      "tag": "events",
+      "summary": "Create an event and notify attendees when requested",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "eventdata": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dateandtime": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "end": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["start", "end"],
+                "additionalProperties": false
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "etag": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "uid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recurrenceid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recurrence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "isallday": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "isprivate": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "issendnotification": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "transparency": {
+                "type": "string",
+                "minLength": 1
+              },
+              "color": {
+                "type": "string",
+                "minLength": 1
+              },
+              "attendees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "permission": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["email"],
+                  "additionalProperties": false
+                }
+              },
+              "reminders": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["action", "minutes"],
+                  "additionalProperties": false
+                }
+              },
+              "attach": {
+                "type": "object",
+                "properties": {
+                  "attachId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rmAttachId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "conference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "conference_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notifytype": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["dateandtime"],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendar_uid", "eventdata"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.delete",
+      "method": "DELETE",
+      "path": "/api/v1/calendars/{calendar_uid}/events/{event_uid}",
+      "tag": "events",
+      "summary": "Delete an event or one of its recurring instances",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "event_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "eventdata": {
+            "type": "object",
+            "properties": {
+              "uid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recurrenceid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "etag": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "notifytype": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          },
+          "etag": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "header",
+            "x-corsair-header": "etag"
+          }
+        },
+        "required": ["calendar_uid", "event_uid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.get",
+      "method": "GET",
+      "path": "/api/v1/calendars/{calendar_uid}/events/{event_uid}",
+      "tag": "events",
+      "summary": "Get a calendar event by its unique ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "event_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["calendar_uid", "event_uid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.list",
+      "method": "GET",
+      "path": "/api/v1/calendars/{calendar_uid}/events",
+      "tag": "events",
+      "summary": "List events in a date range of up to 31 days",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "range": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "minLength": 1
+              },
+              "end": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["start", "end"],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          },
+          "byinstance": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendar_uid", "range"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.listGroupAttendees",
+      "method": "GET",
+      "path": "/api/v1/calendars/{calendar_uid}/events/{event_uid}/groupattendeestatus",
+      "tag": "events",
+      "summary": "List attendance responses for the members of an invited group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "event_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "groupId": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendar_uid", "event_uid", "groupId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "attendees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.listInstances",
+      "method": "GET",
+      "path": "/api/v1/calendars/{calendar_uid}/events/{event_uid}/byinstance",
+      "tag": "events",
+      "summary": "List occurrences of a recurring event in a date range",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "event_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "range": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "minLength": 1
+              },
+              "end": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["start", "end"],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendar_uid", "event_uid", "range"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.move",
+      "method": "POST",
+      "path": "/api/v1/calendars/{calendar_uid}/events/{event_uid}",
+      "tag": "events",
+      "summary": "Move an existing event into another calendar",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "event_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "destinationcaluid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "eventdata": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dateandtime": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "end": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["start", "end"],
+                "additionalProperties": false
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "etag": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "uid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recurrenceid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recurrence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "isallday": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "isprivate": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "issendnotification": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "transparency": {
+                "type": "string",
+                "minLength": 1
+              },
+              "color": {
+                "type": "string",
+                "minLength": 1
+              },
+              "attendees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "permission": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["email"],
+                  "additionalProperties": false
+                }
+              },
+              "reminders": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["action", "minutes"],
+                  "additionalProperties": false
+                }
+              },
+              "attach": {
+                "type": "object",
+                "properties": {
+                  "attachId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rmAttachId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "conference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "conference_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notifytype": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendar_uid", "event_uid", "destinationcaluid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.patch",
+      "method": "PATCH",
+      "path": "/api/v1/calendars/{calendar_uid}/events/{event_uid}",
+      "tag": "events",
+      "summary": "Update only the supplied event fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "event_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "eventdata": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dateandtime": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "end": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["start", "end"],
+                "additionalProperties": false
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "etag": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "uid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recurrenceid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recurrence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "isallday": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "isprivate": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "issendnotification": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "transparency": {
+                "type": "string",
+                "minLength": 1
+              },
+              "color": {
+                "type": "string",
+                "minLength": 1
+              },
+              "attendees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "permission": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["email"],
+                  "additionalProperties": false
+                }
+              },
+              "reminders": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["action", "minutes"],
+                  "additionalProperties": false
+                }
+              },
+              "attach": {
+                "type": "object",
+                "properties": {
+                  "attachId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rmAttachId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "conference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "conference_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notifytype": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          },
+          "etag": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "header",
+            "x-corsair-header": "etag"
+          }
+        },
+        "required": ["calendar_uid", "event_uid", "eventdata"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.search",
+      "method": "GET",
+      "path": "/api/v1/calendars/{calendar_uid}/search",
+      "tag": "events",
+      "summary": "Search for calendar events over a date range",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "searchtext": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendar_uid", "searchtext", "start", "end"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.smartAdd",
+      "method": "POST",
+      "path": "/api/v1/smartadd",
+      "tag": "events",
+      "summary": "Create an event from a natural language title",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["title"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "events.update",
+      "method": "PUT",
+      "path": "/api/v1/calendars/{calendar_uid}/events/{event_uid}",
+      "tag": "events",
+      "summary": "Replace event details, including attachment removals",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "event_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "eventdata": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dateandtime": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "end": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["start", "end"],
+                "additionalProperties": false
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "etag": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "uid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recurrenceid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recurrence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "isallday": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "isprivate": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "issendnotification": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["true", "false"]
+                  }
+                ]
+              },
+              "transparency": {
+                "type": "string",
+                "minLength": 1
+              },
+              "color": {
+                "type": "string",
+                "minLength": 1
+              },
+              "attendees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "status": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "permission": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["email"],
+                  "additionalProperties": false
+                }
+              },
+              "reminders": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["action", "minutes"],
+                  "additionalProperties": false
+                }
+              },
+              "attach": {
+                "type": "object",
+                "properties": {
+                  "attachId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rmAttachId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "conference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "conference_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notifytype": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["dateandtime"],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          },
+          "etag": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "header",
+            "x-corsair-header": "etag"
+          }
+        },
+        "required": ["calendar_uid", "event_uid", "eventdata"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "groups.list",
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "tag": "groups",
+      "summary": "List group calendars available to the connected user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "notifications.get",
+      "method": "GET",
+      "path": "/api/v1/notification",
+      "tag": "notifications",
+      "summary": "Get the current calendar notification settings",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "notification": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "notifications.update",
+      "method": "PUT",
+      "path": "/api/v1/notification",
+      "tag": "notifications",
+      "summary": "Set notification recipients and reminder preferences",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "notification": {
+            "type": "object",
+            "properties": {
+              "notifyemail": {
+                "type": "string",
+                "minLength": 1
+              },
+              "emailformat": {
+                "type": "string",
+                "minLength": 1
+              },
+              "agendanotify": {
+                "type": "string",
+                "minLength": 1
+              },
+              "remindernotify": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["notification"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "notification": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "settings.get",
+      "method": "GET",
+      "path": "/api/v1/settings",
+      "tag": "settings",
+      "summary": "Get the current user calendar settings",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "settings.update",
+      "method": "PUT",
+      "path": "/api/v1/settings",
+      "tag": "settings",
+      "summary": "Update display and invitation preferences",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "settingsdata": {
+            "type": "object",
+            "properties": {
+              "allow_eventinvite": {
+                "type": "string",
+                "minLength": 1
+              },
+              "default_view": {
+                "type": "string",
+                "minLength": 1
+              },
+              "workweek_start": {
+                "type": "string",
+                "minLength": 1
+              },
+              "theme": {
+                "type": "string",
+                "minLength": 1
+              },
+              "workweek_end": {
+                "type": "string",
+                "minLength": 1
+              },
+              "timezone": {
+                "type": "string",
+                "minLength": 1
+              },
+              "weekstart": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dateformat": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fontsize": {
+                "type": "string",
+                "minLength": 1
+              },
+              "allow_groupinvite": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_duration": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hourstart": {
+                "type": "integer"
+              },
+              "hourend": {
+                "type": "integer"
+              },
+              "timeformat": {
+                "type": "integer"
+              },
+              "nonworkinghours_busy": {
+                "type": "boolean"
+              },
+              "display_deniedevents": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["settingsdata"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "shares.list",
+      "method": "GET",
+      "path": "/api/v1/calendars/{calendar_uid}/share",
+      "tag": "shares",
+      "summary": "List how the calendar is shared",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["calendar_uid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "share": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "shares.update",
+      "method": "PUT",
+      "path": "/api/v1/calendars/{calendar_uid}/share",
+      "tag": "shares",
+      "summary": "Add, edit, or revoke calendar access for a user or group",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calendar_uid": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "shareData": {
+            "type": "object",
+            "properties": {
+              "mailid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "zgid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "privilege": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "enum": ["user", "group"]
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["add", "edit", "delete"]
+              }
+            },
+            "required": ["mode", "type"],
+            "additionalProperties": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["calendar_uid", "shareData"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "share": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}
