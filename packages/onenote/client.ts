@@ -282,19 +282,22 @@ export function withoutRequestData(
 	base: string = ONENOTE_API_BASE,
 	sensitive: readonly string[] = [],
 ): ApiError {
-	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sensitive
-			.filter((text) => text.length >= 2)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
-	].sort((a, b) => b.text.length - a.text.length);
 	const isPageWrite =
 		error.request.mediaType === 'text/html' ||
 		(typeof FormData !== 'undefined' &&
 			error.request.body instanceof FormData) ||
 		(error.request.method === 'PATCH' &&
 			error.request.url.endsWith('/content'));
+	const sent = [
+		...(key ? [{ text: key, wholeWord: false }] : []),
+		...sensitive
+			.filter((text) => text.length >= 2)
+			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		// Page markup can be arbitrarily large and its error prose is dropped below.
+		...sentStrings(
+			isPageWrite ? { ...error.request, body: undefined } : error.request,
+		),
+	].sort((a, b) => b.text.length - a.text.length);
 	const scrubbed = scrubSent(withoutEchoedValues(error.body), sent);
 	const graphError =
 		isPageWrite &&

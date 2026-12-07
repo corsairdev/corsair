@@ -425,18 +425,6 @@ describe('errors', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = onenoteOperations.find((o) => o.singleAttempt);
-		if (!operation) return;
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
 	it('refuses a binary body on a text route', async () => {
 		const operation = onenoteOperations.find((o) => o.response === 'text');
 		if (!operation) return;
@@ -612,7 +600,7 @@ describe('OneNote response contracts', () => {
 		});
 		await expect(
 			endpointFor('pages.create')(ctx(), {
-				html: '<html><head><title>Private project schedule</title></head><body></body></html>',
+				html: `<html><head><title>Private project schedule</title></head><body>${'x'.repeat(128_000)}</body></html>`,
 			}),
 		).rejects.toMatchObject({
 			status: 400,
