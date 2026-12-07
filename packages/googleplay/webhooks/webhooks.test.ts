@@ -29,15 +29,11 @@ function signed(overrides: Record<string, unknown> = {}) {
 
 describe('Google Play real-time developer notifications', () => {
 	beforeEach(() => {
-		jest
-			.spyOn(globalThis, 'fetch')
-			.mockImplementation(async () =>
-				Response.json({
-					keys: [
-						{ ...publicKey.export({ format: 'jwk' }), kid: 'example-key' },
-					],
-				}),
-			);
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+			Response.json({
+				keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'example-key' }],
+			}),
+		);
 	});
 	afterEach(() => jest.restoreAllMocks());
 
