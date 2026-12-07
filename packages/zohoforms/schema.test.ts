@@ -11,6 +11,11 @@ import {
 } from './endpoints/openapi-schema';
 import { ZOHOFORMS_OPERATION_IDS } from './endpoints/operation-types';
 
+const docs = require('./plugin-docs.yaml') as {
+	// `unknown` because example arguments are free-form YAML values.
+	apiExamples: Record<string, { args: Record<string, unknown> }>;
+};
+
 const ids = zohoformsOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 11;
 
@@ -28,7 +33,7 @@ describe('zohoforms-manifest.json', () => {
 		const routes = new Set(
 			zohoformsOperations.map(
 				(o) =>
-					`${o.method} ${o.path}:${o.request}:${o.fixedQuery?.method ?? o.fixedBody?.method ?? o.variant ?? ''}`,
+					`${o.method} ${o.path}:${o.request}:${JSON.stringify([o.fixedQuery, o.fixedBody, o.fixedHeaders])}`,
 			),
 		);
 		expect(routes.size).toBe(OPERATION_COUNT);
@@ -100,34 +105,23 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		// A route whose only required fields are plain-string path values.
-		const operation = zohoformsOperations.find((o) => {
-			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		});
-		if (!operation) return;
-		const schema = getZohoFormsInputSchema(operation.id);
-		const valid = Object.fromEntries(
-			((operation.input.required ?? []) as string[]).map((name) => [
-				name,
-				'value-1',
-			]),
+		const operation = zohoformsOperations.find(
+			(entry) => entry.request === 'none' && /\{\w+\}/.test(entry.path),
 		);
-		expect(schema.safeParse({}).success).toBe(false);
+		expect(operation).toBeDefined();
+		if (!operation)
+			throw new Error('A body-less route with a path parameter is required');
+		const valid = docs.apiExamples[operation.id]?.args;
+		const required = Array.isArray(operation.input.required)
+			? operation.input.required[0]
+			: undefined;
+		if (!valid || typeof required !== 'string')
+			throw new Error(`Missing required example for ${operation.id}`);
+		const schema = getZohoFormsInputSchema(operation.id);
 		expect(schema.safeParse(valid).success).toBe(true);
+		expect(schema.safeParse({ ...valid, [required]: undefined }).success).toBe(
+			false,
+		);
 		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
 		expect(withUnknown.success).toBe(false);
 		expect(JSON.stringify(withUnknown.error?.issues)).toContain(
