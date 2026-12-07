@@ -150,7 +150,7 @@ describe('every operation', () => {
 				expect(result).toEqual({ success: true });
 			}
 			const url = new URL(String(calls[0]?.url));
-			const base = new URL(operation.host ? BASE : BASE);
+			const base = new URL(BASE);
 			const properties = (operation.input.properties ?? {}) as Record<
 				string,
 				// `unknown` because property schemas are raw JSON Schema documents.

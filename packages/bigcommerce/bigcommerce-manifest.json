@@ -319,7 +319,7 @@
 			}
 		},
 		{
-			"id": "banners.deleteV2",
+			"id": "banners.deleteAll",
 			"method": "DELETE",
 			"path": "/v2/banners",
 			"tag": "banners",
@@ -1275,7 +1275,7 @@
 			}
 		},
 		{
-			"id": "brands.deleteV3",
+			"id": "brands.deleteMany",
 			"method": "DELETE",
 			"path": "/v3/catalog/brands",
 			"tag": "brands",
@@ -6111,51 +6111,7 @@
 			}
 		},
 		{
-			"id": "checkouts.checkoutsFeesByCheckoutIdDelete",
-			"method": "DELETE",
-			"path": "/v3/checkouts/{checkoutId}/fees",
-			"tag": "checkouts",
-			"summary": "Delete Order Level Fees from Checkout",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"checkoutId": {
-						"type": "string",
-						"description": "ID of the checkout; the same as the cart ID.",
-						"x-corsair-in": "path"
-					},
-					"ids": {
-						"type": "array",
-						"description": "The IDs of the fees to be deleted from a checkout.",
-						"items": {
-							"type": "string",
-							"description": "The ID of the fee."
-						},
-						"minItems": 1
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"checkoutId",
-					"ids"
-				]
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"data": {
-						"$ref": "management__checkouts_v3_Checkout"
-					},
-					"meta": {
-						"$ref": "management__checkouts_v3_MetaOpen"
-					}
-				}
-			}
-		},
-		{
-			"id": "checkouts.checkoutsFeesByCheckoutIdPost",
+			"id": "checkouts.addFees",
 			"method": "POST",
 			"path": "/v3/checkouts/{checkoutId}/fees",
 			"tag": "checkouts",
@@ -6175,49 +6131,6 @@
 						"description": "The fees to be added to a checkout.",
 						"items": {
 							"$ref": "management__checkouts_v3_BaseFee"
-						},
-						"minItems": 1
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"checkoutId",
-					"fees"
-				]
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"data": {
-						"$ref": "management__checkouts_v3_Checkout"
-					},
-					"meta": {
-						"$ref": "management__checkouts_v3_MetaOpen"
-					}
-				}
-			}
-		},
-		{
-			"id": "checkouts.checkoutsFeesByCheckoutIdPut",
-			"method": "PUT",
-			"path": "/v3/checkouts/{checkoutId}/fees",
-			"tag": "checkouts",
-			"summary": "Update Order Level Fees in Checkout",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"checkoutId": {
-						"type": "string",
-						"description": "ID of the checkout; the same as the cart ID.",
-						"x-corsair-in": "path"
-					},
-					"fees": {
-						"type": "array",
-						"description": "The fees to be updated in a checkout.",
-						"items": {
-							"$ref": "management__checkouts_v3_FeeWithId"
 						},
 						"minItems": 1
 					}
@@ -6406,6 +6319,50 @@
 			}
 		},
 		{
+			"id": "checkouts.deleteManyFees",
+			"method": "DELETE",
+			"path": "/v3/checkouts/{checkoutId}/fees",
+			"tag": "checkouts",
+			"summary": "Delete Order Level Fees from Checkout",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"checkoutId": {
+						"type": "string",
+						"description": "ID of the checkout; the same as the cart ID.",
+						"x-corsair-in": "path"
+					},
+					"ids": {
+						"type": "array",
+						"description": "The IDs of the fees to be deleted from a checkout.",
+						"items": {
+							"type": "string",
+							"description": "The ID of the fee."
+						},
+						"minItems": 1
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"checkoutId",
+					"ids"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"$ref": "management__checkouts_v3_Checkout"
+					},
+					"meta": {
+						"$ref": "management__checkouts_v3_MetaOpen"
+					}
+				}
+			}
+		},
+		{
 			"id": "checkouts.get",
 			"method": "GET",
 			"path": "/v3/checkouts/{checkoutId}",
@@ -6516,7 +6473,50 @@
 			}
 		},
 		{
-			"id": "checkouts.putChannelCheckoutSettings",
+			"id": "checkouts.update",
+			"method": "PUT",
+			"path": "/v3/checkouts/{checkoutId}",
+			"tag": "checkouts",
+			"summary": "Update Customer Messages",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"checkoutId": {
+						"type": "string",
+						"description": "ID of the checkout; the same as the cart ID.",
+						"x-corsair-in": "path"
+					},
+					"customer_message": {
+						"type": "string",
+						"description": ""
+					},
+					"version": {
+						"type": "integer",
+						"description": "The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply."
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"checkoutId",
+					"customer_message"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"$ref": "management__checkouts_v3_Checkout"
+					},
+					"meta": {
+						"$ref": "management__checkouts_v3_MetaOpen"
+					}
+				}
+			}
+		},
+		{
+			"id": "checkouts.updateChannelSettings",
 			"method": "PUT",
 			"path": "/v3/checkouts/settings/channels/{channelId}",
 			"tag": "checkouts",
@@ -6661,49 +6661,6 @@
 				"properties": {
 					"data": {
 						"$ref": "management__checkouts_v3_ChannelCheckoutsSettings"
-					},
-					"meta": {
-						"$ref": "management__checkouts_v3_MetaOpen"
-					}
-				}
-			}
-		},
-		{
-			"id": "checkouts.update",
-			"method": "PUT",
-			"path": "/v3/checkouts/{checkoutId}",
-			"tag": "checkouts",
-			"summary": "Update Customer Messages",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"checkoutId": {
-						"type": "string",
-						"description": "ID of the checkout; the same as the cart ID.",
-						"x-corsair-in": "path"
-					},
-					"customer_message": {
-						"type": "string",
-						"description": ""
-					},
-					"version": {
-						"type": "integer",
-						"description": "The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply."
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"checkoutId",
-					"customer_message"
-				]
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"data": {
-						"$ref": "management__checkouts_v3_Checkout"
 					},
 					"meta": {
 						"$ref": "management__checkouts_v3_MetaOpen"
@@ -7119,6 +7076,49 @@
 				"properties": {
 					"data": {
 						"$ref": "management__checkouts_v3_CheckoutsSettings"
+					},
+					"meta": {
+						"$ref": "management__checkouts_v3_MetaOpen"
+					}
+				}
+			}
+		},
+		{
+			"id": "checkouts.updateFees",
+			"method": "PUT",
+			"path": "/v3/checkouts/{checkoutId}/fees",
+			"tag": "checkouts",
+			"summary": "Update Order Level Fees in Checkout",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"checkoutId": {
+						"type": "string",
+						"description": "ID of the checkout; the same as the cart ID.",
+						"x-corsair-in": "path"
+					},
+					"fees": {
+						"type": "array",
+						"description": "The fees to be updated in a checkout.",
+						"items": {
+							"$ref": "management__checkouts_v3_FeeWithId"
+						},
+						"minItems": 1
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"checkoutId",
+					"fees"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"$ref": "management__checkouts_v3_Checkout"
 					},
 					"meta": {
 						"$ref": "management__checkouts_v3_MetaOpen"
@@ -9219,7 +9219,7 @@
 			}
 		},
 		{
-			"id": "coupons.deleteV2",
+			"id": "coupons.deleteAll",
 			"method": "DELETE",
 			"path": "/v2/coupons",
 			"tag": "coupons",
@@ -9570,7 +9570,7 @@
 			}
 		},
 		{
-			"id": "currencies.deleteV2",
+			"id": "currencies.deleteAll",
 			"method": "DELETE",
 			"path": "/v2/currencies",
 			"tag": "currencies",
@@ -10900,33 +10900,6 @@
 			}
 		},
 		{
-			"id": "customers.delete",
-			"method": "DELETE",
-			"path": "/v3/customers",
-			"tag": "customers",
-			"summary": "Delete Customers",
-			"request": "none",
-			"response": "empty",
-			"input": {
-				"type": "object",
-				"properties": {
-					"id:in": {
-						"type": "array",
-						"items": {
-							"type": "integer"
-						},
-						"description": "Filter items by ID. `id:in=4,5,6`",
-						"x-corsair-in": "query",
-						"x-corsair-join": ","
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"id:in"
-				]
-			}
-		},
-		{
 			"id": "customers.deleteCustomerMetafieldsId",
 			"method": "DELETE",
 			"path": "/v3/customers/{customerId}/metafields/{metafieldId}",
@@ -11063,6 +11036,33 @@
 			},
 			"output": {
 				"$ref": "management__customers_v3_MetaFieldCollectionDeleteResponseSuccess"
+			}
+		},
+		{
+			"id": "customers.deleteMany",
+			"method": "DELETE",
+			"path": "/v3/customers",
+			"tag": "customers",
+			"summary": "Delete Customers",
+			"request": "none",
+			"response": "empty",
+			"input": {
+				"type": "object",
+				"properties": {
+					"id:in": {
+						"type": "array",
+						"items": {
+							"type": "integer"
+						},
+						"description": "Filter items by ID. `id:in=4,5,6`",
+						"x-corsair-in": "query",
+						"x-corsair-join": ","
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"id:in"
+				]
 			}
 		},
 		{
@@ -13424,7 +13424,7 @@
 			}
 		},
 		{
-			"id": "giftCertificates.deleteV2",
+			"id": "giftCertificates.deleteAll",
 			"method": "DELETE",
 			"path": "/v2/gift_certificates",
 			"tag": "giftCertificates",
@@ -13655,6 +13655,105 @@
 			},
 			"output": {
 				"$ref": "content__marketing_v2_giftCertificate_Full"
+			}
+		},
+		{
+			"id": "inventory.adjustStock",
+			"method": "POST",
+			"path": "/v3/inventory/adjustments/relative",
+			"tag": "inventory",
+			"summary": "Relative Adjustment",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"reason": {
+						"type": "string",
+						"description": "Reason for the adjustment operation."
+					},
+					"items": {
+						"type": "array",
+						"description": "One of the `sku`, `product_id`, or `variant_id` is required to identify the item.",
+						"items": {
+							"oneOf": [
+								{
+									"type": "object",
+									"properties": {
+										"location_id": {
+											"type": "integer",
+											"description": "ID of location. This is empty in the case of the default allotment."
+										},
+										"sku": {
+											"type": "string",
+											"description": "\"Stock keeping unit\" identifier of an item."
+										},
+										"quantity": {
+											"type": "integer",
+											"description": "Amount of items that will be moved."
+										}
+									},
+									"required": [
+										"location_id",
+										"sku",
+										"quantity"
+									]
+								},
+								{
+									"type": "object",
+									"properties": {
+										"location_id": {
+											"type": "integer",
+											"description": "ID of location. This is empty in the case of the default allotment."
+										},
+										"variant_id": {
+											"type": "integer",
+											"description": "ID of variant."
+										},
+										"quantity": {
+											"type": "integer",
+											"description": "Amount of items that will be moved."
+										}
+									},
+									"required": [
+										"location_id",
+										"variant_id",
+										"quantity"
+									]
+								},
+								{
+									"type": "object",
+									"properties": {
+										"location_id": {
+											"type": "integer",
+											"description": "ID of location. This is empty in the case of the default allotment."
+										},
+										"product_id": {
+											"type": "integer",
+											"description": "ID of product."
+										},
+										"quantity": {
+											"type": "integer",
+											"description": "Amount of items that will be moved."
+										}
+									},
+									"required": [
+										"location_id",
+										"product_id",
+										"quantity"
+									]
+								}
+							]
+						}
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"items"
+				]
+			},
+			"output": {
+				"$ref": "management__inventory_v3_SimpleTransactionResponse"
 			}
 		},
 		{
@@ -14298,106 +14397,7 @@
 			}
 		},
 		{
-			"id": "inventory.postRelativeAdjustment",
-			"method": "POST",
-			"path": "/v3/inventory/adjustments/relative",
-			"tag": "inventory",
-			"summary": "Relative Adjustment",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"reason": {
-						"type": "string",
-						"description": "Reason for the adjustment operation."
-					},
-					"items": {
-						"type": "array",
-						"description": "One of the `sku`, `product_id`, or `variant_id` is required to identify the item.",
-						"items": {
-							"oneOf": [
-								{
-									"type": "object",
-									"properties": {
-										"location_id": {
-											"type": "integer",
-											"description": "ID of location. This is empty in the case of the default allotment."
-										},
-										"sku": {
-											"type": "string",
-											"description": "\"Stock keeping unit\" identifier of an item."
-										},
-										"quantity": {
-											"type": "integer",
-											"description": "Amount of items that will be moved."
-										}
-									},
-									"required": [
-										"location_id",
-										"sku",
-										"quantity"
-									]
-								},
-								{
-									"type": "object",
-									"properties": {
-										"location_id": {
-											"type": "integer",
-											"description": "ID of location. This is empty in the case of the default allotment."
-										},
-										"variant_id": {
-											"type": "integer",
-											"description": "ID of variant."
-										},
-										"quantity": {
-											"type": "integer",
-											"description": "Amount of items that will be moved."
-										}
-									},
-									"required": [
-										"location_id",
-										"variant_id",
-										"quantity"
-									]
-								},
-								{
-									"type": "object",
-									"properties": {
-										"location_id": {
-											"type": "integer",
-											"description": "ID of location. This is empty in the case of the default allotment."
-										},
-										"product_id": {
-											"type": "integer",
-											"description": "ID of product."
-										},
-										"quantity": {
-											"type": "integer",
-											"description": "Amount of items that will be moved."
-										}
-									},
-									"required": [
-										"location_id",
-										"product_id",
-										"quantity"
-									]
-								}
-							]
-						}
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"items"
-				]
-			},
-			"output": {
-				"$ref": "management__inventory_v3_SimpleTransactionResponse"
-			}
-		},
-		{
-			"id": "inventory.putAbsoluteAdjustment",
+			"id": "inventory.setStock",
 			"method": "PUT",
 			"path": "/v3/inventory/adjustments/absolute",
 			"tag": "inventory",
@@ -14496,7 +14496,7 @@
 			}
 		},
 		{
-			"id": "inventory.putLocationInventoryItems",
+			"id": "inventory.updateLocationItems",
 			"method": "PUT",
 			"path": "/v3/inventory/locations/{location_id}/items",
 			"tag": "inventory",
@@ -15589,106 +15589,6 @@
 			}
 		},
 		{
-			"id": "orders.createOrderRefund",
-			"method": "POST",
-			"path": "/v3/orders/{order_id}/payment_actions/refunds",
-			"tag": "orders",
-			"summary": "Create Refund",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"order_id": {
-						"type": "integer",
-						"description": "The ID of the `Order` to which the transactions belong.",
-						"x-corsair-in": "path"
-					},
-					"transaction_id": {
-						"type": "string",
-						"description": "Filters by refund payment using the BigCommerce `transaction_id`.",
-						"x-corsair-in": "query"
-					},
-					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "management__orders_v3_ItemsRefund"
-						}
-					},
-					"payments": {
-						"type": "array",
-						"items": {
-							"$ref": "management__orders_v3_PaymentRequest"
-						}
-					},
-					"merchant_calculated_override": {
-						"$ref": "management__orders_v3_MerchantOverride"
-					},
-					"tax_adjustment_amount": {
-						"$ref": "management__orders_v3_TaxAdjustmentAmount"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"order_id"
-				]
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"data": {
-						"$ref": "management__orders_v3_Refund"
-					},
-					"meta": {
-						"$ref": "management__orders_v3_metaEmpty_Full"
-					}
-				}
-			}
-		},
-		{
-			"id": "orders.createOrderRefundQuotes",
-			"method": "POST",
-			"path": "/v3/orders/{order_id}/payment_actions/refund_quotes",
-			"tag": "orders",
-			"summary": "Create Refund Quote",
-			"request": "json",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"order_id": {
-						"type": "integer",
-						"description": "The ID of the `Order` to which the transactions belong.",
-						"x-corsair-in": "path"
-					},
-					"items": {
-						"type": "array",
-						"items": {
-							"$ref": "management__orders_v3_ItemsRefund"
-						}
-					},
-					"tax_adjustment_amount": {
-						"$ref": "management__orders_v3_TaxAdjustmentAmount"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"order_id"
-				]
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"data": {
-						"$ref": "management__orders_v3_RefundQuote_Full"
-					},
-					"meta": {
-						"$ref": "management__orders_v3_metaEmpty_Full"
-					}
-				}
-			}
-		},
-		{
 			"id": "orders.createOrderShipments",
 			"method": "POST",
 			"path": "/v2/orders/{order_id}/shipments",
@@ -15816,6 +15716,48 @@
 			}
 		},
 		{
+			"id": "orders.createPickup",
+			"method": "POST",
+			"path": "/v3/orders/pickups",
+			"tag": "orders",
+			"summary": "Create Pickups",
+			"request": "json",
+			"response": "json",
+			"bodyField": "body",
+			"input": {
+				"type": "object",
+				"properties": {
+					"body": {
+						"type": "array",
+						"items": {
+							"$ref": "management__pickup_v3_PostRequestPickup"
+						},
+						"x-corsair-in": "rawBody"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"body"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"type": "array",
+						"items": {
+							"$ref": "management__pickup_v3_Pickup"
+						}
+					},
+					"meta": {
+						"type": "object",
+						"properties": {},
+						"additionalProperties": true
+					}
+				}
+			}
+		},
+		{
 			"id": "orders.delete",
 			"method": "DELETE",
 			"path": "/v2/orders/{order_id}",
@@ -15836,6 +15778,27 @@
 				"required": [
 					"order_id"
 				]
+			}
+		},
+		{
+			"id": "orders.deleteAll",
+			"method": "DELETE",
+			"path": "/v2/orders",
+			"tag": "orders",
+			"summary": "Delete All Orders",
+			"request": "none",
+			"response": "empty",
+			"input": {
+				"type": "object",
+				"properties": {
+					"limit": {
+						"type": "number",
+						"default": 50,
+						"description": "Number of results to return.",
+						"x-corsair-in": "query"
+					}
+				},
+				"additionalProperties": false
 			}
 		},
 		{
@@ -15969,27 +15932,6 @@
 				"required": [
 					"id:in"
 				]
-			}
-		},
-		{
-			"id": "orders.deleteV2",
-			"method": "DELETE",
-			"path": "/v2/orders",
-			"tag": "orders",
-			"summary": "Delete All Orders",
-			"request": "none",
-			"response": "empty",
-			"input": {
-				"type": "object",
-				"properties": {
-					"limit": {
-						"type": "number",
-						"default": 50,
-						"description": "Number of results to return.",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false
 			}
 		},
 		{
@@ -16478,108 +16420,6 @@
 				"type": "array",
 				"items": {
 					"$ref": "management__orders_v2_orderProducts"
-				}
-			}
-		},
-		{
-			"id": "orders.getOrderRefund",
-			"method": "GET",
-			"path": "/v3/orders/payment_actions/refunds/{refund_id}",
-			"tag": "orders",
-			"summary": "Get Refund",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"refund_id": {
-						"type": "integer",
-						"description": "Refund ID.",
-						"x-corsair-in": "path"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"refund_id"
-				]
-			},
-			"output": {
-				"$ref": "management__orders_v3_RefundID_Get"
-			}
-		},
-		{
-			"id": "orders.getOrderRefundById",
-			"method": "GET",
-			"path": "/v3/orders/{order_id}/payment_actions/refunds/{refund_id}",
-			"tag": "orders",
-			"summary": "Get Order Refund",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"order_id": {
-						"type": "integer",
-						"description": "The ID of the `Order` to which the transactions belong.",
-						"x-corsair-in": "path"
-					},
-					"refund_id": {
-						"type": "integer",
-						"description": "Refund ID.",
-						"x-corsair-in": "path"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"order_id",
-					"refund_id"
-				]
-			},
-			"output": {
-				"$ref": "management__orders_v3_RefundID_Get"
-			}
-		},
-		{
-			"id": "orders.getOrderRefunds",
-			"method": "GET",
-			"path": "/v3/orders/{order_id}/payment_actions/refunds",
-			"tag": "orders",
-			"summary": "List Refunds for Order",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"order_id": {
-						"type": "integer",
-						"description": "The ID of the `Order` to which the transactions belong.",
-						"x-corsair-in": "path"
-					},
-					"transaction_id": {
-						"type": "string",
-						"description": "Filters by refund payment using the BigCommerce `transaction_id`.",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"order_id"
-				]
-			},
-			"output": {
-				"type": "object",
-				"description": "Response payload for Refund resource.",
-				"properties": {
-					"data": {
-						"type": "array",
-						"description": "Collection of Refunds",
-						"items": {
-							"$ref": "management__orders_v3_Refund"
-						}
-					},
-					"meta": {
-						"$ref": "management__orders_v3_metaEmpty_Full"
-					}
 				}
 			}
 		},
@@ -17083,80 +16923,6 @@
 			}
 		},
 		{
-			"id": "orders.getOrdersRefunds",
-			"method": "GET",
-			"path": "/v3/orders/payment_actions/refunds",
-			"tag": "orders",
-			"summary": "List Refunds",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"order_id:in": {
-						"type": "array",
-						"items": {
-							"type": "integer"
-						},
-						"description": "Pass a comma-separated list of order IDs to filter the included orders. Accepts multiple values.",
-						"x-corsair-in": "query",
-						"x-corsair-join": ","
-					},
-					"id:in": {
-						"type": "array",
-						"items": {
-							"type": "integer"
-						},
-						"description": "Pass a comma-separated list of refund IDs to filter the included refunds. Accepts multiple values.",
-						"x-corsair-in": "query",
-						"x-corsair-join": ","
-					},
-					"created:min": {
-						"type": "string",
-						"description": "Filter results so they are later than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00`",
-						"x-corsair-in": "query"
-					},
-					"created:max": {
-						"type": "string",
-						"description": "Filter results so they are earlier than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00`",
-						"x-corsair-in": "query"
-					},
-					"transaction_id": {
-						"type": "string",
-						"description": "Filters by refund payment using the BigCommerce `transaction_id`.",
-						"x-corsair-in": "query"
-					},
-					"page": {
-						"type": "integer",
-						"description": "Specifies the page number in a limited (paginated) list of items.",
-						"x-corsair-in": "query"
-					},
-					"limit": {
-						"type": "integer",
-						"description": "Controls the number of items per page in a limited (paginated) list of items.",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false
-			},
-			"output": {
-				"type": "object",
-				"description": "Response payload for Refund resource.",
-				"properties": {
-					"data": {
-						"type": "array",
-						"description": "Collection of Refunds",
-						"items": {
-							"$ref": "management__orders_v3_Refund"
-						}
-					},
-					"meta": {
-						"$ref": "management__orders_v3_metaEmpty_Full"
-					}
-				}
-			}
-		},
-		{
 			"id": "orders.getPickup",
 			"method": "GET",
 			"path": "/v3/orders/pickups",
@@ -17190,6 +16956,64 @@
 						}
 					}
 				}
+			}
+		},
+		{
+			"id": "orders.getRefund",
+			"method": "GET",
+			"path": "/v3/orders/{order_id}/payment_actions/refunds/{refund_id}",
+			"tag": "orders",
+			"summary": "Get Order Refund",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"order_id": {
+						"type": "integer",
+						"description": "The ID of the `Order` to which the transactions belong.",
+						"x-corsair-in": "path"
+					},
+					"refund_id": {
+						"type": "integer",
+						"description": "Refund ID.",
+						"x-corsair-in": "path"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"order_id",
+					"refund_id"
+				]
+			},
+			"output": {
+				"$ref": "management__orders_v3_RefundID_Get"
+			}
+		},
+		{
+			"id": "orders.getStoreRefund",
+			"method": "GET",
+			"path": "/v3/orders/payment_actions/refunds/{refund_id}",
+			"tag": "orders",
+			"summary": "Get Refund",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"refund_id": {
+						"type": "integer",
+						"description": "Refund ID.",
+						"x-corsair-in": "path"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"refund_id"
+				]
+			},
+			"output": {
+				"$ref": "management__orders_v3_RefundID_Get"
 			}
 		},
 		{
@@ -17337,85 +17161,219 @@
 			}
 		},
 		{
-			"id": "orders.postPickup",
-			"method": "POST",
-			"path": "/v3/orders/pickups",
+			"id": "orders.listRefunds",
+			"method": "GET",
+			"path": "/v3/orders/{order_id}/payment_actions/refunds",
 			"tag": "orders",
-			"summary": "Create Pickups",
-			"request": "json",
+			"summary": "List Refunds for Order",
+			"request": "none",
 			"response": "json",
-			"bodyField": "body",
 			"input": {
 				"type": "object",
 				"properties": {
-					"body": {
-						"type": "array",
-						"items": {
-							"$ref": "management__pickup_v3_PostRequestPickup"
-						},
-						"x-corsair-in": "rawBody"
+					"order_id": {
+						"type": "integer",
+						"description": "The ID of the `Order` to which the transactions belong.",
+						"x-corsair-in": "path"
+					},
+					"transaction_id": {
+						"type": "string",
+						"description": "Filters by refund payment using the BigCommerce `transaction_id`.",
+						"x-corsair-in": "query"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
-					"body"
+					"order_id"
 				]
 			},
 			"output": {
 				"type": "object",
+				"description": "Response payload for Refund resource.",
 				"properties": {
 					"data": {
 						"type": "array",
+						"description": "Collection of Refunds",
 						"items": {
-							"$ref": "management__pickup_v3_Pickup"
+							"$ref": "management__orders_v3_Refund"
 						}
 					},
 					"meta": {
-						"type": "object",
-						"properties": {},
-						"additionalProperties": true
+						"$ref": "management__orders_v3_metaEmpty_Full"
 					}
 				}
 			}
 		},
 		{
-			"id": "orders.putPickup",
-			"method": "PUT",
-			"path": "/v3/orders/pickups",
+			"id": "orders.listStoreRefunds",
+			"method": "GET",
+			"path": "/v3/orders/payment_actions/refunds",
 			"tag": "orders",
-			"summary": "Update Pickups",
-			"request": "json",
+			"summary": "List Refunds",
+			"request": "none",
 			"response": "json",
-			"bodyField": "body",
 			"input": {
 				"type": "object",
 				"properties": {
-					"body": {
+					"order_id:in": {
 						"type": "array",
 						"items": {
-							"$ref": "management__pickup_v3_PutRequestPickup"
+							"type": "integer"
 						},
-						"x-corsair-in": "rawBody"
+						"description": "Pass a comma-separated list of order IDs to filter the included orders. Accepts multiple values.",
+						"x-corsair-in": "query",
+						"x-corsair-join": ","
+					},
+					"id:in": {
+						"type": "array",
+						"items": {
+							"type": "integer"
+						},
+						"description": "Pass a comma-separated list of refund IDs to filter the included refunds. Accepts multiple values.",
+						"x-corsair-in": "query",
+						"x-corsair-join": ","
+					},
+					"created:min": {
+						"type": "string",
+						"description": "Filter results so they are later than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00`",
+						"x-corsair-in": "query"
+					},
+					"created:max": {
+						"type": "string",
+						"description": "Filter results so they are earlier than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00`",
+						"x-corsair-in": "query"
+					},
+					"transaction_id": {
+						"type": "string",
+						"description": "Filters by refund payment using the BigCommerce `transaction_id`.",
+						"x-corsair-in": "query"
+					},
+					"page": {
+						"type": "integer",
+						"description": "Specifies the page number in a limited (paginated) list of items.",
+						"x-corsair-in": "query"
+					},
+					"limit": {
+						"type": "integer",
+						"description": "Controls the number of items per page in a limited (paginated) list of items.",
+						"x-corsair-in": "query"
+					}
+				},
+				"additionalProperties": false
+			},
+			"output": {
+				"type": "object",
+				"description": "Response payload for Refund resource.",
+				"properties": {
+					"data": {
+						"type": "array",
+						"description": "Collection of Refunds",
+						"items": {
+							"$ref": "management__orders_v3_Refund"
+						}
+					},
+					"meta": {
+						"$ref": "management__orders_v3_metaEmpty_Full"
+					}
+				}
+			}
+		},
+		{
+			"id": "orders.quoteRefund",
+			"method": "POST",
+			"path": "/v3/orders/{order_id}/payment_actions/refund_quotes",
+			"tag": "orders",
+			"summary": "Create Refund Quote",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"order_id": {
+						"type": "integer",
+						"description": "The ID of the `Order` to which the transactions belong.",
+						"x-corsair-in": "path"
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "management__orders_v3_ItemsRefund"
+						}
+					},
+					"tax_adjustment_amount": {
+						"$ref": "management__orders_v3_TaxAdjustmentAmount"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
-					"body"
+					"order_id"
 				]
 			},
 			"output": {
 				"type": "object",
 				"properties": {
 					"data": {
-						"type": "array",
-						"items": {
-							"$ref": "management__pickup_v3_Pickup"
-						}
+						"$ref": "management__orders_v3_RefundQuote_Full"
 					},
 					"meta": {
-						"type": "object",
-						"properties": {},
-						"additionalProperties": true
+						"$ref": "management__orders_v3_metaEmpty_Full"
+					}
+				}
+			}
+		},
+		{
+			"id": "orders.refund",
+			"method": "POST",
+			"path": "/v3/orders/{order_id}/payment_actions/refunds",
+			"tag": "orders",
+			"summary": "Create Refund",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"order_id": {
+						"type": "integer",
+						"description": "The ID of the `Order` to which the transactions belong.",
+						"x-corsair-in": "path"
+					},
+					"transaction_id": {
+						"type": "string",
+						"description": "Filters by refund payment using the BigCommerce `transaction_id`.",
+						"x-corsair-in": "query"
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "management__orders_v3_ItemsRefund"
+						}
+					},
+					"payments": {
+						"type": "array",
+						"items": {
+							"$ref": "management__orders_v3_PaymentRequest"
+						}
+					},
+					"merchant_calculated_override": {
+						"$ref": "management__orders_v3_MerchantOverride"
+					},
+					"tax_adjustment_amount": {
+						"$ref": "management__orders_v3_TaxAdjustmentAmount"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"order_id"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"$ref": "management__orders_v3_Refund"
+					},
+					"meta": {
+						"$ref": "management__orders_v3_metaEmpty_Full"
 					}
 				}
 			}
@@ -18075,6 +18033,48 @@
 			}
 		},
 		{
+			"id": "orders.updatePickup",
+			"method": "PUT",
+			"path": "/v3/orders/pickups",
+			"tag": "orders",
+			"summary": "Update Pickups",
+			"request": "json",
+			"response": "json",
+			"bodyField": "body",
+			"input": {
+				"type": "object",
+				"properties": {
+					"body": {
+						"type": "array",
+						"items": {
+							"$ref": "management__pickup_v3_PutRequestPickup"
+						},
+						"x-corsair-in": "rawBody"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"body"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"type": "array",
+						"items": {
+							"$ref": "management__pickup_v3_Pickup"
+						}
+					},
+					"meta": {
+						"type": "object",
+						"properties": {},
+						"additionalProperties": true
+					}
+				}
+			}
+		},
+		{
 			"id": "orders.voidOrderPayment",
 			"method": "POST",
 			"path": "/v3/orders/{order_id}/payment_actions/void",
@@ -18194,6 +18194,48 @@
 			}
 		},
 		{
+			"id": "pickup.createMethods",
+			"method": "POST",
+			"path": "/v3/pickup/methods",
+			"tag": "pickup",
+			"summary": "Create Pickup Methods",
+			"request": "json",
+			"response": "json",
+			"bodyField": "body",
+			"input": {
+				"type": "object",
+				"properties": {
+					"body": {
+						"type": "array",
+						"items": {
+							"$ref": "management__pickup_methods_v3_BasePickupMethod"
+						},
+						"x-corsair-in": "rawBody"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"body"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"type": "array",
+						"items": {
+							"$ref": "management__pickup_methods_v3_PickupMethodResponse"
+						}
+					},
+					"meta": {
+						"type": "object",
+						"properties": {},
+						"additionalProperties": true
+					}
+				}
+			}
+		},
+		{
 			"id": "pickup.deletePickupMethods",
 			"method": "DELETE",
 			"path": "/v3/pickup/methods",
@@ -18302,49 +18344,7 @@
 			}
 		},
 		{
-			"id": "pickup.postPickupMethods",
-			"method": "POST",
-			"path": "/v3/pickup/methods",
-			"tag": "pickup",
-			"summary": "Create Pickup Methods",
-			"request": "json",
-			"response": "json",
-			"bodyField": "body",
-			"input": {
-				"type": "object",
-				"properties": {
-					"body": {
-						"type": "array",
-						"items": {
-							"$ref": "management__pickup_methods_v3_BasePickupMethod"
-						},
-						"x-corsair-in": "rawBody"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"body"
-				]
-			},
-			"output": {
-				"type": "object",
-				"properties": {
-					"data": {
-						"type": "array",
-						"items": {
-							"$ref": "management__pickup_methods_v3_PickupMethodResponse"
-						}
-					},
-					"meta": {
-						"type": "object",
-						"properties": {},
-						"additionalProperties": true
-					}
-				}
-			}
-		},
-		{
-			"id": "pickup.postPickupOptions",
+			"id": "pickup.listOptions",
 			"method": "POST",
 			"path": "/v3/pickup/options",
 			"tag": "pickup",
@@ -18376,7 +18376,7 @@
 			}
 		},
 		{
-			"id": "pickup.putPickupMethods",
+			"id": "pickup.updateMethods",
 			"method": "PUT",
 			"path": "/v3/pickup/methods",
 			"tag": "pickup",
@@ -18715,6 +18715,35 @@
 			}
 		},
 		{
+			"id": "pricelists.deleteAll",
+			"method": "DELETE",
+			"path": "/v3/pricelists",
+			"tag": "pricelists",
+			"summary": "Delete All Price Lists",
+			"request": "none",
+			"response": "empty",
+			"input": {
+				"type": "object",
+				"properties": {
+					"id:in": {
+						"type": "array",
+						"items": {
+							"type": "integer"
+						},
+						"description": "Filter by ID. Accepts multiple comma-separated values.",
+						"x-corsair-in": "query",
+						"x-corsair-join": ","
+					},
+					"name": {
+						"type": "string",
+						"description": "Filter items by name.",
+						"x-corsair-in": "query"
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		{
 			"id": "pricelists.deletePriceListAssignments",
 			"method": "DELETE",
 			"path": "/v3/pricelists/assignments",
@@ -18837,35 +18866,6 @@
 				"required": [
 					"price_list_id"
 				]
-			}
-		},
-		{
-			"id": "pricelists.deleteV3",
-			"method": "DELETE",
-			"path": "/v3/pricelists",
-			"tag": "pricelists",
-			"summary": "Delete All Price Lists",
-			"request": "none",
-			"response": "empty",
-			"input": {
-				"type": "object",
-				"properties": {
-					"id:in": {
-						"type": "array",
-						"items": {
-							"type": "integer"
-						},
-						"description": "Filter by ID. Accepts multiple comma-separated values.",
-						"x-corsair-in": "query",
-						"x-corsair-join": ","
-					},
-					"name": {
-						"type": "string",
-						"description": "Filter items by name.",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false
 			}
 		},
 		{
@@ -23125,6 +23125,118 @@
 			}
 		},
 		{
+			"id": "products.deleteMany",
+			"method": "DELETE",
+			"path": "/v3/catalog/products",
+			"tag": "products",
+			"summary": "Delete Products",
+			"request": "none",
+			"response": "empty",
+			"input": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string",
+						"description": "Filter items by name.",
+						"x-corsair-in": "query"
+					},
+					"sku": {
+						"type": "string",
+						"description": "Filter items by main SKU. To filter by variant SKU, see [Get all variants](/developer/api-reference/rest/admin/catalog/product-variants/get-product-variants).",
+						"x-corsair-in": "query"
+					},
+					"price": {
+						"type": "number",
+						"description": "Filter items by price.",
+						"x-corsair-in": "query"
+					},
+					"weight": {
+						"type": "number",
+						"description": "Filter items by weight.",
+						"x-corsair-in": "query"
+					},
+					"condition": {
+						"type": "string",
+						"enum": [
+							"new",
+							"used",
+							"refurbished"
+						],
+						"description": "Filter items by condition.",
+						"x-corsair-in": "query"
+					},
+					"brand_id": {
+						"type": "integer",
+						"description": "Filter items by brand ID.",
+						"x-corsair-in": "query"
+					},
+					"date_modified": {
+						"type": "string",
+						"description": "Filter items by `date_modified`.",
+						"x-corsair-in": "query"
+					},
+					"date_last_imported": {
+						"type": "string",
+						"description": "Filter items by date_last_imported.",
+						"x-corsair-in": "query"
+					},
+					"is_visible": {
+						"type": "boolean",
+						"description": "Filter items based on whether the product is currently visible on the storefront.",
+						"x-corsair-in": "query"
+					},
+					"is_featured": {
+						"type": "integer",
+						"enum": [
+							1,
+							0
+						],
+						"description": "Filter items by is_featured. `1` for true, `0` for false.",
+						"x-corsair-in": "query"
+					},
+					"id:in": {
+						"type": "array",
+						"items": {
+							"type": "integer"
+						},
+						"description": "Pass a comma-separated list to filter by one or more product IDs.",
+						"x-corsair-in": "query",
+						"x-corsair-join": ","
+					},
+					"inventory_level": {
+						"type": "integer",
+						"description": "Filter items by inventory_level.",
+						"x-corsair-in": "query"
+					},
+					"total_sold": {
+						"type": "integer",
+						"description": "Filter items by total_sold.",
+						"x-corsair-in": "query"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"digital",
+							"physical"
+						],
+						"description": "Filter items by type.",
+						"x-corsair-in": "query"
+					},
+					"categories": {
+						"type": "integer",
+						"description": "Filters by a single category ID, returning only products assigned exclusively to that category. A product that also belongs to one or more other categories will not be returned — to match products in a category regardless of their other memberships, use `categories:in` instead.",
+						"x-corsair-in": "query"
+					},
+					"keyword": {
+						"type": "string",
+						"description": "Filter items by keywords found in the `name`, `description`, or `sku` fields, or in the brand name.",
+						"x-corsair-in": "query"
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		{
 			"id": "products.deleteProductComplexRule",
 			"method": "DELETE",
 			"path": "/v3/catalog/products/{product_id}/complex-rules/{complex_rule_id}",
@@ -23583,118 +23695,6 @@
 			},
 			"output": {
 				"$ref": "catalog_products__products_v3_MetaFieldCollectionDeleteResponseSuccess"
-			}
-		},
-		{
-			"id": "products.deleteV3",
-			"method": "DELETE",
-			"path": "/v3/catalog/products",
-			"tag": "products",
-			"summary": "Delete Products",
-			"request": "none",
-			"response": "empty",
-			"input": {
-				"type": "object",
-				"properties": {
-					"name": {
-						"type": "string",
-						"description": "Filter items by name.",
-						"x-corsair-in": "query"
-					},
-					"sku": {
-						"type": "string",
-						"description": "Filter items by main SKU. To filter by variant SKU, see [Get all variants](/developer/api-reference/rest/admin/catalog/product-variants/get-product-variants).",
-						"x-corsair-in": "query"
-					},
-					"price": {
-						"type": "number",
-						"description": "Filter items by price.",
-						"x-corsair-in": "query"
-					},
-					"weight": {
-						"type": "number",
-						"description": "Filter items by weight.",
-						"x-corsair-in": "query"
-					},
-					"condition": {
-						"type": "string",
-						"enum": [
-							"new",
-							"used",
-							"refurbished"
-						],
-						"description": "Filter items by condition.",
-						"x-corsair-in": "query"
-					},
-					"brand_id": {
-						"type": "integer",
-						"description": "Filter items by brand ID.",
-						"x-corsair-in": "query"
-					},
-					"date_modified": {
-						"type": "string",
-						"description": "Filter items by `date_modified`.",
-						"x-corsair-in": "query"
-					},
-					"date_last_imported": {
-						"type": "string",
-						"description": "Filter items by date_last_imported.",
-						"x-corsair-in": "query"
-					},
-					"is_visible": {
-						"type": "boolean",
-						"description": "Filter items based on whether the product is currently visible on the storefront.",
-						"x-corsair-in": "query"
-					},
-					"is_featured": {
-						"type": "integer",
-						"enum": [
-							1,
-							0
-						],
-						"description": "Filter items by is_featured. `1` for true, `0` for false.",
-						"x-corsair-in": "query"
-					},
-					"id:in": {
-						"type": "array",
-						"items": {
-							"type": "integer"
-						},
-						"description": "Pass a comma-separated list to filter by one or more product IDs.",
-						"x-corsair-in": "query",
-						"x-corsair-join": ","
-					},
-					"inventory_level": {
-						"type": "integer",
-						"description": "Filter items by inventory_level.",
-						"x-corsair-in": "query"
-					},
-					"total_sold": {
-						"type": "integer",
-						"description": "Filter items by total_sold.",
-						"x-corsair-in": "query"
-					},
-					"type": {
-						"type": "string",
-						"enum": [
-							"digital",
-							"physical"
-						],
-						"description": "Filter items by type.",
-						"x-corsair-in": "query"
-					},
-					"categories": {
-						"type": "integer",
-						"description": "Filters by a single category ID, returning only products assigned exclusively to that category. A product that also belongs to one or more other categories will not be returned — to match products in a category regardless of their other memberships, use `categories:in` instead.",
-						"x-corsair-in": "query"
-					},
-					"keyword": {
-						"type": "string",
-						"description": "Filter items by keywords found in the `name`, `description`, or `sku` fields, or in the brand name.",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false
 			}
 		},
 		{
@@ -30363,7 +30363,7 @@
 			}
 		},
 		{
-			"id": "promotions.deleteV3",
+			"id": "promotions.deleteMany",
 			"method": "DELETE",
 			"path": "/v3/promotions",
 			"tag": "promotions",
@@ -31279,6 +31279,58 @@
 			}
 		},
 		{
+			"id": "segments.create",
+			"method": "POST",
+			"path": "/v3/segments",
+			"tag": "segments",
+			"summary": "Create Segments",
+			"request": "json",
+			"response": "json",
+			"bodyField": "body",
+			"input": {
+				"type": "object",
+				"properties": {
+					"body": {
+						"$ref": "management__segments_v3_SegmentsPostRequest",
+						"x-corsair-in": "rawBody"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"body"
+				]
+			},
+			"output": {
+				"$ref": "management__segments_v3_SegmentsResponse"
+			}
+		},
+		{
+			"id": "segments.delete",
+			"method": "DELETE",
+			"path": "/v3/segments",
+			"tag": "segments",
+			"summary": "Delete Segments",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"id:in": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Comma separated IDs.",
+						"x-corsair-in": "query"
+					}
+				},
+				"additionalProperties": false
+			},
+			"output": {
+				"$ref": "management__segments_v3_SegmentsRemoveResponse"
+			}
+		},
+		{
 			"id": "segments.deleteShopperProfile",
 			"method": "DELETE",
 			"path": "/v3/segments/{segmentId}/shopper-profiles",
@@ -31310,68 +31362,6 @@
 			},
 			"output": {
 				"$ref": "management__segments_v3_ShopperProfilesRemoveResponse"
-			}
-		},
-		{
-			"id": "segments.deleteStoreSegment",
-			"method": "DELETE",
-			"path": "/v3/segments",
-			"tag": "segments",
-			"summary": "Delete Segments",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"id:in": {
-						"type": "array",
-						"items": {
-							"type": "string"
-						},
-						"description": "Comma separated IDs.",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false
-			},
-			"output": {
-				"$ref": "management__segments_v3_SegmentsRemoveResponse"
-			}
-		},
-		{
-			"id": "segments.getPaginatedSegmentsList",
-			"method": "GET",
-			"path": "/v3/segments",
-			"tag": "segments",
-			"summary": "List Segments",
-			"request": "none",
-			"response": "json",
-			"input": {
-				"type": "object",
-				"properties": {
-					"page": {
-						"type": "integer",
-						"description": "Page number.",
-						"x-corsair-in": "query"
-					},
-					"limit": {
-						"type": "integer",
-						"description": "Items count per page.",
-						"x-corsair-in": "query"
-					},
-					"id:in": {
-						"type": "array",
-						"items": {
-							"type": "string"
-						},
-						"description": "Comma separated IDs.",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false
-			},
-			"output": {
-				"$ref": "management__segments_v3_SegmentCollectionResponse"
 			}
 		},
 		{
@@ -31411,6 +31401,42 @@
 			}
 		},
 		{
+			"id": "segments.list",
+			"method": "GET",
+			"path": "/v3/segments",
+			"tag": "segments",
+			"summary": "List Segments",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"page": {
+						"type": "integer",
+						"description": "Page number.",
+						"x-corsair-in": "query"
+					},
+					"limit": {
+						"type": "integer",
+						"description": "Items count per page.",
+						"x-corsair-in": "query"
+					},
+					"id:in": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Comma separated IDs.",
+						"x-corsair-in": "query"
+					}
+				},
+				"additionalProperties": false
+			},
+			"output": {
+				"$ref": "management__segments_v3_SegmentCollectionResponse"
+			}
+		},
+		{
 			"id": "segments.postShopperProfile",
 			"method": "POST",
 			"path": "/v3/segments/{segmentId}/shopper-profiles",
@@ -31443,7 +31469,7 @@
 			}
 		},
 		{
-			"id": "segments.putSegmentObjects",
+			"id": "segments.updateMany",
 			"method": "PUT",
 			"path": "/v3/segments",
 			"tag": "segments",
@@ -31456,32 +31482,6 @@
 				"properties": {
 					"body": {
 						"$ref": "management__segments_v3_SegmentsPutRequest",
-						"x-corsair-in": "rawBody"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"body"
-				]
-			},
-			"output": {
-				"$ref": "management__segments_v3_SegmentsResponse"
-			}
-		},
-		{
-			"id": "segments.segmentsPostRequest",
-			"method": "POST",
-			"path": "/v3/segments",
-			"tag": "segments",
-			"summary": "Create Segments",
-			"request": "json",
-			"response": "json",
-			"bodyField": "body",
-			"input": {
-				"type": "object",
-				"properties": {
-					"body": {
-						"$ref": "management__segments_v3_SegmentsPostRequest",
 						"x-corsair-in": "rawBody"
 					}
 				},
@@ -34356,7 +34356,33 @@
 			}
 		},
 		{
-			"id": "shopperProfiles.deleteStoreShopperProfile",
+			"id": "shopperProfiles.create",
+			"method": "POST",
+			"path": "/v3/shopper-profiles",
+			"tag": "shopperProfiles",
+			"summary": "Create Shopper Profiles",
+			"request": "json",
+			"response": "json",
+			"bodyField": "body",
+			"input": {
+				"type": "object",
+				"properties": {
+					"body": {
+						"$ref": "management__segments_v3_ShopperProfilesPostRequest",
+						"x-corsair-in": "rawBody"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"body"
+				]
+			},
+			"output": {
+				"$ref": "management__segments_v3_ShopperProfilesResponse"
+			}
+		},
+		{
+			"id": "shopperProfiles.delete",
 			"method": "DELETE",
 			"path": "/v3/shopper-profiles",
 			"tag": "shopperProfiles",
@@ -34382,7 +34408,7 @@
 			}
 		},
 		{
-			"id": "shopperProfiles.getListShopperProfile",
+			"id": "shopperProfiles.get",
 			"method": "GET",
 			"path": "/v3/shopper-profiles/{shopperProfileId}/segments",
 			"tag": "shopperProfiles",
@@ -34418,7 +34444,7 @@
 			}
 		},
 		{
-			"id": "shopperProfiles.getShopperList",
+			"id": "shopperProfiles.list",
 			"method": "GET",
 			"path": "/v3/shopper-profiles",
 			"tag": "shopperProfiles",
@@ -34443,32 +34469,6 @@
 			},
 			"output": {
 				"$ref": "management__segments_v3_ShopperProfilesCollectionResponse"
-			}
-		},
-		{
-			"id": "shopperProfiles.shopperProfilesRequest",
-			"method": "POST",
-			"path": "/v3/shopper-profiles",
-			"tag": "shopperProfiles",
-			"summary": "Create Shopper Profiles",
-			"request": "json",
-			"response": "json",
-			"bodyField": "body",
-			"input": {
-				"type": "object",
-				"properties": {
-					"body": {
-						"$ref": "management__segments_v3_ShopperProfilesPostRequest",
-						"x-corsair-in": "rawBody"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"body"
-				]
-			},
-			"output": {
-				"$ref": "management__segments_v3_ShopperProfilesResponse"
 			}
 		},
 		{
@@ -36654,6 +36654,32 @@
 			}
 		},
 		{
+			"id": "tax.createClasses",
+			"method": "POST",
+			"path": "/v3/tax/classes",
+			"tag": "tax",
+			"summary": "Create tax classes",
+			"request": "json",
+			"response": "json",
+			"bodyField": "body",
+			"input": {
+				"type": "object",
+				"properties": {
+					"body": {
+						"$ref": "management__tax_classes_v3_TaxClassCreateBatch",
+						"x-corsair-in": "rawBody"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"body"
+				]
+			},
+			"output": {
+				"$ref": "management__tax_classes_v3_TaxClassCollectionEnvelope"
+			}
+		},
+		{
 			"id": "tax.createTaxProperties",
 			"method": "POST",
 			"path": "/v3/tax/properties",
@@ -36771,6 +36797,29 @@
 						"$ref": "management__tax_rates_zones_v3_MetaOpen"
 					}
 				}
+			}
+		},
+		{
+			"id": "tax.deleteManyClasses",
+			"method": "DELETE",
+			"path": "/v3/tax/classes",
+			"tag": "tax",
+			"summary": "Delete tax classes",
+			"request": "none",
+			"response": "empty",
+			"input": {
+				"type": "object",
+				"properties": {
+					"id:in": {
+						"type": "string",
+						"description": "Comma-separated list of tax class IDs to delete (e.g., `1,2,3`).",
+						"x-corsair-in": "query"
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"id:in"
+				]
 			}
 		},
 		{
@@ -37141,56 +37190,7 @@
 			}
 		},
 		{
-			"id": "tax.taxClassBatchDelete",
-			"method": "DELETE",
-			"path": "/v3/tax/classes",
-			"tag": "tax",
-			"summary": "Delete tax classes",
-			"request": "none",
-			"response": "empty",
-			"input": {
-				"type": "object",
-				"properties": {
-					"id:in": {
-						"type": "string",
-						"description": "Comma-separated list of tax class IDs to delete (e.g., `1,2,3`).",
-						"x-corsair-in": "query"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"id:in"
-				]
-			}
-		},
-		{
-			"id": "tax.taxClassBatchPost",
-			"method": "POST",
-			"path": "/v3/tax/classes",
-			"tag": "tax",
-			"summary": "Create tax classes",
-			"request": "json",
-			"response": "json",
-			"bodyField": "body",
-			"input": {
-				"type": "object",
-				"properties": {
-					"body": {
-						"$ref": "management__tax_classes_v3_TaxClassCreateBatch",
-						"x-corsair-in": "rawBody"
-					}
-				},
-				"additionalProperties": false,
-				"required": [
-					"body"
-				]
-			},
-			"output": {
-				"$ref": "management__tax_classes_v3_TaxClassCollectionEnvelope"
-			}
-		},
-		{
-			"id": "tax.taxClassBatchPut",
+			"id": "tax.updateClasses",
 			"method": "PUT",
 			"path": "/v3/tax/classes",
 			"tag": "tax",

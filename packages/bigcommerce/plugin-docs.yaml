@@ -35,7 +35,7 @@ apiExamples:
     args: {"name": "example", "content": "example", "page": "home_page", "location": "top", "date_type": "always"}
   banners.delete:
     args: {"id": 1}
-  banners.deleteV2:
+  banners.deleteAll:
     args: {}
   banners.get:
     args: {"id": 1}
@@ -77,7 +77,7 @@ apiExamples:
     args: {"brand_id": 1, "metafield_id": 1}
   brands.deleteBrandsMetafields:
     args: {"body": [1]}
-  brands.deleteV3:
+  brands.deleteMany:
     args: {"name": "example"}
   brands.get:
     args: {"brand_id": 1}
@@ -239,12 +239,8 @@ apiExamples:
     args: {"checkoutId": "example"}
   checkouts.addCheckoutDiscount:
     args: {"checkoutId": "example"}
-  checkouts.checkoutsFeesByCheckoutIdDelete:
-    args: {"checkoutId": "example", "ids": ["doc_8f2k1x9q"]}
-  checkouts.checkoutsFeesByCheckoutIdPost:
+  checkouts.addFees:
     args: {"checkoutId": "example", "fees": [{"type": "custom_fee", "name": "example", "display_name": "example", "cost": 1, "source": "example"}]}
-  checkouts.checkoutsFeesByCheckoutIdPut:
-    args: {"checkoutId": "example", "fees": [{"type": "custom_fee", "name": "example", "display_name": "example", "cost": 1, "source": "example", "id": "doc_8f2k1x9q"}]}
   checkouts.createCheckoutToken:
     args: {"checkoutId": "example"}
   checkouts.createOrder:
@@ -253,22 +249,26 @@ apiExamples:
     args: {"checkoutId": "example", "consignmentId": "example"}
   checkouts.deleteCheckoutCoupon:
     args: {"checkoutId": "example", "couponCode": "example"}
+  checkouts.deleteManyFees:
+    args: {"checkoutId": "example", "ids": ["doc_8f2k1x9q"]}
   checkouts.get:
     args: {"checkoutId": "example"}
   checkouts.getChannelCheckoutSettings:
     args: {"channelId": 1}
   checkouts.getCheckoutSettings:
     args: {}
-  checkouts.putChannelCheckoutSettings:
-    args: {"channelId": 1}
   checkouts.update:
     args: {"checkoutId": "example", "customer_message": "example"}
+  checkouts.updateChannelSettings:
+    args: {"channelId": 1}
   checkouts.updateCheckoutBillingAddress:
     args: {"checkoutId": "example", "addressId": "example", "email": "ada@example.com", "country_code": "example"}
   checkouts.updateCheckoutConsignment:
     args: {"checkoutId": "example", "consignmentId": "example"}
   checkouts.updateCheckoutSettings:
     args: {}
+  checkouts.updateFees:
+    args: {"checkoutId": "example", "fees": [{"type": "custom_fee", "name": "example", "display_name": "example", "cost": 1, "source": "example", "id": "doc_8f2k1x9q"}]}
   content.createPageWidgets:
     args: {"regions": [{}]}
   content.createPages:
@@ -351,7 +351,7 @@ apiExamples:
     args: {"name": "example", "type": "per_item_discount", "amount": "example", "code": "example", "applies_to": {}}
   coupons.delete:
     args: {"id": 1}
-  coupons.deleteV2:
+  coupons.deleteAll:
     args: {}
   coupons.getCouponsCount:
     args: {}
@@ -363,7 +363,7 @@ apiExamples:
     args: {"currency_code": "example", "currency_exchange_rate": "example", "token_location": "example", "token": "example", "decimal_token": "example", "thousands_token": "example", "decimal_places": 1, "name": "example"}
   currencies.delete:
     args: {"id": "doc_8f2k1x9q"}
-  currencies.deleteV2:
+  currencies.deleteAll:
     args: {}
   currencies.get:
     args: {"id": "doc_8f2k1x9q"}
@@ -395,8 +395,6 @@ apiExamples:
     args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": 1}]}
   customers.createSubscriber:
     args: {}
-  customers.delete:
-    args: {"id:in": [1]}
   customers.deleteCustomerMetafieldsId:
     args: {"customerId": 1, "metafieldId": 1}
   customers.deleteCustomersAddresses:
@@ -407,6 +405,8 @@ apiExamples:
     args: {"id:in": [1]}
   customers.deleteCustomersMetafields:
     args: {"body": [1]}
+  customers.deleteMany:
+    args: {"id:in": [1]}
   customers.deleteSubscriber:
     args: {"subscriber_id": 1}
   customers.deleteSubscribers:
@@ -465,7 +465,7 @@ apiExamples:
     args: {"to_name": "example", "to_email": "ada@example.com", "from_name": "example", "from_email": "ada@example.com", "amount": "example"}
   giftCertificates.delete:
     args: {"id": 1}
-  giftCertificates.deleteV2:
+  giftCertificates.deleteAll:
     args: {}
   giftCertificates.get:
     args: {"id": 1}
@@ -473,6 +473,8 @@ apiExamples:
     args: {}
   giftCertificates.update:
     args: {"id": 1, "to_name": "example", "to_email": "ada@example.com", "from_name": "example", "from_email": "ada@example.com", "amount": "example"}
+  inventory.adjustStock:
+    args: {"items": [{"location_id": 1, "sku": "example", "quantity": 1}]}
   inventory.createLocationMetafield:
     args: {"location_id": 1}
   inventory.createLocations:
@@ -497,11 +499,9 @@ apiExamples:
     args: {}
   inventory.getLocationsMetafields:
     args: {}
-  inventory.postRelativeAdjustment:
+  inventory.setStock:
     args: {"items": [{"location_id": 1, "sku": "example", "quantity": 1}]}
-  inventory.putAbsoluteAdjustment:
-    args: {"items": [{"location_id": 1, "sku": "example", "quantity": 1}]}
-  inventory.putLocationInventoryItems:
+  inventory.updateLocationItems:
     args: {"location_id": 1, "settings": [{}]}
   inventory.updateLocationMetafield:
     args: {"location_id": 1, "metafield_id": 1}
@@ -543,16 +543,16 @@ apiExamples:
     args: {}
   orders.createOrderMetafield:
     args: {"order_id": 1, "permission_set": "app_only", "namespace": "example", "key": "example", "value": "example"}
-  orders.createOrderRefund:
-    args: {"order_id": 1}
-  orders.createOrderRefundQuotes:
-    args: {"order_id": 1}
   orders.createOrderShipments:
     args: {"order_id": 1}
   orders.createOrdersMetafields:
     args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "resource_id": 1}]}
+  orders.createPickup:
+    args: {"body": [{"pickup_method_id": 1, "order_id": 1, "ready_at": "2026-04-09T10:00:00Z", "pickup_items": [{"order_product_id": 1, "quantity": 1}]}]}
   orders.delete:
     args: {"order_id": 1}
+  orders.deleteAll:
+    args: {}
   orders.deleteOrderMetafield:
     args: {"order_id": 1, "metafield_id": 1}
   orders.deleteOrderShipment:
@@ -563,8 +563,6 @@ apiExamples:
     args: {"body": [1]}
   orders.deletePickup:
     args: {"id:in": 1}
-  orders.deleteV2:
-    args: {}
   orders.get:
     args: {"order_id": 1}
   orders.getChannelOrderSettings:
@@ -589,12 +587,6 @@ apiExamples:
     args: {"order_id": 1, "product_id": 1}
   orders.getOrderProducts:
     args: {"order_id": 1}
-  orders.getOrderRefund:
-    args: {"refund_id": 1}
-  orders.getOrderRefundById:
-    args: {"order_id": 1, "refund_id": 1}
-  orders.getOrderRefunds:
-    args: {"order_id": 1}
   orders.getOrderShipment:
     args: {"order_id": 1, "shipment_id": 1}
   orders.getOrderShipments:
@@ -615,16 +607,22 @@ apiExamples:
     args: {}
   orders.getOrdersMetafields:
     args: {}
-  orders.getOrdersRefunds:
-    args: {}
   orders.getPickup:
     args: {}
+  orders.getRefund:
+    args: {"order_id": 1, "refund_id": 1}
+  orders.getStoreRefund:
+    args: {"refund_id": 1}
   orders.list:
     args: {}
-  orders.postPickup:
-    args: {"body": [{"pickup_method_id": 1, "order_id": 1, "ready_at": "2026-04-09T10:00:00Z", "pickup_items": [{"order_product_id": 1, "quantity": 1}]}]}
-  orders.putPickup:
-    args: {"body": [{"id": 1, "pickup_id": 1}]}
+  orders.listRefunds:
+    args: {"order_id": 1}
+  orders.listStoreRefunds:
+    args: {}
+  orders.quoteRefund:
+    args: {"order_id": 1}
+  orders.refund:
+    args: {"order_id": 1}
   orders.update:
     args: {"order_id": 1}
   orders.updateChannelOrderSettings:
@@ -639,21 +637,23 @@ apiExamples:
     args: {"order_id": 1, "id": "doc_8f2k1x9q"}
   orders.updateOrdersMetafields:
     args: {"body": [{"permission_set": "app_only", "namespace": "example", "key": "example", "value": "example", "id": 1}]}
+  orders.updatePickup:
+    args: {"body": [{"id": 1, "pickup_id": 1}]}
   orders.voidOrderPayment:
     args: {"order_id": 1}
   payments.createPaymentAccessToken:
     args: {"order": {"id": 1}}
   payments.getPaymentMethods:
     args: {}
+  pickup.createMethods:
+    args: {"body": [{}]}
   pickup.deletePickupMethods:
     args: {"id:in": 1}
   pickup.getPickupMethods:
     args: {}
-  pickup.postPickupMethods:
-    args: {"body": [{}]}
-  pickup.postPickupOptions:
+  pickup.listOptions:
     args: {"search_area": {"radius": {"value": 1, "unit": "KM"}}, "items": [{"variant_id": 1, "quantity": 1}]}
-  pickup.putPickupMethods:
+  pickup.updateMethods:
     args: {"body": [{}]}
   pricelists.create:
     args: {"name": "example"}
@@ -665,14 +665,14 @@ apiExamples:
     args: {"body": [{"price_list_id": 1, "currency": "example"}]}
   pricelists.delete:
     args: {"price_list_id": 1}
+  pricelists.deleteAll:
+    args: {}
   pricelists.deletePriceListAssignments:
     args: {}
   pricelists.deletePriceListRecord:
     args: {"price_list_id": 1, "variant_id": 1, "currency_code": "example"}
   pricelists.deletePriceListRecords:
     args: {"price_list_id": 1}
-  pricelists.deleteV3:
-    args: {}
   pricelists.get:
     args: {"price_list_id": 1}
   pricelists.getListOfPriceListAssignments:
@@ -737,6 +737,8 @@ apiExamples:
     args: {"product_id": 1}
   products.deleteBulkPricingRule:
     args: {"product_id": 1, "bulk_pricing_rule_id": 1}
+  products.deleteMany:
+    args: {}
   products.deleteProductComplexRule:
     args: {"product_id": 1, "complex_rule_id": 1}
   products.deleteProductCustomField:
@@ -767,8 +769,6 @@ apiExamples:
     args: {}
   products.deleteProductsMetafields:
     args: {"body": [1]}
-  products.deleteV3:
-    args: {}
   products.get:
     args: {"product_id": 1}
   products.getAllBulkPricingRules:
@@ -877,7 +877,7 @@ apiExamples:
     args: {"code": "example"}
   promotions.deleteCouponCodes:
     args: {"id:in": [1], "promotion_id": "example"}
-  promotions.deleteV3:
+  promotions.deleteMany:
     args: {"id:in": [1]}
   promotions.generatePromotionCodesBatch:
     args: {"promotion_id": "example", "batch_size": 1}
@@ -909,20 +909,20 @@ apiExamples:
     args: {"id": 1}
   redirects.update:
     args: {"id": 1, "path": "example", "forward": {}}
+  segments.create:
+    args: {"body": [{"name": "example"}]}
+  segments.delete:
+    args: {}
   segments.deleteShopperProfile:
     args: {"segmentId": "example"}
-  segments.deleteStoreSegment:
-    args: {}
-  segments.getPaginatedSegmentsList:
-    args: {}
   segments.getSegmentProfiles:
     args: {"segmentId": "example"}
+  segments.list:
+    args: {}
   segments.postShopperProfile:
     args: {"segmentId": "example", "body": ["example"]}
-  segments.putSegmentObjects:
+  segments.updateMany:
     args: {"body": [{"id": "doc_8f2k1x9q"}]}
-  segments.segmentsPostRequest:
-    args: {"body": [{"name": "example"}]}
   settings.createSettingsFaviconImage:
     args: {}
   settings.createSettingsLogoImage:
@@ -1043,14 +1043,14 @@ apiExamples:
     args: {}
   shipping.updateShippingZone:
     args: {"id": 1, "name": "example"}
-  shopperProfiles.deleteStoreShopperProfile:
-    args: {}
-  shopperProfiles.getListShopperProfile:
-    args: {"shopperProfileId": "example"}
-  shopperProfiles.getShopperList:
-    args: {}
-  shopperProfiles.shopperProfilesRequest:
+  shopperProfiles.create:
     args: {"body": [{}]}
+  shopperProfiles.delete:
+    args: {}
+  shopperProfiles.get:
+    args: {"shopperProfileId": "example"}
+  shopperProfiles.list:
+    args: {}
   sites.create:
     args: {}
   sites.createSiteRoute:
@@ -1151,12 +1151,16 @@ apiExamples:
     args: {"jti": "example"}
   summary.getCatalogSummary:
     args: {}
+  tax.createClasses:
+    args: {"body": [{"name": "example"}]}
   tax.createTaxProperties:
     args: {"body": [{"code": "example", "display_name": "example", "type": "PRODUCT"}]}
   tax.createTaxRates:
     args: {"body": [{"class_rates": [{"rate": 1, "tax_class_id": 1}], "name": "example", "tax_zone_id": 1}]}
   tax.createTaxZones:
     args: {"body": [{"name": "example"}]}
+  tax.deleteManyClasses:
+    args: {"id:in": "example"}
   tax.deleteProductTaxProperties:
     args: {"product_id:in": [1]}
   tax.deleteTaxCustomers:
@@ -1179,11 +1183,7 @@ apiExamples:
     args: {}
   tax.getTaxZones:
     args: {}
-  tax.taxClassBatchDelete:
-    args: {"id:in": "example"}
-  tax.taxClassBatchPost:
-    args: {"body": [{"name": "example"}]}
-  tax.taxClassBatchPut:
+  tax.updateClasses:
     args: {"body": [{"id": 1, "name": "example"}]}
   tax.updateProductTaxProperties:
     args: {"body": [{"product_id": 1, "tax_properties": {}}]}

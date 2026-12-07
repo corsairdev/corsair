@@ -32,6 +32,7 @@ import { BigCommerceSchema } from './schema';
 import {
 	bigcommerceWebhookSchemas,
 	bigcommerceWebhooks,
+	matchBigCommerceTenantWebhook,
 	matchBigCommerceWebhook,
 } from './webhooks';
 
@@ -128,6 +129,7 @@ export function bigcommerce<const T extends BigCommercePluginOptions>(
 		endpointMeta: bigcommerceEndpointMeta,
 		endpointSchemas: bigcommerceEndpointSchemas,
 		pluginWebhookMatcher: matchBigCommerceWebhook,
+		pluginTenantWebhookMatcher: matchBigCommerceTenantWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

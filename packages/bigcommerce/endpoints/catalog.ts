@@ -27,7 +27,7 @@ export const bigcommerceEndpointsNested = {
 	banners: {
 		create: op('banners.create'),
 		delete: op('banners.delete'),
-		deleteV2: op('banners.deleteV2'),
+		deleteAll: op('banners.deleteAll'),
 		get: op('banners.get'),
 		getBannersCount: op('banners.getBannersCount'),
 		list: op('banners.list'),
@@ -52,7 +52,7 @@ export const bigcommerceEndpointsNested = {
 		deleteBrandImage: op('brands.deleteBrandImage'),
 		deleteBrandMetafield: op('brands.deleteBrandMetafield'),
 		deleteBrandsMetafields: op('brands.deleteBrandsMetafields'),
-		deleteV3: op('brands.deleteV3'),
+		deleteMany: op('brands.deleteMany'),
 		get: op('brands.get'),
 		getBrandMetafield: op('brands.getBrandMetafield'),
 		getBrandMetafields: op('brands.getBrandMetafields'),
@@ -153,25 +153,21 @@ export const bigcommerceEndpointsNested = {
 		addCheckoutConsignment: op('checkouts.addCheckoutConsignment'),
 		addCheckoutCoupon: op('checkouts.addCheckoutCoupon'),
 		addCheckoutDiscount: op('checkouts.addCheckoutDiscount'),
-		checkoutsFeesByCheckoutIdDelete: op(
-			'checkouts.checkoutsFeesByCheckoutIdDelete',
-		),
-		checkoutsFeesByCheckoutIdPost: op(
-			'checkouts.checkoutsFeesByCheckoutIdPost',
-		),
-		checkoutsFeesByCheckoutIdPut: op('checkouts.checkoutsFeesByCheckoutIdPut'),
+		addFees: op('checkouts.addFees'),
 		createCheckoutToken: op('checkouts.createCheckoutToken'),
 		createOrder: op('checkouts.createOrder'),
 		deleteCheckoutConsignment: op('checkouts.deleteCheckoutConsignment'),
 		deleteCheckoutCoupon: op('checkouts.deleteCheckoutCoupon'),
+		deleteManyFees: op('checkouts.deleteManyFees'),
 		get: op('checkouts.get'),
 		getChannelCheckoutSettings: op('checkouts.getChannelCheckoutSettings'),
 		getCheckoutSettings: op('checkouts.getCheckoutSettings'),
-		putChannelCheckoutSettings: op('checkouts.putChannelCheckoutSettings'),
 		update: op('checkouts.update'),
+		updateChannelSettings: op('checkouts.updateChannelSettings'),
 		updateCheckoutBillingAddress: op('checkouts.updateCheckoutBillingAddress'),
 		updateCheckoutConsignment: op('checkouts.updateCheckoutConsignment'),
 		updateCheckoutSettings: op('checkouts.updateCheckoutSettings'),
+		updateFees: op('checkouts.updateFees'),
 	},
 	content: {
 		createPageWidgets: op('content.createPageWidgets'),
@@ -219,7 +215,7 @@ export const bigcommerceEndpointsNested = {
 	coupons: {
 		create: op('coupons.create'),
 		delete: op('coupons.delete'),
-		deleteV2: op('coupons.deleteV2'),
+		deleteAll: op('coupons.deleteAll'),
 		getCouponsCount: op('coupons.getCouponsCount'),
 		list: op('coupons.list'),
 		update: op('coupons.update'),
@@ -227,7 +223,7 @@ export const bigcommerceEndpointsNested = {
 	currencies: {
 		create: op('currencies.create'),
 		delete: op('currencies.delete'),
-		deleteV2: op('currencies.deleteV2'),
+		deleteAll: op('currencies.deleteAll'),
 		get: op('currencies.get'),
 		list: op('currencies.list'),
 		update: op('currencies.update'),
@@ -247,7 +243,6 @@ export const bigcommerceEndpointsNested = {
 		createCustomersAttributes: op('customers.createCustomersAttributes'),
 		createCustomersMetafields: op('customers.createCustomersMetafields'),
 		createSubscriber: op('customers.createSubscriber'),
-		delete: op('customers.delete'),
 		deleteCustomerMetafieldsId: op('customers.deleteCustomerMetafieldsId'),
 		deleteCustomersAddresses: op('customers.deleteCustomersAddresses'),
 		deleteCustomersAttributeValues: op(
@@ -255,6 +250,7 @@ export const bigcommerceEndpointsNested = {
 		),
 		deleteCustomersAttributes: op('customers.deleteCustomersAttributes'),
 		deleteCustomersMetafields: op('customers.deleteCustomersMetafields'),
+		deleteMany: op('customers.deleteMany'),
 		deleteSubscriber: op('customers.deleteSubscriber'),
 		deleteSubscribers: op('customers.deleteSubscribers'),
 		getAllCustomersMetafields: op('customers.getAllCustomersMetafields'),
@@ -290,12 +286,13 @@ export const bigcommerceEndpointsNested = {
 	giftCertificates: {
 		create: op('giftCertificates.create'),
 		delete: op('giftCertificates.delete'),
-		deleteV2: op('giftCertificates.deleteV2'),
+		deleteAll: op('giftCertificates.deleteAll'),
 		get: op('giftCertificates.get'),
 		list: op('giftCertificates.list'),
 		update: op('giftCertificates.update'),
 	},
 	inventory: {
+		adjustStock: op('inventory.adjustStock'),
 		createLocationMetafield: op('inventory.createLocationMetafield'),
 		createLocations: op('inventory.createLocations'),
 		createLocationsMetafields: op('inventory.createLocationsMetafields'),
@@ -308,9 +305,8 @@ export const bigcommerceEndpointsNested = {
 		getLocationMetafields: op('inventory.getLocationMetafields'),
 		getLocations: op('inventory.getLocations'),
 		getLocationsMetafields: op('inventory.getLocationsMetafields'),
-		postRelativeAdjustment: op('inventory.postRelativeAdjustment'),
-		putAbsoluteAdjustment: op('inventory.putAbsoluteAdjustment'),
-		putLocationInventoryItems: op('inventory.putLocationInventoryItems'),
+		setStock: op('inventory.setStock'),
+		updateLocationItems: op('inventory.updateLocationItems'),
 		updateLocationMetafield: op('inventory.updateLocationMetafield'),
 		updateLocations: op('inventory.updateLocations'),
 		updateLocationsMetafields: op('inventory.updateLocationsMetafields'),
@@ -353,17 +349,16 @@ export const bigcommerceEndpointsNested = {
 		captureOrderPayment: op('orders.captureOrderPayment'),
 		create: op('orders.create'),
 		createOrderMetafield: op('orders.createOrderMetafield'),
-		createOrderRefund: op('orders.createOrderRefund'),
-		createOrderRefundQuotes: op('orders.createOrderRefundQuotes'),
 		createOrderShipments: op('orders.createOrderShipments'),
 		createOrdersMetafields: op('orders.createOrdersMetafields'),
+		createPickup: op('orders.createPickup'),
 		delete: op('orders.delete'),
+		deleteAll: op('orders.deleteAll'),
 		deleteOrderMetafield: op('orders.deleteOrderMetafield'),
 		deleteOrderShipment: op('orders.deleteOrderShipment'),
 		deleteOrderShipments: op('orders.deleteOrderShipments'),
 		deleteOrdersMetafields: op('orders.deleteOrdersMetafields'),
 		deletePickup: op('orders.deletePickup'),
-		deleteV2: op('orders.deleteV2'),
 		get: op('orders.get'),
 		getChannelOrderSettings: op('orders.getChannelOrderSettings'),
 		getGlobalOrderSettings: op('orders.getGlobalOrderSettings'),
@@ -378,9 +373,6 @@ export const bigcommerceEndpointsNested = {
 		getOrderMetafields: op('orders.getOrderMetafields'),
 		getOrderProduct: op('orders.getOrderProduct'),
 		getOrderProducts: op('orders.getOrderProducts'),
-		getOrderRefund: op('orders.getOrderRefund'),
-		getOrderRefundById: op('orders.getOrderRefundById'),
-		getOrderRefunds: op('orders.getOrderRefunds'),
 		getOrderShipment: op('orders.getOrderShipment'),
 		getOrderShipments: op('orders.getOrderShipments'),
 		getOrderShipmentsCount: op('orders.getOrderShipmentsCount'),
@@ -393,11 +385,14 @@ export const bigcommerceEndpointsNested = {
 		getOrderTransactions: op('orders.getOrderTransactions'),
 		getOrdersCount: op('orders.getOrdersCount'),
 		getOrdersMetafields: op('orders.getOrdersMetafields'),
-		getOrdersRefunds: op('orders.getOrdersRefunds'),
 		getPickup: op('orders.getPickup'),
+		getRefund: op('orders.getRefund'),
+		getStoreRefund: op('orders.getStoreRefund'),
 		list: op('orders.list'),
-		postPickup: op('orders.postPickup'),
-		putPickup: op('orders.putPickup'),
+		listRefunds: op('orders.listRefunds'),
+		listStoreRefunds: op('orders.listStoreRefunds'),
+		quoteRefund: op('orders.quoteRefund'),
+		refund: op('orders.refund'),
 		update: op('orders.update'),
 		updateChannelOrderSettings: op('orders.updateChannelOrderSettings'),
 		updateGlobalOrderSettings: op('orders.updateGlobalOrderSettings'),
@@ -405,6 +400,7 @@ export const bigcommerceEndpointsNested = {
 		updateOrderShipment: op('orders.updateOrderShipment'),
 		updateOrderShippingAddress: op('orders.updateOrderShippingAddress'),
 		updateOrdersMetafields: op('orders.updateOrdersMetafields'),
+		updatePickup: op('orders.updatePickup'),
 		voidOrderPayment: op('orders.voidOrderPayment'),
 	},
 	payments: {
@@ -412,11 +408,11 @@ export const bigcommerceEndpointsNested = {
 		getPaymentMethods: op('payments.getPaymentMethods'),
 	},
 	pickup: {
+		createMethods: op('pickup.createMethods'),
 		deletePickupMethods: op('pickup.deletePickupMethods'),
 		getPickupMethods: op('pickup.getPickupMethods'),
-		postPickupMethods: op('pickup.postPickupMethods'),
-		postPickupOptions: op('pickup.postPickupOptions'),
-		putPickupMethods: op('pickup.putPickupMethods'),
+		listOptions: op('pickup.listOptions'),
+		updateMethods: op('pickup.updateMethods'),
 	},
 	pricelists: {
 		create: op('pricelists.create'),
@@ -424,10 +420,10 @@ export const bigcommerceEndpointsNested = {
 		createPriceListRecords: op('pricelists.createPriceListRecords'),
 		createPriceListsRecords: op('pricelists.createPriceListsRecords'),
 		delete: op('pricelists.delete'),
+		deleteAll: op('pricelists.deleteAll'),
 		deletePriceListAssignments: op('pricelists.deletePriceListAssignments'),
 		deletePriceListRecord: op('pricelists.deletePriceListRecord'),
 		deletePriceListRecords: op('pricelists.deletePriceListRecords'),
-		deleteV3: op('pricelists.deleteV3'),
 		get: op('pricelists.get'),
 		getListOfPriceListAssignments: op(
 			'pricelists.getListOfPriceListAssignments',
@@ -472,6 +468,7 @@ export const bigcommerceEndpointsNested = {
 		createProductsMetafields: op('products.createProductsMetafields'),
 		delete: op('products.delete'),
 		deleteBulkPricingRule: op('products.deleteBulkPricingRule'),
+		deleteMany: op('products.deleteMany'),
 		deleteProductComplexRule: op('products.deleteProductComplexRule'),
 		deleteProductCustomField: op('products.deleteProductCustomField'),
 		deleteProductImage: op('products.deleteProductImage'),
@@ -493,7 +490,6 @@ export const bigcommerceEndpointsNested = {
 			'products.deleteProductsChannelAssignments',
 		),
 		deleteProductsMetafields: op('products.deleteProductsMetafields'),
-		deleteV3: op('products.deleteV3'),
 		get: op('products.get'),
 		getAllBulkPricingRules: op('products.getAllBulkPricingRules'),
 		getBulkPricingRule: op('products.getBulkPricingRule'),
@@ -554,7 +550,7 @@ export const bigcommerceEndpointsNested = {
 		deleteCouponCode: op('promotions.deleteCouponCode'),
 		deleteCouponCodeByCode: op('promotions.deleteCouponCodeByCode'),
 		deleteCouponCodes: op('promotions.deleteCouponCodes'),
-		deleteV3: op('promotions.deleteV3'),
+		deleteMany: op('promotions.deleteMany'),
 		generatePromotionCodesBatch: op('promotions.generatePromotionCodesBatch'),
 		get: op('promotions.get'),
 		getCouponCodeByCode: op('promotions.getCouponCodeByCode'),
@@ -576,13 +572,13 @@ export const bigcommerceEndpointsNested = {
 		update: op('redirects.update'),
 	},
 	segments: {
+		create: op('segments.create'),
+		delete: op('segments.delete'),
 		deleteShopperProfile: op('segments.deleteShopperProfile'),
-		deleteStoreSegment: op('segments.deleteStoreSegment'),
-		getPaginatedSegmentsList: op('segments.getPaginatedSegmentsList'),
 		getSegmentProfiles: op('segments.getSegmentProfiles'),
+		list: op('segments.list'),
 		postShopperProfile: op('segments.postShopperProfile'),
-		putSegmentObjects: op('segments.putSegmentObjects'),
-		segmentsPostRequest: op('segments.segmentsPostRequest'),
+		updateMany: op('segments.updateMany'),
 	},
 	settings: {
 		createSettingsFaviconImage: op('settings.createSettingsFaviconImage'),
@@ -669,10 +665,10 @@ export const bigcommerceEndpointsNested = {
 		updateShippingZone: op('shipping.updateShippingZone'),
 	},
 	shopperProfiles: {
-		deleteStoreShopperProfile: op('shopperProfiles.deleteStoreShopperProfile'),
-		getListShopperProfile: op('shopperProfiles.getListShopperProfile'),
-		getShopperList: op('shopperProfiles.getShopperList'),
-		shopperProfilesRequest: op('shopperProfiles.shopperProfilesRequest'),
+		create: op('shopperProfiles.create'),
+		delete: op('shopperProfiles.delete'),
+		get: op('shopperProfiles.get'),
+		list: op('shopperProfiles.list'),
 	},
 	sites: {
 		create: op('sites.create'),
@@ -749,9 +745,11 @@ export const bigcommerceEndpointsNested = {
 		getCatalogSummary: op('summary.getCatalogSummary'),
 	},
 	tax: {
+		createClasses: op('tax.createClasses'),
 		createTaxProperties: op('tax.createTaxProperties'),
 		createTaxRates: op('tax.createTaxRates'),
 		createTaxZones: op('tax.createTaxZones'),
+		deleteManyClasses: op('tax.deleteManyClasses'),
 		deleteProductTaxProperties: op('tax.deleteProductTaxProperties'),
 		deleteTaxCustomers: op('tax.deleteTaxCustomers'),
 		deleteTaxProperties: op('tax.deleteTaxProperties'),
@@ -763,9 +761,7 @@ export const bigcommerceEndpointsNested = {
 		getTaxRates: op('tax.getTaxRates'),
 		getTaxSettings: op('tax.getTaxSettings'),
 		getTaxZones: op('tax.getTaxZones'),
-		taxClassBatchDelete: op('tax.taxClassBatchDelete'),
-		taxClassBatchPost: op('tax.taxClassBatchPost'),
-		taxClassBatchPut: op('tax.taxClassBatchPut'),
+		updateClasses: op('tax.updateClasses'),
 		updateProductTaxProperties: op('tax.updateProductTaxProperties'),
 		updateTaxCustomers: op('tax.updateTaxCustomers'),
 		updateTaxProperties: op('tax.updateTaxProperties'),
@@ -847,7 +843,7 @@ export const bigcommerceEndpointSchemas = {
 	),
 	'banners.create': bigcommerceSchemaEntry('banners.create'),
 	'banners.delete': bigcommerceSchemaEntry('banners.delete'),
-	'banners.deleteV2': bigcommerceSchemaEntry('banners.deleteV2'),
+	'banners.deleteAll': bigcommerceSchemaEntry('banners.deleteAll'),
 	'banners.get': bigcommerceSchemaEntry('banners.get'),
 	'banners.getBannersCount': bigcommerceSchemaEntry('banners.getBannersCount'),
 	'banners.list': bigcommerceSchemaEntry('banners.list'),
@@ -876,7 +872,7 @@ export const bigcommerceEndpointSchemas = {
 	'brands.deleteBrandsMetafields': bigcommerceSchemaEntry(
 		'brands.deleteBrandsMetafields',
 	),
-	'brands.deleteV3': bigcommerceSchemaEntry('brands.deleteV3'),
+	'brands.deleteMany': bigcommerceSchemaEntry('brands.deleteMany'),
 	'brands.get': bigcommerceSchemaEntry('brands.get'),
 	'brands.getBrandMetafield': bigcommerceSchemaEntry(
 		'brands.getBrandMetafield',
@@ -1087,15 +1083,7 @@ export const bigcommerceEndpointSchemas = {
 	'checkouts.addCheckoutDiscount': bigcommerceSchemaEntry(
 		'checkouts.addCheckoutDiscount',
 	),
-	'checkouts.checkoutsFeesByCheckoutIdDelete': bigcommerceSchemaEntry(
-		'checkouts.checkoutsFeesByCheckoutIdDelete',
-	),
-	'checkouts.checkoutsFeesByCheckoutIdPost': bigcommerceSchemaEntry(
-		'checkouts.checkoutsFeesByCheckoutIdPost',
-	),
-	'checkouts.checkoutsFeesByCheckoutIdPut': bigcommerceSchemaEntry(
-		'checkouts.checkoutsFeesByCheckoutIdPut',
-	),
+	'checkouts.addFees': bigcommerceSchemaEntry('checkouts.addFees'),
 	'checkouts.createCheckoutToken': bigcommerceSchemaEntry(
 		'checkouts.createCheckoutToken',
 	),
@@ -1106,6 +1094,9 @@ export const bigcommerceEndpointSchemas = {
 	'checkouts.deleteCheckoutCoupon': bigcommerceSchemaEntry(
 		'checkouts.deleteCheckoutCoupon',
 	),
+	'checkouts.deleteManyFees': bigcommerceSchemaEntry(
+		'checkouts.deleteManyFees',
+	),
 	'checkouts.get': bigcommerceSchemaEntry('checkouts.get'),
 	'checkouts.getChannelCheckoutSettings': bigcommerceSchemaEntry(
 		'checkouts.getChannelCheckoutSettings',
@@ -1113,10 +1104,10 @@ export const bigcommerceEndpointSchemas = {
 	'checkouts.getCheckoutSettings': bigcommerceSchemaEntry(
 		'checkouts.getCheckoutSettings',
 	),
-	'checkouts.putChannelCheckoutSettings': bigcommerceSchemaEntry(
-		'checkouts.putChannelCheckoutSettings',
-	),
 	'checkouts.update': bigcommerceSchemaEntry('checkouts.update'),
+	'checkouts.updateChannelSettings': bigcommerceSchemaEntry(
+		'checkouts.updateChannelSettings',
+	),
 	'checkouts.updateCheckoutBillingAddress': bigcommerceSchemaEntry(
 		'checkouts.updateCheckoutBillingAddress',
 	),
@@ -1126,6 +1117,7 @@ export const bigcommerceEndpointSchemas = {
 	'checkouts.updateCheckoutSettings': bigcommerceSchemaEntry(
 		'checkouts.updateCheckoutSettings',
 	),
+	'checkouts.updateFees': bigcommerceSchemaEntry('checkouts.updateFees'),
 	'content.createPageWidgets': bigcommerceSchemaEntry(
 		'content.createPageWidgets',
 	),
@@ -1191,13 +1183,13 @@ export const bigcommerceEndpointSchemas = {
 	'countries.list': bigcommerceSchemaEntry('countries.list'),
 	'coupons.create': bigcommerceSchemaEntry('coupons.create'),
 	'coupons.delete': bigcommerceSchemaEntry('coupons.delete'),
-	'coupons.deleteV2': bigcommerceSchemaEntry('coupons.deleteV2'),
+	'coupons.deleteAll': bigcommerceSchemaEntry('coupons.deleteAll'),
 	'coupons.getCouponsCount': bigcommerceSchemaEntry('coupons.getCouponsCount'),
 	'coupons.list': bigcommerceSchemaEntry('coupons.list'),
 	'coupons.update': bigcommerceSchemaEntry('coupons.update'),
 	'currencies.create': bigcommerceSchemaEntry('currencies.create'),
 	'currencies.delete': bigcommerceSchemaEntry('currencies.delete'),
-	'currencies.deleteV2': bigcommerceSchemaEntry('currencies.deleteV2'),
+	'currencies.deleteAll': bigcommerceSchemaEntry('currencies.deleteAll'),
 	'currencies.get': bigcommerceSchemaEntry('currencies.get'),
 	'currencies.list': bigcommerceSchemaEntry('currencies.list'),
 	'currencies.update': bigcommerceSchemaEntry('currencies.update'),
@@ -1225,7 +1217,6 @@ export const bigcommerceEndpointSchemas = {
 	'customers.createSubscriber': bigcommerceSchemaEntry(
 		'customers.createSubscriber',
 	),
-	'customers.delete': bigcommerceSchemaEntry('customers.delete'),
 	'customers.deleteCustomerMetafieldsId': bigcommerceSchemaEntry(
 		'customers.deleteCustomerMetafieldsId',
 	),
@@ -1241,6 +1232,7 @@ export const bigcommerceEndpointSchemas = {
 	'customers.deleteCustomersMetafields': bigcommerceSchemaEntry(
 		'customers.deleteCustomersMetafields',
 	),
+	'customers.deleteMany': bigcommerceSchemaEntry('customers.deleteMany'),
 	'customers.deleteSubscriber': bigcommerceSchemaEntry(
 		'customers.deleteSubscriber',
 	),
@@ -1318,12 +1310,13 @@ export const bigcommerceEndpointSchemas = {
 	),
 	'giftCertificates.create': bigcommerceSchemaEntry('giftCertificates.create'),
 	'giftCertificates.delete': bigcommerceSchemaEntry('giftCertificates.delete'),
-	'giftCertificates.deleteV2': bigcommerceSchemaEntry(
-		'giftCertificates.deleteV2',
+	'giftCertificates.deleteAll': bigcommerceSchemaEntry(
+		'giftCertificates.deleteAll',
 	),
 	'giftCertificates.get': bigcommerceSchemaEntry('giftCertificates.get'),
 	'giftCertificates.list': bigcommerceSchemaEntry('giftCertificates.list'),
 	'giftCertificates.update': bigcommerceSchemaEntry('giftCertificates.update'),
+	'inventory.adjustStock': bigcommerceSchemaEntry('inventory.adjustStock'),
 	'inventory.createLocationMetafield': bigcommerceSchemaEntry(
 		'inventory.createLocationMetafield',
 	),
@@ -1358,14 +1351,9 @@ export const bigcommerceEndpointSchemas = {
 	'inventory.getLocationsMetafields': bigcommerceSchemaEntry(
 		'inventory.getLocationsMetafields',
 	),
-	'inventory.postRelativeAdjustment': bigcommerceSchemaEntry(
-		'inventory.postRelativeAdjustment',
-	),
-	'inventory.putAbsoluteAdjustment': bigcommerceSchemaEntry(
-		'inventory.putAbsoluteAdjustment',
-	),
-	'inventory.putLocationInventoryItems': bigcommerceSchemaEntry(
-		'inventory.putLocationInventoryItems',
+	'inventory.setStock': bigcommerceSchemaEntry('inventory.setStock'),
+	'inventory.updateLocationItems': bigcommerceSchemaEntry(
+		'inventory.updateLocationItems',
 	),
 	'inventory.updateLocationMetafield': bigcommerceSchemaEntry(
 		'inventory.updateLocationMetafield',
@@ -1423,19 +1411,15 @@ export const bigcommerceEndpointSchemas = {
 	'orders.createOrderMetafield': bigcommerceSchemaEntry(
 		'orders.createOrderMetafield',
 	),
-	'orders.createOrderRefund': bigcommerceSchemaEntry(
-		'orders.createOrderRefund',
-	),
-	'orders.createOrderRefundQuotes': bigcommerceSchemaEntry(
-		'orders.createOrderRefundQuotes',
-	),
 	'orders.createOrderShipments': bigcommerceSchemaEntry(
 		'orders.createOrderShipments',
 	),
 	'orders.createOrdersMetafields': bigcommerceSchemaEntry(
 		'orders.createOrdersMetafields',
 	),
+	'orders.createPickup': bigcommerceSchemaEntry('orders.createPickup'),
 	'orders.delete': bigcommerceSchemaEntry('orders.delete'),
+	'orders.deleteAll': bigcommerceSchemaEntry('orders.deleteAll'),
 	'orders.deleteOrderMetafield': bigcommerceSchemaEntry(
 		'orders.deleteOrderMetafield',
 	),
@@ -1449,7 +1433,6 @@ export const bigcommerceEndpointSchemas = {
 		'orders.deleteOrdersMetafields',
 	),
 	'orders.deletePickup': bigcommerceSchemaEntry('orders.deletePickup'),
-	'orders.deleteV2': bigcommerceSchemaEntry('orders.deleteV2'),
 	'orders.get': bigcommerceSchemaEntry('orders.get'),
 	'orders.getChannelOrderSettings': bigcommerceSchemaEntry(
 		'orders.getChannelOrderSettings',
@@ -1474,11 +1457,6 @@ export const bigcommerceEndpointSchemas = {
 	),
 	'orders.getOrderProduct': bigcommerceSchemaEntry('orders.getOrderProduct'),
 	'orders.getOrderProducts': bigcommerceSchemaEntry('orders.getOrderProducts'),
-	'orders.getOrderRefund': bigcommerceSchemaEntry('orders.getOrderRefund'),
-	'orders.getOrderRefundById': bigcommerceSchemaEntry(
-		'orders.getOrderRefundById',
-	),
-	'orders.getOrderRefunds': bigcommerceSchemaEntry('orders.getOrderRefunds'),
 	'orders.getOrderShipment': bigcommerceSchemaEntry('orders.getOrderShipment'),
 	'orders.getOrderShipments': bigcommerceSchemaEntry(
 		'orders.getOrderShipments',
@@ -1503,11 +1481,14 @@ export const bigcommerceEndpointSchemas = {
 	'orders.getOrdersMetafields': bigcommerceSchemaEntry(
 		'orders.getOrdersMetafields',
 	),
-	'orders.getOrdersRefunds': bigcommerceSchemaEntry('orders.getOrdersRefunds'),
 	'orders.getPickup': bigcommerceSchemaEntry('orders.getPickup'),
+	'orders.getRefund': bigcommerceSchemaEntry('orders.getRefund'),
+	'orders.getStoreRefund': bigcommerceSchemaEntry('orders.getStoreRefund'),
 	'orders.list': bigcommerceSchemaEntry('orders.list'),
-	'orders.postPickup': bigcommerceSchemaEntry('orders.postPickup'),
-	'orders.putPickup': bigcommerceSchemaEntry('orders.putPickup'),
+	'orders.listRefunds': bigcommerceSchemaEntry('orders.listRefunds'),
+	'orders.listStoreRefunds': bigcommerceSchemaEntry('orders.listStoreRefunds'),
+	'orders.quoteRefund': bigcommerceSchemaEntry('orders.quoteRefund'),
+	'orders.refund': bigcommerceSchemaEntry('orders.refund'),
 	'orders.update': bigcommerceSchemaEntry('orders.update'),
 	'orders.updateChannelOrderSettings': bigcommerceSchemaEntry(
 		'orders.updateChannelOrderSettings',
@@ -1527,6 +1508,7 @@ export const bigcommerceEndpointSchemas = {
 	'orders.updateOrdersMetafields': bigcommerceSchemaEntry(
 		'orders.updateOrdersMetafields',
 	),
+	'orders.updatePickup': bigcommerceSchemaEntry('orders.updatePickup'),
 	'orders.voidOrderPayment': bigcommerceSchemaEntry('orders.voidOrderPayment'),
 	'payments.createPaymentAccessToken': bigcommerceSchemaEntry(
 		'payments.createPaymentAccessToken',
@@ -1534,17 +1516,13 @@ export const bigcommerceEndpointSchemas = {
 	'payments.getPaymentMethods': bigcommerceSchemaEntry(
 		'payments.getPaymentMethods',
 	),
+	'pickup.createMethods': bigcommerceSchemaEntry('pickup.createMethods'),
 	'pickup.deletePickupMethods': bigcommerceSchemaEntry(
 		'pickup.deletePickupMethods',
 	),
 	'pickup.getPickupMethods': bigcommerceSchemaEntry('pickup.getPickupMethods'),
-	'pickup.postPickupMethods': bigcommerceSchemaEntry(
-		'pickup.postPickupMethods',
-	),
-	'pickup.postPickupOptions': bigcommerceSchemaEntry(
-		'pickup.postPickupOptions',
-	),
-	'pickup.putPickupMethods': bigcommerceSchemaEntry('pickup.putPickupMethods'),
+	'pickup.listOptions': bigcommerceSchemaEntry('pickup.listOptions'),
+	'pickup.updateMethods': bigcommerceSchemaEntry('pickup.updateMethods'),
 	'pricelists.create': bigcommerceSchemaEntry('pricelists.create'),
 	'pricelists.createPriceListAssignments': bigcommerceSchemaEntry(
 		'pricelists.createPriceListAssignments',
@@ -1556,6 +1534,7 @@ export const bigcommerceEndpointSchemas = {
 		'pricelists.createPriceListsRecords',
 	),
 	'pricelists.delete': bigcommerceSchemaEntry('pricelists.delete'),
+	'pricelists.deleteAll': bigcommerceSchemaEntry('pricelists.deleteAll'),
 	'pricelists.deletePriceListAssignments': bigcommerceSchemaEntry(
 		'pricelists.deletePriceListAssignments',
 	),
@@ -1565,7 +1544,6 @@ export const bigcommerceEndpointSchemas = {
 	'pricelists.deletePriceListRecords': bigcommerceSchemaEntry(
 		'pricelists.deletePriceListRecords',
 	),
-	'pricelists.deleteV3': bigcommerceSchemaEntry('pricelists.deleteV3'),
 	'pricelists.get': bigcommerceSchemaEntry('pricelists.get'),
 	'pricelists.getListOfPriceListAssignments': bigcommerceSchemaEntry(
 		'pricelists.getListOfPriceListAssignments',
@@ -1652,6 +1630,7 @@ export const bigcommerceEndpointSchemas = {
 	'products.deleteBulkPricingRule': bigcommerceSchemaEntry(
 		'products.deleteBulkPricingRule',
 	),
+	'products.deleteMany': bigcommerceSchemaEntry('products.deleteMany'),
 	'products.deleteProductComplexRule': bigcommerceSchemaEntry(
 		'products.deleteProductComplexRule',
 	),
@@ -1697,7 +1676,6 @@ export const bigcommerceEndpointSchemas = {
 	'products.deleteProductsMetafields': bigcommerceSchemaEntry(
 		'products.deleteProductsMetafields',
 	),
-	'products.deleteV3': bigcommerceSchemaEntry('products.deleteV3'),
 	'products.get': bigcommerceSchemaEntry('products.get'),
 	'products.getAllBulkPricingRules': bigcommerceSchemaEntry(
 		'products.getAllBulkPricingRules',
@@ -1848,7 +1826,7 @@ export const bigcommerceEndpointSchemas = {
 	'promotions.deleteCouponCodes': bigcommerceSchemaEntry(
 		'promotions.deleteCouponCodes',
 	),
-	'promotions.deleteV3': bigcommerceSchemaEntry('promotions.deleteV3'),
+	'promotions.deleteMany': bigcommerceSchemaEntry('promotions.deleteMany'),
 	'promotions.generatePromotionCodesBatch': bigcommerceSchemaEntry(
 		'promotions.generatePromotionCodesBatch',
 	),
@@ -1882,27 +1860,19 @@ export const bigcommerceEndpointSchemas = {
 	'redirects.create': bigcommerceSchemaEntry('redirects.create'),
 	'redirects.delete': bigcommerceSchemaEntry('redirects.delete'),
 	'redirects.update': bigcommerceSchemaEntry('redirects.update'),
+	'segments.create': bigcommerceSchemaEntry('segments.create'),
+	'segments.delete': bigcommerceSchemaEntry('segments.delete'),
 	'segments.deleteShopperProfile': bigcommerceSchemaEntry(
 		'segments.deleteShopperProfile',
-	),
-	'segments.deleteStoreSegment': bigcommerceSchemaEntry(
-		'segments.deleteStoreSegment',
-	),
-	'segments.getPaginatedSegmentsList': bigcommerceSchemaEntry(
-		'segments.getPaginatedSegmentsList',
 	),
 	'segments.getSegmentProfiles': bigcommerceSchemaEntry(
 		'segments.getSegmentProfiles',
 	),
+	'segments.list': bigcommerceSchemaEntry('segments.list'),
 	'segments.postShopperProfile': bigcommerceSchemaEntry(
 		'segments.postShopperProfile',
 	),
-	'segments.putSegmentObjects': bigcommerceSchemaEntry(
-		'segments.putSegmentObjects',
-	),
-	'segments.segmentsPostRequest': bigcommerceSchemaEntry(
-		'segments.segmentsPostRequest',
-	),
+	'segments.updateMany': bigcommerceSchemaEntry('segments.updateMany'),
 	'settings.createSettingsFaviconImage': bigcommerceSchemaEntry(
 		'settings.createSettingsFaviconImage',
 	),
@@ -2083,18 +2053,10 @@ export const bigcommerceEndpointSchemas = {
 	'shipping.updateShippingZone': bigcommerceSchemaEntry(
 		'shipping.updateShippingZone',
 	),
-	'shopperProfiles.deleteStoreShopperProfile': bigcommerceSchemaEntry(
-		'shopperProfiles.deleteStoreShopperProfile',
-	),
-	'shopperProfiles.getListShopperProfile': bigcommerceSchemaEntry(
-		'shopperProfiles.getListShopperProfile',
-	),
-	'shopperProfiles.getShopperList': bigcommerceSchemaEntry(
-		'shopperProfiles.getShopperList',
-	),
-	'shopperProfiles.shopperProfilesRequest': bigcommerceSchemaEntry(
-		'shopperProfiles.shopperProfilesRequest',
-	),
+	'shopperProfiles.create': bigcommerceSchemaEntry('shopperProfiles.create'),
+	'shopperProfiles.delete': bigcommerceSchemaEntry('shopperProfiles.delete'),
+	'shopperProfiles.get': bigcommerceSchemaEntry('shopperProfiles.get'),
+	'shopperProfiles.list': bigcommerceSchemaEntry('shopperProfiles.list'),
 	'sites.create': bigcommerceSchemaEntry('sites.create'),
 	'sites.createSiteRoute': bigcommerceSchemaEntry('sites.createSiteRoute'),
 	'sites.delete': bigcommerceSchemaEntry('sites.delete'),
@@ -2222,9 +2184,11 @@ export const bigcommerceEndpointSchemas = {
 	'summary.getCatalogSummary': bigcommerceSchemaEntry(
 		'summary.getCatalogSummary',
 	),
+	'tax.createClasses': bigcommerceSchemaEntry('tax.createClasses'),
 	'tax.createTaxProperties': bigcommerceSchemaEntry('tax.createTaxProperties'),
 	'tax.createTaxRates': bigcommerceSchemaEntry('tax.createTaxRates'),
 	'tax.createTaxZones': bigcommerceSchemaEntry('tax.createTaxZones'),
+	'tax.deleteManyClasses': bigcommerceSchemaEntry('tax.deleteManyClasses'),
 	'tax.deleteProductTaxProperties': bigcommerceSchemaEntry(
 		'tax.deleteProductTaxProperties',
 	),
@@ -2240,9 +2204,7 @@ export const bigcommerceEndpointSchemas = {
 	'tax.getTaxRates': bigcommerceSchemaEntry('tax.getTaxRates'),
 	'tax.getTaxSettings': bigcommerceSchemaEntry('tax.getTaxSettings'),
 	'tax.getTaxZones': bigcommerceSchemaEntry('tax.getTaxZones'),
-	'tax.taxClassBatchDelete': bigcommerceSchemaEntry('tax.taxClassBatchDelete'),
-	'tax.taxClassBatchPost': bigcommerceSchemaEntry('tax.taxClassBatchPost'),
-	'tax.taxClassBatchPut': bigcommerceSchemaEntry('tax.taxClassBatchPut'),
+	'tax.updateClasses': bigcommerceSchemaEntry('tax.updateClasses'),
 	'tax.updateProductTaxProperties': bigcommerceSchemaEntry(
 		'tax.updateProductTaxProperties',
 	),
@@ -2362,7 +2324,7 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Banner. BigCommerce DELETE /v2/banners/{id}.',
 	},
-	'banners.deleteV2': {
+	'banners.deleteAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete All Banners. BigCommerce DELETE /v2/banners.',
@@ -2462,7 +2424,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Multiple Metafields. BigCommerce DELETE /v3/catalog/brands/metafields.',
 	},
-	'brands.deleteV3': {
+	'brands.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Brands. BigCommerce DELETE /v3/catalog/brands.',
@@ -2868,21 +2830,10 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Add Discount to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/discounts.',
 	},
-	'checkouts.checkoutsFeesByCheckoutIdDelete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete Order Level Fees from Checkout. BigCommerce DELETE /v3/checkouts/{checkoutId}/fees.',
-	},
-	'checkouts.checkoutsFeesByCheckoutIdPost': {
+	'checkouts.addFees': {
 		riskLevel: 'write',
 		description:
 			'Add Order Level Fees to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/fees.',
-	},
-	'checkouts.checkoutsFeesByCheckoutIdPut': {
-		riskLevel: 'write',
-		description:
-			'Update Order Level Fees in Checkout. BigCommerce PUT /v3/checkouts/{checkoutId}/fees.',
 	},
 	'checkouts.createCheckoutToken': {
 		riskLevel: 'write',
@@ -2907,6 +2858,12 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Checkout Coupon. BigCommerce DELETE /v3/checkouts/{checkoutId}/coupons/{couponCode}.',
 	},
+	'checkouts.deleteManyFees': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Delete Order Level Fees from Checkout. BigCommerce DELETE /v3/checkouts/{checkoutId}/fees.',
+	},
 	'checkouts.get': {
 		riskLevel: 'read',
 		description: 'Get Checkout. BigCommerce GET /v3/checkouts/{checkoutId}.',
@@ -2921,15 +2878,15 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Get Checkout Settings. BigCommerce GET /v3/checkouts/settings.',
 	},
-	'checkouts.putChannelCheckoutSettings': {
-		riskLevel: 'write',
-		description:
-			'Update Channel-Specific Checkout Settings. BigCommerce PUT /v3/checkouts/settings/channels/{channelId}.',
-	},
 	'checkouts.update': {
 		riskLevel: 'write',
 		description:
 			'Update Customer Messages. BigCommerce PUT /v3/checkouts/{checkoutId}.',
+	},
+	'checkouts.updateChannelSettings': {
+		riskLevel: 'write',
+		description:
+			'Update Channel-Specific Checkout Settings. BigCommerce PUT /v3/checkouts/settings/channels/{channelId}.',
 	},
 	'checkouts.updateCheckoutBillingAddress': {
 		riskLevel: 'write',
@@ -2945,6 +2902,11 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Update Checkout Settings. BigCommerce PUT /v3/checkouts/settings.',
+	},
+	'checkouts.updateFees': {
+		riskLevel: 'write',
+		description:
+			'Update Order Level Fees in Checkout. BigCommerce PUT /v3/checkouts/{checkoutId}/fees.',
 	},
 	'content.createPageWidgets': {
 		riskLevel: 'write',
@@ -3133,7 +3095,7 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Coupon. BigCommerce DELETE /v2/coupons/{id}.',
 	},
-	'coupons.deleteV2': {
+	'coupons.deleteAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete All Coupons. BigCommerce DELETE /v2/coupons.',
@@ -3159,7 +3121,7 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description: 'Delete Currency. BigCommerce DELETE /v2/currencies/{id}.',
 	},
-	'currencies.deleteV2': {
+	'currencies.deleteAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete All Currencies. BigCommerce DELETE /v2/currencies.',
@@ -3234,11 +3196,6 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Create Subscriber. BigCommerce POST /v3/customers/subscribers.',
 	},
-	'customers.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete Customers. BigCommerce DELETE /v3/customers.',
-	},
 	'customers.deleteCustomerMetafieldsId': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -3268,6 +3225,11 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description:
 			'Delete Multiple Metafields. BigCommerce DELETE /v3/customers/metafields.',
+	},
+	'customers.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete Customers. BigCommerce DELETE /v3/customers.',
 	},
 	'customers.deleteSubscriber': {
 		riskLevel: 'destructive',
@@ -3414,7 +3376,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Gift Certificate. BigCommerce DELETE /v2/gift_certificates/{id}.',
 	},
-	'giftCertificates.deleteV2': {
+	'giftCertificates.deleteAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -3434,6 +3396,11 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Update Gift Certificate. BigCommerce PUT /v2/gift_certificates/{id}.',
+	},
+	'inventory.adjustStock': {
+		riskLevel: 'write',
+		description:
+			'Relative Adjustment. BigCommerce POST /v3/inventory/adjustments/relative.',
 	},
 	'inventory.createLocationMetafield': {
 		riskLevel: 'write',
@@ -3496,17 +3463,12 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'List Metafields. BigCommerce GET /v3/inventory/locations/metafields.',
 	},
-	'inventory.postRelativeAdjustment': {
-		riskLevel: 'write',
-		description:
-			'Relative Adjustment. BigCommerce POST /v3/inventory/adjustments/relative.',
-	},
-	'inventory.putAbsoluteAdjustment': {
+	'inventory.setStock': {
 		riskLevel: 'write',
 		description:
 			'Absolute Adjustment. BigCommerce PUT /v3/inventory/adjustments/absolute.',
 	},
-	'inventory.putLocationInventoryItems': {
+	'inventory.updateLocationItems': {
 		riskLevel: 'write',
 		description:
 			'Update Inventory Settings for Location. BigCommerce PUT /v3/inventory/locations/{location_id}/items.',
@@ -3612,18 +3574,6 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Create Metafields. BigCommerce POST /v3/orders/{order_id}/metafields.',
 	},
-	'orders.createOrderRefund': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Create Refund. BigCommerce POST /v3/orders/{order_id}/payment_actions/refunds.',
-	},
-	'orders.createOrderRefundQuotes': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Create Refund Quote. BigCommerce POST /v3/orders/{order_id}/payment_actions/refund_quotes.',
-	},
 	'orders.createOrderShipments': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -3635,10 +3585,19 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Create Multiple Metafields. BigCommerce POST /v3/orders/metafields.',
 	},
+	'orders.createPickup': {
+		riskLevel: 'write',
+		description: 'Create Pickups. BigCommerce POST /v3/orders/pickups.',
+	},
 	'orders.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Archive Order. BigCommerce DELETE /v2/orders/{order_id}.',
+	},
+	'orders.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete All Orders. BigCommerce DELETE /v2/orders.',
 	},
 	'orders.deleteOrderMetafield': {
 		riskLevel: 'destructive',
@@ -3668,11 +3627,6 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete Pickups. BigCommerce DELETE /v3/orders/pickups.',
-	},
-	'orders.deleteV2': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete All Orders. BigCommerce DELETE /v2/orders.',
 	},
 	'orders.get': {
 		riskLevel: 'read',
@@ -3732,21 +3686,6 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'List Order Products. BigCommerce GET /v2/orders/{order_id}/products.',
 	},
-	'orders.getOrderRefund': {
-		riskLevel: 'read',
-		description:
-			'Get Refund. BigCommerce GET /v3/orders/payment_actions/refunds/{refund_id}.',
-	},
-	'orders.getOrderRefundById': {
-		riskLevel: 'read',
-		description:
-			'Get Order Refund. BigCommerce GET /v3/orders/{order_id}/payment_actions/refunds/{refund_id}.',
-	},
-	'orders.getOrderRefunds': {
-		riskLevel: 'read',
-		description:
-			'List Refunds for Order. BigCommerce GET /v3/orders/{order_id}/payment_actions/refunds.',
-	},
 	'orders.getOrderShipment': {
 		riskLevel: 'read',
 		description:
@@ -3796,26 +3735,44 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'List Order Metafields. BigCommerce GET /v3/orders/metafields.',
 	},
-	'orders.getOrdersRefunds': {
-		riskLevel: 'read',
-		description:
-			'List Refunds. BigCommerce GET /v3/orders/payment_actions/refunds.',
-	},
 	'orders.getPickup': {
 		riskLevel: 'read',
 		description: 'List Pickups. BigCommerce GET /v3/orders/pickups.',
+	},
+	'orders.getRefund': {
+		riskLevel: 'read',
+		description:
+			'Get Order Refund. BigCommerce GET /v3/orders/{order_id}/payment_actions/refunds/{refund_id}.',
+	},
+	'orders.getStoreRefund': {
+		riskLevel: 'read',
+		description:
+			'Get Refund. BigCommerce GET /v3/orders/payment_actions/refunds/{refund_id}.',
 	},
 	'orders.list': {
 		riskLevel: 'read',
 		description: 'List Orders. BigCommerce GET /v2/orders.',
 	},
-	'orders.postPickup': {
-		riskLevel: 'write',
-		description: 'Create Pickups. BigCommerce POST /v3/orders/pickups.',
+	'orders.listRefunds': {
+		riskLevel: 'read',
+		description:
+			'List Refunds for Order. BigCommerce GET /v3/orders/{order_id}/payment_actions/refunds.',
 	},
-	'orders.putPickup': {
-		riskLevel: 'write',
-		description: 'Update Pickups. BigCommerce PUT /v3/orders/pickups.',
+	'orders.listStoreRefunds': {
+		riskLevel: 'read',
+		description:
+			'List Refunds. BigCommerce GET /v3/orders/payment_actions/refunds.',
+	},
+	'orders.quoteRefund': {
+		riskLevel: 'read',
+		description:
+			'Create Refund Quote. BigCommerce POST /v3/orders/{order_id}/payment_actions/refund_quotes.',
+	},
+	'orders.refund': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Create Refund. BigCommerce POST /v3/orders/{order_id}/payment_actions/refunds.',
 	},
 	'orders.update': {
 		riskLevel: 'destructive',
@@ -3853,6 +3810,10 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Update Multiple Metafields. BigCommerce PUT /v3/orders/metafields.',
 	},
+	'orders.updatePickup': {
+		riskLevel: 'write',
+		description: 'Update Pickups. BigCommerce PUT /v3/orders/pickups.',
+	},
 	'orders.voidOrderPayment': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -3870,6 +3831,10 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'List Accepted Payment Methods. BigCommerce GET /v3/payments/methods.',
 	},
+	'pickup.createMethods': {
+		riskLevel: 'write',
+		description: 'Create Pickup Methods. BigCommerce POST /v3/pickup/methods.',
+	},
 	'pickup.deletePickupMethods': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -3880,16 +3845,12 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Pickup Methods. BigCommerce GET /v3/pickup/methods.',
 	},
-	'pickup.postPickupMethods': {
-		riskLevel: 'write',
-		description: 'Create Pickup Methods. BigCommerce POST /v3/pickup/methods.',
-	},
-	'pickup.postPickupOptions': {
+	'pickup.listOptions': {
 		riskLevel: 'write',
 		description:
 			'Find Available Pickup Options. BigCommerce POST /v3/pickup/options.',
 	},
-	'pickup.putPickupMethods': {
+	'pickup.updateMethods': {
 		riskLevel: 'write',
 		description: 'Update Pickup Methods. BigCommerce PUT /v3/pickup/methods.',
 	},
@@ -3918,6 +3879,11 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Price List. BigCommerce DELETE /v3/pricelists/{price_list_id}.',
 	},
+	'pricelists.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete All Price Lists. BigCommerce DELETE /v3/pricelists.',
+	},
 	'pricelists.deletePriceListAssignments': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -3935,11 +3901,6 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description:
 			'Delete Price List Record. BigCommerce DELETE /v3/pricelists/{price_list_id}/records.',
-	},
-	'pricelists.deleteV3': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete All Price Lists. BigCommerce DELETE /v3/pricelists.',
 	},
 	'pricelists.get': {
 		riskLevel: 'read',
@@ -4101,6 +4062,11 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Bulk Pricing Rule. BigCommerce DELETE /v3/catalog/products/{product_id}/bulk-pricing-rules/{bulk_pricing_rule_id}.',
 	},
+	'products.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete Products. BigCommerce DELETE /v3/catalog/products.',
+	},
 	'products.deleteProductComplexRule': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -4190,11 +4156,6 @@ export const bigcommerceEndpointMeta = {
 		irreversible: true,
 		description:
 			'Delete Multiple Metafields. BigCommerce DELETE /v3/catalog/products/metafields.',
-	},
-	'products.deleteV3': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete Products. BigCommerce DELETE /v3/catalog/products.',
 	},
 	'products.get': {
 		riskLevel: 'read',
@@ -4466,7 +4427,7 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Delete Multiple Coupon Codes. BigCommerce DELETE /v3/promotions/{promotion_id}/codes.',
 	},
-	'promotions.deleteV3': {
+	'promotions.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -4541,38 +4502,38 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Update Redirect. BigCommerce PUT /v2/redirects/{id}.',
 	},
+	'segments.create': {
+		riskLevel: 'write',
+		description: 'Create Segments. BigCommerce POST /v3/segments.',
+	},
+	'segments.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete Segments. BigCommerce DELETE /v3/segments.',
+	},
 	'segments.deleteShopperProfile': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Remove Shopper Profiles from Segment. BigCommerce DELETE /v3/segments/{segmentId}/shopper-profiles.',
 	},
-	'segments.deleteStoreSegment': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete Segments. BigCommerce DELETE /v3/segments.',
-	},
-	'segments.getPaginatedSegmentsList': {
-		riskLevel: 'read',
-		description: 'List Segments. BigCommerce GET /v3/segments.',
-	},
 	'segments.getSegmentProfiles': {
 		riskLevel: 'read',
 		description:
 			'List Shopper Profiles in Segment. BigCommerce GET /v3/segments/{segmentId}/shopper-profiles.',
+	},
+	'segments.list': {
+		riskLevel: 'read',
+		description: 'List Segments. BigCommerce GET /v3/segments.',
 	},
 	'segments.postShopperProfile': {
 		riskLevel: 'write',
 		description:
 			'Add Shopper Profiles to Segment. BigCommerce POST /v3/segments/{segmentId}/shopper-profiles.',
 	},
-	'segments.putSegmentObjects': {
+	'segments.updateMany': {
 		riskLevel: 'write',
 		description: 'Update Segments. BigCommerce PUT /v3/segments.',
-	},
-	'segments.segmentsPostRequest': {
-		riskLevel: 'write',
-		description: 'Create Segments. BigCommerce POST /v3/segments.',
 	},
 	'settings.createSettingsFaviconImage': {
 		riskLevel: 'write',
@@ -4872,25 +4833,25 @@ export const bigcommerceEndpointMeta = {
 		description:
 			'Update Shipping Zone. BigCommerce PUT /v2/shipping/zones/{id}.',
 	},
-	'shopperProfiles.deleteStoreShopperProfile': {
+	'shopperProfiles.create': {
+		riskLevel: 'write',
+		description:
+			'Create Shopper Profiles. BigCommerce POST /v3/shopper-profiles.',
+	},
+	'shopperProfiles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
 			'Delete Shopper Profiles. BigCommerce DELETE /v3/shopper-profiles.',
 	},
-	'shopperProfiles.getListShopperProfile': {
+	'shopperProfiles.get': {
 		riskLevel: 'read',
 		description:
 			'List Segments for Shopper Profile. BigCommerce GET /v3/shopper-profiles/{shopperProfileId}/segments.',
 	},
-	'shopperProfiles.getShopperList': {
+	'shopperProfiles.list': {
 		riskLevel: 'read',
 		description: 'List Shopper Profiles. BigCommerce GET /v3/shopper-profiles.',
-	},
-	'shopperProfiles.shopperProfilesRequest': {
-		riskLevel: 'write',
-		description:
-			'Create Shopper Profiles. BigCommerce POST /v3/shopper-profiles.',
 	},
 	'sites.create': {
 		riskLevel: 'write',
@@ -5140,6 +5101,10 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get Catalog Summary. BigCommerce GET /v3/catalog/summary.',
 	},
+	'tax.createClasses': {
+		riskLevel: 'write',
+		description: 'Create tax classes. BigCommerce POST /v3/tax/classes.',
+	},
 	'tax.createTaxProperties': {
 		riskLevel: 'write',
 		description: 'Create Tax Properties. BigCommerce POST /v3/tax/properties.',
@@ -5151,6 +5116,11 @@ export const bigcommerceEndpointMeta = {
 	'tax.createTaxZones': {
 		riskLevel: 'write',
 		description: 'Create Tax Zones. BigCommerce POST /v3/tax/zones.',
+	},
+	'tax.deleteManyClasses': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete tax classes. BigCommerce DELETE /v3/tax/classes.',
 	},
 	'tax.deleteProductTaxProperties': {
 		riskLevel: 'destructive',
@@ -5204,16 +5174,7 @@ export const bigcommerceEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List Tax Zones. BigCommerce GET /v3/tax/zones.',
 	},
-	'tax.taxClassBatchDelete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete tax classes. BigCommerce DELETE /v3/tax/classes.',
-	},
-	'tax.taxClassBatchPost': {
-		riskLevel: 'write',
-		description: 'Create tax classes. BigCommerce POST /v3/tax/classes.',
-	},
-	'tax.taxClassBatchPut': {
+	'tax.updateClasses': {
 		riskLevel: 'write',
 		description: 'Update tax classes. BigCommerce PUT /v3/tax/classes.',
 	},

@@ -19,7 +19,7 @@ pnpm add @corsair-dev/bigcommerce
 | `abandonedCarts.updateGlobalAbandonedCartSettings` | `bigcommerce.api.abandonedCarts.updateGlobalAbandonedCartSettings` | `write` | Update Global Abandoned Cart Settings. BigCommerce PUT /v3/abandoned-carts/settings. |
 | `banners.create` | `bigcommerce.api.banners.create` | `write` | Create Banner. BigCommerce POST /v2/banners. |
 | `banners.delete` | `bigcommerce.api.banners.delete` | `destructive` | Delete Banner. BigCommerce DELETE /v2/banners/{id}. |
-| `banners.deleteV2` | `bigcommerce.api.banners.deleteV2` | `destructive` | Delete All Banners. BigCommerce DELETE /v2/banners. |
+| `banners.deleteAll` | `bigcommerce.api.banners.deleteAll` | `destructive` | Delete All Banners. BigCommerce DELETE /v2/banners. |
 | `banners.get` | `bigcommerce.api.banners.get` | `read` | Get Banner. BigCommerce GET /v2/banners/{id}. |
 | `banners.getBannersCount` | `bigcommerce.api.banners.getBannersCount` | `read` | Get Count of Store Banners. BigCommerce GET /v2/banners/count. |
 | `banners.list` | `bigcommerce.api.banners.list` | `read` | List Banners. BigCommerce GET /v2/banners. |
@@ -40,7 +40,7 @@ pnpm add @corsair-dev/bigcommerce
 | `brands.deleteBrandImage` | `bigcommerce.api.brands.deleteBrandImage` | `destructive` | Delete Brand Image. BigCommerce DELETE /v3/catalog/brands/{brand_id}/image. |
 | `brands.deleteBrandMetafield` | `bigcommerce.api.brands.deleteBrandMetafield` | `destructive` | Delete Brand Metafield. BigCommerce DELETE /v3/catalog/brands/{brand_id}/metafields/{metafield_id}. |
 | `brands.deleteBrandsMetafields` | `bigcommerce.api.brands.deleteBrandsMetafields` | `destructive` | Delete Multiple Metafields. BigCommerce DELETE /v3/catalog/brands/metafields. |
-| `brands.deleteV3` | `bigcommerce.api.brands.deleteV3` | `destructive` | Delete Brands. BigCommerce DELETE /v3/catalog/brands. |
+| `brands.deleteMany` | `bigcommerce.api.brands.deleteMany` | `destructive` | Delete Brands. BigCommerce DELETE /v3/catalog/brands. |
 | `brands.get` | `bigcommerce.api.brands.get` | `read` | Get Brand. BigCommerce GET /v3/catalog/brands/{brand_id}. |
 | `brands.getBrandMetafield` | `bigcommerce.api.brands.getBrandMetafield` | `read` | Get Brand Metafield. BigCommerce GET /v3/catalog/brands/{brand_id}/metafields/{metafield_id}. |
 | `brands.getBrandMetafields` | `bigcommerce.api.brands.getBrandMetafields` | `read` | List Brand Metafields. BigCommerce GET /v3/catalog/brands/{brand_id}/metafields. |
@@ -121,21 +121,21 @@ pnpm add @corsair-dev/bigcommerce
 | `checkouts.addCheckoutConsignment` | `bigcommerce.api.checkouts.addCheckoutConsignment` | `write` | Add Consignment to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/consignments. |
 | `checkouts.addCheckoutCoupon` | `bigcommerce.api.checkouts.addCheckoutCoupon` | `write` | Add Coupon to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/coupons. |
 | `checkouts.addCheckoutDiscount` | `bigcommerce.api.checkouts.addCheckoutDiscount` | `write` | Add Discount to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/discounts. |
-| `checkouts.checkoutsFeesByCheckoutIdDelete` | `bigcommerce.api.checkouts.checkoutsFeesByCheckoutIdDelete` | `destructive` | Delete Order Level Fees from Checkout. BigCommerce DELETE /v3/checkouts/{checkoutId}/fees. |
-| `checkouts.checkoutsFeesByCheckoutIdPost` | `bigcommerce.api.checkouts.checkoutsFeesByCheckoutIdPost` | `write` | Add Order Level Fees to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/fees. |
-| `checkouts.checkoutsFeesByCheckoutIdPut` | `bigcommerce.api.checkouts.checkoutsFeesByCheckoutIdPut` | `write` | Update Order Level Fees in Checkout. BigCommerce PUT /v3/checkouts/{checkoutId}/fees. |
+| `checkouts.addFees` | `bigcommerce.api.checkouts.addFees` | `write` | Add Order Level Fees to Checkout. BigCommerce POST /v3/checkouts/{checkoutId}/fees. |
 | `checkouts.createCheckoutToken` | `bigcommerce.api.checkouts.createCheckoutToken` | `write` | Create Checkout Token. BigCommerce POST /v3/checkouts/{checkoutId}/token. |
 | `checkouts.createOrder` | `bigcommerce.api.checkouts.createOrder` | `destructive` | Create Order. BigCommerce POST /v3/checkouts/{checkoutId}/orders. |
 | `checkouts.deleteCheckoutConsignment` | `bigcommerce.api.checkouts.deleteCheckoutConsignment` | `destructive` | Delete Checkout Consignment. BigCommerce DELETE /v3/checkouts/{checkoutId}/consignments/{consignmentId}. |
 | `checkouts.deleteCheckoutCoupon` | `bigcommerce.api.checkouts.deleteCheckoutCoupon` | `destructive` | Delete Checkout Coupon. BigCommerce DELETE /v3/checkouts/{checkoutId}/coupons/{couponCode}. |
+| `checkouts.deleteManyFees` | `bigcommerce.api.checkouts.deleteManyFees` | `destructive` | Delete Order Level Fees from Checkout. BigCommerce DELETE /v3/checkouts/{checkoutId}/fees. |
 | `checkouts.get` | `bigcommerce.api.checkouts.get` | `read` | Get Checkout. BigCommerce GET /v3/checkouts/{checkoutId}. |
 | `checkouts.getChannelCheckoutSettings` | `bigcommerce.api.checkouts.getChannelCheckoutSettings` | `read` | Get Channel-Specific Checkout Settings. BigCommerce GET /v3/checkouts/settings/channels/{channelId}. |
 | `checkouts.getCheckoutSettings` | `bigcommerce.api.checkouts.getCheckoutSettings` | `read` | Get Checkout Settings. BigCommerce GET /v3/checkouts/settings. |
-| `checkouts.putChannelCheckoutSettings` | `bigcommerce.api.checkouts.putChannelCheckoutSettings` | `write` | Update Channel-Specific Checkout Settings. BigCommerce PUT /v3/checkouts/settings/channels/{channelId}. |
 | `checkouts.update` | `bigcommerce.api.checkouts.update` | `write` | Update Customer Messages. BigCommerce PUT /v3/checkouts/{checkoutId}. |
+| `checkouts.updateChannelSettings` | `bigcommerce.api.checkouts.updateChannelSettings` | `write` | Update Channel-Specific Checkout Settings. BigCommerce PUT /v3/checkouts/settings/channels/{channelId}. |
 | `checkouts.updateCheckoutBillingAddress` | `bigcommerce.api.checkouts.updateCheckoutBillingAddress` | `write` | Update Checkout Billing Address. BigCommerce PUT /v3/checkouts/{checkoutId}/billing-address/{addressId}. |
 | `checkouts.updateCheckoutConsignment` | `bigcommerce.api.checkouts.updateCheckoutConsignment` | `write` | Update Checkout Consignment. BigCommerce PUT /v3/checkouts/{checkoutId}/consignments/{consignmentId}. |
 | `checkouts.updateCheckoutSettings` | `bigcommerce.api.checkouts.updateCheckoutSettings` | `write` | Update Checkout Settings. BigCommerce PUT /v3/checkouts/settings. |
+| `checkouts.updateFees` | `bigcommerce.api.checkouts.updateFees` | `write` | Update Order Level Fees in Checkout. BigCommerce PUT /v3/checkouts/{checkoutId}/fees. |
 | `content.createPages` | `bigcommerce.api.content.createPages` | `write` | Create Pages. BigCommerce POST /v3/content/pages. |
 | `content.createPageWidgets` | `bigcommerce.api.content.createPageWidgets` | `write` | Publish or Overwrite Page Content. BigCommerce POST /v3/content/page-widgets. |
 | `content.createPlacement` | `bigcommerce.api.content.createPlacement` | `write` | Create Placement. BigCommerce POST /v3/content/placements. |
@@ -177,13 +177,13 @@ pnpm add @corsair-dev/bigcommerce
 | `countries.list` | `bigcommerce.api.countries.list` | `read` | List Countries. BigCommerce GET /v2/countries. |
 | `coupons.create` | `bigcommerce.api.coupons.create` | `write` | Create Coupon. BigCommerce POST /v2/coupons. |
 | `coupons.delete` | `bigcommerce.api.coupons.delete` | `destructive` | Delete Coupon. BigCommerce DELETE /v2/coupons/{id}. |
-| `coupons.deleteV2` | `bigcommerce.api.coupons.deleteV2` | `destructive` | Delete All Coupons. BigCommerce DELETE /v2/coupons. |
+| `coupons.deleteAll` | `bigcommerce.api.coupons.deleteAll` | `destructive` | Delete All Coupons. BigCommerce DELETE /v2/coupons. |
 | `coupons.getCouponsCount` | `bigcommerce.api.coupons.getCouponsCount` | `read` | Get Count of Coupons. BigCommerce GET /v2/coupons/count. |
 | `coupons.list` | `bigcommerce.api.coupons.list` | `read` | List Coupons. BigCommerce GET /v2/coupons. |
 | `coupons.update` | `bigcommerce.api.coupons.update` | `write` | Update Coupon. BigCommerce PUT /v2/coupons/{id}. |
 | `currencies.create` | `bigcommerce.api.currencies.create` | `write` | Create Currency. BigCommerce POST /v2/currencies. |
 | `currencies.delete` | `bigcommerce.api.currencies.delete` | `destructive` | Delete Currency. BigCommerce DELETE /v2/currencies/{id}. |
-| `currencies.deleteV2` | `bigcommerce.api.currencies.deleteV2` | `destructive` | Delete All Currencies. BigCommerce DELETE /v2/currencies. |
+| `currencies.deleteAll` | `bigcommerce.api.currencies.deleteAll` | `destructive` | Delete All Currencies. BigCommerce DELETE /v2/currencies. |
 | `currencies.get` | `bigcommerce.api.currencies.get` | `read` | Get Currency. BigCommerce GET /v2/currencies/{id}. |
 | `currencies.list` | `bigcommerce.api.currencies.list` | `read` | List Currencies. BigCommerce GET /v2/currencies. |
 | `currencies.update` | `bigcommerce.api.currencies.update` | `write` | Update Currency. BigCommerce PUT /v2/currencies/{id}. |
@@ -199,12 +199,12 @@ pnpm add @corsair-dev/bigcommerce
 | `customers.createCustomersAttributes` | `bigcommerce.api.customers.createCustomersAttributes` | `write` | Create Customer Attribute. BigCommerce POST /v3/customers/attributes. |
 | `customers.createCustomersMetafields` | `bigcommerce.api.customers.createCustomersMetafields` | `write` | Create Multiple Metafields. BigCommerce POST /v3/customers/metafields. |
 | `customers.createSubscriber` | `bigcommerce.api.customers.createSubscriber` | `write` | Create Subscriber. BigCommerce POST /v3/customers/subscribers. |
-| `customers.delete` | `bigcommerce.api.customers.delete` | `destructive` | Delete Customers. BigCommerce DELETE /v3/customers. |
 | `customers.deleteCustomerMetafieldsId` | `bigcommerce.api.customers.deleteCustomerMetafieldsId` | `destructive` | Delete Customer Metafield. BigCommerce DELETE /v3/customers/{customerId}/metafields/{metafieldId}. |
 | `customers.deleteCustomersAddresses` | `bigcommerce.api.customers.deleteCustomersAddresses` | `destructive` | Delete Customer Address. BigCommerce DELETE /v3/customers/addresses. |
 | `customers.deleteCustomersAttributes` | `bigcommerce.api.customers.deleteCustomersAttributes` | `destructive` | Delete Customer Attributes. BigCommerce DELETE /v3/customers/attributes. |
 | `customers.deleteCustomersAttributeValues` | `bigcommerce.api.customers.deleteCustomersAttributeValues` | `destructive` | Delete Customer Attribute Values. BigCommerce DELETE /v3/customers/attribute-values. |
 | `customers.deleteCustomersMetafields` | `bigcommerce.api.customers.deleteCustomersMetafields` | `destructive` | Delete Multiple Metafields. BigCommerce DELETE /v3/customers/metafields. |
+| `customers.deleteMany` | `bigcommerce.api.customers.deleteMany` | `destructive` | Delete Customers. BigCommerce DELETE /v3/customers. |
 | `customers.deleteSubscriber` | `bigcommerce.api.customers.deleteSubscriber` | `destructive` | Delete Subscriber. BigCommerce DELETE /v3/customers/subscribers/{subscriber_id}. |
 | `customers.deleteSubscribers` | `bigcommerce.api.customers.deleteSubscribers` | `destructive` | Delete Subscribers. BigCommerce DELETE /v3/customers/subscribers. |
 | `customers.getAllCustomersMetafields` | `bigcommerce.api.customers.getAllCustomersMetafields` | `read` | List Customer Metafields. BigCommerce GET /v3/customers/metafields. |
@@ -234,10 +234,11 @@ pnpm add @corsair-dev/bigcommerce
 | `customers.validateCustomerCredentials` | `bigcommerce.api.customers.validateCustomerCredentials` | `write` | Validate Customer Credentials. BigCommerce POST /v3/customers/validate-credentials. |
 | `giftCertificates.create` | `bigcommerce.api.giftCertificates.create` | `write` | Create Gift Certificate. BigCommerce POST /v2/gift_certificates. |
 | `giftCertificates.delete` | `bigcommerce.api.giftCertificates.delete` | `destructive` | Delete Gift Certificate. BigCommerce DELETE /v2/gift_certificates/{id}. |
-| `giftCertificates.deleteV2` | `bigcommerce.api.giftCertificates.deleteV2` | `destructive` | Delete All Gift Certificates. BigCommerce DELETE /v2/gift_certificates. |
+| `giftCertificates.deleteAll` | `bigcommerce.api.giftCertificates.deleteAll` | `destructive` | Delete All Gift Certificates. BigCommerce DELETE /v2/gift_certificates. |
 | `giftCertificates.get` | `bigcommerce.api.giftCertificates.get` | `read` | Get Gift Certificate. BigCommerce GET /v2/gift_certificates/{id}. |
 | `giftCertificates.list` | `bigcommerce.api.giftCertificates.list` | `read` | List Gift Certificates. BigCommerce GET /v2/gift_certificates. |
 | `giftCertificates.update` | `bigcommerce.api.giftCertificates.update` | `write` | Update Gift Certificate. BigCommerce PUT /v2/gift_certificates/{id}. |
+| `inventory.adjustStock` | `bigcommerce.api.inventory.adjustStock` | `write` | Relative Adjustment. BigCommerce POST /v3/inventory/adjustments/relative. |
 | `inventory.createLocationMetafield` | `bigcommerce.api.inventory.createLocationMetafield` | `write` | Create Metafield. BigCommerce POST /v3/inventory/locations/{location_id}/metafields. |
 | `inventory.createLocations` | `bigcommerce.api.inventory.createLocations` | `write` | Create Locations. BigCommerce POST /v3/inventory/locations. |
 | `inventory.createLocationsMetafields` | `bigcommerce.api.inventory.createLocationsMetafields` | `write` | Create Multiple Metafields. BigCommerce POST /v3/inventory/locations/metafields. |
@@ -250,9 +251,8 @@ pnpm add @corsair-dev/bigcommerce
 | `inventory.getLocationMetafields` | `bigcommerce.api.inventory.getLocationMetafields` | `read` | List Metafields. BigCommerce GET /v3/inventory/locations/{location_id}/metafields. |
 | `inventory.getLocations` | `bigcommerce.api.inventory.getLocations` | `read` | List Locations. BigCommerce GET /v3/inventory/locations. |
 | `inventory.getLocationsMetafields` | `bigcommerce.api.inventory.getLocationsMetafields` | `read` | List Metafields. BigCommerce GET /v3/inventory/locations/metafields. |
-| `inventory.postRelativeAdjustment` | `bigcommerce.api.inventory.postRelativeAdjustment` | `write` | Relative Adjustment. BigCommerce POST /v3/inventory/adjustments/relative. |
-| `inventory.putAbsoluteAdjustment` | `bigcommerce.api.inventory.putAbsoluteAdjustment` | `write` | Absolute Adjustment. BigCommerce PUT /v3/inventory/adjustments/absolute. |
-| `inventory.putLocationInventoryItems` | `bigcommerce.api.inventory.putLocationInventoryItems` | `write` | Update Inventory Settings for Location. BigCommerce PUT /v3/inventory/locations/{location_id}/items. |
+| `inventory.setStock` | `bigcommerce.api.inventory.setStock` | `write` | Absolute Adjustment. BigCommerce PUT /v3/inventory/adjustments/absolute. |
+| `inventory.updateLocationItems` | `bigcommerce.api.inventory.updateLocationItems` | `write` | Update Inventory Settings for Location. BigCommerce PUT /v3/inventory/locations/{location_id}/items. |
 | `inventory.updateLocationMetafield` | `bigcommerce.api.inventory.updateLocationMetafield` | `write` | Update Metafield. BigCommerce PUT /v3/inventory/locations/{location_id}/metafields/{metafield_id}. |
 | `inventory.updateLocations` | `bigcommerce.api.inventory.updateLocations` | `write` | Update Locations. BigCommerce PUT /v3/inventory/locations. |
 | `inventory.updateLocationsMetafields` | `bigcommerce.api.inventory.updateLocationsMetafields` | `write` | Update Multiple Metafields. BigCommerce PUT /v3/inventory/locations/metafields. |
@@ -271,17 +271,16 @@ pnpm add @corsair-dev/bigcommerce
 | `orders.captureOrderPayment` | `bigcommerce.api.orders.captureOrderPayment` | `destructive` | Capture Order Payment. BigCommerce POST /v3/orders/{order_id}/payment_actions/capture. |
 | `orders.create` | `bigcommerce.api.orders.create` | `destructive` | Create Order. BigCommerce POST /v2/orders. |
 | `orders.createOrderMetafield` | `bigcommerce.api.orders.createOrderMetafield` | `write` | Create Metafields. BigCommerce POST /v3/orders/{order_id}/metafields. |
-| `orders.createOrderRefund` | `bigcommerce.api.orders.createOrderRefund` | `destructive` | Create Refund. BigCommerce POST /v3/orders/{order_id}/payment_actions/refunds. |
-| `orders.createOrderRefundQuotes` | `bigcommerce.api.orders.createOrderRefundQuotes` | `destructive` | Create Refund Quote. BigCommerce POST /v3/orders/{order_id}/payment_actions/refund_quotes. |
 | `orders.createOrderShipments` | `bigcommerce.api.orders.createOrderShipments` | `destructive` | Create Order Shipment. BigCommerce POST /v2/orders/{order_id}/shipments. |
 | `orders.createOrdersMetafields` | `bigcommerce.api.orders.createOrdersMetafields` | `write` | Create Multiple Metafields. BigCommerce POST /v3/orders/metafields. |
+| `orders.createPickup` | `bigcommerce.api.orders.createPickup` | `write` | Create Pickups. BigCommerce POST /v3/orders/pickups. |
 | `orders.delete` | `bigcommerce.api.orders.delete` | `destructive` | Archive Order. BigCommerce DELETE /v2/orders/{order_id}. |
+| `orders.deleteAll` | `bigcommerce.api.orders.deleteAll` | `destructive` | Delete All Orders. BigCommerce DELETE /v2/orders. |
 | `orders.deleteOrderMetafield` | `bigcommerce.api.orders.deleteOrderMetafield` | `destructive` | Delete Metafield. BigCommerce DELETE /v3/orders/{order_id}/metafields/{metafield_id}. |
 | `orders.deleteOrderShipment` | `bigcommerce.api.orders.deleteOrderShipment` | `destructive` | Delete Order Shipment. BigCommerce DELETE /v2/orders/{order_id}/shipments/{shipment_id}. |
 | `orders.deleteOrderShipments` | `bigcommerce.api.orders.deleteOrderShipments` | `destructive` | Delete Order Shipments. BigCommerce DELETE /v2/orders/{order_id}/shipments. |
 | `orders.deleteOrdersMetafields` | `bigcommerce.api.orders.deleteOrdersMetafields` | `destructive` | Delete Multiple Metafields. BigCommerce DELETE /v3/orders/metafields. |
 | `orders.deletePickup` | `bigcommerce.api.orders.deletePickup` | `destructive` | Delete Pickups. BigCommerce DELETE /v3/orders/pickups. |
-| `orders.deleteV2` | `bigcommerce.api.orders.deleteV2` | `destructive` | Delete All Orders. BigCommerce DELETE /v2/orders. |
 | `orders.get` | `bigcommerce.api.orders.get` | `read` | Get Order. BigCommerce GET /v2/orders/{order_id}. |
 | `orders.getChannelOrderSettings` | `bigcommerce.api.orders.getChannelOrderSettings` | `read` | Get Channel Order Settings. BigCommerce GET /v3/orders/settings/channels/{channel_id}. |
 | `orders.getGlobalOrderSettings` | `bigcommerce.api.orders.getGlobalOrderSettings` | `read` | Get Global Order Settings. BigCommerce GET /v3/orders/settings. |
@@ -294,9 +293,6 @@ pnpm add @corsair-dev/bigcommerce
 | `orders.getOrderMetafields` | `bigcommerce.api.orders.getOrderMetafields` | `read` | List Order Metafields. BigCommerce GET /v3/orders/{order_id}/metafields. |
 | `orders.getOrderProduct` | `bigcommerce.api.orders.getOrderProduct` | `read` | Get Order Product. BigCommerce GET /v2/orders/{order_id}/products/{product_id}. |
 | `orders.getOrderProducts` | `bigcommerce.api.orders.getOrderProducts` | `read` | List Order Products. BigCommerce GET /v2/orders/{order_id}/products. |
-| `orders.getOrderRefund` | `bigcommerce.api.orders.getOrderRefund` | `read` | Get Refund. BigCommerce GET /v3/orders/payment_actions/refunds/{refund_id}. |
-| `orders.getOrderRefundById` | `bigcommerce.api.orders.getOrderRefundById` | `read` | Get Order Refund. BigCommerce GET /v3/orders/{order_id}/payment_actions/refunds/{refund_id}. |
-| `orders.getOrderRefunds` | `bigcommerce.api.orders.getOrderRefunds` | `read` | List Refunds for Order. BigCommerce GET /v3/orders/{order_id}/payment_actions/refunds. |
 | `orders.getOrdersCount` | `bigcommerce.api.orders.getOrdersCount` | `read` | Get Count of Orders. BigCommerce GET /v2/orders/count. |
 | `orders.getOrderShipment` | `bigcommerce.api.orders.getOrderShipment` | `read` | Get Shipment. BigCommerce GET /v2/orders/{order_id}/shipments/{shipment_id}. |
 | `orders.getOrderShipments` | `bigcommerce.api.orders.getOrderShipments` | `read` | List Order Shipments. BigCommerce GET /v2/orders/{order_id}/shipments. |
@@ -305,13 +301,16 @@ pnpm add @corsair-dev/bigcommerce
 | `orders.getOrderShippingAddresses` | `bigcommerce.api.orders.getOrderShippingAddresses` | `read` | List Order Shipping Addresses. BigCommerce GET /v2/orders/{order_id}/shipping_addresses. |
 | `orders.getOrderShippingAddressShippingQuotes` | `bigcommerce.api.orders.getOrderShippingAddressShippingQuotes` | `read` | List Order Shipping Quotes. BigCommerce GET /v2/orders/{order_id}/shipping_addresses/{shipping_address_id}/shipping_quotes. |
 | `orders.getOrdersMetafields` | `bigcommerce.api.orders.getOrdersMetafields` | `read` | List Order Metafields. BigCommerce GET /v3/orders/metafields. |
-| `orders.getOrdersRefunds` | `bigcommerce.api.orders.getOrdersRefunds` | `read` | List Refunds. BigCommerce GET /v3/orders/payment_actions/refunds. |
 | `orders.getOrderTaxes` | `bigcommerce.api.orders.getOrderTaxes` | `read` | List Order Taxes. BigCommerce GET /v2/orders/{order_id}/taxes. |
 | `orders.getOrderTransactions` | `bigcommerce.api.orders.getOrderTransactions` | `read` | List Transactions. BigCommerce GET /v3/orders/{order_id}/transactions. |
 | `orders.getPickup` | `bigcommerce.api.orders.getPickup` | `read` | List Pickups. BigCommerce GET /v3/orders/pickups. |
+| `orders.getRefund` | `bigcommerce.api.orders.getRefund` | `read` | Get Order Refund. BigCommerce GET /v3/orders/{order_id}/payment_actions/refunds/{refund_id}. |
+| `orders.getStoreRefund` | `bigcommerce.api.orders.getStoreRefund` | `read` | Get Refund. BigCommerce GET /v3/orders/payment_actions/refunds/{refund_id}. |
 | `orders.list` | `bigcommerce.api.orders.list` | `read` | List Orders. BigCommerce GET /v2/orders. |
-| `orders.postPickup` | `bigcommerce.api.orders.postPickup` | `write` | Create Pickups. BigCommerce POST /v3/orders/pickups. |
-| `orders.putPickup` | `bigcommerce.api.orders.putPickup` | `write` | Update Pickups. BigCommerce PUT /v3/orders/pickups. |
+| `orders.listRefunds` | `bigcommerce.api.orders.listRefunds` | `read` | List Refunds for Order. BigCommerce GET /v3/orders/{order_id}/payment_actions/refunds. |
+| `orders.listStoreRefunds` | `bigcommerce.api.orders.listStoreRefunds` | `read` | List Refunds. BigCommerce GET /v3/orders/payment_actions/refunds. |
+| `orders.quoteRefund` | `bigcommerce.api.orders.quoteRefund` | `read` | Create Refund Quote. BigCommerce POST /v3/orders/{order_id}/payment_actions/refund_quotes. |
+| `orders.refund` | `bigcommerce.api.orders.refund` | `destructive` | Create Refund. BigCommerce POST /v3/orders/{order_id}/payment_actions/refunds. |
 | `orders.update` | `bigcommerce.api.orders.update` | `destructive` | Update Order. BigCommerce PUT /v2/orders/{order_id}. |
 | `orders.updateChannelOrderSettings` | `bigcommerce.api.orders.updateChannelOrderSettings` | `write` | Update Channel Order Settings. BigCommerce PUT /v3/orders/settings/channels/{channel_id}. |
 | `orders.updateGlobalOrderSettings` | `bigcommerce.api.orders.updateGlobalOrderSettings` | `write` | Update Global Order Settings. BigCommerce PUT /v3/orders/settings. |
@@ -319,25 +318,26 @@ pnpm add @corsair-dev/bigcommerce
 | `orders.updateOrderShipment` | `bigcommerce.api.orders.updateOrderShipment` | `destructive` | Update Shipment. BigCommerce PUT /v2/orders/{order_id}/shipments/{shipment_id}. |
 | `orders.updateOrderShippingAddress` | `bigcommerce.api.orders.updateOrderShippingAddress` | `write` | Update Shipping Address. BigCommerce PUT /v2/orders/{order_id}/shipping_addresses/{id}. |
 | `orders.updateOrdersMetafields` | `bigcommerce.api.orders.updateOrdersMetafields` | `write` | Update Multiple Metafields. BigCommerce PUT /v3/orders/metafields. |
+| `orders.updatePickup` | `bigcommerce.api.orders.updatePickup` | `write` | Update Pickups. BigCommerce PUT /v3/orders/pickups. |
 | `orders.voidOrderPayment` | `bigcommerce.api.orders.voidOrderPayment` | `destructive` | Void. BigCommerce POST /v3/orders/{order_id}/payment_actions/void. |
 | `orderStatuses.getOrderStatusesStatus` | `bigcommerce.api.orderStatuses.getOrderStatusesStatus` | `read` | Get Single Order Status by ID. BigCommerce GET /v2/order_statuses/{status_id}. |
 | `orderStatuses.list` | `bigcommerce.api.orderStatuses.list` | `read` | List Order Statuses. BigCommerce GET /v2/order_statuses. |
 | `payments.createPaymentAccessToken` | `bigcommerce.api.payments.createPaymentAccessToken` | `destructive` | Create Payment Access Token. BigCommerce POST /v3/payments/access_tokens. |
 | `payments.getPaymentMethods` | `bigcommerce.api.payments.getPaymentMethods` | `read` | List Accepted Payment Methods. BigCommerce GET /v3/payments/methods. |
+| `pickup.createMethods` | `bigcommerce.api.pickup.createMethods` | `write` | Create Pickup Methods. BigCommerce POST /v3/pickup/methods. |
 | `pickup.deletePickupMethods` | `bigcommerce.api.pickup.deletePickupMethods` | `destructive` | Delete Pickup Methods. BigCommerce DELETE /v3/pickup/methods. |
 | `pickup.getPickupMethods` | `bigcommerce.api.pickup.getPickupMethods` | `read` | List Pickup Methods. BigCommerce GET /v3/pickup/methods. |
-| `pickup.postPickupMethods` | `bigcommerce.api.pickup.postPickupMethods` | `write` | Create Pickup Methods. BigCommerce POST /v3/pickup/methods. |
-| `pickup.postPickupOptions` | `bigcommerce.api.pickup.postPickupOptions` | `write` | Find Available Pickup Options. BigCommerce POST /v3/pickup/options. |
-| `pickup.putPickupMethods` | `bigcommerce.api.pickup.putPickupMethods` | `write` | Update Pickup Methods. BigCommerce PUT /v3/pickup/methods. |
+| `pickup.listOptions` | `bigcommerce.api.pickup.listOptions` | `write` | Find Available Pickup Options. BigCommerce POST /v3/pickup/options. |
+| `pickup.updateMethods` | `bigcommerce.api.pickup.updateMethods` | `write` | Update Pickup Methods. BigCommerce PUT /v3/pickup/methods. |
 | `pricelists.create` | `bigcommerce.api.pricelists.create` | `write` | Create Price List. BigCommerce POST /v3/pricelists. |
 | `pricelists.createPriceListAssignments` | `bigcommerce.api.pricelists.createPriceListAssignments` | `write` | Create Price List Assignments. BigCommerce POST /v3/pricelists/assignments. |
 | `pricelists.createPriceListRecords` | `bigcommerce.api.pricelists.createPriceListRecords` | `write` | Create Price List Records. BigCommerce POST /v3/pricelists/{price_list_id}/records. |
 | `pricelists.createPriceListsRecords` | `bigcommerce.api.pricelists.createPriceListsRecords` | `write` | Create Batch of Price Lists Records. BigCommerce POST /v3/pricelists/records. |
 | `pricelists.delete` | `bigcommerce.api.pricelists.delete` | `destructive` | Delete Price List. BigCommerce DELETE /v3/pricelists/{price_list_id}. |
+| `pricelists.deleteAll` | `bigcommerce.api.pricelists.deleteAll` | `destructive` | Delete All Price Lists. BigCommerce DELETE /v3/pricelists. |
 | `pricelists.deletePriceListAssignments` | `bigcommerce.api.pricelists.deletePriceListAssignments` | `destructive` | Delete Price List Assignments. BigCommerce DELETE /v3/pricelists/assignments. |
 | `pricelists.deletePriceListRecord` | `bigcommerce.api.pricelists.deletePriceListRecord` | `destructive` | Delete Price Record by Currency Code. BigCommerce DELETE /v3/pricelists/{price_list_id}/records/{variant_id}/{currency_code}. |
 | `pricelists.deletePriceListRecords` | `bigcommerce.api.pricelists.deletePriceListRecords` | `destructive` | Delete Price List Record. BigCommerce DELETE /v3/pricelists/{price_list_id}/records. |
-| `pricelists.deleteV3` | `bigcommerce.api.pricelists.deleteV3` | `destructive` | Delete All Price Lists. BigCommerce DELETE /v3/pricelists. |
 | `pricelists.get` | `bigcommerce.api.pricelists.get` | `read` | Get Price List. BigCommerce GET /v3/pricelists/{price_list_id}. |
 | `pricelists.getListOfPriceListAssignments` | `bigcommerce.api.pricelists.getListOfPriceListAssignments` | `read` | Get Price List Assignments. BigCommerce GET /v3/pricelists/assignments. |
 | `pricelists.getPriceListRecord` | `bigcommerce.api.pricelists.getPriceListRecord` | `read` | Get Price Record by Currency Code. BigCommerce GET /v3/pricelists/{price_list_id}/records/{variant_id}/{currency_code}. |
@@ -370,6 +370,7 @@ pnpm add @corsair-dev/bigcommerce
 | `products.createProductVideo` | `bigcommerce.api.products.createProductVideo` | `write` | Create Product Video. BigCommerce POST /v3/catalog/products/{product_id}/videos. |
 | `products.delete` | `bigcommerce.api.products.delete` | `destructive` | Delete Product. BigCommerce DELETE /v3/catalog/products/{product_id}. |
 | `products.deleteBulkPricingRule` | `bigcommerce.api.products.deleteBulkPricingRule` | `destructive` | Delete Bulk Pricing Rule. BigCommerce DELETE /v3/catalog/products/{product_id}/bulk-pricing-rules/{bulk_pricing_rule_id}. |
+| `products.deleteMany` | `bigcommerce.api.products.deleteMany` | `destructive` | Delete Products. BigCommerce DELETE /v3/catalog/products. |
 | `products.deleteProductComplexRule` | `bigcommerce.api.products.deleteProductComplexRule` | `destructive` | Delete Product Complex Rule. BigCommerce DELETE /v3/catalog/products/{product_id}/complex-rules/{complex_rule_id}. |
 | `products.deleteProductCustomField` | `bigcommerce.api.products.deleteProductCustomField` | `destructive` | Delete Product Custom Field. BigCommerce DELETE /v3/catalog/products/{product_id}/custom-fields/{custom_field_id}. |
 | `products.deleteProductImage` | `bigcommerce.api.products.deleteProductImage` | `destructive` | Delete Product Image. BigCommerce DELETE /v3/catalog/products/{product_id}/images/{image_id}. |
@@ -385,7 +386,6 @@ pnpm add @corsair-dev/bigcommerce
 | `products.deleteProductVariantOption` | `bigcommerce.api.products.deleteProductVariantOption` | `destructive` | Delete Product Variant Option. BigCommerce DELETE /v3/catalog/products/{product_id}/options/{option_id}. |
 | `products.deleteProductVariantOptionValue` | `bigcommerce.api.products.deleteProductVariantOptionValue` | `destructive` | Delete Product Variant Option Value. BigCommerce DELETE /v3/catalog/products/{product_id}/options/{option_id}/values/{value_id}. |
 | `products.deleteProductVideo` | `bigcommerce.api.products.deleteProductVideo` | `destructive` | Delete Product Video. BigCommerce DELETE /v3/catalog/products/{product_id}/videos/{id}. |
-| `products.deleteV3` | `bigcommerce.api.products.deleteV3` | `destructive` | Delete Products. BigCommerce DELETE /v3/catalog/products. |
 | `products.get` | `bigcommerce.api.products.get` | `read` | Get Product. BigCommerce GET /v3/catalog/products/{product_id}. |
 | `products.getAllBulkPricingRules` | `bigcommerce.api.products.getAllBulkPricingRules` | `read` | List Bulk Pricing Rules. BigCommerce GET /v3/catalog/products/{product_id}/bulk-pricing-rules. |
 | `products.getBulkPricingRule` | `bigcommerce.api.products.getBulkPricingRule` | `read` | Get Bulk Pricing Rule. BigCommerce GET /v3/catalog/products/{product_id}/bulk-pricing-rules/{bulk_pricing_rule_id}. |
@@ -440,7 +440,7 @@ pnpm add @corsair-dev/bigcommerce
 | `promotions.deleteCouponCode` | `bigcommerce.api.promotions.deleteCouponCode` | `destructive` | Delete Coupon Code by ID. BigCommerce DELETE /v3/promotions/{promotion_id}/codes/{code_id}. |
 | `promotions.deleteCouponCodeByCode` | `bigcommerce.api.promotions.deleteCouponCodeByCode` | `destructive` | Delete Coupon Code. BigCommerce DELETE /v3/promotions/codes. |
 | `promotions.deleteCouponCodes` | `bigcommerce.api.promotions.deleteCouponCodes` | `destructive` | Delete Multiple Coupon Codes. BigCommerce DELETE /v3/promotions/{promotion_id}/codes. |
-| `promotions.deleteV3` | `bigcommerce.api.promotions.deleteV3` | `destructive` | Delete Multiple Promotions. BigCommerce DELETE /v3/promotions. |
+| `promotions.deleteMany` | `bigcommerce.api.promotions.deleteMany` | `destructive` | Delete Multiple Promotions. BigCommerce DELETE /v3/promotions. |
 | `promotions.generatePromotionCodesBatch` | `bigcommerce.api.promotions.generatePromotionCodesBatch` | `write` | Generate Multiple Coupon Codes. BigCommerce POST /v3/promotions/{promotion_id}/codegen. |
 | `promotions.get` | `bigcommerce.api.promotions.get` | `read` | Get Promotion. BigCommerce GET /v3/promotions/{id}. |
 | `promotions.getCouponCodeByCode` | `bigcommerce.api.promotions.getCouponCodeByCode` | `read` | Get Coupon Code. BigCommerce GET /v3/promotions/codes. |
@@ -456,13 +456,13 @@ pnpm add @corsair-dev/bigcommerce
 | `redirects.create` | `bigcommerce.api.redirects.create` | `write` | Create Redirect. BigCommerce POST /v2/redirects. |
 | `redirects.delete` | `bigcommerce.api.redirects.delete` | `destructive` | Delete Redirect. BigCommerce DELETE /v2/redirects/{id}. |
 | `redirects.update` | `bigcommerce.api.redirects.update` | `write` | Update Redirect. BigCommerce PUT /v2/redirects/{id}. |
+| `segments.create` | `bigcommerce.api.segments.create` | `write` | Create Segments. BigCommerce POST /v3/segments. |
+| `segments.delete` | `bigcommerce.api.segments.delete` | `destructive` | Delete Segments. BigCommerce DELETE /v3/segments. |
 | `segments.deleteShopperProfile` | `bigcommerce.api.segments.deleteShopperProfile` | `destructive` | Remove Shopper Profiles from Segment. BigCommerce DELETE /v3/segments/{segmentId}/shopper-profiles. |
-| `segments.deleteStoreSegment` | `bigcommerce.api.segments.deleteStoreSegment` | `destructive` | Delete Segments. BigCommerce DELETE /v3/segments. |
-| `segments.getPaginatedSegmentsList` | `bigcommerce.api.segments.getPaginatedSegmentsList` | `read` | List Segments. BigCommerce GET /v3/segments. |
 | `segments.getSegmentProfiles` | `bigcommerce.api.segments.getSegmentProfiles` | `read` | List Shopper Profiles in Segment. BigCommerce GET /v3/segments/{segmentId}/shopper-profiles. |
+| `segments.list` | `bigcommerce.api.segments.list` | `read` | List Segments. BigCommerce GET /v3/segments. |
 | `segments.postShopperProfile` | `bigcommerce.api.segments.postShopperProfile` | `write` | Add Shopper Profiles to Segment. BigCommerce POST /v3/segments/{segmentId}/shopper-profiles. |
-| `segments.putSegmentObjects` | `bigcommerce.api.segments.putSegmentObjects` | `write` | Update Segments. BigCommerce PUT /v3/segments. |
-| `segments.segmentsPostRequest` | `bigcommerce.api.segments.segmentsPostRequest` | `write` | Create Segments. BigCommerce POST /v3/segments. |
+| `segments.updateMany` | `bigcommerce.api.segments.updateMany` | `write` | Update Segments. BigCommerce PUT /v3/segments. |
 | `settings.createSettingsFaviconImage` | `bigcommerce.api.settings.createSettingsFaviconImage` | `write` | Create Favicon Image. BigCommerce POST /v3/settings/favicon/image. |
 | `settings.createSettingsLogoImage` | `bigcommerce.api.settings.createSettingsLogoImage` | `write` | Create Logo Image. BigCommerce POST /v3/settings/logo/image. |
 | `settings.getAnalyticsProvider` | `bigcommerce.api.settings.getAnalyticsProvider` | `read` | Get Web Analytics Provider. BigCommerce GET /v3/settings/analytics/{id}. |
@@ -523,10 +523,10 @@ pnpm add @corsair-dev/bigcommerce
 | `shipping.updateShippingMethod` | `bigcommerce.api.shipping.updateShippingMethod` | `write` | Update Shipping Method. BigCommerce PUT /v2/shipping/zones/{zone_id}/methods/{method_id}. |
 | `shipping.updateShippingSettings` | `bigcommerce.api.shipping.updateShippingSettings` | `write` | Update Shipping Settings. BigCommerce PUT /v3/shipping/settings. |
 | `shipping.updateShippingZone` | `bigcommerce.api.shipping.updateShippingZone` | `write` | Update Shipping Zone. BigCommerce PUT /v2/shipping/zones/{id}. |
-| `shopperProfiles.deleteStoreShopperProfile` | `bigcommerce.api.shopperProfiles.deleteStoreShopperProfile` | `destructive` | Delete Shopper Profiles. BigCommerce DELETE /v3/shopper-profiles. |
-| `shopperProfiles.getListShopperProfile` | `bigcommerce.api.shopperProfiles.getListShopperProfile` | `read` | List Segments for Shopper Profile. BigCommerce GET /v3/shopper-profiles/{shopperProfileId}/segments. |
-| `shopperProfiles.getShopperList` | `bigcommerce.api.shopperProfiles.getShopperList` | `read` | List Shopper Profiles. BigCommerce GET /v3/shopper-profiles. |
-| `shopperProfiles.shopperProfilesRequest` | `bigcommerce.api.shopperProfiles.shopperProfilesRequest` | `write` | Create Shopper Profiles. BigCommerce POST /v3/shopper-profiles. |
+| `shopperProfiles.create` | `bigcommerce.api.shopperProfiles.create` | `write` | Create Shopper Profiles. BigCommerce POST /v3/shopper-profiles. |
+| `shopperProfiles.delete` | `bigcommerce.api.shopperProfiles.delete` | `destructive` | Delete Shopper Profiles. BigCommerce DELETE /v3/shopper-profiles. |
+| `shopperProfiles.get` | `bigcommerce.api.shopperProfiles.get` | `read` | List Segments for Shopper Profile. BigCommerce GET /v3/shopper-profiles/{shopperProfileId}/segments. |
+| `shopperProfiles.list` | `bigcommerce.api.shopperProfiles.list` | `read` | List Shopper Profiles. BigCommerce GET /v3/shopper-profiles. |
 | `sites.create` | `bigcommerce.api.sites.create` | `write` | Create Site. BigCommerce POST /v3/sites. |
 | `sites.createSiteRoute` | `bigcommerce.api.sites.createSiteRoute` | `write` | Create Site Route. BigCommerce POST /v3/sites/{site_id}/routes. |
 | `sites.delete` | `bigcommerce.api.sites.delete` | `destructive` | Delete Site. BigCommerce DELETE /v3/sites/{site_id}. |
@@ -569,17 +569,19 @@ pnpm add @corsair-dev/bigcommerce
 | `storefrontTokens.listCustomerImpersonationTokens` | `bigcommerce.api.storefrontTokens.listCustomerImpersonationTokens` | `read` | List customer impersonation tokens. BigCommerce GET /v3/storefront/api-token-customer-impersonation. |
 | `storefrontTokens.listPrivateTokens` | `bigcommerce.api.storefrontTokens.listPrivateTokens` | `read` | List private tokens. BigCommerce GET /v3/storefront/api-token-private. |
 | `storefrontTokens.listTokens` | `bigcommerce.api.storefrontTokens.listTokens` | `read` | List tokens. BigCommerce GET /v3/storefront/api-token. |
-| `storefrontTokens.revokeAllCustomerImpersonationTokens` | `bigcommerce.api.storefrontTokens.revokeAllCustomerImpersonationTokens` | `write` | Revoke all customer impersonation tokens. BigCommerce POST /v3/storefront/api-token-customer-impersonation/revoke-all. |
-| `storefrontTokens.revokeAllPrivateTokens` | `bigcommerce.api.storefrontTokens.revokeAllPrivateTokens` | `write` | Revoke all private tokens. BigCommerce POST /v3/storefront/api-token-private/revoke-all. |
-| `storefrontTokens.revokeAllTokens` | `bigcommerce.api.storefrontTokens.revokeAllTokens` | `write` | Revoke all tokens. BigCommerce POST /v3/storefront/api-token/revoke-all. |
+| `storefrontTokens.revokeAllCustomerImpersonationTokens` | `bigcommerce.api.storefrontTokens.revokeAllCustomerImpersonationTokens` | `destructive` | Revoke all customer impersonation tokens. BigCommerce POST /v3/storefront/api-token-customer-impersonation/revoke-all. |
+| `storefrontTokens.revokeAllPrivateTokens` | `bigcommerce.api.storefrontTokens.revokeAllPrivateTokens` | `destructive` | Revoke all private tokens. BigCommerce POST /v3/storefront/api-token-private/revoke-all. |
+| `storefrontTokens.revokeAllTokens` | `bigcommerce.api.storefrontTokens.revokeAllTokens` | `destructive` | Revoke all tokens. BigCommerce POST /v3/storefront/api-token/revoke-all. |
 | `storefrontTokens.revokeCustomerImpersonationTokenByJti` | `bigcommerce.api.storefrontTokens.revokeCustomerImpersonationTokenByJti` | `destructive` | Revoke a customer impersonation token by ID. BigCommerce DELETE /v3/storefront/api-token-customer-impersonation/{jti}. |
 | `storefrontTokens.revokePrivateTokenByJti` | `bigcommerce.api.storefrontTokens.revokePrivateTokenByJti` | `destructive` | Revoke a private token by ID. BigCommerce DELETE /v3/storefront/api-token-private/{jti}. |
 | `storefrontTokens.revokeToken` | `bigcommerce.api.storefrontTokens.revokeToken` | `destructive` | Revoke a token. BigCommerce DELETE /v3/storefront/api-token. |
 | `storefrontTokens.revokeTokenByJti` | `bigcommerce.api.storefrontTokens.revokeTokenByJti` | `destructive` | Revoke a token by ID. BigCommerce DELETE /v3/storefront/api-token/{jti}. |
 | `summary.getCatalogSummary` | `bigcommerce.api.summary.getCatalogSummary` | `read` | Get Catalog Summary. BigCommerce GET /v3/catalog/summary. |
+| `tax.createClasses` | `bigcommerce.api.tax.createClasses` | `write` | Create tax classes. BigCommerce POST /v3/tax/classes. |
 | `tax.createTaxProperties` | `bigcommerce.api.tax.createTaxProperties` | `write` | Create Tax Properties. BigCommerce POST /v3/tax/properties. |
 | `tax.createTaxRates` | `bigcommerce.api.tax.createTaxRates` | `write` | Create Tax Rates. BigCommerce POST /v3/tax/rates. |
 | `tax.createTaxZones` | `bigcommerce.api.tax.createTaxZones` | `write` | Create Tax Zones. BigCommerce POST /v3/tax/zones. |
+| `tax.deleteManyClasses` | `bigcommerce.api.tax.deleteManyClasses` | `destructive` | Delete tax classes. BigCommerce DELETE /v3/tax/classes. |
 | `tax.deleteProductTaxProperties` | `bigcommerce.api.tax.deleteProductTaxProperties` | `destructive` | Delete Product Tax Properties. BigCommerce DELETE /v3/tax/products/properties. |
 | `tax.deleteTaxCustomers` | `bigcommerce.api.tax.deleteTaxCustomers` | `destructive` | Delete Tax Customers. BigCommerce DELETE /v3/tax/customers. |
 | `tax.deleteTaxProperties` | `bigcommerce.api.tax.deleteTaxProperties` | `destructive` | Delete Tax Properties. BigCommerce DELETE /v3/tax/properties. |
@@ -591,9 +593,7 @@ pnpm add @corsair-dev/bigcommerce
 | `tax.getTaxRates` | `bigcommerce.api.tax.getTaxRates` | `read` | List Tax Rates. BigCommerce GET /v3/tax/rates. |
 | `tax.getTaxSettings` | `bigcommerce.api.tax.getTaxSettings` | `read` | Get Tax Settings. BigCommerce GET /v3/tax/settings. |
 | `tax.getTaxZones` | `bigcommerce.api.tax.getTaxZones` | `read` | List Tax Zones. BigCommerce GET /v3/tax/zones. |
-| `tax.taxClassBatchDelete` | `bigcommerce.api.tax.taxClassBatchDelete` | `destructive` | Delete tax classes. BigCommerce DELETE /v3/tax/classes. |
-| `tax.taxClassBatchPost` | `bigcommerce.api.tax.taxClassBatchPost` | `write` | Create tax classes. BigCommerce POST /v3/tax/classes. |
-| `tax.taxClassBatchPut` | `bigcommerce.api.tax.taxClassBatchPut` | `write` | Update tax classes. BigCommerce PUT /v3/tax/classes. |
+| `tax.updateClasses` | `bigcommerce.api.tax.updateClasses` | `write` | Update tax classes. BigCommerce PUT /v3/tax/classes. |
 | `tax.updateProductTaxProperties` | `bigcommerce.api.tax.updateProductTaxProperties` | `write` | Update Product Tax Properties. BigCommerce PUT /v3/tax/products/properties. |
 | `tax.updateTaxCustomers` | `bigcommerce.api.tax.updateTaxCustomers` | `write` | Update Tax Customers. BigCommerce PUT /v3/tax/customers. |
 | `tax.updateTaxProperties` | `bigcommerce.api.tax.updateTaxProperties` | `write` | Update Tax Properties. BigCommerce PUT /v3/tax/properties. |

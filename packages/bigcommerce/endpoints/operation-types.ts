@@ -22,7 +22,7 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'abandonedCarts.updateGlobalAbandonedCartSettings',
 	'banners.create',
 	'banners.delete',
-	'banners.deleteV2',
+	'banners.deleteAll',
 	'banners.get',
 	'banners.getBannersCount',
 	'banners.list',
@@ -43,7 +43,7 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'brands.deleteBrandImage',
 	'brands.deleteBrandMetafield',
 	'brands.deleteBrandsMetafields',
-	'brands.deleteV3',
+	'brands.deleteMany',
 	'brands.get',
 	'brands.getBrandMetafield',
 	'brands.getBrandMetafields',
@@ -124,21 +124,21 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'checkouts.addCheckoutConsignment',
 	'checkouts.addCheckoutCoupon',
 	'checkouts.addCheckoutDiscount',
-	'checkouts.checkoutsFeesByCheckoutIdDelete',
-	'checkouts.checkoutsFeesByCheckoutIdPost',
-	'checkouts.checkoutsFeesByCheckoutIdPut',
+	'checkouts.addFees',
 	'checkouts.createCheckoutToken',
 	'checkouts.createOrder',
 	'checkouts.deleteCheckoutConsignment',
 	'checkouts.deleteCheckoutCoupon',
+	'checkouts.deleteManyFees',
 	'checkouts.get',
 	'checkouts.getChannelCheckoutSettings',
 	'checkouts.getCheckoutSettings',
-	'checkouts.putChannelCheckoutSettings',
 	'checkouts.update',
+	'checkouts.updateChannelSettings',
 	'checkouts.updateCheckoutBillingAddress',
 	'checkouts.updateCheckoutConsignment',
 	'checkouts.updateCheckoutSettings',
+	'checkouts.updateFees',
 	'content.createPageWidgets',
 	'content.createPages',
 	'content.createPlacement',
@@ -180,13 +180,13 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'countries.list',
 	'coupons.create',
 	'coupons.delete',
-	'coupons.deleteV2',
+	'coupons.deleteAll',
 	'coupons.getCouponsCount',
 	'coupons.list',
 	'coupons.update',
 	'currencies.create',
 	'currencies.delete',
-	'currencies.deleteV2',
+	'currencies.deleteAll',
 	'currencies.get',
 	'currencies.list',
 	'currencies.update',
@@ -202,12 +202,12 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'customers.createCustomersAttributes',
 	'customers.createCustomersMetafields',
 	'customers.createSubscriber',
-	'customers.delete',
 	'customers.deleteCustomerMetafieldsId',
 	'customers.deleteCustomersAddresses',
 	'customers.deleteCustomersAttributeValues',
 	'customers.deleteCustomersAttributes',
 	'customers.deleteCustomersMetafields',
+	'customers.deleteMany',
 	'customers.deleteSubscriber',
 	'customers.deleteSubscribers',
 	'customers.getAllCustomersMetafields',
@@ -237,10 +237,11 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'customers.validateCustomerCredentials',
 	'giftCertificates.create',
 	'giftCertificates.delete',
-	'giftCertificates.deleteV2',
+	'giftCertificates.deleteAll',
 	'giftCertificates.get',
 	'giftCertificates.list',
 	'giftCertificates.update',
+	'inventory.adjustStock',
 	'inventory.createLocationMetafield',
 	'inventory.createLocations',
 	'inventory.createLocationsMetafields',
@@ -253,9 +254,8 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'inventory.getLocationMetafields',
 	'inventory.getLocations',
 	'inventory.getLocationsMetafields',
-	'inventory.postRelativeAdjustment',
-	'inventory.putAbsoluteAdjustment',
-	'inventory.putLocationInventoryItems',
+	'inventory.setStock',
+	'inventory.updateLocationItems',
 	'inventory.updateLocationMetafield',
 	'inventory.updateLocations',
 	'inventory.updateLocationsMetafields',
@@ -276,17 +276,16 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'orders.captureOrderPayment',
 	'orders.create',
 	'orders.createOrderMetafield',
-	'orders.createOrderRefund',
-	'orders.createOrderRefundQuotes',
 	'orders.createOrderShipments',
 	'orders.createOrdersMetafields',
+	'orders.createPickup',
 	'orders.delete',
+	'orders.deleteAll',
 	'orders.deleteOrderMetafield',
 	'orders.deleteOrderShipment',
 	'orders.deleteOrderShipments',
 	'orders.deleteOrdersMetafields',
 	'orders.deletePickup',
-	'orders.deleteV2',
 	'orders.get',
 	'orders.getChannelOrderSettings',
 	'orders.getGlobalOrderSettings',
@@ -299,9 +298,6 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'orders.getOrderMetafields',
 	'orders.getOrderProduct',
 	'orders.getOrderProducts',
-	'orders.getOrderRefund',
-	'orders.getOrderRefundById',
-	'orders.getOrderRefunds',
 	'orders.getOrderShipment',
 	'orders.getOrderShipments',
 	'orders.getOrderShipmentsCount',
@@ -312,11 +308,14 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'orders.getOrderTransactions',
 	'orders.getOrdersCount',
 	'orders.getOrdersMetafields',
-	'orders.getOrdersRefunds',
 	'orders.getPickup',
+	'orders.getRefund',
+	'orders.getStoreRefund',
 	'orders.list',
-	'orders.postPickup',
-	'orders.putPickup',
+	'orders.listRefunds',
+	'orders.listStoreRefunds',
+	'orders.quoteRefund',
+	'orders.refund',
 	'orders.update',
 	'orders.updateChannelOrderSettings',
 	'orders.updateGlobalOrderSettings',
@@ -324,23 +323,24 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'orders.updateOrderShipment',
 	'orders.updateOrderShippingAddress',
 	'orders.updateOrdersMetafields',
+	'orders.updatePickup',
 	'orders.voidOrderPayment',
 	'payments.createPaymentAccessToken',
 	'payments.getPaymentMethods',
+	'pickup.createMethods',
 	'pickup.deletePickupMethods',
 	'pickup.getPickupMethods',
-	'pickup.postPickupMethods',
-	'pickup.postPickupOptions',
-	'pickup.putPickupMethods',
+	'pickup.listOptions',
+	'pickup.updateMethods',
 	'pricelists.create',
 	'pricelists.createPriceListAssignments',
 	'pricelists.createPriceListRecords',
 	'pricelists.createPriceListsRecords',
 	'pricelists.delete',
+	'pricelists.deleteAll',
 	'pricelists.deletePriceListAssignments',
 	'pricelists.deletePriceListRecord',
 	'pricelists.deletePriceListRecords',
-	'pricelists.deleteV3',
 	'pricelists.get',
 	'pricelists.getListOfPriceListAssignments',
 	'pricelists.getPriceListRecord',
@@ -373,6 +373,7 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'products.createProductsMetafields',
 	'products.delete',
 	'products.deleteBulkPricingRule',
+	'products.deleteMany',
 	'products.deleteProductComplexRule',
 	'products.deleteProductCustomField',
 	'products.deleteProductImage',
@@ -388,7 +389,6 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'products.deleteProductsCategoryAssignments',
 	'products.deleteProductsChannelAssignments',
 	'products.deleteProductsMetafields',
-	'products.deleteV3',
 	'products.get',
 	'products.getAllBulkPricingRules',
 	'products.getBulkPricingRule',
@@ -443,7 +443,7 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'promotions.deleteCouponCode',
 	'promotions.deleteCouponCodeByCode',
 	'promotions.deleteCouponCodes',
-	'promotions.deleteV3',
+	'promotions.deleteMany',
 	'promotions.generatePromotionCodesBatch',
 	'promotions.get',
 	'promotions.getCouponCodeByCode',
@@ -459,13 +459,13 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'redirects.create',
 	'redirects.delete',
 	'redirects.update',
+	'segments.create',
+	'segments.delete',
 	'segments.deleteShopperProfile',
-	'segments.deleteStoreSegment',
-	'segments.getPaginatedSegmentsList',
 	'segments.getSegmentProfiles',
+	'segments.list',
 	'segments.postShopperProfile',
-	'segments.putSegmentObjects',
-	'segments.segmentsPostRequest',
+	'segments.updateMany',
 	'settings.createSettingsFaviconImage',
 	'settings.createSettingsLogoImage',
 	'settings.getAnalyticsProvider',
@@ -526,10 +526,10 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'shipping.updateShippingMethod',
 	'shipping.updateShippingSettings',
 	'shipping.updateShippingZone',
-	'shopperProfiles.deleteStoreShopperProfile',
-	'shopperProfiles.getListShopperProfile',
-	'shopperProfiles.getShopperList',
-	'shopperProfiles.shopperProfilesRequest',
+	'shopperProfiles.create',
+	'shopperProfiles.delete',
+	'shopperProfiles.get',
+	'shopperProfiles.list',
 	'sites.create',
 	'sites.createSiteRoute',
 	'sites.delete',
@@ -580,9 +580,11 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'storefrontTokens.revokeToken',
 	'storefrontTokens.revokeTokenByJti',
 	'summary.getCatalogSummary',
+	'tax.createClasses',
 	'tax.createTaxProperties',
 	'tax.createTaxRates',
 	'tax.createTaxZones',
+	'tax.deleteManyClasses',
 	'tax.deleteProductTaxProperties',
 	'tax.deleteTaxCustomers',
 	'tax.deleteTaxProperties',
@@ -594,9 +596,7 @@ export const BIGCOMMERCE_OPERATION_IDS = [
 	'tax.getTaxRates',
 	'tax.getTaxSettings',
 	'tax.getTaxZones',
-	'tax.taxClassBatchDelete',
-	'tax.taxClassBatchPost',
-	'tax.taxClassBatchPut',
+	'tax.updateClasses',
 	'tax.updateProductTaxProperties',
 	'tax.updateTaxCustomers',
 	'tax.updateTaxProperties',
@@ -11802,7 +11802,7 @@ export type BigCommerceOperationInputs = {
 		/** ID of the banner. */
 		id: number;
 	};
-	'banners.deleteV2': Record<string, never>;
+	'banners.deleteAll': Record<string, never>;
 	'banners.get': {
 		/** ID of the banner. */
 		id: number;
@@ -11977,7 +11977,7 @@ export type BigCommerceOperationInputs = {
 	'brands.deleteBrandsMetafields': {
 		body: Array<number>;
 	};
-	'brands.deleteV3': {
+	'brands.deleteMany': {
 		/** Filter items by name. */
 		name: string;
 		/** Filter items by page_title. */
@@ -12886,23 +12886,11 @@ export type BigCommerceOperationInputs = {
 			version?: number;
 		};
 	};
-	'checkouts.checkoutsFeesByCheckoutIdDelete': {
-		/** ID of the checkout; the same as the cart ID. */
-		checkoutId: string;
-		/** The IDs of the fees to be deleted from a checkout. */
-		ids: Array<string>;
-	};
-	'checkouts.checkoutsFeesByCheckoutIdPost': {
+	'checkouts.addFees': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
 		/** The fees to be added to a checkout. */
 		fees: Array<BigCommerceManagementCheckoutsV3BaseFeeInput>;
-	};
-	'checkouts.checkoutsFeesByCheckoutIdPut': {
-		/** ID of the checkout; the same as the cart ID. */
-		checkoutId: string;
-		/** The fees to be updated in a checkout. */
-		fees: Array<BigCommerceManagementCheckoutsV3FeeWithIdInput>;
 	};
 	'checkouts.createCheckoutToken': {
 		/** ID of the checkout; the same as the cart ID. */
@@ -12931,6 +12919,12 @@ export type BigCommerceOperationInputs = {
 		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
 		version?: number;
 	};
+	'checkouts.deleteManyFees': {
+		/** ID of the checkout; the same as the cart ID. */
+		checkoutId: string;
+		/** The IDs of the fees to be deleted from a checkout. */
+		ids: Array<string>;
+	};
 	'checkouts.get': {
 		/** ID of the checkout; the same as the cart ID. */
 		checkoutId: string;
@@ -12942,7 +12936,14 @@ export type BigCommerceOperationInputs = {
 		channelId: number;
 	};
 	'checkouts.getCheckoutSettings': Record<string, never>;
-	'checkouts.putChannelCheckoutSettings': {
+	'checkouts.update': {
+		/** ID of the checkout; the same as the cart ID. */
+		checkoutId: string;
+		customer_message: string;
+		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
+		version?: number;
+	};
+	'checkouts.updateChannelSettings': {
 		/** The ID of the channel. */
 		channelId: number;
 		/** The checkout type. `optimized` uses Optimized One-Page Checkout. `custom` loads the script at `custom_checkout_script_url`, which must be set when the type is `custom`. Setting a non-empty `custom_checkout_script_url` while the type is `optimized` returns a 422. */
@@ -12981,13 +12982,6 @@ export type BigCommerceOperationInputs = {
 		custom_checkout_sri_hash?: string | null;
 		/** The Subresource Integrity (SRI) hash for the custom order confirmation script. Accepts a `sha256-`, `sha384-`, or `sha512-` hash, or an empty string to remove the hash. */
 		custom_order_confirmation_sri_hash?: string | null;
-	};
-	'checkouts.update': {
-		/** ID of the checkout; the same as the cart ID. */
-		checkoutId: string;
-		customer_message: string;
-		/** The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. */
-		version?: number;
 	};
 	'checkouts.updateCheckoutBillingAddress': {
 		/** ID of the checkout; the same as the cart ID. */
@@ -13100,6 +13094,12 @@ export type BigCommerceOperationInputs = {
 		checkout_style_override?: string | null;
 		/** The Subresource Integrity (SRI) hash for the stylesheet at `checkout_style_override`. Accepts a `sha256-`, `sha384-`, or `sha512-` hash, or an empty string when no hash is set. */
 		checkout_style_override_sri_hash?: string;
+	};
+	'checkouts.updateFees': {
+		/** ID of the checkout; the same as the cart ID. */
+		checkoutId: string;
+		/** The fees to be updated in a checkout. */
+		fees: Array<BigCommerceManagementCheckoutsV3FeeWithIdInput>;
 	};
 	'content.createPageWidgets': {
 		/** Please specify a user agent to identify your integration or client. */
@@ -13539,7 +13539,7 @@ export type BigCommerceOperationInputs = {
 		/** ID of the coupon. */
 		id: number;
 	};
-	'coupons.deleteV2': {
+	'coupons.deleteAll': {
 		/** Optional param to identify a comma-separated list of IDs for coupons to delete in a batch. `/api/v2/coupons?id:in=1,2,3` */
 		"id:in"?: Array<number>;
 	};
@@ -13629,7 +13629,7 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the subject currency. */
 		id: string;
 	};
-	'currencies.deleteV2': Record<string, never>;
+	'currencies.deleteAll': Record<string, never>;
 	'currencies.get': {
 		/** The ID of the subject currency. */
 		id: string;
@@ -13846,10 +13846,6 @@ export type BigCommerceOperationInputs = {
 		/** Shows the active subscriptions a shopper may have. If the consents array is empty, the user has unsubscribed or didn’t enable the newsletter subscription checkbox during checkout. The array will contain consent types like 'marketing_newsletter' and 'abandoned_cart'. */
 		consents?: Array<"marketing_newsletter" | "abandoned_cart">;
 	};
-	'customers.delete': {
-		/** Filter items by ID. `id:in=4,5,6` */
-		"id:in": Array<number>;
-	};
 	'customers.deleteCustomerMetafieldsId': {
 		/** The ID of the customer. */
 		customerId: number;
@@ -13870,6 +13866,10 @@ export type BigCommerceOperationInputs = {
 	};
 	'customers.deleteCustomersMetafields': {
 		body: Array<number>;
+	};
+	'customers.deleteMany': {
+		/** Filter items by ID. `id:in=4,5,6` */
+		"id:in": Array<number>;
 	};
 	'customers.deleteSubscriber': {
 		/** The ID of the `Subscriber` requested. */
@@ -14241,7 +14241,7 @@ export type BigCommerceOperationInputs = {
 		/** ID of the gift certificate. */
 		id: number;
 	};
-	'giftCertificates.deleteV2': Record<string, never>;
+	'giftCertificates.deleteAll': Record<string, never>;
 	'giftCertificates.get': {
 		/** ID of the gift certificate. */
 		id: number;
@@ -14302,6 +14302,33 @@ export type BigCommerceOperationInputs = {
 		status?: "active" | "pending" | "expired" | "disabled";
 		/** A currency code, following the ISO 4217 standard. The currency has to exist in the store first. Gift Certificates can only be used if the transactional currency of the cart is the same as the one defined in the gift certificate. If this value is not provided, the gift certificate is created… */
 		currency_code?: string;
+	};
+	'inventory.adjustStock': {
+		/** Reason for the adjustment operation. */
+		reason?: string;
+		/** One of the `sku`, `product_id`, or `variant_id` is required to identify the item. */
+		items: Array<({
+			/** ID of location. This is empty in the case of the default allotment. */
+			location_id: number;
+			/** "Stock keeping unit" identifier of an item. */
+			sku: string;
+			/** Amount of items that will be moved. */
+			quantity: number;
+		} | {
+			/** ID of location. This is empty in the case of the default allotment. */
+			location_id: number;
+			/** ID of variant. */
+			variant_id: number;
+			/** Amount of items that will be moved. */
+			quantity: number;
+		} | {
+			/** ID of location. This is empty in the case of the default allotment. */
+			location_id: number;
+			/** ID of product. */
+			product_id: number;
+			/** Amount of items that will be moved. */
+			quantity: number;
+		})>;
 	};
 	'inventory.createLocationMetafield': {
 		/** Unique identifier for a location. */
@@ -14423,34 +14450,7 @@ export type BigCommerceOperationInputs = {
 		/** 'Query parameter that lets you filter by the maximum date created, for example, `2024-05-14T09:34:00`, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields created before this date.' */
 		"date_created:max"?: string;
 	};
-	'inventory.postRelativeAdjustment': {
-		/** Reason for the adjustment operation. */
-		reason?: string;
-		/** One of the `sku`, `product_id`, or `variant_id` is required to identify the item. */
-		items: Array<({
-			/** ID of location. This is empty in the case of the default allotment. */
-			location_id: number;
-			/** "Stock keeping unit" identifier of an item. */
-			sku: string;
-			/** Amount of items that will be moved. */
-			quantity: number;
-		} | {
-			/** ID of location. This is empty in the case of the default allotment. */
-			location_id: number;
-			/** ID of variant. */
-			variant_id: number;
-			/** Amount of items that will be moved. */
-			quantity: number;
-		} | {
-			/** ID of location. This is empty in the case of the default allotment. */
-			location_id: number;
-			/** ID of product. */
-			product_id: number;
-			/** Amount of items that will be moved. */
-			quantity: number;
-		})>;
-	};
-	'inventory.putAbsoluteAdjustment': {
+	'inventory.setStock': {
 		/** Reason for the adjustment operation. */
 		reason?: string;
 		/** One of the `sku`, `product_id`, or `variant_id` is required to identify the item. */
@@ -14477,7 +14477,7 @@ export type BigCommerceOperationInputs = {
 			quantity: number;
 		})>;
 	};
-	'inventory.putLocationInventoryItems': {
+	'inventory.updateLocationItems': {
 		/** Unique identifier for a location. */
 		location_id: number;
 		settings: Array<{
@@ -14710,22 +14710,6 @@ export type BigCommerceOperationInputs = {
 		/** Description for the metafields. */
 		description?: string;
 	};
-	'orders.createOrderRefund': {
-		/** The ID of the `Order` to which the transactions belong. */
-		order_id: number;
-		/** Filters by refund payment using the BigCommerce `transaction_id`. */
-		transaction_id?: string;
-		items?: Array<BigCommerceManagementOrdersV3ItemsRefundInput>;
-		payments?: Array<BigCommerceManagementOrdersV3PaymentRequestInput>;
-		merchant_calculated_override?: BigCommerceManagementOrdersV3MerchantOverrideInput;
-		tax_adjustment_amount?: BigCommerceManagementOrdersV3TaxAdjustmentAmountInput;
-	};
-	'orders.createOrderRefundQuotes': {
-		/** The ID of the `Order` to which the transactions belong. */
-		order_id: number;
-		items?: Array<BigCommerceManagementOrdersV3ItemsRefundInput>;
-		tax_adjustment_amount?: BigCommerceManagementOrdersV3TaxAdjustmentAmountInput;
-	};
 	'orders.createOrderShipments': {
 		/** ID of the order. */
 		order_id: number;
@@ -14756,9 +14740,16 @@ export type BigCommerceOperationInputs = {
 			resource_id: number;
 		}>;
 	};
+	'orders.createPickup': {
+		body: Array<BigCommerceManagementPickupV3PostRequestPickupInput>;
+	};
 	'orders.delete': {
 		/** ID of the order. */
 		order_id: number;
+	};
+	'orders.deleteAll': {
+		/** Number of results to return. */
+		limit?: number;
 	};
 	'orders.deleteOrderMetafield': {
 		/** The ID of the `Order` to which the transactions belong. */
@@ -14782,10 +14773,6 @@ export type BigCommerceOperationInputs = {
 	'orders.deletePickup': {
 		/** Comma separated list of pickup IDs. */
 		"id:in": number;
-	};
-	'orders.deleteV2': {
-		/** Number of results to return. */
-		limit?: number;
 	};
 	'orders.get': {
 		/** ID of the order. */
@@ -14879,22 +14866,6 @@ export type BigCommerceOperationInputs = {
 		page?: number;
 		/** Number of results to return. */
 		limit?: number;
-	};
-	'orders.getOrderRefund': {
-		/** Refund ID. */
-		refund_id: number;
-	};
-	'orders.getOrderRefundById': {
-		/** The ID of the `Order` to which the transactions belong. */
-		order_id: number;
-		/** Refund ID. */
-		refund_id: number;
-	};
-	'orders.getOrderRefunds': {
-		/** The ID of the `Order` to which the transactions belong. */
-		order_id: number;
-		/** Filters by refund payment using the BigCommerce `transaction_id`. */
-		transaction_id?: string;
 	};
 	'orders.getOrderShipment': {
 		/** ID of the order. */
@@ -15010,27 +14981,21 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by maximum date modified. For example, `date_modified:max=2019-09-04T00:00:00` or `date_modified:max=2019-09-04`. Returns metafields modified before this date. */
 		"date_modified:max"?: string;
 	};
-	'orders.getOrdersRefunds': {
-		/** Pass a comma-separated list of order IDs to filter the included orders. Accepts multiple values. */
-		"order_id:in"?: Array<number>;
-		/** Pass a comma-separated list of refund IDs to filter the included refunds. Accepts multiple values. */
-		"id:in"?: Array<number>;
-		/** Filter results so they are later than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00` */
-		"created:min"?: string;
-		/** Filter results so they are earlier than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00` */
-		"created:max"?: string;
-		/** Filters by refund payment using the BigCommerce `transaction_id`. */
-		transaction_id?: string;
-		/** Specifies the page number in a limited (paginated) list of items. */
-		page?: number;
-		/** Controls the number of items per page in a limited (paginated) list of items. */
-		limit?: number;
-	};
 	'orders.getPickup': {
 		/** Comma separated list of order IDs. */
 		"order_id:in"?: number;
 		/** Comma separated list of pickup IDs. */
 		"pickup_id:in"?: number;
+	};
+	'orders.getRefund': {
+		/** The ID of the `Order` to which the transactions belong. */
+		order_id: number;
+		/** Refund ID. */
+		refund_id: number;
+	};
+	'orders.getStoreRefund': {
+		/** Refund ID. */
+		refund_id: number;
 	};
 	'orders.list': {
 		/** The minimum order ID. */
@@ -15074,11 +15039,43 @@ export type BigCommerceOperationInputs = {
 		/** The order ID in another system, such as the Amazon Order ID if this is an Amazon order. After setting it, you can update this field using a POST or PUT request. */
 		external_order_id?: string;
 	};
-	'orders.postPickup': {
-		body: Array<BigCommerceManagementPickupV3PostRequestPickupInput>;
+	'orders.listRefunds': {
+		/** The ID of the `Order` to which the transactions belong. */
+		order_id: number;
+		/** Filters by refund payment using the BigCommerce `transaction_id`. */
+		transaction_id?: string;
 	};
-	'orders.putPickup': {
-		body: Array<BigCommerceManagementPickupV3PutRequestPickupInput>;
+	'orders.listStoreRefunds': {
+		/** Pass a comma-separated list of order IDs to filter the included orders. Accepts multiple values. */
+		"order_id:in"?: Array<number>;
+		/** Pass a comma-separated list of refund IDs to filter the included refunds. Accepts multiple values. */
+		"id:in"?: Array<number>;
+		/** Filter results so they are later than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00` */
+		"created:min"?: string;
+		/** Filter results so they are earlier than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00` */
+		"created:max"?: string;
+		/** Filters by refund payment using the BigCommerce `transaction_id`. */
+		transaction_id?: string;
+		/** Specifies the page number in a limited (paginated) list of items. */
+		page?: number;
+		/** Controls the number of items per page in a limited (paginated) list of items. */
+		limit?: number;
+	};
+	'orders.quoteRefund': {
+		/** The ID of the `Order` to which the transactions belong. */
+		order_id: number;
+		items?: Array<BigCommerceManagementOrdersV3ItemsRefundInput>;
+		tax_adjustment_amount?: BigCommerceManagementOrdersV3TaxAdjustmentAmountInput;
+	};
+	'orders.refund': {
+		/** The ID of the `Order` to which the transactions belong. */
+		order_id: number;
+		/** Filters by refund payment using the BigCommerce `transaction_id`. */
+		transaction_id?: string;
+		items?: Array<BigCommerceManagementOrdersV3ItemsRefundInput>;
+		payments?: Array<BigCommerceManagementOrdersV3PaymentRequestInput>;
+		merchant_calculated_override?: BigCommerceManagementOrdersV3MerchantOverrideInput;
+		tax_adjustment_amount?: BigCommerceManagementOrdersV3TaxAdjustmentAmountInput;
 	};
 	'orders.update': {
 		/** ID of the order. */
@@ -15265,6 +15262,9 @@ export type BigCommerceOperationInputs = {
 			id: number;
 		}>;
 	};
+	'orders.updatePickup': {
+		body: Array<BigCommerceManagementPickupV3PutRequestPickupInput>;
+	};
 	'orders.voidOrderPayment': {
 		/** The ID of the `Order` to which the transactions belong. */
 		order_id: number;
@@ -15277,6 +15277,9 @@ export type BigCommerceOperationInputs = {
 		order_id?: number;
 		/** The ID of the subject checkout; identical to the cart ID. */
 		checkout_id?: string;
+	};
+	'pickup.createMethods': {
+		body: Array<BigCommerceManagementPickupMethodsV3BasePickupMethodInput>;
 	};
 	'pickup.deletePickupMethods': {
 		/** Comma separated list of pickup method IDs. */
@@ -15304,15 +15307,12 @@ export type BigCommerceOperationInputs = {
 		/** Sort pickup methods by date_modified:* or name:* ; for example, `sort=name:asc`. - `date_modified:asc` - sort by date modified in ascending order - `date_modified:desc` - sort by date modified in descending order - `name:asc` - sort by name in ascending order - `name:desc` - sort by name in… */
 		sort?: "date_modified:asc" | "date_modified:desc" | "name:asc" | "name:desc";
 	};
-	'pickup.postPickupMethods': {
-		body: Array<BigCommerceManagementPickupMethodsV3BasePickupMethodInput>;
-	};
-	'pickup.postPickupOptions': {
+	'pickup.listOptions': {
 		search_area: BigCommerceManagementPickupOptionsV3SearchAreaInput;
 		/** Items you include in your search for pickup options. */
 		items: Array<BigCommerceManagementPickupOptionsV3ItemInput>;
 	};
-	'pickup.putPickupMethods': {
+	'pickup.updateMethods': {
 		body: Array<{
 			/** The ID of the pickup method. */
 			id?: number;
@@ -15369,6 +15369,12 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the `Price List` requested. */
 		price_list_id: number;
 	};
+	'pricelists.deleteAll': {
+		/** Filter by ID. Accepts multiple comma-separated values. */
+		"id:in"?: Array<number>;
+		/** Filter items by name. */
+		name?: string;
+	};
 	'pricelists.deletePriceListAssignments': {
 		/** The ID of the `Price List Assignment`. */
 		id?: number;
@@ -15398,12 +15404,6 @@ export type BigCommerceOperationInputs = {
 		"variant_id:in"?: Array<number>;
 		/** A comma-separated list of SKUs for one or more variants for which prices exist. */
 		"sku:in"?: Array<string>;
-	};
-	'pricelists.deleteV3': {
-		/** Filter by ID. Accepts multiple comma-separated values. */
-		"id:in"?: Array<number>;
-		/** Filter items by name. */
-		name?: string;
 	};
 	'pricelists.get': {
 		/** The ID of the `Price List` requested. */
@@ -16122,6 +16122,40 @@ export type BigCommerceOperationInputs = {
 		/** The ID of the `BulkPricingRule`. */
 		bulk_pricing_rule_id: number;
 	};
+	'products.deleteMany': {
+		/** Filter items by name. */
+		name?: string;
+		/** Filter items by main SKU. To filter by variant SKU, see [Get all variants](/developer/api-reference/rest/admin/catalog/product-variants/get-product-variants). */
+		sku?: string;
+		/** Filter items by price. */
+		price?: number;
+		/** Filter items by weight. */
+		weight?: number;
+		/** Filter items by condition. */
+		condition?: "new" | "used" | "refurbished";
+		/** Filter items by brand ID. */
+		brand_id?: number;
+		/** Filter items by `date_modified`. */
+		date_modified?: string;
+		/** Filter items by date_last_imported. */
+		date_last_imported?: string;
+		/** Filter items based on whether the product is currently visible on the storefront. */
+		is_visible?: boolean;
+		/** Filter items by is_featured. `1` for true, `0` for false. */
+		is_featured?: 1 | 0;
+		/** Pass a comma-separated list to filter by one or more product IDs. */
+		"id:in"?: Array<number>;
+		/** Filter items by inventory_level. */
+		inventory_level?: number;
+		/** Filter items by total_sold. */
+		total_sold?: number;
+		/** Filter items by type. */
+		type?: "digital" | "physical";
+		/** Filters by a single category ID, returning only products assigned exclusively to that category. A product that also belongs to one or more other categories will not be returned — to match products in a category regardless of their other memberships, use `categories:in` instead. */
+		categories?: number;
+		/** Filter items by keywords found in the `name`, `description`, or `sku` fields, or in the brand name. */
+		keyword?: string;
+	};
 	'products.deleteProductComplexRule': {
 		/** The ID of the `Product` to which the resource belongs. */
 		product_id: number;
@@ -16214,40 +16248,6 @@ export type BigCommerceOperationInputs = {
 	};
 	'products.deleteProductsMetafields': {
 		body: Array<number>;
-	};
-	'products.deleteV3': {
-		/** Filter items by name. */
-		name?: string;
-		/** Filter items by main SKU. To filter by variant SKU, see [Get all variants](/developer/api-reference/rest/admin/catalog/product-variants/get-product-variants). */
-		sku?: string;
-		/** Filter items by price. */
-		price?: number;
-		/** Filter items by weight. */
-		weight?: number;
-		/** Filter items by condition. */
-		condition?: "new" | "used" | "refurbished";
-		/** Filter items by brand ID. */
-		brand_id?: number;
-		/** Filter items by `date_modified`. */
-		date_modified?: string;
-		/** Filter items by date_last_imported. */
-		date_last_imported?: string;
-		/** Filter items based on whether the product is currently visible on the storefront. */
-		is_visible?: boolean;
-		/** Filter items by is_featured. `1` for true, `0` for false. */
-		is_featured?: 1 | 0;
-		/** Pass a comma-separated list to filter by one or more product IDs. */
-		"id:in"?: Array<number>;
-		/** Filter items by inventory_level. */
-		inventory_level?: number;
-		/** Filter items by total_sold. */
-		total_sold?: number;
-		/** Filter items by type. */
-		type?: "digital" | "physical";
-		/** Filters by a single category ID, returning only products assigned exclusively to that category. A product that also belongs to one or more other categories will not be returned — to match products in a category regardless of their other memberships, use `categories:in` instead. */
-		categories?: number;
-		/** Filter items by keywords found in the `name`, `description`, or `sku` fields, or in the brand name. */
-		keyword?: string;
 	};
 	'products.get': {
 		/** The ID of the `Product` to which the resource belongs. */
@@ -17358,7 +17358,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter items by `code`. */
 		code?: string;
 	};
-	'promotions.deleteV3': {
+	'promotions.deleteMany': {
 		/** A comma-separated list of promotions to filter or target with this operation. Example: **?id:in=11,12,13,14** */
 		"id:in": Array<number>;
 	};
@@ -17531,21 +17531,16 @@ export type BigCommerceOperationInputs = {
 			ref?: string;
 		};
 	};
+	'segments.create': {
+		body: BigCommerceManagementSegmentsV3SegmentsPostRequestInput;
+	};
+	'segments.delete': {
+		/** Comma separated IDs. */
+		"id:in"?: Array<string>;
+	};
 	'segments.deleteShopperProfile': {
 		/** The *Segment* ID. */
 		segmentId: string;
-		/** Comma separated IDs. */
-		"id:in"?: Array<string>;
-	};
-	'segments.deleteStoreSegment': {
-		/** Comma separated IDs. */
-		"id:in"?: Array<string>;
-	};
-	'segments.getPaginatedSegmentsList': {
-		/** Page number. */
-		page?: number;
-		/** Items count per page. */
-		limit?: number;
 		/** Comma separated IDs. */
 		"id:in"?: Array<string>;
 	};
@@ -17557,16 +17552,21 @@ export type BigCommerceOperationInputs = {
 		/** Items count per page. */
 		limit?: number;
 	};
+	'segments.list': {
+		/** Page number. */
+		page?: number;
+		/** Items count per page. */
+		limit?: number;
+		/** Comma separated IDs. */
+		"id:in"?: Array<string>;
+	};
 	'segments.postShopperProfile': {
 		/** The *Segment* ID. */
 		segmentId: string;
 		body: BigCommerceManagementSegmentsV3ShopperProfilesAddRequestInput;
 	};
-	'segments.putSegmentObjects': {
+	'segments.updateMany': {
 		body: BigCommerceManagementSegmentsV3SegmentsPutRequestInput;
-	};
-	'segments.segmentsPostRequest': {
-		body: BigCommerceManagementSegmentsV3SegmentsPostRequestInput;
 	};
 	'settings.createSettingsFaviconImage': {
 		/** Channel ID to use for channel-specific settings. If omitted, you will interact with the global settings only. */
@@ -18036,11 +18036,14 @@ export type BigCommerceOperationInputs = {
 		/** Whether this shipping zone is enabled. */
 		enabled?: boolean;
 	};
-	'shopperProfiles.deleteStoreShopperProfile': {
+	'shopperProfiles.create': {
+		body: BigCommerceManagementSegmentsV3ShopperProfilesPostRequestInput;
+	};
+	'shopperProfiles.delete': {
 		/** Comma separated IDs. */
 		"id:in"?: Array<string>;
 	};
-	'shopperProfiles.getListShopperProfile': {
+	'shopperProfiles.get': {
 		/** The *Shopper Profile* ID. */
 		shopperProfileId: string;
 		/** Page number. */
@@ -18048,14 +18051,11 @@ export type BigCommerceOperationInputs = {
 		/** Items count per page. */
 		limit?: number;
 	};
-	'shopperProfiles.getShopperList': {
+	'shopperProfiles.list': {
 		/** Page number. */
 		page?: number;
 		/** Items count per page. */
 		limit?: number;
-	};
-	'shopperProfiles.shopperProfilesRequest': {
-		body: BigCommerceManagementSegmentsV3ShopperProfilesPostRequestInput;
 	};
 	'sites.create': {
 		/** The Fully Qualified URL (including host and scheme) where this site is hosted. All URLs generated for this site will be appended to this. */
@@ -18443,6 +18443,9 @@ export type BigCommerceOperationInputs = {
 		jti: string;
 	};
 	'summary.getCatalogSummary': Record<string, never>;
+	'tax.createClasses': {
+		body: BigCommerceManagementTaxClassesV3TaxClassCreateBatchInput;
+	};
 	'tax.createTaxProperties': {
 		body: Array<BigCommerceManagementTaxPropertiesV3PropertyPOSTInput>;
 	};
@@ -18451,6 +18454,10 @@ export type BigCommerceOperationInputs = {
 	};
 	'tax.createTaxZones': {
 		body: Array<BigCommerceManagementTaxRatesZonesV3TaxZonePOSTInput>;
+	};
+	'tax.deleteManyClasses': {
+		/** Comma-separated list of tax class IDs to delete (e.g., `1,2,3`). */
+		"id:in": string;
 	};
 	'tax.deleteProductTaxProperties': {
 		/** ID of product. To target multiple products, provide a comma-separated list of IDs such as `12,34,56`. */
@@ -18497,14 +18504,7 @@ export type BigCommerceOperationInputs = {
 		/** Filter by tax zone `id`. Use a comma-separated CSV string of IDs for multiple tax zones. For example, `5` or `12,34,56`. */
 		"id:in"?: Array<number>;
 	};
-	'tax.taxClassBatchDelete': {
-		/** Comma-separated list of tax class IDs to delete (e.g., `1,2,3`). */
-		"id:in": string;
-	};
-	'tax.taxClassBatchPost': {
-		body: BigCommerceManagementTaxClassesV3TaxClassCreateBatchInput;
-	};
-	'tax.taxClassBatchPut': {
+	'tax.updateClasses': {
 		body: BigCommerceManagementTaxClassesV3TaxClassUpdateBatchInput;
 	};
 	'tax.updateProductTaxProperties': {
@@ -18914,7 +18914,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'banners.deleteV2': {
+	'banners.deleteAll': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -18994,7 +18994,7 @@ export type BigCommerceOperationOutputs = {
 		success: true;
 	};
 	'brands.deleteBrandsMetafields': BigCommerceCatalogBrandsBrandsV3MetaFieldCollectionDeleteResponseSuccess;
-	'brands.deleteV3': {
+	'brands.deleteMany': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -19284,15 +19284,7 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.checkoutsFeesByCheckoutIdDelete': {
-		data?: BigCommerceManagementCheckoutsV3Checkout | null;
-		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
-	};
-	'checkouts.checkoutsFeesByCheckoutIdPost': {
-		data?: BigCommerceManagementCheckoutsV3Checkout | null;
-		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
-	};
-	'checkouts.checkoutsFeesByCheckoutIdPut': {
+	'checkouts.addFees': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
@@ -19312,6 +19304,10 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
+	'checkouts.deleteManyFees': {
+		data?: BigCommerceManagementCheckoutsV3Checkout | null;
+		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
+	};
 	'checkouts.get': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
@@ -19324,12 +19320,12 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementCheckoutsV3CheckoutsSettings | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
-	'checkouts.putChannelCheckoutSettings': {
-		data?: BigCommerceManagementCheckoutsV3ChannelCheckoutsSettings | null;
-		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
-	};
 	'checkouts.update': {
 		data?: BigCommerceManagementCheckoutsV3Checkout | null;
+		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
+	};
+	'checkouts.updateChannelSettings': {
+		data?: BigCommerceManagementCheckoutsV3ChannelCheckoutsSettings | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
 	'checkouts.updateCheckoutBillingAddress': {
@@ -19342,6 +19338,10 @@ export type BigCommerceOperationOutputs = {
 	};
 	'checkouts.updateCheckoutSettings': {
 		data?: BigCommerceManagementCheckoutsV3CheckoutsSettings | null;
+		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
+	};
+	'checkouts.updateFees': {
+		data?: BigCommerceManagementCheckoutsV3Checkout | null;
 		meta?: BigCommerceManagementCheckoutsV3MetaOpen | null;
 	};
 	'content.createPageWidgets': {
@@ -19459,7 +19459,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'coupons.deleteV2': {
+	'coupons.deleteAll': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -19473,7 +19473,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'currencies.deleteV2': {
+	'currencies.deleteAll': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -19555,10 +19555,6 @@ export type BigCommerceOperationOutputs = {
 		data?: BigCommerceManagementSubscribersV3SubscriberFull | null;
 		meta?: BigCommerceManagementSubscribersV3OpenMeta | null;
 	};
-	'customers.delete': {
-		/** BigCommerce accepted the call; it answered with no body. */
-		success: true;
-	};
 	'customers.deleteCustomerMetafieldsId': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -19576,6 +19572,10 @@ export type BigCommerceOperationOutputs = {
 		success: true;
 	};
 	'customers.deleteCustomersMetafields': BigCommerceManagementCustomersV3MetaFieldCollectionDeleteResponseSuccess;
+	'customers.deleteMany': {
+		/** BigCommerce accepted the call; it answered with no body. */
+		success: true;
+	};
 	'customers.deleteSubscriber': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -19839,13 +19839,14 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'giftCertificates.deleteV2': {
+	'giftCertificates.deleteAll': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
 	'giftCertificates.get': BigCommerceContentMarketingV2GiftCertificateFull;
 	'giftCertificates.list': Array<BigCommerceContentMarketingV2GiftCertificateFull>;
 	'giftCertificates.update': BigCommerceContentMarketingV2GiftCertificateFull;
+	'inventory.adjustStock': BigCommerceManagementInventoryV3SimpleTransactionResponse;
 	'inventory.createLocationMetafield': {
 		data?: BigCommerceManagementLocationsV3Metafield | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
@@ -19900,9 +19901,8 @@ export type BigCommerceOperationOutputs = {
 		meta?: BigCommerceManagementLocationsV3Meta | null;
 	};
 	'inventory.getLocationsMetafields': BigCommerceManagementLocationsV3MetaFieldCollectionResponse;
-	'inventory.postRelativeAdjustment': BigCommerceManagementInventoryV3SimpleTransactionResponse;
-	'inventory.putAbsoluteAdjustment': BigCommerceManagementInventoryV3SimpleTransactionResponse;
-	'inventory.putLocationInventoryItems': BigCommerceManagementInventoryV3SimpleTransactionResponse;
+	'inventory.setStock': BigCommerceManagementInventoryV3SimpleTransactionResponse;
+	'inventory.updateLocationItems': BigCommerceManagementInventoryV3SimpleTransactionResponse;
 	'inventory.updateLocationMetafield': {
 		data?: BigCommerceManagementLocationsV3Metafield | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
@@ -19965,17 +19965,17 @@ export type BigCommerceOperationOutputs = {
 	'orders.captureOrderPayment': Record<string, BigCommerceJsonValue>;
 	'orders.create': BigCommerceManagementOrdersV2OrderResp;
 	'orders.createOrderMetafield': BigCommerceManagementOrdersV3MetafieldResponse;
-	'orders.createOrderRefund': {
-		data?: BigCommerceManagementOrdersV3Refund | null;
-		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
-	};
-	'orders.createOrderRefundQuotes': {
-		data?: BigCommerceManagementOrdersV3RefundQuoteFull | null;
-		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
-	};
 	'orders.createOrderShipments': BigCommerceManagementOrdersV2OrderShipment;
 	'orders.createOrdersMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponsePOSTPUT;
+	'orders.createPickup': {
+		data?: Array<BigCommerceManagementPickupV3Pickup> | null;
+		meta?: Record<string, BigCommerceJsonValue> | null;
+	};
 	'orders.delete': {
+		/** BigCommerce accepted the call; it answered with no body. */
+		success: true;
+	};
+	'orders.deleteAll': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -19996,10 +19996,6 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'orders.deleteV2': {
-		/** BigCommerce accepted the call; it answered with no body. */
-		success: true;
-	};
 	'orders.get': BigCommerceManagementOrdersV2OrderResp;
 	'orders.getChannelOrderSettings': BigCommerceManagementOrdersV3ChannelOrderSettings & {
 		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
@@ -20016,13 +20012,6 @@ export type BigCommerceOperationOutputs = {
 	'orders.getOrderMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponse;
 	'orders.getOrderProduct': BigCommerceManagementOrdersV2OrderProducts;
 	'orders.getOrderProducts': Array<BigCommerceManagementOrdersV2OrderProducts>;
-	'orders.getOrderRefund': BigCommerceManagementOrdersV3RefundIDGet;
-	'orders.getOrderRefundById': BigCommerceManagementOrdersV3RefundIDGet;
-	'orders.getOrderRefunds': {
-		/** Collection of Refunds */
-		data?: Array<BigCommerceManagementOrdersV3Refund> | null;
-		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
-	};
 	'orders.getOrderShipment': BigCommerceManagementOrdersV2OrderShipment;
 	'orders.getOrderShipments': (Array<BigCommerceManagementOrdersV2OrderShipment>) | { /** BigCommerce accepted the call; it answered with no body. */ success: true; };
 	'orders.getOrderShipmentsCount': BigCommerceManagementOrdersV2OrderCount;
@@ -20036,22 +20025,29 @@ export type BigCommerceOperationOutputs = {
 	}) | { /** BigCommerce accepted the call; it answered with no body. */ success: true; };
 	'orders.getOrdersCount': BigCommerceManagementOrdersV2OrdersCountFull;
 	'orders.getOrdersMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponse;
-	'orders.getOrdersRefunds': {
+	'orders.getPickup': {
+		data?: Array<BigCommerceManagementPickupV3Pickup> | null;
+	};
+	'orders.getRefund': BigCommerceManagementOrdersV3RefundIDGet;
+	'orders.getStoreRefund': BigCommerceManagementOrdersV3RefundIDGet;
+	'orders.list': Array<BigCommerceManagementOrdersV2OrderResp>;
+	'orders.listRefunds': {
 		/** Collection of Refunds */
 		data?: Array<BigCommerceManagementOrdersV3Refund> | null;
 		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
 	};
-	'orders.getPickup': {
-		data?: Array<BigCommerceManagementPickupV3Pickup> | null;
+	'orders.listStoreRefunds': {
+		/** Collection of Refunds */
+		data?: Array<BigCommerceManagementOrdersV3Refund> | null;
+		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
 	};
-	'orders.list': Array<BigCommerceManagementOrdersV2OrderResp>;
-	'orders.postPickup': {
-		data?: Array<BigCommerceManagementPickupV3Pickup> | null;
-		meta?: Record<string, BigCommerceJsonValue> | null;
+	'orders.quoteRefund': {
+		data?: BigCommerceManagementOrdersV3RefundQuoteFull | null;
+		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
 	};
-	'orders.putPickup': {
-		data?: Array<BigCommerceManagementPickupV3Pickup> | null;
-		meta?: Record<string, BigCommerceJsonValue> | null;
+	'orders.refund': {
+		data?: BigCommerceManagementOrdersV3Refund | null;
+		meta?: BigCommerceManagementOrdersV3MetaEmptyFull | null;
 	};
 	'orders.update': BigCommerceManagementOrdersV2OrderResp;
 	'orders.updateChannelOrderSettings': BigCommerceManagementOrdersV3ChannelOrderSettings & {
@@ -20064,6 +20060,10 @@ export type BigCommerceOperationOutputs = {
 	'orders.updateOrderShipment': BigCommerceManagementOrdersV2OrderShipment;
 	'orders.updateOrderShippingAddress': BigCommerceManagementOrdersV2OrderShippingAddress;
 	'orders.updateOrdersMetafields': BigCommerceManagementOrdersV3MetaFieldCollectionResponsePOSTPUT;
+	'orders.updatePickup': {
+		data?: Array<BigCommerceManagementPickupV3Pickup> | null;
+		meta?: Record<string, BigCommerceJsonValue> | null;
+	};
 	'orders.voidOrderPayment': Record<string, BigCommerceJsonValue>;
 	'payments.createPaymentAccessToken': {
 		data?: {
@@ -20078,6 +20078,10 @@ export type BigCommerceOperationOutputs = {
 		/** Response metadata. */
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
+	'pickup.createMethods': {
+		data?: Array<BigCommerceManagementPickupMethodsV3PickupMethodResponse> | null;
+		meta?: Record<string, BigCommerceJsonValue> | null;
+	};
 	'pickup.deletePickupMethods': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -20086,12 +20090,8 @@ export type BigCommerceOperationOutputs = {
 		data?: Array<BigCommerceManagementPickupMethodsV3PickupMethodResponse> | null;
 		meta?: BigCommerceManagementPickupMethodsV3MetaCollection | null;
 	};
-	'pickup.postPickupMethods': {
-		data?: Array<BigCommerceManagementPickupMethodsV3PickupMethodResponse> | null;
-		meta?: Record<string, BigCommerceJsonValue> | null;
-	};
-	'pickup.postPickupOptions': BigCommerceManagementPickupOptionsV3PickupOptionsResponse;
-	'pickup.putPickupMethods': {
+	'pickup.listOptions': BigCommerceManagementPickupOptionsV3PickupOptionsResponse;
+	'pickup.updateMethods': {
 		data?: Array<BigCommerceManagementPickupMethodsV3PickupMethodResponse> | null;
 		meta?: Record<string, BigCommerceJsonValue> | null;
 	};
@@ -20126,6 +20126,10 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
+	'pricelists.deleteAll': {
+		/** BigCommerce accepted the call; it answered with no body. */
+		success: true;
+	};
 	'pricelists.deletePriceListAssignments': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -20135,10 +20139,6 @@ export type BigCommerceOperationOutputs = {
 		success: true;
 	};
 	'pricelists.deletePriceListRecords': {
-		/** BigCommerce accepted the call; it answered with no body. */
-		success: true;
-	};
-	'pricelists.deleteV3': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -20788,6 +20788,10 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
+	'products.deleteMany': {
+		/** BigCommerce accepted the call; it answered with no body. */
+		success: true;
+	};
 	'products.deleteProductComplexRule': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -20845,10 +20849,6 @@ export type BigCommerceOperationOutputs = {
 		success: true;
 	};
 	'products.deleteProductsMetafields': BigCommerceCatalogProductsProductsV3MetaFieldCollectionDeleteResponseSuccess;
-	'products.deleteV3': {
-		/** BigCommerce accepted the call; it answered with no body. */
-		success: true;
-	};
 	'products.get': {
 		data?: BigCommerceCatalogProductsProductsV3ProductFull & {
 			/** The channels to which the product is assigned. This field only appears in the response if you include `channels` in the `include` query parameter. */
@@ -21403,7 +21403,7 @@ export type BigCommerceOperationOutputs = {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
-	'promotions.deleteV3': {
+	'promotions.deleteMany': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
 	};
@@ -21472,13 +21472,13 @@ export type BigCommerceOperationOutputs = {
 		success: true;
 	};
 	'redirects.update': BigCommerceContentStoreContentV2Redirect;
+	'segments.create': BigCommerceManagementSegmentsV3SegmentsResponse;
+	'segments.delete': BigCommerceManagementSegmentsV3SegmentsRemoveResponse;
 	'segments.deleteShopperProfile': BigCommerceManagementSegmentsV3ShopperProfilesRemoveResponse;
-	'segments.deleteStoreSegment': BigCommerceManagementSegmentsV3SegmentsRemoveResponse;
-	'segments.getPaginatedSegmentsList': BigCommerceManagementSegmentsV3SegmentCollectionResponse;
 	'segments.getSegmentProfiles': BigCommerceManagementSegmentsV3ShopperProfilesGetResponse;
+	'segments.list': BigCommerceManagementSegmentsV3SegmentCollectionResponse;
 	'segments.postShopperProfile': BigCommerceManagementSegmentsV3ShopperProfilesAddResponse;
-	'segments.putSegmentObjects': BigCommerceManagementSegmentsV3SegmentsResponse;
-	'segments.segmentsPostRequest': BigCommerceManagementSegmentsV3SegmentsResponse;
+	'segments.updateMany': BigCommerceManagementSegmentsV3SegmentsResponse;
 	'settings.createSettingsFaviconImage': {
 		/** BigCommerce accepted the call; it answered with no body. */
 		success: true;
@@ -21817,10 +21817,10 @@ export type BigCommerceOperationOutputs = {
 		/** Whether this shipping zone is enabled. */
 		enabled?: boolean | null;
 	};
-	'shopperProfiles.deleteStoreShopperProfile': BigCommerceManagementSegmentsV3ShopperProfilesRemoveResponse;
-	'shopperProfiles.getListShopperProfile': BigCommerceManagementSegmentsV3SegmentCollectionResponse;
-	'shopperProfiles.getShopperList': BigCommerceManagementSegmentsV3ShopperProfilesCollectionResponse;
-	'shopperProfiles.shopperProfilesRequest': BigCommerceManagementSegmentsV3ShopperProfilesResponse;
+	'shopperProfiles.create': BigCommerceManagementSegmentsV3ShopperProfilesResponse;
+	'shopperProfiles.delete': BigCommerceManagementSegmentsV3ShopperProfilesRemoveResponse;
+	'shopperProfiles.get': BigCommerceManagementSegmentsV3SegmentCollectionResponse;
+	'shopperProfiles.list': BigCommerceManagementSegmentsV3ShopperProfilesCollectionResponse;
 	'sites.create': {
 		data?: BigCommerceManagementSitesV3Site | null;
 		meta?: BigCommerceManagementSitesV3MetaOpen | null;
@@ -21989,6 +21989,7 @@ export type BigCommerceOperationOutputs = {
 		} | null;
 		meta?: BigCommerceCatalogProductsProductsV3MetaEmptyFullAlternative | null;
 	};
+	'tax.createClasses': BigCommerceManagementTaxClassesV3TaxClassCollectionEnvelope;
 	'tax.createTaxProperties': {
 		data?: Array<BigCommerceManagementTaxPropertiesV3Property> | null;
 		meta?: BigCommerceManagementTaxPropertiesV3MetaOpen | null;
@@ -22000,6 +22001,10 @@ export type BigCommerceOperationOutputs = {
 	'tax.createTaxZones': {
 		data?: Array<BigCommerceManagementTaxRatesZonesV3TaxZone> | null;
 		meta?: BigCommerceManagementTaxRatesZonesV3MetaOpen | null;
+	};
+	'tax.deleteManyClasses': {
+		/** BigCommerce accepted the call; it answered with no body. */
+		success: true;
 	};
 	'tax.deleteProductTaxProperties': {
 		/** BigCommerce accepted the call; it answered with no body. */
@@ -22045,12 +22050,7 @@ export type BigCommerceOperationOutputs = {
 		data?: Array<BigCommerceManagementTaxRatesZonesV3TaxZone> | null;
 		meta?: BigCommerceManagementTaxRatesZonesV3MetaOpen | null;
 	};
-	'tax.taxClassBatchDelete': {
-		/** BigCommerce accepted the call; it answered with no body. */
-		success: true;
-	};
-	'tax.taxClassBatchPost': BigCommerceManagementTaxClassesV3TaxClassCollectionEnvelope;
-	'tax.taxClassBatchPut': BigCommerceManagementTaxClassesV3TaxClassCollectionEnvelope;
+	'tax.updateClasses': BigCommerceManagementTaxClassesV3TaxClassCollectionEnvelope;
 	'tax.updateProductTaxProperties': {
 		data?: Array<BigCommerceManagementTaxPropertiesV3ProductTaxProperty> | null;
 		meta?: BigCommerceManagementTaxPropertiesV3MetaOpen | null;

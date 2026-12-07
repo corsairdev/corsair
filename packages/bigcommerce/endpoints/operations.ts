@@ -28,12 +28,12 @@ import type {
 
 /**
  * A server-sent event stream can answer 200 and still end in an `error`
- * event (Zep's graph query does: `{ type: 'error', status, error }`). Such a
+ * event. Such a
  * stream is a failure, not a completed call. Returns what is safe to show
  * (the event's status only: its message can quote the query back), or
  * undefined when no event says error.
  */
-export function streamError(text: string): string | undefined {
+export function eventStreamFailure(text: string): string | undefined {
 	let event = '';
 	for (const line of text.split(/\r?\n/)) {
 		if (line.startsWith('event:')) {
@@ -242,8 +242,6 @@ const EXTENSIONS: Record<string, string> = {
 	'image/jpeg': 'jpg',
 	'image/webp': 'webp',
 	'video/mp4': 'mp4',
-	'application/vnd.apple.mpegurl': 'm3u8',
-	'application/x-mpegurl': 'm3u8',
 };
 
 /**
@@ -556,7 +554,7 @@ export function createBigCommerceOperation<Id extends BigCommerceOperationId>(
 				}
 			}
 			if (type.startsWith('text/event-stream')) {
-				const failure = streamError((response as { text: string }).text);
+				const failure = eventStreamFailure((response as { text: string }).text);
 				if (failure) {
 					throw new Error(
 						`BigCommerce ${id} stream ended with an error event (${failure})`,

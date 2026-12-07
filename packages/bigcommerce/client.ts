@@ -4,7 +4,7 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import type { BigCommerceAuthOptions, BigCommerceStoredKeys } from './auth';
 import { resolveBigCommerceTarget } from './auth';
 
@@ -120,8 +120,8 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * BigCommerce returns the remaining duration of its 30-second quota window
+ * in milliseconds. If there is no delay header, retry after 1, 2 and 4 seconds.
  */
 export const BIGCOMMERCE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -129,10 +129,10 @@ export const BIGCOMMERCE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
-		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
+		retryAfter: 'x-retry-after',
+		remaining: 'x-rate-limit-requests-left',
+		limit: 'x-rate-limit-requests-quota',
+		resetTime: 'x-rate-limit-time-reset-ms',
 	},
 };
 
@@ -152,50 +152,11 @@ function mediaTypeFor(options: BigCommerceRequest): string | undefined {
 	return 'application/json';
 }
 
-/**
- * Sends one BigCommerce call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
- */
 export async function makeBigCommerceRequest(
 	ctx: BigCommerceCallContext,
 	options: BigCommerceRequest,
 ): Promise<unknown> {
-	if (!ctx.key) {
-		throw new AuthMissingError('bigcommerce', 'api_key');
-	}
-	const target = await resolveBigCommerceTarget(ctx, options.host);
-	const base = target.base;
-	const config = configFor(
-		base,
-		target.headers,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
-	const requestOptions: ApiRequestOptions = {
-		method: options.method,
-		url: options.path,
-		path: options.pathParameters,
-		query: { ...options.query, ...target.query },
-		headers: options.headers,
-		body: options.body,
-		mediaType: mediaTypeFor(options),
-		...(options.responseType ? { responseType: options.responseType } : {}),
-	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...BIGCOMMERCE_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: BIGCOMMERCE_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, [
-				...(options.sensitive ?? []),
-				...target.secrets,
-			]);
-		}
-		throw error;
-	}
+	return (await makeBigCommerceHeaderRequest(ctx, options)).body;
 }
 
 const REDACTED = '[REDACTED]';
@@ -313,7 +274,9 @@ export function bigcommerceErrorMessage(
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??
 		textOf(fields.details) ??
-		textOf(fields.Message);
+		textOf(fields.Message) ??
+		textOf(fields.title) ??
+		textOf(fields.reason);
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
@@ -572,11 +535,28 @@ export function bigcommerceRequestUrl(
 	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
 }
 
-function retryAfterMs(value: string | null): number | undefined {
-	if (!value) return undefined;
-	const seconds = Number.parseInt(value, 10);
-	// An explicit wait is kept as sent, as core does; only the fallback is capped.
-	return Number.isNaN(seconds) ? undefined : Math.max(seconds, 0) * 1000;
+function rateLimitAmount(value: string | null): number | undefined {
+	if (value === null || !/^\d+$/.test(value)) return undefined;
+	const amount = Number(value);
+	return Number.isSafeInteger(amount) ? amount : undefined;
+}
+
+function bigCommerceRateLimit(headers: Headers) {
+	const names = BIGCOMMERCE_RATE_LIMIT_CONFIG.headerNames;
+	const resetIn = rateLimitAmount(headers.get(names.resetTime ?? ''));
+	const retryAfter = rateLimitAmount(headers.get(names.retryAfter ?? ''));
+	const standardRetryAfter = rateLimitAmount(headers.get('retry-after'));
+	return {
+		retryAfter:
+			Math.max(
+				resetIn ?? 0,
+				(retryAfter ?? 0) * 1000,
+				(standardRetryAfter ?? 0) * 1000,
+			) || undefined,
+		rateLimitReset: resetIn === undefined ? undefined : Date.now() + resetIn,
+		rateLimitRemaining: rateLimitAmount(headers.get(names.remaining ?? '')),
+		rateLimitLimit: rateLimitAmount(headers.get(names.limit ?? '')),
+	};
 }
 
 /**
@@ -584,8 +564,7 @@ function retryAfterMs(value: string | null): number | undefined {
  * `headerCursor` routes, such as a `Next-Cursor` header). Core's `request()` returns the body or
  * one header, never both, so this sends the call with `fetch` and keeps the
  * header. Everything else matches `makeBigCommerceRequest`: the same URL, API key
- * header and timeout, a 429 retried three times (Retry-After in seconds, else
- * 1, 2 and 4 s), and failures raised as the same scrubbed `ApiError`.
+ * header and timeout, a 429 retried three times (respecting the BigCommerce quota window), and failures raised as the same scrubbed `ApiError`.
  */
 export async function makeBigCommerceHeaderPagedRequest(
 	ctx: BigCommerceCallContext,
@@ -606,20 +585,12 @@ export async function makeBigCommerceHeaderPagedRequest(
 export async function makeBigCommerceHeaderRequest(
 	ctx: BigCommerceCallContext,
 	options: BigCommerceRequest,
-	header: string,
+	header?: string,
 ): Promise<BigCommerceHeaderPage> {
 	if (!ctx.key) {
 		throw new AuthMissingError('bigcommerce', 'api_key');
 	}
 	const sent = options.body;
-	if (
-		sent !== undefined &&
-		(sent instanceof Uint8Array ||
-			(typeof Blob !== 'undefined' && sent instanceof Blob) ||
-			(typeof FormData !== 'undefined' && sent instanceof FormData))
-	) {
-		throw new Error('BigCommerce header calls send JSON bodies only');
-	}
 	const target = await resolveBigCommerceTarget(ctx, options.host);
 	const base = target.base;
 	const config = configFor(
@@ -642,6 +613,16 @@ export async function makeBigCommerceHeaderRequest(
 		headers: options.headers,
 		body: sent,
 	};
+	const mediaType = mediaTypeFor(options);
+	const body =
+		sent === undefined ||
+		sent instanceof FormData ||
+		sent instanceof Blob ||
+		sent instanceof URLSearchParams
+			? sent
+			: typeof sent === 'string' && mediaType !== 'application/json'
+				? sent
+				: JSON.stringify(sent);
 	const maxRetries = options.singleAttempt
 		? 0
 		: BIGCOMMERCE_RATE_LIMIT_CONFIG.maxRetries;
@@ -650,21 +631,20 @@ export async function makeBigCommerceHeaderRequest(
 			method: options.method,
 			headers: {
 				...config.HEADERS,
-				...(sent === undefined
-					? {}
-					: { 'Content-Type': mediaTypeFor(options) ?? 'application/json' }),
+				...(mediaType ? { 'Content-Type': mediaType } : {}),
 				...options.headers,
 			},
-			...(sent === undefined ? {} : { body: JSON.stringify(sent) }),
+			body,
+			redirect: 'error',
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
-		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
+		const rateLimit = bigCommerceRateLimit(response.headers);
 		if (response.status === 429 && attempt <= maxRetries) {
 			await response.body?.cancel().catch(() => undefined);
 			await new Promise((done) =>
 				setTimeout(
 					done,
-					retryAfter ??
+					rateLimit.retryAfter ??
 						Math.min(
 							BIGCOMMERCE_RATE_LIMIT_CONFIG.initialRetryDelay *
 								BIGCOMMERCE_RATE_LIMIT_CONFIG.backoffMultiplier **
@@ -674,6 +654,16 @@ export async function makeBigCommerceHeaderRequest(
 				),
 			);
 			continue;
+		}
+		const headerValue = header ? response.headers.get(header) : null;
+		if (response.ok && options.responseType === 'binary') {
+			return {
+				body: {
+					bytes: new Uint8Array(await response.arrayBuffer()),
+					contentType: response.headers.get('content-type'),
+				},
+				header: headerValue,
+			};
 		}
 		const text = await response.text();
 		if (!response.ok) {
@@ -695,7 +685,7 @@ export async function makeBigCommerceHeaderRequest(
 						body: errorBody,
 					},
 					response.statusText || `HTTP ${response.status}`,
-					retryAfter === undefined ? undefined : { retryAfter },
+					rateLimit,
 				),
 				ctx.key,
 				base,
@@ -712,6 +702,6 @@ export async function makeBigCommerceHeaderRequest(
 				throw new Error('BigCommerce answered with a body that is not JSON');
 			}
 		}
-		return { body, header: response.headers.get(header) };
+		return { body, header: headerValue };
 	}
 }

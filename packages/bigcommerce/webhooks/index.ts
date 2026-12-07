@@ -3,6 +3,7 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
 import type { BigCommerceContext } from '../index';
@@ -85,6 +86,22 @@ function eventName(request: RawWebhookRequest): EventName | undefined {
 	return scopeNames.get(canonicalScope(body.scope));
 }
 
+export function matchBigCommerceTenantWebhook(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	if (!eventName(request)) return null;
+	const body = parseBody(request.body);
+	if (
+		typeof body !== 'object' ||
+		body === null ||
+		!('producer' in body) ||
+		typeof body.producer !== 'string'
+	)
+		return null;
+	const store = /^stores\/([a-zA-Z0-9]+)$/.exec(body.producer)?.[1];
+	return store ? { linkType: 'store_hash', externalId: store } : null;
+}
+
 export function matchBigCommerceWebhook(request: RawWebhookRequest): boolean {
 	return eventName(request) !== undefined;
 }
@@ -155,8 +172,8 @@ function webhookFor(
 }
 
 const schemas = Object.fromEntries(
-	eventNames.map((name) => [name, schemaFor(name)]),
-) as Record<EventName, ReturnType<typeof schemaFor>>;
+	eventNames.map((name) => [name, z.lazy(() => schemaFor(name))]),
+) as Record<EventName, z.ZodLazy<ReturnType<typeof schemaFor>>>;
 export const bigcommerceWebhooks = {
 	events: Object.fromEntries(
 		eventNames.map((name) => [name, webhookFor(name)]),
