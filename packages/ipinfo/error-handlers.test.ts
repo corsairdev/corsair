@@ -219,6 +219,33 @@ describe('mergeErrorHandlers', () => {
 		expect(firstMatch).toBe('CUSTOM_404');
 	});
 
+	it('keeps a caller handler that shares a built-in name', async () => {
+		const merged = mergeErrorHandlers(errorHandlers, {
+			SERVER_ERROR: {
+				match: (error) =>
+					error instanceof IpinfoAPIError && error.status >= 500,
+				handler: async () => ({ maxRetries: 0 }),
+			},
+		});
+
+		const keys = Object.keys(merged);
+		expect(keys[0]).toBe('SERVER_ERROR');
+		expect(keys.filter((key) => key === 'SERVER_ERROR')).toHaveLength(1);
+		expect(keys[keys.length - 1]).toBe('DEFAULT');
+
+		const error503 = new IpinfoAPIError('IPinfo 503: unavailable', {
+			status: 503,
+			readOnly: true,
+		});
+		const result = await merged.SERVER_ERROR?.handler(error503, {
+			pluginId: 'ipinfo',
+			operation: 'ip.lookup',
+			input: {},
+			originalError: error503,
+		});
+		expect(result).toEqual({ maxRetries: 0 });
+	});
+
 	it('lets a caller override DEFAULT while keeping it last', async () => {
 		const merged = mergeErrorHandlers(errorHandlers, {
 			DEFAULT: {

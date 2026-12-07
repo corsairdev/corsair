@@ -80,7 +80,8 @@ export const errorHandlers = {
 
 /**
  * Merges caller-provided error handlers ahead of built-in handlers so custom
- * matchers can preempt defaults while keeping DEFAULT last.
+ * matchers can preempt defaults while keeping DEFAULT last. A caller handler
+ * named like a built-in replaces it.
  */
 export function mergeErrorHandlers(
 	builtin: CorsairErrorHandler,
@@ -89,8 +90,11 @@ export function mergeErrorHandlers(
 	if (!user) return builtin;
 	const { DEFAULT: builtinDefault, ...builtinRest } = builtin;
 	const { DEFAULT: userDefault, ...userRest } = user;
+	const builtinOnly = Object.fromEntries(
+		Object.entries(builtinRest).filter(([name]) => !(name in userRest)),
+	);
 	const fallback = userDefault ?? builtinDefault;
 	return fallback
-		? { ...userRest, ...builtinRest, DEFAULT: fallback }
-		: { ...userRest, ...builtinRest };
+		? { ...userRest, ...builtinOnly, DEFAULT: fallback }
+		: { ...userRest, ...builtinOnly };
 }
