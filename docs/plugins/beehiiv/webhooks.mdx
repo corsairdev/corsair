@@ -1,0 +1,799 @@
+---
+title: "beehiiv webhooks"
+sidebarTitle: "Webhooks"
+description: "beehiiv incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The beehiiv plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/beehiiv/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Configure beehiiv
+
+Create an endpoint under **Settings → Webhooks** or through the publication's webhook API. Copy the endpoint signing secret to `beehiiv({ webhookSecret })` or store it as the tenant's `webhook_signature`. For shared ingress, set `?publication_id=pub_…` on each registered URL and link the publication ID to its tenant. See [beehiiv’s webhook setup](https://developers.beehiiv.com/webhooks/).
+
+The handler verifies the three Svix headers against the raw request body and rejects timestamps more than five minutes from the receiver's clock. Hooks receive the original event envelope and its event-specific data.
+
+## Webhook map
+
+- `newsletterListSubscriptions`
+  - `paused` (`newsletterListSubscriptions.paused`)
+  - `resumed` (`newsletterListSubscriptions.resumed`)
+  - `subscribed` (`newsletterListSubscriptions.subscribed`)
+  - `unsubscribed` (`newsletterListSubscriptions.unsubscribed`)
+- `podcastEpisodes`
+  - `archived` (`podcastEpisodes.archived`)
+  - `deleted` (`podcastEpisodes.deleted`)
+  - `published` (`podcastEpisodes.published`)
+  - `updated` (`podcastEpisodes.updated`)
+- `podcastPrivateFeeds`
+  - `accessRevoked` (`podcastPrivateFeeds.accessRevoked`)
+  - `activated` (`podcastPrivateFeeds.activated`)
+  - `deactivated` (`podcastPrivateFeeds.deactivated`)
+- `posts`
+  - `scheduled` (`posts.scheduled`)
+  - `sent` (`posts.sent`)
+  - `updated` (`posts.updated`)
+- `subscriptions`
+  - `confirmed` (`subscriptions.confirmed`)
+  - `created` (`subscriptions.created`)
+  - `deleted` (`subscriptions.deleted`)
+  - `downgraded` (`subscriptions.downgraded`)
+  - `paused` (`subscriptions.paused`)
+  - `resumed` (`subscriptions.resumed`)
+  - `upgraded` (`subscriptions.upgraded`)
+- `subscriptionTiers`
+  - `created` (`subscriptionTiers.created`)
+  - `deleted` (`subscriptionTiers.deleted`)
+  - `paused` (`subscriptionTiers.paused`)
+  - `resumed` (`subscriptionTiers.resumed`)
+- `surveys`
+  - `responseSubmitted` (`surveys.responseSubmitted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Newsletter List Subscriptions
+
+### Paused
+
+`newsletterListSubscriptions.paused`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        newsletterListSubscriptions: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`newsletterListSubscriptions.resumed`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        newsletterListSubscriptions: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Subscribed
+
+`newsletterListSubscriptions.subscribed`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        newsletterListSubscriptions: {
+            subscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsubscribed
+
+`newsletterListSubscriptions.unsubscribed`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        newsletterListSubscriptions: {
+            unsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Podcast Episodes
+
+### Archived
+
+`podcastEpisodes.archived`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastEpisodes: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`podcastEpisodes.deleted`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastEpisodes: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`podcastEpisodes.published`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastEpisodes: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`podcastEpisodes.updated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastEpisodes: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Podcast Private Feeds
+
+### Access Revoked
+
+`podcastPrivateFeeds.accessRevoked`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastPrivateFeeds: {
+            accessRevoked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Activated
+
+`podcastPrivateFeeds.activated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastPrivateFeeds: {
+            activated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deactivated
+
+`podcastPrivateFeeds.deactivated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastPrivateFeeds: {
+            deactivated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Posts
+
+### Scheduled
+
+`posts.scheduled`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        posts: {
+            scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`posts.sent`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        posts: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`posts.updated`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        posts: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Confirmed
+
+`subscriptions.confirmed`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            confirmed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`subscriptions.created`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`subscriptions.deleted`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Downgraded
+
+`subscriptions.downgraded`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            downgraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paused
+
+`subscriptions.paused`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`subscriptions.resumed`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Upgraded
+
+`subscriptions.upgraded`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            upgraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription Tiers
+
+### Created
+
+`subscriptionTiers.created`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptionTiers: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`subscriptionTiers.deleted`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptionTiers: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paused
+
+`subscriptionTiers.paused`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptionTiers: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`subscriptionTiers.resumed`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptionTiers: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Surveys
+
+### Response Submitted
+
+`surveys.responseSubmitted`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        surveys: {
+            responseSubmitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

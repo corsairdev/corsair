@@ -85,6 +85,7 @@ export const BaseProviders = [
 	'basin',
 	'beaconstac',
 	'beamer',
+	'beehiiv',
 	'beeminder',
 	'benchmarkemail',
 	'benzinga',
@@ -965,6 +966,7 @@ export const ProviderDisplayNames = {
 	basin: 'Basin',
 	beaconstac: 'Beaconstac',
 	beamer: 'Beamer',
+	beehiiv: 'beehiiv',
 	beeminder: 'Beeminder',
 	benchmarkemail: 'BenchmarkEmail',
 	benzinga: 'Benzinga',
@@ -1852,6 +1854,7 @@ export type AllProviders =
 	| 'basin'
 	| 'beaconstac'
 	| 'beamer'
+	| 'beehiiv'
 	| 'beeminder'
 	| 'benchmarkemail'
 	| 'benzinga'
