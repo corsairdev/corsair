@@ -165,7 +165,7 @@ describe('every operation', () => {
 						name,
 					]),
 			);
-			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
+			const route = operation.path.replace(/\{([^}]+)\}/g, (_, wire: string) =>
 				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
 			);
 			expect(url.host).toBe(base.host);

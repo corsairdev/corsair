@@ -3,6 +3,7 @@ import type { CorsairWebhook } from 'corsair/core';
 import type { SquarespaceContext } from '../index';
 import {
 	matchSquarespaceWebhook,
+	protectSquarespaceWebhookHooks,
 	squarespaceWebhookSchemas,
 	squarespaceWebhooks,
 } from './index';
@@ -66,3 +67,41 @@ it.each(Object.entries(examples))(
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
 	},
 );
+
+it('keeps forged direct deliveries out of before hooks', async () => {
+	const before = jest.fn((hookCtx, request) => ({
+		ctx: hookCtx,
+		args: request,
+	}));
+	const hook = protectSquarespaceWebhookHooks({ order: { create: { before } } })
+		?.order?.create;
+	const payload = {
+		id: 'notification-id',
+		websiteId: 'website-id',
+		subscriptionId: 'subscription-id',
+		createdOn: '2026-12-08T12:00:00Z',
+		topic: 'order.create' as const,
+		data: { orderId: 'order-id' },
+	};
+	const rawBody = JSON.stringify(payload);
+	const headers = {
+		'Squarespace-Signature': createHmac('sha256', Buffer.from(secret, 'hex'))
+			.update(rawBody)
+			.digest('hex'),
+	};
+	const forged = { headers, rawBody: rawBody + ' ', payload };
+	const untouched = await hook?.before?.(ctx, forged);
+	expect(before).not.toHaveBeenCalled();
+	expect(untouched?.args).toBe(forged);
+	await expect(
+		squarespaceWebhooks.order.create.handler(ctx, forged),
+	).resolves.toMatchObject({ success: false, statusCode: 401 });
+	await hook?.before?.(ctx, { headers, rawBody, payload });
+	await hook?.before?.(ctx, {
+		headers,
+		rawBody: rawBody + ' ',
+		payload,
+		hubVerified: true,
+	});
+	expect(before).toHaveBeenCalledTimes(2);
+});

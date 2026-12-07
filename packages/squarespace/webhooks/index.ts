@@ -1,12 +1,14 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookResponse,
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
-import type { SquarespaceContext } from '../index';
+import type { InternalSquarespacePlugin, SquarespaceContext } from '../index';
 
 const contact = z.looseObject({
 	id: z.string().nullish(),
@@ -199,3 +201,60 @@ export const squarespaceWebhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+
+type Hook<Payload> = {
+	before?: (
+		ctx: SquarespaceContext,
+		request: WebhookRequest<Payload>,
+	) =>
+		| BeforeHookResult<SquarespaceContext, WebhookRequest<Payload>>
+		| Promise<BeforeHookResult<SquarespaceContext, WebhookRequest<Payload>>>;
+	after?: (
+		ctx: SquarespaceContext,
+		response: WebhookResponse<Payload>,
+		passToAfter?: string,
+	) => void | Promise<void>;
+};
+
+function authenticateBefore<Payload>(
+	hook: Hook<Payload> | undefined,
+): Hook<Payload> | undefined {
+	const before = hook?.before;
+	if (!before) return hook;
+	return {
+		...hook,
+		before(ctx, request) {
+			if (
+				request.hubVerified === true ||
+				verifySquarespaceSignature(request, ctx.key)
+			) {
+				return before(ctx, request);
+			}
+			// Let the handler return its normal rejection without calling the user hook.
+			return { ctx, args: request, continue: true };
+		},
+	};
+}
+
+type Hooks = InternalSquarespacePlugin['webhookHooks'];
+
+export function protectSquarespaceWebhookHooks(hooks: Hooks): Hooks {
+	if (!hooks) return undefined;
+	return {
+		order: {
+			create: authenticateBefore(hooks.order?.create),
+			update: authenticateBefore(hooks.order?.update),
+		},
+		contact: {
+			create: authenticateBefore(hooks.contact?.create),
+			update: authenticateBefore(hooks.contact?.update),
+			delete: authenticateBefore(hooks.contact?.delete),
+		},
+		address: {
+			create: authenticateBefore(hooks.address?.create),
+			update: authenticateBefore(hooks.address?.update),
+			delete: authenticateBefore(hooks.address?.delete),
+		},
+		extension: { uninstall: authenticateBefore(hooks.extension?.uninstall) },
+	};
+}

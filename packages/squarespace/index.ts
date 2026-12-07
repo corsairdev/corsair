@@ -28,6 +28,7 @@ import { SquarespaceSchema } from './schema';
 import {
 	matchSquarespaceTenantWebhook,
 	matchSquarespaceWebhook,
+	protectSquarespaceWebhookHooks,
 	squarespaceWebhookSchemas,
 	squarespaceWebhooks,
 } from './webhooks';
@@ -120,7 +121,7 @@ export function squarespace<const T extends SquarespacePluginOptions>(
 		endpoints: squarespaceEndpointsNested,
 		webhooks: squarespaceWebhooks,
 		webhookSchemas: squarespaceWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectSquarespaceWebhookHooks(options.webhookHooks),
 		authConfig: squarespaceAuthConfig,
 		endpointMeta: squarespaceEndpointMeta,
 		endpointSchemas: squarespaceEndpointSchemas,
