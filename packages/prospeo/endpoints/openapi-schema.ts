@@ -478,6 +478,29 @@ export function getProspeoInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+
+		if (id === 'filters.suggest') {
+			schema = schema.refine(
+				(input) =>
+					Object.values(input).filter((value) => value !== undefined).length ===
+					1,
+				'Prospeo search suggestions require one search field',
+			);
+		}
+		if (id === 'people.search' || id === 'companies.search') {
+			schema = schema.refine(
+				({ filters }) =>
+					!(
+						isRecord(filters) &&
+						filters.company_headcount_range != null &&
+						filters.company_headcount_custom != null
+					),
+				{
+					path: ['filters', 'company_headcount_custom'],
+					message: 'Use a headcount range or a custom headcount',
+				},
+			);
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;

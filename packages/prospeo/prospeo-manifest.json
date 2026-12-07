@@ -280,7 +280,6 @@
       "summary": "Find supported search filter values",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -895,6 +894,9 @@
         "headcount": {
           "type": "integer"
         },
+        "employee_count": {
+          "type": "integer"
+        },
         "location": {
           "type": "object"
         }
@@ -1120,15 +1122,29 @@
             "include": {
               "type": "array",
               "items": {
-                "type": "string",
-                "minLength": 1
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
               }
             },
             "exclude": {
               "type": "array",
               "items": {
-                "type": "string",
-                "minLength": 1
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
               }
             }
           },
@@ -1154,39 +1170,47 @@
           "additionalProperties": false
         },
         "company_type": {
-          "type": "object",
-          "properties": {
-            "status": {
-              "type": "string",
-              "minLength": 1
-            },
-            "subtypes": {
+          "anyOf": [
+            {
               "type": "object",
               "properties": {
-                "include": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  }
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subtypes": {
+                  "type": "object",
+                  "properties": {
+                    "include": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "business_model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "is_mainly_ai": {
+                  "type": "boolean"
+                },
+                "has_public_pricing": {
+                  "type": "boolean"
                 }
               },
               "required": [],
               "additionalProperties": false
             },
-            "business_model": {
+            {
               "type": "string",
               "minLength": 1
-            },
-            "is_mainly_ai": {
-              "type": "boolean"
-            },
-            "has_public_pricing": {
-              "type": "boolean"
             }
-          },
-          "required": [],
-          "additionalProperties": false
+          ]
         },
         "company_funding": {
           "type": "object",
@@ -1473,7 +1497,9 @@
               "type": "integer"
             },
             "min_country_pct": {
-              "type": "integer"
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 100
             },
             "min_monthly_visits": {
               "type": "integer"
@@ -1489,10 +1515,14 @@
               "type": "object",
               "properties": {
                 "max_change": {
-                  "type": "integer"
+                  "type": ["number", "null"],
+                  "minimum": -100,
+                  "maximum": 10000
                 },
                 "min_change": {
-                  "type": "integer"
+                  "type": ["number", "null"],
+                  "minimum": -100,
+                  "maximum": 10000
                 },
                 "period": {
                   "type": "string",
@@ -1501,6 +1531,11 @@
               },
               "required": [],
               "additionalProperties": false
+            },
+            "max_country_pct": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 100
             }
           },
           "required": [],
@@ -2339,15 +2374,29 @@
             "include": {
               "type": "array",
               "items": {
-                "type": "string",
-                "minLength": 1
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
               }
             },
             "exclude": {
               "type": "array",
               "items": {
-                "type": "string",
-                "minLength": 1
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ]
               }
             }
           },
@@ -2373,39 +2422,47 @@
           "additionalProperties": false
         },
         "company_type": {
-          "type": "object",
-          "properties": {
-            "status": {
-              "type": "string",
-              "minLength": 1
-            },
-            "subtypes": {
+          "anyOf": [
+            {
               "type": "object",
               "properties": {
-                "include": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1
-                  }
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subtypes": {
+                  "type": "object",
+                  "properties": {
+                    "include": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "business_model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "is_mainly_ai": {
+                  "type": "boolean"
+                },
+                "has_public_pricing": {
+                  "type": "boolean"
                 }
               },
               "required": [],
               "additionalProperties": false
             },
-            "business_model": {
+            {
               "type": "string",
               "minLength": 1
-            },
-            "is_mainly_ai": {
-              "type": "boolean"
-            },
-            "has_public_pricing": {
-              "type": "boolean"
             }
-          },
-          "required": [],
-          "additionalProperties": false
+          ]
         },
         "company_funding": {
           "type": "object",
@@ -2692,7 +2749,9 @@
               "type": "integer"
             },
             "min_country_pct": {
-              "type": "integer"
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 100
             },
             "min_monthly_visits": {
               "type": "integer"
@@ -2708,10 +2767,14 @@
               "type": "object",
               "properties": {
                 "max_change": {
-                  "type": "integer"
+                  "type": ["number", "null"],
+                  "minimum": -100,
+                  "maximum": 10000
                 },
                 "min_change": {
-                  "type": "integer"
+                  "type": ["number", "null"],
+                  "minimum": -100,
+                  "maximum": 10000
                 },
                 "period": {
                   "type": "string",
@@ -2720,6 +2783,11 @@
               },
               "required": [],
               "additionalProperties": false
+            },
+            "max_country_pct": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 100
             }
           },
           "required": [],
@@ -3012,6 +3080,10 @@
           "minLength": 1
         },
         "job_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "current_job_title": {
           "type": "string",
           "minLength": 1
         },

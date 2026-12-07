@@ -74,23 +74,25 @@ export type ProspeoCompanyFiltersInput = {
 		exclude?: Array<string>;
 	};
 	company_sics?: {
-		include?: Array<string>;
-		exclude?: Array<string>;
+		include?: Array<number | string>;
+		exclude?: Array<number | string>;
 	};
 	company_revenue?: {
 		include_unknown_revenue?: boolean;
 		max?: string;
 		min?: string;
 	};
-	company_type?: {
-		status?: string;
-		subtypes?: {
-			include?: Array<string>;
-		};
-		business_model?: string;
-		is_mainly_ai?: boolean;
-		has_public_pricing?: boolean;
-	};
+	company_type?:
+		| {
+				status?: string;
+				subtypes?: {
+					include?: Array<string>;
+				};
+				business_model?: string;
+				is_mainly_ai?: boolean;
+				has_public_pricing?: boolean;
+		  }
+		| string;
 	company_funding?: {
 		accelerator_name?: string;
 		funding_date?: number;
@@ -160,14 +162,15 @@ export type ProspeoCompanyFiltersInput = {
 	};
 	company_website_traffic?: {
 		max_monthly_visits?: number;
-		min_country_pct?: number;
+		min_country_pct?: number | null;
 		min_monthly_visits?: number;
 		top_countries?: Array<string>;
 		visit_change?: {
-			max_change?: number;
-			min_change?: number;
+			max_change?: number | null;
+			min_change?: number | null;
 			period?: string;
 		};
+		max_country_pct?: number | null;
 	};
 	company_key_customers?: {
 		include?: Array<string>;
@@ -354,23 +357,25 @@ export type ProspeoPeopleFiltersInput = {
 		exclude?: Array<string>;
 	};
 	company_sics?: {
-		include?: Array<string>;
-		exclude?: Array<string>;
+		include?: Array<number | string>;
+		exclude?: Array<number | string>;
 	};
 	company_revenue?: {
 		include_unknown_revenue?: boolean;
 		max?: string;
 		min?: string;
 	};
-	company_type?: {
-		status?: string;
-		subtypes?: {
-			include?: Array<string>;
-		};
-		business_model?: string;
-		is_mainly_ai?: boolean;
-		has_public_pricing?: boolean;
-	};
+	company_type?:
+		| {
+				status?: string;
+				subtypes?: {
+					include?: Array<string>;
+				};
+				business_model?: string;
+				is_mainly_ai?: boolean;
+				has_public_pricing?: boolean;
+		  }
+		| string;
 	company_funding?: {
 		accelerator_name?: string;
 		funding_date?: number;
@@ -440,14 +445,15 @@ export type ProspeoPeopleFiltersInput = {
 	};
 	company_website_traffic?: {
 		max_monthly_visits?: number;
-		min_country_pct?: number;
+		min_country_pct?: number | null;
 		min_monthly_visits?: number;
 		top_countries?: Array<string>;
 		visit_change?: {
-			max_change?: number;
-			min_change?: number;
+			max_change?: number | null;
+			min_change?: number | null;
 			period?: string;
 		};
+		max_country_pct?: number | null;
 	};
 	company_key_customers?: {
 		include?: Array<string>;
@@ -516,6 +522,7 @@ export type ProspeoCompany = {
 	industry?: string | null;
 	description?: string | null;
 	headcount?: number | null;
+	employee_count?: number | null;
 	location?: Record<string, ProspeoJsonValue> | null;
 };
 
@@ -526,6 +533,7 @@ export type ProspeoPerson = {
 	full_name?: string | null;
 	linkedin_url?: string | null;
 	job_title?: string | null;
+	current_job_title?: string | null;
 	email?: Record<string, ProspeoJsonValue> | null;
 	mobile?: Record<string, ProspeoJsonValue> | null;
 	location?: Record<string, ProspeoJsonValue> | null;

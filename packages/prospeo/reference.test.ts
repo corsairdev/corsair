@@ -156,3 +156,50 @@ it('keeps the caller identifier on a synchronous company enrichment result', asy
 	wire('https://api.prospeo.io/bulk-enrich-company', 'POST', response, body);
 	await expect(api.companies.enrichMany(body)).resolves.toEqual(response);
 });
+
+it('omits explicitly undefined search suggestion fields', async () => {
+	const body = { location_search: 'London' };
+	const response = {
+		error: false,
+		location_suggestions: [{ name: 'London', type: 'city' }],
+	};
+	wire('https://api.prospeo.io/search-suggestions', 'POST', response, body);
+	await expect(
+		api.filters.suggest({ ...body, job_title_search: undefined }),
+	).resolves.toEqual(response);
+});
+
+it('sends documented numeric, shorthand and fractional filter values', async () => {
+	const body = {
+		filters: {
+			company_sics: { include: [7371], exclude: [1521] },
+			company_type: 'Private',
+			company_website_traffic: {
+				top_countries: ['United States'],
+				min_country_pct: 20.5,
+				max_country_pct: 30.5,
+				visit_change: { min_change: -1.5 },
+			},
+		},
+	};
+	const response = { error: false, results: [] };
+	wire('https://api.prospeo.io/search-company', 'POST', response, body);
+	await expect(api.companies.search(body)).resolves.toEqual(response);
+});
+
+it('rejects conflicting headcount selectors and multiple populated suggestion fields', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const filters = {
+		company_headcount_range: ['11-50'],
+		company_headcount_custom: { min: 1 },
+	};
+	await expect(api.people.search({ filters })).rejects.toThrow(/headcount/);
+	await expect(api.companies.search({ filters })).rejects.toThrow(/headcount/);
+	await expect(
+		api.filters.suggest({
+			location_search: 'London',
+			industry_search: 'Software',
+		}),
+	).rejects.toThrow(/input/);
+	expect(fetch).not.toHaveBeenCalled();
+});

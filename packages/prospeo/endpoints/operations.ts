@@ -315,9 +315,6 @@ export function createProspeoOperation<Id extends ProspeoOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
-		if (id === 'filters.suggest' && Object.keys(valid).length !== 1) {
-			throw new Error('Prospeo search suggestions require one search field');
-		}
 		const fields = prospeoInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
