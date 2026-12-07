@@ -6,6 +6,9 @@ const { api } = createCorsair({
 	plugins: [printful({ key: 'mock-private-token' })],
 }).printful;
 
+beforeEach(() =>
+	jest.spyOn(console, 'warn').mockImplementation(() => undefined),
+);
 afterEach(() => jest.restoreAllMocks());
 
 // Printful v1 Orders, File Library and Store Information references.
@@ -41,8 +44,8 @@ it('follows the offset and limit in Printful order paging', async () => {
 	expect(
 		fetch.mock.calls.map(([url, init]) => [url, init?.method, init?.body]),
 	).toEqual([
-		['https://api.printful.com/orders?limit=1&offset=0', 'GET', undefined],
-		['https://api.printful.com/orders?limit=1&offset=1', 'GET', undefined],
+		['https://api.printful.com/orders?offset=0&limit=1', 'GET', undefined],
+		['https://api.printful.com/orders?offset=1&limit=1', 'GET', undefined],
 	]);
 	expect(
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('x-pf-store-id'),
