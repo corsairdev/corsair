@@ -122,7 +122,10 @@ function handlerFor<T extends EventType>(
 			matchSmartleadWebhook(request) &&
 			routingSchema.safeParse(decoded(request.body)).data?.event_type === type,
 		handler: async (ctx, request) => {
-			if (!verifySmartleadWebhook(request, ctx.key)) {
+			if (
+				request.hubVerified !== true &&
+				!verifySmartleadWebhook(request, ctx.key)
+			) {
 				return {
 					success: false,
 					statusCode: 401,

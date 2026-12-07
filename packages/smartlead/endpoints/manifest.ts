@@ -24,6 +24,7 @@ const OperationSchema = z
 		path: z.string().regex(/^\/[A-Za-z0-9_/{}.@$-]*$/),
 		tag: z.string(),
 		summary: z.string(),
+		htmlTextAcknowledgement: z.string().optional(),
 		/**
 		 * `json`: a JSON body. `multipart`: a form (file fields as bytes).
 		 * `form`: URL-encoded fields. `binary`: the file itself is the body.

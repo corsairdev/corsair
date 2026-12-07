@@ -75,7 +75,7 @@ pnpm add @corsair-dev/smartlead
 | `campaigns.reallocateMailboxes` | `smartlead.api.campaigns.reallocateMailboxes` | `destructive` | Move leads off mailboxes that were removed from a campaign onto the campaign's attached mailboxes. |
 | `campaigns.removeEmailAccounts` | `smartlead.api.campaigns.removeEmailAccounts` | `write` | Disassociates email accounts from a campaign's sender rotation pool. |
 | `campaigns.removeTags` | `smartlead.api.campaigns.removeTags` | `write` | Detach one or more tags from one or more campaigns in a single request. |
-| `campaigns.replyEmailThread` | `smartlead.api.campaigns.replyEmailThread` | `write` | Send a reply email to a lead within campaign context. |
+| `campaigns.replyEmailThread` | `smartlead.api.campaigns.replyEmailThread` | `destructive` | Send a reply email to a lead within campaign context. |
 | `campaigns.retriggerWebhooks` | `smartlead.api.campaigns.retriggerWebhooks` | `destructive` | Manually retry failed webhook deliveries. |
 | `campaigns.saveWebhooks` | `smartlead.api.campaigns.saveWebhooks` | `destructive` | Create a new webhook or update existing webhook for campaign events. |
 | `campaigns.searchLeads` | `smartlead.api.campaigns.searchLeads` | `read` | Search and filter a campaign's leads by name/email text, status, category, sequence and more. |
@@ -124,7 +124,7 @@ pnpm add @corsair-dev/smartlead
 | `emailAccounts.sendWarmupUnblockOtp` | `smartlead.api.emailAccounts.sendWarmupUnblockOtp` | `destructive` | Email a one-time password to a warmup-blocked email account so its warmup can be unblocked. |
 | `emailAccounts.suspend` | `smartlead.api.emailAccounts.suspend` | `write` | Temporarily suspend an email account from all sending activities including campaigns and warmup. |
 | `emailAccounts.unsuspend` | `smartlead.api.emailAccounts.unsuspend` | `destructive` | Reactivate a suspended email account and restore sending capabilities. |
-| `emailAccounts.update` | `smartlead.api.emailAccounts.update` | `write` | Update email account settings including sending limits, tracking domain, signature, and client association. |
+| `emailAccounts.update` | `smartlead.api.emailAccounts.update` | `destructive` | Update email account settings including sending limits, tracking domain, signature, and client association. |
 | `emailAccounts.verifyWarmupUnblockOtp` | `smartlead.api.emailAccounts.verifyWarmupUnblockOtp` | `write` | Submit the warmup unblock OTP to unblock and re-activate warmup for an email account. |
 | `emailAccounts.warmupSettings` | `smartlead.api.emailAccounts.warmupSettings` | `destructive` | Configure email warmup parameters to gradually build sender reputation. |
 | `emailAccounts.warmupStats` | `smartlead.api.emailAccounts.warmupStats` | `read` | Retrieve daily warmup performance statistics for the past 7 days. |
@@ -149,7 +149,7 @@ pnpm add @corsair-dev/smartlead
 | `inbox.getViews` | `smartlead.api.inbox.getViews` | `read` | Retrieve emails based on saved custom filter views. |
 | `inbox.ignoreReply` | `smartlead.api.inbox.ignoreReply` | `write` | Mark a reply as ignored (not counted as a reply), or count it again. |
 | `inbox.markRead` | `smartlead.api.inbox.markRead` | `write` | Mark emails as read or unread. |
-| `inbox.pushToSubsequence` | `smartlead.api.inbox.pushToSubsequence` | `write` | Move a lead to a subsequence (child campaign) for targeted follow-up. |
+| `inbox.pushToSubsequence` | `smartlead.api.inbox.pushToSubsequence` | `destructive` | Move a lead to a subsequence (child campaign) for targeted follow-up. |
 | `inbox.replyStatus` | `smartlead.api.inbox.replyStatus` | `read` | Check the delivery status of a sent reply from the unified inbox. |
 | `inbox.resumeLead` | `smartlead.api.inbox.resumeLead` | `destructive` | Resume a paused lead in a campaign with optional delay. |
 | `inbox.setReminder` | `smartlead.api.inbox.setReminder` | `write` | Set a reminder for a specific lead conversation. |
@@ -169,7 +169,7 @@ pnpm add @corsair-dev/smartlead
 | `leadLists.importLeads` | `smartlead.api.leadLists.importLeads` | `write` | Import leads into a specific lead list. |
 | `leadLists.list` | `smartlead.api.leadLists.list` | `read` | Retrieve all lead lists with optional filtering and pagination. |
 | `leadLists.pushBetweenLists` | `smartlead.api.leadLists.pushBetweenLists` | `write` | Copy or move leads from one list to another. |
-| `leadLists.pushToCampaign` | `smartlead.api.leadLists.pushToCampaign` | `write` | Push leads from a list or by IDs to a campaign. |
+| `leadLists.pushToCampaign` | `smartlead.api.leadLists.pushToCampaign` | `destructive` | Push leads from a list or by IDs to a campaign. |
 | `leadLists.update` | `smartlead.api.leadLists.update` | `write` | Update the name of an existing lead list. |
 | `leads.bulkPauseResume` | `smartlead.api.leads.bulkPauseResume` | `destructive` | Pause or resume up to 100 leads of one campaign in a single call. |
 | `leads.campaignOverview` | `smartlead.api.leads.campaignOverview` | `read` | Get a lead's details and every campaign it is in, with its status and current sequence step in each. |

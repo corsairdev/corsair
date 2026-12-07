@@ -465,13 +465,19 @@ export function createSmartleadOperation<Id extends SmartleadOperationId>(
 			const type = (binary.contentType ?? '').toLowerCase();
 			const textual =
 				type.startsWith('text/') || type.startsWith('application/x-ndjson');
-			if (!textual || type.startsWith('text/html')) {
+			const text = new TextDecoder().decode(binary.bytes);
+			const documentedAcknowledgement =
+				operation.htmlTextAcknowledgement === text.trim();
+			if (
+				!textual ||
+				(type.startsWith('text/html') && !documentedAcknowledgement)
+			) {
 				throw new Error(
 					`Smartlead ${id} answered with ${type || 'no content type'}, not text`,
 				);
 			}
 			response = {
-				text: new TextDecoder().decode(binary.bytes),
+				text,
 				contentType: binary.contentType ?? null,
 			};
 		} else if (operation.response === 'empty') {

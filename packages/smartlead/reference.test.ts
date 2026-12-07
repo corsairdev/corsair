@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import type { RawWebhookRequest, WebhookRequest } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createSmartleadOperation } from './endpoints';
+import { smartleadEndpointMeta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import type { SmartleadContext } from './index';
 import {
@@ -255,4 +256,71 @@ it('rejects stale signed webhook deliveries', async () => {
 			request as WebhookRequest,
 		),
 	).resolves.toMatchObject({ success: false, statusCode: 401 });
+});
+
+it('returns the documented text acknowledgement for a queued campaign reply', async () => {
+	const text = 'Email added to the queue, will be sent out soon!';
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(text, {
+			status: 200,
+			headers: { 'Content-Type': 'text/html; charset=utf-8' },
+		}),
+	);
+	const input = {
+		campaign_id: 123,
+		email_stats_id: 'abc-123',
+		email_body: 'Happy to help!',
+	};
+	await expect(
+		createSmartleadOperation('campaigns.replyEmailThread')(ctx, input),
+	).resolves.toEqual({
+		text,
+		contentType: 'text/html; charset=utf-8',
+	});
+	expectRequest(
+		fetch,
+		0,
+		'POST',
+		'https://server.smartlead.ai/api/v1/campaigns/123/reply-email-thread',
+		{
+			email_stats_id: 'abc-123',
+			email_body: 'Happy to help!',
+		},
+	);
+});
+
+it('keeps rejecting login pages on the campaign reply route', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('<html>Sign in</html>', {
+			status: 200,
+			headers: { 'Content-Type': 'text/html' },
+		}),
+	);
+	await expect(
+		createSmartleadOperation('campaigns.replyEmailThread')(ctx, {
+			campaign_id: 123,
+			email_stats_id: 'abc-123',
+			email_body: 'Happy to help!',
+		}),
+	).rejects.toThrow('not text');
+});
+
+it('accepts verified Hub deliveries without the provider secret', async () => {
+	const request = delivery(signedSample);
+	await expect(
+		smartleadWebhooksNested.events.emailSent.handler({ ...ctx, key: '' }, {
+			...request,
+			headers: {},
+			hubVerified: true,
+		} as WebhookRequest),
+	).resolves.toMatchObject({ success: true, data: signedSample });
+});
+
+it.each([
+	'campaigns.replyEmailThread',
+	'emailAccounts.update',
+	'inbox.pushToSubsequence',
+	'leadLists.pushToCampaign',
+] as const)('requires destructive permission for %s', (id) => {
+	expect(smartleadEndpointMeta[id].riskLevel).toBe('destructive');
 });

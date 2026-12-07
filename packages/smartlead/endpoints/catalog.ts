@@ -942,7 +942,7 @@ export const smartleadEndpointMeta = {
 			'Detach one or more tags from one or more campaigns in a single request.',
 	},
 	'campaigns.replyEmailThread': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Send a reply email to a lead within campaign context.',
 	},
 	'campaigns.retriggerWebhooks': {
@@ -1137,7 +1137,7 @@ export const smartleadEndpointMeta = {
 			'Reactivate a suspended email account and restore sending capabilities.',
 	},
 	'emailAccounts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update email account settings including sending limits, tracking domain, signature, and client association.',
 	},
@@ -1251,7 +1251,7 @@ export const smartleadEndpointMeta = {
 		description: 'Mark emails as read or unread.',
 	},
 	'inbox.pushToSubsequence': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Move a lead to a subsequence (child campaign) for targeted follow-up.',
 	},
@@ -1344,7 +1344,7 @@ export const smartleadEndpointMeta = {
 		description: 'Copy or move leads from one list to another.',
 	},
 	'leadLists.pushToCampaign': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Push leads from a list or by IDs to a campaign.',
 	},
 	'leadLists.update': {
