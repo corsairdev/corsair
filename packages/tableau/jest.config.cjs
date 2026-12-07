@@ -54,4 +54,6 @@ module.exports = {
 	extensionsToTreatAsEsm: ['.ts'],
 	testTimeout: 30000,
 	verbose: false,
+	silent: true,
+	maxWorkers: 2,
 };
