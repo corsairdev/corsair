@@ -300,6 +300,7 @@ export type IpBatchInput = z.input<typeof IpBatchInputSchema>;
 
 const IpBatchResponseSchema = z.object({
 	results: z
+		// unknown: batch results are keyed by query and mix lookup, lite and field-only answers.
 		.record(z.string(), z.unknown())
 		.describe('Map from each submitted query string to its lookup result.'),
 	count: z
@@ -456,6 +457,7 @@ const AccountRequestsSchema = z
 const AccountGetQuotaResponseSchema = z
 	.object({
 		requests: AccountRequestsSchema,
+		// unknown: IPinfo adds plan features over time, each with its own shape.
 		features: z.record(z.string(), z.unknown()).nullish(),
 	})
 	.loose();

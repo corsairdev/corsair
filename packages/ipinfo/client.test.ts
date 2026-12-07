@@ -24,6 +24,7 @@ const API_KEY = 'ipinfo-secret-test-token-9876';
 let fetchMock: jest.SpyInstance;
 
 function respond(
+	// unknown: each test answers with its own fixture shape or plain text.
 	body: unknown,
 	status: number,
 	headers: Record<string, string> = {},
@@ -40,7 +41,9 @@ function respond(
 	);
 }
 
+// unknown: the promise under test resolves to whatever the request returned.
 async function failure(promise: Promise<unknown>): Promise<IpinfoAPIError> {
+	// unknown: a rejection can be any value until the test checks it.
 	const error = await promise.catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(IpinfoAPIError);
 	if (!(error instanceof IpinfoAPIError)) throw error;
@@ -48,6 +51,7 @@ async function failure(promise: Promise<unknown>): Promise<IpinfoAPIError> {
 }
 
 async function networkFailure(
+	// unknown: the promise under test resolves to whatever the request returned.
 	promise: Promise<unknown>,
 ): Promise<IpinfoNetworkError> {
 	// unknown: a rejection can be any value until it is checked.

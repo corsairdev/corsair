@@ -26,6 +26,7 @@ async function createClient(options: Parameters<typeof ipinfo>[0] = {}) {
 let fetchMock: jest.SpyInstance;
 
 function respond(
+	// unknown: each test answers with its own fixture shape or plain text.
 	body: unknown,
 	status = 200,
 	headers: Record<string, string> = {},
@@ -113,6 +114,7 @@ describe('IPinfo plugin end-to-end through createCorsair', () => {
 
 			const promise = corsair.ipinfo.api.ip
 				.lookup({ ip: '8.8.8.8' })
+				// unknown: a rejection can be any value until the test checks it.
 				.catch((e: unknown) => e);
 
 			await jest.advanceTimersByTimeAsync(10_000);
@@ -133,6 +135,7 @@ describe('IPinfo plugin end-to-end through createCorsair', () => {
 
 			const error = await corsair.ipinfo.api.ip
 				.lookup({ ip: '8.8.8.8' })
+				// unknown: a rejection can be any value until the test checks it.
 				.catch((e: unknown) => e);
 
 			expect(error).toBeInstanceOf(IpinfoAPIError);
@@ -149,6 +152,7 @@ describe('IPinfo plugin end-to-end through createCorsair', () => {
 			respond(errorUnknownTokenStandard, 403);
 			const authErr = await corsair.ipinfo.api.ip
 				.lookup({ ip: '8.8.8.8' })
+				// unknown: a rejection can be any value until the test checks it.
 				.catch((e: unknown) => e);
 			expect(authErr).toBeInstanceOf(IpinfoAPIError);
 			expect(authErr).toMatchObject({ status: 403, isAuthError: true });
@@ -157,6 +161,7 @@ describe('IPinfo plugin end-to-end through createCorsair', () => {
 			respond(errorPlanForbidden, 403);
 			const planErr403 = await corsair.ipinfo.api.ip
 				.lookupCore({ ip: '8.8.8.8' })
+				// unknown: a rejection can be any value until the test checks it.
 				.catch((e: unknown) => e);
 			expect(planErr403).toBeInstanceOf(IpinfoAPIError);
 			expect(planErr403).toMatchObject({ status: 403, isPlanError: true });
@@ -165,6 +170,7 @@ describe('IPinfo plugin end-to-end through createCorsair', () => {
 			respond(errorPlanUnauthorized, 401);
 			const planErr401 = await corsair.ipinfo.api.asn
 				.get({ asn: 'AS15169' })
+				// unknown: a rejection can be any value until the test checks it.
 				.catch((e: unknown) => e);
 			expect(planErr401).toBeInstanceOf(IpinfoAPIError);
 			expect(planErr401).toMatchObject({
@@ -215,6 +221,7 @@ describe('IPinfo plugin end-to-end through createCorsair', () => {
 
 			const error = await corsair.ipinfo.api.ip
 				.lookup({ ip: '8.8.8.8' })
+				// unknown: a rejection can be any value until the test checks it.
 				.catch((e: unknown) => e);
 
 			expect(error).toBeInstanceOf(IpinfoAPIError);

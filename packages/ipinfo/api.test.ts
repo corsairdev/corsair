@@ -4,7 +4,7 @@ import { IpinfoAPIError, makeIpinfoRequest } from './client';
 import { Account, Asn, Domains, Ip } from './endpoints';
 import { IpinfoEndpointOutputSchemas } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
-import type { IpinfoContext } from './index';
+import { ipinfoTestContext } from './test-fixtures';
 
 // Live smoke tests against IPinfo. Excluded from default `pnpm test` via
 // jest.config.cjs and CI's testPathIgnorePatterns; run explicitly with:
@@ -55,7 +55,7 @@ async function runOrExpectPlanError<T>(
 
 describeLive('IPinfo live API smoke suite', () => {
 	const apiKey = API_KEY as string;
-	const ctx = { key: apiKey } as unknown as IpinfoContext;
+	const ctx = ipinfoTestContext(apiKey);
 
 	describe('account and free-tier lookups', () => {
 		it('account.getQuota parses /me and strips the echoed token', async () => {
@@ -233,11 +233,10 @@ describeLive('IPinfo live API smoke suite', () => {
 
 	describe('error paths', () => {
 		it('classifies a bad token as 403 Unknown token AUTH_ERROR without retries', async () => {
-			const badCtx = {
-				key: 'invalid-token-probe-000',
-			} as unknown as IpinfoContext;
+			const badCtx = ipinfoTestContext('invalid-token-probe-000');
 
 			const err = await Ip.lookup(badCtx, { ip: '8.8.8.8' }).catch(
+				// unknown: a rejection can be any value until the test checks it.
 				(e: unknown) => e,
 			);
 			expect(err).toBeInstanceOf(IpinfoAPIError);
@@ -253,13 +252,12 @@ describeLive('IPinfo live API smoke suite', () => {
 		});
 
 		it('classifies a bad token on legacy batch HTTP 200 envelope as AUTH_ERROR', async () => {
-			const badCtx = {
-				key: 'invalid-token-probe-000',
-			} as unknown as IpinfoContext;
+			const badCtx = ipinfoTestContext('invalid-token-probe-000');
 
 			const err = await Ip.batch(badCtx, {
 				queries: ['8.8.8.8'],
 				tier: 'legacy',
+				// unknown: a rejection can be any value until the test checks it.
 			}).catch((e: unknown) => e);
 			expect(err).toBeInstanceOf(IpinfoAPIError);
 			const apiErr = err as IpinfoAPIError;
@@ -271,6 +269,7 @@ describeLive('IPinfo live API smoke suite', () => {
 
 		it('handles malformed IP locally (ZodError) and remotely (404 legacy, 400 lite)', async () => {
 			const localErr = await Ip.lookup(ctx, { ip: 'not-an-ip' }).catch(
+				// unknown: a rejection can be any value until the test checks it.
 				(e: unknown) => e,
 			);
 			expect(localErr).toBeInstanceOf(ZodError);
@@ -280,6 +279,7 @@ describeLive('IPinfo live API smoke suite', () => {
 				host: 'legacy',
 				method: 'GET',
 				path: '/not-an-ip',
+				// unknown: a rejection can be any value until the test checks it.
 			}).catch((e: unknown) => e);
 			expect(legacyErr).toBeInstanceOf(IpinfoAPIError);
 			expect((legacyErr as IpinfoAPIError).status).toBe(404);
@@ -290,6 +290,7 @@ describeLive('IPinfo live API smoke suite', () => {
 				host: 'api',
 				method: 'GET',
 				path: '/lite/not-an-ip',
+				// unknown: a rejection can be any value until the test checks it.
 			}).catch((e: unknown) => e);
 			expect(liteErr).toBeInstanceOf(IpinfoAPIError);
 			expect((liteErr as IpinfoAPIError).status).toBe(400);
@@ -299,6 +300,7 @@ describeLive('IPinfo live API smoke suite', () => {
 
 		it('classifies unknown ASN live response cleanly (NOT_FOUND_ERROR or PLAN_ERROR)', async () => {
 			const err = await Asn.get(ctx, { asn: 'AS9999999999' }).catch(
+				// unknown: a rejection can be any value until the test checks it.
 				(e: unknown) => e,
 			);
 			expect(err).toBeInstanceOf(IpinfoAPIError);

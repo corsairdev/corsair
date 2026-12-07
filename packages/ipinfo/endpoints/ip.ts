@@ -12,6 +12,7 @@ import {
 	IpinfoEndpointOutputSchemas,
 } from './types';
 
+// unknown: a batch body maps each query to a result or an error envelope of varying shape.
 function detectBatchEnvelopeError(
 	record: Record<string, unknown>,
 ): IpinfoAPIError | undefined {

@@ -1,5 +1,42 @@
 // Fixtures based on live ipinfo.io responses and IPinfo's official OpenAPI spec.
 
+import type { IpinfoContext, IpinfoKeyBuilderContext } from './index';
+
+function testKeys(stored: string | null) {
+	return {
+		get_dek: () => Promise.resolve('dek'),
+		issue_new_dek: () => Promise.resolve('dek'),
+		get_api_key: () => Promise.resolve(stored),
+		set_api_key: () => Promise.resolve(),
+		get_webhook_signature: () => Promise.resolve(null),
+		set_webhook_signature: () => Promise.resolve(),
+	};
+}
+
+/** An endpoint context whose resolved key is `key`. */
+export function ipinfoTestContext(key: string): IpinfoContext {
+	return {
+		endpoints: {},
+		$getAccountId: () => Promise.resolve('acct'),
+		key,
+		options: {},
+		keys: testKeys(key),
+		db: {},
+	};
+}
+
+/** A key-builder context whose account has `stored` as its api_key. */
+export function ipinfoKeyBuilderContext(
+	stored: string | null,
+): IpinfoKeyBuilderContext {
+	return {
+		authType: 'api_key',
+		options: {},
+		tenantId: 'tenant',
+		keys: testKeys(stored),
+	};
+}
+
 export const standardIpv4Response = {
 	ip: '8.8.8.8',
 	hostname: 'dns.google',

@@ -1,6 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
-import type { IpinfoKeyBuilderContext } from './index';
 import { ipinfo, ipinfoEndpointSchemas } from './index';
+import { ipinfoKeyBuilderContext } from './test-fixtures';
 
 const OPERATIONS = [
 	'ip.lookup',
@@ -14,24 +14,10 @@ const OPERATIONS = [
 	'account.getQuota',
 ] as const;
 
-type EndpointMeta = { riskLevel: string; description: string };
-type KeyBuilder = (
-	ctx: IpinfoKeyBuilderContext,
-	source: string,
-) => Promise<string>;
-
-function required<T>(source: Record<string, T>, key: string): T {
-	const value = source[key];
-	if (value === undefined) {
-		throw new Error(`Expected "${key}" to be registered`);
-	}
-	return value;
-}
-
-function flatten(endpoints: Record<string, unknown>): string[] {
+function flatten(endpoints: Record<string, object>): string[] {
 	const paths: string[] = [];
 	for (const [group, members] of Object.entries(endpoints)) {
-		for (const name of Object.keys(members as Record<string, unknown>)) {
+		for (const name of Object.keys(members)) {
 			paths.push(`${group}.${name}`);
 		}
 	}
@@ -40,9 +26,15 @@ function flatten(endpoints: Record<string, unknown>): string[] {
 
 describe('ipinfo plugin', () => {
 	const plugin = ipinfo();
-	const meta = plugin.endpointMeta as unknown as Record<string, EndpointMeta>;
-	const keyBuilderOf = (candidate: { keyBuilder?: unknown }): KeyBuilder =>
-		candidate.keyBuilder as KeyBuilder;
+	const meta = plugin.endpointMeta;
+	const build = (
+		candidate: ReturnType<typeof ipinfo>,
+		stored: string | null,
+		source: 'endpoint' | 'webhook',
+	) => {
+		if (!candidate.keyBuilder) throw new Error('keyBuilder is missing');
+		return candidate.keyBuilder(ipinfoKeyBuilderContext(stored), source);
+	};
 
 	it('registers the ipinfo id and api_key auth type', () => {
 		expect(plugin.id).toBe('ipinfo');
@@ -57,9 +49,7 @@ describe('ipinfo plugin', () => {
 	});
 
 	it('registers every advertised operation', () => {
-		expect(flatten(plugin.endpoints as Record<string, unknown>)).toEqual(
-			[...OPERATIONS].sort(),
-		);
+		expect(flatten(plugin.endpoints ?? {})).toEqual([...OPERATIONS].sort());
 	});
 
 	it('declares input and output schemas for every operation', () => {
@@ -75,42 +65,38 @@ describe('ipinfo plugin', () => {
 
 	it('classifies every operation as read with non-placeholder descriptions', () => {
 		for (const operation of OPERATIONS) {
-			const entry = required(meta, operation);
+			const entry = meta?.[operation];
+			if (!entry) throw new Error(`Expected "${operation}" to be registered`);
 			expect(entry.riskLevel).toBe('read');
-			expect(entry.description.length).toBeGreaterThan(20);
-			expect(entry.description).not.toMatch(/example resource/i);
+			const description = entry.description ?? '';
+			expect(description.length).toBeGreaterThan(20);
+			expect(description).not.toMatch(/example resource/i);
 		}
 	});
 
 	describe('keyBuilder', () => {
-		const keyContext = (key?: string) =>
-			({
-				authType: 'api_key',
-				keys: { get_api_key: async () => key },
-			}) as unknown as IpinfoKeyBuilderContext;
-
 		it('prefers inline key over stored key', async () => {
 			const configured = ipinfo({ key: 'inline-token' });
-			await expect(
-				keyBuilderOf(configured)(keyContext('stored-token'), 'endpoint'),
-			).resolves.toBe('inline-token');
+			await expect(build(configured, 'stored-token', 'endpoint')).resolves.toBe(
+				'inline-token',
+			);
 		});
 
 		it('falls back to stored api_key', async () => {
-			await expect(
-				keyBuilderOf(plugin)(keyContext('stored-token'), 'endpoint'),
-			).resolves.toBe('stored-token');
+			await expect(build(plugin, 'stored-token', 'endpoint')).resolves.toBe(
+				'stored-token',
+			);
 		});
 
 		it('throws AuthMissingError when no key is available', async () => {
-			await expect(
-				keyBuilderOf(plugin)(keyContext(undefined), 'endpoint'),
-			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(build(plugin, null, 'endpoint')).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
 		});
 
 		it('throws AuthMissingError for non-endpoint sources', async () => {
 			await expect(
-				keyBuilderOf(plugin)(keyContext('stored-token'), 'webhook'),
+				build(plugin, 'stored-token', 'webhook'),
 			).rejects.toBeInstanceOf(AuthMissingError);
 		});
 	});

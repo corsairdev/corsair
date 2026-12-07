@@ -31,6 +31,7 @@ const IPINFO_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'retry-after' },
 };
 
+// unknown: reads one field of a parsed JSON error body, whose shape varies by route.
 function readString(
 	record: Record<string, unknown> | null | undefined,
 	key: string,
@@ -62,6 +63,7 @@ export type IpinfoErrorDetails = {
  * - `{ error: string, token?: string }` (400 missing/invalid token, 404 ASN)
  * - plain text string (500 internal server error)
  */
+// unknown: IPinfo error bodies are JSON in several shapes, or plain text (listed above).
 export function extractIpinfoErrorDetails(
 	body: unknown,
 	secret?: string,
@@ -88,6 +90,7 @@ export function extractIpinfoErrorDetails(
 	};
 }
 
+// unknown: `body` is an error body in any of the shapes extractIpinfoErrorDetails reads.
 export function describeIpinfoError(
 	status: number | undefined,
 	body: unknown,
@@ -267,6 +270,7 @@ export type IpinfoRequest = {
 	method: 'GET' | 'POST';
 	path: string;
 	query?: IpinfoQuery;
+	// unknown: a JSON body already validated by the endpoint input schema (an IP list for batch).
 	body?: unknown;
 	/** True when retrying on 5xx or transport failure is safe (read-only). */
 	readOnly?: boolean;
@@ -277,6 +281,7 @@ export function segment(value: string | number): string {
 	return encodeURIComponent(String(value));
 }
 
+// unknown: the raw response; each endpoint validates it with its zod output schema.
 export async function makeIpinfoRequest(
 	apiKey: string,
 	{

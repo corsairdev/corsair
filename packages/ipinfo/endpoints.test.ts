@@ -1,7 +1,6 @@
 import { ZodError } from 'zod';
 import { IpinfoAPIError } from './client';
 import { Account, Asn, Domains, Ip } from './endpoints';
-import type { IpinfoContext } from './index';
 import {
 	asnResponse,
 	batchResponse,
@@ -10,6 +9,7 @@ import {
 	errorUnknownTokenStandard,
 	hostedDomainsLastPageResponse,
 	hostedDomainsPage0Response,
+	ipinfoTestContext,
 	liteResponse,
 	meQuotaResponse,
 	rangesResponse,
@@ -24,10 +24,11 @@ jest.mock('corsair/core', () => ({
 }));
 
 const API_KEY = 'ipinfo-test-token-123';
-const ctx = { key: API_KEY } as unknown as IpinfoContext;
+const ctx = ipinfoTestContext(API_KEY);
 
 let fetchMock: jest.SpyInstance;
 
+// unknown: each test answers with its own fixture shape.
 function respond(body: unknown, status = 200) {
 	fetchMock.mockResolvedValueOnce(
 		new Response(JSON.stringify(body), {
@@ -209,6 +210,7 @@ describe('ip.batch', () => {
 			'8.8.8.8': errorUnknownTokenStandard,
 			'1.1.1.1': errorUnknownTokenStandard,
 		});
+		// unknown: a rejection can be any value until the test checks it.
 		const authErr = await Ip.batch(ctx, {
 			queries: ['8.8.8.8', '1.1.1.1'],
 			tier: 'legacy',
@@ -220,6 +222,7 @@ describe('ip.batch', () => {
 			'8.8.8.8': { error: 'Token does not have access to this API.' },
 			'1.1.1.1': { error: 'Token does not have access to this API.' },
 		});
+		// unknown: a rejection can be any value until the test checks it.
 		const planErr = await Ip.batch(ctx, {
 			queries: ['8.8.8.8', '1.1.1.1'],
 		}).catch((e: unknown) => e);
