@@ -106,13 +106,11 @@ test('submits a record with fields nested beneath data', async () => {
 });
 
 test('uses the separate Zoho download host and documented encoded file reference', async () => {
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValue(
-			new Response('%PDF-1.7', {
-				headers: { 'content-type': 'application/pdf' },
-			}),
-		);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response('%PDF-1.7', {
+			headers: { 'content-type': 'application/pdf' },
+		}),
+	);
 	await api().files.download({
 		formId: '2000022823087',
 		fileReference: {
