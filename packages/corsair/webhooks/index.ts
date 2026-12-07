@@ -247,8 +247,28 @@ export async function processWebhook(
 	},
 ): Promise<WebhookFilterResult> {
 	const normalizedHeaders = normalizeHeaders(headers);
-	let parsedBody =
-		typeof body === 'string' ? (JSON.parse(body) satisfies WebhookBody) : body;
+	let parsedBody: WebhookBody;
+	if (typeof body !== 'string') {
+		parsedBody = body;
+	} else if (!body.trim()) {
+		// Google channel pushes carry their data in x-goog-* headers, not the body
+		parsedBody = {};
+	} else {
+		try {
+			parsedBody = JSON.parse(body);
+		} catch {
+			return {
+				plugin: null,
+				action: null,
+				body,
+				response: {
+					success: false,
+					error: 'Webhook body is not valid JSON',
+					statusCode: 400,
+				},
+			};
+		}
+	}
 
 	const isEmptyBody =
 		!parsedBody ||
