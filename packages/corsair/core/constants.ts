@@ -410,6 +410,7 @@ export const BaseProviders = [
 	'imgbb',
 	'imgix',
 	'inboxkit',
+	'infisical',
 	'inkbox',
 	'insightoai',
 	'instabox',
@@ -1286,6 +1287,7 @@ export const ProviderDisplayNames = {
 	imgbb: 'ImgBB',
 	imgix: 'Imgix',
 	inboxkit: 'InboxKit',
+	infisical: 'Infisical',
 	inkbox: 'Inkbox',
 	insightoai: 'Insighto.ai',
 	instabox: 'InstaBox',
@@ -2169,6 +2171,7 @@ export type AllProviders =
 	| 'imgbb'
 	| 'imgix'
 	| 'inboxkit'
+	| 'infisical'
 	| 'inkbox'
 	| 'insightoai'
 	| 'instabox'
