@@ -372,7 +372,6 @@ export type MicrosoftBookingsMicrosoftGraphBookingAppointment =
 		/** The length of the appointment, denoted in ISO8601 format. */
 		duration?: string | null;
 		endDateTime?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
-		end?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
 		/** The current number of customers in the appointment. */
 		filledAttendeesCount?: number | null;
 		/** Indicates that the customer can manage bookings created by the staff. The default value is false. */
@@ -413,7 +412,6 @@ export type MicrosoftBookingsMicrosoftGraphBookingAppointment =
 		/** The ID of each bookingStaffMember who is scheduled in this appointment. */
 		staffMemberIds?: Array<string | null> | null;
 		startDateTime?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
-		start?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
 		'@odata.type'?: string | null;
 		start?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
 		end?: MicrosoftBookingsMicrosoftGraphDateTimeTimeZone | null;
