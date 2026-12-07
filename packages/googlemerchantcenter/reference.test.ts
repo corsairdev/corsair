@@ -46,8 +46,12 @@ it('retains the Merchant API request reason', async () => {
 	);
 	await expect(execute('accounts.list', ctx, {})).rejects.toMatchObject({
 		name: 'ApiError',
+		body: undefined,
+		request: expect.objectContaining({ url: '/' }),
 		status: 403,
-		message: expect.stringContaining('ACCESS_TOKEN_SCOPE_INSUFFICIENT'),
+		message: expect.stringMatching(
+			new RegExp('ACCESS_TOKEN_SCOPE_INSUFFICIENT' + '$'),
+		),
 	});
 	expectRequest(
 		http,
@@ -129,4 +133,27 @@ it('requests the Merchant content scope and refreshes a 401 once', async () => {
 	expect(googlemerchantcenter().oauthConfig?.scopes).toEqual([
 		'https://www.googleapis.com/auth/content',
 	]);
+});
+
+it('requires exactly one area in a new region', async () => {
+	const args = { parent: 'accounts/123', regionId: 'west' };
+	const http = mockHttp().mockResolvedValueOnce(
+		Response.json({ name: 'accounts/123/regions/west' }),
+	);
+	await expect(
+		execute('regions.create', ctx, { ...args, body: {} }),
+	).rejects.toThrow('Invalid input');
+	const body = {
+		postalCodeArea: { regionCode: 'US', postalCodes: [{ begin: '94000' }] },
+	};
+	await expect(
+		execute('regions.create', ctx, { ...args, body }),
+	).resolves.toEqual({ name: 'accounts/123/regions/west' });
+	expectRequest(
+		http,
+		0,
+		'POST',
+		'https://merchantapi.googleapis.com/accounts/v1/accounts/123/regions?regionId=west',
+		body,
+	);
 });

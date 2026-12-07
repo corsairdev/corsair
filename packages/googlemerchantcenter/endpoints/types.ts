@@ -7,8 +7,8 @@ export type In_accounts_v1_Account = {
 	timeZone: In_accounts_v1_TimeZone;
 	languageCode: string;
 };
-export type In_accounts_v1_AccountAggregation = {};
-export type In_accounts_v1_AccountManagement = {};
+export type In_accounts_v1_AccountAggregation = Record<string, never>;
+export type In_accounts_v1_AccountManagement = Record<string, never>;
 export type In_accounts_v1_AccountService = {
 	externalAccountId?: string;
 	productsManagement?: In_accounts_v1_ProductsManagement;
@@ -61,7 +61,7 @@ export type In_accounts_v1_BusinessDayConfig = {
 		| 'SUNDAY'
 	>;
 };
-export type In_accounts_v1_CampaignsManagement = {};
+export type In_accounts_v1_CampaignsManagement = Record<string, never>;
 export type In_accounts_v1_CarrierRate = {
 	carrier: string;
 	name: string;
@@ -70,7 +70,7 @@ export type In_accounts_v1_CarrierRate = {
 	percentageAdjustment?: string;
 	flatAdjustment?: In_accounts_v1_Price;
 };
-export type In_accounts_v1_ComparisonShopping = {};
+export type In_accounts_v1_ComparisonShopping = Record<string, never>;
 export type In_accounts_v1_CreateRegionRequest = {
 	regionId: string;
 	parent: string;
@@ -144,7 +144,7 @@ export type In_accounts_v1_ItemUpdatesAccountLevelSettings = {
 };
 export type In_accounts_v1_LatLng = { latitude?: number; longitude?: number };
 export type In_accounts_v1_LocalCutoffTime = { hour?: string; minute?: string };
-export type In_accounts_v1_LocalListingManagement = {};
+export type In_accounts_v1_LocalListingManagement = Record<string, never>;
 export type In_accounts_v1_LocationIdSet = { locationIds: Array<string> };
 export type In_accounts_v1_LoyaltyProgram = {
 	loyaltyProgramTiers?: Array<In_accounts_v1_LoyaltyProgramTiers>;
@@ -191,7 +191,7 @@ export type In_accounts_v1_Price = {
 	currencyCode?: string;
 	amountMicros?: string;
 };
-export type In_accounts_v1_ProductsManagement = {};
+export type In_accounts_v1_ProductsManagement = Record<string, never>;
 export type In_accounts_v1_RadiusArea = {
 	regionCode: string;
 	radius: number;
@@ -348,7 +348,7 @@ export type In_conversions_v1_AttributionSettings = {
 		| 'CROSS_CHANNEL_TIME_DECAY';
 	conversionType?: Array<In_conversions_v1_ConversionType>;
 };
-export type In_conversions_v1_ConversionType = {};
+export type In_conversions_v1_ConversionType = Record<string, never>;
 export type In_conversions_v1_GoogleAnalyticsLink = { propertyId: string };
 export type In_conversions_v1_MerchantCenterDestination = {
 	displayName: string;
@@ -412,7 +412,7 @@ export type In_datasources_v1_LocalInventoryDataSource = {
 	feedLabel: string;
 	contentLanguage: string;
 };
-export type In_datasources_v1_MerchantReviewDataSource = {};
+export type In_datasources_v1_MerchantReviewDataSource = Record<string, never>;
 export type In_datasources_v1_PrimaryProductDataSource = {
 	feedLabel?: string;
 	defaultRule?: In_datasources_v1_DefaultRule;
@@ -421,7 +421,7 @@ export type In_datasources_v1_PrimaryProductDataSource = {
 	destinations?: Array<In_datasources_v1_Destination>;
 	countries?: Array<string>;
 };
-export type In_datasources_v1_ProductReviewDataSource = {};
+export type In_datasources_v1_ProductReviewDataSource = Record<string, never>;
 export type In_datasources_v1_PromotionDataSource = {
 	targetCountry: string;
 	contentLanguage: string;
@@ -1612,7 +1612,7 @@ export type GoogleMerchantCenterEndpointInputs = {
 			merchantCenterDestination?: In_conversions_v1_MerchantCenterDestination;
 		};
 	};
-	'conversionSources.undelete': { name: string; body?: {} };
+	'conversionSources.undelete': { name: string; body?: Record<string, never> };
 	'dataSources.create': {
 		parent: string;
 		body: {
@@ -1629,7 +1629,7 @@ export type GoogleMerchantCenterEndpointInputs = {
 		};
 	};
 	'dataSources.delete': { name: string };
-	'dataSources.fetch': { name: string; body?: {} };
+	'dataSources.fetch': { name: string; body?: Record<string, never> };
 	'dataSources.get': { name: string };
 	'dataSources.list': { parent: string; pageSize?: number; pageToken?: string };
 	'dataSources.patch': {
@@ -1649,12 +1649,15 @@ export type GoogleMerchantCenterEndpointInputs = {
 		};
 	};
 	'developerRegistration.get': { name: string };
-	'developerRegistration.getAccountForGcpRegistration': {};
+	'developerRegistration.getAccountForGcpRegistration': Record<string, never>;
 	'developerRegistration.registerGcp': {
 		name: string;
 		body: { developerEmail?: string };
 	};
-	'developerRegistration.unregisterGcp': { name: string; body?: {} };
+	'developerRegistration.unregisterGcp': {
+		name: string;
+		body?: Record<string, never>;
+	};
 	'emailPreferences.get': { name: string };
 	'emailPreferences.update': {
 		name: string;
@@ -1673,7 +1676,7 @@ export type GoogleMerchantCenterEndpointInputs = {
 	'gbpAccounts.list': { parent: string; pageSize?: number; pageToken?: string };
 	'homepage.claim': { name: string; body: { overwrite?: boolean } };
 	'homepage.get': { name: string };
-	'homepage.unclaim': { name: string; body?: {} };
+	'homepage.unclaim': { name: string; body?: Record<string, never> };
 	'homepage.update': {
 		name: string;
 		updateMask?: string;
@@ -1751,7 +1754,7 @@ export type GoogleMerchantCenterEndpointInputs = {
 		parent: string;
 		body: { loyaltyCustomer: In_loyaltycustomers_v1_LoyaltyCustomer };
 	};
-	'me.verifySelf': { account: string; body?: {} };
+	'me.verifySelf': { account: string; body?: Record<string, never> };
 	'notificationSubscriptions.create': {
 		parent: string;
 		body: {
@@ -1819,7 +1822,7 @@ export type GoogleMerchantCenterEndpointInputs = {
 	};
 	'omnichannelSettings.requestInventoryVerification': {
 		name: string;
-		body?: {};
+		body?: Record<string, never>;
 	};
 	'onlineReturnPolicies.create': {
 		parent: string;
@@ -1900,8 +1903,8 @@ export type GoogleMerchantCenterEndpointInputs = {
 	};
 	'products.get': { name: string };
 	'products.list': { pageSize?: number; parent: string; pageToken?: string };
-	'programs.disable': { name: string; body?: {} };
-	'programs.enable': { name: string; body?: {} };
+	'programs.disable': { name: string; body?: Record<string, never> };
+	'programs.enable': { name: string; body?: Record<string, never> };
 	'programs.get': { name: string };
 	'programs.list': { parent: string; pageSize?: number; pageToken?: string };
 	'promotions.get': { name: string };
@@ -1976,14 +1979,14 @@ export type GoogleMerchantCenterEndpointInputs = {
 		parent: string;
 		body: { pageToken?: string; query: string; pageSize?: number };
 	};
-	'services.approve': { name: string; body?: {} };
+	'services.approve': { name: string; body?: Record<string, never> };
 	'services.get': { name: string };
 	'services.list': { pageToken?: string; parent: string; pageSize?: number };
 	'services.propose': {
 		parent: string;
 		body: { accountService: In_accounts_v1_AccountService; provider: string };
 	};
-	'services.reject': { name: string; body?: {} };
+	'services.reject': { name: string; body?: Record<string, never> };
 	'shippingSettings.get': { name: string };
 	'shippingSettings.insert': {
 		parent: string;
