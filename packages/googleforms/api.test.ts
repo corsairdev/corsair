@@ -8,8 +8,8 @@ const variables = {
 };
 const enabled = Boolean(token && Object.values(variables).every(Boolean));
 if (!enabled)
-	console.warn(
-		'Set GOOGLEFORMS_ACCESS_TOKEN, GOOGLEFORMS_FORM_ID to run the live Google Forms smoke test.',
+	process.stderr.write(
+		'Skipping the live Google Forms smoke test. Set GOOGLEFORMS_ACCESS_TOKEN, GOOGLEFORMS_FORM_ID.\n',
 	);
 const liveTest = enabled ? it : it.skip;
 
