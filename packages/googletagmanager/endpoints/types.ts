@@ -1041,7 +1041,7 @@ export type GoogleTagManagerEndpointInputs = {
 	'folders.entities': { pageToken?: string; path: string };
 	'folders.get': { path: string };
 	'folders.list': { parent: string; pageToken?: string };
-	'folders.moveEntitiesToFolder': {
+	'folders.moveEntities': {
 		triggerId?: Array<string>;
 		path: string;
 		tagId?: Array<string>;
@@ -1542,7 +1542,6 @@ export type GoogleTagManagerEndpointInputs = {
 	};
 	'workspaces.delete': { path: string };
 	'workspaces.get': { path: string };
-	'workspaces.getStatus': { path: string };
 	'workspaces.list': { parent: string; pageToken?: string };
 	'workspaces.quickPreview': { path: string };
 	'workspaces.resolveConflict': {
@@ -1567,6 +1566,7 @@ export type GoogleTagManagerEndpointInputs = {
 			builtInVariable?: In_tagmanager_BuiltInVariable;
 		};
 	};
+	'workspaces.status': { path: string };
 	'workspaces.sync': { path: string };
 	'workspaces.update': {
 		fingerprint?: string;
@@ -2235,7 +2235,7 @@ export type GoogleTagManagerEndpointOutputs = {
 	'folders.entities': Out_tagmanager_FolderEntities | null;
 	'folders.get': Out_tagmanager_Folder | null;
 	'folders.list': Out_tagmanager_ListFoldersResponse | null;
-	'folders.moveEntitiesToFolder': { [key: string]: unknown };
+	'folders.moveEntities': { [key: string]: unknown };
 	'folders.revert': Out_tagmanager_RevertFolderResponse | null;
 	'folders.update': Out_tagmanager_Folder | null;
 	'gtagConfig.create': Out_tagmanager_GtagConfig | null;
@@ -2293,10 +2293,10 @@ export type GoogleTagManagerEndpointOutputs = {
 	'workspaces.createVersion': Out_tagmanager_CreateContainerVersionResponse | null;
 	'workspaces.delete': { [key: string]: unknown };
 	'workspaces.get': Out_tagmanager_Workspace | null;
-	'workspaces.getStatus': Out_tagmanager_GetWorkspaceStatusResponse | null;
 	'workspaces.list': Out_tagmanager_ListWorkspacesResponse | null;
 	'workspaces.quickPreview': Out_tagmanager_QuickPreviewResponse | null;
 	'workspaces.resolveConflict': { [key: string]: unknown };
+	'workspaces.status': Out_tagmanager_GetWorkspaceStatusResponse | null;
 	'workspaces.sync': Out_tagmanager_SyncWorkspaceResponse | null;
 	'workspaces.update': Out_tagmanager_Workspace | null;
 	'zones.create': Out_tagmanager_Zone | null;

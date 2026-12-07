@@ -11,6 +11,7 @@ type Fixture = {
 	query: Record<string, string[]>;
 	body?: unknown;
 	upload?: { base64: string; contentType?: string };
+	accept?: string;
 	empty: boolean;
 	download: boolean;
 };
@@ -68,6 +69,8 @@ describe('Google Tag Manager HTTP operations', () => {
 			expect(new Headers(init?.headers).get('Authorization')).toBe(
 				'Bearer mock-oauth',
 			);
+			if (fixture.accept)
+				expect(new Headers(init?.headers).get('Accept')).toBe(fixture.accept);
 			if (fixture.upload) {
 				expect(init?.body).toBeInstanceOf(Blob);
 				const bytes = Buffer.from(await (init?.body as Blob).arrayBuffer());
