@@ -135,3 +135,26 @@ it('rejects null input and extra consolidation marker fields before dispatch', a
 	).rejects.toThrow('Invalid input');
 	expect(http).not.toHaveBeenCalled();
 });
+
+it('accepts an empty consolidation strategy and rejects both markers together', async () => {
+	const http = mockHttp().mockResolvedValueOnce(
+		Response.json({ activities: [] }),
+	);
+	const body = { consolidationStrategy: {} };
+	await expect(execute('activity.query', ctx, { body })).resolves.toEqual({
+		activities: [],
+	});
+	expectRequest(
+		http,
+		0,
+		'POST',
+		'https://driveactivity.googleapis.com/v2/activity:query',
+		body,
+	);
+	await expect(
+		execute('activity.query', ctx, {
+			body: { consolidationStrategy: { none: {}, legacy: {} } },
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(http).toHaveBeenCalledTimes(1);
+});
