@@ -754,3 +754,18 @@ describe('Intune Graph request and response contracts', () => {
 		});
 	});
 });
+
+it('redacts provider email addresses that overlap with a request value', async () => {
+	reply(400, {
+		message: 'Cannot use Ada.Lovelace@contoso.example for Contoso',
+	});
+	await expect(
+		endpointFor('managedDevices.list')(ctx(), {
+			filter: "deviceName eq 'Contoso'",
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: { message: 'Cannot use [REDACTED] for [REDACTED]' },
+		message: 'MicrosoftIntune 400: Cannot use [REDACTED] for [REDACTED]',
+	});
+});
