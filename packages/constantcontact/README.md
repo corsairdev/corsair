@@ -32,7 +32,7 @@ pnpm add @corsair-dev/constantcontact
 | `activities.exportContacts` | `constantcontact.api.activities.exportContacts` | `write` | Export Contacts to a File. |
 | `activities.get` | `constantcontact.api.activities.get` | `read` | GET an Activity Status. |
 | `activities.importContactsCsv` | `constantcontact.api.activities.importContactsCsv` | `destructive` | Import Contacts using a CSV File. |
-| `activities.importContactsJson` | `constantcontact.api.activities.importContactsJson` | `write` | Import Contacts using a JSON Payload. |
+| `activities.importContactsJson` | `constantcontact.api.activities.importContactsJson` | `destructive` | Import Contacts using a JSON Payload. |
 | `activities.list` | `constantcontact.api.activities.list` | `read` | GET Activity Status Collection. |
 | `activities.removeListMemberships` | `constantcontact.api.activities.removeListMemberships` | `destructive` | Remove Contacts from Lists. |
 | `activities.removeTags` | `constantcontact.api.activities.removeTags` | `destructive` | Remove Tags from Contacts. |
@@ -69,7 +69,7 @@ pnpm add @corsair-dev/constantcontact
 | `contacts.getSmsEngagementHistory` | `constantcontact.api.contacts.getSmsEngagementHistory` | `read` | GET SMS Engagement History for a Contact. |
 | `contacts.list` | `constantcontact.api.contacts.list` | `read` | GET Contacts Collection. |
 | `contacts.resubscribe` | `constantcontact.api.contacts.resubscribe` | `destructive` | PUT Resubscribe a Contact. |
-| `contacts.update` | `constantcontact.api.contacts.update` | `write` | PUT (update) a Contact. |
+| `contacts.update` | `constantcontact.api.contacts.update` | `destructive` | PUT (update) a Contact. |
 | `contacts.upsertFromSignupForm` | `constantcontact.api.contacts.upsertFromSignupForm` | `destructive` | Create or Update a Contact. |
 | `customFields.create` | `constantcontact.api.customFields.create` | `write` | POST (create) a custom_field. |
 | `customFields.delete` | `constantcontact.api.customFields.delete` | `destructive` | DELETE a custom_field. |

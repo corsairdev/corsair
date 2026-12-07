@@ -585,7 +585,10 @@ export type ConstantContactParameterDtoInput = {
 	/** [DEPRECATED] String value for the parameter when type is STRING. Supported for backwards compatibility; prefer parameter_value. */
 	parameter_string_value?: string;
 	/** The parameter value: a string or array of strings depending on type (e.g., STRING → single value, LIST → array of list IDs). Use this rather than the deprecated of parameter_string_value / parameter_list_value parameters. */
-	parameter_value?: Record<string, ConstantContactJsonValue>;
+	parameter_value?:
+		| string
+		| Array<string>
+		| Record<string, ConstantContactJsonValue>;
 	/** Rule structure for RULE-type parameters (e.g., engagement level triggers). */
 	rule?: Record<string, ConstantContactJsonValue>;
 	/** Parameter type. Common trigger types: STRING (single value), LIST (array), WEB_TRACKING (page visit). */
@@ -2969,7 +2972,11 @@ export type ConstantContactParameterDto = {
 	/** [DEPRECATED] String value for the parameter when type is STRING. Supported for backwards compatibility; prefer parameter_value. */
 	parameter_string_value?: string | null;
 	/** The parameter value: a string or array of strings depending on type (e.g., STRING → single value, LIST → array of list IDs). Use this rather than the deprecated of parameter_string_value / parameter_list_value parameters. */
-	parameter_value?: Record<string, ConstantContactJsonValue> | null;
+	parameter_value?:
+		| string
+		| Array<string>
+		| Record<string, ConstantContactJsonValue>
+		| null;
 	/** Rule structure for RULE-type parameters (e.g., engagement level triggers). */
 	rule?: Record<string, ConstantContactJsonValue> | null;
 	/** Parameter type. Common trigger types: STRING (single value), LIST (array), WEB_TRACKING (page visit). */
@@ -4008,7 +4015,7 @@ export type ConstantContactOperationInputs = {
 	'activities.removeListMemberships': {
 		/** Specifies the contacts to remove from your target list(s) using one of several mutually exclusive properties. */
 		source: {
-			/** Include up to 50 <code>list_id</code> values to remove all contact list members from your target list(s). This property is mutually exclusive with all other <code>source</code> properties. */
+			/** Include up to 100 <code>list_id</code> values to remove all contact list members from your target list(s). This property is mutually exclusive with all other <code>source</code> properties. */
 			list_ids?: Array<string>;
 			/** Include up to 500 <code>contact_id</code> values to remove the contacts from your target lists. This property is mutually exclusive with all other <code>source</code> properties. */
 			contact_ids?: Array<string>;

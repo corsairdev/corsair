@@ -164,3 +164,80 @@ it('requests offline access and refreshes an expired token using HTTP Basic', as
 	expect(keys.set_access_token).toHaveBeenCalledWith('fresh-access');
 	expect(keys.set_refresh_token).toHaveBeenCalledWith('rotated-refresh');
 });
+
+it.each([
+	['addListMemberships', 'add_list_memberships', 'tag_ids', 50],
+	['removeListMemberships', 'remove_list_memberships', 'list_ids', 100],
+	['removeListMemberships', 'remove_list_memberships', 'contact_ids', 500],
+	['removeListMemberships', 'remove_list_memberships', 'tag_ids', 50],
+] as const)(
+	'validates %s %s selector limits for %s',
+	async (operation, route, field, limit) => {
+		const list_ids = ['131a3f10-01ab-11e6-8106-00163e6dbd8c'];
+		const selector = '31a17970-26cb-11e8-ae38-fa163e56c9b0';
+		const fetch = jest.fn(async (url, init) => {
+			expect(String(url)).toBe(`https://api.cc.email/v3/activities/${route}`);
+			expect(init?.method).toBe('POST');
+			expect(JSON.parse(String(init?.body))).toEqual({
+				source: { [field]: [selector] },
+				list_ids,
+			});
+			return Response.json({ state: 'initialized' }, { status: 201 });
+		});
+		global.fetch = fetch;
+		const changeMemberships = api().activities[operation];
+		await expect(
+			changeMemberships({
+				source: { [field]: Array.from({ length: limit + 1 }, () => selector) },
+				list_ids,
+			}),
+		).rejects.toThrow(`source.${field}`);
+		expect(fetch).not.toHaveBeenCalled();
+		await expect(
+			changeMemberships({ source: { [field]: [selector] }, list_ids }),
+		).resolves.toEqual({ state: 'initialized' });
+	},
+);
+
+it('passes numeric segment IDs through as one contacts query parameter', async () => {
+	global.fetch = jest.fn(async (url) => {
+		const request = new URL(String(url));
+		expect(request.origin + request.pathname).toBe(
+			'https://api.cc.email/v3/contacts',
+		);
+		expect(request.searchParams.getAll('segment_id')).toEqual(['42']);
+		expect(request.searchParams.get('limit')).toBe('5');
+		return Response.json({ contacts: [] });
+	});
+	await expect(
+		api().contacts.list({ segment_id: '42', limit: 5 }),
+	).resolves.toEqual({ contacts: [] });
+});
+
+it('accepts and returns documented string and list automation parameters', async () => {
+	const parameters = [
+		{ parameter_name: 'list_ids', type: 'LIST', parameter_value: ['list-1'] },
+		{
+			parameter_name: 'create_source',
+			type: 'STRING',
+			parameter_value: 'Account',
+		},
+	];
+	const input = { type: 'Action', action_name: 'list_join', parameters };
+	const result = { draft_definition: { trigger: { trigger_def: input } } };
+	global.fetch = jest.fn(async (url, init) => {
+		expect(String(url)).toBe('https://api.cc.email/v3/automations/workflows');
+		expect(init?.method).toBe('POST');
+		expect(JSON.parse(String(init?.body))).toEqual(input);
+		return Response.json(result, { status: 201 });
+	});
+	await expect(api().automations.create(input)).resolves.toEqual(result);
+});
+
+it('requires destructive access for contact changes that can change consent', () => {
+	const metadata = constantcontact().endpointMeta;
+	expect(metadata?.['contacts.update']?.riskLevel).toBe('destructive');
+	expect(metadata?.['activities.importContactsJson']?.riskLevel).toBe(
+		'destructive',
+	);
+});

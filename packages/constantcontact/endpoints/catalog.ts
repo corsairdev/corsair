@@ -490,7 +490,8 @@ export const constantcontactEndpointMeta = {
 		description: 'Import Contacts using a CSV File.',
 	},
 	'activities.importContactsJson': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Import Contacts using a JSON Payload.',
 	},
 	'activities.list': {
@@ -652,7 +653,8 @@ export const constantcontactEndpointMeta = {
 		description: 'PUT Resubscribe a Contact.',
 	},
 	'contacts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'PUT (update) a Contact.',
 	},
 	'contacts.upsertFromSignupForm': {

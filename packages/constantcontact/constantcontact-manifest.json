@@ -389,7 +389,7 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 0
+                "maxItems": 50
               },
               "engagement_level": {
                 "type": "string",
@@ -867,11 +867,11 @@
             "properties": {
               "list_ids": {
                 "type": "array",
-                "description": "Include up to 50 <code>list_id</code> values to remove all contact list members from your target list(s). This property is mutually exclusive with all other <code>source</code> properties.",
+                "description": "Include up to 100 <code>list_id</code> values to remove all contact list members from your target list(s). This property is mutually exclusive with all other <code>source</code> properties.",
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 0
+                "maxItems": 100
               },
               "contact_ids": {
                 "type": "array",
@@ -879,7 +879,7 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 0
+                "maxItems": 500
               },
               "all_active_contacts": {
                 "type": "boolean",
@@ -896,7 +896,7 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 0
+                "maxItems": 50
               }
             }
           },
@@ -2244,7 +2244,6 @@
           },
           "segment_id": {
             "type": "string",
-            "maximum": 1,
             "description": "Use to get contacts that meet the segment criteria for a single specified `segment_id`. This query parameter can only be combined with the limit query parameter. When using the `segment_id` query parameter, the V3 API may return a 202 response code instead of a 200 response. The 202 response code indicates that your request has been accepted, but not fully completed. Retry sending your API request to return the completed results and a 200 response code.",
             "x-corsair-in": "query"
           },
@@ -9955,9 +9954,12 @@
           "description": "[DEPRECATED] String value for the parameter when type is STRING. Supported for backwards compatibility; prefer parameter_value."
         },
         "parameter_value": {
-          "type": "object",
           "description": "The parameter value: a string or array of strings depending on type (e.g., STRING → single value, LIST → array of list IDs). Use this rather than the deprecated of parameter_string_value / parameter_list_value parameters.",
-          "properties": {}
+          "anyOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } },
+            { "type": "object", "properties": {} }
+          ]
         },
         "rule": {
           "type": "object",
