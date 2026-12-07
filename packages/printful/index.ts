@@ -30,6 +30,7 @@ import {
 	matchPrintfulWebhook,
 	printfulWebhookSchemas,
 	printfulWebhooks,
+	protectPrintfulWebhookHooks,
 } from './webhooks';
 
 export type PrintfulPluginOptions = PrintfulAuthOptions & {
@@ -117,7 +118,7 @@ export function printful<const T extends PrintfulPluginOptions>(
 		endpoints: printfulEndpointsNested,
 		webhooks: printfulWebhooks,
 		webhookSchemas: printfulWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectPrintfulWebhookHooks(options.webhookHooks),
 		authConfig: printfulAuthConfig,
 		endpointMeta: printfulEndpointMeta,
 		endpointSchemas: printfulEndpointSchemas,

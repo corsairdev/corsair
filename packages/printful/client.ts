@@ -432,11 +432,11 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				? text.replace(
 						new RegExp(
 							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
+							'gi',
 						),
 						REDACTED,
 					)
-				: text.split(item.text).join(REDACTED);
+				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
 		return text;
 	}

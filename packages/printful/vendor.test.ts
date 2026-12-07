@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { makePrintfulRequest } from './client';
 import { printful } from './index';
 
 const { api } = createCorsair({
@@ -119,4 +120,93 @@ it('sends the private token as Bearer when reading accessible stores', async () 
 	expect(new Headers(init?.headers).get('authorization')).toBe(
 		'Bearer mock-private-token',
 	);
+});
+
+it('redacts a differently cased customer email from provider errors', async () => {
+	const key = 'mock-private-token';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{
+				error: {
+					message: 'Email ada@example.test was rejected',
+					reason: 'InvalidEmail',
+				},
+			},
+			{ status: 422 },
+		),
+	);
+	const error = await makePrintfulRequest(
+		{ key, options: {} },
+		{
+			method: 'POST',
+			path: '/orders',
+			body: { recipient: { email: 'Ada@Example.test' } },
+		},
+	).catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 422,
+		message: 'Printful 422: Email [REDACTED] was rejected',
+		body: {
+			error: {
+				message: 'Email [REDACTED] was rejected',
+				reason: 'InvalidEmail',
+			},
+		},
+	});
+});
+
+it('rejects non-PDF bytes and empty approval-sheet downloads', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(new Uint8Array([80, 75, 3, 4]), {
+				headers: { 'Content-Type': 'application/octet-stream' },
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response(null, { headers: { 'Content-Type': 'application/pdf' } }),
+		);
+	for (let attempt = 0; attempt < 2; attempt++) {
+		await expect(
+			api.approvalSheets.download({ confirm_hash: 'fixture-hash' }),
+		).rejects.toThrow('invalid approval-sheet PDF');
+	}
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('passes the next offset for catalog variants', async () => {
+	const next =
+		'https://api.printful.com/v2/catalog-products/71/catalog-variants?limit=1&offset=1';
+	const first = {
+		data: [{ id: 4011 }],
+		_links: { next: { href: next } },
+		paging: { total: 2, limit: 1, offset: 0 },
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(first))
+		.mockResolvedValueOnce(
+			Response.json({
+				data: [{ id: 4012 }],
+				paging: { total: 2, limit: 1, offset: 1 },
+			}),
+		);
+	const page = await api.catalog.listVariants({ id: 71, limit: 1, offset: 0 });
+	expect(page).toEqual(first);
+	const continuation = new URL((page as typeof first)._links.next.href);
+	await api.catalog.listVariants({
+		id: 71,
+		limit: Number(continuation.searchParams.get('limit')),
+		offset: Number(continuation.searchParams.get('offset')),
+	});
+	const [url, init] = fetch.mock.calls[1] ?? [];
+	const request = new URL(String(url));
+	expect(request.origin + request.pathname).toBe(
+		'https://api.printful.com/v2/catalog-products/71/catalog-variants',
+	);
+	expect(Object.fromEntries(request.searchParams)).toEqual({
+		limit: '1',
+		offset: '1',
+	});
+	expect(init?.method).toBe('GET');
 });

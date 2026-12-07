@@ -118,7 +118,15 @@ describe('every operation', () => {
 				? resolveSchema(documented.anyOf[0])
 				: documented;
 			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+				if (id === 'approvalSheets.download') {
+					reply(200, new TextEncoder().encode('%PDF-1.7\n'), 'application/pdf');
+				} else {
+					reply(
+						200,
+						new Uint8Array([80, 75, 3, 4]),
+						'application/octet-stream',
+					);
+				}
 			} else if (operation.response === 'text') {
 				reply(200, '# profile', 'text/markdown');
 			} else if (operation.response === 'empty') {
@@ -159,7 +167,7 @@ describe('every operation', () => {
 						name,
 					]),
 			);
-			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
+			const route = operation.path.replace(/\{([^}]+)\}/g, (_, wire: string) =>
 				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
 			);
 			expect(url.host).toBe(base.host);

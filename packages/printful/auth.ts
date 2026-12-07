@@ -1,4 +1,4 @@
-export const printfulAccountFields = [] as const;
+export const printfulAccountFields = ['webhook_public_key'] as const;
 
 export type PrintfulAuthOptions = {
 	webhookSecret?: string;

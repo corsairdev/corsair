@@ -93,7 +93,7 @@ pnpm add @corsair-dev/printful
 | `products.get` | `printful.api.products.get` | `read` | Get a Sync Product. Printful GET /store/products/{id}. |
 | `products.getSyncVariantById` | `printful.api.products.getSyncVariantById` | `read` | Get a Sync Variant. Printful GET /store/variants/{id}. |
 | `products.list` | `printful.api.products.list` | `read` | Get Sync Products. Printful GET /store/products. |
-| `products.update` | `printful.api.products.update` | `write` | Modify a Sync Product. Printful PUT /store/products/{id}. |
+| `products.update` | `printful.api.products.update` | `destructive` | Modify a Sync Product. Printful PUT /store/products/{id}. |
 | `products.updateSyncVariant` | `printful.api.products.updateSyncVariant` | `write` | Modify a Sync Variant. Printful PUT /store/variants/{id}. |
 | `productTemplates.delete` | `printful.api.productTemplates.delete` | `destructive` | Delete product template. Printful DELETE /product-templates/{id}. |
 | `productTemplates.get` | `printful.api.productTemplates.get` | `read` | Get product template. Printful GET /product-templates/{id}. |

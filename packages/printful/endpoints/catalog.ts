@@ -739,7 +739,8 @@ export const printfulEndpointMeta = {
 		description: 'Get Sync Products. Printful GET /store/products.',
 	},
 	'products.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Modify a Sync Product. Printful PUT /store/products/{id}.',
 	},
 	'products.updateSyncVariant': {

@@ -7,7 +7,7 @@ import type {
 } from 'corsair/core';
 import { z } from 'zod';
 import { printfulWebhookDataSchema } from '../endpoints/openapi-schema';
-import type { PrintfulContext } from '../index';
+import type { InternalPrintfulPlugin, PrintfulContext } from '../index';
 import { eventData } from './event-data';
 
 type Event = keyof typeof eventData;
@@ -137,3 +137,32 @@ export const printfulWebhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+
+type Hooks = InternalPrintfulPlugin['webhookHooks'];
+
+export function protectPrintfulWebhookHooks(hooks: Hooks): Hooks {
+	if (!hooks?.events) return hooks;
+	return {
+		events: Object.fromEntries(
+			Object.entries(hooks.events).map(([event, hook]) => {
+				const before = hook?.before;
+				if (!before) return [event, hook];
+				return [
+					event,
+					{
+						...hook,
+						before(ctx: PrintfulContext, request: WebhookRequest<Payload>) {
+							if (
+								request.hubVerified === true ||
+								verifyPrintfulSignature(request, ctx.key)
+							) {
+								return before(ctx, request);
+							}
+							return { ctx, args: request, continue: true };
+						},
+					},
+				];
+			}),
+		),
+	};
+}

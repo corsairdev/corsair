@@ -3901,6 +3901,10 @@ export type PrintfulOperationInputs = {
 		id: number;
 		/** Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. */
 		language?: string;
+		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
+		offset?: number;
+		/** The number of results to return per page. */
+		limit?: number;
 	};
 	'countries.list': {
 		/** The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 */
@@ -4491,6 +4495,10 @@ export type PrintfulOperationInputs = {
 			| 'out_of_stock';
 		/** A comma-separated list of Category IDs of the Products that are to be returned */
 		category_id?: string;
+		/** Result set offset */
+		offset?: number;
+		/** Number of items per page (max 100) */
+		limit?: number;
 	};
 	'products.update': {
 		/** Sync Product ID (integer) or External ID (if prefixed with @) */

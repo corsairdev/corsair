@@ -448,6 +448,14 @@ export function createPrintfulOperation<Id extends PrintfulOperationId>(
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`Printful ${id} answered without a file`);
 			}
+			if (
+				id === 'approvalSheets.download' &&
+				(binary.contentType?.split(';')[0]?.toLowerCase() !==
+					'application/pdf' ||
+					new TextDecoder().decode(binary.bytes.subarray(0, 5)) !== '%PDF-')
+			) {
+				throw new Error('Printful returned an invalid approval-sheet PDF');
+			}
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
 			});

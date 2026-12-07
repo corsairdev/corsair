@@ -1,7 +1,11 @@
 import { createHmac } from 'node:crypto';
 import type { PrintfulContext } from '../index';
 import { eventData } from './event-data';
-import { matchPrintfulWebhook, printfulWebhooks } from './index';
+import {
+	matchPrintfulWebhook,
+	printfulWebhooks,
+	protectPrintfulWebhookHooks,
+} from './index';
 
 const secret = Buffer.from('fixture-secret').toString('hex');
 const ctx = { key: secret } as PrintfulContext;
@@ -58,3 +62,30 @@ it.each(Object.keys(eventData) as (keyof typeof eventData)[])(
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
 	},
 );
+
+it('prevents user before hooks from running on an invalid delivery', async () => {
+	const before = jest.fn((hookCtx, request) => ({
+		ctx: hookCtx,
+		args: request,
+	}));
+	const hook = protectPrintfulWebhookHooks({
+		events: { order_created: { before } },
+	})?.events?.order_created;
+	const payload = {
+		type: 'order_created' as const,
+		occurred_at: '2023-04-04T12:36:42Z',
+		retries: 0,
+		store_id: 123456,
+		data: { order: { id: 11111, external_id: null, status: 'pending' } },
+	};
+	const rawBody = JSON.stringify(payload);
+	const headers = {
+		'X-PF-Webhook-Signature': createHmac('sha256', Buffer.from(secret, 'hex'))
+			.update(rawBody)
+			.digest('hex'),
+	};
+	await hook?.before?.(ctx, { headers, payload, rawBody: rawBody + ' ' });
+	expect(before).not.toHaveBeenCalled();
+	await hook?.before?.(ctx, { headers, payload, rawBody });
+	expect(before).toHaveBeenCalledTimes(1);
+});
