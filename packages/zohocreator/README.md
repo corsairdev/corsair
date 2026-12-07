@@ -25,19 +25,19 @@ pnpm add @corsair-dev/zohocreator
 | `fields.list` | `zohocreator.api.fields.list` | `read` | Get Fields. |
 | `files.download` | `zohocreator.api.files.download` | `read` | Download File. |
 | `files.downloadFromSubform` | `zohocreator.api.files.downloadFromSubform` | `read` | Download File from Subform. |
-| `files.upload` | `zohocreator.api.files.upload` | `write` | Upload File. |
+| `files.upload` | `zohocreator.api.files.upload` | `destructive` | Upload File. |
 | `forms.list` | `zohocreator.api.forms.list` | `read` | Get Forms. |
 | `pages.list` | `zohocreator.api.pages.list` | `read` | Get Pages. |
-| `publishedRecords.create` | `zohocreator.api.publishedRecords.create` | `write` | Publish API Add Records. |
+| `publishedRecords.create` | `zohocreator.api.publishedRecords.create` | `destructive` | Publish API Add Records. |
 | `publishedRecords.get` | `zohocreator.api.publishedRecords.get` | `read` | Publish API Get Record Detail View. |
 | `publishedRecords.list` | `zohocreator.api.publishedRecords.list` | `read` | Supply the published report private link. Pass nextCursor as recordCursor to continue. |
-| `records.create` | `zohocreator.api.records.create` | `write` | Add Records. |
+| `records.create` | `zohocreator.api.records.create` | `destructive` | Add Records. |
 | `records.delete` | `zohocreator.api.records.delete` | `destructive` | Delete Record by ID. |
 | `records.deleteMany` | `zohocreator.api.records.deleteMany` | `destructive` | Delete records matching criteria. When process_until_limit is true, check more_records and repeat as needed. |
 | `records.get` | `zohocreator.api.records.get` | `read` | Get Record Detail View. |
 | `records.list` | `zohocreator.api.records.list` | `read` | Pass the response nextCursor back as recordCursor to fetch the next page. |
-| `records.update` | `zohocreator.api.records.update` | `write` | Update Record by ID. |
-| `records.updateMany` | `zohocreator.api.records.updateMany` | `write` | Update records matching criteria. When process_until_limit is true, check more_records and repeat as needed. |
+| `records.update` | `zohocreator.api.records.update` | `destructive` | Update Record by ID. |
+| `records.updateMany` | `zohocreator.api.records.updateMany` | `destructive` | Update records matching criteria. When process_until_limit is true, check more_records and repeat as needed. |
 | `reports.list` | `zohocreator.api.reports.list` | `read` | Get Reports. |
 | `sections.list` | `zohocreator.api.sections.list` | `read` | Get Sections. |
 
@@ -47,7 +47,7 @@ Auth: OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin
 
 ## Webhooks
 
-Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
+No webhooks.
 
 ## Reference
 

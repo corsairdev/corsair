@@ -153,7 +153,7 @@ export const zohocreatorEndpointMeta = {
 		description: 'Download File from Subform.',
 	},
 	'files.upload': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Upload File.',
 	},
 	'forms.list': {
@@ -165,7 +165,7 @@ export const zohocreatorEndpointMeta = {
 		description: 'Get Pages.',
 	},
 	'publishedRecords.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Publish API Add Records.',
 	},
 	'publishedRecords.get': {
@@ -178,7 +178,7 @@ export const zohocreatorEndpointMeta = {
 			'Supply the published report private link. Pass nextCursor as recordCursor to continue.',
 	},
 	'records.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add Records.',
 	},
 	'records.delete': {
@@ -202,11 +202,11 @@ export const zohocreatorEndpointMeta = {
 			'Pass the response nextCursor back as recordCursor to fetch the next page.',
 	},
 	'records.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update Record by ID.',
 	},
 	'records.updateMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update records matching criteria. When process_until_limit is true, check more_records and repeat as needed.',
 	},

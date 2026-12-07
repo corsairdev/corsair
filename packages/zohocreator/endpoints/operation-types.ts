@@ -142,6 +142,8 @@ export type ZohoCreatorOperationInputs = {
 		fieldLinkName: string;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 	};
 	'files.downloadFromSubform': {
 		accountOwnerName: string;
@@ -153,6 +155,8 @@ export type ZohoCreatorOperationInputs = {
 		subformRecordId: string;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 	};
 	'files.upload': {
 		accountOwnerName: string;
@@ -163,6 +167,8 @@ export type ZohoCreatorOperationInputs = {
 		skip_workflow?: Array<'form_workflow' | 'schedules' | 'all'>;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 		file: FileInput;
 	};
 	'forms.list': {
@@ -217,6 +223,8 @@ export type ZohoCreatorOperationInputs = {
 		formLinkName: string;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 		result?: {
 			fields?: Array<string>;
 			message?: boolean;
@@ -234,6 +242,8 @@ export type ZohoCreatorOperationInputs = {
 		recordId: string;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 		result?: {
 			message?: boolean;
 			tasks?: boolean;
@@ -247,6 +257,8 @@ export type ZohoCreatorOperationInputs = {
 		process_until_limit?: boolean;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 		result?: {
 			message?: boolean;
 			tasks?: boolean;
@@ -263,6 +275,8 @@ export type ZohoCreatorOperationInputs = {
 		fields?: Array<string>;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 	};
 	'records.list': {
 		accountOwnerName: string;
@@ -275,6 +289,8 @@ export type ZohoCreatorOperationInputs = {
 		recordCursor?: string;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 	};
 	'records.update': {
 		accountOwnerName: string;
@@ -283,6 +299,8 @@ export type ZohoCreatorOperationInputs = {
 		recordId: string;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 		result?: {
 			fields?: Array<string>;
 			message?: boolean;
@@ -298,6 +316,8 @@ export type ZohoCreatorOperationInputs = {
 		process_until_limit?: boolean;
 		/** Supply a development or stage environment. The default is production. */
 		environment?: 'development' | 'stage';
+		/** Comma-separated demo users for a development or stage call. */
+		demoUserName?: string;
 		result?: {
 			fields?: Array<string>;
 			message?: boolean;

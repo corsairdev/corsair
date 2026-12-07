@@ -38,7 +38,7 @@ describe('zohocreator plugin', () => {
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('oauth_2');
 		expect(plugin.authConfig).toEqual({
-			oauth_2: { account: ['api_domain', 'webhook_signature'] },
+			oauth_2: { account: ['api_domain'] },
 			managed: { account: ['api_domain'] },
 		});
 	});

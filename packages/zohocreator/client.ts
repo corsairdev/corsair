@@ -122,7 +122,10 @@ export async function resolveZohoCreatorRegion(ctx: {
 export function zohocreatorApiBase(region: ZohoCreatorRegion = 'us'): string {
 	if (!Object.hasOwn(REGION_DOMAIN, region))
 		throw new Error('Unknown ZohoCreator region');
-	return `https://www.zohoapis.${REGION_DOMAIN[region]}`;
+	const canadaHost: string | null = null;
+	return region === 'ca' && canadaHost
+		? `https://${canadaHost}`
+		: `https://www.zohoapis.${REGION_DOMAIN[region]}`;
 }
 
 export function zohocreatorOAuthAuthUrl(
@@ -214,7 +217,7 @@ export type ZohoCreatorRequest = {
 	 */
 	rawPathValues?: Set<string>;
 	/** `upload`: the route lives on Zoho's upload host, not the API host. */
-	host?: 'upload';
+	host?: 'upload' | 'download';
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
@@ -237,9 +240,15 @@ export type ZohoCreatorRequest = {
  */
 export function baseUrlOf(
 	ctx: ZohoCreatorCallContext,
-	host?: 'upload',
+	host?: 'upload' | 'download',
 ): string {
 	if (host === 'upload') return zohocreatorUploadBase(ctx.options.region);
+	if (host === 'download') {
+		const region = ctx.options.region ?? 'us';
+		return region === 'ca'
+			? 'https://download.zohocloud.ca'
+			: `https://download.zoho.${REGION_DOMAIN[region]}`;
+	}
 	const configured = ctx.options.baseUrl?.trim();
 	if (!configured) return zohocreatorApiBase(ctx.options.region);
 	const url = new URL(configured);
@@ -284,12 +293,7 @@ export const ZOHOCREATOR_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	maxRetries: 3,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
-	headerNames: {
-		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
-	},
+	headerNames: { retryAfter: 'retry-after' },
 };
 
 function mediaTypeFor(options: ZohoCreatorRequest): string | undefined {
@@ -362,7 +366,7 @@ function checkProviderResult(
 	requestOptions: ApiRequestOptions,
 	base: string,
 ): void {
-	const successCode: number | undefined = 3000;
+	const successCode: string | number | undefined = 3000;
 	if (
 		successCode === undefined ||
 		!result ||
@@ -370,21 +374,34 @@ function checkProviderResult(
 		!('code' in result)
 	)
 		return;
+	const rawCode = result.code;
 	const code =
-		typeof result.code === 'string' && /^\d+$/.test(result.code)
-			? Number(result.code)
-			: result.code;
-	if (typeof code !== 'number' || code === successCode) return;
+		typeof rawCode === 'string' && /^\d+$/.test(rawCode)
+			? Number(rawCode)
+			: rawCode;
+	if (code === successCode || typeof code !== typeof successCode) return;
+	if (
+		typeof code !== 'number' &&
+		(typeof code !== 'string' || !/^[A-Z0-9_]{1,50}$/.test(code))
+	)
+		return;
+	const statuses: Readonly<Record<string, number>> = {
+		'3190': 404,
+		'3630': 413,
+		'3730': 404,
+		'4000': 429,
+	};
+	const status = statuses[String(code)] ?? 400;
 	throw new ApiError(
-		{ method: requestOptions.method, url: requestOptions.url },
+		requestOptions,
 		{
 			url: base + requestOptions.url,
 			ok: false,
-			status: 200,
-			statusText: 'OK',
-			body: { code },
+			status,
+			statusText: 'API error',
+			body: result,
 		},
-		`Zoho Creator returned API code ${code}.`,
+		zohocreatorErrorMessage(status, 'API error', result),
 	);
 }
 
@@ -527,12 +544,12 @@ export function zohocreatorErrorMessage(
 		}
 	}
 	// Zoho's top-level errors: { code: 'INVALID_TOKEN', message, details, status }.
-	if (
-		reason &&
-		typeof fields.code === 'string' &&
-		!reason.startsWith(fields.code)
-	) {
-		reason = `${fields.code}: ${reason}`;
+	const code =
+		typeof fields.code === 'string' || typeof fields.code === 'number'
+			? String(fields.code)
+			: undefined;
+	if (code && !reason?.startsWith(code)) {
+		reason = reason ? `${code}: ${reason}` : `API code ${code}`;
 	}
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
@@ -881,7 +898,13 @@ export async function makeZohoCreatorHeaderPagedRequest(
 				throw new Error('ZohoCreator answered with a body that is not JSON');
 			}
 		}
-		checkProviderResult(body, requestOptions, base);
+		try {
+			checkProviderResult(body, requestOptions, base);
+		} catch (error) {
+			if (error instanceof ApiError)
+				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw error;
+		}
 		return { body, header: response.headers.get(header) };
 	}
 }

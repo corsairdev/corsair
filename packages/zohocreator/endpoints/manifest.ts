@@ -61,7 +61,7 @@ const OperationSchema = z
 		/** Headers the route always needs with one value (X-ZOHO-SERVICE: automation). */
 		fixedHeaders: z.record(z.string(), z.string()).optional(),
 		/** `upload`: the route lives on Zoho's upload host (upload.zoho.<tld>). */
-		host: z.literal('upload').optional(),
+		host: z.enum(['upload', 'download']).optional(),
 		/** A route the vendor marks deprecated but still serves. */
 		deprecated: z.literal(true).optional(),
 		input: OpenApiSchemaDocument,

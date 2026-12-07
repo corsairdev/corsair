@@ -29,20 +29,6 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { ZohoCreatorSchema } from './schema';
-import {
-	matchesCreatorWorkflow,
-	recordChanged,
-	recordChangedSchema,
-} from './webhooks';
-
-const creatorWebhooks = { records: { changed: recordChanged } } as const;
-const creatorWebhookSchemas = {
-	'records.changed': {
-		description: 'Record event signed by a Zoho Creator Deluge workflow.',
-		payload: recordChangedSchema,
-		response: recordChangedSchema,
-	},
-} as const;
 
 export type ZohoCreatorPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
@@ -51,12 +37,10 @@ export type ZohoCreatorPluginOptions = {
 	 * `jp`, `ca`, `cn` or `sa`. API calls and sign-in use that data center's hosts.
 	 */
 	region?: ZohoCreatorRegion;
-	/** Optional OAuth access token for scripts and tests. */
+	/** A Zoho OAuth access token for scripts or tests. Leave it out to use the connected account. */
 	key?: string;
-	webhookSecret?: string;
-	webhookHooks?: InternalZohoCreatorPlugin['webhookHooks'];
 	/**
-	 * Optional HTTPS proxy base URL.
+	 * HTTPS proxy URL. Omit it to use the Zoho API host for the account region.
 	 */
 	baseUrl?: string;
 	hooks?: InternalZohoCreatorPlugin['hooks'];
@@ -66,7 +50,7 @@ export type ZohoCreatorPluginOptions = {
 
 /** A Zoho OAuth connection per account; the access token goes in `Authorization: Zoho-oauthtoken <token>`. */
 export const zohocreatorAuthConfig = {
-	oauth_2: { account: ['api_domain', 'webhook_signature'] as const },
+	oauth_2: { account: ['api_domain'] as const },
 	managed: { account: ['api_domain'] as const },
 } as const satisfies PluginAuthConfig;
 
@@ -126,7 +110,7 @@ export type BaseZohoCreatorPlugin<T extends ZohoCreatorPluginOptions> =
 		'zohocreator',
 		typeof ZohoCreatorSchema,
 		typeof zohocreatorEndpointsNested,
-		typeof creatorWebhooks,
+		{},
 		T,
 		typeof defaultAuthType,
 		typeof zohocreatorAuthConfig
@@ -153,9 +137,7 @@ export function zohocreator<const T extends ZohoCreatorPluginOptions>(
 		options: options,
 		hooks: options.hooks,
 		endpoints: zohocreatorEndpointsNested,
-		webhooks: creatorWebhooks,
-		webhookSchemas: creatorWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhooks: {},
 		authConfig: zohocreatorAuthConfig,
 		oauthConfig: {
 			providerName: 'Zoho Creator',
@@ -168,7 +150,7 @@ export function zohocreator<const T extends ZohoCreatorPluginOptions>(
 		},
 		endpointMeta: zohocreatorEndpointMeta,
 		endpointSchemas: zohocreatorEndpointSchemas,
-		pluginWebhookMatcher: matchesCreatorWorkflow,
+		pluginWebhookMatcher: () => false,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -183,12 +165,7 @@ export function zohocreator<const T extends ZohoCreatorPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: ZohoCreatorKeyBuilderContext, source) => {
-			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
-				return ctx.authType === 'oauth_2'
-					? ((await ctx.keys.get_webhook_signature()) ?? '')
-					: '';
-			}
+			if (source !== 'endpoint') return '';
 			if (options.key) return options.key;
 			if (ctx.authType === 'managed') {
 				if (!ctx.hub)
