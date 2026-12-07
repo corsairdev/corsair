@@ -697,3 +697,20 @@ it('keeps a Graph error reason and redacts raw and decoded continuation values a
 		},
 	});
 });
+
+it('redacts provider email addresses that overlap with a request value', async () => {
+	reply(400, {
+		message: 'Cannot use Ada.Lovelace@contoso.example for Contoso',
+	});
+	await expect(
+		endpointFor('appointments.update')(ctx(), {
+			bookingBusinessId: 'business-1',
+			bookingAppointmentId: 'appointment-1',
+			serviceNotes: 'Contoso',
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: { message: 'Cannot use [REDACTED] for [REDACTED]' },
+		message: 'MicrosoftBookings 400: Cannot use [REDACTED] for [REDACTED]',
+	});
+});
