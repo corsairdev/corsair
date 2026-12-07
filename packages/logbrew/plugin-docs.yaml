@@ -8,7 +8,7 @@ overviewNote: |
 
   - **Every operation reads.** Nothing in the plugin changes data, so a `5xx` or a network error is retried twice. A `429` is already retried by Corsair with the `Retry-After` wait; LogBrew allows 8 reads at once per account.
   - **Project scope.** Send `project_id` for 1 project or `project_ids` for an exact set of 2 to 50. Leave both out to read every project the token can read. Sending both is rejected before the request.
-  - **Pages.** `projects.list` returns every project as an array, with no cursor. Every other list returns a page and `next_cursor`. Pass `next_cursor` back as `cursor` with the same filters for the next page; `null` means the last page. Lists are newest first.
+  - **Pages.** `projects.list` returns every project as an array, with no cursor. Every other list returns a page and `next_cursor`. Pass `next_cursor` back as `cursor` with the same filters for the next page; `null` means the last page. Lists are newest first, except `traces.get`, which returns the spans of 1 trace oldest first by start time.
   - **Time.** `since` takes a duration such as `24h` or `7d`, or an RFC3339 time. `until` is an RFC3339 time and is exclusive. Keep both fixed across pages.
   - **Issues** come back in LogBrew's response version 4: `status` is `unresolved`, `resolved` or `archived`, and `assignee` is a user, a team, or `null`. `severity` is the captured value; `triage.effective_severity` includes any severity rule.
   - **Errors** carry the HTTP status and LogBrew's reason, such as `Forbidden: Insufficient permissions` for a token without the scope. An unknown ID and an ID the token cannot read both return `404`.
