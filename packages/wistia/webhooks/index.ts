@@ -65,13 +65,14 @@ export const wistiaDelivery: CorsairWebhook<
 	handler: async (ctx, request) => {
 		const received = signature(request);
 		if (
-			!ctx.key ||
-			request.rawBody === undefined ||
-			!received ||
-			!timingSafeEqual(
-				createHmac('sha256', ctx.key).update(request.rawBody).digest(),
-				Buffer.from(received, 'hex'),
-			)
+			request.hubVerified !== true &&
+			(!ctx.key ||
+				request.rawBody === undefined ||
+				!received ||
+				!timingSafeEqual(
+					createHmac('sha256', ctx.key).update(request.rawBody).digest(),
+					Buffer.from(received, 'hex'),
+				))
 		) {
 			return {
 				success: false,
@@ -81,7 +82,7 @@ export const wistiaDelivery: CorsairWebhook<
 		}
 		let body: unknown;
 		try {
-			body = JSON.parse(request.rawBody);
+			body = JSON.parse(request.rawBody ?? '');
 		} catch {
 			return {
 				success: false,
