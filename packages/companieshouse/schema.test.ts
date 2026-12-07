@@ -233,6 +233,57 @@ it('validates branch details, registers, exemptions and officer birth dates', ()
 		);
 });
 
+it.each([
+	[
+		'companies.registers',
+		{
+			registers: {
+				directors: {
+					register_type: 'directors',
+					items: [
+						{ moved_on: '2024-02-01', register_moved_to: 'public-register' },
+					],
+				},
+			},
+		},
+	],
+	[
+		'companies.exemptions',
+		{
+			exemptions: {
+				psc_exempt_as_trading_on_uk_regulated_market: {
+					exemption_type: 'psc-exempt-as-trading-on-uk-regulated-market',
+					items: [{ exempt_from: '2024-02-01' }],
+				},
+			},
+		},
+	],
+	['search.officers', { items: [{ date_of_birth: { month: 6, year: 1975 } }] }],
+] as const)('preserves documented nested fields for %s', (id, response) => {
+	expect(getCompaniesHouseOutputSchema(id).parse(response)).toEqual(response);
+});
+
+it('checks fields inside both charge and practitioner address forms', () => {
+	for (const classification of [{ type: 42 }, [{ type: 42 }]]) {
+		expect(
+			getCompaniesHouseOutputSchema('charges.get').safeParse({ classification })
+				.success,
+		).toBe(false);
+		expect(
+			getCompaniesHouseOutputSchema('charges.list').safeParse({
+				items: [{ classification }],
+			}).success,
+		).toBe(false);
+	}
+	for (const address of [{ locality: 42 }, [{ locality: 42 }]]) {
+		const response = { cases: [{ practitioners: [{ address }] }] };
+		expect(
+			getCompaniesHouseOutputSchema('companies.insolvency').safeParse(response)
+				.success,
+		).toBe(false);
+	}
+});
+
 it('accepts documented array forms for charge details and insolvency practitioner addresses', () => {
 	const charge = {
 		classification: [{ type: 'charge-description' }],
