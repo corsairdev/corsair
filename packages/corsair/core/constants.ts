@@ -788,6 +788,7 @@ export const BaseProviders = [
 	'thinkific',
 	'ticketmaster',
 	'ticktick',
+	'tiingo',
 	'tikhub',
 	'timecamp',
 	'timelink',
@@ -1668,6 +1669,7 @@ export const ProviderDisplayNames = {
 	thinkific: 'Thinkific',
 	ticketmaster: 'Ticketmaster',
 	ticktick: 'TickTick',
+	tiingo: 'Tiingo',
 	tikhub: 'TikHub',
 	timecamp: 'TimeCamp',
 	timelink: 'Timelink',
@@ -2555,6 +2557,7 @@ export type AllProviders =
 	| 'thinkific'
 	| 'ticketmaster'
 	| 'ticktick'
+	| 'tiingo'
 	| 'tikhub'
 	| 'timecamp'
 	| 'timelink'

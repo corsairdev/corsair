@@ -1,0 +1,1905 @@
+---
+title: "Tiingo API reference"
+sidebarTitle: "API"
+description: "API reference for the Tiingo plugin in Corsair: every `tiingo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### test
+
+`account.test`
+
+Test the account token.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.account.test({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## Boats
+
+### getPrices
+
+`boats.getPrices`
+
+Get historical BOATS overnight intraday bars.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.boats.getPrices({ ticker: 'aapl', startDate: '2026-08-04', resampleFreq: '5min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `string` | No | — |
+| `afterHours` | `boolean` | No | — |
+| `forceFill` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  close?: number | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getQuote
+
+`boats.getQuote`
+
+Get the latest BOATS overnight stock quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.boats.getQuote({ ticker: 'aapl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  timestamp?: string | null,
+  quoteTimestamp?: string | null,
+  lastSaleTimestamp?: string | null,
+  prevDate?: string | null,
+  last?: number | null,
+  lastSize?: number | null,
+  tngoLast?: number | null,
+  prevClose?: number | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  mid?: number | null,
+  volume?: number | null,
+  bidPrice?: number | null,
+  bidSize?: number | null,
+  askPrice?: number | null,
+  askSize?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listQuotes
+
+`boats.listQuotes`
+
+List BOATS overnight stock quotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.boats.listQuotes({ tickers: 'aapl,msft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  timestamp?: string | null,
+  quoteTimestamp?: string | null,
+  lastSaleTimestamp?: string | null,
+  prevDate?: string | null,
+  last?: number | null,
+  lastSize?: number | null,
+  tngoLast?: number | null,
+  prevClose?: number | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  mid?: number | null,
+  volume?: number | null,
+  bidPrice?: number | null,
+  bidSize?: number | null,
+  askPrice?: number | null,
+  askSize?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Crypto
+
+### getPrices
+
+`crypto.getPrices`
+
+Get recent or historical cryptocurrency prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.crypto.getPrices({ tickers: 'btcusd,ethusd', resampleFreq: '5min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `string` | No | — |
+| `exchanges` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  baseCurrency?: string | null,
+  quoteCurrency?: string | null,
+  priceData?: {
+    date?: string | null,
+    open?: number | null,
+    high?: number | null,
+    low?: number | null,
+    close?: number | null,
+    tradesDone?: number | null,
+    volume?: number | null,
+    volumeNotional?: number | null
+  }[] | null,
+  exchangeData?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTickers
+
+`crypto.listTickers`
+
+List cryptocurrency pair metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.crypto.listTickers({ tickers: 'btcusd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  baseCurrency?: string | null,
+  quoteCurrency?: string | null,
+  name?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Crypto Yield
+
+### getMetrics
+
+`cryptoYield.getMetrics`
+
+Read historical lending pool metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.cryptoYield.getMetrics({ poolCode: 'aavev2_usdc', resampleFreq: '1min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolCode` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  openVariableBorrowRate?: number | null,
+  highVariableBorrowRate?: number | null,
+  lowVariableBorrowRate?: number | null,
+  closeVariableBorrowRate?: number | null,
+  openStableBorrowRate?: number | null,
+  highStableBorrowRate?: number | null,
+  lowStableBorrowRate?: number | null,
+  closeStableBorrowRate?: number | null,
+  openTotalVariableBorrowAmount?: number | null,
+  highTotalVariableBorrowAmount?: number | null,
+  lowTotalVariableBorrowAmount?: number | null,
+  closeTotalVariableBorrowAmount?: number | null,
+  openTotalStableBorrowAmount?: number | null,
+  highTotalStableBorrowAmount?: number | null,
+  lowTotalStableBorrowAmount?: number | null,
+  closeTotalStableBorrowAmount?: number | null,
+  openTotalBorrowAmount?: number | null,
+  highTotalBorrowAmount?: number | null,
+  lowTotalBorrowAmount?: number | null,
+  closeTotalBorrowAmount?: number | null,
+  openSupplyRate?: number | null,
+  highSupplyRate?: number | null,
+  lowSupplyRate?: number | null,
+  closeSupplyRate?: number | null,
+  openTotalSupplyAmount?: number | null,
+  highTotalSupplyAmount?: number | null,
+  lowTotalSupplyAmount?: number | null,
+  closeTotalSupplyAmount?: number | null,
+  openAvailableLiquidityAmount?: number | null,
+  highAvailableLiquidityAmount?: number | null,
+  lowAvailableLiquidityAmount?: number | null,
+  closeAvailableLiquidityAmount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getTicks
+
+`cryptoYield.getTicks`
+
+Read the latest lending pool metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.cryptoYield.getTicks({ poolCodes: 'aavev2_usdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolCodes` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  poolCode?: string | null,
+  variableBorrowRate?: number | null,
+  totalStableBorrowAmount?: number | null,
+  totalVariableBorrowAmount?: number | null,
+  totalBorrowAmount?: number | null,
+  supplyRate?: number | null,
+  totalSupplyAmount?: number | null,
+  availableLiquidityAmount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPlatforms
+
+`cryptoYield.listPlatforms`
+
+List supported cryptocurrency lending platforms.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.cryptoYield.listPlatforms({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  name?: string | null,
+  platformCode?: string | null,
+  network?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPools
+
+`cryptoYield.listPools`
+
+List supported cryptocurrency lending pools.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.cryptoYield.listPools({ platformCodes: 'aavev2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `poolCodes` | `string` | No | — |
+| `platformCodes` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  name?: string | null,
+  poolCode?: string | null,
+  yieldPlatform?: string | null,
+  borrowRateDenomination?: string | null,
+  totalBorrowDenomination?: string | null,
+  supplyRateDenomination?: string | null,
+  totalSupplyDenomination?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Daily
+
+### getPrices
+
+`daily.getPrices`
+
+Get current or historical end-of-day prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.daily.getPrices({
+	ticker: 'aapl',
+	startDate: '2026-06-01',
+	endDate: '2026-06-30',
+	resampleFreq: 'weekly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `daily \| weekly \| monthly \| annually` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  close?: number | null,
+  volume?: number | null,
+  adjOpen?: number | null,
+  adjHigh?: number | null,
+  adjLow?: number | null,
+  adjClose?: number | null,
+  adjVolume?: number | null,
+  divCash?: number | null,
+  splitFactor?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getTicker
+
+`daily.getTicker`
+
+Get end-of-day ticker metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.daily.getTicker({ ticker: 'aapl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `exchangeCode` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+
+
+
+---
+
+## Distributions
+
+### getHistory
+
+`distributions.getHistory`
+
+Read a ticker’s distribution history.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.distributions.getHistory({ ticker: 'aapl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startExDate` | `string` | No | — |
+| `endExDate` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  permaTicker?: string | null,
+  ticker?: string | null,
+  exDate?: string | null,
+  paymentDate?: string | null,
+  recordDate?: string | null,
+  declarationDate?: string | null,
+  distributionFrequency?: string | null,
+  distribution?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getYield
+
+`distributions.getYield`
+
+Read the trailing dividend yield.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.distributions.getYield({ ticker: 'aapl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `columns` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  trailingDiv1Y?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`distributions.list`
+
+List distributions across tickers by ex-date.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.distributions.list({ exDate: '2026-08-04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exDate` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  permaTicker?: string | null,
+  ticker?: string | null,
+  exDate?: string | null,
+  paymentDate?: string | null,
+  recordDate?: string | null,
+  declarationDate?: string | null,
+  distributionFrequency?: string | null,
+  distribution?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Equity
+
+### getPrices
+
+`equity.getPrices`
+
+Get historical 24x5 equity intraday bars.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.equity.getPrices({ ticker: 'aapl', startDate: '2026-08-04', resampleFreq: '5min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `string` | No | — |
+| `afterHours` | `boolean` | No | — |
+| `forceFill` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  close?: number | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getQuote
+
+`equity.getQuote`
+
+Get the latest 24x5 equity stock quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.equity.getQuote({ ticker: 'aapl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  timestamp?: string | null,
+  prevDate?: string | null,
+  tngoLast?: number | null,
+  lqRefPrice?: number | null,
+  prevClose?: number | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  volume?: number | null,
+  lqSpread?: number | null,
+  lqBidPrice?: number | null,
+  lqBidSize?: number | null,
+  lqAskPrice?: number | null,
+  lqAskSize?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listQuotes
+
+`equity.listQuotes`
+
+List 24x5 equity stock quotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.equity.listQuotes({ tickers: 'aapl,msft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  timestamp?: string | null,
+  prevDate?: string | null,
+  tngoLast?: number | null,
+  lqRefPrice?: number | null,
+  prevClose?: number | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  volume?: number | null,
+  lqSpread?: number | null,
+  lqBidPrice?: number | null,
+  lqBidSize?: number | null,
+  lqAskPrice?: number | null,
+  lqAskSize?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Forex
+
+### getPrices
+
+`forex.getPrices`
+
+Read historical prices for a currency pair.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.forex.getPrices({ ticker: 'eurusd', startDate: '2026-08-03', resampleFreq: '1day' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  ticker?: string | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  close?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getQuote
+
+`forex.getQuote`
+
+Read the latest quote for one currency pair.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.forex.getQuote({ ticker: 'eurusd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  quoteTimestamp?: string | null,
+  bidPrice?: number | null,
+  bidSize?: number | null,
+  askPrice?: number | null,
+  askSize?: number | null,
+  midPrice?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listQuotes
+
+`forex.listQuotes`
+
+Read quotes for multiple currency pairs.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.forex.listQuotes({ tickers: 'eurusd,gbpusd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  quoteTimestamp?: string | null,
+  bidPrice?: number | null,
+  bidSize?: number | null,
+  askPrice?: number | null,
+  askSize?: number | null,
+  midPrice?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Fundamentals
+
+### getDaily
+
+`fundamentals.getDaily`
+
+Read historical daily fundamental metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.fundamentals.getDaily({ ticker: 'aapl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  marketCap?: number | null,
+  enterpriseVal?: number | null,
+  peRatio?: number | null,
+  pbRatio?: number | null,
+  trailingPEG1Y?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getStatements
+
+`fundamentals.getStatements`
+
+Read historical financial statements.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.fundamentals.getStatements({ ticker: 'aapl', startDate: '2025-01-01', asReported: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `asReported` | `boolean` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  quarter?: number | null,
+  year?: number | null,
+  statementData?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDefinitions
+
+`fundamentals.listDefinitions`
+
+List available fundamental metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.fundamentals.listDefinitions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  dataCode?: string | null,
+  name?: string | null,
+  description?: string | null,
+  statementType?: string | null,
+  units?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listMetadata
+
+`fundamentals.listMetadata`
+
+List tickers covered by the fundamentals feed.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.fundamentals.listMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  permaTicker?: string | null,
+  ticker?: string | null,
+  name?: string | null,
+  sector?: string | null,
+  industry?: string | null,
+  sicSector?: string | null,
+  sicIndustry?: string | null,
+  reportingCurrency?: string | null,
+  location?: string | null,
+  companyWebsite?: string | null,
+  secFilingWebsite?: string | null,
+  statementLastUpdated?: string | null,
+  dailyLastUpdated?: string | null,
+  sicCode?: number | null,
+  isActive?: boolean | null,
+  isADR?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Funds
+
+### getMetadata
+
+`funds.getMetadata`
+
+Get current fund fee and share class metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.funds.getMetadata({ ticker: 'spy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `shareClass` | `string \| null` | No | — |
+| `netExpense` | `number \| null` | No | — |
+| `otherShareClasses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="otherShareClasses full type">
+
+```ts
+{
+  ticker?: string | null,
+  name?: string | null,
+  shareClass?: string | null,
+  netExpense?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMetrics
+
+`funds.getMetrics`
+
+Read historical fund fee metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.funds.getMetrics({ ticker: 'spy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  prospectusDate?: string | null,
+  netExpense?: number | null,
+  grossExpense?: number | null,
+  managementFee?: number | null,
+  12b1?: number | null,
+  non12b1?: number | null,
+  otherExpenses?: number | null,
+  acquiredFundFees?: number | null,
+  feeWaiver?: number | null,
+  exchangeFeeUSD?: number | null,
+  exchangeFeePercent?: number | null,
+  frontLoad?: number | null,
+  backLoad?: number | null,
+  dividendLoad?: number | null,
+  shareholderFee?: number | null,
+  accountFeeUSD?: number | null,
+  accountFeePercent?: number | null,
+  redemptionFeeUSD?: number | null,
+  redemptionFeePercent?: number | null,
+  portfolioTurnover?: number | null,
+  miscFees?: number | null,
+  customFees?: {
+    label?: string | null,
+    units?: string | null,
+    parentFee?: string | null,
+    value?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Iex
+
+### getPrices
+
+`iex.getPrices`
+
+Get historical IEX intraday bars.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.iex.getPrices({ ticker: 'aapl', startDate: '2026-08-04', resampleFreq: '5min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `string` | No | — |
+| `afterHours` | `boolean` | No | — |
+| `forceFill` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  close?: number | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getQuote
+
+`iex.getQuote`
+
+Get the latest IEX stock quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.iex.getQuote({ ticker: 'aapl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  timestamp?: string | null,
+  quoteTimestamp?: string | null,
+  lastSaleTimestamp?: string | null,
+  prevDate?: string | null,
+  last?: number | null,
+  lastSize?: number | null,
+  tngoLast?: number | null,
+  prevClose?: number | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  mid?: number | null,
+  volume?: number | null,
+  bidPrice?: number | null,
+  bidSize?: number | null,
+  askPrice?: number | null,
+  askSize?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listQuotes
+
+`iex.listQuotes`
+
+List IEX stock quotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.iex.listQuotes({ tickers: 'aapl,msft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  timestamp?: string | null,
+  quoteTimestamp?: string | null,
+  lastSaleTimestamp?: string | null,
+  prevDate?: string | null,
+  last?: number | null,
+  lastSize?: number | null,
+  tngoLast?: number | null,
+  prevClose?: number | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  mid?: number | null,
+  volume?: number | null,
+  bidPrice?: number | null,
+  bidSize?: number | null,
+  askPrice?: number | null,
+  askSize?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## News
+
+### list
+
+`news.list`
+
+List financial news articles.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.news.list({
+	tickers: 'aapl,msft',
+	sortBy: 'crawlDate',
+	limit: 10,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | No | — |
+| `source` | `string` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `sortBy` | `publishedDate \| crawlDate` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  title?: string | null,
+  url?: string | null,
+  description?: string | null,
+  source?: string | null,
+  publishedDate?: string | null,
+  crawlDate?: string | null,
+  id?: number | null,
+  tags?: string[] | null,
+  tickers?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Small Exchange
+
+### getDaily
+
+`smallExchange.getDaily`
+
+Read official Small Exchange end-of-day prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.smallExchange.getDaily({ ticker: 'smoq22', startDate: '2022-08-02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  close?: number | null,
+  settlementPrice?: number | null,
+  volume?: number | null,
+  openInterest?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getIntraday
+
+`smallExchange.getIntraday`
+
+Read Small Exchange historical intraday bars.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.smallExchange.getIntraday({ ticker: 'smoq22', startDate: '2022-08-02', resampleFreq: '5min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `resampleFreq` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  date?: string | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  close?: number | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getQuote
+
+`smallExchange.getQuote`
+
+Read a Small Exchange futures quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.smallExchange.getQuote({ ticker: 'smoq22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  timestamp?: string | null,
+  quoteTimestamp?: string | null,
+  lastSaleTimestamp?: string | null,
+  last?: number | null,
+  lastSize?: number | null,
+  tngoLast?: number | null,
+  prevClose?: number | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  mid?: number | null,
+  volume?: number | null,
+  bidSize?: number | null,
+  bidPrice?: number | null,
+  askSize?: number | null,
+  askPrice?: number | null,
+  openInterest?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listContracts
+
+`smallExchange.listContracts`
+
+List Small Exchange futures contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.smallExchange.listContracts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  permaTicker?: string | null,
+  ticker?: string | null,
+  name?: string | null,
+  baseTicker?: string | null,
+  baseCurrency?: string | null,
+  cfiCode?: string | null,
+  firstTradingDate?: string | null,
+  lastTradingDate?: string | null,
+  expirationDate?: string | null,
+  maturityDate?: string | null,
+  tickSize?: number | null,
+  tickMulitplier?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listQuotes
+
+`smallExchange.listQuotes`
+
+Read Small Exchange futures quotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.smallExchange.listQuotes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  timestamp?: string | null,
+  quoteTimestamp?: string | null,
+  lastSaleTimestamp?: string | null,
+  last?: number | null,
+  lastSize?: number | null,
+  tngoLast?: number | null,
+  prevClose?: number | null,
+  open?: number | null,
+  high?: number | null,
+  low?: number | null,
+  mid?: number | null,
+  volume?: number | null,
+  bidSize?: number | null,
+  bidPrice?: number | null,
+  askSize?: number | null,
+  askPrice?: number | null,
+  openInterest?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Splits
+
+### getHistory
+
+`splits.getHistory`
+
+Read a ticker’s split history.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.splits.getHistory({ ticker: 'aapl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `startExDate` | `string` | No | — |
+| `endExDate` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  permaTicker?: string | null,
+  ticker?: string | null,
+  exDate?: string | null,
+  splitStatus?: string | null,
+  splitFrom?: number | null,
+  splitTo?: number | null,
+  splitFactor?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`splits.list`
+
+List share splits across tickers by ex-date.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.splits.list({ exDate: '2026-08-04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exDate` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  permaTicker?: string | null,
+  ticker?: string | null,
+  exDate?: string | null,
+  splitStatus?: string | null,
+  splitFrom?: number | null,
+  splitTo?: number | null,
+  splitFactor?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Symbols
+
+### search
+
+`symbols.search`
+
+Search assets by ticker or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.symbols.search({ query: 'apple' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `exactTickerMatch` | `boolean` | No | — |
+| `includeDelisted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  name?: string | null,
+  assetType?: string | null,
+  permaTicker?: string | null,
+  openFIGI?: string | null,
+  isActive?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### searchByPath
+
+`symbols.searchByPath`
+
+Search assets using a path query.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiingo.api.symbols.searchByPath({ query: 'apple' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `exactTickerMatch` | `boolean` | No | — |
+| `includeDelisted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  ticker?: string | null,
+  name?: string | null,
+  assetType?: string | null,
+  permaTicker?: string | null,
+  openFIGI?: string | null,
+  isActive?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
