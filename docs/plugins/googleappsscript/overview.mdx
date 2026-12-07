@@ -1,0 +1,142 @@
+---
+title: "Google Apps Script plugin"
+sidebarTitle: "Overview"
+description: "Manage Apps Script projects, deployment versions, and executions through the Apps Script API."
+---
+
+Use **Google Apps Script** through Corsair: one client, typed API calls.
+
+The default scopes cover project, deployment, process and metric calls. To run a function, add the deployed script's OAuth scopes through the plugin's scopes option. Supply its API executable deployment ID as scriptId for deployments created in the current editor. Updating project content replaces the existing files, so send the complete project including its appsscript manifest. Triggers are part of the script runtime and the REST API has no event subscription methods.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/googleappsscript better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/googleappsscript better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/googleappsscript better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/googleappsscript better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { googleappsscript } from '@corsair-dev/googleappsscript';
+
+export const corsair = createCorsair({
+	plugins: [
+		googleappsscript(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Google Apps Script OAuth app.
+
+```ts
+googleappsscript()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Google Apps Script** — your tenants connect through Hub when they sign in.
+
+```ts
+googleappsscript({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'googleappsscript',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`deployments.get`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.googleappsscript.api.deployments.get({});
+```
+
+
+**`deployments.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.googleappsscript.api.deployments.create({});
+```
+
+
+See the full list on the [API](/plugins/googleappsscript/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/googleappsscript/api">
+    Every `googleappsscript.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

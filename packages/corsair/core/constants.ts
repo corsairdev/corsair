@@ -354,6 +354,7 @@ export const BaseProviders = [
 	'googleadmin',
 	'googleads',
 	'googleanalytics',
+	'googleappsscript',
 	'googlebigquery',
 	'googlecalendar',
 	'googlecloud',
@@ -1234,6 +1235,7 @@ export const ProviderDisplayNames = {
 	googleadmin: 'Google Admin',
 	googleads: 'Google Ads',
 	googleanalytics: 'Google Analytics',
+	googleappsscript: 'Google Apps Script',
 	googlebigquery: 'Google BigQuery',
 	googlecalendar: 'Google Calendar',
 	googlecloud: 'Google Cloud',
@@ -2121,6 +2123,7 @@ export type AllProviders =
 	| 'googleadmin'
 	| 'googleads'
 	| 'googleanalytics'
+	| 'googleappsscript'
 	| 'googlebigquery'
 	| 'googlecalendar'
 	| 'googlecloud'
