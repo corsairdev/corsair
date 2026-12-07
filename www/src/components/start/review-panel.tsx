@@ -20,7 +20,7 @@ export function ReviewPanel({ api }: { api: PassageApi }) {
 					Pick all you use
 				</span>
 			</div>
-			<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+			<div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
 				{CLAIM_CLIENTS.map((c) => {
 					const on = p.clients.includes(c.id);
 					return (
@@ -30,14 +30,14 @@ export function ReviewPanel({ api }: { api: PassageApi }) {
 							aria-pressed={on}
 							onClick={() => send({ type: 'toggleClient', id: c.id })}
 							className={cn(
-								'flex h-11 items-center gap-2 rounded-lg border px-3 text-left text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]',
+								'flex min-h-11 items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-[14px] leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]',
 								on
 									? 'border-[#4a38f5] bg-[#4a38f5]/[0.05] text-[#1c1c1c]'
 									: 'border-[#1c1c1c1a] bg-white text-[#1c1c1cb3] hover:border-[#1c1c1c33]',
 							)}
 						>
 							<ClientIcon domain={c.domain} size={16} />
-							<span className="min-w-0 flex-1 truncate">{c.name}</span>
+							<span className="min-w-0 flex-1">{c.name}</span>
 							{on ? (
 								<Check />
 							) : (

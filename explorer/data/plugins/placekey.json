@@ -1,0 +1,592 @@
+{
+  "id": "placekey",
+  "displayName": "Placekey",
+  "description": "Placekey ids for places, addresses and coordinates, with address/building keys, match confidence, normalized address, geocode and parcel ids.",
+  "npmPackageName": "@corsair-dev/placekey",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 1
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "placekey.api.geocode.fromAddress",
+      "shortPath": "geocode.fromAddress",
+      "description": "Get the Placekey plus latitude/longitude and precision (geocode.location, geocode.location_type) for an address. Uses two lookups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": true,
+            "type": "string",
+            "description": "Echoed back as query_id in the answer"
+          },
+          {
+            "key": "locationName",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the place"
+          },
+          {
+            "key": "streetAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "State or province, e.g. CA"
+          },
+          {
+            "key": "postalCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isoCountryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, e.g. US"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "placeMetadata",
+            "optional": true,
+            "type": "{ phoneNumber?: string, naicsCode?: string, website?: string, mccCode?: string, storeId?: string }",
+            "description": "Business details that help match a point of interest."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(address_placekey | building_placekey | confidence_score | normalized_address | geocode | upi | parcel | geoid | gers)[]",
+            "description": "Extra fields to return. geocode counts as a second lookup per query."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address_placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "building_placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confidence_score",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "normalized_address",
+            "optional": true,
+            "type": "{ primary_number?: string | null, street_name?: string | null, street_suffix?: string | null, formatted_street?: string | null, city?: string | null, region?: string | null, postal_code?: string | null, iso_country_code?: string | null } | null"
+          },
+          {
+            "key": "geocode",
+            "optional": true,
+            "type": "{ location?: { lat?: number | null, lng?: number | null } | null, location_type?: string | null } | null"
+          },
+          {
+            "key": "upi",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parcel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "geoid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gers",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "placekey.api.placekey.fromAddress",
+      "shortPath": "placekey.fromAddress",
+      "description": "Get the Placekey for a street address, optionally with a place name for a point of interest. Needs region and country plus city or postal code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": true,
+            "type": "string",
+            "description": "Echoed back as query_id in the answer"
+          },
+          {
+            "key": "locationName",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the place"
+          },
+          {
+            "key": "streetAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "State or province, e.g. CA"
+          },
+          {
+            "key": "postalCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isoCountryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, e.g. US"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "placeMetadata",
+            "optional": true,
+            "type": "{ phoneNumber?: string, naicsCode?: string, website?: string, mccCode?: string, storeId?: string }",
+            "description": "Business details that help match a point of interest."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(address_placekey | building_placekey | confidence_score | normalized_address | geocode | upi | parcel | geoid | gers)[]",
+            "description": "Extra fields to return. geocode counts as a second lookup per query."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address_placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "building_placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confidence_score",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "normalized_address",
+            "optional": true,
+            "type": "{ primary_number?: string | null, street_name?: string | null, street_suffix?: string | null, formatted_street?: string | null, city?: string | null, region?: string | null, postal_code?: string | null, iso_country_code?: string | null } | null"
+          },
+          {
+            "key": "geocode",
+            "optional": true,
+            "type": "{ location?: { lat?: number | null, lng?: number | null } | null, location_type?: string | null } | null"
+          },
+          {
+            "key": "upi",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parcel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "geoid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gers",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "placekey.api.placekey.fromCoordinates",
+      "shortPath": "placekey.fromCoordinates",
+      "description": "Get the Where part of a Placekey (the hexagon, e.g. @5vg-82n-kzz) for a latitude and longitude.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": true,
+            "type": "string",
+            "description": "Echoed back as query_id in the answer"
+          },
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(address_placekey | building_placekey | confidence_score | normalized_address | geocode | upi | parcel | geoid | gers)[]",
+            "description": "Extra fields to return. geocode counts as a second lookup per query."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address_placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "building_placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confidence_score",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "normalized_address",
+            "optional": true,
+            "type": "{ primary_number?: string | null, street_name?: string | null, street_suffix?: string | null, formatted_street?: string | null, city?: string | null, region?: string | null, postal_code?: string | null, iso_country_code?: string | null } | null"
+          },
+          {
+            "key": "geocode",
+            "optional": true,
+            "type": "{ location?: { lat?: number | null, lng?: number | null } | null, location_type?: string | null } | null"
+          },
+          {
+            "key": "upi",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parcel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "geoid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gers",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "placekey.api.placekey.get",
+      "shortPath": "placekey.get",
+      "description": "Get the Placekey for one place from any mix of name, address, coordinates and business details (phone, website, NAICS/MCC code, store id). fields adds address/building Placekeys, confidence, normalized address, geocode, parcel ids and GERS. A query that cannot be matched comes back with error instead of placekey.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": true,
+            "type": "string",
+            "description": "Echoed back as query_id in the answer"
+          },
+          {
+            "key": "locationName",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the place"
+          },
+          {
+            "key": "streetAddress",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "State or province, e.g. CA"
+          },
+          {
+            "key": "postalCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isoCountryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code, e.g. US"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "placeMetadata",
+            "optional": true,
+            "type": "{ phoneNumber?: string, naicsCode?: string, website?: string, mccCode?: string, storeId?: string }",
+            "description": "Business details that help match a point of interest."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(address_placekey | building_placekey | confidence_score | normalized_address | geocode | upi | parcel | geoid | gers)[]",
+            "description": "Extra fields to return. geocode counts as a second lookup per query."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address_placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "building_placekey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confidence_score",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "normalized_address",
+            "optional": true,
+            "type": "{ primary_number?: string | null, street_name?: string | null, street_suffix?: string | null, formatted_street?: string | null, city?: string | null, region?: string | null, postal_code?: string | null, iso_country_code?: string | null } | null"
+          },
+          {
+            "key": "geocode",
+            "optional": true,
+            "type": "{ location?: { lat?: number | null, lng?: number | null } | null, location_type?: string | null } | null"
+          },
+          {
+            "key": "upi",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parcel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "geoid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gers",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "placekey.api.placekeys.bulk",
+      "shortPath": "placekeys.bulk",
+      "description": "Get Placekeys for up to 100 places in one request. Each query counts as a lookup; answers come back in order with query_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queries",
+            "optional": false,
+            "type": "{ queryId?: string, locationName?: string, streetAddress?: string, city?: string, region?: string, postalCode?: string, isoCountryCode?: string, latitude?: number, longitude?: number, placeMetadata?: { phoneNumber?: string, naicsCode?: string, website?: string, mccCode?: string, storeId?: string } }[]",
+            "description": "Up to 100 queries, all with the same isoCountryCode (queries without one are fine)."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(address_placekey | building_placekey | confidence_score | normalized_address | geocode | upi | parcel | geoid | gers)[]",
+            "description": "Extra fields to return. geocode counts as a second lookup per query."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ query_id?: string | number | null, placekey?: string | null, error?: string | null, address_placekey?: string | null, building_placekey?: string | null, confidence_score?: string | null, normalized_address?: { primary_number?: string | null, street_name?: string | null, street_suffix?: string | null, formatted_street?: string | null, city?: string | null, region?: string | null, postal_code?: string | null, iso_country_code?: string | null } | null, geocode?: { location?: { lat?: number | null, lng?: number | null } | null, location_type?: string | null } | null, upi?: string | null, parcel?: string | null, geoid?: string | null, gers?: string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [
+    {
+      "path": "placekey.db.places.search",
+      "entityName": "places",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "addressPlacekey",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "buildingPlacekey",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "confidenceScore",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    }
+  ]
+}
