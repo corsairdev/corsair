@@ -158,6 +158,13 @@ export function elasticsearch<const T extends ElasticsearchPluginOptions>(
 				return secret;
 			}
 			if (options.key) {
+				if (!options.instanceUrl) {
+					throw new AuthMissingError(
+						'elasticsearch',
+						'api_key',
+						'Set instanceUrl with the option API key.',
+					);
+				}
 				// Fails fast (AuthMissingError) when the site the key belongs to is not set.
 				await resolveElasticsearchTarget({
 					key: options.key,

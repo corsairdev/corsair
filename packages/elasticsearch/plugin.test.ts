@@ -53,6 +53,20 @@ describe('elasticsearch plugin', () => {
 		);
 	});
 
+	it('rejects an option API key without its explicit cluster URL', async () => {
+		const plugin = elasticsearch({ key: 'operator-key' });
+		await expect(
+			keyBuilderOf(plugin)(
+				{
+					keys: {
+						get_instance_url: async () => 'https://tenant-search.example.com',
+					},
+				},
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
 	it('reads the stored key', async () => {
 		const plugin = elasticsearch({ instanceUrl: 'https://search.example.com' });
 		await expect(
