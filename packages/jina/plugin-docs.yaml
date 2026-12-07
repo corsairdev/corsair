@@ -7,7 +7,11 @@ overviewNote: |
 
   With `authType: 'managed_pricing'`, calls run on Corsair's Jina key and are billed in Corsair credits. Do not pass `key` with managed pricing.
 
-  `reader.read` posts the URL to `https://r.jina.ai/`. `search.search` posts the query to `https://s.jina.ai/search`. Embeddings, rerank, and the model catalogue use `https://api.jina.ai`. Page text is returned to the caller and is not stored.
+  `reader.read` posts the URL to `https://r.jina.ai/`. `search.search` posts the query to `https://s.jina.ai/search`. Embeddings, rerank, and the model catalogue use `https://api.jina.ai`. Every paid call reports the tokens Jina billed as `tokens`.
+
+  Jina bills a search by the page text it returns: a search with full text can run to tens of thousands of tokens. Pass `content: false` to get titles, links and descriptions only, billed at Jina's flat minimum per search.
+
+  The plugin keeps no copy of pages or queries. With managed pricing and a database configured, core saves each successful call's arguments and result in the `managed_result` entity (results over 256 KiB are marked truncated instead), as it does for every managed-pricing plugin.
 examples:
   read:
     path: reader.read
@@ -17,7 +21,7 @@ apiExamples:
   reader.read:
     args: {"url": "https://example.com"}
   search.search:
-    args: {"q": "jina embeddings"}
+    args: {"q": "jina embeddings", "content": false}
   embeddings.create:
     args: {"model": "jina-embeddings-v3", "input": "hello"}
   rerank.create:

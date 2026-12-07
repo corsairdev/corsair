@@ -29,7 +29,7 @@ await corsair.jina.api.embeddings.create({ model: 'jina-embeddings-v3', input: '
 | `model` | `string` | Yes | Embedding model id |
 | `input` | `string` | Yes | Text to embed |
 | `task` | `string` | No | Task, such as retrieval.query |
-| `dimensions` | `number` | No | — |
+| `dimensions` | `number` | No | Output size; up to 1024 for v3, 2048 for v4 |
 
 
 
@@ -71,7 +71,7 @@ await corsair.jina.api.models.get({ model_id: 'jina-embeddings-v3' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
+| `id` | `string` | Yes | — |
 
 
 
@@ -141,7 +141,8 @@ await corsair.jina.api.reader.read({ url: 'https://example.com' });
 |------|------|----------|-------------|
 | `title` | `string` | No | — |
 | `url` | `string` | No | — |
-| `content` | `string` | No | — |
+| `content` | `string` | Yes | — |
+| `tokens` | `number` | No | Tokens Jina billed for this read |
 
 
 
@@ -210,7 +211,7 @@ Search the web and return titles, links, and page text
 **Risk:** `read`
 
 ```ts
-await corsair.jina.api.search.search({ q: 'jina embeddings' });
+await corsair.jina.api.search.search({ q: 'jina embeddings', content: false });
 ```
 
 **Input**
@@ -222,6 +223,7 @@ await corsair.jina.api.search.search({ q: 'jina embeddings' });
 | `hl` | `string` | No | Language code |
 | `num` | `number` | No | — |
 | `page` | `number` | No | — |
+| `content` | `boolean` | No | false returns titles, links and descriptions only: no page text, and far fewer tokens billed |
 
 
 
@@ -230,6 +232,7 @@ await corsair.jina.api.search.search({ q: 'jina embeddings' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `results` | `object[]` | Yes | — |
+| `tokens` | `number` | No | Tokens Jina billed for this search |
 
 <AccordionGroup>
 <Accordion title="results full type">
@@ -239,6 +242,7 @@ await corsair.jina.api.search.search({ q: 'jina embeddings' });
   title?: string,
   url?: string,
   description?: string,
+  date?: string,
   content?: string
 }[]
 ```

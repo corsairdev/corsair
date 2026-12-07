@@ -7,7 +7,8 @@ export const ReaderInput = z.object({
 export const ReaderOutput = z.object({
 	title: z.string().optional(),
 	url: z.string().optional(),
-	content: z.string().optional(),
+	content: z.string(),
+	tokens: z.number().optional().describe('Tokens Jina billed for this read'),
 });
 
 export const SearchInput = z.object({
@@ -16,24 +17,38 @@ export const SearchInput = z.object({
 	hl: z.string().min(1).optional().describe('Language code'),
 	num: z.number().int().positive().max(20).optional(),
 	page: z.number().int().positive().optional(),
+	content: z
+		.boolean()
+		.optional()
+		.describe(
+			'false returns titles, links and descriptions only: no page text, and far fewer tokens billed',
+		),
 });
 
 export const SearchHit = z.object({
 	title: z.string().optional(),
 	url: z.string().optional(),
 	description: z.string().optional(),
+	date: z.string().optional(),
 	content: z.string().optional(),
 });
 
 export const SearchOutput = z.object({
 	results: z.array(SearchHit),
+	tokens: z.number().optional().describe('Tokens Jina billed for this search'),
 });
 
 export const EmbeddingsInput = z.object({
 	model: z.string().min(1).describe('Embedding model id'),
 	input: z.string().min(1).describe('Text to embed'),
 	task: z.string().min(1).optional().describe('Task, such as retrieval.query'),
-	dimensions: z.number().int().positive().max(1024).optional(),
+	dimensions: z
+		.number()
+		.int()
+		.positive()
+		.max(2048)
+		.optional()
+		.describe('Output size; up to 1024 for v3, 2048 for v4'),
 });
 
 export const EmbeddingsOutput = z.object({
@@ -65,7 +80,7 @@ export const ModelsGetInput = z.object({
 });
 
 export const ModelsGetOutput = z.object({
-	id: z.string().optional(),
+	id: z.string(),
 });
 
 export const EndpointInputSchemas = {

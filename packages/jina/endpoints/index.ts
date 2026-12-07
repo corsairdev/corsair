@@ -35,6 +35,7 @@ type Endpoint<I extends z.ZodType, O extends z.ZodType> = CorsairEndpoint<
 	z.output<O>
 >;
 
+// `unknown` because each endpoint's validated input has its own value types.
 function defined(input: Record<string, unknown>): Record<string, unknown> {
 	return Object.fromEntries(
 		Object.entries(input).filter(([, value]) => value !== undefined),
@@ -46,6 +47,7 @@ const read: Endpoint<typeof ReaderInput, typeof ReaderOutput> = async (
 	raw,
 ) => {
 	const parsed = ReaderInput.parse(raw);
+	// `unknown` until projectReader checks the reply against Jina's documented shape.
 	const body = await jinaRequest<unknown>(
 		JINA_READER_BASE,
 		'POST',
@@ -60,13 +62,17 @@ const search: Endpoint<typeof SearchInput, typeof SearchOutput> = async (
 	ctx,
 	raw,
 ) => {
-	const parsed = SearchInput.parse(raw);
+	const { content, ...query } = SearchInput.parse(raw);
+	// `unknown` until projectSearch checks the reply against Jina's documented shape.
 	const body = await jinaRequest<unknown>(
 		JINA_SEARCH_BASE,
 		'POST',
 		'/search',
 		ctx.key,
-		defined(parsed),
+		defined(query),
+		// Jina bills search by the page text it returns; without it, a search
+		// costs its flat minimum.
+		content === false ? { 'X-Respond-With': 'no-content' } : {},
 	);
 	return SearchOutput.parse(projectSearch(body));
 };
@@ -76,6 +82,7 @@ const embeddings: Endpoint<
 	typeof EmbeddingsOutput
 > = async (ctx, raw) => {
 	const parsed = EmbeddingsInput.parse(raw);
+	// `unknown` until the projector checks the reply against Jina's documented shape.
 	const body = await jinaRequest<unknown>(
 		JINA_API_BASE,
 		'POST',
@@ -91,6 +98,7 @@ const rerank: Endpoint<typeof RerankInput, typeof RerankOutput> = async (
 	raw,
 ) => {
 	const parsed = RerankInput.parse(raw);
+	// `unknown` until the projector checks the reply against Jina's documented shape.
 	const body = await jinaRequest<unknown>(
 		JINA_API_BASE,
 		'POST',
@@ -106,6 +114,7 @@ const listModels: Endpoint<
 	typeof ModelsListOutput
 > = async (ctx, raw) => {
 	ModelsListInput.parse(raw);
+	// `unknown` until the projector checks the reply against Jina's documented shape.
 	const body = await jinaRequest<unknown>(
 		JINA_API_BASE,
 		'GET',
@@ -120,6 +129,7 @@ const getModel: Endpoint<
 	typeof ModelsGetOutput
 > = async (ctx, raw) => {
 	const parsed = ModelsGetInput.parse(raw);
+	// `unknown` until the projector checks the reply against Jina's documented shape.
 	const body = await jinaRequest<unknown>(
 		JINA_API_BASE,
 		'GET',
