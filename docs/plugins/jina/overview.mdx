@@ -14,7 +14,7 @@ With `authType: 'managed_pricing'`, calls run on Corsair's Jina key and are bill
 
 Jina bills a search by the page text it returns: a search with full text can run to tens of thousands of tokens. Pass `content: false` to get titles, links and descriptions only, billed at Jina's flat minimum per search.
 
-The plugin keeps no copy of pages or queries. With managed pricing and a database configured, core tries to save each successful call's arguments and result in the `managed_result` entity, as it does for every managed-pricing plugin. The save is best effort: a failed write only logs a warning, and a result over 256 KiB is kept as a `truncated` marker without the result.
+With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments can include page URLs, search queries, embedding inputs and rerank documents. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
 
 **What you get:**
 
