@@ -1,0 +1,134 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub.
+displayName: "ScheduleOnce"
+description: "ScheduleOnce is OnceHub's meeting scheduling product; this plugin lists and fetches bookings, booking calendars, booking pages, event types, master pages, users, teams, contacts and SMS notifications, books time slots, cancels, reassigns and reschedules meetings, manages users, contacts and availability, and registers signed webhooks through the OnceHub REST API."
+domain: scheduling
+recommendedAuth: api_key
+overviewNote: |
+  ScheduleOnce runs on the OnceHub platform, and the OnceHub API (api.oncehub.com/v2) needs an Enterprise plan or a free trial: a key from any lower plan answers 403 with the message "Your account plan does not support API access." Create a key under Account Integrations, then APIs & Webhooks. Every request this plugin sends authenticates with an `API-Key` header carrying the raw key (no Bearer prefix). Accounts are allowed 5 requests per second; a 429 is retried three times with a 1, 2 and 4 second backoff.
+
+  Lists page with a cursor. `limit` defaults to 10 and caps at 100; `after` and `before` take an object ID and cannot be combined; every list answer carries `nextPageAfter`, the ID to pass as the next `after` (null on an empty page). The same three fields appear on every list operation. Bookings take `expand` with `owner`, `contact` and/or `conversation`, on a single booking and on lists alike; any other field answers 400.
+
+  A few fields are checked as enums, and the accepted members are exactly these: `role_name` on users takes `Administrator`, `Member` or `Team Manager`; contact `status` takes `Qualified`, `Sales qualified`, `Marketing qualified` or `Disqualified`, and any other value is refused before the request is sent; a booking's `location.type` takes `physical`, `virtual`, `virtual_static` or `guest_phone`; availability locations take `in_person_by_host`, `in_person_by_guest`, `online_dynamic_link`, `online_static_link` or `phone_by_guest`; weekday names are the case-sensitive English names `Monday` through `Sunday`.
+
+  `bookingCalendars.oneTimeLink` and `masterPages.oneTimeLink` return a single-use booking URL. Whoever holds the URL can book without signing in, so treat it as a credential: hand it to the guest and do not log it.
+
+  Thirteen event paths are registered under `bookings.*` and `conversations.*`; `bookings.booking` and `conversations.conversation` take any event of their family that has no handler of its own. Webhooks are signed per endpoint: each registered webhook carries its own signing secret, returned as `secret` by `webhooks.create`, `webhooks.get` and `webhooks.list` (and under View secret in the dashboard), so treat those responses as credentials. Deliveries carry `Oncehub-Signature: t=<unix seconds>,s=<hex>`, the HMAC-SHA256 of `<t>.<raw body>` keyed with that secret (several `s=` values mean key rotation, and any one match is accepted). Set `webhookSecret` or store the secret under `webhook_signature`, and the plugin verifies the signature in constant time and answers any delivery that fails a check with a non-2xx status: a timestamp more than 300 seconds old (possible replay), a missing or malformed header, a signature that does not match, or a secret that is not configured. Verification needs the exact bytes OnceHub sent, so hand `processWebhook` the body from `request.text()`, never `request.json()`.
+examples:
+  read:
+    path: bookings.list
+    title: List recent bookings
+    args:
+      limit: 25
+  write:
+    path: bookingCalendars.book
+    title: Book a slot for a guest
+    args:
+      id: BKC-LDJ878496X
+      start_time: '2026-12-02T06:30:00Z'
+      guest_time_zone: America/New_York
+      booking_form:
+        name: Dana Reed
+        email: dana.reed@example.com
+exampleWebhook:
+  path: bookings.scheduled
+  note: 'Point the OnceHub webhook at your Corsair HTTP handler and pass `webhookSecret` (or store the secret under `webhook_signature`). Every delivery carries `Oncehub-Signature: t=<unix seconds>,s=<hex>`, the HMAC-SHA256 of `<t>.<raw body>` keyed with that endpoint''s secret; the plugin verifies it in constant time and rejects deliveries with a mismatching signature, a timestamp older than 300 seconds, or a missing or malformed header. Hand `processWebhook` the raw body from `request.text()`, not `request.json()`: a reparsed body can differ from the signed bytes.'
+  after: 'console.log(result.data.type, result.data.id);'
+# A valid example for every operation, so no page shows a bare `{}`.
+apiExamples:
+  'test.validateKey':
+    call: '{}'
+  'bookings.list':
+    call: "{ status: 'scheduled', limit: 25 }"
+  'bookings.get':
+    call: "{ id: 'BKNG-J4FR05BKEWEX', expand: 'owner,contact' }"
+  'bookings.cancel':
+    call: "{ id: 'BKNG-J4FR05BKEWEX', cancellation_reason: 'Scheduling conflict', send_cancellation_email: true }"
+  'bookings.noShow':
+    call: "{ id: 'BKNG-J4FR05BKEWEX' }"
+  'bookings.requestReschedule':
+    call: "{ id: 'BKNG-J4FR05BKEWEX', reschedule_reason: 'The host is out that week' }"
+  'bookings.reassign':
+    call: "{ id: 'BKNG-J4FR05BKEWEX', new_host: 'USR-FSD423423', location: { type: 'virtual', value: 'zoom' } }"
+  'bookingCalendars.list':
+    call: "{ host: 'USR-FSD423423', limit: 25 }"
+  'bookingCalendars.get':
+    call: "{ id: 'BKC-LDJ878496X' }"
+  'bookingCalendars.timeSlots':
+    call: "{ id: 'BKC-LDJ878496X', start_time: '2026-12-02T06:30:00Z', end_time: '2026-12-06T20:00:00Z' }"
+  'bookingCalendars.book':
+    call: "{ id: 'BKC-LDJ878496X', start_time: '2026-12-02T06:30:00Z', guest_time_zone: 'America/New_York', booking_form: { name: 'Dana Reed', email: 'dana.reed@example.com' }, location: { type: 'virtual', value: 'google_meet' } }"
+  'bookingCalendars.oneTimeLink':
+    call: "{ id: 'BKC-LDJ878496X', hide_url_params: true, booking_form: { name: 'Dana Reed', email: 'dana.reed@example.com' } }"
+  'bookingPages.list':
+    call: "{ master_page: 'MP-ZID28U5946', limit: 25 }"
+  'bookingPages.get':
+    call: "{ id: 'BP-X0LCRU5LES' }"
+  'eventTypes.list':
+    call: '{ limit: 25 }'
+  'eventTypes.get':
+    call: "{ id: 'ET-7NC41GHIDZ' }"
+  'masterPages.list':
+    call: '{ limit: 25 }'
+  'masterPages.get':
+    call: "{ id: 'MP-ZID28U5946' }"
+  'masterPages.oneTimeLink':
+    call: "{ id: 'MP-ZID28U5946' }"
+  'users.list':
+    call: "{ email: 'jordan.lee@example.com' }"
+  'users.create':
+    call: "{ email: 'jordan.lee@example.com', first_name: 'Jordan', last_name: 'Lee', role_name: 'Member', teams: ['TM-GCJU8DLBTPY1'] }"
+  'users.get':
+    call: "{ id: 'USR-FSD423423' }"
+  'users.update':
+    call: "{ id: 'USR-FSD423423', first_name: 'Jordan', role_name: 'Team Manager' }"
+  'users.delete':
+    call: "{ id: 'USR-FSD423423' }"
+  'users.getAvailability':
+    call: "{ id: 'USR-FSD423423' }"
+  'users.updateAvailability':
+    call: "{ id: 'USR-FSD423423', weekly: [{ day: 'Monday', working_hours: [{ start_time: '09:00', end_time: '17:00', locations: [{ type: 'online_dynamic_link' }] }] }] }"
+  'teams.list':
+    call: "{ user: 'USR-FSD423423' }"
+  'teams.get':
+    call: "{ id: 'TM-GCJU8DLBTPY1' }"
+  'contacts.list':
+    call: "{ email: 'dana.reed@example.com' }"
+  'contacts.create':
+    call: "{ first_name: 'Dana', last_name: 'Reed', email: 'dana.reed@example.com', company: 'Acme Corp', status: 'Qualified', owner: 'USR-FSD423423' }"
+  'contacts.get':
+    call: "{ id: 'CTC-J4FR05BKEW' }"
+  'contacts.update':
+    call: "{ id: 'CTC-J4FR05BKEW', company: 'Acme Corp', status: 'Sales qualified' }"
+  'contacts.delete':
+    call: "{ id: 'CTC-J4FR05BKEW' }"
+  'webhooks.create':
+    call: "{ url: 'https://myapp.com/webhooks/scheduleonce', name: 'booking-events', events: ['booking.scheduled', 'booking.canceled'] }"
+  'webhooks.list':
+    call: '{ limit: 25 }'
+  'webhooks.get':
+    call: "{ id: 'WHK-7JD9LBVZTQ' }"
+  'webhooks.delete':
+    call: "{ id: 'WHK-7JD9LBVZTQ' }"
+  'smsNotifications.list':
+    call: "{ recipient_type: 'contact', expand: 'recipient', limit: 25 }"
+apiNotes:
+  'test.validateKey': 'The cheapest way to check a key: a valid key answers with a message naming the account it belongs to. The OnceHub API is Enterprise-plan only, so a key from a lower plan answers 403 here too. Every operation authenticates with an `API-Key` header, and an account may send 5 requests per second.'
+  'bookings.list': 'Paging works the same on every list operation: `limit` defaults to 10 and caps at 100, `after` and `before` are mutually exclusive and take an object ID, and the answer carries `nextPageAfter`, the ID to pass as the next `after`.'
+  'bookings.get': 'Pass `expand` with `owner`, `contact` and/or `conversation` (comma-separated) to embed those objects in the answer; OnceHub answers 400 for any other field.'
+  'bookings.reassign': 'Moves the booking to `new_host`, who must hold an active seat in the same account (an invited user without a seat answers 422 "The new host requires an assigned seat."). OnceHub deletes the original calendar event, creates one for the new host and notifies the guest and both hosts. `location` can only set a `virtual` video service; omit it to keep an in-person or phone location.'
+  'bookings.cancel': 'Destructive and irreversible: OnceHub has no un-cancel call, so the meeting must be booked again. `send_cancellation_email` defaults to true.'
+  'bookings.noShow': 'Irreversible: the no-show flag cannot be cleared through the API.'
+  'bookings.requestReschedule': 'Cancels the booking and emails the guest a link to pick a new time; `reschedule_reason` is shown to them.'
+  'bookingCalendars.book': 'Books an open slot and answers with only the new booking ID; read the full booking back with `bookings.get`. `location.type` takes `physical`, `virtual`, `virtual_static` or `guest_phone`, and its `value` differs per type: a provider name such as `google_meet` for virtual, a phone number in E.164 for calls, an address ID for in-person.'
+  'bookingCalendars.oneTimeLink': 'The returned `url` is a single-use credential: whoever holds it can book that calendar once without signing in. Deliver it to the guest rather than logging it. `hide_url_params: true` returns a short link with no visible query parameters.'
+  'masterPages.oneTimeLink': 'Same as the booking-calendar one-time link: a single-use booking URL, so treat it as a credential.'
+  'users.create': '`role_name` takes `Administrator`, `Member` or `Team Manager` and defaults to `Member`. Each team ID given must already exist.'
+  'users.update': 'Only the fields given are changed; `role_name` takes `Administrator`, `Member` or `Team Manager`.'
+  'users.delete': 'The API answers 204 with no body; a 2xx response means the user was deleted, and Corsair reports `deleted: true`. There is no restore call.'
+  'users.updateAvailability': 'Each weekday or date given is completely overwritten, so send the user''s full weekly plan, not a delta. Times are `HH:MM` on a 15-minute mark, slots in one day must not overlap, duplicate location types within one slot are rejected, and a slot cannot mix `online_dynamic_link` with `online_static_link`. An empty `working_hours` array clears a day; `null` in `overrides` deletes a date override.'
+  'contacts.create': '`status` takes `Qualified`, `Sales qualified`, `Marketing qualified` or `Disqualified`; any other value is refused before the request is sent (OnceHub itself would store it as null). `has_consent` is sent unchanged, since the OnceHub docs type it as a string. Custom fields use the question''s own field name as the key. OnceHub requires at least one of `email` or `mobile_phone`: a create with neither answers 400 invalid_request_error, even though both fields are optional.'
+  'contacts.update': 'Only the fields given change, and at least one is required. `email` and `mobile_phone` identify the contact and cannot be changed here.'
+  'contacts.delete': 'The API answers 204 with no body; a 2xx response means the contact was deleted, and Corsair reports `deleted: true`.'
+  'webhooks.create': 'The response carries this webhook''s signing secret as `secret` (`webhooks.get` and `webhooks.list` return it too). Store it with `webhookSecret` or `set_webhook_signature`. A name already in use answers 409. `events` takes trigger types such as `booking.scheduled` or `conversation.started`. Deliveries are signed with HMAC-SHA256 over `<t>.<raw body>` in the `Oncehub-Signature` header and are rejected outside a 300-second window.'
+  'webhooks.delete': 'The API answers 204 with no body; a 2xx response means the webhook was deleted, and Corsair reports `deleted: true`.'
+  'smsNotifications.list': 'Lists SMS notifications the account sent. `recipient` is a contact or user ID, or the whole object with `expand: recipient`. `creation_time.gt` and `creation_time.lt` take full ISO date-times.'

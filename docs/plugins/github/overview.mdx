@@ -6,9 +6,13 @@ description: "Code hosting platform for repositories, issues, pull requests, and
 
 Use **GitHub** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
+The plugin covers GitHub's whole REST API (version 2022-11-28): 1,250 operations. The first 53 (issues, pull requests, repositories, releases, workflows, comments, events, users, search) take and return camelCase fields and keep their results in the plugin's tables. Every other operation is generated from [GitHub's OpenAPI description](https://github.com/github/rest-api-description) and takes and returns GitHub's own field names, as in GitHub's docs: `pullRequests.merge({ owner, repo, pull_number, merge_method })`. Names follow GitHub's operation ids, with `pulls` as `pullRequests` and `repos` as `repositories`.
+
+Each operation's description names the GitHub App permission it needs. With a GitHub App connection, a call answers 403 "Resource not accessible by integration" when the app lacks that permission or isn't installed on the repository. About 150 operations, such as Codespaces and some user settings, need a personal access token or an OAuth app token. Downloads (logs, artifacts, archives) come back as files, checks such as `pullRequests.checkIfMerged` as `{ result: true | false }`.
+
 **What you get:**
 
-- 53 typed API operations
+- 1250 typed API operations
 - 11 synced entities (`branches`, `comments`, `discussions`, `events`, `forks`, `issues`, and 5 more) for fast `.search()` / `.list()`
 - 100 incoming webhook event types
 
@@ -130,11 +134,11 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**List repositories**
+**List a pull request's files**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.github.api.repositories.list({});
+await tenant.github.api.pullRequests.listFiles({ owner: 'octocat', repo: 'hello-world', pull_number: 1 });
 ```
 
 

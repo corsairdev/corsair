@@ -1,0 +1,1195 @@
+---
+title: "Eversign (Xodo Sign) webhooks"
+sidebarTitle: "Webhooks"
+description: "Eversign (Xodo Sign) incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Eversign (Xodo Sign) plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/eversign/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `documents`
+  - `cancelled` (`documents.cancelled`)
+  - `completed` (`documents.completed`)
+  - `created` (`documents.created`)
+  - `declined` (`documents.declined`)
+  - `emailValidationWaived` (`documents.emailValidationWaived`)
+  - `expired` (`documents.expired`)
+  - `forwarded` (`documents.forwarded`)
+  - `revoked` (`documents.revoked`)
+  - `sent` (`documents.sent`)
+  - `signed` (`documents.signed`)
+  - `viewed` (`documents.viewed`)
+- `signers`
+  - `bounced` (`signers.bounced`)
+  - `removed` (`signers.removed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Documents
+
+### Cancelled
+
+`documents.cancelled`
+
+A document was cancelled (after a revoke or a bounce). Event document_cancelled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`documents.completed`
+
+Every required signer has signed. Event document_completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`documents.created`
+
+A document was created. Event document_created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Declined
+
+`documents.declined`
+
+A signer declined a document. Event document_declined.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            declined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Validation Waived
+
+`documents.emailValidationWaived`
+
+Email validation was turned off for a document (embedded or in-person signing). Event email_validation_waived.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            emailValidationWaived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`documents.expired`
+
+A document expired before it was completed. Event document_expired.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Forwarded
+
+`documents.forwarded`
+
+A signer forwarded a document. Event document_forwarded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            forwarded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Revoked
+
+`documents.revoked`
+
+The owner cancelled a document. Event document_revoked.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            revoked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`documents.sent`
+
+A document was sent to a signer. Event document_sent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signed
+
+`documents.signed`
+
+A signer signed a document. Event document_signed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            signed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Viewed
+
+`documents.viewed`
+
+A signer viewed a document. Event document_viewed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        documents: {
+            viewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Signers
+
+### Bounced
+
+`signers.bounced`
+
+A document could not be delivered to a signer. Event signer_bounced.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        signers: {
+            bounced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Removed
+
+`signers.removed`
+
+A signer was removed from a document. Event signer_removed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_time` | `number \| string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `event_hash` | `string` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `signer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```ts
+{
+  related_document_hash?: string | null,
+  related_user_id?: string | number | null,
+  related_business_id?: string | number | null,
+  related_app_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signer full type">
+
+```ts
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  order?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_time: number | string,
+  event_type: string,
+  event_hash: string,
+  document_hash?: string | null,
+  business_id?: string | null,
+  user_id?: string | null,
+  app_id?: string | null,
+  signer?: {
+    id?: string | null,
+    role?: string | null,
+    order?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+eversign({
+    webhookHooks: {
+        signers: {
+            removed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

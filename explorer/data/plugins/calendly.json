@@ -3,7 +3,7 @@
   "displayName": "Calendly",
   "description": "Scheduling software for sharing booking links and automating meeting coordination.",
   "npmPackageName": "@corsair-dev/calendly",
-  "authTypes": ["api_key"],
+  "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "api_key",
   "counts": {
     "api": 52,
@@ -17,6 +17,19 @@
       "integrationFields": [],
       "accountFields": [
         "api_key",
+        "webhook_signature",
+        "organization",
+        "user_uri"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
         "webhook_signature",
         "organization",
         "user_uri"
@@ -104,6 +117,16 @@
             "type": "number"
           },
           {
+            "key": "min_created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "max_created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
             "key": "page_token",
             "optional": true,
             "type": "string"
@@ -122,6 +145,11 @@
             "key": "pagination",
             "optional": false,
             "type": "{ count?: number, next_page?: string | null, previous_page?: string | null, next_page_token?: string | null, previous_page_token?: string | null }"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number"
           }
         ]
       }
@@ -484,12 +512,27 @@
           {
             "key": "rules",
             "optional": true,
-            "type": "{ type: string, wday?: string, date?: string, intervals: { from: string, to: string }[] }[]"
+            "type": "{ type: wday | date, wday?: sunday | monday | tuesday | wednesday | thursday | friday | saturday, date?: string, intervals: { from: string, to: string }[] }[]"
           },
           {
             "key": "timezone",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "user_availability_schedule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "availability_setting",
+            "optional": true,
+            "type": "host"
           }
         ]
       },
@@ -499,7 +542,7 @@
           {
             "key": "resource",
             "optional": false,
-            "type": "{ uri: string, user: string, timezone: string, rules?: Record<string, any>[] }"
+            "type": "{ event_type?: string, availability_setting?: string, availability_rule?: { uri?: string, name?: string, user?: string, timezone?: string, rules?: Record<string, any>[] } }"
           }
         ]
       }
@@ -646,35 +689,40 @@
     {
       "path": "calendly.api.invitees.create",
       "shortPath": "invitees.create",
-      "description": "Create an invitee for a one-off event type",
-      "riskLevel": "write",
+      "description": "Book a time on an event type for an invitee (Calendly notifies them)",
+      "riskLevel": "destructive",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "event_type_uuid",
+            "key": "event_type",
             "optional": false,
             "type": "string"
           },
           {
-            "key": "email",
+            "key": "start_time",
             "optional": false,
             "type": "string"
           },
           {
-            "key": "name",
-            "optional": true,
-            "type": "string"
+            "key": "invitee",
+            "optional": false,
+            "type": "{ email: string, timezone: string, name?: string, first_name?: string, last_name?: string, text_reminder_number?: string }"
           },
           {
-            "key": "timezone",
+            "key": "location",
             "optional": true,
-            "type": "string"
+            "type": "{ kind: string, location?: string }"
           },
           {
-            "key": "additional_guests",
+            "key": "event_guests",
             "optional": true,
-            "type": "{ email: string }[]"
+            "type": "string[]"
+          },
+          {
+            "key": "tracking",
+            "optional": true,
+            "type": "{ utm_campaign?: string | null, utm_source?: string | null, utm_medium?: string | null, utm_content?: string | null, utm_term?: string | null, salesforce_uuid?: string | null }"
           },
           {
             "key": "questions_and_answers",
@@ -1750,7 +1798,7 @@
           {
             "key": "collection",
             "optional": false,
-            "type": "{ kind: string, additional_info?: string, location?: string }[]"
+            "type": "{ kind: string, connected?: boolean, additional_info?: string, location?: string }[]"
           }
         ]
       }
@@ -1785,6 +1833,16 @@
           },
           {
             "key": "user",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "signing_key",
             "optional": true,
             "type": "string"
           },

@@ -1,0 +1,1060 @@
+{
+  "id": "mailbluster",
+  "displayName": "MailBluster",
+  "description": "MailBluster leads (subscribers) with tags and custom fields, custom field definitions, and the e-commerce products and orders that feed campaign revenue reports.",
+  "npmPackageName": "@corsair-dev/mailbluster",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 0,
+    "db": 4
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "mailbluster.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Create a custom lead field (label and merge tag).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fieldLabel",
+            "optional": false,
+            "type": "string",
+            "description": "Label shown in MailBluster."
+          },
+          {
+            "key": "fieldMergeTag",
+            "optional": false,
+            "type": "string",
+            "description": "Merge tag used as the key in lead `fields`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "{ id?: number | string | null, fieldLabel?: string | null, fieldMergeTag?: string | null, createdAt?: string | null, updatedAt?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.fields.delete",
+      "shortPath": "fields.delete",
+      "description": "Delete a custom field and the values every lead holds in it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List the brand’s custom lead fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ id?: number | string | null, fieldLabel?: string | null, fieldMergeTag?: string | null, createdAt?: string | null, updatedAt?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Rename a custom field or change its merge tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fieldLabel",
+            "optional": false,
+            "type": "string",
+            "description": "Label shown in MailBluster."
+          },
+          {
+            "key": "fieldMergeTag",
+            "optional": false,
+            "type": "string",
+            "description": "Merge tag used as the key in lead `fields`."
+          },
+          {
+            "key": "fieldId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "{ id?: number | string | null, fieldLabel?: string | null, fieldMergeTag?: string | null, createdAt?: string | null, updatedAt?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.leads.create",
+      "shortPath": "leads.create",
+      "description": "Add a lead (subscriber) to the brand. With doubleOptIn it emails the lead an opt-in confirmation; a subscribed lead also receives campaigns and automations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subscribed",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the lead may receive campaigns. Ignored when doubleOptIn is true."
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Custom field values keyed by field merge tag (see fields.list)."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA timezone, e.g. America/New_York."
+          },
+          {
+            "key": "ipAddress",
+            "optional": true,
+            "type": "string",
+            "description": "Used to look up country, city and timezone."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Deprecated by MailBluster; use fields."
+          },
+          {
+            "key": "doubleOptIn",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send the lead an opt-in confirmation email (needs a connected sending provider)."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tag names; missing tags are created."
+          },
+          {
+            "key": "overrideExisting",
+            "optional": true,
+            "type": "boolean",
+            "description": "If a lead with this email exists, overwrite it instead of failing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead",
+            "optional": false,
+            "type": "{ id?: number | string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, fields?: Record<string, any> | null, email?: string | null, timezone?: string | null, ipAddress?: string | null, subscribed?: boolean | null, optInStatus?: string | null, meta?: Record<string, any> | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.leads.delete",
+      "shortPath": "leads.delete",
+      "description": "Delete a lead. It cannot be restored.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leadHash",
+            "optional": true,
+            "type": "string",
+            "description": "MD5 hash of the lead email, as MailBluster keys leads."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The lead email. The plugin sends its MD5 hash; give this or leadHash."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "leadHash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.leads.get",
+      "shortPath": "leads.get",
+      "description": "Get one lead by email or by its MD5 email hash.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leadHash",
+            "optional": true,
+            "type": "string",
+            "description": "MD5 hash of the lead email, as MailBluster keys leads."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The lead email. The plugin sends its MD5 hash; give this or leadHash."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ipAddress",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscribed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "optInStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.leads.update",
+      "shortPath": "leads.update",
+      "description": "Update a lead found by email or hash: name, email, custom fields, timezone, subscription, and tags to add or remove.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leadHash",
+            "optional": true,
+            "type": "string",
+            "description": "MD5 hash of the lead email, as MailBluster keys leads."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The lead email. The plugin sends its MD5 hash; give this or leadHash."
+          },
+          {
+            "key": "newEmail",
+            "optional": true,
+            "type": "string",
+            "description": "Change the lead's email address."
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Custom field values keyed by field merge tag (see fields.list)."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA timezone, e.g. America/New_York."
+          },
+          {
+            "key": "ipAddress",
+            "optional": true,
+            "type": "string",
+            "description": "Used to look up country, city and timezone."
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Deprecated by MailBluster; use fields."
+          },
+          {
+            "key": "subscribed",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "addTags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags to attach (created if missing)."
+          },
+          {
+            "key": "removeTags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags to detach. Runs after addTags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead",
+            "optional": false,
+            "type": "{ id?: number | string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, fields?: Record<string, any> | null, email?: string | null, timezone?: string | null, ipAddress?: string | null, subscribed?: boolean | null, optInStatus?: string | null, meta?: Record<string, any> | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.orders.create",
+      "shortPath": "orders.create",
+      "description": "Record an order for a customer email. A new email becomes a lead; with customer.doubleOptIn it gets an opt-in email. Order revenue feeds campaign reports.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Your own unique order id."
+          },
+          {
+            "key": "customer",
+            "optional": false,
+            "type": "{ email: string, firstName?: string, lastName?: string, fields?: Record<string, any>, timezone?: string, ipAddress?: string, subscribed?: boolean, doubleOptIn?: boolean, meta?: Record<string, any>, tags?: string[] }"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string",
+            "description": "ISO currency code, e.g. USD."
+          },
+          {
+            "key": "totalPrice",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name: string, price: number, quantity: number }[]"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number",
+            "description": "The campaign this order came from."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order",
+            "optional": false,
+            "type": "{ id?: string | number | null, currency?: string | null, totalPrice?: string | number | null, createdAt?: string | null, updatedAt?: string | null, lead?: { id?: number | string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, fields?: Record<string, any> | null, email?: string | null, timezone?: string | null, ipAddress?: string | null, subscribed?: boolean | null, optInStatus?: string | null, meta?: Record<string, any> | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null, campaign?: { id?: number | string | null, name?: string | null, status?: string | null, recipientName?: string | null } | null, orderItems?: { price?: string | number | null, quantity?: number | null, totalPrice?: string | number | null, product?: { id?: string | number | null, name?: string | null, createdAt?: string | null, updatedAt?: string | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.orders.delete",
+      "shortPath": "orders.delete",
+      "description": "Delete an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get one order by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totalPrice",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ id?: number | string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, fields?: Record<string, any> | null, email?: string | null, timezone?: string | null, ipAddress?: string | null, subscribed?: boolean | null, optInStatus?: string | null, meta?: Record<string, any> | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "campaign",
+            "optional": true,
+            "type": "{ id?: number | string | null, name?: string | null, status?: string | null, recipientName?: string | null } | null"
+          },
+          {
+            "key": "orderItems",
+            "optional": true,
+            "type": "{ price?: string | number | null, quantity?: number | null, totalPrice?: string | number | null, product?: { id?: string | number | null, name?: string | null, createdAt?: string | null, updatedAt?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "List orders with customer, campaign and items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageNo",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page (MailBluster default 10)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orders",
+            "optional": false,
+            "type": "{ id?: string | number | null, currency?: string | null, totalPrice?: string | number | null, createdAt?: string | null, updatedAt?: string | null, lead?: { id?: number | string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, fields?: Record<string, any> | null, email?: string | null, timezone?: string | null, ipAddress?: string | null, subscribed?: boolean | null, optInStatus?: string | null, meta?: Record<string, any> | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null, campaign?: { id?: number | string | null, name?: string | null, status?: string | null, recipientName?: string | null } | null, orderItems?: { price?: string | number | null, quantity?: number | null, totalPrice?: string | number | null, product?: { id?: string | number | null, name?: string | null, createdAt?: string | null, updatedAt?: string | null } | null }[] | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ total?: number | null, prevPageNo?: number | null, pageNo?: number | null, nextPageNo?: number | null, perPage?: number | null, totalPage?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.orders.update",
+      "shortPath": "orders.update",
+      "description": "Update an order: customer, currency, total, campaign, or replace all items. With customer.doubleOptIn it emails the customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ email?: string, firstName?: string, lastName?: string, fields?: Record<string, any>, timezone?: string, ipAddress?: string, subscribed?: boolean, doubleOptIn?: boolean, meta?: Record<string, any>, tags?: string[] }"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "totalPrice",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: string, name: string, price: number, quantity: number }[]",
+            "description": "Replaces every item on the order."
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order",
+            "optional": false,
+            "type": "{ id?: string | number | null, currency?: string | null, totalPrice?: string | number | null, createdAt?: string | null, updatedAt?: string | null, lead?: { id?: number | string | null, firstName?: string | null, lastName?: string | null, fullName?: string | null, fields?: Record<string, any> | null, email?: string | null, timezone?: string | null, ipAddress?: string | null, subscribed?: boolean | null, optInStatus?: string | null, meta?: Record<string, any> | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null, campaign?: { id?: number | string | null, name?: string | null, status?: string | null, recipientName?: string | null } | null, orderItems?: { price?: string | number | null, quantity?: number | null, totalPrice?: string | number | null, product?: { id?: string | number | null, name?: string | null, createdAt?: string | null, updatedAt?: string | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.products.create",
+      "shortPath": "products.create",
+      "description": "Create a product with your own id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Your own unique product id."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, createdAt?: string | null, updatedAt?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.products.delete",
+      "shortPath": "products.delete",
+      "description": "Delete a product.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get one product by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.products.list",
+      "shortPath": "products.list",
+      "description": "List products, one page at a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageNo",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page (MailBluster default 10)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, createdAt?: string | null, updatedAt?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ total?: number | null, prevPageNo?: number | null, pageNo?: number | null, nextPageNo?: number | null, perPage?: number | null, totalPage?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mailbluster.api.products.update",
+      "shortPath": "products.update",
+      "description": "Rename a product.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, createdAt?: string | null, updatedAt?: string | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [
+    {
+      "path": "mailbluster.db.fields.search",
+      "entityName": "fields",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "fieldLabel",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "fieldMergeTag",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "createdAt",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updatedAt",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
+    {
+      "path": "mailbluster.db.leads.search",
+      "entityName": "leads",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "subscribed",
+          "type": "boolean",
+          "operators": ["equals"]
+        },
+        {
+          "field": "optInStatus",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "createdAt",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updatedAt",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
+    {
+      "path": "mailbluster.db.orders.search",
+      "entityName": "orders",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "currency",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "totalPrice",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "leadId",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "campaignId",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "itemCount",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "createdAt",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updatedAt",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    },
+    {
+      "path": "mailbluster.db.products.search",
+      "entityName": "products",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "createdAt",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "updatedAt",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        }
+      ]
+    }
+  ]
+}
