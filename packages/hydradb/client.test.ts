@@ -281,10 +281,10 @@ describe('error mapping', () => {
 		expect(error).toBeInstanceOf(HydraDbApiError);
 		const hydraError = error as HydraDbApiError;
 		// The failed ApiError carried the key in its request headers; the
-		// rebuilt error carries nothing but the method and URL.
+		// rebuilt error carries nothing but the method and the URL origin.
 		expect(hydraError.request).toEqual({
 			method: 'GET',
-			url: `${HYDRADB_BASE_URL}/databases`,
+			url: HYDRADB_BASE_URL,
 		});
 		expect(hydraError.body).toEqual({
 			success: false,
