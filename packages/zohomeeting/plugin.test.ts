@@ -39,7 +39,7 @@ describe('zohomeeting plugin', () => {
 		expect(plugin.options?.authType).toBe('oauth_2');
 		expect(plugin.authConfig).toEqual({
 			oauth_2: { account: ['api_domain', 'webhook_signature'] },
-			managed: { account: ['api_domain'] },
+			managed: { account: ['api_domain', 'webhook_signature'] },
 		});
 	});
 

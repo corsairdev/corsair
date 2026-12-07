@@ -293,12 +293,7 @@ export const ZOHOMEETING_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	maxRetries: 3,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
-	headerNames: {
-		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
-	},
+	headerNames: { retryAfter: 'retry-after' },
 };
 
 function mediaTypeFor(options: ZohoMeetingRequest): string | undefined {
@@ -390,16 +385,18 @@ function checkProviderResult(
 		(typeof code !== 'string' || !/^[A-Z0-9_]{1,50}$/.test(code))
 	)
 		return;
+	const statuses: Readonly<Record<string, number>> = {};
+	const status = statuses[String(code)] ?? 400;
 	throw new ApiError(
-		{ method: requestOptions.method, url: requestOptions.url },
+		requestOptions,
 		{
 			url: base + requestOptions.url,
 			ok: false,
-			status: 200,
-			statusText: 'OK',
-			body: { code },
+			status,
+			statusText: 'API error',
+			body: result,
 		},
-		`Zoho Meeting returned API code ${code}.`,
+		zohomeetingErrorMessage(status, 'API error', result),
 	);
 }
 
@@ -542,12 +539,12 @@ export function zohomeetingErrorMessage(
 		}
 	}
 	// Zoho's top-level errors: { code: 'INVALID_TOKEN', message, details, status }.
-	if (
-		reason &&
-		typeof fields.code === 'string' &&
-		!reason.startsWith(fields.code)
-	) {
-		reason = `${fields.code}: ${reason}`;
+	const code =
+		typeof fields.code === 'string' || typeof fields.code === 'number'
+			? String(fields.code)
+			: undefined;
+	if (code && !reason?.startsWith(code)) {
+		reason = reason ? `${code}: ${reason}` : `API code ${code}`;
 	}
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
@@ -896,7 +893,13 @@ export async function makeZohoMeetingHeaderPagedRequest(
 				throw new Error('ZohoMeeting answered with a body that is not JSON');
 			}
 		}
-		checkProviderResult(body, requestOptions, base);
+		try {
+			checkProviderResult(body, requestOptions, base);
+		} catch (error) {
+			if (error instanceof ApiError)
+				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw error;
+		}
 		return { body, header: response.headers.get(header) };
 	}
 }

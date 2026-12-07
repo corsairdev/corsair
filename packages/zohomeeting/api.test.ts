@@ -5,8 +5,8 @@ import { zohomeeting } from './index';
 const key = process.env.ZOHO_MEETING_ACCESS_TOKEN;
 const organizationName = process.env.ZOHO_MEETING_ORGANIZATION_NAME;
 if (!key || !organizationName) {
-	console.warn(
-		'Skipping Zoho Meeting live tests. Set ZOHO_MEETING_ACCESS_TOKEN and ZOHO_MEETING_ORGANIZATION_NAME.',
+	process.stderr.write(
+		'api.test.ts: Skipping Zoho Meeting live tests. Set ZOHO_MEETING_ACCESS_TOKEN and ZOHO_MEETING_ORGANIZATION_NAME.\n',
 	);
 }
 

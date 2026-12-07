@@ -58,3 +58,33 @@ it('rejects a signed JSON array', async () => {
 		}),
 	).resolves.toMatchObject({ success: false, statusCode: 400 });
 });
+
+it('routes the documented registration payload to the owner of its webinar', async () => {
+	const rawBody =
+		'{"webinarId":"12345","event":"registration","email":"user@example.com"}';
+	const requestHeaders = {
+		'content-type': 'application/json',
+		'x-webinar-signature':
+			'c50d941375855d5c439c55df5a0fe1c0d1caec14dec05eb6a95aabb03d71f94c',
+	};
+	expect(
+		zohomeeting().pluginTenantWebhookMatcher?.({
+			headers: requestHeaders,
+			body: rawBody,
+		}),
+	).toEqual({ linkType: 'webinar_id', externalId: '12345' });
+	await expect(
+		workflowEvent.handler(ctx, {
+			rawBody,
+			headers: requestHeaders,
+			payload: {},
+		}),
+	).resolves.toEqual({
+		success: true,
+		data: {
+			webinarId: '12345',
+			event: 'registration',
+			email: 'user@example.com',
+		},
+	});
+});

@@ -31,6 +31,7 @@ import { errorHandlers } from './error-handlers';
 import { ZohoMeetingSchema } from './schema';
 import {
 	matchesWebinarWorkflow,
+	matchWebinarTenant,
 	workflowEvent,
 	workflowPayloadSchema,
 } from './webhooks';
@@ -67,7 +68,7 @@ export type ZohoMeetingPluginOptions = {
 /** A Zoho OAuth connection per account; the access token goes in `Authorization: Zoho-oauthtoken <token>`. */
 export const zohomeetingAuthConfig = {
 	oauth_2: { account: ['api_domain', 'webhook_signature'] as const },
-	managed: { account: ['api_domain'] as const },
+	managed: { account: ['api_domain', 'webhook_signature'] as const },
 } as const satisfies PluginAuthConfig;
 
 /**
@@ -179,6 +180,7 @@ export function zohomeeting<const T extends ZohoMeetingPluginOptions>(
 		endpointMeta: zohomeetingEndpointMeta,
 		endpointSchemas: zohomeetingEndpointSchemas,
 		pluginWebhookMatcher: matchesWebinarWorkflow,
+		pluginTenantWebhookMatcher: matchWebinarTenant,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -195,9 +197,7 @@ export function zohomeeting<const T extends ZohoMeetingPluginOptions>(
 		keyBuilder: async (ctx: ZohoMeetingKeyBuilderContext, source) => {
 			if (source === 'webhook') {
 				if (options.webhookSecret) return options.webhookSecret;
-				return ctx.authType === 'oauth_2'
-					? ((await ctx.keys.get_webhook_signature()) ?? '')
-					: '';
+				return (await ctx.keys.get_webhook_signature()) ?? '';
 			}
 			if (options.key) return options.key;
 			if (ctx.authType === 'managed') {
