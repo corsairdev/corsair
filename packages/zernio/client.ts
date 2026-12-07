@@ -47,7 +47,7 @@ export async function sendRequest(
 ): Promise<unknown> {
 	if (!ctx.key) throw new AuthMissingError('zernio', 'api_key');
 	try {
-		return await request<unknown>(
+		return await request(
 			{
 				BASE: ZERNIO_API_BASE,
 				VERSION: '1',

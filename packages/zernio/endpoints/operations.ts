@@ -16,8 +16,11 @@ import type {
 	ZernioOperationOutputs,
 } from './operation-types';
 
-// Form fields come from the operation schema. Only the file and its MIME type go on the wire.
-async function buildForm(body: Record<string, unknown>): Promise<FormData> {
+// The selected operation determines the keys at runtime. Its input schema validates each value.
+type OperationFields = Record<string, unknown>;
+
+// Multipart operations validate file against the shared file schema before building the request.
+async function buildForm(body: OperationFields): Promise<FormData> {
 	const file = await resolveFileInput(body.file as FileInput, {
 		fallbackName: 'upload',
 		maxBytes: 50 * 1024 * 1024,
@@ -45,11 +48,10 @@ export function createZernioOperation<Id extends ZernioOperationId>(
 			);
 		const values = parsed.data;
 		const path: Record<string, string> = {};
-		// Each operation has its own parsed query fields. The transport serializes their values.
-		const query: Record<string, unknown> = {};
+		const query: OperationFields = {};
 		const headers: Record<string, string> = {};
 		// Body fields come from the selected JSON or multipart schema.
-		const body: Record<string, unknown> =
+		const body: OperationFields =
 			operation.request === 'json' ? { ...values } : {};
 		for (const field of zernioInputFields(id)) {
 			const value = values[field.name];
