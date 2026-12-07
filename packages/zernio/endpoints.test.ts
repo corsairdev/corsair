@@ -5,6 +5,7 @@ import { zernioDefinitions, zernioOperations } from './endpoints/manifest';
 import type { ZernioContext } from './index';
 import { zernio } from './index';
 
+// Examples have different query types. Mirror the declared wire format when comparing them.
 function queryValue(value: unknown, join?: string) {
 	return Array.isArray(value) && join ? value.join(join) : value;
 }
@@ -231,4 +232,52 @@ it('rejects a missing CSV or webhook identifier before sending a request', async
 		await expect(endpointFor(id)(ctx(), {})).rejects.toThrow('Invalid input');
 	}
 	expect(calls).toHaveLength(0);
+});
+
+it('allows time for a Drive copy on post creation', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	reply(201, { post: { status: 'draft' } });
+	await endpointFor('posts.create')(ctx(), {
+		isDraft: true,
+		mediaItems: [{ type: 'image', url: 'https://example.com/photo.jpg' }],
+	});
+	expect(timeout).toHaveBeenCalledWith(300_000);
+});
+
+it('returns only the recognized code for an in-flight post', async () => {
+	reply(409, {
+		code: 'idempotency_conflict',
+		details: { content: 'private draft' },
+	});
+	const call = endpointFor('posts.create')(ctx(), { isDraft: true });
+	await expect(call).rejects.toHaveProperty('status', 409);
+	await expect(call).rejects.toHaveProperty('body', {
+		code: 'idempotency_conflict',
+	});
+});
+
+it('attempts a rate-limited YouTube thumbnail upload once', async () => {
+	reply(429, { code: 'uploadRateLimitExceeded' });
+	await expect(
+		endpointFor('posts.updateMetadata')(ctx(), {
+			postId: 'post-1',
+			platform: 'youtube',
+			thumbnailUrl: 'https://example.com/photo.jpg',
+		}),
+	).rejects.toMatchObject({ status: 429 });
+	expect(calls).toHaveLength(1);
+});
+
+it('keeps the native ID for external posts and the Zernio ID for authored posts', async () => {
+	const api = createCorsair({ plugins: [zernio({ key: KEY })] }).zernio.api;
+	reply(200, {
+		posts: [{ platform: 'facebook', platformPostId: 'native-123' }],
+	});
+	const external = await api.posts.list({
+		source: 'external',
+		accountId: 'account-1',
+	});
+	expect(external.posts?.[0]?.platformPostId).toBe('native-123');
+	reply(200, { posts: [{ _id: 'post-1', content: 'Hello' }] });
+	expect((await api.posts.list({})).posts?.[0]?._id).toBe('post-1');
 });

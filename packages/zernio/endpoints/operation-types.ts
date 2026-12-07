@@ -205,7 +205,7 @@ export type ZernioGeoRestrictionInput = {
 	countries: Array<string>;
 };
 
-/** Text and single image only (no videos). Supports STANDARD, EVENT, OFFER, and ALERT post types. Posts appear on Google Business Profile, Google Search, and Maps. Use locationId for multi-location posting. Schedule dates accept both ISO 8601 strings (e.g. '2026-04-15T09:00:00Z') and Google's… */
+/** Text and single image only (no videos). Supports STANDARD, EVENT, OFFER, and ALERT post types. Posts appear on Google Business Profile, Google Search, and Maps. Use locationId for multi-location posting. For event.schedule.startDate and endDate, pass Google date objects with year, month and day. */
 export type ZernioGoogleBusinessPlatformDataInput = {
 	/** Target Google Business Profile location ID (e.g. "locations/123456789"). If omitted, uses the default location. Use GET /v1/accounts/{id}/gmb-locations to list locations. */
 	locationId?: string;
@@ -1237,7 +1237,7 @@ export type ZernioPostUpdateResponse = {
 };
 
 export type ZernioPostsListResponse = {
-	posts?: Array<ZernioPost> | null;
+	posts?: Array<ZernioPost & ZernioExternalPostSummary> | null;
 	pagination?:
 		| (ZernioPagination & {
 				/** Cursor for the next page in the same sortBy order. Send it back as `cursor`. Null on the last page, and always null for `sortBy=status` or `sortBy=platform`. Absent for `source=external`. */
@@ -1843,7 +1843,7 @@ export type ZernioOperationInputs = {
 		fields?: string;
 		/** `full` returns the whole post. `summary` returns only what an agent needs to read a page of posts: - Post: `_id`, `title`, `content`, `externalId`, `status`, `scheduledFor`, `timezone`, `tags`, `createdAt`, `updatedAt`, and `contentNotRetained` when set. - Each platform: `platform`, `status`,… */
 		view?: 'full' | 'summary';
-		/** Only posts whose `updatedAt` is at or after this ISO 8601 timestamp (an offset or `Z` required). `updatedAt` moves when the post or any of its platforms changes (an edit, a status change, a platform publishing or failing). To keep a copy in sync, send the time your previous sync started instead… */
+		/** Return posts updated since this ISO 8601 timestamp. Start with the previous sync start time, use sortBy=created-asc and follow pagination.nextCursor. A post created behind the cursor and edited during this walk appears on the next sync. Deleted posts are omitted. Use with Zernio-authored posts. */
 		updatedSince?: string;
 		/** Only posts whose `externalId` equals this value exactly (case-sensitive). Returns every matching post, since `externalId` is not unique. Combines with the other filters. Not available with `source=external`. Values stored in `metadata` cannot be filtered: set `externalId` on create or update to… */
 		externalId?: string;
@@ -1899,7 +1899,7 @@ export type ZernioOperationInputs = {
 	'posts.pin': {
 		postId: string;
 		/** Must be `facebook`. Any other value answers 400 `platform_not_supported`. */
-		platform: string;
+		platform: 'facebook';
 		/** Which Facebook account's copy to change when the post was published to several Facebook accounts. Required in that case. */
 		accountId?: string;
 	};
@@ -1940,7 +1940,7 @@ export type ZernioOperationInputs = {
 	'posts.unpin': {
 		postId: string;
 		/** Must be `facebook`. Any other value answers 400 `platform_not_supported`. */
-		platform: string;
+		platform: 'facebook';
 		/** Which Facebook account's copy to change when the post was published to several Facebook accounts. Required in that case. */
 		accountId?: string;
 	};

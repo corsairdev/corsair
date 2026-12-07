@@ -102,6 +102,7 @@ describe('schemas', () => {
 			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
 			const properties = (o.input.properties ?? {}) as Record<
 				string,
+				// A manifest property can contain any JSON Schema keyword.
 				Record<string, unknown>
 			>;
 			return ((o.input.required ?? []) as string[]).every((name) => {
@@ -146,6 +147,8 @@ describe('schemas', () => {
 				__added_later__: { nested: true },
 			});
 			if (!parsed.success) failed.push(operation.id);
+			else
+				expect(parsed.data).toHaveProperty('__added_later__', { nested: true });
 		}
 		expect(failed).toEqual([]);
 	});
@@ -186,4 +189,21 @@ describe('risk levels (R8)', () => {
 		);
 		expect(missing).toEqual([]);
 	});
+});
+
+it('checks settings against the target platform', () => {
+	const schema = getZernioInputSchema('posts.create');
+	const discord = { platform: 'discord', accountId: 'account-1' };
+	for (const target of [
+		discord,
+		{ ...discord, platformSpecificData: {} },
+		{ ...discord, platformSpecificData: { channelId: 42 } },
+	]) {
+		expect(schema.safeParse({ platforms: [target] }).success).toBe(false);
+	}
+	const targets = [
+		{ ...discord, platformSpecificData: { channelId: '123' } },
+		{ platform: 'twitter', accountId: 'account-2' },
+	];
+	expect(schema.safeParse({ platforms: targets }).success).toBe(true);
 });

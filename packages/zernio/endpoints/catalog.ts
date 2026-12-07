@@ -289,7 +289,8 @@ export const zernioEndpointMeta = {
 	'queue.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a queue from a profile.',
+		description:
+			'Delete the selected queue, or all queues for the profile when queueId is omitted.',
 	},
 	'queue.list': {
 		riskLevel: 'read',

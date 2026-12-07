@@ -35,3 +35,15 @@ describe('plugin-docs.yaml', () => {
 		expect(failed).toEqual([]);
 	});
 });
+
+it('keeps the examples scoped to one queue and draft or dry-run writes', () => {
+	expect(docs.apiExamples['queue.delete']?.args.queueId).toEqual(
+		expect.any(String),
+	);
+	expect(docs.apiExamples['posts.create']?.args.isDraft).toBe(true);
+	expect(docs.examples.write?.args.isDraft).toBe(true);
+	expect(docs.apiExamples['posts.bulkUpload']?.args.dryRun).toBe(true);
+	expect(docs.apiExamples['webhookEndpoints.create']?.args.secret).toEqual(
+		expect.any(String),
+	);
+});

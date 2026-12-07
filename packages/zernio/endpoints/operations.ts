@@ -16,6 +16,7 @@ import type {
 	ZernioOperationOutputs,
 } from './operation-types';
 
+// Form fields come from the operation schema. Only the file and its MIME type go on the wire.
 async function buildForm(body: Record<string, unknown>): Promise<FormData> {
 	const file = await resolveFileInput(body.file as FileInput, {
 		fallbackName: 'upload',
@@ -42,10 +43,12 @@ export function createZernioOperation<Id extends ZernioOperationId>(
 			throw new Error(
 				`Invalid input for zernio ${id} (${parsed.error.issues[0]?.code})`,
 			);
-		const values: Record<string, unknown> = parsed.data;
+		const values = parsed.data;
 		const path: Record<string, string> = {};
+		// Each operation has its own parsed query fields. The transport serializes their values.
 		const query: Record<string, unknown> = {};
 		const headers: Record<string, string> = {};
+		// Body fields come from the selected JSON or multipart schema.
 		const body: Record<string, unknown> =
 			operation.request === 'json' ? { ...values } : {};
 		for (const field of zernioInputFields(id)) {
@@ -61,7 +64,7 @@ export function createZernioOperation<Id extends ZernioOperationId>(
 				headers[field.header ?? field.wire] = String(value);
 			else if (field.in === 'body') body[field.wire] = value;
 		}
-		const raw = await sendRequest(ctx, {
+		const raw = await sendRequest(ctx, id, {
 			method: operation.method,
 			url: operation.path,
 			path,

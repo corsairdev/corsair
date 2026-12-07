@@ -67,6 +67,7 @@ function definition<T extends string, S extends z.ZodType>(
 					statusCode: 401,
 					error: 'Invalid Zernio signature',
 				};
+			// The envelope schema checks the decoded payload before any hook receives it.
 			let body: unknown = request.payload;
 			if (request.rawBody !== undefined) {
 				try {

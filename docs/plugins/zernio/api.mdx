@@ -744,7 +744,7 @@ Turn any image or video into a version the target platform accepts, using the sa
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zernio.api.media.prepare({ url: 'https://example.com/article', target: 'instagram' });
+await corsair.zernio.api.media.prepare({ url: publicImageUrl, target: 'instagram' });
 ```
 
 **Input**
@@ -2491,7 +2491,7 @@ await corsair.zernio.api.posts.list({});
 | `cursor` | `string` | No | Opaque cursor from a previous response's `pagination.nextCursor`. Returns the next page in the same `sortBy` order and takes precedence over `page` and `offset`. Each cursor page costs the same however deep it is, unlike `page`/`offset`, which get slower the further you go. Prefer it to walk a long history. - Send the same filters and `sortBy` as the request that issued it. A cursor from another `sortBy` returns 400. - Not available with `sortBy=status` or `sortBy=platform`, or with `source=external`. |
 | `fields` | `string` | No | Comma-separated list of post fields to return. Each post then carries `_id` plus only these fields, which makes large pages much cheaper: leave out `platforms`, `content`, `mediaItems` or `metadata` when you do not need them. Accepted: `userId`, `title`, `content`, `mediaItems`, `platforms`, `scheduledFor`, `timezone`, `status`, `tags`, `hashtags`, `mentions`, `visibility`, `metadata`, `externalId`, `recycling`, `recycledFromPostId`, `queuedFromProfile`, `queueId`, `createdAt`, `updatedAt`. An unknown field returns 400 naming it. `fields=_id` returns ids only. Omit it (or send it empty) for the full post. Not available with `source=external`. |
 | `view` | `full \| summary` | No | `full` returns the whole post. `summary` returns only what an agent needs to read a page of posts: - Post: `_id`, `title`, `content`, `externalId`, `status`, `scheduledFor`, `timezone`, `tags`, `createdAt`, `updatedAt`, and `contentNotRetained` when set. - Each platform: `platform`, `status`, `accountId` (the id), `username`, `scheduledFor`, `publishedAt`, `platformPostId`, `platformPostUrl`, `errorMessage`, `errorCategory`. - Left out: the author (`userId`), `mediaItems`, `metadata`, `recycling`, and each platform's custom content, custom media and `platformSpecificData`. Null values are left out too. Works with both sources. Send either `fields` or `view=summary`: both together return 400. |
-| `updatedSince` | `string` | No | Only posts whose `updatedAt` is at or after this ISO 8601 timestamp (an offset or `Z` required). `updatedAt` moves when the post or any of its platforms changes (an edit, a status change, a platform publishing or failing). To keep a copy in sync, send the time your previous sync started instead of reading every page again. For a stable walk, pair it with `sortBy=created-asc` and follow `pagination.nextCursor` until it is null: the cursor is keyed on (`createdAt`, `_id`), which never change, so a post edited during the walk is neither skipped nor repeated, and it comes back on the next sync. Combines with the other filters and with `cursor`. Deleted posts are not returned. Not available with `source=external`. |
+| `updatedSince` | `string` | No | Return posts updated since this ISO 8601 timestamp. Start with the previous sync start time, use sortBy=created-asc and follow pagination.nextCursor. A post created behind the cursor and edited during this walk appears on the next sync. Deleted posts are omitted. Use with Zernio-authored posts. |
 | `externalId` | `string` | No | Only posts whose `externalId` equals this value exactly (case-sensitive). Returns every matching post, since `externalId` is not unique. Combines with the other filters. Not available with `source=external`. Values stored in `metadata` cannot be filtered: set `externalId` on create or update to look a post up by your own id. |
 | `source` | `zernio \| external` | No | Which collection to read. `zernio` (default) returns posts authored through Zernio. `external` returns posts synced from the platform (existing/historical posts that were published outside Zernio). Combine with `accountId` and paginate via `page`/`limit` to walk the full synced history (we keep up to the last ~12 months per account). |
 | `status` | `draft \| pending_approval \| scheduled \| publishing \| published \| partial \| failed \| cancelled` | No | — |
@@ -2532,7 +2532,7 @@ await corsair.zernio.api.posts.list({});
     createdAt?: string | null
   } | null,
   title?: string | null | null,
-  content?: string | null | null,
+  content?: (string | null)& string | null,
   contentNotRetained?: boolean | null,
   mediaItems?: {
     type?: string | null,
@@ -2551,6 +2551,7 @@ await corsair.zernio.api.posts.list({});
       language?: string | null
     }[] | null,
     tiktokProcessed?: boolean | null
+  }[]& {
   }[] | null,
   platforms?: {
     platform?: string | null,
@@ -2700,7 +2701,32 @@ await corsair.zernio.api.posts.list({});
   queueId?: string | null,
   profileId?: string | null,
   createdAt?: string | null,
-  updatedAt?: string | null
+  updatedAt?: string | null,
+  platform?: string | null,
+  platformPostId?: string | null,
+  platformPostUrl?: string | null,
+  publishedAt?: string | null,
+  mediaType?: string | null,
+  thumbnailUrl?: string | null,
+  mediaProductType?: string | null,
+  isAiGenerated?: boolean | null,
+  isSharedToFeed?: boolean | null,
+  mediaAudioType?: string | null,
+  upcomingStartAt?: string | null,
+  isOwner?: boolean | null | null,
+  analytics?: {
+    likes?: number | null,
+    comments?: number | null,
+    shares?: number | null,
+    saves?: number | null,
+    sends?: number | null,
+    clicks?: number | null,
+    views?: number | null,
+    reach?: number | null,
+    impressions?: number | null,
+    engagementRate?: number | null,
+    lastUpdated?: string | null
+  } | null | null
 }[] | null
 ```
 </Accordion>
@@ -2817,7 +2843,7 @@ Pins a published Facebook Page post to the top of its Page.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zernio.api.posts.pin({ postId: '507f1f77bcf86cd799439011', platform: 'instagram' });
+await corsair.zernio.api.posts.pin({ postId: '507f1f77bcf86cd799439011', platform: 'facebook' });
 ```
 
 **Input**
@@ -2825,7 +2851,7 @@ await corsair.zernio.api.posts.pin({ postId: '507f1f77bcf86cd799439011', platfor
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `postId` | `string` | Yes | — |
-| `platform` | `string` | Yes | Must be `facebook`. Any other value answers 400 `platform_not_supported`. |
+| `platform` | `facebook` | Yes | Must be `facebook`. Any other value answers 400 `platform_not_supported`. |
 | `accountId` | `string` | No | Which Facebook account's copy to change when the post was published to several Facebook accounts. Required in that case. |
 
 
@@ -3661,7 +3687,7 @@ Unpins a published Facebook Page post from the top of its Page.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zernio.api.posts.unpin({ postId: '507f1f77bcf86cd799439011', platform: 'instagram' });
+await corsair.zernio.api.posts.unpin({ postId: '507f1f77bcf86cd799439011', platform: 'facebook' });
 ```
 
 **Input**
@@ -3669,7 +3695,7 @@ await corsair.zernio.api.posts.unpin({ postId: '507f1f77bcf86cd799439011', platf
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `postId` | `string` | Yes | — |
-| `platform` | `string` | Yes | Must be `facebook`. Any other value answers 400 `platform_not_supported`. |
+| `platform` | `facebook` | Yes | Must be `facebook`. Any other value answers 400 `platform_not_supported`. |
 | `accountId` | `string` | No | Which Facebook account's copy to change when the post was published to several Facebook accounts. Required in that case. |
 
 
@@ -4785,12 +4811,12 @@ await corsair.zernio.api.queue.create({
 
 `queue.delete`
 
-Delete a queue from a profile.
+Delete the selected queue, or all queues for the profile when queueId is omitted.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.zernio.api.queue.delete({ profileId: '507f1f77bcf86cd799439011' });
+await corsair.zernio.api.queue.delete({ profileId: '507f1f77bcf86cd799439011', queueId: '507f191e810c19729de860ea' });
 ```
 
 **Input**
@@ -5046,7 +5072,7 @@ Check that a media URL is reachable and that its bytes are a real image, video o
 **Risk:** `read`
 
 ```ts
-await corsair.zernio.api.validation.media({ url: 'https://example.com/article' });
+await corsair.zernio.api.validation.media({ url: 'https://example.com/media/photo.jpg' });
 ```
 
 **Input**
@@ -5311,9 +5337,10 @@ Create a new webhook configuration.
 
 ```ts
 await corsair.zernio.api.webhookEndpoints.create({
-	name: 'example',
-	url: 'https://example.com/article',
-	events: ['post.scheduled'],
+  name: 'Publishing events',
+  url: 'https://example.com/webhooks/zernio',
+  events: ['post.scheduled'],
+  secret: process.env.ZERNIO_WEBHOOK_SECRET!,
 });
 ```
 

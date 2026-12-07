@@ -1659,7 +1659,7 @@
           },
           "updatedSince": {
             "type": "string",
-            "description": "Only posts whose `updatedAt` is at or after this ISO 8601 timestamp (an offset or `Z` required). `updatedAt` moves when the post or any of its platforms changes (an edit, a status change, a platform publishing or failing). To keep a copy in sync, send the time your previous sync started instead of reading every page again. For a stable walk, pair it with `sortBy=created-asc` and follow `pagination.nextCursor` until it is null: the cursor is keyed on (`createdAt`, `_id`), which never change, so a post edited during the walk is neither skipped nor repeated, and it comes back on the next sync. Combines with the other filters and with `cursor`. Deleted posts are not returned. Not available with `source=external`.",
+            "description": "Return posts updated since this ISO 8601 timestamp. Start with the previous sync start time, use sortBy=created-asc and follow pagination.nextCursor. A post created behind the cursor and edited during this walk appears on the next sync. Deleted posts are omitted. Use with Zernio-authored posts.",
             "x-corsair-in": "query"
           },
           "externalId": {
@@ -1847,7 +1847,8 @@
           },
           "platform": {
             "type": "string",
-            "description": "Must be `facebook`. Any other value answers 400 `platform_not_supported`."
+            "description": "Must be `facebook`. Any other value answers 400 `platform_not_supported`.",
+            "enum": ["facebook"]
           },
           "accountId": {
             "type": "string",
@@ -2062,7 +2063,8 @@
           },
           "platform": {
             "type": "string",
-            "description": "Must be `facebook`. Any other value answers 400 `platform_not_supported`."
+            "description": "Must be `facebook`. Any other value answers 400 `platform_not_supported`.",
+            "enum": ["facebook"]
           },
           "accountId": {
             "type": "string",
@@ -2685,7 +2687,7 @@
       "method": "DELETE",
       "path": "/v1/queue/slots",
       "tag": "Queue",
-      "summary": "Delete schedule",
+      "summary": "Delete the selected queue, or all queues for the profile when queueId is omitted.",
       "request": "none",
       "response": "json",
       "input": {
@@ -5086,7 +5088,7 @@
           }
         }
       },
-      "description": "Text and single image only (no videos). Supports STANDARD, EVENT, OFFER, and ALERT post types. Posts appear on Google Business Profile, Google Search, and Maps. Use locationId for multi-location posting. Schedule dates accept both ISO 8601 strings (e.g. '2026-04-15T09:00:00Z') and Google's native {year, month, day} objects."
+      "description": "Text and single image only (no videos). Supports STANDARD, EVENT, OFFER, and ALERT post types. Posts appear on Google Business Profile, Google Search, and Maps. Use locationId for multi-location posting. For event.schedule.startDate and endDate, pass Google date objects with year, month and day."
     },
     "InboundActivity": {
       "type": "object",
@@ -6114,7 +6116,14 @@
         "posts": {
           "type": "array",
           "items": {
-            "$ref": "Post"
+            "allOf": [
+              {
+                "$ref": "Post"
+              },
+              {
+                "$ref": "ExternalPostSummary"
+              }
+            ]
           }
         },
         "pagination": {

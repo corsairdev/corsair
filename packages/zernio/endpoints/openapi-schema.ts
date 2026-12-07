@@ -414,6 +414,43 @@ function schemaFromOpenApi(
 					}
 				});
 			}
+			const settings = properties.platformSpecificData;
+			if (strict && isRecord(settings) && Array.isArray(settings.oneOf)) {
+				const byPlatform = new Map<
+					string,
+					{ schema: z.ZodType; required: boolean }
+				>();
+				for (const member of settings.oneOf) {
+					if (!isRecord(member) || typeof member.$ref !== 'string') continue;
+					const name = member.$ref;
+					const definition = zernioDefinitions[name];
+					byPlatform.set(name.replace(/PlatformData$/, '').toLowerCase(), {
+						schema: schemaFromOpenApi(member, mode, cache),
+						required:
+							Array.isArray(definition?.required) &&
+							definition.required.length > 0,
+					});
+				}
+				objectSchema = objectSchema.superRefine((target, ctx) => {
+					if (typeof target.platform !== 'string') return;
+					const expected = byPlatform.get(target.platform);
+					if (
+						!expected ||
+						(target.platformSpecificData === undefined && !expected.required)
+					)
+						return;
+					const result = expected.schema.safeParse(target.platformSpecificData);
+					if (!result.success) {
+						for (const issue of result.error.issues) {
+							ctx.addIssue({
+								code: 'custom',
+								path: ['platformSpecificData', ...issue.path],
+								message: issue.message,
+							});
+						}
+					}
+				});
+			}
 			schema = objectSchema;
 		}
 	} else {

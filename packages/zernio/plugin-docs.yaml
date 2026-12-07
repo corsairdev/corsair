@@ -28,7 +28,8 @@ apiExamples:
   accounts.listPosts:
     args: {"accountId": "507f1f77bcf86cd799439011"}
   media.prepare:
-    args: {"url": "https://example.com/article", "target": "instagram"}
+    call: "{ url: publicImageUrl, target: 'instagram' }"
+    args: {"url": "https://example.com/media/photo.jpg", "target": "instagram"}
   media.presign:
     args: {"filename": "example", "contentType": "image/jpeg"}
   media.upload:
@@ -50,7 +51,7 @@ apiExamples:
   posts.listExternal:
     args: {"accountId": "507f1f77bcf86cd799439011"}
   posts.pin:
-    args: {"postId": "507f1f77bcf86cd799439011", "platform": "instagram"}
+    args: {"postId": "507f1f77bcf86cd799439011", "platform": "facebook"}
   posts.retry:
     args: {"postId": "507f1f77bcf86cd799439011"}
   posts.review:
@@ -60,7 +61,7 @@ apiExamples:
   posts.syncExternal:
     args: {"accountId": "507f1f77bcf86cd799439011"}
   posts.unpin:
-    args: {"postId": "507f1f77bcf86cd799439011", "platform": "instagram"}
+    args: {"postId": "507f1f77bcf86cd799439011", "platform": "facebook"}
   posts.unpublish:
     args: {"postId": "507f1f77bcf86cd799439011", "platform": "threads"}
   posts.update:
@@ -82,7 +83,7 @@ apiExamples:
   queue.create:
     args: {"profileId": "507f1f77bcf86cd799439011", "name": "example", "timezone": "Europe/London", "slots": [{"dayOfWeek": 1, "time": "09:00"}]}
   queue.delete:
-    args: {"profileId": "507f1f77bcf86cd799439011"}
+    args: {"profileId": "507f1f77bcf86cd799439011", "queueId": "507f191e810c19729de860ea"}
   queue.list:
     args: {"profileId": "507f1f77bcf86cd799439011"}
   queue.nextSlot:
@@ -92,7 +93,7 @@ apiExamples:
   queue.update:
     args: {"profileId": "507f1f77bcf86cd799439011", "timezone": "Europe/London", "slots": [{"dayOfWeek": 1, "time": "09:00"}]}
   validation.media:
-    args: {"url": "https://example.com/article"}
+    args: {"url": "https://example.com/media/photo.jpg"}
   validation.post:
     args: {"platforms": [{"platform": "twitter"}]}
   validation.postLength:
@@ -100,7 +101,14 @@ apiExamples:
   validation.subreddit:
     args: {"name": "example"}
   webhookEndpoints.create:
-    args: {"name": "example", "url": "https://example.com/article", "events": ["post.scheduled"]}
+    call: |
+      {
+        name: 'Publishing events',
+        url: 'https://example.com/webhooks/zernio',
+        events: ['post.scheduled'],
+        secret: process.env.ZERNIO_WEBHOOK_SECRET!,
+      }
+    args: {"name": "Publishing events", "url": "https://example.com/webhooks/zernio", "events": ["post.scheduled"], "secret": "YOUR_WEBHOOK_SIGNING_SECRET"}
   webhookEndpoints.delete:
     args: {"webhookId": "507f1f77bcf86cd799439011"}
   webhookEndpoints.list:

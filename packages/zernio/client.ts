@@ -1,6 +1,7 @@
 import { AuthMissingError } from 'corsair/core';
-import type { ApiRequestOptions } from 'corsair/http';
+import type { ApiRequestOptions, RateLimitConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import type { ZernioOperationId } from './endpoints/operation-types';
 import type { ZernioContext } from './index';
 
 export const ZERNIO_API_BASE = 'https://zernio.com/api';
@@ -24,8 +25,24 @@ function encodeSegment(value: string): string {
 	return encodeURIComponent(value);
 }
 
+// YouTube counts each thumbnail upload against the channel's daily allowance.
+const thumbnailQuota: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 0,
+	backoffMultiplier: 1,
+	headerNames: {
+		retryAfter: 'retry-after',
+		resetTime: 'x-ratelimit-reset',
+		remaining: 'x-ratelimit-remaining',
+		limit: 'x-ratelimit-limit',
+	},
+};
+
+// Response data stays unknown until the operation validates its provider schema.
 export async function sendRequest(
 	ctx: ZernioContext,
+	id: ZernioOperationId,
 	options: ApiRequestOptions,
 ): Promise<unknown> {
 	if (!ctx.key) throw new AuthMissingError('zernio', 'api_key');
@@ -37,13 +54,19 @@ export async function sendRequest(
 				CREDENTIALS: 'omit',
 				WITH_CREDENTIALS: false,
 				ENCODE_PATH: encodeSegment,
-				TIMEOUT: 60_000,
+				// Drive copies during post creation can take four minutes.
+				TIMEOUT: id === 'posts.create' ? 5 * 60_000 : 60_000,
 				HEADERS: {
 					Accept: 'application/json',
 					Authorization: `Bearer ${ctx.key}`,
 				},
 			},
 			options,
+			id === 'posts.updateMetadata' &&
+				options.body?.platform === 'youtube' &&
+				options.body.thumbnailUrl
+				? { rateLimitConfig: thumbnailQuota }
+				: undefined,
 		);
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
@@ -55,7 +78,12 @@ export async function sendRequest(
 				ok: false,
 				status: error.status,
 				statusText: error.statusText,
-				body: undefined,
+				body:
+					id === 'posts.create' &&
+					error.status === 409 &&
+					error.body?.code === 'idempotency_conflict'
+						? { code: 'idempotency_conflict' }
+						: undefined,
 			},
 			`Zernio ${error.status} on ${options.method} ${options.url}`,
 			{
