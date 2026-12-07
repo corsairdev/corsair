@@ -181,14 +181,35 @@ export async function makeZohoRecruitRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...ZOHORECRUIT_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: ZOHORECRUIT_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
+	const rateLimitConfig = ZOHORECRUIT_RATE_LIMIT_CONFIG;
+	const transportConfig = { ...rateLimitConfig, maxRetries: 0 };
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: transportConfig,
+			});
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			const reason = zohorecruitErrorMessage(
+				error.status,
+				error.statusText,
+				error.body,
+			);
+			if (
+				error.status === 429 &&
+				!options.singleAttempt &&
+				attempt < rateLimitConfig.maxRetries &&
+				/\b(?:sub[- ]?)?concurrency\b|\bconcurrent (?:calls|requests)\b/i.test(
+					reason,
+				)
+			) {
+				const delay =
+					error.retryAfter ??
+					rateLimitConfig.initialRetryDelay *
+						rateLimitConfig.backoffMultiplier ** attempt;
+				await new Promise<void>((resolve) => setTimeout(resolve, delay));
+				continue;
+			}
 			throw withoutRequestData(
 				error,
 				ctx.key,
@@ -197,11 +218,25 @@ export async function makeZohoRecruitRequest(
 				options.sensitiveInput,
 			);
 		}
-		throw error;
 	}
 }
 
 const REDACTED = '[REDACTED]';
+const PROVIDER_ERROR_KEYS = new Set([
+	'message',
+	'errorMessage',
+	'error',
+	'errors',
+	'detail',
+	'details',
+	'code',
+	'errorCode',
+	'title',
+	'status',
+	'status_code',
+	'reason',
+	'summary',
+]);
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
@@ -358,8 +393,8 @@ function sentStrings(
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			if (value.length >= (secret ? 1 : 2) && (secret || !found.has(value))) {
+				found.set(value, !secret && value.length < WHOLE_WORD_BELOW);
 			}
 			return;
 		}
@@ -430,7 +465,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		const result: Record<string, unknown> = {};
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
-			const name = scrubSent(key, sent, depth + 1) as string;
+			const name = PROVIDER_ERROR_KEYS.has(key)
+				? key
+				: (scrubSent(key, sent, depth + 1) as string);
 			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
 				scrubSent(inner, sent, depth + 1);
 		}

@@ -227,3 +227,37 @@ it('downloads a supported HTML attachment as a file', async () => {
 		expect.objectContaining({ method: 'GET' }),
 	);
 });
+
+it('retries a confirmed concurrency refusal on the users list', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ code: 'TOO_MANY_REQUESTS', message: 'Concurrency limit exceeded' },
+				{ status: 429 },
+			),
+		)
+		.mockResolvedValueOnce(Response.json({ users: [] }));
+	await expect(
+		api.users.list(ctx, { type: 'ActiveUsers' }),
+	).resolves.toMatchObject({ users: [] });
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('returns an exhausted 24-hour quota immediately', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json(
+				{
+					code: 'TOO_MANY_REQUESTS',
+					message: 'API credits for the 24 hour period are exhausted',
+				},
+				{ status: 429 },
+			),
+		);
+	await expect(
+		api.users.list(ctx, { type: 'ActiveUsers' }),
+	).rejects.toMatchObject({ status: 429 });
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

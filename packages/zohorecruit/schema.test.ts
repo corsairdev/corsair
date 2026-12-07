@@ -97,40 +97,15 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		// A route whose only required fields are plain-string path values.
-		const operation = zohorecruitOperations.find((o) => {
-			if (o.request !== 'none' || !/\{\w+\}/.test(o.path)) return false;
-			const properties = (o.input.properties ?? {}) as Record<
-				string,
-				Record<string, unknown>
-			>;
-			return ((o.input.required ?? []) as string[]).every((name) => {
-				const field = properties[name];
-				return (
-					field?.['x-corsair-in'] === 'path' &&
-					field.type === 'string' &&
-					!field.format &&
-					!field.pattern &&
-					!field.enum
-				);
-			});
-		});
-		if (!operation) return;
-		const schema = getZohoRecruitInputSchema(operation.id);
-		const valid = Object.fromEntries(
-			((operation.input.required ?? []) as string[]).map((name) => [
-				name,
-				'value-1',
-			]),
-		);
-		expect(schema.safeParse({}).success).toBe(false);
+	it('requires parameters and refuses unknown keys on body-less routes', () => {
+		const schema = getZohoRecruitInputSchema('records.get');
+		const valid = { module_api_name: 'Candidates', record_id: '123' };
 		expect(schema.safeParse(valid).success).toBe(true);
-		const withUnknown = schema.safeParse({ ...valid, __not_a_field__: 1 });
-		expect(withUnknown.success).toBe(false);
-		expect(JSON.stringify(withUnknown.error?.issues)).toContain(
-			'unrecognized_keys',
-		);
+		expect(
+			schema.safeParse({ ...valid, ['record_id']: undefined }).success,
+		).toBe(false);
+		const extra = schema.safeParse({ ...valid, __not_a_field__: 1 });
+		expect(JSON.stringify(extra.error?.issues)).toContain('unrecognized_keys');
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
@@ -146,7 +121,13 @@ describe('schemas', () => {
 			const parsed = getZohoRecruitOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
-			if (!parsed.success) failed.push(operation.id);
+			if (
+				!parsed.success ||
+				JSON.stringify(
+					(parsed.data as Record<string, unknown>).__added_later__,
+				) !== '{"nested":true}'
+			)
+				failed.push(operation.id);
 		}
 		expect(failed).toEqual([]);
 	});
