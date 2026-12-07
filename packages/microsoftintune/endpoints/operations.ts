@@ -454,11 +454,12 @@ export function createMicrosoftIntuneOperation<
 				contentType: binary.contentType ?? null,
 			};
 		} else if (operation.response === 'empty') {
-			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: JSON is fine, but bytes that aren't JSON point at
-			// something other than MicrosoftIntune (a proxy page) and throw instead of
-			// counting as a success.
-			decodeMaybeEmpty(id, await makeMicrosoftIntuneRequest(ctx, request));
+			const result = await makeMicrosoftIntuneRequest(ctx, request);
+			if (decodeMaybeEmpty(id, result) !== EMPTY) {
+				throw new Error(
+					`MicrosoftIntune ${id} returned an unexpected response body`,
+				);
+			}
 			response = { success: true };
 		} else if (operation.headerCursor) {
 			const paging = operation.headerCursor;

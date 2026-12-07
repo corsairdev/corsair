@@ -11,7 +11,14 @@ import {
 	microsoftintuneDefinitions,
 	microsoftintuneOperations,
 } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
+import {
+	customerMapKeys,
+	getMicrosoftIntuneInputSchema,
+} from './endpoints/openapi-schema';
+import type {
+	MicrosoftIntuneOperationInputs,
+	MicrosoftIntuneOperationOutputs,
+} from './endpoints/operation-types';
 import { queryValue } from './endpoints/operations';
 import type { MicrosoftIntuneContext } from './index';
 
@@ -613,5 +620,137 @@ describe('Intune device and assignment write contracts', () => {
 			}),
 		).rejects.toThrow(/target/);
 		expect(calls).toHaveLength(0);
+	});
+});
+
+describe('Intune Graph request and response contracts', () => {
+	it('sends a documented scope-tag assignment with an unprefixed discriminator', async () => {
+		const assignments = [
+			{
+				'@odata.type': '#microsoft.graph.deviceCompliancePolicyAssignment',
+				target: {
+					'@odata.type': 'microsoft.graph.scopeTagGroupAssignmentTarget',
+					targetType: 'user',
+					entraObjectId: 'entra-object-id',
+				},
+			},
+		] as const;
+		reply(200, { value: [] });
+		await expect(
+			endpointFor('deviceCompliancePolicies.assign')(ctx(), {
+				deviceCompliancePolicyId: 'policy-1',
+				assignments,
+			}),
+		).resolves.toEqual({ value: [] });
+		expect(calls[0]).toMatchObject({
+			method: 'POST',
+			url: 'https://graph.microsoft.com/v1.0/deviceManagement/deviceCompliancePolicies/policy-1/assign',
+		});
+		expect(JSON.parse(String(calls[0]?.body))).toEqual({ assignments });
+	});
+
+	it('parses documented assignment settings and rejects a numeric discriminator', () => {
+		const input = {
+			mobileAppId: 'app-1',
+			mobileAppAssignments: [
+				{
+					intent: 'required',
+					target: {
+						'@odata.type': 'microsoft.graph.allLicensedUsersAssignmentTarget',
+					},
+					settings: {
+						'@odata.type':
+							'microsoft.graph.windowsUniversalAppXAppAssignmentSettings',
+						useDeviceContext: true,
+					},
+				},
+			],
+		} satisfies MicrosoftIntuneOperationInputs['mobileApps.assign'];
+		const schema = getMicrosoftIntuneInputSchema('mobileApps.assign');
+		expect(schema.parse(input)).toEqual(input);
+		expect(
+			schema.safeParse({
+				...input,
+				mobileAppAssignments: [
+					{ ...input.mobileAppAssignments[0], target: { '@odata.type': 7 } },
+				],
+			}).success,
+		).toBe(false);
+	});
+
+	it('exposes expanded assignments on the typed app result', async () => {
+		const output: MicrosoftIntuneOperationOutputs['mobileApps.get'] = {
+			id: 'app-1',
+			assignments: [
+				{
+					id: 'assignment-1',
+					intent: 'required',
+					settings: { useDeviceContext: true },
+				},
+			],
+		};
+		reply(200, output);
+		await expect(
+			endpointFor('mobileApps.get')(ctx(), {
+				mobileAppId: 'app-1',
+				expand: ['assignments'],
+			}),
+		).resolves.toEqual(output);
+	});
+
+	it('accepts always as a wipe fallback and rejects an Autopilot creation ID', () => {
+		const wipe = getMicrosoftIntuneInputSchema('managedDevices.wipe');
+		expect(
+			wipe.safeParse({
+				managedDeviceId: 'device-1',
+				obliterationBehavior: 'always',
+			}).success,
+		).toBe(true);
+		expect(
+			wipe.safeParse({
+				managedDeviceId: 'device-1',
+				obliterationBehavior: 'alwaysObliterate',
+			}).success,
+		).toBe(false);
+		expect(
+			getMicrosoftIntuneInputSchema(
+				'windowsAutopilotDeviceIdentities.create',
+			).safeParse({
+				id: 'existing',
+				serialNumber: 'OPS-WIN-0001',
+			}).success,
+		).toBe(false);
+	});
+
+	it('rejects a successful HTTP code with an unexpected action body', async () => {
+		reply(200, { error: { message: 'request not forwarded' } });
+		await expect(
+			endpointFor('managedDevices.rebootNow')(ctx(), {
+				managedDeviceId: 'device-1',
+			}),
+		).rejects.toThrow('returned an unexpected response body');
+	});
+
+	it('removes standalone filter literals and email addresses from Graph errors', async () => {
+		reply(400, {
+			error: {
+				code: 'BadRequest',
+				message:
+					'Cannot filter on device name Alice Smith for help@example.test',
+			},
+		});
+		await expect(
+			endpointFor('managedDevices.list')(ctx(), {
+				filter: "deviceName eq 'Alice Smith'",
+			}),
+		).rejects.toMatchObject({
+			status: 400,
+			body: {
+				error: {
+					code: 'BadRequest',
+					message: 'Cannot filter on device name [REDACTED] for [REDACTED]',
+				},
+			},
+		});
 	});
 });

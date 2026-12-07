@@ -446,6 +446,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
+	const filter = request.query?.['$filter'];
+	if (typeof filter === 'string') {
+		// Graph may quote only the literal from an OData expression.
+		for (const match of filter.matchAll(/'((?:[^']|'')*)'/g)) {
+			visit(match[1]?.replaceAll("''", "'"), 0, true);
+		}
+	}
+
 	visit(request.path, 0, true);
 	visit(request.headers, 0, true);
 	const continuationQuery = request.url.split('?', 2)[1];
@@ -469,7 +477,6 @@ function escapeRegExp(text: string): string {
 /** Replaces every sent string inside an error body with [REDACTED]. */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
 		let text = value;
@@ -478,13 +485,13 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				? text.replace(
 						new RegExp(
 							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
+							'gi',
 						),
 						REDACTED,
 					)
 				: text.replace(new RegExp(escapeRegExp(item.text), 'gi'), REDACTED);
 		}
-		return text;
+		return text.replace(/[\w.+%-]+@[\w.-]+\.[a-z]{2,}/gi, REDACTED);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));

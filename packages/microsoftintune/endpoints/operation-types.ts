@@ -95,6 +95,8 @@ export type MicrosoftIntuneMicrosoftGraphManagedDeviceOwnerTypeInput =
 
 /** Abstract class to contain properties used to assign a mobile app to a group. */
 export type MicrosoftIntuneMicrosoftGraphMobileAppAssignmentSettingsInput = {
+	[key: string]: MicrosoftIntuneJsonValue | undefined;
+	useDeviceContext?: boolean;
 	'@odata.type'?: string;
 };
 
@@ -371,8 +373,17 @@ export type MicrosoftIntuneMicrosoftGraphManagementAgentType = string;
 /** Management state of device in Microsoft Intune. */
 export type MicrosoftIntuneMicrosoftGraphManagementState = string;
 
+export type MicrosoftIntuneMicrosoftGraphMobileAppAssignment =
+	MicrosoftIntuneMicrosoftGraphEntity & {
+		intent?: string | null;
+		target?: MicrosoftIntuneMicrosoftGraphDeviceAndAppManagementAssignmentTarget | null;
+		settings?: Record<string, MicrosoftIntuneJsonValue | undefined> | null;
+		'@odata.type'?: string | null;
+	};
+
 export type MicrosoftIntuneMicrosoftGraphMobileApp =
 	MicrosoftIntuneMicrosoftGraphEntity & {
+		assignments?: MicrosoftIntuneMicrosoftGraphMobileAppAssignment[] | null;
 		/** The date and time the app was created. This property is read-only. */
 		createdDateTime?: string | null;
 		/** The description of the app. */
@@ -557,20 +568,38 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The unique identifier of deviceCompliancePolicy */
 		deviceCompliancePolicyId: string;
 		assignments: Array<{
+			'@odata.type'?:
+				| '#microsoft.graph.deviceCompliancePolicyAssignment'
+				| 'microsoft.graph.deviceCompliancePolicyAssignment';
 			target:
 				| {
-						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allDevicesAssignmentTarget'
+							| 'microsoft.graph.allDevicesAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allLicensedUsersAssignmentTarget'
+							| 'microsoft.graph.allLicensedUsersAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.exclusionGroupAssignmentTarget'
+							| 'microsoft.graph.exclusionGroupAssignmentTarget';
 						groupId: string;
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.groupAssignmentTarget'
+							| 'microsoft.graph.groupAssignmentTarget';
 						groupId: string;
+				  }
+				| {
+						'@odata.type':
+							| '#microsoft.graph.scopeTagGroupAssignmentTarget'
+							| 'microsoft.graph.scopeTagGroupAssignmentTarget';
+						targetType: 'none' | 'user' | 'device' | 'unknownFutureValue';
+						entraObjectId: string;
 				  };
 		}>;
 	};
@@ -606,20 +635,38 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The unique identifier of deviceConfiguration */
 		deviceConfigurationId: string;
 		assignments: Array<{
+			'@odata.type'?:
+				| '#microsoft.graph.deviceConfigurationAssignment'
+				| 'microsoft.graph.deviceConfigurationAssignment';
 			target:
 				| {
-						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allDevicesAssignmentTarget'
+							| 'microsoft.graph.allDevicesAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allLicensedUsersAssignmentTarget'
+							| 'microsoft.graph.allLicensedUsersAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.exclusionGroupAssignmentTarget'
+							| 'microsoft.graph.exclusionGroupAssignmentTarget';
 						groupId: string;
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.groupAssignmentTarget'
+							| 'microsoft.graph.groupAssignmentTarget';
 						groupId: string;
+				  }
+				| {
+						'@odata.type':
+							| '#microsoft.graph.scopeTagGroupAssignmentTarget'
+							| 'microsoft.graph.scopeTagGroupAssignmentTarget';
+						targetType: 'none' | 'user' | 'device' | 'unknownFutureValue';
+						entraObjectId: string;
 				  };
 		}>;
 	};
@@ -655,20 +702,38 @@ export type MicrosoftIntuneOperationInputs = {
 		/** The unique identifier of deviceEnrollmentConfiguration */
 		deviceEnrollmentConfigurationId: string;
 		enrollmentConfigurationAssignments: Array<{
+			'@odata.type'?:
+				| '#microsoft.graph.enrollmentConfigurationAssignment'
+				| 'microsoft.graph.enrollmentConfigurationAssignment';
 			target:
 				| {
-						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allDevicesAssignmentTarget'
+							| 'microsoft.graph.allDevicesAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allLicensedUsersAssignmentTarget'
+							| 'microsoft.graph.allLicensedUsersAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.exclusionGroupAssignmentTarget'
+							| 'microsoft.graph.exclusionGroupAssignmentTarget';
 						groupId: string;
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.groupAssignmentTarget'
+							| 'microsoft.graph.groupAssignmentTarget';
 						groupId: string;
+				  }
+				| {
+						'@odata.type':
+							| '#microsoft.graph.scopeTagGroupAssignmentTarget'
+							| 'microsoft.graph.scopeTagGroupAssignmentTarget';
+						targetType: 'none' | 'user' | 'device' | 'unknownFutureValue';
+						entraObjectId: string;
 				  };
 		}>;
 	};
@@ -770,25 +835,36 @@ export type MicrosoftIntuneOperationInputs = {
 			| 'default'
 			| 'doNotObliterate'
 			| 'obliterateWithWarning'
-			| 'alwaysObliterate';
+			| 'always';
 	};
 	'mobileAppConfigurations.assign': {
 		/** The unique identifier of managedDeviceMobileAppConfiguration */
 		managedDeviceMobileAppConfigurationId: string;
 		assignments: Array<{
+			'@odata.type'?:
+				| '#microsoft.graph.managedDeviceMobileAppConfigurationAssignment'
+				| 'microsoft.graph.managedDeviceMobileAppConfigurationAssignment';
 			target:
 				| {
-						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allDevicesAssignmentTarget'
+							| 'microsoft.graph.allDevicesAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allLicensedUsersAssignmentTarget'
+							| 'microsoft.graph.allLicensedUsersAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.exclusionGroupAssignmentTarget'
+							| 'microsoft.graph.exclusionGroupAssignmentTarget';
 						groupId: string;
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.groupAssignmentTarget'
+							| 'microsoft.graph.groupAssignmentTarget';
 						groupId: string;
 				  };
 		}>;
@@ -828,19 +904,30 @@ export type MicrosoftIntuneOperationInputs = {
 			intent: MicrosoftIntuneMicrosoftGraphInstallIntentInput;
 			/** The settings for target assignment defined by the admin. */
 			settings?: MicrosoftIntuneMicrosoftGraphMobileAppAssignmentSettingsInput | null;
+			'@odata.type'?:
+				| '#microsoft.graph.mobileAppAssignment'
+				| 'microsoft.graph.mobileAppAssignment';
 			target:
 				| {
-						'@odata.type': '#microsoft.graph.allDevicesAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allDevicesAssignmentTarget'
+							| 'microsoft.graph.allDevicesAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.allLicensedUsersAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.allLicensedUsersAssignmentTarget'
+							| 'microsoft.graph.allLicensedUsersAssignmentTarget';
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.exclusionGroupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.exclusionGroupAssignmentTarget'
+							| 'microsoft.graph.exclusionGroupAssignmentTarget';
 						groupId: string;
 				  }
 				| {
-						'@odata.type': '#microsoft.graph.groupAssignmentTarget';
+						'@odata.type':
+							| '#microsoft.graph.groupAssignmentTarget'
+							| 'microsoft.graph.groupAssignmentTarget';
 						groupId: string;
 				  };
 		}>;
@@ -929,8 +1016,6 @@ export type MicrosoftIntuneOperationInputs = {
 		roleScopeTagIds?: Array<string | null>;
 	};
 	'windowsAutopilotDeviceIdentities.create': {
-		/** The unique identifier for an entity. Read-only. */
-		id?: string;
 		/** Group Tag of the Windows autopilot device. */
 		groupTag?: string | null;
 		/** Purchase Order Identifier of the Windows autopilot device. */
