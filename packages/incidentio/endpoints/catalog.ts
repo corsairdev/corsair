@@ -1888,7 +1888,7 @@ export const incidentioEndpointMeta = {
 		description: 'List Incident Types V1.',
 	},
 	'incidentUpdates.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Incident Updates V2.',
 	},
 	'incidentUpdates.list': {

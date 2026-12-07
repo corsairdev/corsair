@@ -263,7 +263,8 @@ function textOf(value: unknown): string | undefined {
 			textOf(inner.message) ??
 			textOf(inner.Message) ??
 			textOf(inner.msg) ??
-			textOf(inner.detail)
+			textOf(inner.detail) ??
+			textOf(inner.reason)
 		);
 	}
 	if (Array.isArray(value)) {
@@ -410,6 +411,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -425,7 +427,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		let text = value;
+		let text = value.replace(
+			/\b[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b/g,
+			REDACTED,
+		);
 		for (const item of sent) {
 			text = item.wholeWord
 				? text.replace(

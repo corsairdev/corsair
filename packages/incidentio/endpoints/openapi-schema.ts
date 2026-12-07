@@ -272,6 +272,7 @@ function schemaFromOpenApi(
 			? schemaFromOpenApi(
 					{
 						...merged,
+						additionalProperties: value.additionalProperties,
 						properties: {
 							...(isRecord(merged.properties) ? merged.properties : {}),
 							...(isRecord(value.properties) ? value.properties : {}),

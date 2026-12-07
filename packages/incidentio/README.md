@@ -197,7 +197,7 @@ pnpm add @corsair-dev/incidentio
 | `incidentTimestamps.list` | `incidentio.api.incidentTimestamps.list` | `read` | List Incident Timestamps V2. |
 | `incidentTypes.get` | `incidentio.api.incidentTypes.get` | `read` | Show Incident Types V1. |
 | `incidentTypes.list` | `incidentio.api.incidentTypes.list` | `read` | List Incident Types V1. |
-| `incidentUpdates.create` | `incidentio.api.incidentUpdates.create` | `write` | Create Incident Updates V2. |
+| `incidentUpdates.create` | `incidentio.api.incidentUpdates.create` | `destructive` | Create Incident Updates V2. |
 | `incidentUpdates.list` | `incidentio.api.incidentUpdates.list` | `read` | List Incident Updates V2. |
 | `ipAllowlists.get` | `incidentio.api.ipAllowlists.get` | `read` | ShowIPAllowlist IPAllowlists V1. |
 | `ipAllowlists.replace` | `incidentio.api.ipAllowlists.replace` | `write` | UpdateIPAllowlist IPAllowlists V1. |

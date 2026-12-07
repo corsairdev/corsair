@@ -147,3 +147,26 @@ it('authenticates the documented identity check using the bound bearer key', asy
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('Authorization'),
 	).toBe('Bearer incident-test-key');
 });
+
+it('scrubs an email address supplied by the service without hiding the error reason', async () => {
+	const body = {
+		errors: [
+			{
+				code: 'invalid_user',
+				message: 'User escalation@example.com is not a member.',
+			},
+		],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValue(Response.json(body, { status: 422 }));
+	const outcome = await createIncidentIOOperation('incidents.list')(
+		ctx,
+		{},
+	).catch((error: unknown) => error);
+	expect(outcome).toMatchObject({
+		status: 422,
+		message: 'incident.io 422: User [REDACTED] is not a member.',
+	});
+	expect(JSON.stringify(outcome)).not.toContain('escalation@example.com');
+});
