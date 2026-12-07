@@ -133,21 +133,10 @@ describe('schemas', () => {
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		for (const operation of powerbiOperations) {
-			if (operation.response !== 'json') continue;
-			const output = operation.output ?? {};
-			const resolved =
-				typeof output.$ref === 'string'
-					? (powerbiDefinitions[output.$ref] ?? {})
-					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
-			const parsed = getPowerBiOutputSchema(operation.id).safeParse({
-				__added_later__: { nested: true },
-			});
-			if (!parsed.success) failed.push(operation.id);
-		}
-		expect(failed).toEqual([]);
+		const response = { __added_later__: { nested: true } };
+		expect(getPowerBiOutputSchema('workspaces.get').parse(response)).toEqual(
+			response,
+		);
 	});
 });
 

@@ -607,3 +607,51 @@ describe('Power BI refresh requests', () => {
 		expect(calls).toHaveLength(0);
 	});
 });
+
+describe('Power BI provider-specific token refresh', () => {
+	it('refreshes a stored connection once on a 403 TokenExpired response', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ error: { code: 'TokenExpired' } }, { status: 403 }),
+			)
+			.mockResolvedValueOnce(Response.json({ value: [] }));
+		const refresh = jest.fn(async () => 'refreshed-test-key');
+		const context = { ...ctx(), _refreshAuth: refresh };
+		await expect(endpointFor('workspaces.list')(context, {})).resolves.toEqual({
+			value: [],
+		});
+		expect(
+			fetch.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer microsoft-test-token', 'Bearer refreshed-test-key']);
+		expect(refresh).toHaveBeenCalledTimes(1);
+	});
+
+	it('preserves permission failures without refreshing', async () => {
+		reply(403, {
+			error: {
+				code: 'PowerBINotAuthorizedException',
+				message: 'Permission denied',
+			},
+		});
+		const refresh = jest.fn();
+		const context = { ...ctx(), _refreshAuth: refresh };
+		await expect(
+			endpointFor('workspaces.list')(context, {}),
+		).rejects.toMatchObject({ status: 403 });
+		expect(refresh).not.toHaveBeenCalled();
+		expect(calls).toHaveLength(1);
+	});
+
+	it.each([{ id: 42 }, { value: 'not an array' }])(
+		'rejects malformed workspace create results',
+		async (body) => {
+			reply(200, body);
+			await expect(
+				endpointFor('workspaces.create')(ctx(), { name: 'Test workspace' }),
+			).rejects.toThrow('response did not match');
+		},
+	);
+});

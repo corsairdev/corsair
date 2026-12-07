@@ -135,7 +135,7 @@ export type PowerBiRefreshScheduleInput = {
 	times?: Array<string>;
 	/** Whether the refresh is enabled */
 	enabled?: boolean;
-	/** The ID of the time zone to use. For more information, see [Time zone info](/dotnet/api/system.timezoneinfo.id). */
+	/** The ID of the time zone to use. For more information, see [Time zone info](https://learn.microsoft.com/dotnet/api/system.timezoneinfo.id). */
 	localTimeZoneId?: string;
 	/** The notification option on termination of a scheduled refresh. Service principals only support the `NoNotification` value. */
 	notifyOption?: 'NoNotification' | 'MailOnFailure';
@@ -672,7 +672,7 @@ export type PowerBiRefreshSchedule = {
 	times?: Array<string> | null;
 	/** Whether the refresh is enabled */
 	enabled?: boolean | null;
-	/** The ID of the time zone to use. For more information, see [Time zone info](/dotnet/api/system.timezoneinfo.id). */
+	/** The ID of the time zone to use. For more information, see [Time zone info](https://learn.microsoft.com/dotnet/api/system.timezoneinfo.id). */
 	localTimeZoneId?: string | null;
 	/** The notification option on termination of a scheduled refresh. Service principals only support the `NoNotification` value. */
 	notifyOption?: string | null;
@@ -1487,7 +1487,7 @@ export type PowerBiOperationOutputs = {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;
 	};
-	'workspaces.create': PowerBiGroups | PowerBiGroup;
+	'workspaces.create': PowerBiGroups & PowerBiGroup;
 	'workspaces.delete': {
 		/** PowerBi accepted the call; it answered with no body. */
 		success: true;

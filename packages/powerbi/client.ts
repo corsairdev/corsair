@@ -43,6 +43,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type PowerBiCallContext = {
 	key: string;
+	_refreshAuth?: () => Promise<string>;
 	options: { baseUrl?: string };
 };
 
@@ -176,12 +177,6 @@ export async function makePowerBiRequest(
 		throw new AuthMissingError('powerbi', 'oauth_2');
 	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(
-		base,
-		ctx.key,
-		options.timeoutMs,
-		options.rawPathValues,
-	);
 	const next = options.nextLink
 		? validateNextLink(
 				base,
@@ -201,18 +196,48 @@ export async function makePowerBiRequest(
 		responseHeader: options.responseHeader,
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	const send = async (key: string) => {
+		const config = configFor(
+			base,
+			key,
+			options.timeoutMs,
+			options.rawPathValues,
+		);
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: options.singleAttempt
+					? { ...POWERBI_RATE_LIMIT_CONFIG, maxRetries: 0 }
+					: POWERBI_RATE_LIMIT_CONFIG,
+			});
+		} catch (error) {
+			if (error instanceof ApiError) {
+				throw withoutRequestData(error, key, base, options.sensitive);
+			}
+			throw error;
+		}
+	};
 	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...POWERBI_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: POWERBI_RATE_LIMIT_CONFIG,
-		});
+		return await send(ctx.key);
 	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+		if (ctx._refreshAuth && isExpiredPowerBiToken(error)) {
+			return await send(await ctx._refreshAuth());
 		}
 		throw error;
 	}
+}
+
+function isExpiredPowerBiToken(error: unknown): boolean {
+	if (!(error instanceof ApiError) || error.status !== 403) return false;
+	const body: unknown = error.body;
+	if (typeof body !== 'object' || body === null || !('error' in body))
+		return false;
+	const details = body.error;
+	return (
+		typeof details === 'object' &&
+		details !== null &&
+		'code' in details &&
+		details.code === 'TokenExpired'
+	);
 }
 
 function sameCollectionPath(actual: string, expected: string): boolean {
@@ -282,16 +307,19 @@ export function withoutRequestData(
 	base: string = POWERBI_API_BASE,
 	sensitive: readonly string[] = [],
 ): ApiError {
+	const isDaxQuery = error.request.url.endsWith('/executeQueries');
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(
+			isDaxQuery ? { ...error.request, body: undefined } : error.request,
+		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const scrubbed = scrubSent(withoutEchoedValues(error.body), sent);
 	const queryError =
-		error.request.url.endsWith('/executeQueries') &&
+		isDaxQuery &&
 		scrubbed &&
 		typeof scrubbed === 'object' &&
 		'error' in scrubbed
@@ -306,7 +334,7 @@ export function withoutRequestData(
 			? queryError.code
 			: undefined;
 	// DAX diagnostics can quote individual strings from a submitted expression.
-	const body = error.request.url.endsWith('/executeQueries')
+	const body = isDaxQuery
 		? queryCode
 			? { error: { code: queryCode } }
 			: undefined
