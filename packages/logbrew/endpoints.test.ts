@@ -55,6 +55,7 @@ function respond(body: unknown, status = 200, headers = {}) {
 	);
 }
 
+// unknown: operations resolve to different types, and only the rejection is read.
 /** Resolves to the rejection, so a test can assert on it. */
 async function captureError(promise: Promise<unknown>): Promise<Error> {
 	try {
